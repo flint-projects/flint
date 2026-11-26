@@ -1422,8 +1422,7 @@ unittest
     scope (exit)
         remove(project);
     const path = buildPath(project, "src", "imp", "cache_mode.d");
-    write(path, "module imp.cache_mode;\n"
-            ~ "import flint.cache.annotation : EnableCaching;\n"
+    write(path, "module imp.cache_mode;\n" ~ "import flint.cache.annotation : EnableCaching;\n"
             ~ "import flint.context.annotation : AdviceMode, Configuration;\n"
             ~ "@Configuration @EnableCaching class DefaultConfig {}\n"
             ~ "@Configuration @EnableCaching(false, AdviceMode.PROXY) class ProxyConfig {}\n");
@@ -1561,6 +1560,15 @@ unittest
 {
     expectAutoConfigurationRanks(["AutoConfigureA", "AutoConfigureB", "AutoConfigureC"],
             ["AutoConfigureC", "AutoConfigureB", "AutoConfigureA"]);
+}
+
+@("AutoConfigurationSorterTests.transitivelyDiscoveredClassesAreNotIncludedInResult")
+unittest
+{
+    // A follows B and B follows C; only A and C are listed. B's metadata still orders them, and B is not registered.
+    expectAutoConfigurationRanks(["AutoConfigureA", "AutoConfigureC"], [
+        "AutoConfigureC", "AutoConfigureA"
+    ]);
 }
 
 @("AutoConfigurationSorterTests.byAutoConfigureBefore")

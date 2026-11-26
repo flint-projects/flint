@@ -602,6 +602,16 @@ private struct DefinedClass
     bool proxyConfiguration;
 }
 
+/// Auto-configuration ordering state, as Boot's `AutoConfigurationSorter` holds it: every class in the graph in
+/// sort order (candidates first), each one's after names, and the classes whose before names name it.
+private struct AutoConfigurationGraph
+{
+    string[] order;
+    size_t[string] index;
+    string[][string] after;
+    string[][string] requestedAfter;
+}
+
 private struct Candidate
 {
     const(TypeDecl)* decl;
@@ -1429,54 +1439,109 @@ private final class Analysis
         return annotation is null ? 0 : annotation.get("value").integer;
     }
 
-    /// Order auto-configurations by `@AutoConfiguration(after, before)` and `@AutoConfigureAfter/Before`, keeping
-    /// the incoming order where unconstrained.
+    /// Order auto-configurations by `@AutoConfiguration(after, before)` and `@AutoConfigureAfter/Before` as Spring
+    /// Boot's `AutoConfigurationSorter.sortByAnnotation` does: the graph holds the candidates and every class their
+    /// before and after names reach transitively that the model has (Boot's "available" classes), so an omitted
+    /// configuration still orders the candidates around it (A after B after C keeps C before A); then only the
+    /// candidates are kept. Unconstrained candidates keep the incoming order (alphabetical, then `@AutoConfigureOrder`).
     Candidate[] afterBefore(Candidate[] items)
+    {
+        import std.algorithm.sorting : sort;
+
+        AutoConfigurationGraph graph;
+        string[] alphabetical;
+        foreach (ref item; items)
+        {
+            graph.index[item.decl.fqn] = graph.order.length;
+            graph.order ~= item.decl.fqn;
+            alphabetical ~= item.decl.fqn;
+        }
+        // Boot discovers the referenced classes depth first, from the candidates in alphabetical order.
+        sort(alphabetical);
+        foreach (name; alphabetical)
+            discover(graph, name, true);
+        string[] sorted;
+        bool[string] done;
+        bool[string] processing;
+        foreach (name; graph.order.dup)
+            sortAfter(graph, name, sorted, done, processing);
+        Candidate[] ordered;
+        foreach (name; sorted)
+        {
+            foreach (ref item; items)
+            {
+                if (item.decl.fqn == name)
+                    ordered ~= item;
+            }
+        }
+        return ordered;
+    }
+
+    /// Add `name` to the ordering graph with its after names and the before links it declares, then the classes
+    /// those name (Boot's `AutoConfigurationClasses.addToClasses`). A class the model lacks is not available: a
+    /// candidate stays without edges, any other is left out.
+    void discover(ref AutoConfigurationGraph graph, string name, bool candidate)
+    {
+        if (name in graph.after)
+            return;
+        const decl = model.type(name);
+        if (decl is null && !candidate)
+            return;
+        if (name !in graph.index)
+        {
+            graph.index[name] = graph.order.length;
+            graph.order ~= name;
+        }
+        string[] afters, befores;
+        if (decl !is null)
+            afterAndBefore(mergedOf(*decl), afters, befores);
+        graph.after[name] = afters;
+        foreach (before; befores)
+            graph.requestedAfter[before] ~= name;
+        foreach (before; befores)
+            discover(graph, before, false);
+        foreach (after; afters)
+            discover(graph, after, false);
+    }
+
+    /// Place `current` after everything it must follow (Boot's `doSortByAfterAnnotation`), visiting those in graph
+    /// order. A cycle is broken where it closes, as before (Boot reports it; the generator keeps its order).
+    void sortAfter(ref AutoConfigurationGraph graph, string current, ref string[] sorted,
+            ref bool[string] done, ref bool[string] processing)
+    {
+        import std.algorithm.sorting : sort;
+
+        if (current in done || current in processing)
+            return;
+        processing[current] = true;
+        string[] afters;
+        foreach (name; graph.after.get(current, null) ~ graph.requestedAfter.get(current, null))
+        {
+            if (name in graph.index && !afters.canFind(name))
+                afters ~= name;
+        }
+        sort!((a, b) => graph.index[a] < graph.index[b])(afters);
+        foreach (name; afters)
+            sortAfter(graph, name, sorted, done, processing);
+        processing.remove(current);
+        done[current] = true;
+        sorted ~= current;
+    }
+
+    /// The after and before names of an auto-configuration's merged annotations.
+    static void afterAndBefore(const MergedSet merged, out string[] afters, out string[] befores)
     {
         import flint_tool.engine.aot.names : autoConfiguration, autoConfigureAfter, autoConfigureBefore;
 
-        bool[string][string] after;
-        foreach (ref item; items)
+        if (const annotation = merged.get(autoConfiguration))
         {
-            string[] afters;
-            string[] befores;
-            if (const annotation = item.merged.get(autoConfiguration))
-            {
-                afters ~= annotation.get("after").strings;
-                befores ~= annotation.get("before").strings;
-            }
-            if (const annotation = item.merged.get(autoConfigureAfter))
-                afters ~= annotation.get("value").strings ~ annotation.get("name").strings;
-            if (const annotation = item.merged.get(autoConfigureBefore))
-                befores ~= annotation.get("value").strings ~ annotation.get("name").strings;
-            foreach (name; afters)
-                after[item.decl.fqn][name] = true;
-            foreach (name; befores)
-                after[name][item.decl.fqn] = true;
+            afters ~= annotation.get("after").strings;
+            befores ~= annotation.get("before").strings;
         }
-        Candidate[] ordered;
-        bool[string] placed;
-        bool[string] visiting;
-        void visit(ref Candidate item)
-        {
-            if (item.decl.fqn in placed || item.decl.fqn in visiting)
-                return;
-            visiting[item.decl.fqn] = true;
-            if (auto needs = item.decl.fqn in after)
-            {
-                foreach (ref other; items)
-                {
-                    if (other.decl.fqn in *needs)
-                        visit(other);
-                }
-            }
-            placed[item.decl.fqn] = true;
-            ordered ~= item;
-        }
-
-        foreach (ref item; items)
-            visit(item);
-        return ordered;
+        if (const annotation = merged.get(autoConfigureAfter))
+            afters ~= annotation.get("value").strings ~ annotation.get("name").strings;
+        if (const annotation = merged.get(autoConfigureBefore))
+            befores ~= annotation.get("value").strings ~ annotation.get("name").strings;
     }
 
     /// Define a candidate's class (and the class's proxy), without its @Bean methods or imports; false when it is
