@@ -37,3 +37,48 @@ struct Cacheable
         return result;
     }
 }
+
+/// `@CachePut`.
+struct CachePut
+{
+    /// Alias of `cacheNames`.
+    @AliasFor("cacheNames")
+    string[] value;
+    /// Cache names.
+    @AliasFor("value")
+    string[] cacheNames;
+    /// SpEL key, condition and veto.
+    string key;
+    /// ditto
+    string condition;
+    /// ditto
+    string unless;
+}
+
+/// `@CacheEvict`.
+struct CacheEvict
+{
+    /// Alias of `cacheNames`.
+    @AliasFor("cacheNames")
+    string[] value;
+    /// Cache names.
+    @AliasFor("value")
+    string[] cacheNames;
+    /// SpEL key and condition.
+    string key;
+    /// ditto
+    string condition;
+    /// Evict every entry.
+    bool allEntries;
+}
+
+/// `@Caching`: several cache operations on one method, by kind.
+struct Caching
+{
+    /// The `@Cacheable` operations.
+    Cacheable[] cacheable;
+    /// The `@CachePut` operations.
+    CachePut[] put;
+    /// The `@CacheEvict` operations.
+    CacheEvict[] evict;
+}

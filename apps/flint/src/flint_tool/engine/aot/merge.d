@@ -29,6 +29,13 @@ struct MergedSet
 {
     /// Nearest first; one entry per type.
     Merged[] items;
+    /++
+    Every occurrence, nearest first and, among equals, in declaration order: Spring's `MergedAnnotations` stream
+    order. A type declared twice (D attaches the same UDA more than once), or reached through two composed
+    annotations, appears once per occurrence, each with its own attributes and distance. `items` keeps only the
+    nearest of each type.
+    +/
+    Merged[] occurrences;
     /// Alias conflicts, as messages for FLINT-E1103.
     string[] conflicts;
 
@@ -41,6 +48,22 @@ struct MergedSet
                 return &item.annotation;
         }
         return null;
+    }
+
+    /++
+    Every occurrence of `type`, in `occurrences` order: what Spring's `getAllMergedAnnotations` and a
+    `MergedAnnotations.stream(type)` return, for annotations whose every occurrence counts (repeated conditions,
+    composed cache operations). `get` stays the nearest one.
+    +/
+    const(Merged)[] all(string type) const
+    {
+        const(Merged)[] result;
+        foreach (ref occurrence; occurrences)
+        {
+            if (occurrence.annotation.type == type)
+                result ~= occurrence;
+        }
+        return result;
     }
 
     /// Whether `type` is present, declared or as a meta-annotation.
@@ -79,9 +102,11 @@ MergedSet merge(const Annotation[] declared, const AnnotationType[string] types)
     while (next < queue.length)
     {
         auto current = queue[next++];
-        if (result.has(current.merged.annotation.type))
-            continue;
-        result.items ~= current.merged;
+        result.occurrences ~= current.merged;
+        // Only the nearest occurrence of a type is in `items`; a later one still expands its meta-annotations, so a
+        // second composed annotation contributes its own occurrences.
+        if (!result.has(current.merged.annotation.type))
+            result.items ~= current.merged;
         const type = current.merged.annotation.type in types;
         if (type is null || current.merged.distance >= 8)
             continue;
@@ -99,6 +124,22 @@ MergedSet merge(const Annotation[] declared, const AnnotationType[string] types)
             auto normal = normalized(overridden, types, result.conflicts);
             queue ~= Pending(Merged(normal, distance), current.overrides ~ explicitAliases(normal, distance, types));
         }
+    }
+    result.conflicts = distinct(result.conflicts); // a repeated annotation reports its conflict once
+    return result;
+}
+
+// `messages` without repeats, in first-seen order.
+private string[] distinct(string[] messages)
+{
+    string[] result;
+    bool[string] seen;
+    foreach (message; messages)
+    {
+        if (message in seen)
+            continue;
+        seen[message] = true;
+        result ~= message;
     }
     return result;
 }
@@ -426,6 +467,8 @@ MergedSet clone(const MergedSet merged)
     MergedSet result;
     foreach (ref item; merged.items)
         result.items ~= Merged(cloneAnnotation(item.annotation), item.distance);
+    foreach (ref occurrence; merged.occurrences)
+        result.occurrences ~= Merged(cloneAnnotation(occurrence.annotation), occurrence.distance);
     result.conflicts = merged.conflicts.dup;
     return result;
 }

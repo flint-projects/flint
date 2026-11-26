@@ -7,7 +7,8 @@ module flint_tool.engine.aot.plan;
 
 import flint_tool.engine.aot.jpa : JpaMapping, analyzeJpa;
 import flint_tool.engine.aot.merge : MergedSet;
-import flint_tool.engine.aot.model : Annotation, AnnotationType, Method, Model, Parameter, TypeDecl, TypeRef, clone;
+import flint_tool.engine.aot.model : Annotation, AnnotationType, Method, Model, Parameter, TypeDecl,
+    TypeRef, Value, clone;
 import flint_tool.engine.aot.query : DerivedQuery;
 import std.algorithm.searching : canFind;
 
@@ -255,6 +256,15 @@ struct ExpressionPlan
     /// Modules declaring the types the code spells.
     string[] modules;
 }
+
+/// `@Caching`, which groups cache operations.
+enum string cachingAnnotation = "flint.cache.annotation.Caching";
+
+/// `@Caching`'s groups, each with the SpEL attributes its operations carry (Spring's `cacheable`, `put`, `evict`).
+immutable string[][] cachingGroups = [
+    ["cacheable", "key", "condition", "unless"], ["put", "key", "condition", "unless"],
+    ["evict", "key", "condition"]
+];
 
 /// The cache annotations whose advice builds keys from the method's arguments.
 immutable string[] cacheAnnotations = [
@@ -2364,6 +2374,39 @@ private final class Analysis
             const source = annotation.text(entry[1]);
             if (source.length)
                 result ~= ExpressionPlan(entry[0], entry[1], source);
+        }
+        if (const caching = merged.get(cachingAnnotation))
+            result ~= cachingExpressions(*caching);
+        return result;
+    }
+
+    /++
+    The SpEL attributes of the operations an `@Caching` groups, each identified by its group, its position in that
+    group and its attribute: `cacheable[0].key`, `put[1].unless`, `evict[0].condition`. The cache advice reads the
+    same groups from the merged annotation, so an expression and its operation pair by position.
+    +/
+    static ExpressionPlan[] cachingExpressions(const ref Annotation caching)
+    {
+        import std.conv : to;
+
+        ExpressionPlan[] result;
+        foreach (group; cachingGroups)
+        {
+            const operations = caching.get(group[0]);
+            if (operations.kind != Value.Kind.array)
+                continue;
+            foreach (index, ref operation; operations.items)
+            {
+                if (operation.kind != Value.Kind.annotation || operation.nested.length != 1)
+                    continue;
+                foreach (attribute; group[1 .. $])
+                {
+                    const source = operation.nested[0].text(attribute);
+                    if (source.length)
+                        result ~= ExpressionPlan(cachingAnnotation,
+                                group[0] ~ "[" ~ index.to!string ~ "]." ~ attribute, source);
+                }
+            }
         }
         return result;
     }

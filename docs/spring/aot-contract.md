@@ -729,6 +729,12 @@ SpEL is compiled to typed D at build time (`engine/aot/spel.d`); nothing interpr
 
 `@Cacheable(key, condition, unless)`, `@CacheEvict`, `@CachePut`, `@PreAuthorize`, `@PostAuthorize` and `@EventListener(condition)` use the same compiler. There `#name`, `#p0` and `#a0` are the method's arguments (typed from its signature), `#result` is its result, `#root.methodName` and `#root.args` are available, and the security root's functions (`hasRole`, `hasAnyRole`, `hasAuthority`, `isAuthenticated`, `principal`, `authentication`) are runtime calls whose results are converted where used. Each compiles to a function `Any spel_<type>_<method>_<n>(EvaluationContext context)`, listed in the method descriptor's `expressions` (contract 3), or set as `EventListenerSpec.conditionExpression`. petclinic-rest's `@PreAuthorize("hasRole(@roles.OWNER_ADMIN)")` becomes `context.rootFunction("hasRole", [Any.of((cast(Roles) context.bean("roles")).OWNER_ADMIN)])`.
 
+Inside `@Caching`, each nested operation's SpEL attributes compile too. Each `ExpressionSpec` names the
+annotation `flint.cache.annotation.Caching` and the attribute `<group>[<index>].<attribute>`: Spring's group names
+(`cacheable`, `put`, `evict`), the position within the group in declaration order, and `key`, `condition` or
+`unless`. Examples: `cacheable[1].key`, `evict[0].condition`. The cache advice reads the same groups from the merged
+annotation, so an expression pairs with its operation by position.
+
 A method carrying `@Cacheable`, `@CachePut`, `@CacheEvict` or `@Caching` also gets a container descriptor
 (`descriptorOf`, contract 3's `length`/`element` builders) for each array or collection parameter. The cache advice's
 key generator compares those arguments element by element, as Spring's `SimpleKey` does with `Arrays.deepEquals`,

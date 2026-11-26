@@ -142,6 +142,35 @@ unittest
     expect(merged.items[1].distance).toEqual(1);
 }
 
+@("all() lists every occurrence of a type, direct or composed; get() stays the nearest")
+unittest
+{
+    enum component = "flint.stereotype.Component";
+    // Declared twice: both occurrences, in declaration order, each with its own attributes.
+    const twice = mergedOf(`[{"type":"flint.stereotype.Component","modules":[],"values":{"value":"a"}},`
+            ~ `{"type":"flint.stereotype.Component","modules":[],"values":{"value":"b"}}]`);
+    expect(twice.get(component).text("value")).toEqual("a");
+    expect(twice.all(component).length).toEqual(2);
+    expect(twice.all(component)[1].annotation.text("value")).toEqual("b");
+    expect(twice.items.length).toEqual(1);
+    // Direct and composed: the direct one first (distance 0), then the meta-annotation (distance 1).
+    const mixed = mergedOf(`[{"type":"flint.stereotype.Component","modules":[],"values":{"value":"a"}},`
+            ~ `{"type":"flint.stereotype.Service","modules":[],"values":{"value":"owners"}}]`);
+    expect(mixed.get(component).text("value")).toEqual("a");
+    const both = mixed.all(component);
+    expect(both.length).toEqual(2);
+    expect(both[0].distance).toEqual(0);
+    expect(both[1].distance).toEqual(1);
+    expect(both[1].annotation.text("value")).toEqual("owners");
+    // Two composed stereotypes: one meta-annotation occurrence each.
+    const stereotypes = mergedOf(`[{"type":"flint.stereotype.Service","modules":[],"values":{"value":"x"}},`
+            ~ `{"type":"flint.stereotype.Service","modules":[],"values":{"value":"y"}}]`);
+    expect(stereotypes.all("flint.stereotype.Service").length).toEqual(2);
+    expect(stereotypes.all(component).length).toEqual(2);
+    expect(stereotypes.all(component)[1].annotation.text("value")).toEqual("y");
+    expect(stereotypes.all("m.Absent").length).toEqual(0);
+}
+
 @("a composed mapping overrides its meta-annotation's path and keeps its method")
 unittest
 {
@@ -878,6 +907,13 @@ unittest
     // A cache-advised method's array argument gets its descriptor, for SimpleKeyGenerator's element-wise keys.
     const owners = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot", "shop", "owners.d"));
     expect(owners.canFind("descriptorOf!(long[])()")).toBeTrue();
+    // @Caching's nested operations: each expression identified by group, position and attribute.
+    expect(owners.canFind(`ExpressionSpec("flint.cache.annotation.Caching", "cacheable[0].key", "#id", &spel_`))
+        .toBeTrue();
+    expect(owners.canFind(`ExpressionSpec("flint.cache.annotation.Caching", "cacheable[1].key", "#id + 1", &spel_`))
+        .toBeTrue();
+    expect(owners.canFind(`ExpressionSpec("flint.cache.annotation.Caching", "evict[0].condition", "#id > 0", &spel_`))
+        .toBeTrue();
     const data = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot", "shop", "data.d"));
     expect(data.canFind("&construct_Owner_0, true)")).toBeTrue();
     expect(data.canFind("descriptor.enumValue = &enum_OwnerStatus;")).toBeTrue();

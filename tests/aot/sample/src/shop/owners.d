@@ -2,7 +2,7 @@
 module shop.owners;
 
 import flint.beans.factory : DisposableBean;
-import flint.cache.annotation : Cacheable;
+import flint.cache.annotation : CacheEvict, Cacheable, Caching;
 import flint.jakarta.annotation : PostConstruct, PreDestroy;
 import flint.scheduling.annotation : Async;
 import flint.stereotype : Repository, Service;
@@ -60,6 +60,14 @@ import flint.transaction.annotation : Transactional;
     @Transactional(readOnly: true) @Cacheable("owners", key: "#id * 2") string findName(long id)
     {
         calls++;
+        return store.find(id);
+    }
+
+    /// Grouped cache operations (@Caching): each nested operation's SpEL compiles under its group and position.
+    @Caching(cacheable: [Cacheable("owners", key: "#id"), Cacheable("owner-names", key: "#id + 1")],
+            evict: [CacheEvict(value: ["owner-sets"], condition: "#id > 0")])
+    string findCached(long id)
+    {
         return store.find(id);
     }
 
