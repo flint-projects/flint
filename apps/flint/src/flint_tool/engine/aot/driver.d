@@ -620,12 +620,14 @@ private void rekey(const ref AotRequest request, scope const SourceModule[] sour
     }
 }
 
-/// Modules declaring the classes that the cached models' `@Import`s name.
+/// Modules declaring the classes that the cached models' `@Import`s name, and the types of `@Bean` products bound
+/// by a method-level `@ConfigurationProperties`, whose descriptors the binder needs (an engine type such as
+/// `FlintDataSource` that nothing else extracts).
 private string[] importTargets(string cache, scope const SourceModule[] sources, ref State state)
 {
-    import std.algorithm.searching : canFind;
+    import std.algorithm.searching : any, canFind;
     import flint_tool.engine.aot.model : ModuleModel;
-    import flint_tool.engine.aot.names : packageOf;
+    import flint_tool.engine.aot.names : bean, configurationProperties, packageOf;
     import flint_tool.engine.aot.plan : importedClasses;
 
     const types = cachedAnnotationTypes(cache, state);
@@ -642,6 +644,17 @@ private string[] importTargets(string cache, scope const SourceModule[] sources,
                 const moduleName = packageOf(name);
                 if (moduleName.length && !modules.canFind(moduleName))
                     modules ~= moduleName;
+            }
+            foreach (ref method; decl.methods)
+            {
+                if (!method.annotations.any!(a => a.type == bean)
+                        || !method.annotations.any!(a => a.type == configurationProperties))
+                    continue;
+                foreach (moduleName; method.returns.modules)
+                {
+                    if (!modules.canFind(moduleName))
+                        modules ~= moduleName;
+                }
             }
         }
     }

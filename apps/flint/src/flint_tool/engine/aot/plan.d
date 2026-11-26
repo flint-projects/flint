@@ -2290,13 +2290,18 @@ private final class Analysis
     void beanMethodProperties(const ref MergedSet merged, const ref Method method, ref BeanPlan definition)
     {
         propertiesOf(merged, definition);
-        if (definition.bindsProperties)
-            return;
-        if (const returned = model.type(method.returns.name))
+        if (!definition.bindsProperties)
         {
-            const typeMerged = mergedOf(*returned);
-            propertiesOf(typeMerged, definition);
+            if (const returned = model.type(method.returns.name))
+            {
+                const typeMerged = mergedOf(*returned);
+                propertiesOf(typeMerged, definition);
+            }
         }
+        // The binder needs the product's descriptor, wherever its type is declared (an engine type such as
+        // FlintDataSource included), as for an @EnableConfigurationProperties class.
+        if (definition.bindsProperties)
+            describeProperties(method.returns.name);
     }
 
     /// Whether the candidate is a configuration class whose bean methods need the configuration subclass.
