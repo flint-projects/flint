@@ -236,5 +236,9 @@
   "flint.java.util.deque": {
     "incremental_linked_bytes": 2048,
     "template_instances": 381
+  },
+  "flint.java.util.inputmismatchexception": {
+    "incremental_linked_bytes": 7124,
+    "template_instances": 244
   }
 }
