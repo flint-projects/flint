@@ -137,6 +137,11 @@ private struct State
     string[string] models;
     /// ditto
     string annotations;
+    /// This run only: interface hashes for annotation fingerprints, the sources' first, then each library module an
+    /// annotation type's description imports, found on the import paths when first needed.
+    string[string] annotationHashes;
+    /// This run only: a library annotation's declaration changed, so nothing is taken from the shared cache.
+    bool skipSharedReuse;
     /// Platform modules found on the import paths, with their interfaces (findModule).
     SourceModule[string] platform;
     /// A remembered platform module was read again this run (its source changed): the shared entry is rewritten.
@@ -249,6 +254,7 @@ AotOutcome runAot(const ref AotRequest request)
     outcome.modules = sources.length;
     addModules(state.importedModules, request.importPaths, sources, state);
     auto keys = extractionKeys(sources, request.environmentKey);
+    refreshStaleAnnotations(cache, sources, request.importPaths, state);
     string[] stale = staleModules(sources, keys, state, cache);
     if (stale.length && !extractInto(request, sources, stale, null, keys, state, outcome))
         return finish(outcome, started);
@@ -773,7 +779,7 @@ private bool extractInto(const ref AotRequest request, scope const SourceModule[
             roots[source.name] = source.user ? projectCacheOf(request) : request.sharedCache;
         }
     }
-    string[] modules = reuseShared(roots, requested, shareable, keys, cache, state, outcome);
+    string[] modules = reuseShared(roots, requested, shareable, keys, request.importPaths, cache, state, outcome);
     string[] classes = request.sharedCache.length ? sharedPresence(request, probes, state) : probes.dup;
     if (modules.length == 0 && classes.length == 0)
         return true;
@@ -784,7 +790,7 @@ private bool extractInto(const ref AotRequest request, scope const SourceModule[
     ];
     extraction.modules = modules.dup;
     extraction.classes = classes.dup;
-    auto known = knownAnnotations(cache, sources);
+    auto known = knownAnnotations(cache, sources, request.importPaths, state);
     extraction.knownAnnotations = known.keys;
     extraction.directory = buildPath(request.root, extractDirectory);
     extraction.workingDirectory = request.root;
@@ -799,6 +805,7 @@ private bool extractInto(const ref AotRequest request, scope const SourceModule[
         return false;
     }
     mkdirRecurse(buildPath(cache, "models"));
+    stampDescribed(result, request.importPaths, state);
     string[string] annotationSets; // by shared-cache directory
     foreach (index, ref model; result.models)
     {
@@ -1249,8 +1256,11 @@ private string sharedEntry(string sharedCache, string key)
 /// Take the requested modules' models from the shared cache (`keyed`: their shared-cache keys); the modules
 /// left to extract.
 private string[] reuseShared(const string[string] roots, scope const string[] requested,
-        const string[string] keyed, const string[string] keys, string cache, ref State state, ref AotOutcome outcome)
+        const string[string] keyed, const string[string] keys, scope const string[] importPaths,
+        string cache, ref State state, ref AotOutcome outcome)
 {
+    if (state.skipSharedReuse)
+        return requested.dup;
     string[] modules;
     string[string] reusedAnnotations;
     bool[string] sets;
@@ -1266,8 +1276,16 @@ private string[] reuseShared(const string[string] roots, scope const string[] re
     if (reusedAnnotations.length)
     {
         auto merged = loadAnnotations(cache);
-        foreach (type, value; reusedAnnotations)
-            merged[type] = value;
+        foreach (name, value; reusedAnnotations)
+        {
+            // A shared set holds every type its extraction compile saw, declared in other modules too: one whose
+            // modules' interfaces changed since is left out, so the next extraction describes it afresh.
+            string[] declaring;
+            string fingerprint;
+            if (readFingerprint(value, declaring, fingerprint)
+                    && fingerprint == annotationFingerprint(declaring, importPaths, state))
+                merged[name] = value;
+        }
         state.annotations = saveAnnotations(cache, merged);
     }
     return modules;
@@ -1480,12 +1498,12 @@ private void writeAtomically(string path, string text)
     rename(temporary, path);
 }
 
-/// The annotation types the describer need not describe again: those the project's cache holds, except the ones
-/// declared in the project's own modules, which an edit may change. By name, with their documents.
-private string[string] knownAnnotations(string cache, scope const SourceModule[] sources)
+/// The annotation types the describer need not describe again: those the project's cache holds whose fingerprint
+/// is current, except the ones declared in the project's own modules, which an edit may change. By name, with their
+/// documents.
+private string[string] knownAnnotations(string cache, scope const SourceModule[] sources,
+        scope const string[] importPaths, ref State state)
 {
-    import flint_tool.engine.aot.model : AnnotationType, parseAnnotationType;
-
     bool[string] userModules;
     foreach (ref source; sources)
     {
@@ -1495,17 +1513,133 @@ private string[string] knownAnnotations(string cache, scope const SourceModule[]
     string[string] known;
     foreach (name, document; loadAnnotations(cache))
     {
-        AnnotationType type;
-        string error;
-        if (!parseAnnotationType(document, type, error))
+        string[] modules;
+        string fingerprint;
+        if (!readFingerprint(document, modules, fingerprint))
             continue;
         bool user;
-        foreach (module_; type.modules)
+        foreach (module_; modules)
             user = user || (module_ in userModules) !is null;
-        if (!user)
+        if (!user && fingerprint == annotationFingerprint(modules, importPaths, state))
             known[name] = document;
     }
     return known;
+}
+
+/// Seed this run's fingerprint hashes with the sources'. When a library annotation's declaration changed (an
+/// @AliasFor added, a default changed), the cached models recorded its old shape and its users' extraction keys do
+/// not cover a module outside the closure, so every module is extracted again, with no cached or shared annotation
+/// types and no shared models.
+private void refreshStaleAnnotations(string cache, scope const SourceModule[] sources,
+        scope const string[] importPaths, ref State state)
+{
+    foreach (ref source; sources)
+        state.annotationHashes[source.name] = source.hash;
+    if (!staleAnnotations(cache, sources, importPaths, state))
+        return;
+    state.keys = null;
+    resetAnnotations(cache);
+    state.skipSharedReuse = true;
+}
+
+/// Whether a cached annotation type declared outside the project is no longer current: its modules' interfaces
+/// changed since it was described, or it was cached before fingerprints.
+private bool staleAnnotations(string cache, scope const SourceModule[] sources,
+        scope const string[] importPaths, ref State state)
+{
+    bool[string] userModules;
+    foreach (ref source; sources)
+    {
+        if (source.user)
+            userModules[source.name] = true;
+    }
+    foreach (name, document; loadAnnotations(cache))
+    {
+        string[] modules;
+        string fingerprint;
+        if (!readFingerprint(document, modules, fingerprint))
+            continue;
+        bool user;
+        foreach (module_; modules)
+            user = user || (module_ in userModules) !is null;
+        if (!user && fingerprint != annotationFingerprint(modules, importPaths, state))
+            return true;
+    }
+    return false;
+}
+
+/// An annotation type's fingerprint: the interface hashes of the modules its description imports (its declaring
+/// module among them), found on the import paths when outside the sources, "?" for one not found. Stored in the
+/// type's document as "fingerprint".
+private string annotationFingerprint(scope const string[] modules, scope const string[] importPaths, ref State state)
+{
+    import std.algorithm.sorting : sort;
+    import flint_tool.support.files : sha256Hex;
+
+    string[] names = modules.dup;
+    sort(names);
+    string text = "flint.aot.annotation-fingerprint/1";
+    foreach (name; names)
+    {
+        if (name !in state.annotationHashes)
+        {
+            SourceModule found;
+            state.annotationHashes[name] = findModule(name, importPaths, state, found) ? found.hash : "?";
+        }
+        text ~= "\n" ~ name ~ "=" ~ state.annotationHashes[name];
+    }
+    return sha256Hex(cast(const(ubyte)[]) text);
+}
+
+/// Stamp every type an extraction compile described with the fingerprint of the interfaces it was described from.
+private void stampDescribed(ref imported!"flint_tool.engine.aot.extract".ExtractionResult result,
+        scope const string[] importPaths, ref State state)
+{
+    foreach (index, ref type; result.annotationTypes)
+        result.annotationDocuments[index] = stamped(result.annotationDocuments[index],
+                annotationFingerprint(type.modules, importPaths, state));
+}
+
+/// `document` (an annotation type's JSON object) with its "fingerprint" member set to `fingerprint`.
+private string stamped(string document, string fingerprint)
+{
+    import std.json : JSONException, JSONType, JSONValue, parseJSON;
+
+    try
+    {
+        auto root = parseJSON(document);
+        if (root.type != JSONType.object)
+            return document;
+        root["fingerprint"] = JSONValue(fingerprint);
+        return root.toString;
+    }
+    catch (JSONException)
+        return document;
+}
+
+/// An annotation type document's "modules" and "fingerprint" members, from one parse; false for a document that is
+/// not an annotation type. A document stored before fingerprints reads an empty fingerprint, never current.
+private bool readFingerprint(string document, out string[] modules, out string fingerprint)
+{
+    import std.json : JSONException, JSONType, parseJSON;
+
+    try
+    {
+        const root = parseJSON(document);
+        if (root.type != JSONType.object || "name" !in root.objectNoRef)
+            return false;
+        if (const list = "modules" in root.objectNoRef)
+            if (list.type == JSONType.array)
+                foreach (ref item; list.arrayNoRef)
+                    if (item.type == JSONType.string)
+                        modules ~= item.str;
+        if (const value = "fingerprint" in root.objectNoRef)
+            if (value.type == JSONType.string)
+                fingerprint = value.str;
+        return true;
+    }
+    catch (JSONException)
+        return false;
 }
 
 private void resetAnnotations(string cache)

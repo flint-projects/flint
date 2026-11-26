@@ -549,8 +549,8 @@ unittest
     expect(spel("'abc'.length() + 1L")).toEqual(`(cast(long) (` ~ runtime ~ `spelLength("abc")) + 1L) : long`);
     // A string index reads a UTF-16 unit, as Java's charAt, with Spring's errors; a real index truncates.
     expect(spel("'abc'[1]")).toEqual(runtime ~ `spelStringIndex("abc", cast(long) (1)) : string`);
-    expect(spel("'abc'[1.7]")).toEqual(runtime ~ `spelStringIndex("abc", cast(long) (` ~ runtime
-            ~ "spelDouble(1.7))) : string");
+    expect(spel("'abc'[1.7]")).toEqual(
+            runtime ~ `spelStringIndex("abc", cast(long) (` ~ runtime ~ "spelDouble(1.7))) : string");
 }
 
 @("SpEL outside the compiled subset is reported, never interpreted at runtime")
@@ -1026,8 +1026,8 @@ unittest
     const outcome = runAot(request);
     assert(outcome.extractionErrors.length == 0, outcome.extractionErrors);
     assert(outcome.ok && outcome.diagnostics.length == 0);
-    const generated = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot", "single_candidate",
-            "app.d"));
+    const generated = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot",
+            "single_candidate", "app.d"));
     // The rank the registration gives the definition named `name`: its registration (and condition) order.
     uint rank(string name)
     {
@@ -1044,6 +1044,50 @@ unittest
     expect(rank("consumer") > rank("onBeanSingleCandidateConfiguration")).toBeTrue();
     // An unconditioned configuration keeps its scanned place, before every @Bean method.
     expect(rank("candidateProviders") < rank("alpha")).toBeTrue();
+}
+
+@("a library annotation's edited declaration reaches the AOT cache: its fingerprint, not its name, keys reuse")
+unittest
+{
+    import std.algorithm.searching : canFind;
+    import std.array : replace;
+    import std.file : readText, write;
+    import std.path : buildPath;
+    import flint_tool.engine.aot.driver : AotRequest, runAot;
+
+    const project = copyFixture("annotation-cache");
+    scope (exit)
+        remove(project);
+    const library = buildPath(project, "lib");
+    const declaration = buildPath(library, "marker", "package.d");
+    AotRequest request;
+    request.root = project;
+    request.compiler = compiler();
+    request.importPaths = [
+        "-I" ~ library, "-I" ~ buildPath(repositoryRoot(), "tests", "aot", "annotations"),
+        "-I" ~ runtimeSource()
+    ];
+    request.flags = ["-preview=dip1000"];
+    request.environmentKey = "test";
+    string markerDocument()
+    {
+        import std.json : parseJSON;
+
+        const cached = parseJSON(readText(buildPath(project, ".flint", "cache", "aot", "annotations.json")));
+        return cached["marker.Marker"].str;
+    }
+
+    auto outcome = runAot(request);
+    assert(outcome.ok && outcome.extractionErrors.length == 0, outcome.extractionErrors);
+    const before = markerDocument();
+    expect(before.canFind(`"old"`) && before.canFind(`"fingerprint"`)).toBeTrue();
+    // Edit the library declaration only: the project's sources and the annotation's name are unchanged.
+    write(declaration, readText(declaration).replace(`level = "old"`, `level = "new"`));
+    outcome = runAot(request);
+    assert(outcome.ok && outcome.extractionErrors.length == 0, outcome.extractionErrors);
+    const after = markerDocument();
+    expect(after.canFind(`"new"`)).toBeTrue();
+    expect(after.canFind(`"old"`)).toBeFalse();
 }
 
 private string[] bootConditionImports(string project, string[] runtimeImports)
