@@ -470,6 +470,7 @@ Method-level SpEL compiled to D (section 9.1), in the new leaf module `flint.eng
 | `MergedAnnotation` | `ubyte aggregateIndex` | 0 for the element, n for its nth supertype or overridden method (section 4.2) |
 | `ArgumentSpec` | `Descriptor descriptor` | `descriptorOf!T` of the parameter type; null for scalars and `string` |
 | `HandlerMapping` | `Descriptor returnDescriptor` | `descriptorOf!T` of the return type; null for scalars and `void` |
+| `MethodDescriptor` | `ubyte classAggregate` | the `aggregateIndex` of the declaring class's advice annotations, 0 when the class adds none; the other aggregates are the method's own hierarchy (`AnnotationMethodMatcher(checkInherited)`). Code generated before the field leaves it 0 even with class advice appended: rebuild before relying on it |
 
 The descriptor fields spare dispatch a by-name table lookup per request; a null one means "look up the name", so older generated code keeps working. The generator sets them for request bodies and response bodies whose types the generated tables register, so they are the same instances a lookup would find. It fills a type descriptor's `annotations` with the type's own merge as aggregate 0, then each interface's and each superclass's, in TYPE_HIERARCHY order, as `descriptorOf!T` does. Method and parameter tables hold the method's (parameter's) own merge as aggregate 0, the overridden methods' as aggregates 1..n, and, for a method, the declaring class's advice annotations as the last aggregate. Every table is sorted by aggregate and nearest first within one, so a reader taking the first match in table order gets Spring's lookup order. A handler's `ArgumentSpec.annotations` keeps the merged view.
 
@@ -803,6 +804,7 @@ need a persistence-unit owner. Unsupported mapping shapes use FLINT-E1140–E114
 | FLINT-E1116 | a generated module for a module outside `src/` would import a project module |
 | FLINT-E1117 | a `META-INF/services` provider's module is not in the build closure |
 | FLINT-E1118 | `@ConditionalOnBooleanProperty` needs exactly one of `name` or `value` |
+| FLINT-E1119 | a method has more than 255 annotation aggregates (its own, each overridden method's and the class advice), which the runtime's `ubyte` indexes cannot hold |
 
 Every diagnostic names the source file and line of the declaration that caused it.
 

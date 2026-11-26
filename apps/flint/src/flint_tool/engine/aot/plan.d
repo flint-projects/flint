@@ -218,6 +218,9 @@ struct MethodPlan
     /// declaring class's advice annotations as the last aggregate, so a first match in table order is Spring's
     /// lookup order (the method's hierarchy, then the class).
     MergedSet[] inherited;
+    /// The aggregate index of the class-level advice in `inherited`'s table (1 + its position), or 0 when the class
+    /// adds none: the generated `MethodDescriptor.classAggregate`.
+    ubyte classAggregate;
     /// Each parameter's own merged annotations (aggregate 0).
     MergedSet[] parameters;
     /// Each parameter's annotations on the overridden methods (aggregates 1..n).
@@ -609,6 +612,25 @@ private struct Candidate
     bool imported;
     /// ditto
     string[] importerTerms;
+}
+
+/// The aggregate index `count` (the method's own table is 0, then one per overridden method and the class advice), or
+/// false above `ubyte.max`, which `MergedAnnotation.aggregateIndex` and `MethodDescriptor.classAggregate` cannot hold.
+private bool aggregateIndex(size_t count, out ubyte index) pure nothrow @nogc
+{
+    if (count > ubyte.max)
+        return false;
+    index = cast(ubyte) count;
+    return true;
+}
+
+unittest
+{
+    ubyte index;
+    assert(aggregateIndex(0, index) && index == 0);
+    assert(aggregateIndex(255, index) && index == 255);
+    assert(!aggregateIndex(256, index) && index == 0); // rejected, not truncated to 0
+    assert(!aggregateIndex(1000, index));
 }
 
 /// The classes the `@Import`s on an element name: declared directly or carried by its annotations'
@@ -2343,6 +2365,13 @@ private final class Analysis
         }
         if (advice.items.length)
             result.inherited ~= advice;
+        // Aggregate indexes are ubytes in the runtime tables: reject a method with more, never truncate.
+        ubyte last;
+        if (!aggregateIndex(result.inherited.length, last))
+            error("FLINT-E1119", decl.fqn ~ "." ~ method.name ~ " has more than 255 annotation aggregates "
+                    ~ "(overridden methods plus class advice)", method.file, method.line);
+        else if (advice.items.length)
+            result.classAggregate = last;
         foreach (index, ref parameter; method.parameters)
         {
             result.parameters ~= mergedOf(parameter);

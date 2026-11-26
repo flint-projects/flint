@@ -110,6 +110,11 @@ struct MethodDescriptor
     MergedAnnotation[] annotations;
     /// The position in the declaring descriptor's `methods`.
     uint index;
+    /// The `aggregateIndex` of the declaring class's advice annotations in `annotations`, or 0 when the class adds
+    /// none. The other aggregates are the method's own (0) and its overridden methods' (Spring's TYPE_HIERARCHY on
+    /// the method alone, as `AnnotationMethodMatcher(checkInherited)` reads it). Older generated code leaves it 0
+    /// even when it appended class advice: rebuild it before relying on the field.
+    ubyte classAggregate; // after `index`, in its padding: no size change
     /// The compiled SpEL attributes of `annotations` (contract 3); empty for older generated code.
     ExpressionSpec[] expressions;
 

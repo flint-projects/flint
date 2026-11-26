@@ -913,6 +913,11 @@ private struct Emitter
                         method.method.returns.name) ~ ", " ~ parameterDescriptors(method) ~ ", " ~ mergedArray(
                         method.annotations, "        ", method.inherited) ~ ", " ~ index.to!string ~ ")";
             text ~= "    descriptor.methods = " ~ list("MethodDescriptor", methods, ",") ~ ";\n";
+            // Which aggregate is the class's advice, so a matcher can read the method's hierarchy alone.
+            foreach (index, ref method; descriptor.methods)
+                if (method.classAggregate)
+                    text ~= "    descriptor.methods[" ~ index.to!string ~ "].classAggregate = "
+                        ~ method.classAggregate.to!string ~ ";\n";
             text ~= expressionTables(descriptor, id);
         }
         if (descriptor.constructors.length)

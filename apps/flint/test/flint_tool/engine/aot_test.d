@@ -2493,6 +2493,8 @@ unittest
     // Method validation: @Validated on OwnersApi advises the controller, and @Min on the interface's parameter is in
     // the advised method's parameter descriptor.
     expect(controller.canFind(`MergedAnnotation("flint.validation.annotation.Validated"`)).toBeTrue();
+    // The class-level advice aggregate is marked, so a matcher can read the method's own hierarchy alone.
+    expect(controller.canFind("].classAggregate = ")).toBeTrue();
     expect(controller.canFind(`ParameterDescriptor("size", "int", permanent.list!(MergedAnnotation)(`)).toBeTrue();
     expect(controller.canFind(`MergedAnnotation("flint.jakarta.validation.constraints.Min", permanent.any(() { `
             ~ `flint.jakarta.validation.constraints.Min a;`)).toBeTrue();
