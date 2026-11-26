@@ -1501,9 +1501,11 @@ private final class ContextConditions : ConditionContext
         auto names = context.beanFactory.getBeanNamesForTypeErased(type);
         if (names.length == 1)
             return true;
+        // OnBeanCondition.getPrimaryBeans: a manually registered singleton has no definition, so it is never primary.
+        auto factory = context.beanFactory;
         size_t primaries;
         foreach (name; names)
-            if (context.beanFactory.getBeanDefinition(name).isPrimary())
+            if (factory.containsBeanDefinition(name) && factory.getBeanDefinition(name).isPrimary())
                 primaries++;
         return primaries == 1;
     }

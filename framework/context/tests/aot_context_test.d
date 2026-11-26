@@ -207,3 +207,42 @@ unittest
         threw = e.getMessage() == "No bean named 'missing' available";
     assert(threw);
 }
+
+private bool condition_singleRepository(ConditionContext c) @safe
+{
+    return c.hasSingleCandidate(typeNameOf!GreetingRepository);
+}
+
+private void populateSingleProbe(scope AotRegistry registry) @safe
+{
+    registry.begin(1, 1);
+    BeanDefinition probe;
+    probe.name = "probe";
+    probe.type = typeNameOf!GreetingService;
+    probe.types = [probe.type];
+    probe.create = &create_greetingService;
+    probe.condition = &condition_singleRepository;
+    registry.bean(probe);
+    registry.end();
+}
+
+unittest
+{
+    // @ConditionalOnSingleCandidate over manually registered singletons: they have no definition, so they are never
+    // primary (OnBeanCondition.getPrimaryBeans). One candidate matches; two evaluate false instead of throwing
+    // NoSuchBeanDefinitionException.
+    import flint.context.support : GenericApplicationContext;
+
+    foreach (count; [1, 2])
+    {
+        auto context = new GenericApplicationContext;
+        auto factory = context.getDefaultListableBeanFactory();
+        factory.registerSingleton("alpha", new JdbcGreetingRepository);
+        if (count == 2)
+            factory.registerSingleton("beta", new InMemoryGreetingRepository);
+        context.deferAotRegistry(&populateSingleProbe);
+        context.refresh();
+        assert(context.containsBean("probe") == (count == 1));
+        context.close();
+    }
+}
