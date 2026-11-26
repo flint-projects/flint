@@ -1,0 +1,6 @@
+[project]
+name = "canonical-name"
+version = "0.1.0"
+flint = "1.0"
+type = "executable"
+description = "Flint AOT fixture: types moved into an internal leaf keep their names through @CanonicalName."

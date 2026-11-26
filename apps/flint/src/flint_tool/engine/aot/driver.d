@@ -863,12 +863,14 @@ private bool generate(const ref AotRequest request, scope const SourceModule[] s
             input.userModules ~= source.name;
     }
     model.present = state.present.dup;
+    model.canonicalize();
     Plan plan = analyze(model, input);
     if (plan.unknownClasses.length)
     {
         if (!extractInto(request, sources, null, plan.unknownClasses, keys, state, outcome))
             return false;
         model.present = state.present.dup;
+        model.canonicalize();
         plan = analyze(model, input);
     }
     outcome.application = plan.application;

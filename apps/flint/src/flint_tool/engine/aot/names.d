@@ -115,6 +115,8 @@ enum validated = "flint.validation.annotation.Validated";
 enum eventListener = "flint.context.event.EventListener";
 /// `@ConfigurationProperties`.
 enum configurationProperties = "flint.boot.context.properties.ConfigurationProperties";
+/// engine-aot's `@CanonicalName`: the name a type keeps after moving out of its public module.
+enum canonicalNameAttribute = "flint.engine.aot.name.CanonicalName";
 /// `@EnableConfigurationProperties`.
 enum enableConfigurationProperties = "flint.boot.context.properties.EnableConfigurationProperties";
 

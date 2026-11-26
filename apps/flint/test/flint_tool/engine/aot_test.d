@@ -994,6 +994,28 @@ unittest
     expect(generated.canFind("definition.proxyDescriptor = descriptor_Greeter;")).toBeTrue();
 }
 
+@("@CanonicalName: a type moved into an internal leaf keeps its name in generated definitions and descriptors")
+unittest
+{
+    import std.algorithm.searching : canFind;
+    import std.file : readText;
+    import std.path : buildPath;
+
+    const project = copyFixture("canonical-name");
+    scope (exit)
+        remove(project);
+    const root = repositoryRoot();
+    runGeneratedStartup(project, [
+        "-I" ~ runtimeSource(), "-I" ~ buildPath(root, "tests", "aot", "annotations")
+    ], ["-I" ~ buildPath(root, "tests", "aot", "support")]);
+    const generated = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot",
+            "moved", "internal", "leaf.d"));
+    expect(generated.canFind(`"moved.MovedService"`)).toBeTrue();
+    expect(generated.canFind(`"moved.Payload"`)).toBeTrue();
+    expect(generated.canFind(`"moved.internal.leaf.MovedService"`)).toBeFalse();
+    expect(generated.canFind(`"moved.internal.leaf.DerivedService"`)).toBeTrue();
+}
+
 @("Boot web-application conditions distinguish servlet, reactive and non-web contexts")
 unittest
 {

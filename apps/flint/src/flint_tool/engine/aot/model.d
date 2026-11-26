@@ -412,6 +412,8 @@ final class Model
     AnnotationType[string] annotationTypes;
     /// Class-presence answers by fully qualified class name.
     bool[string] present;
+    /// `@CanonicalName` renames: a renamed type's canonical name by its declaring module's name for it.
+    string[string] canonicalOf;
 
     /// Add a module and its annotation types.
     void add(ModuleModel item)
@@ -424,9 +426,83 @@ final class Model
         modules ~= item;
     }
 
-    /// A type by fully qualified name, or null.
+    /// Apply engine-aot's `@CanonicalName`, as its `typeNameOf` does: a type that declares one takes that name, and so
+    /// does every exact reference to it (supertypes, fields, parameters, return types). A template instance keeps its
+    /// spelling, arguments included. Idempotent; run before planning.
+    void canonicalize()
+    {
+        import flint_tool.engine.aot.names : canonicalNameAttribute;
+
+        foreach (ref item; modules)
+        {
+            foreach (ref decl; item.types)
+            {
+                foreach (ref annotation; decl.annotations)
+                {
+                    const name = annotation.type == canonicalNameAttribute ? annotation.text("name") : null;
+                    if (name.length && name != decl.fqn)
+                        canonicalOf[decl.fqn] = name;
+                }
+            }
+        }
+        if (!canonicalOf.length)
+            return;
+        foreach (ref item; modules)
+        {
+            foreach (ref decl; item.types)
+                renameIn(decl);
+        }
+    }
+
+    private void renameIn(ref TypeDecl decl)
+    {
+        if (auto name = decl.fqn in canonicalOf)
+            decl.fqn = *name;
+        foreach (ref supertype; decl.supertypes)
+            renameIn(supertype);
+        foreach (ref field; decl.fields)
+            renameIn(field.type);
+        foreach (ref method; decl.methods)
+        {
+            renameIn(method.returns);
+            foreach (ref parameter; method.parameters)
+                renameIn(parameter.type);
+        }
+    }
+
+    // The canonical module reaches the type (it re-exports it), so generated code that spells the canonical name
+    // imports that module too.
+    private void renameIn(ref TypeRef reference)
+    {
+        import flint_tool.engine.aot.names : packageOf;
+
+        if (reference.template_.length == 0 && reference.element.length == 0)
+        {
+            if (auto name = reference.name in canonicalOf)
+            {
+                import std.algorithm.searching : canFind;
+
+                reference.name = *name;
+                if (!reference.modules.canFind(packageOf(*name)))
+                    reference.modules ~= packageOf(*name);
+            }
+        }
+        foreach (ref supertype; reference.supertypes)
+        {
+            if (auto name = supertype in canonicalOf)
+                supertype = *name;
+        }
+        foreach (ref element; reference.element)
+            renameIn(element);
+        foreach (ref argument; reference.arguments)
+            renameIn(argument);
+    }
+
+    /// A type by fully qualified name (its canonical name, or the name its declaring module gives it), or null.
     const(TypeDecl)* type(string fqn) const
     {
+        if (auto name = fqn in canonicalOf)
+            fqn = *name;
         foreach (ref item; modules)
         {
             foreach (ref decl; item.types)
