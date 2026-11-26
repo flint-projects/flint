@@ -149,3 +149,15 @@ class OrderAutoConfigureASeedA3
 class OrderAutoConfigureAutoConfigureASeedG4
 {
 }
+
+/// Follows C by name through @AutoConfiguration(afterName) (Flint AOT's own case, beside the pinned typed ones).
+@AutoConfiguration(afterName: ["auto_order_candidates.configs.AutoConfigureC"])
+class AutoConfigureAfterNamedC
+{
+}
+
+/// Precedes X by name through @AutoConfiguration(beforeName).
+@AutoConfiguration(beforeName: ["auto_order_candidates.configs.AutoConfigureX"])
+class AutoConfigureZzBeforeNamedX
+{
+}

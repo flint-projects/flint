@@ -1571,6 +1571,16 @@ unittest
     ]);
 }
 
+@("@AutoConfiguration's afterName and beforeName order as its after and before do")
+unittest
+{
+    expectAutoConfigurationRanks(["AutoConfigureAfterNamedC", "AutoConfigureC"], [
+        "AutoConfigureC", "AutoConfigureAfterNamedC"
+    ]);
+    expectAutoConfigurationRanks(["AutoConfigureX", "AutoConfigureZzBeforeNamedX"],
+            ["AutoConfigureZzBeforeNamedX", "AutoConfigureX"]);
+}
+
 @("AutoConfigurationSorterTests.byAutoConfigureBefore")
 unittest
 {

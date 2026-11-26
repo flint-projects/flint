@@ -1533,10 +1533,11 @@ private final class Analysis
     {
         import flint_tool.engine.aot.names : autoConfiguration, autoConfigureAfter, autoConfigureBefore;
 
+        // @AutoConfiguration's after/before and afterName/beforeName alias @AutoConfigureAfter/Before's value and name.
         if (const annotation = merged.get(autoConfiguration))
         {
-            afters ~= annotation.get("after").strings;
-            befores ~= annotation.get("before").strings;
+            afters ~= annotation.get("after").strings ~ annotation.get("afterName").strings;
+            befores ~= annotation.get("before").strings ~ annotation.get("beforeName").strings;
         }
         if (const annotation = merged.get(autoConfigureAfter))
             afters ~= annotation.get("value").strings ~ annotation.get("name").strings;
