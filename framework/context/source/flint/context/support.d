@@ -35,7 +35,7 @@ register `BeanPostProcessor`s, initialize the event multicaster, `onRefresh()`, 
 +/
 module flint.context.support;
 
-import flint.beans.factory : BeanDefinitionStoreException, BeanFactory, ListableBeanFactory;
+import flint.beans.factory : BeanDefinitionStoreException, BeanFactory, HierarchicalBeanFactory, ListableBeanFactory;
 import flint.beans.factory.config : BeanDefinition, BeanFactoryPostProcessor, BeanPostProcessor,
     ConfigurableListableBeanFactory;
 import flint.beans.factory.support : BeanDefinitionRegistry, DefaultListableBeanFactory, RootBeanDefinition;
@@ -54,7 +54,7 @@ import flint.core.env : ConfigurableEnvironment, Environment, Profiles, Standard
 import flint.core.io : DefaultResourceLoader, Resource, ResourceLoader;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.bean : AotBeanDefinition = BeanDefinition, AotBeanFactory = BeanFactory;
-import flint.engine.aot.condition : ConditionContext, propertyMatches;
+import flint.engine.aot.condition : BeanSearch, ConditionContext, propertyMatches;
 import flint.engine.aot.descriptor : Descriptor, DescriptorTable, MergedAnnotation;
 import flint.engine.aot.event : EventListenerSpec;
 import flint.engine.aot.mapping : ExceptionHandlerSpec, HandlerMapping;
@@ -1486,28 +1486,101 @@ private final class ContextConditions : ConditionContext
         return propertyMatches(present, present ? environment.getProperty(name) : null, havingValue, matchIfMissing);
     }
 
-    bool hasBeanOfType(string type)
+    bool hasBeanOfType(string type, BeanSearch search = BeanSearch.all)
     {
-        return context.beanFactory.getBeanNamesForTypeErased(type).length != 0;
+        return beanNamesForType(type, search).length != 0;
     }
 
-    bool hasBeanNamed(string name)
+    bool hasBeanNamed(string name, BeanSearch search = BeanSearch.all)
     {
-        return context.beanFactory.containsBean(name);
+        auto factory = searchedFactory(search);
+        if (factory is null)
+            return false;
+        if (search == BeanSearch.current)
+            return localContains(factory, name);
+        return factory.containsBean(name);
     }
 
-    bool hasSingleCandidate(string type)
+    bool hasSingleCandidate(string type, BeanSearch search = BeanSearch.all)
     {
-        auto names = context.beanFactory.getBeanNamesForTypeErased(type);
+        auto names = beanNamesForType(type, search);
         if (names.length == 1)
             return true;
         // OnBeanCondition.getPrimaryBeans: a manually registered singleton has no definition, so it is never primary.
-        auto factory = context.beanFactory;
         size_t primaries;
         foreach (name; names)
-            if (factory.containsBeanDefinition(name) && factory.getBeanDefinition(name).isPrimary())
-                primaries++;
+            if (auto definition = findDefinition(searchedFactory(search), name, search != BeanSearch.current))
+                if (definition.isPrimary())
+                    primaries++;
         return primaries == 1;
+    }
+
+    // OnBeanCondition: ANCESTORS starts at the parent factory, the others at the context's own.
+    private BeanFactory searchedFactory(BeanSearch search)
+    {
+        if (search != BeanSearch.ancestors)
+            return context.beanFactory;
+        auto parent = context.beanFactory.getParentBeanFactory();
+        Assert.isInstanceOf!ListableBeanFactory(parent, "Unable to use SearchStrategy.ANCESTORS");
+        return parent;
+    }
+
+    // BeanFactoryUtils.beanNamesForTypeIncludingAncestors for ALL and ANCESTORS (a child's local bean shadows a
+    // parent's of the same name); the local factory's names alone for CURRENT.
+    private string[] beanNamesForType(string type, BeanSearch search)
+    {
+        string[] names;
+        for (auto factory = searchedFactory(search); factory !is null; factory = parentOf(factory))
+        {
+            auto listable = cast(ListableBeanFactory) factory;
+            if (listable is null)
+                break;
+            foreach (name; listable.getBeanNamesForTypeErased(type))
+                if (!contains(names, name) && !shadowedBelow(searchedFactory(search), factory, name))
+                    names ~= name;
+            if (search == BeanSearch.current)
+                break;
+        }
+        return names;
+    }
+
+    // OnBeanCondition.findBeanDefinition: the definition in the first factory along the search that has one.
+    private BeanDefinition findDefinition(BeanFactory start, string name, bool considerHierarchy)
+    {
+        for (auto factory = start; factory !is null; factory = considerHierarchy ? parentOf(factory) : null)
+            if (auto configurable = cast(ConfigurableListableBeanFactory) factory)
+                if (configurable.containsBeanDefinition(name))
+                    return configurable.getBeanDefinition(name);
+        return null;
+    }
+
+    private static BeanFactory parentOf(BeanFactory factory)
+    {
+        auto hierarchical = cast(HierarchicalBeanFactory) factory;
+        return hierarchical is null ? null : hierarchical.getParentBeanFactory();
+    }
+
+    private static bool localContains(BeanFactory factory, string name)
+    {
+        auto hierarchical = cast(HierarchicalBeanFactory) factory;
+        return hierarchical is null ? factory.containsBean(name) : hierarchical.containsLocalBean(name);
+    }
+
+    // Whether a factory between `start` (inclusive) and `owner` (exclusive) holds `name` locally.
+    private static bool shadowedBelow(BeanFactory start, BeanFactory owner, string name)
+    {
+        for (auto factory = start; factory !is null && factory !is owner; factory = parentOf(factory))
+            if (localContains(factory, name))
+                return true;
+        return false;
+    }
+
+    private static bool contains(string[] names, string name)
+    {
+        foreach (candidate; names)
+            if (candidate == name)
+                return true;
+        return false;
     }
 
     bool isWebApplication(string type)

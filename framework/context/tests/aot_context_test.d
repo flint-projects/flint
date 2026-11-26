@@ -6,7 +6,7 @@ import flint.context.event : ContextRefreshedEvent;
 import flint.core.env : MapPropertySource, StandardEnvironment;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.bean : BeanDefinition, BeanFactory;
-import flint.engine.aot.condition : ConditionContext;
+import flint.engine.aot.condition : BeanSearch, ConditionContext;
 import flint.engine.aot.event : EventListenerSpec;
 import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.registry : AotRegistry;
@@ -245,4 +245,97 @@ unittest
         assert(context.containsBean("probe") == (count == 1));
         context.close();
     }
+}
+
+private final class SearchProbe
+{
+}
+
+private Object create_searchProbe(BeanFactory) @safe
+{
+    return new SearchProbe;
+}
+
+private enum string repositoryType = typeNameOf!JdbcGreetingRepository;
+
+private bool namedAll(ConditionContext c) @safe => c.hasBeanNamed("foo");
+private bool namedCurrent(ConditionContext c) @safe => c.hasBeanNamed("foo", BeanSearch.current);
+private bool namedAncestors(ConditionContext c) @safe => c.hasBeanNamed("foo", BeanSearch.ancestors);
+private bool typeAll(ConditionContext c) @safe => c.hasBeanOfType(repositoryType);
+private bool typeCurrent(ConditionContext c) @safe => c.hasBeanOfType(repositoryType, BeanSearch.current);
+private bool typeAncestors(ConditionContext c) @safe => c.hasBeanOfType(repositoryType, BeanSearch.ancestors);
+private bool singleAll(ConditionContext c) @safe => c.hasSingleCandidate(repositoryType);
+private bool singleCurrent(ConditionContext c) @safe => c.hasSingleCandidate(repositoryType, BeanSearch.current);
+
+private void populateSearchProbes(scope AotRegistry registry) @safe
+{
+    static BeanDefinition probe(string name, bool function(ConditionContext) @safe condition) @safe
+    {
+        BeanDefinition d;
+        d.name = name;
+        d.type = typeNameOf!SearchProbe;
+        d.types = [d.type];
+        d.create = &create_searchProbe;
+        d.condition = condition;
+        return d;
+    }
+
+    registry.begin(1, 1);
+    registry.bean(probe("namedAll", &namedAll));
+    registry.bean(probe("namedCurrent", &namedCurrent));
+    registry.bean(probe("namedAncestors", &namedAncestors));
+    registry.bean(probe("typeAll", &typeAll));
+    registry.bean(probe("typeCurrent", &typeCurrent));
+    registry.bean(probe("typeAncestors", &typeAncestors));
+    registry.bean(probe("singleAll", &singleAll));
+    registry.bean(probe("singleCurrent", &singleCurrent));
+    registry.end();
+}
+
+unittest
+{
+    // Spring Boot SearchStrategy on bean conditions: ALL searches the context and its ancestors, CURRENT the context
+    // only, ANCESTORS the parents only (OnBeanCondition, ConditionalOnMissingBeanTests.hierarchyNotConsidered).
+    import flint.context.support : GenericApplicationContext;
+
+    auto parent = new GenericApplicationContext;
+    parent.getDefaultListableBeanFactory().registerSingleton("foo", new JdbcGreetingRepository);
+    parent.refresh();
+    scope (exit)
+        parent.close();
+    auto child = new GenericApplicationContext;
+    child.setParent(parent);
+    child.deferAotRegistry(&populateSearchProbes);
+    child.refresh();
+    scope (exit)
+        child.close();
+
+    foreach (name; ["namedAll", "namedAncestors", "typeAll", "typeAncestors", "singleAll"])
+        assert(child.containsLocalBean(name), name);
+    foreach (name; ["namedCurrent", "typeCurrent", "singleCurrent"])
+        assert(!child.containsLocalBean(name), name);
+}
+
+unittest
+{
+    // ANCESTORS needs a parent bean factory, as Spring's Assert.isInstanceOf in OnBeanCondition requires.
+    import flint.context.support : GenericApplicationContext;
+    import std.exception : assertThrown;
+
+    static void populate(scope AotRegistry registry) @safe
+    {
+        BeanDefinition d;
+        d.name = "orphanProbe";
+        d.type = typeNameOf!SearchProbe;
+        d.types = [d.type];
+        d.create = &create_searchProbe;
+        d.condition = &namedAncestors;
+        registry.begin(1, 1);
+        registry.bean(d);
+        registry.end();
+    }
+
+    auto context = new GenericApplicationContext;
+    context.deferAotRegistry(&populate);
+    assertThrown!(imported!"flint.java.lang".IllegalArgumentException)(context.refresh());
 }
