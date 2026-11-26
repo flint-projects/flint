@@ -8470,7 +8470,6 @@
       "org/springframework/security/crypto/encrypt/RsaSecretEncryptorTests.java",
       "org/springframework/security/crypto/factory/PasswordEncoderFactoriesTests.java",
       "org/springframework/security/crypto/keygen/Base64StringKeyGeneratorTests.java",
-      "org/springframework/security/crypto/keygen/KeyGeneratorsTests.java",
       "org/springframework/security/crypto/password/AbstractPasswordEncoderTests.java",
       "org/springframework/security/crypto/password/AbstractPasswordEncoderValidationTests.java",
       "org/springframework/security/crypto/password/AbstractValidatingPasswordEncoderTests.java",

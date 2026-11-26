@@ -109,8 +109,18 @@
       "status": "deferred"
     },
     "org/springframework/security/crypto/keygen/KeyGeneratorsTests.java": {
-      "phase": "2",
-      "status": "deferred"
+      "d": "security/security-crypto/tests/key_generators_test.d",
+      "methods": {
+        "ported": [
+          "secureRandom",
+          "string"
+        ],
+        "skipped": {
+          "secureRandomCustomLength": "The custom length factory needs the ported NegativeArraySizeException.",
+          "shared": "The shared custom length factory needs the ported NegativeArraySizeException."
+        }
+      },
+      "status": "partial"
     },
     "org/springframework/security/crypto/password/AbstractPasswordEncoderTests.java": {
       "phase": "2",

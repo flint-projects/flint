@@ -198,7 +198,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | openjdk@21.0.13 | 2,887 | 1,311 | 0 | 1,963 | 12,260 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
-| security | spring-security@7.2.0 | 551 | 33 | 0 | 88 | 11,741 |
+| security | spring-security@7.2.0 | 559 | 33 | 0 | 88 | 11,733 |
 
 ## Known gaps
 
@@ -12581,7 +12581,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | org.springframework.security.crypto.bcrypt | 14 | 0 |
 | org.springframework.security.crypto.codec | 7 | 0 |
 | org.springframework.security.crypto.encrypt | 105 | 0 |
-| org.springframework.security.crypto.keygen | 16 | 0 |
+| org.springframework.security.crypto.keygen | 8 | 0 |
 | org.springframework.security.crypto.password | 42 | 0 |
 | org.springframework.security.crypto.password4j | 23 | 0 |
 | org.springframework.security.crypto.scrypt | 7 | 0 |
