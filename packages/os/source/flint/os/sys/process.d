@@ -93,6 +93,32 @@ package(flint.os):
         }
     }
 
+    /// The inherited environment, as std.process's `environment.toAA` reads it on POSIX: an entry without `=` is
+    /// skipped and the first definition of a name wins. Read directly, without std.process, whose archive member pulls
+    /// std.socket and std.net.curl into every application's link (playbook S-9).
+    // SAFETY: environ is the C library's null-terminated array of NUL-terminated strings, read only on this thread
+    // during the call; every entry is read up to its terminator and copied, and no pointer into it is kept.
+    string[string] inheritedEnvironment() @trusted nothrow
+    {
+        import core.stdc.string : strlen;
+        import core.sys.posix.unistd : environ;
+
+        string[string] variables;
+        for (const(char*)* entry = environ; entry !is null && *entry !is null; ++entry)
+        {
+            const text = (*entry)[0 .. strlen(*entry)];
+            foreach (i, c; text)
+                if (c == '=')
+                {
+                    const name = text[0 .. i].idup;
+                    if (name !in variables)
+                        variables[name] = text[i + 1 .. $].idup;
+                    break;
+                }
+        }
+        return variables;
+    }
+
     // SAFETY: Positive descriptors are owned by this call's child or parent scope.
     void closeFd(ref int descriptor) @trusted nothrow @nogc
     {

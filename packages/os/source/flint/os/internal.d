@@ -8,9 +8,20 @@ import flint.os.sys.process : Child, childExited, closeChildPipes, closeFd, drai
     validateWaitPolicy, waitForOutput;
 import flint.os.sys.threads : joinThread, startThread;
 import flint.os.types : ExitStatus, OutputSink, ProcessOptions;
-import std.process : environment;
 
 @safe:
+
+version (Windows)
+{
+    import std.process : environment;
+
+    private string[string] inheritedEnvironment()
+    {
+        return environment.toAA();
+    }
+}
+else
+    import flint.os.sys.process : inheritedEnvironment;
 
 private enum maxStringBytes = 131_071;
 private enum maxVectorBytes = 2 * 1024 * 1024;
@@ -78,7 +89,7 @@ private Result!string prepareEnvironment(ProcessOptions options, ref string[] en
 
     string[string] variables;
     if (options.inheritEnvironment)
-        variables = environment.toAA();
+        variables = inheritedEnvironment();
     foreach (ref item; options.environment)
     {
         if (item.name.length == 0 || !validNativeString(item.name, true) || !validNativeString(item.value))

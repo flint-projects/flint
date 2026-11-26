@@ -16,6 +16,29 @@ version (Posix)
         assert(exited.ok && exited.value.code == 127 && !exited.value.signalled && !exited.value.timedOut);
     }
 
+    @("the inherited environment reads environ as std.process's toAA does, and a child inherits it")
+    unittest
+    {
+        import core.sys.posix.stdlib : setenv, unsetenv;
+        import flint.os.sys.process : inheritedEnvironment;
+        import std.process : environment;
+
+        assert(setenv("FLINT_INHERITED_TEST", "a=b c", 1) == 0);
+        scope (exit)
+            unsetenv("FLINT_INHERITED_TEST");
+        auto variables = inheritedEnvironment();
+        assert(variables == environment.toAA());
+        assert(variables["FLINT_INHERITED_TEST"] == "a=b c");
+
+        Context context;
+        ProcessOptions options;
+        options.environment = [EnvVar("FLINT_OVERRIDE_TEST", "set")];
+        const script = "printf '%s|%s' \"$FLINT_INHERITED_TEST\" \"$FLINT_OVERRIDE_TEST\"";
+        const result = run(context, ["/bin/sh", "-c", script], options);
+        assert(result.ok, result.error.message);
+        assert(result.value.stdoutBytes == cast(ubyte[]) "a=b c|set");
+    }
+
     @("argv, scoped environment and child working directory reach the executable directly")
     unittest
     {
