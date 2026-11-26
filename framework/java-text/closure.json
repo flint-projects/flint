@@ -20,6 +20,7 @@
           "flint.java.util",
           "flint.java.util.calendar",
           "flint.java.util.date",
+          "flint.java.util.internal.gregorian",
           "flint.java.util.timezone"
         ],
         "source": "closure/date-format.d"
