@@ -709,6 +709,8 @@ private final class Analysis
     bool[string] decided;
     /// Importing classes of each imported class.
     string[][string] importersOf;
+    /// Importing classes in discovery order, for their registered annotation metadata.
+    string[] descriptorImporters;
     /// Modules whose types are described.
     bool[string] described;
     /// Types `describeProperties` has visited.
@@ -810,6 +812,7 @@ private final class Analysis
             if (scanned(name))
                 describeOnce(name);
         }
+        describeImporters();
         compileMethodExpressions();
         markDescribed();
         planContainers();
@@ -1604,12 +1607,27 @@ private final class Analysis
             const decl = model.type(name);
             if (decl is null)
                 continue;
-            foreach (imported; importsOf(*decl))
+            const imports = importsOf(*decl);
+            if (imports.length)
+                descriptorImporters ~= name;
+            foreach (imported; imports)
             {
                 if (!importersOf.get(imported, null).canFind(name))
                     importersOf[imported] ~= name;
                 pending ~= imported;
             }
+        }
+    }
+
+    /// Publish metadata for defined importers so imported configurations can read their annotations.
+    void describeImporters()
+    {
+        foreach (name; descriptorImporters)
+        {
+            if (name !in definedClasses)
+                continue;
+            const decl = model.type(name);
+            addDescriptor(moduleFor(decl.module_), descriptorShell(*decl, mergedOf(*decl)));
         }
     }
 

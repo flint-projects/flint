@@ -1410,6 +1410,9 @@ unittest
     // @Import on an implemented interface.
     expect(things.canFind(`definition.name = "shared_.things.MarkedConfig";`)).toBeTrue();
     expect(things.canFind(`return (c.hasBeanNamed("gammaConfig"));`)).toBeTrue();
+    // Imported configurations can inspect both direct and inherited importing metadata.
+    expect(configs.count(`registry.descriptor(descriptor_AlphaConfig);`)).toEqual(1);
+    expect(configs.count(`registry.descriptor(descriptor_GammaConfig);`)).toEqual(1);
 }
 
 /// The rank of the definition named `name` in `text`.
