@@ -736,7 +736,8 @@ annotation `flint.cache.annotation.Caching` and the attribute `<group>[<index>].
 annotation, so an expression pairs with its operation by position.
 
 A method carrying `@Cacheable`, `@CachePut`, `@CacheEvict` or `@Caching` also gets a container descriptor
-(`descriptorOf`, contract 3's `length`/`element` builders) for each array or collection parameter. The cache advice's
+(`descriptorOf`, contract 3's `length`/`element` builders) for each array or collection parameter, and for every
+container nested in it (`int[]` for an `int[][]` parameter, `List!int` for `List!(List!int)`). The cache advice's
 key generator compares those arguments element by element, as Spring's `SimpleKey` does with `Arrays.deepEquals`,
 through the descriptors it resolves once per advised method.
 

@@ -2356,7 +2356,7 @@ private final class Analysis
         // through their descriptors' length/element builders: register one for each such parameter.
         if (merged.hasAny(cacheAnnotations))
             foreach (ref parameter; method.parameters)
-                containerArgument(decl, parameter.type);
+                containerArgument(decl, parameter.type, true);
         return result;
     }
 
@@ -2982,18 +2982,28 @@ private final class Analysis
 
     /// A handler argument typed `Optional!T`, `List!T`, `Set!T` or an array is converted by the binder through
     /// its descriptor (`wrap`, `fromElements`): register `descriptorOf` for it, as for bound properties.
-    void containerArgument(const ref TypeDecl decl, const ref TypeRef type)
+    /// With `components`, also each nested container type it holds (`long[]` for `long[][]`, `List!int` for
+    /// `List!(List!int)`): cache key generation walks arguments element by element, so every level needs its
+    /// descriptor even when nothing else names it.
+    void containerArgument(const ref TypeDecl decl, const ref TypeRef type, bool components = false)
     {
         import std.algorithm.searching : canFind, endsWith;
 
         if (type.name == "string" || !(type.name.canFind("!(") || type.name.endsWith("[]")))
             return;
         auto target = &moduleFor(decl.module_);
-        if (target.containerDescriptors.canFind(type.name))
+        if (!target.containerDescriptors.canFind(type.name))
+        {
+            target.containerDescriptors ~= type.name;
+            target.containerModules ~= modulesOf(type);
+            createdContainers[type.name] = true;
+        }
+        if (!components)
             return;
-        target.containerDescriptors ~= type.name;
-        target.containerModules ~= modulesOf(type);
-        createdContainers[type.name] = true;
+        foreach (ref element; type.element)
+            containerArgument(decl, element, true);
+        foreach (ref argument; type.arguments)
+            containerArgument(decl, argument, true);
     }
 
     long statusCode(const ref imported!"flint_tool.engine.aot.model".Annotation status)

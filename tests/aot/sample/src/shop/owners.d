@@ -81,6 +81,15 @@ import flint.transaction.annotation : Transactional;
         return names;
     }
 
+    /// Advised with a nested array: each level gets its descriptor (int[][] and int[]), for element-wise keys.
+    @Cacheable("owner-grid") size_t countCells(int[][] grid)
+    {
+        size_t cells;
+        foreach (row; grid)
+            cells += row.length;
+        return cells;
+    }
+
     /// Whether @PostConstruct ran; read through a method, since a proxy's own fields are never initialized.
     bool isReady()
     {

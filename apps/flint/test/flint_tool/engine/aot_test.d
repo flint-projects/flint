@@ -907,6 +907,9 @@ unittest
     // A cache-advised method's array argument gets its descriptor, for SimpleKeyGenerator's element-wise keys.
     const owners = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot", "shop", "owners.d"));
     expect(owners.canFind("descriptorOf!(long[])()")).toBeTrue();
+    // A nested array gets a descriptor for every level, the inner one too when nothing else names it.
+    expect(owners.canFind("descriptorOf!(int[][])()")).toBeTrue();
+    expect(owners.canFind("descriptorOf!(int[])()")).toBeTrue();
     // @Caching's nested operations: each expression identified by group, position and attribute.
     expect(owners.canFind(`ExpressionSpec("flint.cache.annotation.Caching", "cacheable[0].key", "#id", &spel_`))
         .toBeTrue();
