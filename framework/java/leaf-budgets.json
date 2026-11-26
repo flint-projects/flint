@@ -86,5 +86,9 @@
   "flint.java.lang.thread": {
     "incremental_linked_bytes": 11022,
     "template_instances": 346
+  },
+  "flint.java.util.function_.function_": {
+    "incremental_linked_bytes": 933,
+    "template_instances": 41
   }
 }
