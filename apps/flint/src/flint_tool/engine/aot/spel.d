@@ -674,8 +674,11 @@ private struct Parser
     {
         if (target.type.length > 2 && target.type[$ - 2 .. $] == "[]")
             return Compiled("(" ~ target.code ~ ")[cast(size_t) " ~ numericOf(key).code ~ "]", target.type[0 .. $ - 2]);
+        // Java's charAt over UTF-16 units (not a UTF-8 byte), with Spring's errors; the index truncates toward zero,
+        // as Spring's Number-to-Integer conversion does. A string index operand is not compiled yet.
         if (target.type == "string")
-            return Compiled("(" ~ target.code ~ ")[cast(size_t) " ~ numericOf(key).code ~ " .. $][0 .. 1]", "string");
+            return Compiled(runtime ~ "spelStringIndex(" ~ target.code ~ ", cast(long) (" ~ numericOf(key).code
+                    ~ "))", "string");
         fail("indexing `" ~ target.type ~ "` is not supported yet");
         return target;
     }

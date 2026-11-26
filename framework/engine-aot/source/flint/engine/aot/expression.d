@@ -33,6 +33,66 @@ interface EvaluationContext
 /// An expression compiled by Flint AOT.
 alias CompiledExpression = Any function(EvaluationContext context) @safe;
 
+/// A compiled expression's evaluation failure, with Spring's `SpelMessage` code and text (`EL1026E: ...`); code 0
+/// for a Java exception the interpreter would let through (`StringIndexOutOfBoundsException`). The SpEL API layer
+/// translates it into `SpelEvaluationException`.
+final class CompiledSpelException : Exception
+{
+    /// `SpelMessage`'s code: 1026 is STRING_INDEX_OUT_OF_BOUNDS, 1001 TYPE_CONVERSION_ERROR.
+    int code;
+
+    ///
+    this(int code, string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(message, file, line);
+        this.code = code;
+    }
+}
+
+/++
+SpEL's `text[index]`: the UTF-16 unit at `index`, as a one-character string, as Spring's `StringIndexingValueRef`
+reads it (`utf16UnitAt`: either half of a supplementary character reads as U+FFFD). The index has already been
+truncated toward zero, as Spring's Number-to-Integer conversion does. Past the end, EL1026E. A negative index fails
+in Java's `charAt`, and an index outside `int` in the conversion (EL1001E).
++/
+string spelStringIndex(string text, long index)
+{
+    import flint.engine.aot.text : decimal, utf16UnitAt;
+
+    if (index < int.min || index > int.max)
+        throw new CompiledSpelException(1001, "EL1001E: Type conversion problem, cannot convert from java.lang.Long "
+                ~ "to java.lang.Integer");
+    size_t units;
+    if (index >= 0)
+        if (auto unit = utf16UnitAt(text, cast(size_t) index, units))
+            return unit;
+    if (index < 0)
+        cast(void) utf16UnitAt(text, size_t.max, units);
+    if (index < 0)
+        throw new CompiledSpelException(0, "Index " ~ decimal(index) ~ " out of bounds for length " ~ decimal(units));
+    throw new CompiledSpelException(1026, "EL1026E: The string has '" ~ decimal(units) ~ "' characters, index '"
+            ~ decimal(index) ~ "' is invalid");
+}
+
+unittest
+{
+    assert(spelStringIndex("abc", 1) == "b");
+    assert(spelStringIndex("x\U0001F600y", 1) == "\uFFFD" && spelStringIndex("x\U0001F600y", 3) == "y");
+    string message(long index)
+    {
+        try
+            cast(void) spelStringIndex("abc", index);
+        catch (CompiledSpelException e)
+            return e.msg;
+        return null;
+    }
+
+    assert(message(3) == "EL1026E: The string has '3' characters, index '3' is invalid");
+    assert(message(-1) == "Index -1 out of bounds for length 3");
+    assert(message(cast(long) int.max + 1) == "EL1001E: Type conversion problem, cannot convert from java.lang.Long "
+            ~ "to java.lang.Integer");
+}
+
 /++
 A `double` literal of compiled SpEL, opaque to constant folding. DMD folds floating-point constants at 80-bit
 precision, so a folded `0.1 + 0.2` would print as 0.3 instead of Java's 0.30000000000000004. Every real literal goes

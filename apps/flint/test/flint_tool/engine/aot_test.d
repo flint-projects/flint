@@ -547,6 +547,10 @@ unittest
     expect(spel("1e3 + 2d")).toEqual("(" ~ runtime ~ "spelDouble(1e3) + " ~ runtime ~ "spelDouble(2.0)) : double");
     expect(spel("-0x7F")).toEqual("(-0x7F) : int");
     expect(spel("'abc'.length() + 1L")).toEqual(`(cast(long) (cast(int) ("abc").length) + 1L) : long`);
+    // A string index reads a UTF-16 unit, as Java's charAt, with Spring's errors; a real index truncates.
+    expect(spel("'abc'[1]")).toEqual(runtime ~ `spelStringIndex("abc", cast(long) (1)) : string`);
+    expect(spel("'abc'[1.7]")).toEqual(runtime ~ `spelStringIndex("abc", cast(long) (` ~ runtime
+            ~ "spelDouble(1.7))) : string");
 }
 
 @("SpEL outside the compiled subset is reported, never interpreted at runtime")
@@ -557,6 +561,7 @@ unittest
     expect(spelError("@nobody").canFind("no bean named `nobody`")).toBeTrue();
     expect(spelError("@clock.later()").canFind("has no method `later`")).toBeTrue();
     expect(spelError("'a' - 1").canFind("is not a number")).toBeTrue();
+    expect(spelError("'abc'['1']").canFind("is not a number")).toBeTrue(); // a string index operand: not yet
     expect(spelError("#id > ").canFind("ends early")).toBeTrue();
     expect(spelError("names.?[length() > 1]").length > 0).toBeTrue();
     expect(spelError("2147483648").canFind("cannot be parsed as an int")).toBeTrue();
