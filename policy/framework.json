@@ -2389,6 +2389,46 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-security": {
+   "directory": "framework/java-security",
+   "module": "flint.java.security",
+   "java_types": [
+    "java.security.DigestException",
+    "java.security.GeneralSecurityException",
+    "java.security.MessageDigest",
+    "java.security.MessageDigestSpi",
+    "java.security.NoSuchAlgorithmException",
+    "java.security.ProviderException"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "unsafe": ["flint.java.security.ffi.digest"],
+   "dependencies": [
+    "java"
+   ],
+   "bench": {
+    "fixture": "framework/java-security/bench",
+    "baseline": "framework/java-security/bench/baseline",
+    "edit_source": "framework/java-security/source/flint/java/security/messagedigest.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "compiler_peak_rss_bytes": 536870912,
+    "incremental_linked_bytes": 18687,
+    "template_instances": 550
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
   "java-time": {
    "directory": "framework/java-time",
    "module": "flint.java.time.period",

@@ -1,0 +1,7 @@
+name "probe-java-security"
+targetType "executable"
+sourcePaths "source"
+targetPath "build"
+targetName "probe-java-security"
+dflags "-preview=dip1000"
+dependency "flint:java-security" path="../../.."

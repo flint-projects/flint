@@ -6889,6 +6889,16 @@
       "java/util/regex/SplitWithDelimitersTest.java",
       "java/util/regex/whitebox/GraphemeTest.java"
     ],
+    "java-security": [
+      "java/security/MessageDigest/ArgumentSanity.java",
+      "java/security/MessageDigest/ByteBuffers.java",
+      "java/security/MessageDigest/TestCloneable.java",
+      "java/security/MessageDigest/TestDigestIOStream.java",
+      "java/security/MessageDigest/TestDisabledAlgorithms.java",
+      "java/security/MessageDigest/TestSameLength.java",
+      "java/security/MessageDigest/TestSameValue.java",
+      "java/security/MessageDigest/ThreadSafetyTest.java"
+    ],
     "java-text": [
       "java/text/Format/DateFormat/Bug4322313.java",
       "java/text/Format/DateFormat/Bug4396385.java",

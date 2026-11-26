@@ -1,0 +1,6 @@
+name "probe-java-security-baseline"
+targetType "executable"
+sourcePaths "source"
+targetPath "build"
+targetName "probe-java-security-baseline"
+dflags "-preview=dip1000"

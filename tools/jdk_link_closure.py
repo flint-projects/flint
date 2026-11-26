@@ -57,6 +57,24 @@ ADDER_FIRST_OBJECT = {
     },
 }
 FIRST_OBJECT_ALLOWANCES = {
+    ('java-security', 'flint.java.security.providerexception', 'message'): {
+        'profiles': ('O3', 'Oz'),
+        'module': 'flint.java.security.generalsecurityexception',
+        'member': 'flint.java.security.generalsecurityexception.o',
+        'referrer': 'flint.java.security.providerexception.o',
+        'trigger': '_D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m',
+        'sections': {
+            '.text._D4core10checkedint__T4muluZQgFNaNbNiNfmmKbZm': 15,
+            '.text._D4core8internal5array5utils__T12__arrayAllocTaZQrFNaNbNemZAv': 36,
+            '.rodata._D6object__T10RTInfoImplVAmA2i84i680ZQzyG2m': 16,
+            '.rodata._D6object__T10RTInfoImplVAmA2i16i1ZQxyG2m': 16,
+            '.rodata._D6object__T10RTInfoImplVAmA2i32i8ZQxyG2m': 16,
+            '.rodata._D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m': 16,
+            '.eh_frame': 48,
+            '.data._D5flint4java8security24generalsecurityexception12__ModuleInfoZ': 56,
+            '__minfo': 8,
+        },
+    },
     ('java-concurrent-exec', 'flint.java.util.concurrent.executor', 'dispatch'): {
         'profiles': ('O3', 'Oz'),
         'module': 'flint.java.util.concurrent.executionexception',

@@ -1,0 +1,47 @@
+{
+  "classes": {
+    "java/security/MessageDigest/ArgumentSanity.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/MessageDigest/ByteBuffers.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/MessageDigest/TestCloneable.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/MessageDigest/TestDigestIOStream.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/MessageDigest/TestDisabledAlgorithms.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/MessageDigest/TestSameLength.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/MessageDigest/TestSameValue.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/MessageDigest/ThreadSafetyTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    }
+  },
+  "module": "java-security",
+  "schema": "flint.upstream-tests/1",
+  "upstream": "openjdk@21.0.13"
+}

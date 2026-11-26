@@ -1,0 +1,8 @@
+Flint Java Security
+Copyright 2026 The Flint authors
+
+The Java security facade derives from OpenJDK 21.0.13. The native shim calls
+the separately licensed pinned OpenSSL provider.
+
+SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+See LICENSE for the license and Classpath Exception.

@@ -490,7 +490,8 @@
         "engine-sql",
         "engine-mail",
         "engine-mq",
-        "engine-storage"
+        "engine-storage",
+        "java-security"
       ],
       "dependencies": [],
       "header_strategy": "C ABI shim compiled against the pinned headers; narrow extern(C) D declarations; opaque native handles. ImportC only for the sanitized Flint shim header.",

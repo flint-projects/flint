@@ -1,0 +1,9 @@
+{
+  "source": "closure/messagedigestspi.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.digestexception",
+    "flint.java.security.generalsecurityexception"
+  ],
+  "data": []
+}

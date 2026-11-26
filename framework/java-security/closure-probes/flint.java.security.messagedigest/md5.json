@@ -1,0 +1,13 @@
+{
+  "source": "bench/source/app.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.digestexception",
+    "flint.java.security.ffi.digest",
+    "flint.java.security.generalsecurityexception",
+    "flint.java.security.messagedigestspi",
+    "flint.java.security.nosuchalgorithmexception",
+    "flint.java.security.providerexception"
+  ],
+  "data": []
+}
