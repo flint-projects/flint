@@ -668,9 +668,17 @@ ParsedFloat tryParseFloat(scope const(char)[] text) pure nothrow
     return result;
 }
 
-/// `value` as `to!string(double)` prints it: C's `%g`, six significant digits.
+/// `value` as `to!string(double)` prints it on Linux: C's `%g`, six significant digits. NaN is "nan" whatever its
+/// sign bit, and the infinities "inf" and "-inf", on every platform: C libraries differ there (macOS prints a
+/// negative NaN as "-nan"), so those three are fixed here rather than left to `snprintf`.
 string doubleText(double value) pure nothrow
 {
+    if (value != value)
+        return "nan";
+    if (value == double.infinity)
+        return "inf";
+    if (value == -double.infinity)
+        return "-inf";
     char[32] buffer;
     const length = formatG(value, buffer[]);
     return buffer[0 .. length].idup;
@@ -824,12 +832,16 @@ unittest
 
     static immutable values = [
         0.0, -0.0, 1.0, 1.5, 0.1, 0.2 + 0.1, 1e20, 1e21, 1e-5, 1e-4, 123_456_789.0,
-        3.141_592_653_589_793, double.nan, -double.nan, double.infinity, -double.infinity,
-        2.5e-308, double.min_normal / 4, double.max, 100.0, 1e15, 1e16, 0.000_123, -42.75,
-        999_999.5, double.min_normal * double.epsilon
+        3.141_592_653_589_793, 2.5e-308, double.min_normal / 4, double.max, 100.0, 1e15, 1e16, 0.000_123,
+        -42.75, 999_999.5, double.min_normal * double.epsilon
     ];
+    // Finite values match Phobos, which prints them identically everywhere.
     foreach (value; values)
         assert(doubleText(value) == value.to!string, value.to!string);
+    // NaN and the infinities are pinned to doubleText's own spelling, not to the platform's printf: Phobos prints a
+    // negative NaN as "-nan" on macOS arm64 and "nan" on Linux x86-64.
+    assert(doubleText(double.nan) == "nan" && doubleText(-double.nan) == "nan");
+    assert(doubleText(double.infinity) == "inf" && doubleText(-double.infinity) == "-inf");
 }
 
 unittest
