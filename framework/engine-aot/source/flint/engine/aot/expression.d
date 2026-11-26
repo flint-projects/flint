@@ -77,8 +77,8 @@ string spelStringIndex(string text, long index)
     import flint.engine.aot.text : decimal, utf16UnitAt;
 
     if (index < int.min || index > int.max)
-        throw new CompiledSpelException(1001, "EL1001E: Type conversion problem, cannot convert from java.lang.Long "
-                ~ "to java.lang.Integer");
+        throw new CompiledSpelException(1001,
+                "EL1001E: Type conversion problem, cannot convert from java.lang.Long " ~ "to java.lang.Integer");
     size_t units;
     if (index >= 0)
         if (auto unit = utf16UnitAt(text, cast(size_t) index, units))
@@ -87,8 +87,8 @@ string spelStringIndex(string text, long index)
         cast(void) utf16UnitAt(text, size_t.max, units);
     if (index < 0)
         throw new CompiledSpelException(0, "Index " ~ decimal(index) ~ " out of bounds for length " ~ decimal(units));
-    throw new CompiledSpelException(1026, "EL1026E: The string has '" ~ decimal(units) ~ "' characters, index '"
-            ~ decimal(index) ~ "' is invalid");
+    throw new CompiledSpelException(1026,
+            "EL1026E: The string has '" ~ decimal(units) ~ "' characters, index '" ~ decimal(index) ~ "' is invalid");
 }
 
 unittest
@@ -106,8 +106,8 @@ unittest
 
     assert(message(3) == "EL1026E: The string has '3' characters, index '3' is invalid");
     assert(message(-1) == "Index -1 out of bounds for length 3");
-    assert(message(cast(long) int.max + 1) == "EL1001E: Type conversion problem, cannot convert from java.lang.Long "
-            ~ "to java.lang.Integer");
+    assert(message(cast(long) int.max + 1)
+            == "EL1001E: Type conversion problem, cannot convert from java.lang.Long " ~ "to java.lang.Integer");
 }
 
 /++
@@ -128,36 +128,57 @@ would instead wrap on overflow and reject a negative exponent.
 +/
 long spelPowLong(long base, long exponent) pure nothrow @nogc
 {
-    import core.checkedint : muls;
-
     // Computed exactly in integers (no Phobos: std.math's pow pulls a heavy object into every link, S-9), then put
     // through double as Java's result is, so a power beyond 2^53 rounds as Math.pow's double does.
     if (exponent < 0)
-    {
-        if (base == 1)
-            return 1;
-        if (base == -1)
-            return exponent % 2 ? -1 : 1;
-        // 0 ^ negative is Infinity, which (long) saturates; any other base gives a fraction that truncates to 0.
-        return base == 0 ? long.max : 0;
-    }
-    long result = 1, factor = base;
-    bool overflow;
-    for (ulong remaining = exponent; remaining; remaining >>= 1)
-    {
-        if (remaining & 1)
-            result = muls(result, factor, overflow);
-        if (remaining > 1)
-            factor = muls(factor, factor, overflow);
-        if (overflow)
-            return base < 0 && exponent % 2 ? long.min : long.max;
-    }
+        return negativePower(base, exponent);
+    const power = exactPower(base, exponent);
+    if (power.overflow)
+        return base < 0 && exponent % 2 ? long.min : long.max;
+    const result = power.value;
     if (result >= -(1L << 53) && result <= 1L << 53)
         return result;
     const rounded = cast(double) result;
     if (rounded >= 0x1p63)
         return long.max;
     return rounded <= -0x1p63 ? long.min : cast(long) rounded;
+}
+
+// `(long) Math.pow(base, exponent)` for a negative exponent: 1 and -1 keep a unit result; 0 gives Infinity, which
+// saturates; any other base gives a fraction that truncates to 0.
+private long negativePower(long base, long exponent) pure nothrow @nogc
+{
+    if (base == 1)
+        return 1;
+    if (base == -1)
+        return exponent % 2 ? -1 : 1;
+    return base == 0 ? long.max : 0;
+}
+
+// `base` to the non-negative `exponent` by squaring, or `overflow` once a product leaves `long`'s range.
+private struct Power
+{
+    long value;
+    bool overflow;
+}
+
+// ditto
+private Power exactPower(long base, long exponent) pure nothrow @nogc
+{
+    import core.checkedint : muls;
+
+    Power power = Power(1, false);
+    long factor = base;
+    for (ulong remaining = exponent; remaining; remaining >>= 1)
+    {
+        if (remaining & 1)
+            power.value = muls(power.value, factor, power.overflow);
+        if (remaining > 1)
+            factor = muls(factor, factor, power.overflow);
+        if (power.overflow)
+            break;
+    }
+    return power;
 }
 
 /++

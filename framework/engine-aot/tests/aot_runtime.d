@@ -427,9 +427,9 @@ extern (C) void flint_aot_register_5flint6engine3aot16aot_runtime_test(scope Aot
     registry.descriptor(descriptor_Greeter);
     BeanDefinition greeter = {
         name: "greeter", type: typeNameOf!Greeter, types: [typeNameOf!Greeter], scope_: ScopeKind.singleton,
-        source: "tests/aot_runtime.d:250", create: &create_greeter, proxy: &proxy_greeter,
-        proxyDescriptor: descriptor_Greeter
+        source: "tests/aot_runtime.d:250", create: &create_greeter, proxy: &proxy_greeter
     };
+    greeter.proxyDescriptor = descriptor_Greeter;
     registry.bean(greeter);
 }
 

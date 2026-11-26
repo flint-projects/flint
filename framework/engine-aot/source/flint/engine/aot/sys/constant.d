@@ -193,7 +193,7 @@ unittest
 
     // Positive: one object of the requested class, fields as its constructor left them, on every call.
 
-    auto first = sharedInstance!Metadata();
+    const first = sharedInstance!Metadata();
     assert(first !is null && first is sharedInstance!Metadata() && first.model == "none");
     assert(typeid(first) is typeid(Metadata));
     // Negative: abstract classes, classes without a default constructor, and structs (a @system constructor called
@@ -239,6 +239,6 @@ unittest
     catch (Exception e)
         threw = e.msg == "not yet";
     assert(threw);
-    auto built = sharedInstance!FailsOnce();
+    const built = sharedInstance!FailsOnce();
     assert(built !is null && built is sharedInstance!FailsOnce() && FailsOnce.attempts == 2);
 }

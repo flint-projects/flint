@@ -618,7 +618,8 @@ private struct Emitter
         // The registered descriptor arrives as an argument (BeanDefinition.proxyDescriptor): no table per proxy.
         const proxy = shortName(bean.type) ~ "__FlintProxy";
         return "private Object proxy_" ~ id ~ "(Object target, BeanFactory factory, Descriptor descriptor)\n{\n"
-            ~ "    auto proxy = cast(" ~ proxy ~ ") allocateProxy(typeid(" ~ proxy ~ "));\n    proxy.__flintBind(cast(" ~ bean.type
+            ~ "    auto proxy = cast(" ~ proxy ~ ") allocateProxy(typeid(" ~ proxy
+            ~ "));\n    proxy.__flintBind(cast(" ~ bean.type
             ~ ") target, adviceChain(factory, descriptor), descriptor);\n    return proxy;\n}\n\n";
     }
 
@@ -888,8 +889,9 @@ private struct Emitter
         beginPermanent();
         // Not inlined: with one caller (the registration), LTO at Oz inlines a describe function into the module's
         // flint_aot_register_* and the result is larger than the call (petclinic Oz +90 KB, R-131).
-        string text = "pragma(inline, false) private Descriptor describe_" ~ id ~ "(ref Permanent permanent)\n{\n    auto descriptor = "
-            ~ object("Descriptor", literal(descriptor.type) ~ ", TypeKind." ~ descriptor.kind) ~ ";\n";
+        string text = "pragma(inline, false) private Descriptor describe_" ~ id
+            ~ "(ref Permanent permanent)\n{\n    auto descriptor = " ~ object("Descriptor",
+                    literal(descriptor.type) ~ ", TypeKind." ~ descriptor.kind) ~ ";\n";
         if (descriptor.supertypes.length)
             text ~= "    descriptor.supertypes = " ~ strings(descriptor.supertypes) ~ ";\n";
         if (descriptor.annotations.items.length || hasInherited(descriptor))

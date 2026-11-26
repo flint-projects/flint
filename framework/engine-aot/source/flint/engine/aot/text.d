@@ -191,52 +191,73 @@ whole sequence; a sequence truncated by the end of the text is the rest of the t
 +/
 private dchar javaDecode(scope const(char)[] text, ref size_t index) pure nothrow @nogc
 {
-    static bool continuation(char b) pure nothrow @nogc
-    {
-        return (b & 0xC0) == 0x80;
-    }
-
     const lead = text[index];
-    const available = text.length - index;
     if (lead < 0x80)
     {
         ++index;
         return lead;
     }
-    size_t length = lead >= 0xC2 && lead <= 0xDF ? 2 : lead >= 0xE0 && lead <= 0xEF ? 3
-        : lead >= 0xF0 && lead <= 0xF4 ? 4 : 0;
+    const length = sequenceLength(lead);
     if (length == 0)
         return skip(index, 1);
+    const available = text.length - index;
     // The first continuation: bad, or out of range for E0, ED, F0 and F4 leads, replaces the lead alone.
     if (available < 2)
         return skip(index, available);
-    const second = text[index + 1];
-    if (!continuation(second) || (lead == 0xE0 && second < 0xA0) || (lead == 0xF0 && second < 0x90)
-            || (lead == 0xF4 && second >= 0x90))
+    if (!firstContinuation(lead, text[index + 1]))
         return skip(index, 1);
     if (length == 2)
     {
         index += 2;
-        return ((lead & 0x1F) << 6) | (second & 0x3F);
+        return ((lead & 0x1F) << 6) | (text[index - 1] & 0x3F);
     }
-    if (available < length)
-    {
-        // Truncated: the JDK reports the remaining bytes as one malformed group, unless a later one is already bad.
-        foreach (k; 2 .. available)
-            if (!continuation(text[index + k]))
-                return skip(index, k);
-        return skip(index, available);
-    }
-    foreach (k; 2 .. length)
+    return javaDecodeLong(text, index, length, available);
+}
+
+// javaDecode for a three- or four-byte sequence whose first continuation is valid.
+private dchar javaDecodeLong(scope const(char)[] text, ref size_t index, size_t length, size_t left) pure nothrow @nogc
+{
+    // A later bad continuation is replaced up to it; a sequence truncated by the end of the text is the rest of it.
+    const end = left < length ? left : length;
+    foreach (k; 2 .. end)
         if (!continuation(text[index + k]))
             return skip(index, k);
-    dchar c = lead & (length == 3 ? 0x0F : 0x07);
+    if (left < length)
+        return skip(index, left);
+    dchar c = text[index] & (length == 3 ? 0x0F : 0x07);
     foreach (k; 1 .. length)
         c = (c << 6) | (text[index + k] & 0x3F);
     if (c >= 0xD800 && c <= 0xDFFF)
         return skip(index, length); // an encoded surrogate (ED A0..BF ..): the whole sequence
     index += length;
     return c;
+}
+
+// The length a UTF-8 lead byte announces, as the JDK's decoder accepts it; 0 for a byte that cannot lead.
+private size_t sequenceLength(char lead) pure nothrow @nogc
+{
+    if (lead >= 0xC2 && lead <= 0xDF)
+        return 2;
+    if (lead >= 0xE0 && lead <= 0xEF)
+        return 3;
+    return lead >= 0xF0 && lead <= 0xF4 ? 4 : 0;
+}
+
+private bool continuation(char b) pure nothrow @nogc
+{
+    return (b & 0xC0) == 0x80;
+}
+
+// Whether `second` may follow `lead`: a continuation byte, within the range E0, F0 and F4 allow.
+private bool firstContinuation(char lead, char second) pure nothrow @nogc
+{
+    if (!continuation(second))
+        return false;
+    if (lead == 0xE0)
+        return second >= 0xA0;
+    if (lead == 0xF0)
+        return second >= 0x90;
+    return lead != 0xF4 || second < 0x90;
 }
 
 unittest
@@ -247,7 +268,7 @@ unittest
     assert(utf16UnitAt(text, 0, units) == "a" && units == 1);
     assert(utf16UnitAt(text, 1, units) == "\u00E9" && units == 2);
     assert(utf16UnitAt(text, 2, units) == "\u20AC" && units == 3);
-    auto hit = utf16UnitAt(text, 3, units);
+    const hit = utf16UnitAt(text, 3, units);
     assert(hit == "z" && units == 4 && hit.ptr is &text[$ - 1]);
     // A supplementary character is two units, each a lone surrogate alone: U+FFFD.
     enum emoji = "x\U0001F600y"; // x 😀 y: UTF-16 length 4
@@ -272,7 +293,9 @@ unittest
     static immutable char[] surrogate = [cast(char) 0xED, cast(char) 0xA0, cast(char) 0x80]; // one U+FFFD
     static immutable char[] badLead = [cast(char) 0xFF, 'z']; // U+FFFD, z
     static immutable char[] overlong = [cast(char) 0xE0, cast(char) 0x80, cast(char) 0x80]; // three U+FFFD
-    static immutable char[] beyond = [cast(char) 0xF4, cast(char) 0x90, cast(char) 0x80, cast(char) 0x80]; // four
+    static immutable char[] beyond = [
+        cast(char) 0xF4, cast(char) 0x90, cast(char) 0x80, cast(char) 0x80
+    ]; // four
     assert(javaLength(truncated) == 1 && utf16UnitAt(truncated, 0, units) == "\uFFFD");
     assert(javaLength(interrupted) == 2 && utf16UnitAt(interrupted, 1, units) == "a");
     assert(javaLength(surrogate) == 1 && utf16UnitAt(surrogate, 0, units) == "\uFFFD");
@@ -832,8 +855,8 @@ unittest
 
     static immutable values = [
         0.0, -0.0, 1.0, 1.5, 0.1, 0.2 + 0.1, 1e20, 1e21, 1e-5, 1e-4, 123_456_789.0,
-        3.141_592_653_589_793, 2.5e-308, double.min_normal / 4, double.max, 100.0, 1e15, 1e16, 0.000_123,
-        -42.75, 999_999.5, double.min_normal * double.epsilon
+        3.141_592_653_589_793, 2.5e-308, double.min_normal / 4, double.max, 100.0, 1e15, 1e16,
+        0.000_123, -42.75, 999_999.5, double.min_normal * double.epsilon
     ];
     // Finite values match Phobos, which prints them identically everywhere.
     foreach (value; values)

@@ -615,22 +615,16 @@ private struct Candidate
 }
 
 /// The aggregate index `count` (the method's own table is 0, then one per overridden method and the class advice), or
-/// false above `ubyte.max`, which `MergedAnnotation.aggregateIndex` and `MethodDescriptor.classAggregate` cannot hold.
-private bool aggregateIndex(size_t count, out ubyte index) pure nothrow @nogc
+/// -1 above `ubyte.max`, which `MergedAnnotation.aggregateIndex` and `MethodDescriptor.classAggregate` cannot hold.
+private int aggregateIndex(size_t count) pure nothrow @nogc
 {
-    if (count > ubyte.max)
-        return false;
-    index = cast(ubyte) count;
-    return true;
+    return count > ubyte.max ? -1 : cast(int) count;
 }
 
 unittest
 {
-    ubyte index;
-    assert(aggregateIndex(0, index) && index == 0);
-    assert(aggregateIndex(255, index) && index == 255);
-    assert(!aggregateIndex(256, index) && index == 0); // rejected, not truncated to 0
-    assert(!aggregateIndex(1000, index));
+    assert(aggregateIndex(0) == 0 && aggregateIndex(255) == 255);
+    assert(aggregateIndex(256) == -1 && aggregateIndex(1000) == -1); // rejected, never truncated to 0
 }
 
 /// The classes the `@Import`s on an element name: declared directly or carried by its annotations'
@@ -791,19 +785,7 @@ private final class Analysis
         Candidate[] autos = autoConfigurationCandidates();
         collectBeforeAdvice(user);
         collectImporters(user ~ autos);
-        // A candidate with a bean condition (@ConditionalOnBean, OnMissingBean, OnSingleCandidate) is a REGISTER_BEAN
-        // phase condition: Spring evaluates it in loadBeanDefinitions, one configuration class at a time, after the
-        // earlier classes' @Bean methods are registered. The runtime evaluates a condition at registration, in rank
-        // order, so such a class is defined in its turn, right before its own imports and @Bean methods.
-        foreach (ref candidate; user)
-            if (!beanConditioned(candidate))
-                defineClass(candidate);
-        foreach (ref candidate; user)
-        {
-            if (beanConditioned(candidate))
-                defineClass(candidate);
-            processConfiguration(candidate);
-        }
+        defineUserCandidates(user);
         foreach (ref candidate; autos)
         {
             if (candidate.decl.fqn in definedClasses || candidate.decl.fqn in finished)
@@ -1558,6 +1540,24 @@ private final class Analysis
 
     /// A configuration's imports, enabled properties and @Bean methods, all conditional on the configuration's
     /// own definition having registered (Spring evaluates a configuration's conditions once).
+    /// The scanned components in Spring's order. A candidate with a bean condition (@ConditionalOnBean,
+    /// OnMissingBean, OnSingleCandidate) is a REGISTER_BEAN phase condition: Spring evaluates it in
+    /// loadBeanDefinitions, one configuration class at a time, after the earlier classes' @Bean methods are
+    /// registered. The runtime evaluates a condition at registration, in rank order, so such a class is defined in
+    /// its turn, right before its own imports and @Bean methods.
+    void defineUserCandidates(Candidate[] user)
+    {
+        foreach (ref candidate; user)
+            if (!beanConditioned(candidate))
+                defineClass(candidate);
+        foreach (ref candidate; user)
+        {
+            if (beanConditioned(candidate))
+                defineClass(candidate);
+            processConfiguration(candidate);
+        }
+    }
+
     /// Whether `candidate`'s own conditions read the bean registry, so they must see the earlier configurations'
     /// @Bean methods. An importer keeps its scanned place: imports placed for other importers decide on it.
     bool beanConditioned(const ref Candidate candidate)
@@ -2403,12 +2403,12 @@ private final class Analysis
         if (advice.items.length)
             result.inherited ~= advice;
         // Aggregate indexes are ubytes in the runtime tables: reject a method with more, never truncate.
-        ubyte last;
-        if (!aggregateIndex(result.inherited.length, last))
+        const last = aggregateIndex(result.inherited.length);
+        if (last < 0)
             error("FLINT-E1119", decl.fqn ~ "." ~ method.name ~ " has more than 255 annotation aggregates "
                     ~ "(overridden methods plus class advice)", method.file, method.line);
         else if (advice.items.length)
-            result.classAggregate = last;
+            result.classAggregate = cast(ubyte) last;
         foreach (index, ref parameter; method.parameters)
         {
             result.parameters ~= mergedOf(parameter);

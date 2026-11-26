@@ -630,8 +630,8 @@ private struct Parser
         if (name == "length" || name == "size")
         {
             // Java's String.length() (UTF-16 units, not UTF-8 bytes), array length and Collection.size() are ints.
-            result = target.type == "string" ? Compiled(runtime ~ "spelLength(" ~ target.code ~ ")", "int")
-                : Compiled("cast(int) (" ~ target.code ~ ").length", "int");
+            result = target.type == "string" ? Compiled(runtime ~ "spelLength(" ~ target.code ~ ")",
+                    "int") : Compiled("cast(int) (" ~ target.code ~ ").length", "int");
             return true;
         }
         if (name == "isEmpty")
@@ -678,8 +678,8 @@ private struct Parser
         // Java's charAt over UTF-16 units (not a UTF-8 byte), with Spring's errors; the index truncates toward zero,
         // as Spring's Number-to-Integer conversion does. A string index operand is not compiled yet.
         if (target.type == "string")
-            return Compiled(runtime ~ "spelStringIndex(" ~ target.code ~ ", cast(long) (" ~ numericOf(key).code
-                    ~ "))", "string");
+            return Compiled(runtime ~ "spelStringIndex(" ~ target.code ~ ", cast(long) (" ~ numericOf(key)
+                    .code ~ "))", "string");
         fail("indexing `" ~ target.type ~ "` is not supported yet");
         return target;
     }

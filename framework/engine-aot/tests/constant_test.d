@@ -66,7 +66,9 @@ unittest
     foreach (thread; threads)
         thread.join();
     foreach (racer; racers)
-        assert(racer.seen !is null && racer.seen is sharedInstance!Counted() && racer.seen.values == [1, 2, 3]);
+        assert(racer.seen !is null && racer.seen is sharedInstance!Counted() && racer.seen.values == [
+        1, 2, 3
+    ]);
     assert(atomicLoad(Counted.constructed) == 1);
 }
 
