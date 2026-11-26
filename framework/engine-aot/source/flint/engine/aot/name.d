@@ -61,7 +61,13 @@ private bool namesInstance(string name) pure nothrow @nogc
     return false;
 }
 
-/// A copy of a name that is made only once something is removed: `name[copied .. i]` is still owed to `result`.
+/++
+A copy of a name that is made only once something is removed: `name[copied .. i]` is still owed to `result`.
+
+The first removal keeps the text before it as a slice of `name`, not a copy. When nothing follows the last removal
+(LDC's usual `a.B!int.B`, whose repeated member ends the name), `finish` returns that slice: no allocation. A later
+append copies, since the slice does not end its block, so the result is always correct.
++/
 private struct Rebuilt
 {
     string result;
@@ -73,7 +79,7 @@ private struct Rebuilt
     {
         if (after != keepEnd)
         {
-            result ~= name[copied .. keepEnd];
+            result = changed ? result ~ name[copied .. keepEnd] : name[0 .. keepEnd];
             copied = after;
             changed = true;
         }
@@ -82,7 +88,9 @@ private struct Rebuilt
 
     string finish(string name) pure nothrow
     {
-        return changed ? result ~ name[copied .. $] : name;
+        if (!changed)
+            return name;
+        return copied == name.length ? result : result ~ name[copied .. $];
     }
 }
 
@@ -195,6 +203,17 @@ unittest
     foreach (_; 0 .. 40)
         expected = "a.L!(" ~ expected ~ ")";
     assert(canonicalTypeName(deep) == expected);
+    // A removal that ends the name returns a prefix of the same memory: no allocation (sol-template's runtime
+    // dispatch normalizes typeid names on every boxed value).
+    const trailing = "app.Inventor!int.Inventor";
+    assert(canonicalTypeName(trailing) == "app.Inventor!int" && canonicalTypeName(trailing).ptr is trailing.ptr);
+    const nested = "app.Inventor!(app.Place).Inventor";
+    assert(canonicalTypeName(nested) == "app.Inventor!(app.Place)" && canonicalTypeName(nested).ptr is nested.ptr);
+    // A removal before the end still copies, and appending to a prefix never writes into the original.
+    const middle = "a.Map!(string, a.List!int.List).Map";
+    assert(canonicalTypeName(middle) == "a.Map!(string, a.List!int)" && canonicalTypeName(middle).ptr !is middle.ptr);
+    const kept = "app.Opt!(Owner).Opt.inner";
+    assert(canonicalTypeName(kept) == "app.Opt!(Owner).inner" && kept == "app.Opt!(Owner).Opt.inner");
     assert(simpleTypeName("app.t.Owner") == "Owner" && simpleTypeName("app.t.Opt!(a.B)") == "Opt");
     assert(typeNameOf!int == "int" && typeNameOf!string == "string");
 }
