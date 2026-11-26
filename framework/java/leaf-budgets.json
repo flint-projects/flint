@@ -90,5 +90,9 @@
   "flint.java.lang.character": {
     "incremental_linked_bytes": 2535,
     "template_instances": 0
+  },
+  "flint.java.util.function_.function_": {
+    "incremental_linked_bytes": 933,
+    "template_instances": 41
   }
 }
