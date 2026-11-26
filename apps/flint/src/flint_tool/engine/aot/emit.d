@@ -758,6 +758,8 @@ private struct Emitter
 
     string proxyClass(const ref ProxyPlan proxy)
     {
+        // A @Bean product's proxy lives in its configuration's module, not always the proxied type's.
+        needModuleOf(proxy.className);
         string text = "/// The AOP proxy of " ~ proxy.simple ~ ": advised methods run the advice chain, every other "
             ~ "public method forwards to the target (aot-contract.md section 7).\nfinal class "
             ~ proxy.simple ~ "__FlintProxy : " ~ proxy.className ~ "\n{\n    private " ~ proxy.className
@@ -766,7 +768,7 @@ private struct Emitter
             ~ " target, AdviceChain chain, Descriptor descriptor)\n    {\n        __flintTarget = target;\n"
             ~ "        __flintChain = chain;\n        __flintDescriptor = descriptor;\n    }\n";
         foreach (ref item; proxy.methods)
-            text ~= "\n" ~ proxyMethod(item);
+            text ~= "\n" ~ proxyMethod(item, proxy.interface_);
         return text ~ "}\n\n";
     }
 
@@ -800,7 +802,7 @@ private struct Emitter
         return "    private this()\n    {\n        super(" ~ initial.join(", ") ~ ");\n    }\n\n";
     }
 
-    string proxyMethod(const ref imported!"flint_tool.engine.aot.plan".ProxyMethod item)
+    string proxyMethod(const ref imported!"flint_tool.engine.aot.plan".ProxyMethod item, bool interface_ = false)
     {
         import std.array : join;
         import std.conv : to;
@@ -816,8 +818,8 @@ private struct Emitter
             boxed ~= "Any.of(" ~ parameterName(parameter, index) ~ ")";
         const index = item.index.to!string;
         const arguments = boxed.length ? "[" ~ boxed.join(", ") ~ "]" : "null";
-        const invocation = "        auto invocation = Invocation(&__flintDescriptor.methods["
-            ~ index ~ "], __flintTarget, " ~ arguments ~ ");\n";
+        const invocation = "        auto invocation = Invocation(&__flintDescriptor.methods[" ~ index ~ "], " ~ (
+                interface_ ? "cast(Object) __flintTarget" : "__flintTarget") ~ ", " ~ arguments ~ ");\n";
         const names = callArguments(*method);
         if (item.async_)
             return header ~ invocation ~ "        auto target = __flintTarget;\n        __flintChain.invokeDetached("

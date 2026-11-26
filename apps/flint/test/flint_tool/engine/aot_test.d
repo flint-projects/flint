@@ -953,6 +953,26 @@ unittest
             ["-I" ~ buildPath(repositoryRoot(), "tests", "aot", "support")]);
 }
 
+@("@Bean products are advised through their declared interface or class (the proxy lives in the configuration module)")
+unittest
+{
+    import std.algorithm.searching : canFind;
+    import std.file : readText;
+    import std.path : buildPath;
+
+    const project = copyFixture("bean-product-proxy");
+    scope (exit)
+        remove(project);
+    const root = repositoryRoot();
+    runGeneratedStartup(project, [
+        "-I" ~ runtimeSource(), "-I" ~ buildPath(root, "tests", "aot", "annotations")
+    ], ["-I" ~ buildPath(root, "tests", "aot", "support")]);
+    const generated = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot", "product", "app.d"));
+    expect(generated.canFind("final class Greeter__FlintProxy : product.app.Greeter")).toBeTrue();
+    expect(generated.canFind("final class Counter__FlintProxy : product.app.Counter")).toBeTrue();
+    expect(generated.canFind("definition.proxyDescriptor = descriptor_Greeter;")).toBeTrue();
+}
+
 @("Boot web-application conditions distinguish servlet, reactive and non-web contexts")
 unittest
 {

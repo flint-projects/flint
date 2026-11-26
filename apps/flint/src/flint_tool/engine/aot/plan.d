@@ -205,6 +205,9 @@ struct ProxyPlan
     ProxyMethod[] methods;
     /// The class's constructors, for the never-called constructor D requires.
     Method[] constructors;
+    /// The proxied type is an interface (a `@Bean` product declared by one): the proxy implements it, and its target
+    /// reaches `Invocation.target` through an explicit `Object` cast.
+    bool interface_;
 }
 
 /// A method in a descriptor.
@@ -714,6 +717,8 @@ private final class Analysis
     string[][string] canonicalArgumentsOf;
     /// Classes whose class definition is decided (defined or left out).
     bool[string] decided;
+    /// `@Bean` product proxies planned, by configuration module and declared type: whether one was.
+    bool[string] productProxies;
     /// Importing classes of each imported class.
     string[][string] importersOf;
     /// Importing classes in discovery order, for their registered annotation metadata.
@@ -1598,9 +1603,7 @@ private final class Analysis
         if (!acceptOutcome(outcome, decl.name, decl.file, decl.line))
             return false;
         const aspect = candidate.merged.has(aspectAnnotation);
-        if (aspect && (candidate.imported || candidate.autoConfiguration))
-            error("FLINT-E1181", "@Aspect " ~ decl.fqn ~ " requires a scanned component", decl.file, decl.line);
-        if (!proxyAdviceMode(candidate.merged, *decl))
+        if (!classShapeAccepted(candidate, *decl, aspect))
             return false;
         // Boot's spring.boot.enableautoconfiguration=false turns every auto-configuration off at startup.
         if (candidate.autoConfiguration)
@@ -1655,6 +1658,15 @@ private final class Analysis
                 defineClass(candidate);
             processConfiguration(candidate);
         }
+    }
+
+    /// A candidate's class-level shape checks: an `@Aspect` must be scanned (FLINT-E1181, reported, the class still
+    /// defined), and an `@Enable*` mode must be PROXY (FLINT-E1120, the class left out).
+    bool classShapeAccepted(const ref Candidate candidate, const ref TypeDecl decl, bool aspect)
+    {
+        if (aspect && (candidate.imported || candidate.autoConfiguration))
+            error("FLINT-E1181", "@Aspect " ~ decl.fqn ~ " requires a scanned component", decl.file, decl.line);
+        return proxyAdviceMode(candidate.merged, decl);
     }
 
     /// D-AOP-1: an `@Enable*` annotation's `mode` must be `AdviceMode.PROXY` (a missing `mode` reads as PROXY), because
@@ -2344,8 +2356,32 @@ private final class Analysis
                     definition.requires ~= point.lookup;
             }
             definition.rank = rank++;
+            definition.proxied = proxyBeanProduct(candidate, method, definition);
             addBean(candidate.decl.module_, definition);
         }
+    }
+
+    /// A `@Bean` method's product is advised through the type the method declares. Spring's auto-proxy creator
+    /// advises the runtime class; Flint AOT plans at build time from the declared type, so advice declared only on
+    /// an undeclared implementation is not seen (a known limitation). A class gets the subclass proxy a component
+    /// gets; an interface gets a proxy implementing it. The proxy and its descriptor go into the configuration's
+    /// module, beside the definition, once per type.
+    bool proxyBeanProduct(const ref Candidate candidate, const ref Method method, ref BeanPlan definition)
+    {
+        const returned = model.type(method.returns.name);
+        if (returned is null || returned.final_ || (returned.kind != "class" && returned.kind != "interface"))
+            return false;
+        const moduleName = candidate.decl.module_;
+        const key = moduleName ~ " " ~ returned.fqn;
+        if (const planned = key in productProxies)
+        {
+            definition.described = definition.described || *planned;
+            return *planned;
+        }
+        const inherited = typeHierarchyMerged(*returned);
+        const proxied = planProxy(*returned, inherited, definition, moduleName);
+        productProxies[key] = proxied;
+        return proxied;
     }
 
     void beanMethodLifecycle(const ref MergedSet merged, const ref Method method, ref BeanPlan plan)
@@ -2381,7 +2417,7 @@ private final class Analysis
         return null;
     }
 
-    bool planProxy(const ref TypeDecl decl, const ref MergedSet classMerged, ref BeanPlan bean)
+    bool planProxy(const ref TypeDecl decl, const ref MergedSet classMerged, ref BeanPlan bean, string into = null)
     {
         auto before = decl.fqn in beforeAdviceByTarget;
         if (before !is null && decl.final_)
@@ -2393,6 +2429,7 @@ private final class Analysis
         proxy.className = decl.fqn;
         proxy.simple = decl.name;
         proxy.constructors = clone(decl.constructors);
+        proxy.interface_ = decl.kind == "interface";
         DescriptorPlan descriptor = descriptorShell(decl, classMerged);
         bool[string] seen;
         foreach (ref method; decl.methods)
@@ -2407,7 +2444,7 @@ private final class Analysis
         }
         if (descriptor.methods.length == 0)
             return false;
-        auto target = &moduleFor(decl.module_);
+        auto target = &moduleFor(into.length ? into : decl.module_);
         target.proxies ~= proxy;
         addDescriptor(*target, descriptor);
         bean.described = true;

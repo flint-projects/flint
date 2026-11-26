@@ -1,0 +1,6 @@
+[project]
+name = "bean-product-proxy"
+version = "0.1.0"
+flint = "1.0"
+type = "executable"
+description = "Flint AOT fixture: @Bean products advised through their declared class or interface."

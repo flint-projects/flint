@@ -712,6 +712,17 @@ Unselected methods follow the existing forwarding rule, and target self-invocati
 generated advisor uses existing contract 3 interfaces and fields. An unsupported selector produces FLINT-E1180
 on the advice declaration. Unsupported advice or registration shapes produce FLINT-E1181.
 
+### 7.2 Advised `@Bean` products
+
+A `@Bean` method's product is proxied through the type the method declares when that type, or one of its methods,
+carries advice. Spring's auto-proxy creator advises the product's runtime class; Flint AOT plans at build time and sees
+only the declared type, so advice declared only on an implementation the method does not declare is not applied (a
+known limitation, noted on the affected annotations). A declared class gets the subclass proxy a scanned component
+gets. A declared interface gets a proxy class implementing it, whose target reaches `Invocation.target` through
+`cast(Object)`. A final class is not proxied. The proxy class and its descriptor are generated into the configuration's
+module, beside the definition, once per declared type, and the definition binds that descriptor
+(`definition.proxyDescriptor`).
+
 ## 8. Derived queries
 
 Methods of an interface that derives from `flint.data.repository.Repository!(T, ID)` (directly or through `CrudRepository`, `ListCrudRepository`, `PagingAndSortingRepository`) and carries no `@Query` are parsed with Spring Data's `PartTree` grammar:
