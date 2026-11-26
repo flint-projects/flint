@@ -8,6 +8,16 @@ module flint.engine.aot.condition;
 
 @safe:
 
+/// Which factories a bean condition consults: Spring Boot's `SearchStrategy`. `all` is the current factory and its
+/// ancestors (Spring's `BeanFactoryUtils.beanNamesForTypeIncludingAncestors`); `ancestors` the parents only;
+/// `current` the current factory only.
+enum BeanSearch : ubyte
+{
+    all,
+    ancestors,
+    current,
+}
+
 /// The startup state a condition reads.
 interface ConditionContext
 {
@@ -17,12 +27,13 @@ interface ConditionContext
     /// (ignoring case); otherwise it must equal `havingValue` (ignoring case). A `flint.*` name also matches
     /// its `spring.*` alias. A missing property matches when `matchIfMissing`.
     bool property(string name, string havingValue, bool matchIfMissing);
-    /// Whether a definition registered so far can be injected as `type`.
-    bool hasBeanOfType(string type);
-    /// Whether a definition named `name` (or with that alias) is registered so far.
-    bool hasBeanNamed(string name);
-    /// Whether exactly one candidate of `type`, or exactly one primary candidate, is registered so far.
-    bool hasSingleCandidate(string type);
+    /// Whether a definition registered so far can be injected as `type`, in the factories `search` names.
+    bool hasBeanOfType(string type, BeanSearch search = BeanSearch.all);
+    /// Whether a definition named `name` (or with that alias) is registered so far, in the factories `search` names.
+    bool hasBeanNamed(string name, BeanSearch search = BeanSearch.all);
+    /// Whether exactly one candidate of `type`, or exactly one primary candidate, is registered so far, in the
+    /// factories `search` names.
+    bool hasSingleCandidate(string type, BeanSearch search = BeanSearch.all);
     /// Whether the application is a web application of `type`: `ANY`, `SERVLET` or `REACTIVE`.
     bool isWebApplication(string type);
     /// Contract 2: whether the startup property `flint.autoconfigure.exclude` (alias `spring.autoconfigure.exclude`;

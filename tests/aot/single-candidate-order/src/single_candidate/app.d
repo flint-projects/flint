@@ -3,7 +3,7 @@
 module single_candidate.app;
 
 import flint.boot.autoconfigure : FlintBootApplication;
-import flint.boot.autoconfigure.condition : ConditionalOnSingleCandidate;
+import flint.boot.autoconfigure.condition : ConditionalOnMissingBean, ConditionalOnSingleCandidate, SearchStrategy;
 import flint.boot.context.properties : ClassRef;
 import flint.context.annotation : Bean, Configuration;
 
@@ -48,4 +48,11 @@ class OnBeanSingleCandidateConfiguration
     {
         return new Consumer;
     }
+}
+
+/// Registered unless this context itself (not a parent) defines "shared": Spring Boot's SearchStrategy.CURRENT.
+@Configuration(proxyBeanMethods: false)
+@ConditionalOnMissingBean(name: ["shared"], search: SearchStrategy.CURRENT)
+class LocalOnlyConfiguration
+{
 }

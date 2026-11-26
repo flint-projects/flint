@@ -1044,6 +1044,10 @@ unittest
     expect(rank("consumer") > rank("onBeanSingleCandidateConfiguration")).toBeTrue();
     // An unconditioned configuration keeps its scanned place, before every @Bean method.
     expect(rank("candidateProviders") < rank("alpha")).toBeTrue();
+    // SearchStrategy.CURRENT reaches the runtime as BeanSearch.current; the default search adds no argument.
+    expect(generated.canFind(`!c.hasBeanNamed("shared", imported!"flint.engine.aot.condition".BeanSearch.current)`))
+        .toBeTrue();
+    expect(generated.canFind(`c.hasSingleCandidate("single_candidate.app.Candidate")`)).toBeTrue();
 }
 
 @("a library annotation's edited declaration reaches the AOT cache: its fingerprint, not its name, keys reuse")

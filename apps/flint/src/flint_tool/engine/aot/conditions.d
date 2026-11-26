@@ -268,6 +268,18 @@ private void booleanPropertyTerms(const ref Annotation annotation, ref Condition
         outcome.terms ~= "c.property(" ~ literal(prefix ~ name) ~ ", " ~ expectedValue ~ ", " ~ matchIfMissing ~ ")";
 }
 
+/// The `BeanSearch` argument for a bean condition's `search` (Spring Boot's `SearchStrategy`): none for `ALL`, the
+/// default, so the common case generates the same text as before contract 4.4's search argument.
+private string searchArgument(const ref Annotation annotation)
+{
+    const search = annotation.get("search").text;
+    if (search == "CURRENT")
+        return `, imported!"flint.engine.aot.condition".BeanSearch.current`;
+    if (search == "ANCESTORS")
+        return `, imported!"flint.engine.aot.condition".BeanSearch.ancestors`;
+    return null;
+}
+
 private void beanTerms(const ref MergedSet merged, string beanType, ref ConditionOutcome outcome)
 {
     import flint_tool.engine.aot.names : onBean, onMissingBean, onNotWebApplication,
@@ -283,18 +295,20 @@ private void beanTerms(const ref MergedSet merged, string beanType, ref Conditio
         const names = annotation.get("name").strings;
         if (types.length == 0 && names.length == 0)
             types = [beanType];
+        const search = searchArgument(*annotation);
         foreach (name; types)
-            outcome.terms ~= negate ~ "c.hasBeanOfType(" ~ literal(name) ~ ")";
+            outcome.terms ~= negate ~ "c.hasBeanOfType(" ~ literal(name) ~ search ~ ")";
         foreach (name; names)
-            outcome.terms ~= negate ~ "c.hasBeanNamed(" ~ literal(name) ~ ")";
+            outcome.terms ~= negate ~ "c.hasBeanNamed(" ~ literal(name) ~ search ~ ")";
     }
     if (const annotation = merged.get(onSingleCandidate))
     {
         auto types = annotation.get("value").strings ~ annotation.get("type").strings;
         if (types.length == 0)
             types = [beanType];
+        const search = searchArgument(*annotation);
         foreach (name; types)
-            outcome.terms ~= "c.hasSingleCandidate(" ~ literal(name) ~ ")";
+            outcome.terms ~= "c.hasSingleCandidate(" ~ literal(name) ~ search ~ ")";
     }
     if (const annotation = merged.get(onWebApplication))
     {

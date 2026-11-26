@@ -487,6 +487,15 @@ Both are null in older generated code; callers then use `invoke`.
 
 Flint AOT emits both forms for every mapping and exception handler: `handle_<id>` and `handleArray_<id>` (`exception_<id>` and `exceptionArray_<id>`) share one call expression and differ only in reading argument `i` as `arguments[i]` instead of `arguments.get(i)`. The array form's parameter is `scope Any[] arguments` in an `@safe` module, so under `-preview=dip1000` a generated body cannot keep the slice; the CLI suite compiles the emitted signatures with a body that stores it and expects the compile to fail. The runtime still declares `aotContractVersion = 3`, so generated registries still call `registry.begin(3, ...)`; code that sets the fields needs flint:engine-aot from b181a524 on.
 
+### 4.11.1 Bean condition search (Spring Boot's SearchStrategy)
+
+| Type | Member | Meaning |
+| --- | --- | --- |
+| `BeanSearch` | `all`, `ancestors`, `current` | the factories a bean condition consults: the current factory and its ancestors, the ancestors only, the current factory only |
+| `ConditionContext` | `hasBeanOfType`, `hasBeanNamed`, `hasSingleCandidate`: `BeanSearch search = BeanSearch.all` | the condition's `search` attribute |
+
+The generator passes the argument only for `CURRENT` and `ANCESTORS` (`imported!"flint.engine.aot.condition".BeanSearch.current`), so generated text for the default is unchanged and older generated code compiles against the defaulted parameter. `all` includes the ancestors, as Spring's `BeanFactoryUtils.beanNamesForTypeIncludingAncestors`.
+
 ### 4.12.1 The proxy's registered descriptor
 
 `BeanDefinition.proxyDescriptor` holds the proxied class's descriptor, and the runtime passes it to `proxy`.

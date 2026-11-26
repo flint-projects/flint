@@ -4,7 +4,7 @@ module aot_context;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.bean : BeanDefinition, BeanFactory, ScopeKind;
-import flint.engine.aot.condition : ConditionContext;
+import flint.engine.aot.condition : BeanSearch, ConditionContext;
 import flint.engine.aot.descriptor : Descriptor;
 import flint.engine.aot.event : EventListenerSpec;
 import flint.engine.aot.mapping : ExceptionHandlerSpec, HandlerMapping;
@@ -291,10 +291,13 @@ final class AotContext : AotRegistry, BeanFactory, ConditionContext
         return havingValue.length ? sicmp(*value, havingValue) == 0 : sicmp(*value, "false") != 0;
     }
 
-    bool hasBeanOfType(string type)
+    // This context has no parent: `ancestors` finds nothing, and `all` and `current` read the same definitions.
+    bool hasBeanOfType(string type, BeanSearch search = BeanSearch.all)
     {
         import std.algorithm.searching : canFind;
 
+        if (search == BeanSearch.ancestors)
+            return false;
         foreach (ref definition; active)
         {
             if (definition.types.canFind(type))
@@ -303,14 +306,14 @@ final class AotContext : AotRegistry, BeanFactory, ConditionContext
         return false;
     }
 
-    bool hasBeanNamed(string name)
+    bool hasBeanNamed(string name, BeanSearch search = BeanSearch.all)
     {
-        return find(name) !is null;
+        return search != BeanSearch.ancestors && find(name) !is null;
     }
 
-    bool hasSingleCandidate(string type)
+    bool hasSingleCandidate(string type, BeanSearch search = BeanSearch.all)
     {
-        return candidates(type, null).length == 1;
+        return search != BeanSearch.ancestors && candidates(type, null).length == 1;
     }
 
     bool isWebApplication(string type)
