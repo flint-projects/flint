@@ -12,7 +12,9 @@ unittest
     auto app = new FlintApplication(ClassRef("property_relaxed.app.PropertyRelaxedApplication"));
     app.setWebApplicationType(WebApplicationType.NONE);
     app.setOutput((string) {});
-    auto context = app.run(["--flint.boot.enableautoconfiguration=false", "--proof.root.enabled=true", "--name=foo"]);
+    auto context = app.run([
+        "--flint.boot.enableautoconfiguration=false", "--proof.root.enabled=true", "--name=foo"
+    ]);
     scope (exit)
         context.close();
 

@@ -24,10 +24,12 @@ final class PlainFactoryProperties
     }
 }
 
+/// Registers the plain product when proof.plain.enabled is true.
 @Configuration(proxyBeanMethods: false)
 @ConditionalOnProperty(prefix: "proof.plain", name: ["enabled"], havingValue: "true")
 class PlainFactoryConfiguration
 {
+    /// The product, bound under proof.plain.
     @Bean
     @ConfigurationProperties(prefix: "proof.plain")
     PlainFactoryProperties plainFactoryProperties()

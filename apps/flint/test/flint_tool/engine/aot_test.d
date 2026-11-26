@@ -1032,7 +1032,7 @@ private void runGeneratedContextStartup(string fixture)
     runGeneratedStartup(project, bootConditionImports(project, closureImports(["context"])), linkFlags);
 }
 
-@("a bean-conditioned configuration registers after the earlier configurations' @Bean methods (Spring's REGISTER_BEAN phase)")
+@("a bean-conditioned configuration registers after earlier configurations' @Bean methods (REGISTER_BEAN phase)")
 unittest
 {
     import std.conv : to;

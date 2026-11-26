@@ -6,13 +6,17 @@ import flint.context.annotation : Configuration;
 
 @safe:
 
+/// Registers RootProperties when proof.root.enabled is true.
 @Configuration(proxyBeanMethods: false)
 @ConditionalOnProperty(prefix: "proof.root", name: ["enabled"], havingValue: "true")
-@EnableConfigurationProperties([ClassRef("property_relaxed.empty_properties_prefix_probe.RootProperties")])
+@EnableConfigurationProperties([
+    ClassRef("property_relaxed.empty_properties_prefix_probe.RootProperties")
+])
 final class RootPropertiesConfiguration
 {
 }
 
+/// Properties bound from the root of the environment (an empty prefix).
 @ConfigurationProperties
 final class RootProperties
 {
