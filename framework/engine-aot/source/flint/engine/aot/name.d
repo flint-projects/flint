@@ -15,6 +15,27 @@ template typeNameOf(T)
     enum string typeNameOf = canonicalTypeName(__traits(fullyQualifiedName, T));
 }
 
+/// The fully qualified name of the module declaring `T`, at compile time.
+template moduleNameOf(alias T)
+{
+    // A template instance's eponymous member resolves back to the instance; walk from the template instead.
+    static if (is(T == X!Args, alias X, Args...))
+        enum string moduleNameOf = moduleNameOf!X;
+    else static if (__traits(isModule, __traits(parent, T)))
+        enum string moduleNameOf = __traits(fullyQualifiedName, __traits(parent, T));
+    else
+        enum string moduleNameOf = moduleNameOf!(__traits(parent, T));
+}
+
+/++
+Spring's `ClassUtils.getShortName`: `T`'s name without its module, with enclosing types kept (`Outer.Inner`), and
+template arguments as `typeNameOf` spells them. `simpleTypeName` keeps only the last segment.
++/
+template shortTypeNameOf(T)
+{
+    enum string shortTypeNameOf = typeNameOf!T[moduleNameOf!T.length + 1 .. $];
+}
+
 /// Remove LDC's repeated eponymous members from template instance names, at any depth:
 /// `a.B!(C).B` becomes `a.B!(C)`, `a.L!string.L` becomes `a.L!string`, and `a.M!(string, a.O!(int).O).M` becomes
 /// `a.M!(string, a.O!(int))`.
@@ -177,6 +198,31 @@ string simpleTypeName(string name) pure nothrow @nogc
             return name[start .. i];
     }
     return name[start .. $];
+}
+
+version (unittest)
+{
+    // Module-level fixtures: a type declared in a unittest block would have the test function as a parent.
+    private struct ShortNameOuter
+    {
+        static struct Inner
+        {
+        }
+    }
+
+    private struct ShortNameTemplate(T)
+    {
+    }
+}
+
+unittest
+{
+    assert(moduleNameOf!ShortNameOuter == "flint.engine.aot.name");
+    assert(shortTypeNameOf!ShortNameOuter == "ShortNameOuter");
+    // The enclosing type stays, as ClassUtils.getShortName keeps Outer.Inner; simpleTypeName drops it.
+    assert(shortTypeNameOf!(ShortNameOuter.Inner) == "ShortNameOuter.Inner");
+    assert(simpleTypeName(typeNameOf!(ShortNameOuter.Inner)) == "Inner");
+    assert(shortTypeNameOf!(ShortNameTemplate!int) == "ShortNameTemplate!int");
 }
 
 unittest

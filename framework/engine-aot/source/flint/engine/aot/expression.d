@@ -51,16 +51,36 @@ would instead wrap on overflow and reject a negative exponent.
 +/
 long spelPowLong(long base, long exponent) pure nothrow @nogc
 {
-    import std.math.exponential : pow;
+    import core.checkedint : muls;
 
-    const result = pow(cast(double) base, cast(double) exponent);
-    if (result != result)
-        return 0;
-    if (result >= 0x1p63)
+    // Computed exactly in integers (no Phobos: std.math's pow pulls a heavy object into every link, S-9), then put
+    // through double as Java's result is, so a power beyond 2^53 rounds as Math.pow's double does.
+    if (exponent < 0)
+    {
+        if (base == 1)
+            return 1;
+        if (base == -1)
+            return exponent % 2 ? -1 : 1;
+        // 0 ^ negative is Infinity, which (long) saturates; any other base gives a fraction that truncates to 0.
+        return base == 0 ? long.max : 0;
+    }
+    long result = 1, factor = base;
+    bool overflow;
+    for (ulong remaining = exponent; remaining; remaining >>= 1)
+    {
+        if (remaining & 1)
+            result = muls(result, factor, overflow);
+        if (remaining > 1)
+            factor = muls(factor, factor, overflow);
+        if (overflow)
+            return base < 0 && exponent % 2 ? long.min : long.max;
+    }
+    if (result >= -(1L << 53) && result <= 1L << 53)
+        return result;
+    const rounded = cast(double) result;
+    if (rounded >= 0x1p63)
         return long.max;
-    if (result <= -0x1p63)
-        return long.min;
-    return cast(long) result;
+    return rounded <= -0x1p63 ? long.min : cast(long) rounded;
 }
 
 /++
@@ -159,6 +179,13 @@ unittest
     assert(spelPowLong(10, 30) == long.max);
     assert(spelPowLong(-10, 31) == long.min);
     assert(spelPowLong(2, 62) == 4_611_686_018_427_387_904L);
+    // Beyond 2^53 the result goes through double, as Java's (long) Math.pow(3, 39) does: 3^39 is
+    // 4,052,555,153,018,976,267, and the nearest double (spacing 512 there) is ...256. A literal, not a cast: DMD
+    // would fold the cast at 80-bit precision and keep the exact value.
+    assert(spelPowLong(3, 39) == 4_052_555_153_018_976_256L);
+    assert(spelPowLong(2, 63) == long.max && spelPowLong(-2, 63) == long.min && spelPowLong(-2, 64) == long.max);
+    assert(spelPowLong(0, -1) == long.max && spelPowLong(-1, -4) == 1 && spelPowLong(7, 0) == 1);
+    assert(spelPowLong(-3, 3) == -27 && spelPowLong(10, 18) == 1_000_000_000_000_000_000L);
 }
 
 /// One SpEL-valued attribute of a method's merged annotations.
