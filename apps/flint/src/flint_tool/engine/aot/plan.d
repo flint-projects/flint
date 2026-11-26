@@ -221,6 +221,8 @@ struct MethodPlan
     /// The aggregate index of the class-level advice in `inherited`'s table (1 + its position), or 0 when the class
     /// adds none: the generated `MethodDescriptor.classAggregate`.
     ubyte classAggregate;
+    /// The declaring type: 0 for the described class, n for its `supertypes[n - 1]` (`MethodDescriptor.declaringIndex`).
+    ubyte declaringIndex;
     /// Each parameter's own merged annotations (aggregate 0).
     MergedSet[] parameters;
     /// Each parameter's annotations on the overridden methods (aggregates 1..n).
@@ -625,7 +627,8 @@ private struct Candidate
 }
 
 /// The aggregate index `count` (the method's own table is 0, then one per overridden method and the class advice), or
-/// -1 above `ubyte.max`, which `MergedAnnotation.aggregateIndex` and `MethodDescriptor.classAggregate` cannot hold.
+/// -1 above `ubyte.max`, which `MergedAnnotation.aggregateIndex`, `MethodDescriptor.classAggregate` and
+/// `MethodDescriptor.declaringIndex` (a supertype's position) cannot hold.
 private int aggregateIndex(size_t count) pure nothrow @nogc
 {
     return count > ubyte.max ? -1 : cast(int) count;
@@ -1067,6 +1070,34 @@ private final class Analysis
             }
         }
         return result;
+    }
+
+    /// Which type declares `method` of `decl`, as Java's `getDeclaringClass` answers: 0 for `decl` itself, n for
+    /// `decl.supertypes[n - 1]`: the nearest base class with the signature, else the nearest interface (a default
+    /// method); 0 too when no described supertype declares it. -1 when that supertype's index does not fit a ubyte
+    /// (`aggregateIndex`), which the caller reports instead of truncating.
+    int declaringIndex(const ref TypeDecl decl, const ref Method method)
+    {
+        if (!method.inherited)
+            return 0;
+        const signature = parameterTypes(method);
+        size_t interfaceIndex;
+        foreach (i, ref supertype; decl.supertypes)
+        {
+            const base = model.type(supertype.name);
+            if (base is null)
+                continue;
+            foreach (ref candidate; base.methods)
+            {
+                if (candidate.name != method.name || candidate.inherited || parameterTypes(candidate) != signature)
+                    continue;
+                if (base.kind == "class")
+                    return aggregateIndex(i + 1);
+                if (interfaceIndex == 0)
+                    interfaceIndex = i + 1;
+            }
+        }
+        return aggregateIndex(interfaceIndex);
     }
 
     /// The methods a class method overrides or implements in its model supertypes (same name and parameter types),
@@ -2474,6 +2505,12 @@ private final class Analysis
 
         MethodPlan result;
         result.method = clone(method);
+        const declaring = declaringIndex(decl, method);
+        if (declaring < 0)
+            error("FLINT-E1119", decl.fqn ~ "." ~ method.name ~ " is declared on a supertype beyond the 255th, which "
+                    ~ "MethodDescriptor.declaringIndex cannot hold", method.file, method.line);
+        else
+            result.declaringIndex = cast(ubyte) declaring;
         const overriddenMethods = overridden(decl, method);
         result.annotations = merge(method.annotations, model.annotationTypes);
         foreach (base; overriddenMethods)

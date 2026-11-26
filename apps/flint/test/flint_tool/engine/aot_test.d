@@ -1802,6 +1802,9 @@ unittest
     // The first aggregate with a match wins: ReportService's meta-annotated @Transactional, not BaseService's.
     const service = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot", "hier", "service.d"));
     expect(service.canFind(`a.value = "readOnlyManager";`)).toBeTrue();
+    // audit() is inherited from BaseService, ReportService's first supertype: the declaring type for qualified-name
+    // pointcuts (Spring's getDeclaringClass); run(), declared on ReportService, keeps the default 0.
+    expect(service.canFind("].declaringIndex = 1;")).toBeTrue();
     // BaseService's own @Transactional is only in the descriptor's table, as aggregate 1.
     foreach (line; imported!"std.string".splitLines(service))
     {

@@ -719,7 +719,8 @@ private enum CodeInfo[] generalCodes = [
     CodeInfo("FLINT-E1118", ExitCode.user, "@ConditionalOnBooleanProperty needs exactly one of name or value",
             "Set either name or value to the property names that the condition reads.",
             `@ConditionalOnBooleanProperty(name: ["jobs.enabled"])`),
-    CodeInfo("FLINT-E1119", ExitCode.user, "a method has more than 255 annotation aggregates",
+    CodeInfo("FLINT-E1119", ExitCode.user,
+            "a method has more than 255 annotation aggregates, or is declared beyond the 255th supertype",
             "Flint AOT indexes a method's own annotations, each overridden method's and its class's advice in one "
             ~ "byte: flatten the hierarchy above the method.",
             "an override of a method declared on 255 supertypes, in a class with advice annotations"),

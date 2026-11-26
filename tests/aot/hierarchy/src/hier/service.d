@@ -15,6 +15,10 @@ import flint.transaction.annotation : Transactional;
 /// Declares `@Transactional` directly.
 @Transactional("baseManager") abstract class BaseService
 {
+    /// Inherited, not overridden, by ReportService: its descriptor names BaseService as the declaring type.
+    void audit()
+    {
+    }
 }
 
 /// Its own meta-annotated `@Transactional` (distance 1) wins over the superclass's direct one (distance 0).

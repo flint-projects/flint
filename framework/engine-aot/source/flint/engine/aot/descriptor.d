@@ -115,6 +115,9 @@ struct MethodDescriptor
     /// the method alone, as `AnnotationMethodMatcher(checkInherited)` reads it). Older generated code leaves it 0
     /// even when it appended class advice: rebuild it before relying on the field.
     ubyte classAggregate; // after `index`, in its padding: no size change
+    /// The type that declares the method, for qualified-name matching (Spring's `Method.getDeclaringClass`): 0 for
+    /// the descriptor's own type, n for `supertypes[n - 1]`. Older generated code leaves 0.
+    ubyte declaringIndex; // after classAggregate, in the same padding: no size change
     /// The compiled SpEL attributes of `annotations` (contract 3); empty for older generated code.
     ExpressionSpec[] expressions;
 
