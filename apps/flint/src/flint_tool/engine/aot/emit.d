@@ -536,6 +536,8 @@ private struct Emitter
         import flint_tool.engine.aot.merge : shortName;
         import flint_tool.engine.aot.plan : FactoryKind;
 
+        if (bean.registrationFailure.length)
+            return "null"; // its condition throws before any creation
         final switch (bean.factory)
         {
         case FactoryKind.constructor:

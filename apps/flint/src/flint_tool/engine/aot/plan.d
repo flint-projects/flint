@@ -136,6 +136,9 @@ struct BeanPlan
     string propertiesPrefix;
     /// Whether the bean carries `@ConfigurationProperties`; its prefix may be empty, which binds from the root.
     bool bindsProperties;
+    /// A registration Boot rejects: when the conditions pass, registering throws `IllegalStateException` with this
+    /// message instead of defining the bean. Empty for every valid bean.
+    string registrationFailure;
     /// Startup condition as a D expression over `c`, or empty.
     string condition;
     /// Definition attributes.
@@ -1880,6 +1883,11 @@ private final class Analysis
             }
             auto merged = mergedOf(*decl);
             const properties = merged.get(configurationProperties);
+            if (properties is null)
+            {
+                unannotatedProperties(*decl, terms, rank++, candidate.decl.module_);
+                continue;
+            }
             string prefix = properties is null ? null : properties.text("prefix");
             if (prefix.length == 0 && properties !is null)
                 prefix = properties.text("value");
@@ -2252,6 +2260,29 @@ private final class Analysis
             if (bean.propertiesPrefix.length == 0)
                 bean.propertiesPrefix = annotation.text("value");
         }
+    }
+
+    /// A class `@EnableConfigurationProperties` lists without `@ConfigurationProperties`. Boot's
+    /// `ConfigurationPropertiesBeanRegistrar` asserts the annotation when the enabling configuration registers, so the
+    /// failure waits for the configuration's conditions instead of failing the build.
+    void unannotatedProperties(const ref TypeDecl decl, const string[] terms, uint rank, string into)
+    {
+        import flint_tool.engine.aot.conditions : literal;
+
+        BeanPlan bean;
+        bean.name = decl.fqn;
+        bean.type = decl.fqn;
+        bean.types = [decl.fqn];
+        bean.className = decl.fqn;
+        bean.source = location(decl.file, decl.line);
+        bean.file = relative(decl.file);
+        bean.line = decl.line;
+        bean.registrationFailure = "No ConfigurationProperties annotation found on  '" ~ decl.fqn ~ "'.";
+        bean.condition = joinTerms(terms ~ (
+                "(throw new imported!\"flint.java.lang\".IllegalStateException(" ~ literal(
+                bean.registrationFailure) ~ "))"));
+        bean.rank = rank;
+        addBean(into, bean);
     }
 
     /// The `@ConfigurationProperties` prefix of an `@Bean` product. As Boot's `ConfigurationPropertiesBean.get`, the
