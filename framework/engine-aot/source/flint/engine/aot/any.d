@@ -47,13 +47,15 @@ final class Box(T)
         this.value = value;
     }
 
+    // Both guards require @safe: Box is @safe, and an unattributed guard accepts a @system operation (hashing an array
+    // of nonfinal classes calls Object.toHash) that the override then cannot call.
     override bool opEquals(Object other) const
     {
         auto that = cast(const Box!T) other;
-        static if (__traits(compiles, (const T a, const T b) => a == b))
+        static if (__traits(compiles, (const T a, const T b)@safe => a == b))
             return that !is null && that.value == value;
         else
-            return that is this;
+            return that !is null && that.value is value; // @system equality: the same value only
     }
 
     override size_t toHash() const nothrow
@@ -61,7 +63,7 @@ final class Box(T)
         static if (__traits(compiles, ()@safe nothrow{ const T v; return hashOf(v); }))
             return hashOf(value);
         else
-            return 0;
+            return 0; // consistent with either equality
     }
 }
 
@@ -641,4 +643,27 @@ struct Any
         else
             return long_ >= U.min && long_ <= U.max;
     }
+}
+
+version (unittest)
+{
+    private class BoxedMarker
+    {
+    }
+}
+
+@("Any boxes an array of nonfinal classes, whose hashing is @system")
+unittest
+{
+    BoxedMarker[] markers = [new BoxedMarker, new BoxedMarker];
+    auto boxed = Any.of(markers);
+    assert(boxed.get!(BoxedMarker[])() is markers);
+    // Box equality (what objectEquals reaches) compares the elements; only hashing falls back, to 0, because
+    // hashing class elements calls @system Object.toHash.
+    auto box = new Box!(BoxedMarker[])(markers);
+    assert(box.opEquals(new Box!(BoxedMarker[])(markers.dup)));
+    assert(!box.opEquals(new Box!(BoxedMarker[])([new BoxedMarker, markers[1]])));
+    assert(box.toHash() == 0);
+    BoxedMarker[] empty;
+    assert(Any.of(empty).get!(BoxedMarker[])().length == 0);
 }
