@@ -594,7 +594,9 @@ else version (Posix)
         }
         else version (OSX)
         {
-            static extern (C) int _NSGetExecutablePath(char* buffer, uint* size) nothrow @nogc @system;
+            // druntime's C declaration: a function-local `extern (C)` gets a D-mangled nested name, which DMD on
+            // macOS then cannot link.
+            import core.sys.darwin.mach.dyld : _NSGetExecutablePath;
 
             uint size = buffer.length > uint.max ? uint.max : cast(uint) buffer.length;
             if (_NSGetExecutablePath(&buffer[0], &size) != 0)
