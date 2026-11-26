@@ -244,5 +244,9 @@
   "flint.java.net.urisyntaxexception": {
     "incremental_linked_bytes": 10134,
     "template_instances": 267
+  },
+  "flint.java.util.inputmismatchexception": {
+    "incremental_linked_bytes": 7124,
+    "template_instances": 244
   }
 }
