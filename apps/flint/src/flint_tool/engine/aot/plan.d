@@ -2251,6 +2251,20 @@ private final class Analysis
         }
     }
 
+    /// The `@ConfigurationProperties` prefix of an `@Bean` product. As Boot's `ConfigurationPropertiesBean.get`, the
+    /// factory method's annotation wins over the returned class's.
+    void beanMethodProperties(const ref MergedSet merged, const ref Method method, ref BeanPlan definition)
+    {
+        propertiesOf(merged, definition);
+        if (definition.propertiesPrefix.length)
+            return;
+        if (const returned = model.type(method.returns.name))
+        {
+            const typeMerged = mergedOf(*returned);
+            propertiesOf(typeMerged, definition);
+        }
+    }
+
     /// Whether the candidate is a configuration class whose bean methods need the configuration subclass.
     bool configurationProxy(ref Candidate candidate, ref BeanPlan bean)
     {
@@ -2343,6 +2357,7 @@ private final class Analysis
             definition.condition = joinTerms(classTerms ~ outcome.terms);
             definitionAttributes(merged, definition);
             beanMethodLifecycle(merged, method, definition);
+            beanMethodProperties(merged, method, definition);
             if (!method.static_)
             {
                 definition.requires ~= candidate.decl.fqn;
