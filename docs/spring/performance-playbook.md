@@ -754,6 +754,8 @@ Speed work introduced these, or exposed them. Check every optimisation against t
 - **Check epoch milliseconds with both seconds and the fractional part.** `Date.from` accepts the first partial second within the signed millisecond range and rejects overflow with the Java cause chain. The Java 21 witness and both D compiler tests cover the endpoints and the fractional boundaries. The stock O3/Oz conversion probe against `18199b85` adds 444/460 loadable bytes and retains the same Java module records. The extra exception allocation occurs only when conversion overflows.
 - **DMD folds `x - x == 0` to true, so it cannot test whether a value is finite.** DMD 2.114 rewrites `x - x` as `0` for floating-point operands at every optimisation level, even without `-O`. A finiteness check written that way therefore returns true for NaN and infinity. LDC 1.43.0 evaluates it correctly, so a test that runs only on LDC misses the fault. Test the exponent field of the raw bits instead: `(doubleToRawLongBits(x) & DOUBLE_EXP_BIT_MASK) != DOUBLE_EXP_BIT_MASK`, or the `float` version with `floatToRawIntBits` and `FLOAT_EXP_BIT_MASK`. `Math.fma` (`d992a2a54`) screens its operands this way. Its 3,323,328-call raw-bit oracle against Java 21 matched on DMD and LDC in debug and release builds.
 
+- **Expose the formatter zone override through R5.** The nullable getter and clearing overload retain the direct ZoneId call path. On venus against `b968c7a11`, the Java module probe remained byte-identical in both stock LDC release profiles at 129,496 O3 and 122,144 Oz incremental loadable bytes. The DMD module probe measured 4,450 to 4,492 template instances against the existing 7,350 cap.
+
 ## 6. Checklist for porting a module
 
 Before a ported module lands:
