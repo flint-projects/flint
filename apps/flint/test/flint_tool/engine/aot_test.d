@@ -1407,6 +1407,39 @@ unittest
         expect(codes.canFind(code)).toBeTrue();
 }
 
+@("@Enable* advice mode: PROXY (default or explicit) generates; ASPECTJ, direct or composed, is FLINT-E1120 (D-AOP-1)")
+unittest
+{
+    import std.file : write;
+    import std.path : buildPath;
+
+    // Ported from sol-context's cache-mode regression (default, explicit PROXY, composed AspectJ).
+    const project = copyFixture("imports");
+    scope (exit)
+        remove(project);
+    const path = buildPath(project, "src", "imp", "cache_mode.d");
+    write(path, "module imp.cache_mode;\n"
+            ~ "import flint.cache.annotation : EnableCaching;\n"
+            ~ "import flint.context.annotation : AdviceMode, Configuration;\n"
+            ~ "@Configuration @EnableCaching class DefaultConfig {}\n"
+            ~ "@Configuration @EnableCaching(false, AdviceMode.PROXY) class ProxyConfig {}\n");
+    auto supported = generate(project);
+    expect(supported.extractionErrors).toEqual("");
+    expect(supported.ok).toBeTrue();
+
+    edit(path, "@Configuration @EnableCaching(false, AdviceMode.PROXY) class ProxyConfig {}",
+            "@EnableCaching(false, AdviceMode.ASPECTJ) struct WovenCache {}\n"
+            ~ "@Configuration @WovenCache class WovenConfig {}");
+    auto unsupported = generate(project);
+    expect(unsupported.extractionErrors).toEqual("");
+    expect(unsupported.ok).toBeFalse();
+    expect(unsupported.diagnostics.length).toEqual(1);
+    expect(unsupported.diagnostics[0].code).toEqual("FLINT-E1120");
+    expect(unsupported.diagnostics[0].file).toEqual("src/imp/cache_mode.d");
+    expect(unsupported.diagnostics[0].line > 0).toBeTrue();
+    expect(unsupported.diagnostics[0].message.canFind("imp.cache_mode.WovenConfig")).toBeTrue();
+}
+
 @("ADR-029's @FlintApplication is an alias of @FlintBootApplication")
 unittest
 {

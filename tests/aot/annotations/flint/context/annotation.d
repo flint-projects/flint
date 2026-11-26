@@ -113,3 +113,12 @@ struct Profile
         return result;
     }
 }
+
+/// Selects proxy-based advice or AspectJ weaving.
+enum AdviceMode
+{
+    /// Proxy-based advice.
+    PROXY,
+    /// AspectJ weaving.
+    ASPECTJ,
+}

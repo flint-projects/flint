@@ -1,9 +1,19 @@
 /// Fixture for Flint AOT tests: `org.springframework.cache.annotation`.
 module flint.cache.annotation;
 
+import flint.context.annotation : AdviceMode;
 import flint.core.annotation : AliasFor;
 
 @safe:
+
+/// `@EnableCaching`.
+struct EnableCaching
+{
+    /// Flint AOT always generates subclass proxies (D-AOP-1).
+    bool proxyTargetClass;
+    /// Proxy advice is the default; AspectJ weaving is FLINT-E1120.
+    AdviceMode mode = AdviceMode.PROXY;
+}
 
 /// `@Cacheable`.
 struct Cacheable

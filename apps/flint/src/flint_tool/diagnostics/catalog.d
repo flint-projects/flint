@@ -723,6 +723,9 @@ private enum CodeInfo[] generalCodes = [
             "Flint AOT indexes a method's own annotations, each overridden method's and its class's advice in one "
             ~ "byte: flatten the hierarchy above the method.",
             "an override of a method declared on 255 supertypes, in a class with advice annotations"),
+    CodeInfo("FLINT-E1120", ExitCode.user, "an @Enable* annotation requests AdviceMode.ASPECTJ",
+            "Flint AOT generates proxy subclasses and has no load-time weaving: remove mode, or set "
+            ~ "AdviceMode.PROXY (deviation D-AOP-1).", "@EnableCaching(mode: AdviceMode.ASPECTJ)"),
     CodeInfo("FLINT-E1140", ExitCode.user, "a Jakarta entity cannot be constructed",
             "Generated field mappings need a public, concrete class with an accessible no-argument constructor.",
             "@Entity class Owner { this() {} }"),

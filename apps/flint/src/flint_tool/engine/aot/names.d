@@ -155,6 +155,13 @@ enum jpaPostLoad = jpaAnnotations ~ "PostLoad";
 /// `@Async`.
 enum async_ = "flint.scheduling.annotation.Async";
 
+/// The `@Enable*` annotations whose `mode` chooses proxy advice or AspectJ weaving: Flint AOT supports PROXY only
+/// (deviation D-AOP-1, FLINT-E1120).
+immutable string[] adviceModeAnnotations = [
+    "flint.cache.annotation.EnableCaching", "flint.scheduling.annotation.EnableAsync",
+    "flint.transaction.annotation.EnableTransactionManagement"
+];
+
 /// Advice annotations: a bean with any of them on a public method, or on its class, is proxied.
 immutable string[] adviceAnnotations = [
     "flint.transaction.annotation.Transactional", "flint.cache.annotation.Cacheable",

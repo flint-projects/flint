@@ -1503,6 +1503,8 @@ private final class Analysis
         const aspect = candidate.merged.has(aspectAnnotation);
         if (aspect && (candidate.imported || candidate.autoConfiguration))
             error("FLINT-E1181", "@Aspect " ~ decl.fqn ~ " requires a scanned component", decl.file, decl.line);
+        if (!proxyAdviceMode(candidate.merged, *decl))
+            return false;
         // Boot's spring.boot.enableautoconfiguration=false turns every auto-configuration off at startup.
         if (candidate.autoConfiguration)
             outcome.terms = autoConfigurationTerms(decl.fqn) ~ outcome.terms;
@@ -1556,6 +1558,27 @@ private final class Analysis
                 defineClass(candidate);
             processConfiguration(candidate);
         }
+    }
+
+    /// D-AOP-1: an `@Enable*` annotation's `mode` must be `AdviceMode.PROXY` (a missing `mode` reads as PROXY), because
+    /// Flint AOT generates proxy subclasses and has no load-time weaving. `ASPECTJ`, declared directly or through a
+    /// composed annotation, is FLINT-E1120 at the annotated class.
+    bool proxyAdviceMode(const ref MergedSet merged, const ref TypeDecl decl)
+    {
+        import flint_tool.engine.aot.merge : shortName;
+        import flint_tool.engine.aot.names : adviceModeAnnotations;
+
+        foreach (type; adviceModeAnnotations)
+        {
+            const annotation = merged.get(type);
+            if (annotation is null || annotation.get("mode").text != "ASPECTJ")
+                continue;
+            const message = "@" ~ shortName(type) ~ " on " ~ decl.fqn ~ " cannot use AdviceMode.ASPECTJ: Flint AOT "
+                ~ "generates proxy subclasses, so only AdviceMode.PROXY is supported (D-AOP-1)";
+            error("FLINT-E1120", message, decl.file, decl.line);
+            return false;
+        }
+        return true;
     }
 
     /// Whether `candidate`'s own conditions read the bean registry, so they must see the earlier configurations'

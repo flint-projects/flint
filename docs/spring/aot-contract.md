@@ -810,6 +810,7 @@ need a persistence-unit owner. Unsupported mapping shapes use FLINT-E1140–E114
 | FLINT-E1117 | a `META-INF/services` provider's module is not in the build closure |
 | FLINT-E1118 | `@ConditionalOnBooleanProperty` needs exactly one of `name` or `value` |
 | FLINT-E1119 | a method has more than 255 annotation aggregates (its own, each overridden method's and the class advice), which the runtime's `ubyte` indexes cannot hold |
+| FLINT-E1120 | `@EnableCaching`, `@EnableAsync` or `@EnableTransactionManagement` (directly or composed) requests `AdviceMode.ASPECTJ`; Flint AOT supports `PROXY` only (D-AOP-1) |
 
 Every diagnostic names the source file and line of the declaration that caused it.
 
