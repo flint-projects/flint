@@ -134,6 +134,8 @@ struct BeanPlan
     string destroyMethod;
     /// `@ConfigurationProperties` prefix bound during `initialize`, or empty.
     string propertiesPrefix;
+    /// Whether the bean carries `@ConfigurationProperties`; its prefix may be empty, which binds from the root.
+    bool bindsProperties;
     /// Startup condition as a D expression over `c`, or empty.
     string condition;
     /// Definition attributes.
@@ -2245,6 +2247,7 @@ private final class Analysis
 
         if (const annotation = merged.get(configurationProperties))
         {
+            bean.bindsProperties = true;
             bean.propertiesPrefix = annotation.text("prefix");
             if (bean.propertiesPrefix.length == 0)
                 bean.propertiesPrefix = annotation.text("value");
@@ -2256,7 +2259,7 @@ private final class Analysis
     void beanMethodProperties(const ref MergedSet merged, const ref Method method, ref BeanPlan definition)
     {
         propertiesOf(merged, definition);
-        if (definition.propertiesPrefix.length)
+        if (definition.bindsProperties)
             return;
         if (const returned = model.type(method.returns.name))
         {

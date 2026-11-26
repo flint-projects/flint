@@ -561,7 +561,7 @@ private struct Emitter
     static bool needsInitialize(const ref BeanPlan bean)
     {
         return bean.fields.length || bean.postConstruct.length || bean.initializingBean
-            || bean.initMethod.length || bean.propertiesPrefix.length;
+            || bean.initMethod.length || bean.bindsProperties;
     }
 
     static bool needsDestroy(const ref BeanPlan bean)
@@ -580,7 +580,7 @@ private struct Emitter
             const owner = field.owner == bean.type ? "target" : "(cast(" ~ field.owner ~ ") target)";
             text ~= "    " ~ owner ~ ".tupleof[" ~ indexText(field.index) ~ "] = " ~ point(field.point) ~ ";\n";
         }
-        if (bean.propertiesPrefix.length)
+        if (bean.bindsProperties)
             text ~= "    factory.bind(" ~ literal(bean.propertiesPrefix) ~ ", Any.of(target));\n";
         foreach (method; bean.postConstruct)
             text ~= "    target." ~ method ~ "();\n";
