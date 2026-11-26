@@ -67,6 +67,50 @@ unittest
 }
 
 /++
+SpEL's `array[index]`, as Spring's `Indexer` reads an array: the element at `index`, which has already been truncated
+toward zero. Past the end, EL1024E; a negative index fails as Java's array access does; an index outside `int` is a
+conversion error (EL1001E). The array is evaluated once; the check is `spelCheckIndex`, compiled once.
++/
+inout(E) spelArrayElement(E)(return scope inout(E)[] array, long index)
+{
+    spelCheckIndex(array.length, index);
+    return array[cast(size_t) index];
+}
+
+/// `spelArrayElement`'s check, out of the template: throws unless `0 <= index < length` and `index` fits an `int`.
+void spelCheckIndex(size_t length, long index)
+{
+    import flint.engine.aot.text : decimal;
+
+    if (index < int.min || index > int.max)
+        throw new CompiledSpelException(1001,
+                "EL1001E: Type conversion problem, cannot convert from java.lang.Long " ~ "to java.lang.Integer");
+    if (index < 0)
+        throw new CompiledSpelException(0, "Index " ~ decimal(index) ~ " out of bounds for length " ~ decimal(length));
+    if (index >= length)
+        throw new CompiledSpelException(1024,
+                "EL1024E: The array has '" ~ decimal(length) ~ "' elements, index '" ~ decimal(index) ~ "' is invalid");
+}
+
+unittest
+{
+    const values = [10, 20, 30];
+    assert(spelArrayElement(values, 1) == 20 && spelArrayElement(values, 2) == 30);
+    string message(long index)
+    {
+        try
+            cast(void) spelArrayElement(values, index);
+        catch (CompiledSpelException e)
+            return e.msg;
+        return null;
+    }
+
+    assert(message(3) == "EL1024E: The array has '3' elements, index '3' is invalid");
+    assert(message(-1) == "Index -1 out of bounds for length 3");
+    assert(message(cast(long) int.max + 1).length > 0);
+}
+
+/++
 SpEL's `text[index]`: the UTF-16 unit at `index`, as a one-character string, as Spring's `StringIndexingValueRef`
 reads it (`utf16UnitAt`: either half of a supplementary character reads as U+FFFD). The index has already been
 truncated toward zero, as Spring's Number-to-Integer conversion does. Past the end, EL1026E. A negative index fails

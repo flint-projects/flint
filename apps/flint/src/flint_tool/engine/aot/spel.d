@@ -674,7 +674,8 @@ private struct Parser
     Compiled indexOf(Compiled target, Compiled key)
     {
         if (target.type.length > 2 && target.type[$ - 2 .. $] == "[]")
-            return Compiled("(" ~ target.code ~ ")[cast(size_t) " ~ numericOf(key).code ~ "]", target.type[0 .. $ - 2]);
+            return Compiled(runtime ~ "spelArrayElement(" ~ target.code ~ ", cast(long) (" ~ numericOf(key)
+                    .code ~ "))", target.type[0 .. $ - 2]);
         // Java's charAt over UTF-16 units (not a UTF-8 byte), with Spring's errors; the index truncates toward zero,
         // as Spring's Number-to-Integer conversion does. A string index operand is not compiled yet.
         if (target.type == "string")

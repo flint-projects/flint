@@ -452,6 +452,11 @@ private final class TestScope : imported!"flint_tool.engine.aot.spel".SpelScope
             result = *bound;
             return true;
         }
+        if (name == "ids")
+        {
+            result = Compiled("ids", "long[]");
+            return true;
+        }
         if (name != "id")
             return false;
         result = Compiled("id", "long");
@@ -547,6 +552,8 @@ unittest
     expect(spel("1e3 + 2d")).toEqual("(" ~ runtime ~ "spelDouble(1e3) + " ~ runtime ~ "spelDouble(2.0)) : double");
     expect(spel("-0x7F")).toEqual("(-0x7F) : int");
     expect(spel("'abc'.length() + 1L")).toEqual(`(cast(long) (` ~ runtime ~ `spelLength("abc")) + 1L) : long`);
+    // An array index is checked as Spring's Indexer checks it (EL1024E), not left to a D RangeError.
+    expect(spel("#ids[1]")).toEqual(runtime ~ "spelArrayElement(ids, cast(long) (1)) : long");
     // A string index reads a UTF-16 unit, as Java's charAt, with Spring's errors; a real index truncates.
     expect(spel("'abc'[1]")).toEqual(runtime ~ `spelStringIndex("abc", cast(long) (1)) : string`);
     expect(spel("'abc'[1.7]")).toEqual(
