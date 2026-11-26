@@ -40,7 +40,7 @@ class ProviderException : RuntimeException
 
     this(string message)
     {
-        this(message, null);
+        super(message.length == 0 ? null : message);
     }
 
     this(string message, Throwable cause)
