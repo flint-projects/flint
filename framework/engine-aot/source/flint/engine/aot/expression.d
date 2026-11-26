@@ -49,6 +49,23 @@ final class CompiledSpelException : Exception
     }
 }
 
+/// Java's `String.length()`: the UTF-16 units of `text`, a supplementary character counting two and each malformed
+/// group one (`utf16UnitAt`).
+int spelLength(string text) pure nothrow @nogc
+{
+    import flint.engine.aot.text : utf16UnitAt;
+
+    size_t units;
+    cast(void) utf16UnitAt(text, size_t.max, units);
+    return cast(int) units;
+}
+
+unittest
+{
+    assert(spelLength("") == 0 && spelLength("abc") == 3);
+    assert(spelLength("\u00E9\u20AC") == 2 && spelLength("x\U0001F600y") == 4); // é € is 2; x 😀 y is 4
+}
+
 /++
 SpEL's `text[index]`: the UTF-16 unit at `index`, as a one-character string, as Spring's `StringIndexingValueRef`
 reads it (`utf16UnitAt`: either half of a supplementary character reads as U+FFFD). The index has already been

@@ -520,7 +520,7 @@ unittest
     expect(spel("#id > 10 and not (#id == 99)")).toEqual(
             "((id > cast(long) (10)) && !((id == cast(long) (99)))) : bool");
     expect(spel("#id gt 1 ? 'big' : 'small'")).toEqual(`((id > cast(long) (1)) ? "big" : "small") : string`);
-    expect(spel("'x'.toUpperCase().length()")).toEqual(`cast(int) (imported!"std.uni".toUpper("x")).length : int`);
+    expect(spel("'x'.toUpperCase().length()")).toEqual(runtime ~ `spelLength(imported!"std.uni".toUpper("x")) : int`);
     expect(spel("${a} ?: 'none'")).toEqual(`((p("${a}")).length ? p("${a}") : "none") : string`);
     expect(spel("${port} + 1")).toEqual(`(imported!"std.conv".to!(long)(p("${port}")) + cast(long) (1)) : long`);
     expect(spel("@clock.now() * 2")).toEqual("(clock.now() * cast(long) (2)) : long");
@@ -546,7 +546,7 @@ unittest
     expect(spel("1.5f * 2")).toEqual("(" ~ runtime ~ "spelFloat(1.5f) * cast(float) (2)) : float");
     expect(spel("1e3 + 2d")).toEqual("(" ~ runtime ~ "spelDouble(1e3) + " ~ runtime ~ "spelDouble(2.0)) : double");
     expect(spel("-0x7F")).toEqual("(-0x7F) : int");
-    expect(spel("'abc'.length() + 1L")).toEqual(`(cast(long) (cast(int) ("abc").length) + 1L) : long`);
+    expect(spel("'abc'.length() + 1L")).toEqual(`(cast(long) (` ~ runtime ~ `spelLength("abc")) + 1L) : long`);
     // A string index reads a UTF-16 unit, as Java's charAt, with Spring's errors; a real index truncates.
     expect(spel("'abc'[1]")).toEqual(runtime ~ `spelStringIndex("abc", cast(long) (1)) : string`);
     expect(spel("'abc'[1.7]")).toEqual(runtime ~ `spelStringIndex("abc", cast(long) (` ~ runtime

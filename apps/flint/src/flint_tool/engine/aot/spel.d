@@ -629,8 +629,9 @@ private struct Parser
             return false;
         if (name == "length" || name == "size")
         {
-            // Java's String.length(), array length and Collection.size() are ints.
-            result = Compiled("cast(int) (" ~ target.code ~ ").length", "int");
+            // Java's String.length() (UTF-16 units, not UTF-8 bytes), array length and Collection.size() are ints.
+            result = target.type == "string" ? Compiled(runtime ~ "spelLength(" ~ target.code ~ ")", "int")
+                : Compiled("cast(int) (" ~ target.code ~ ").length", "int");
             return true;
         }
         if (name == "isEmpty")
