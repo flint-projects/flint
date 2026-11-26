@@ -68,6 +68,8 @@ final class AotContext : AotRegistry, BeanFactory, ConditionContext
 
     void bean(BeanDefinition definition) scope
     {
+        if (definition.proxy !is null && definition.proxyDescriptor is null)
+            throw new Exception("proxied bean '" ~ definition.name ~ "' has no proxy descriptor");
         definitions ~= definition;
     }
 
@@ -162,7 +164,7 @@ final class AotContext : AotRegistry, BeanFactory, ConditionContext
             definition.initialize(target, this);
         Object exposed = target;
         if (definition.proxy !is null)
-            exposed = definition.proxy(target, this);
+            exposed = definition.proxy(target, this, definition.proxyDescriptor);
         if (definition.scope_ == ScopeKind.singleton)
         {
             singletons[name] = exposed;

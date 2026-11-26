@@ -57,7 +57,7 @@ import flint.core : AliasRegistry, AttributeAccessorSupport, NameMap, OrderCompa
 import flint.core.convert : ConversionService, TypeDescriptor;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.bean : AotBeanDefinition = BeanDefinition, AotBeanFactory = BeanFactory, ScopeKind;
-import flint.engine.aot.descriptor : findAnnotation, MergedAnnotation;
+import flint.engine.aot.descriptor : Descriptor, findAnnotation, MergedAnnotation;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.aot.name : canonicalTypeName, typeNameOf;
 import flint.java.lang : IllegalStateException, UnsupportedOperationException, valueOf;
@@ -206,6 +206,13 @@ class RootBeanDefinition : AttributeAccessorSupport, BeanDefinition
     final AotBeanDefinition getAotDefinition() pure nothrow @nogc
     {
         return record;
+    }
+
+    /// Flint AOT: the proxied class's registered descriptor, for a record registered without one (contract 4.12.1).
+    /// The registry loader sets it once every module has registered, before any bean is created.
+    final void setProxyDescriptor(Descriptor descriptor) pure nothrow @nogc
+    {
+        record.proxyDescriptor = descriptor;
     }
 
     /// Create the bean with `supplier` instead of the generated factory (Spring's `setInstanceSupplier`; a null
@@ -1426,7 +1433,13 @@ class DefaultListableBeanFactory : SimpleAliasRegistry, ConfigurableListableBean
                 break;
         }
         if (record.proxy !is null)
-            current = record.proxy(current, adapter);
+        {
+            // The registry loader resolves it before any bean is created; a factory used without the loader may not.
+            if (record.proxyDescriptor is null)
+                throw new BeanCreationException(beanName, "Flint AOT proxied bean has no registered descriptor for "
+                        ~ record.type ~ "; rebuild with flint build", null);
+            current = record.proxy(current, adapter, record.proxyDescriptor);
+        }
         return current;
     }
 

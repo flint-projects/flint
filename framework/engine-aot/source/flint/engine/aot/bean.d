@@ -9,6 +9,7 @@ module flint.engine.aot.bean;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.condition : ConditionContext;
+import flint.engine.aot.descriptor : Descriptor;
 
 @safe:
 
@@ -78,9 +79,13 @@ struct BeanDefinition
     bool function(ConditionContext context) @safe condition;
     /// Contract 2: the registry's ordering rank (definition order across modules); 0 when unranked.
     uint rank;
-    /// Wrap the target in its generated AOP proxy; null when not advised.
-    Object function(Object target, BeanFactory factory) @safe proxy;
+    /// Wrap the target in its generated AOP proxy; null when not advised. `descriptor` is `proxyDescriptor`, so every
+    /// proxy of the definition (a prototype's included) shares the registered descriptor and builds none.
+    Object function(Object target, BeanFactory factory, Descriptor descriptor) @safe proxy;
     /// For a `FactoryBean!T` class (contract 3): the types its object can be injected as, `T` first, as `types`
     /// lists the factory's own; empty otherwise (Spring's `FactoryBean.OBJECT_TYPE_ATTRIBUTE`, plus supertypes).
     string[] objectTypes;
+    /// The registered descriptor of the proxied class: set whenever `proxy` is. Generated code sets it to the
+    /// descriptor its module registers; the registry fills a null one from its table once, at registration.
+    Descriptor proxyDescriptor;
 }

@@ -2484,6 +2484,12 @@ unittest
     expect(controller.canFind(`ExpressionSpec("flint.security.access.prepost.PreAuthorize", "value", `
             ~ `"hasRole(@roles.OWNER_ADMIN)", &spel_OwnerRestController_`)).toBeTrue();
     expect(controller.canFind("final class OwnerRestController__FlintProxy")).toBeTrue();
+    // The proxy factory binds the registered descriptor it is given (BeanDefinition.proxyDescriptor) and builds no
+    // descriptor or Permanent region per proxy.
+    expect(controller.canFind("(Object target, BeanFactory factory, Descriptor descriptor)\n{\n    auto proxy = "
+            ~ "cast(OwnerRestController__FlintProxy) allocateProxy(typeid(OwnerRestController__FlintProxy));\n"))
+        .toBeTrue();
+    expect(controller.canFind("        definition.proxyDescriptor = descriptor_OwnerRestController;\n")).toBeTrue();
     // Method validation: @Validated on OwnersApi advises the controller, and @Min on the interface's parameter is in
     // the advised method's parameter descriptor.
     expect(controller.canFind(`MergedAnnotation("flint.validation.annotation.Validated"`)).toBeTrue();
@@ -2673,4 +2679,34 @@ unittest
     auto outcome = generate(project);
     expect(outcome.active).toBeFalse();
     expect(outcome.extracted).toEqual(0);
+}
+
+@("a proxied bean whose class this module does not describe leaves proxyDescriptor to the registry")
+unittest
+{
+    import flint_tool.engine.aot.emit : renderModule;
+    import flint_tool.engine.aot.plan : BeanPlan, DescriptorPlan, ModulePlan;
+
+    ModulePlan plan;
+    plan.name = "shop.owners";
+    plan.source = "src/shop/owners.d";
+    BeanPlan bean;
+    bean.name = "ownerService";
+    bean.type = "shop.owners.OwnerService";
+    bean.types = [bean.type];
+    bean.scope_ = "singleton";
+    bean.source = "src/shop/owners.d:3";
+    bean.proxied = true;
+    plan.beans = [bean];
+    // Described elsewhere (another module, or a platform module's flintAotDescriptors): no local to bind.
+    const elsewhere = renderModule(plan);
+    expect(elsewhere.canFind("        definition.proxy = &proxy_")).toBeTrue();
+    expect(elsewhere.canFind("definition.proxyDescriptor")).toBeFalse();
+    // Described here: the registered local.
+    DescriptorPlan descriptor;
+    descriptor.type = bean.type;
+    descriptor.simple = "OwnerService";
+    descriptor.kind = "class_";
+    plan.descriptors = [descriptor];
+    expect(renderModule(plan).canFind("        definition.proxyDescriptor = descriptor_OwnerService;\n")).toBeTrue();
 }

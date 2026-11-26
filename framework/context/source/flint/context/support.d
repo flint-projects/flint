@@ -35,7 +35,7 @@ register `BeanPostProcessor`s, initialize the event multicaster, `onRefresh()`, 
 +/
 module flint.context.support;
 
-import flint.beans.factory : BeanFactory, ListableBeanFactory;
+import flint.beans.factory : BeanDefinitionStoreException, BeanFactory, ListableBeanFactory;
 import flint.beans.factory.config : BeanDefinition, BeanFactoryPostProcessor, BeanPostProcessor,
     ConfigurableListableBeanFactory;
 import flint.beans.factory.support : BeanDefinitionRegistry, DefaultListableBeanFactory, RootBeanDefinition;
@@ -1376,6 +1376,9 @@ private final class RegistryLoader : AotRegistry
 {
     private GenericApplicationContext context;
     private ContextConditions conditions;
+    /// Proxied definitions registered without a descriptor (hand-written, or the class described in another
+    /// module): their descriptor may register later, so `end` resolves them in place.
+    private string[] unresolvedProxies;
 
     this(GenericApplicationContext context) pure nothrow
     {
@@ -1392,6 +1395,9 @@ private final class RegistryLoader : AotRegistry
     {
         if (definition.condition !is null && !definition.condition(conditions))
             return;
+        if (definition.proxy !is null && definition.proxyDescriptor is null)
+            unresolvedProxies ~= definition.name;
+        // Registered in place either way: registration order is getBeanDefinitionNames' order.
         context.beanFactory.registerAotDefinition(definition);
     }
 
@@ -1429,6 +1435,24 @@ private final class RegistryLoader : AotRegistry
 
     void end() scope
     {
+        // Every module has registered its descriptors: resolve each missing proxy descriptor by name, once, before
+        // any bean is created, so the proxy path never looks one up.
+        foreach (name; unresolvedProxies)
+        {
+            // A later registration may have replaced the definition under this name: patch only a proxied AOT record.
+            auto definition = cast(RootBeanDefinition) context.beanFactory.getBeanDefinition(name);
+            if (definition is null)
+                continue;
+            const record = definition.getAotDefinition();
+            if (record.proxy is null || record.proxyDescriptor !is null)
+                continue;
+            auto descriptor = context.descriptors.find(record.type);
+            if (descriptor is null)
+                throw new BeanDefinitionStoreException("Flint AOT proxied bean '" ~ name
+                        ~ "' has no registered descriptor for " ~ record.type ~ "; rebuild with flint build");
+            definition.setProxyDescriptor(descriptor);
+        }
+        unresolvedProxies = null;
         auto factory = context.beanFactory;
         foreach (name; factory.getBeanDefinitionNames())
         {

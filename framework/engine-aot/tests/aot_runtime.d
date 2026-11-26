@@ -413,9 +413,8 @@ private Object create_greeter(BeanFactory) @safe
     return new Greeter;
 }
 
-private Object proxy_greeter(Object target, BeanFactory factory) @safe
+private Object proxy_greeter(Object target, BeanFactory factory, Descriptor descriptor) @safe
 {
-    auto descriptor = greeterDescriptor();
     auto proxy = cast(Greeter__FlintProxy) allocateProxy(typeid(Greeter__FlintProxy));
     proxy.__flintBind(cast(Greeter) target, adviceChain(factory, descriptor), descriptor);
     return proxy;
@@ -424,10 +423,12 @@ private Object proxy_greeter(Object target, BeanFactory factory) @safe
 /// The entry point Flint AOT would generate for this module.
 extern (C) void flint_aot_register_5flint6engine3aot16aot_runtime_test(scope AotRegistry registry) @safe
 {
-    registry.descriptor(greeterDescriptor());
+    auto descriptor_Greeter = greeterDescriptor();
+    registry.descriptor(descriptor_Greeter);
     BeanDefinition greeter = {
         name: "greeter", type: typeNameOf!Greeter, types: [typeNameOf!Greeter], scope_: ScopeKind.singleton,
-        source: "tests/aot_runtime.d:250", create: &create_greeter, proxy: &proxy_greeter
+        source: "tests/aot_runtime.d:250", create: &create_greeter, proxy: &proxy_greeter,
+        proxyDescriptor: descriptor_Greeter
     };
     registry.bean(greeter);
 }
@@ -517,13 +518,35 @@ unittest
     auto log = new Log;
     factory.advisors = [shout, log];
     auto target = create_greeter(factory);
-    auto proxy = cast(Greeter) proxy_greeter(target, factory);
+    auto proxy = cast(Greeter) proxy_greeter(target, factory, greeterDescriptor());
     assert(proxy !is target && cast(Greeter__FlintProxy) proxy !is null);
     assert(proxy.greet("Ada") == "Hello, Ada!");
     assert(log.events == ["before greet", "after Hello, Ada!"], "Log (order 1) runs outside Shout (order 10)");
     assert(proxy.greet("nobody") == "short-circuited" && shout.calls == 1);
     // twice() is not advised: it forwards, and the target's own calls to greet() run no advice.
     assert(proxy.twice("Bo") == "Hello, Bo Hello, Bo" && shout.calls == 1);
+}
+
+unittest
+{
+    // A proxy shares its definition's registered descriptor: two proxies of a prototype bind the same instance the
+    // registry received, and creating them builds no descriptor (no Permanent region per proxy).
+    auto recorder = new Recorder;
+    populate(recorder);
+    auto definition = recorder.beans[0];
+    definition.scope_ = ScopeKind.prototype;
+    assert(definition.proxyDescriptor !is null && definition.proxyDescriptor.simpleName == "Greeter");
+    auto factory = new Factory;
+    factory.advisors = [new Shout];
+    auto first = cast(Greeter__FlintProxy) definition.proxy(create_greeter(factory), factory,
+            definition.proxyDescriptor);
+    auto second = cast(Greeter__FlintProxy) definition.proxy(create_greeter(factory), factory,
+            definition.proxyDescriptor);
+    assert(first !is null && second !is null && first !is second);
+    assert(first.__flintDescriptor is definition.proxyDescriptor);
+    assert(second.__flintDescriptor is definition.proxyDescriptor);
+    assert(&first.__flintDescriptor.methods[0] is &second.__flintDescriptor.methods[0]);
+    assert(first.greet("Ada") == "Hello, Ada!" && second.greet("Bo") == "Hello, Bo!");
 }
 
 unittest

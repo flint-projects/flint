@@ -615,12 +615,10 @@ private struct Emitter
     {
         import flint_tool.engine.aot.merge : shortName;
 
+        // The registered descriptor arrives as an argument (BeanDefinition.proxyDescriptor): no table per proxy.
         const proxy = shortName(bean.type) ~ "__FlintProxy";
-        const described = sanitize(shortName(bean.type));
-        return "private Object proxy_" ~ id ~ "(Object target, BeanFactory factory)\n{\n"
-            ~ "    auto permanent = Permanent(describeBytes_" ~ described ~ ");\n    auto descriptor = describe_"
-            ~ described ~ "(permanent);\n    auto proxy = cast(" ~ proxy ~ ") allocateProxy(typeid("
-            ~ proxy ~ "));\n    proxy.__flintBind(cast(" ~ bean.type
+        return "private Object proxy_" ~ id ~ "(Object target, BeanFactory factory, Descriptor descriptor)\n{\n"
+            ~ "    auto proxy = cast(" ~ proxy ~ ") allocateProxy(typeid(" ~ proxy ~ "));\n    proxy.__flintBind(cast(" ~ bean.type
             ~ ") target, adviceChain(factory, descriptor), descriptor);\n    return proxy;\n}\n\n";
     }
 
@@ -662,7 +660,13 @@ private struct Emitter
         if (bean.condition.length)
             text ~= "        definition.condition = &condition_" ~ id ~ ";\n";
         if (bean.proxied)
+        {
             text ~= "        definition.proxy = &proxy_" ~ id ~ ";\n";
+            // The descriptor this module registers. Without one here, the registry resolves it once all modules have
+            // registered (contract 4.12.1).
+            if (const local = bean.type in descriptorLocal)
+                text ~= "        definition.proxyDescriptor = " ~ *local ~ ";\n";
+        }
         return text ~ "        registry.bean(definition);\n    }\n";
     }
 
@@ -882,7 +886,9 @@ private struct Emitter
         import flint_tool.engine.aot.conditions : literal;
 
         beginPermanent();
-        string text = "private Descriptor describe_" ~ id ~ "(ref Permanent permanent)\n{\n    auto descriptor = "
+        // Not inlined: with one caller (the registration), LTO at Oz inlines a describe function into the module's
+        // flint_aot_register_* and the result is larger than the call (petclinic Oz +90 KB, R-131).
+        string text = "pragma(inline, false) private Descriptor describe_" ~ id ~ "(ref Permanent permanent)\n{\n    auto descriptor = "
             ~ object("Descriptor", literal(descriptor.type) ~ ", TypeKind." ~ descriptor.kind) ~ ";\n";
         if (descriptor.supertypes.length)
             text ~= "    descriptor.supertypes = " ~ strings(descriptor.supertypes) ~ ";\n";
