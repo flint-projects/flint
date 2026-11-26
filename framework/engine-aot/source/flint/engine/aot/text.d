@@ -157,6 +157,129 @@ size_t codePointCount(scope const(char)[] text) pure nothrow @nogc
     return count;
 }
 
+/++
+The UTF-16 code unit at offset `index` of UTF-8 `text`, as Java's `String.charAt` reads it, in UTF-8: a slice of
+`text` for a BMP character, or `"\uFFFD"` for either half of a supplementary character (a lone surrogate alone,
+SpEL decision D-SPEL-4) and for each malformed sequence, grouped as the JDK's UTF-8 decoder groups it
+(`javaDecode`). Null past the end, with `units` set to the string's UTF-16 length; on a hit, `units` is
+`index + 1`. No allocation.
++/
+string utf16UnitAt(return scope string text, size_t index, out size_t units) pure nothrow @nogc
+{
+    size_t i;
+    while (i < text.length)
+    {
+        const start = i;
+        const c = javaDecode(text, i);
+        const width = c != invalid && c >= 0x10000 ? 2 : 1;
+        if (units + width > index)
+        {
+            units = index + 1;
+            return c == invalid || width == 2 ? "\uFFFD" : text[start .. i];
+        }
+        units += width;
+    }
+    return null;
+}
+
+/++
+One code point of `text` at `index`, advancing past it, as OpenJDK 21's UTF-8 decoder (`sun.nio.cs.UTF_8`)
+reads `new String(bytes, UTF_8)`: `invalid` for a malformed sequence, advancing by the bytes the JDK replaces with
+one U+FFFD. A bad lead byte is one; a lead whose first continuation is bad is one; a three- or four-byte sequence
+whose later continuation is bad is replaced up to it; an encoded surrogate or a code point above U+10FFFF is the
+whole sequence; a sequence truncated by the end of the text is the rest of the text.
++/
+private dchar javaDecode(scope const(char)[] text, ref size_t index) pure nothrow @nogc
+{
+    static bool continuation(char b) pure nothrow @nogc
+    {
+        return (b & 0xC0) == 0x80;
+    }
+
+    const lead = text[index];
+    const available = text.length - index;
+    if (lead < 0x80)
+    {
+        ++index;
+        return lead;
+    }
+    size_t length = lead >= 0xC2 && lead <= 0xDF ? 2 : lead >= 0xE0 && lead <= 0xEF ? 3
+        : lead >= 0xF0 && lead <= 0xF4 ? 4 : 0;
+    if (length == 0)
+        return skip(index, 1);
+    // The first continuation: bad, or out of range for E0, ED, F0 and F4 leads, replaces the lead alone.
+    if (available < 2)
+        return skip(index, available);
+    const second = text[index + 1];
+    if (!continuation(second) || (lead == 0xE0 && second < 0xA0) || (lead == 0xF0 && second < 0x90)
+            || (lead == 0xF4 && second >= 0x90))
+        return skip(index, 1);
+    if (length == 2)
+    {
+        index += 2;
+        return ((lead & 0x1F) << 6) | (second & 0x3F);
+    }
+    if (available < length)
+    {
+        // Truncated: the JDK reports the remaining bytes as one malformed group, unless a later one is already bad.
+        foreach (k; 2 .. available)
+            if (!continuation(text[index + k]))
+                return skip(index, k);
+        return skip(index, available);
+    }
+    foreach (k; 2 .. length)
+        if (!continuation(text[index + k]))
+            return skip(index, k);
+    dchar c = lead & (length == 3 ? 0x0F : 0x07);
+    foreach (k; 1 .. length)
+        c = (c << 6) | (text[index + k] & 0x3F);
+    if (c >= 0xD800 && c <= 0xDFFF)
+        return skip(index, length); // an encoded surrogate (ED A0..BF ..): the whole sequence
+    index += length;
+    return c;
+}
+
+unittest
+{
+    size_t units;
+    // ASCII, two- and three-byte BMP characters: slices of the text.
+    enum text = "a\u00E9\u20ACz"; // a é € z
+    assert(utf16UnitAt(text, 0, units) == "a" && units == 1);
+    assert(utf16UnitAt(text, 1, units) == "\u00E9" && units == 2);
+    assert(utf16UnitAt(text, 2, units) == "\u20AC" && units == 3);
+    auto hit = utf16UnitAt(text, 3, units);
+    assert(hit == "z" && units == 4 && hit.ptr is &text[$ - 1]);
+    // A supplementary character is two units, each a lone surrogate alone: U+FFFD.
+    enum emoji = "x\U0001F600y"; // x 😀 y: UTF-16 length 4
+    assert(utf16UnitAt(emoji, 1, units) == "\uFFFD" && units == 2);
+    assert(utf16UnitAt(emoji, 2, units) == "\uFFFD" && units == 3);
+    assert(utf16UnitAt(emoji, 3, units) == "y" && units == 4);
+    // Past the end: null, with the UTF-16 length.
+    assert(utf16UnitAt(emoji, 4, units) is null && units == 4);
+    assert(utf16UnitAt(emoji, 100, units) is null && units == 4);
+    assert(utf16UnitAt("", 0, units) is null && units == 0);
+    // Malformed input, grouped as OpenJDK 21's `new String(bytes, UTF_8)` groups it (checked by sol-template against
+    // the pinned JDK): each group is one U+FFFD unit.
+    static size_t javaLength(immutable(char)[] bytes) pure nothrow @nogc
+    {
+        size_t length;
+        cast(void) utf16UnitAt(bytes, size_t.max, length);
+        return length;
+    }
+
+    static immutable char[] truncated = [cast(char) 0xE2, cast(char) 0x82]; // one U+FFFD
+    static immutable char[] interrupted = [cast(char) 0xE2, cast(char) 0x82, 'a']; // U+FFFD, a
+    static immutable char[] surrogate = [cast(char) 0xED, cast(char) 0xA0, cast(char) 0x80]; // one U+FFFD
+    static immutable char[] badLead = [cast(char) 0xFF, 'z']; // U+FFFD, z
+    static immutable char[] overlong = [cast(char) 0xE0, cast(char) 0x80, cast(char) 0x80]; // three U+FFFD
+    static immutable char[] beyond = [cast(char) 0xF4, cast(char) 0x90, cast(char) 0x80, cast(char) 0x80]; // four
+    assert(javaLength(truncated) == 1 && utf16UnitAt(truncated, 0, units) == "\uFFFD");
+    assert(javaLength(interrupted) == 2 && utf16UnitAt(interrupted, 1, units) == "a");
+    assert(javaLength(surrogate) == 1 && utf16UnitAt(surrogate, 0, units) == "\uFFFD");
+    assert(javaLength(badLead) == 2 && utf16UnitAt(badLead, 1, units) == "z");
+    assert(javaLength(overlong) == 3 && javaLength(beyond) == 4);
+}
+
 /// Reads a whole decimal integer as `to!long` does: an optional sign and digits only. False where `to!long`
 /// throws, for malformed text or a value out of range.
 bool parseLong(scope const(char)[] text, out long value) pure nothrow @nogc
