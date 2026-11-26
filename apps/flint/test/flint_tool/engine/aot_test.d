@@ -707,11 +707,32 @@ private string runtimeSource()
 }
 
 /// The DMD that runs the extraction compile: FLINT_AOT_TEST_DMD, else `dmd` on PATH. Never skipped.
+/// The DMD the extraction and compile checks run: FLINT_AOT_TEST_DMD when set, else the pinned toolchain's DMD as the
+/// CLI's toolchain inspection resolves it, so a different `dmd` earlier on PATH never decides a test. A bare `dmd`
+/// only when the repository has no pinned toolchain installed.
 private string compiler()
 {
+    import std.file : exists;
     import std.process : environment;
+    import flint_tool.diagnostics.report : Report;
+    import flint_tool.home.policy : Home, loadHome;
+    import flint_tool.toolchain.toolchain : componentPath, toolchainDirectory;
 
-    return environment.get("FLINT_AOT_TEST_DMD", "dmd");
+    static string resolved;
+    if (resolved.length)
+        return resolved;
+    resolved = environment.get("FLINT_AOT_TEST_DMD", "");
+    if (resolved.length)
+        return resolved;
+    Home home;
+    Report report;
+    if (loadHome(repositoryRoot(), home, report))
+    {
+        const pinned = componentPath(home, toolchainDirectory(home), "dmd");
+        if (exists(pinned))
+            return resolved = pinned;
+    }
+    return resolved = "dmd";
 }
 
 private string copyFixture(string name)
