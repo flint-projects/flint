@@ -1005,6 +1005,47 @@ private void runGeneratedContextStartup(string fixture)
     runGeneratedStartup(project, bootConditionImports(project, closureImports(["context"])), linkFlags);
 }
 
+@("a bean-conditioned configuration registers after the earlier configurations' @Bean methods (Spring's REGISTER_BEAN phase)")
+unittest
+{
+    import std.conv : to;
+    import std.file : readText;
+    import std.path : buildPath;
+    import std.string : indexOf;
+    import flint_tool.engine.aot.driver : AotRequest, runAot;
+
+    const project = copyFixture("single-candidate-order");
+    scope (exit)
+        remove(project);
+    AotRequest request;
+    request.root = project;
+    request.compiler = compiler();
+    request.importPaths = bootConditionImports(project, ["-I" ~ runtimeSource()]);
+    request.flags = ["-preview=dip1000"];
+    request.environmentKey = "test";
+    const outcome = runAot(request);
+    assert(outcome.extractionErrors.length == 0, outcome.extractionErrors);
+    assert(outcome.ok && outcome.diagnostics.length == 0);
+    const generated = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot", "single_candidate",
+            "app.d"));
+    // The rank the registration gives the definition named `name`: its registration (and condition) order.
+    uint rank(string name)
+    {
+        const at = generated.indexOf(`definition.name = "` ~ name ~ `";`);
+        assert(at >= 0, name);
+        enum key = "definition.rank = ";
+        const start = generated.indexOf(key, at) + key.length;
+        return generated[start .. generated.indexOf(';', start)].to!uint;
+    }
+
+    // Without the deferral the conditional configuration (scanned second) registered before alpha, so its
+    // single-candidate condition saw no candidate.
+    expect(rank("onBeanSingleCandidateConfiguration") > rank("alpha")).toBeTrue();
+    expect(rank("consumer") > rank("onBeanSingleCandidateConfiguration")).toBeTrue();
+    // An unconditioned configuration keeps its scanned place, before every @Bean method.
+    expect(rank("candidateProviders") < rank("alpha")).toBeTrue();
+}
+
 private string[] bootConditionImports(string project, string[] runtimeImports)
 {
     import std.file : copy, mkdirRecurse;

@@ -791,10 +791,19 @@ private final class Analysis
         Candidate[] autos = autoConfigurationCandidates();
         collectBeforeAdvice(user);
         collectImporters(user ~ autos);
+        // A candidate with a bean condition (@ConditionalOnBean, OnMissingBean, OnSingleCandidate) is a REGISTER_BEAN
+        // phase condition: Spring evaluates it in loadBeanDefinitions, one configuration class at a time, after the
+        // earlier classes' @Bean methods are registered. The runtime evaluates a condition at registration, in rank
+        // order, so such a class is defined in its turn, right before its own imports and @Bean methods.
         foreach (ref candidate; user)
-            defineClass(candidate);
+            if (!beanConditioned(candidate))
+                defineClass(candidate);
         foreach (ref candidate; user)
+        {
+            if (beanConditioned(candidate))
+                defineClass(candidate);
             processConfiguration(candidate);
+        }
         foreach (ref candidate; autos)
         {
             if (candidate.decl.fqn in definedClasses || candidate.decl.fqn in finished)
@@ -1549,6 +1558,16 @@ private final class Analysis
 
     /// A configuration's imports, enabled properties and @Bean methods, all conditional on the configuration's
     /// own definition having registered (Spring evaluates a configuration's conditions once).
+    /// Whether `candidate`'s own conditions read the bean registry, so they must see the earlier configurations'
+    /// @Bean methods. An importer keeps its scanned place: imports placed for other importers decide on it.
+    bool beanConditioned(const ref Candidate candidate)
+    {
+        import flint_tool.engine.aot.names : onBean, onMissingBean, onSingleCandidate;
+
+        return candidate.merged.hasAny([onBean, onMissingBean, onSingleCandidate])
+            && importsOf(*candidate.decl).length == 0;
+    }
+
     void processConfiguration(ref Candidate candidate)
     {
         import flint_tool.engine.aot.conditions : literal;

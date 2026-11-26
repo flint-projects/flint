@@ -573,7 +573,12 @@ With `proxyBeanMethods` true (the default), the generator emits `<Name>__FlintCo
 
 The registry adds definitions in Spring's order (`ConfigurationClassParser`, then the deferred auto-configuration imports):
 
-1. every scanned component's class definition, by module name and then source order;
+1. every scanned component's class definition, by module name and then source order, except a component whose own
+   conditions include `@ConditionalOnBean`, `@ConditionalOnMissingBean` or `@ConditionalOnSingleCandidate` and that
+   imports nothing. Spring evaluates those REGISTER_BEAN-phase conditions in `loadBeanDefinitions`, one class at a
+   time, after the earlier classes' `@Bean` methods exist, and the runtime evaluates a condition at registration, so
+   such a class registers in step 2 instead, at its turn, right before its own `@Bean` methods. It therefore appears
+   later in `getBeanDefinitionNames` than in Spring, where it keeps its scanned slot but is decided at the same point;
 2. for each scanned configuration in that order: the classes it `@Import`s, then its `@EnableConfigurationProperties` types, then its `@Bean` methods. Imported configurations therefore register before the importer's `@Bean` methods, which override theirs (gh-24643). An imported class is placed at its first importer, once every importer's class definition is decided. It is defined once, as scanned when it is also scanned. Its condition is `(c.hasBeanNamed(<importer>) || ...) && <its own terms>` over the importers that are defined. `@Import` on an implemented interface or a superclass counts (gh-34820);
 3. the auto-configurations, sorted by `@AutoConfigureOrder`, `@AutoConfigureAfter` and `@AutoConfigureBefore`, each as its class definition, its imports and then its `@Bean` methods. Registration order is that order: the registry calls the generated modules in the order of their first definition, and each module registers its definitions in order. Since contract 2, every definition also carries `rank` (its position plus one), so the runtime can sort across modules.
 

@@ -1,0 +1,7 @@
+[project]
+name = "single-candidate-order"
+version = "0.1.0"
+flint = "1.0"
+type = "executable"
+base-package = "single_candidate"
+description = "Flint AOT fixture: a bean-conditioned configuration is registered after the earlier configurations' @Bean methods."
