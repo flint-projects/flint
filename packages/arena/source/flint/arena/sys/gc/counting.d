@@ -654,37 +654,148 @@ version (linux) private size_t[const(void)* ] executableOffsets(const(void*[site
 
 /// The qualified function name at each address, from one addr2line run over the executable's symbols and DWARF.
 /// That works whether or not the link exported dynamic symbols: DMD's does, LDC's does not, so backtrace_symbols
-/// cannot name LDC frames.
+/// cannot name LDC frames. No Phobos: a std.process, std.file, std.conv or std.string reference here would make an
+/// application's link take that Phobos member, and with it std.socket and std.net.curl (playbook S-9), because
+/// archive members are chosen before link-time optimization drops this test-only code.
 version (linux) private string[const(void)* ] symbolize(size_t[const(void)* ] offsets)
 {
     import core.demangle : demangle;
-    import std.conv : to;
-    import std.file : thisExePath;
-    import std.process : execute;
-    import std.string : lineSplitter, strip;
 
     if (offsets.length == 0)
         return null;
     // Not /proc/self/exe: in the child, that names addr2line itself.
-    string[] arguments = ["addr2line", "-f", "-e", thisExePath()];
+    const executable = executablePath();
+    if (executable is null)
+        return null;
+    string[] arguments = ["addr2line", "-f", "-e", executable];
     const(void)*[] order;
     foreach (frame, offset; offsets)
     {
         order ~= frame;
-        arguments ~= "0x" ~ offset.to!string(16);
+        arguments ~= "0x" ~ hexadecimal(offset);
     }
-    const result = execute(arguments);
-    if (result.status != 0)
+    const output = runCapturingOutput(arguments);
+    if (output is null)
         return null;
     string[const(void)* ] names;
     size_t line;
-    foreach (text; result.output.lineSplitter) // two lines per address: the function, then file:line
+    size_t start;
+    foreach (i; 0 .. output.length + 1) // two lines per address: the function, then file:line
     {
+        if (i < output.length && output[i] != '\n')
+            continue;
+        const text = output[start .. i];
+        start = i + 1;
+        if (i == output.length && text.length == 0)
+            break;
         if (line % 2 == 0 && line / 2 < order.length)
-            names[order[line / 2]] = qualifiedName(demangle(text.strip).idup);
+            names[order[line / 2]] = qualifiedName(demangle(stripWhite(text)).idup);
         ++line;
     }
     return names;
+}
+
+/// The running executable's path, from /proc/self/exe, or null.
+version (linux) private string executablePath()
+{
+    import core.sys.posix.unistd : readlink;
+
+    char[4096] buffer;
+    const length = readlink("/proc/self/exe", buffer.ptr, buffer.length);
+    return length <= 0 || length >= buffer.length ? null : buffer[0 .. length].idup;
+}
+
+/// Run `arguments` (the program found on PATH) with stdin and stderr on /dev/null and return what it wrote to stdout,
+/// or null when it could not start or did not exit with status 0. posix_spawnp, not fork: the child runs no atfork
+/// handler and no code of this process before exec.
+version (linux) private const(char)[] runCapturingOutput(const string[] arguments)
+{
+    import core.stdc.errno : EINTR, errno;
+    import core.sys.posix.fcntl : O_RDONLY, O_WRONLY;
+    import core.sys.posix.spawn : posix_spawn_file_actions_addclose,
+        posix_spawn_file_actions_adddup2, posix_spawn_file_actions_addopen,
+        posix_spawn_file_actions_destroy, posix_spawn_file_actions_init, posix_spawn_file_actions_t, posix_spawnp;
+    import core.sys.posix.sys.types : pid_t;
+    import core.sys.posix.sys.wait : WEXITSTATUS, WIFEXITED, waitpid;
+    import core.sys.posix.unistd : close, environ, pipe, read;
+
+    const(char)*[] argv;
+    foreach (argument; arguments)
+        argv ~= (argument ~ '\0').ptr;
+    argv ~= null;
+    int[2] channel;
+    if (pipe(channel) != 0)
+        return null;
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0);
+    posix_spawn_file_actions_adddup2(&actions, channel[1], 1);
+    posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0);
+    posix_spawn_file_actions_addclose(&actions, channel[0]);
+    posix_spawn_file_actions_addclose(&actions, channel[1]);
+    pid_t child;
+    const spawned = posix_spawnp(&child, argv[0], &actions, null, argv.ptr, environ);
+    posix_spawn_file_actions_destroy(&actions);
+    close(channel[1]);
+    char[] output;
+    if (spawned == 0)
+    {
+        char[4096] buffer;
+        for (;;)
+        {
+            const got = read(channel[0], buffer.ptr, buffer.length);
+            if (got > 0)
+                output ~= buffer[0 .. got];
+            else if (got == 0 || errno != EINTR)
+                break;
+        }
+    }
+    close(channel[0]);
+    if (spawned != 0)
+        return null;
+    int status;
+    while (waitpid(child, &status, 0) < 0)
+        if (errno != EINTR)
+            return null;
+    return WIFEXITED(status) && WEXITSTATUS(status) == 0 ? (output is null ? "" : output) : null;
+}
+
+/// `text` without leading and trailing spaces, tabs and carriage returns.
+private const(char)[] stripWhite(const(char)[] text) @safe pure nothrow @nogc
+{
+    while (text.length && (text[0] == ' ' || text[0] == '\t' || text[0] == '\r'))
+        text = text[1 .. $];
+    while (text.length && (text[$ - 1] == ' ' || text[$ - 1] == '\t' || text[$ - 1] == '\r'))
+        text = text[0 .. $ - 1];
+    return text;
+}
+
+/// The lowercase hexadecimal digits of `value`, as `to!string(value, 16)` but without std.conv.
+private string hexadecimal(size_t value) @safe pure nothrow
+{
+    char[size_t.sizeof * 2] digits;
+    size_t at = digits.length;
+    do
+    {
+        digits[--at] = "0123456789abcdef"[value & 0xF];
+        value >>= 4;
+    }
+    while (value != 0);
+    return digits[at .. $].idup;
+}
+
+/// The decimal digits of `value`, without std.conv.
+private string decimalDigits(size_t value) @safe pure nothrow
+{
+    char[20] digits;
+    size_t at = digits.length;
+    do
+    {
+        digits[--at] = cast(char)('0' + value % 10);
+        value /= 10;
+    }
+    while (value != 0);
+    return digits[at .. $].idup;
 }
 
 /// The qualified function name of a demangled symbol, without its attributes, return type and parameters: the first
@@ -737,10 +848,16 @@ private string functionPart(string word) @safe pure nothrow @nogc
 /// Whether the running executable is position-independent (ELF type ET_DYN rather than ET_EXEC).
 version (linux) private bool positionIndependent()
 {
-    import std.file : read;
+    import core.sys.posix.fcntl : O_RDONLY, open;
+    import core.sys.posix.unistd : close, read;
 
-    const header = cast(const(ubyte)[]) read("/proc/self/exe", 18);
-    return header.length == 18 && header[16] == 3;
+    ubyte[18] header;
+    const file = open("/proc/self/exe", O_RDONLY);
+    if (file < 0)
+        return false;
+    const got = read(file, header.ptr, header.length);
+    close(file);
+    return got == header.length && header[16] == 3;
 }
 
 private bool runtimeFrame(const(char)[] name) nothrow @nogc
@@ -763,11 +880,9 @@ private ptrdiff_t indexOf(const(char)[] text, char c) nothrow @nogc
     return -1;
 }
 
-private string rightAligned(size_t value, size_t width = 6)
+private string rightAligned(size_t value, size_t width = 6) @safe pure nothrow
 {
-    import std.conv : to;
-
-    auto text = value.to!string;
+    auto text = decimalDigits(value);
     while (text.length < width)
         text = " " ~ text;
     return text;
@@ -798,4 +913,37 @@ private void sortDescending(string[] lines)
             ~ "Any).HashMap.store(immutable(char)[], flint.engine.aot.any.Any)")
             == "flint.java.util.HashMap!(immutable(char)[], flint.engine.aot.any.Any).HashMap.store");
     assert(qualifiedName("void flint.a.f!(const(int)*, g!(h(x)))(int)") == "flint.a.f!(const(int)*, g!(h(x)))");
+}
+
+@("site-report text helpers print and trim without std.conv or std.string")
+@safe unittest
+{
+    assert(hexadecimal(0) == "0" && hexadecimal(0x1f) == "1f" && hexadecimal(size_t.max) == "ffffffffffffffff");
+    assert(decimalDigits(0) == "0" && decimalDigits(1_234_567) == "1234567");
+    assert(decimalDigits(size_t.max) == "18446744073709551615");
+    assert(stripWhite(" \tname\r ") == "name" && stripWhite(" \r\t") == "" && stripWhite("a b") == "a b");
+    assert(rightAligned(42) == "    42" && rightAligned(1_234_567, 3) == "1234567");
+}
+
+version (linux) @("addr2line runs through posix_spawnp: output on success, null for a failed or missing program")
+unittest
+{
+    assert(runCapturingOutput(["printf", "one\\ntwo\\n"]) == "one\ntwo\n");
+    assert(runCapturingOutput(["true"]) == "");
+    assert(runCapturingOutput(["true"]) !is null);
+    assert(runCapturingOutput(["false"]) is null);
+    assert(runCapturingOutput(["flint-no-such-program-for-this-test"]) is null);
+    // stderr goes to /dev/null, so a diagnostic cannot shift addr2line's two lines per address.
+    assert(runCapturingOutput(["sh", "-c", "echo out; echo err >&2"]) == "out\n");
+}
+
+version (linux) @("the executable's path and ELF type come from /proc/self/exe")
+unittest
+{
+    import core.sys.posix.unistd : access, X_OK;
+
+    const path = executablePath();
+    assert(path.length > 1 && path[0] == '/');
+    assert(access((path ~ '\0').ptr, X_OK) == 0);
+    cast(void) positionIndependent(); // ET_EXEC or ET_DYN: either is valid; the call must not fail or throw.
 }

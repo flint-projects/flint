@@ -89,6 +89,13 @@ import core.time;
 
 alias currTime = MonoTime.currTime;
 
+// Flint: how long a parallel mark helper waits for more work. A compile-time constant: a run-time core.time `dur`
+// call would make the link take that instance from the first Phobos object defining it, socket.o, and with it
+// std.string, std.uni and curl.o (playbook S-9).
+private enum pullPause = 1.msecs;
+
+static assert(pullPause == 1.msecs, "a mark helper waits 1 ms for work");
+
 // Track total time spent preparing for GC,
 // marking, sweeping and recovering pages.
 __gshared Duration prepTime;
@@ -4283,7 +4290,7 @@ private: // disable invariants for background threads
             mark!(precise, true, true)(ScanRange!precise(pbot, ptop));
 
             while (pullFromScanStackImpl!precise())
-                evDone.wait(1.msecs);
+                evDone.wait(pullPause);
         }
 
         if (ConservativeGC.isPrecise)
@@ -4386,7 +4393,7 @@ private: // disable invariants for background threads
         while (atomicLoad(stoppedThreads) < startedThreads && !allThreadsDead)
         {
             evStackFilled.setIfInitialized();
-            evDone.wait(1.msecs);
+            evDone.wait(pullPause);
         }
 
         for (int idx = 0; idx < numScanThreads; idx++)
