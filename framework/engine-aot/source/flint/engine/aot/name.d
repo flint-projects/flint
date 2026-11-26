@@ -34,8 +34,13 @@ template typeNameOf(T)
     {
         static foreach (attribute; __traits(getAttributes, T))
         {
+            static assert(!is(attribute == CanonicalName), "@CanonicalName on " ~ __traits(fullyQualifiedName,
+                    T) ~ " needs the name: @CanonicalName(\"pkg.Type\")");
             static if (is(typeof(attribute) == CanonicalName))
             {
+                // A public import re-exports under the same identifier, so the name must end with it.
+                static assert(simpleTypeName(attribute.name) == __traits(identifier, T),
+                        "@CanonicalName(\"" ~ attribute.name ~ "\") must end with " ~ __traits(identifier, T));
                 static assert(isDottedName(attribute.name),
                         "@CanonicalName(\"" ~ attribute.name ~ "\") on " ~ __traits(fullyQualifiedName,
                             T) ~ " is not a dotted D name");
@@ -367,12 +372,26 @@ unittest
     static assert(!isDottedName("Plain") && !isDottedName("a..b") && !isDottedName(".a.b")
             && !isDottedName("a.b.") && !isDottedName("a.1b") && !isDottedName("a.b-c") && !isDottedName(""));
     static assert(!__traits(compiles, typeNameOf!BadCanonical));
+    static assert(!__traits(compiles, typeNameOf!RenamedCanonical));
+    static assert(!__traits(compiles, typeNameOf!BareCanonical));
 }
 
 version (unittest)
 {
-    @CanonicalName("not dotted")
+    @CanonicalName("BadCanonical")  // ends with its identifier, but is one segment
     private class BadCanonical
+    {
+    }
+
+    // A public import cannot rename: the canonical module could not reach it.
+    @CanonicalName("flint.java.lang.OtherName")
+    private class RenamedCanonical
+    {
+    }
+
+    // The type, not an instance: no name given.
+    @CanonicalName
+    private class BareCanonical
     {
     }
 }
