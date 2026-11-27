@@ -39,6 +39,76 @@
       "phase": "2",
       "status": "deferred",
       "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+    },
+    "java/security/SecureRandom/ApiTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case also exercises unsupported algorithms and DRBG instantiation parameters."
+    },
+    "java/security/SecureRandom/DefaultAlgo.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case changes the installed provider order and exercises third-party registrations."
+    },
+    "java/security/SecureRandom/DefaultProvider.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case checks named platform providers and provider inspection."
+    },
+    "java/security/SecureRandom/DrbgParametersSpec.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case exercises the deferred DRBG parameter types and API."
+    },
+    "java/security/SecureRandom/EnoughSeedTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The seed-length case also requires SHA1PRNG and selection among three DRBG mechanisms."
+    },
+    "java/security/SecureRandom/GetAlgorithm.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The draft covers the supported names and subclasses. The upstream case also covers SHA1PRNG and platform algorithms."
+    },
+    "java/security/SecureRandom/GetInstanceTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case requires the named-provider, provider-object and parameterized factories."
+    },
+    "java/security/SecureRandom/MacNativePRNGSetSeed.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case is tied to macOS NativePRNG and its EGD process-property behavior."
+    },
+    "java/security/SecureRandom/MultiThreadTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream multithreaded case exercises multiple provider algorithms beyond the initial scope."
+    },
+    "java/security/SecureRandom/NextBytesNull.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The draft covers R26 empty-slice behavior. The upstream case expects null-reference exceptions and a custom SPI provider."
+    },
+    "java/security/SecureRandom/NoSync.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case checks OpenJDK provider synchronization policy and property-selected mechanisms."
+    },
+    "java/security/SecureRandom/Serialize.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; Provider-specific serialized random state is deferred."
+    },
+    "java/security/SecureRandom/SerializedSeedTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case expects compatibility with serialized provider state."
+    },
+    "java/security/SecureRandom/ThreadSafe.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case inspects custom SPI thread-safety declarations and provider dispatch."
     }
   },
   "module": "java-security",

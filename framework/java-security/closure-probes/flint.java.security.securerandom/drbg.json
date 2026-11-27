@@ -1,0 +1,12 @@
+{
+  "source": "closure/securerandom.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.ffi.random",
+    "flint.java.security.generalsecurityexception",
+    "flint.java.security.nosuchalgorithmexception",
+    "flint.java.security.providerexception",
+    "flint.java.util.random.random"
+  ],
+  "data": []
+}

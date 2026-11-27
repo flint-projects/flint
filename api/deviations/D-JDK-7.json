@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-7",
+ "deviation": "`SecureRandom` reports the Java algorithm names `DRBG` and `NativePRNG`, but both use a per-instance pinned OpenSSL CTR-DRBG with AES-256-CTR. `generateSeed` and `getSeed` read the pinned OpenSSL SEED-SRC, in chunks up to its request-size limit. Pinned Temurin's default `DRBG` is Hash_DRBG with SHA-256 and reports 128-bit reseed-only parameters, and its `NativePRNG` is a different provider. A failed partial provider write clears the whole destination.",
+ "reason": "AGENTS.md forbids new cryptographic implementations and requires the pinned OpenSSL wrapper. The Java names stay so that Spring callers keep selecting the algorithms they name. DRBG parameter objects remain deferred."
+}

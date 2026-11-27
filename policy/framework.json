@@ -2398,14 +2398,16 @@
     "java.security.MessageDigest",
     "java.security.MessageDigestSpi",
     "java.security.NoSuchAlgorithmException",
-    "java.security.ProviderException"
+    "java.security.ProviderException",
+    "java.security.SecureRandom"
    ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
-   "unsafe": ["flint.java.security.ffi.digest"],
+   "unsafe": ["flint.java.security.ffi.digest", "flint.java.security.ffi.random"],
    "dependencies": [
-    "java"
+    "java",
+    "java-util"
    ],
    "bench": {
     "fixture": "framework/java-security/bench",

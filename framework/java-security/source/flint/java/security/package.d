@@ -8,5 +8,6 @@ public import flint.java.security.messagedigest : MessageDigest;
 public import flint.java.security.messagedigestspi : MessageDigestSpi;
 public import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 public import flint.java.security.providerexception : ProviderException;
+public import flint.java.security.securerandom : SecureRandom;
 
 @safe:

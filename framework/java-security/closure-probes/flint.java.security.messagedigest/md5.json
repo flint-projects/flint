@@ -1,5 +1,5 @@
 {
-  "source": "bench/source/app.d",
+  "source": "closure/messagedigest.d",
   "leaves": [
     "flint.java.lang",
     "flint.java.security.digestexception",

@@ -6897,7 +6897,21 @@
       "java/security/MessageDigest/TestDisabledAlgorithms.java",
       "java/security/MessageDigest/TestSameLength.java",
       "java/security/MessageDigest/TestSameValue.java",
-      "java/security/MessageDigest/ThreadSafetyTest.java"
+      "java/security/MessageDigest/ThreadSafetyTest.java",
+      "java/security/SecureRandom/ApiTest.java",
+      "java/security/SecureRandom/DefaultAlgo.java",
+      "java/security/SecureRandom/DefaultProvider.java",
+      "java/security/SecureRandom/DrbgParametersSpec.java",
+      "java/security/SecureRandom/EnoughSeedTest.java",
+      "java/security/SecureRandom/GetAlgorithm.java",
+      "java/security/SecureRandom/GetInstanceTest.java",
+      "java/security/SecureRandom/MacNativePRNGSetSeed.java",
+      "java/security/SecureRandom/MultiThreadTest.java",
+      "java/security/SecureRandom/NextBytesNull.java",
+      "java/security/SecureRandom/NoSync.java",
+      "java/security/SecureRandom/Serialize.java",
+      "java/security/SecureRandom/SerializedSeedTest.java",
+      "java/security/SecureRandom/ThreadSafe.java"
     ],
     "java-text": [
       "java/text/Format/DateFormat/Bug4322313.java",

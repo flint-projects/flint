@@ -12,7 +12,7 @@
   "flint.java.security.messagedigest": {
     "incremental_linked_bytes": 18687,
     "template_instances": 550,
-    "control": "framework/java-security/bench/baseline/source/app.d"
+    "control": "framework/java-security/closure/controls/messagedigest.d"
   },
   "flint.java.security.messagedigestspi": {
     "incremental_linked_bytes": 10301,
