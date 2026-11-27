@@ -9,6 +9,15 @@ module flint.engine.aot.name;
 
 @safe:
 
+/// One moved class at run time: its D name (`typeid(T).name`) and the canonical name it keeps.
+struct CanonicalEntry
+{
+    /// `typeid(T).name`: the declaring module's fully qualified name, nesting included.
+    string name;
+    /// The `@CanonicalName`.
+    string canonical;
+}
+
 /++
 `@CanonicalName("flint.java.lang.IllegalArgumentException")`: the name `typeNameOf` and Flint AOT give a type
 declared outside the module its name belongs to, such as a type moved into an internal leaf module, so that its
@@ -38,6 +47,10 @@ template typeNameOf(T)
                     T) ~ " needs the name: @CanonicalName(\"pkg.Type\")");
             static if (is(typeof(attribute) == CanonicalName))
             {
+                // A function-local type's typeid name carries the function's mangling: no canonical name can match it.
+                static assert(__traits(isModule, __traits(parent, T)) || is(__traits(parent, T)),
+                        "@CanonicalName on " ~ __traits(fullyQualifiedName,
+                            T) ~ ": a type declared inside a function cannot keep a canonical name");
                 // A public import re-exports under the same identifier, so the name must end with it.
                 static assert(simpleTypeName(attribute.name) == __traits(identifier, T),
                         "@CanonicalName(\"" ~ attribute.name ~ "\") must end with " ~ __traits(identifier, T));
@@ -374,6 +387,12 @@ unittest
     static assert(!__traits(compiles, typeNameOf!BadCanonical));
     static assert(!__traits(compiles, typeNameOf!RenamedCanonical));
     static assert(!__traits(compiles, typeNameOf!BareCanonical));
+    @CanonicalName("flint.java.lang.LocalCanonical")
+    static class LocalCanonical
+    {
+    }
+
+    static assert(!__traits(compiles, typeNameOf!LocalCanonical));
 }
 
 version (unittest)

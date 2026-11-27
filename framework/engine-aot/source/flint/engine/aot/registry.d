@@ -7,6 +7,7 @@ context calls `installedRegistry()` at refresh and runs it against its own `AotR
 module flint.engine.aot.registry;
 
 import core.atomic : atomicLoad, atomicStore;
+import flint.engine.aot.name : CanonicalEntry;
 import flint.engine.aot.bean : BeanDefinition;
 import flint.engine.aot.descriptor : Descriptor;
 import flint.engine.aot.event : EventListenerSpec;
@@ -70,16 +71,108 @@ interface AotRegistry
 /// The generated registry's populate function.
 alias RegistryPopulator = void function(scope AotRegistry registry) @safe;
 
-private shared RegistryPopulator installed;
-
-/// Install the generated registry. Called once, from the generated module constructor.
-void installRegistry(RegistryPopulator populate) nothrow @nogc
+/// What the generated registry installs: its populate function and the canonical names of the moved classes in the
+/// application's closure (`@CanonicalName`), sorted by `CanonicalEntry.name`.
+struct RegistryInstallation
 {
-    atomicStore(installed, populate);
+    /// The populate function.
+    RegistryPopulator populate;
+    /// The moved classes, sorted by D name; empty when the closure moves none.
+    immutable(CanonicalEntry)[] canonicalNames;
+}
+
+// One pointer, so a single acquire load sees the populate function and the names it was installed with.
+private shared immutable(RegistryInstallation)* installed;
+
+/// Install the generated registry: a static installation, from the generated module constructor.
+void installRegistry(immutable(RegistryInstallation)* installation) nothrow @nogc
+{
+    atomicStore(installed, installation);
+}
+
+/// Install a populate function with no canonical names (hand-written registries and tests).
+void installRegistry(RegistryPopulator populate) nothrow
+{
+    installRegistry(new immutable RegistryInstallation(populate, null));
 }
 
 /// The installed registry; null when the program has none.
 RegistryPopulator installedRegistry() nothrow @nogc
 {
-    return atomicLoad(installed);
+    auto installation = atomicLoad(installed);
+    return installation is null ? null : installation.populate;
+}
+
+/++
+The name Java code sees for `info`'s class (`getClass().getName()`, `Throwable.toString`, rollback rules): its
+`@CanonicalName` when the installed registry lists it, else `info.name`. Before a registry is installed (static
+constructors, a package's unit tests without one) every class answers `info.name`. No allocation.
++/
+string canonicalClassName(const TypeInfo_Class info) nothrow @nogc
+{
+    const name = info.name;
+    const installation = atomicLoad(installed);
+    if (installation is null)
+        return name;
+    const table = installation.canonicalNames;
+    size_t low;
+    size_t high = table.length;
+    while (low < high)
+    {
+        const middle = (low + high) / 2;
+        const entry = table[middle].name;
+        if (entry < name)
+            low = middle + 1;
+        else if (entry > name)
+            high = middle;
+        else
+            return table[middle].canonical;
+    }
+    return name;
+}
+
+version (unittest)
+{
+    private class CanonicalRuntimeSample
+    {
+        static class Nested
+        {
+        }
+    }
+
+    private class CanonicalRuntimeOther
+    {
+    }
+
+    private void noPopulate(scope AotRegistry) @safe
+    {
+    }
+
+    // Sorted by D name, as the generator emits it.
+    private static immutable RegistryInstallation canonicalSample = RegistryInstallation(&noPopulate,
+            [
+                CanonicalEntry("flint.engine.aot.registry.CanonicalRuntimeSample",
+                    "flint.java.lang.CanonicalRuntimeSample"),
+                CanonicalEntry("flint.engine.aot.registry.CanonicalRuntimeSample.Nested",
+                    "flint.java.lang.CanonicalRuntimeSample.Nested"),
+    ]);
+}
+
+@("canonicalClassName: the installed table's canonical name, else typeid(T).name, also before installation")
+unittest
+{
+    auto previous = atomicLoad(installed);
+    scope (exit)
+        atomicStore(installed, previous);
+    atomicStore(installed, cast(immutable(RegistryInstallation)*) null);
+    assert(canonicalClassName(typeid(CanonicalRuntimeSample)) == typeid(CanonicalRuntimeSample).name);
+    installRegistry(&canonicalSample);
+    assert(installedRegistry() is &noPopulate);
+    // The generated entries spell typeid(T).name exactly, nested classes included.
+    assert(typeid(CanonicalRuntimeSample).name == canonicalSample.canonicalNames[0].name);
+    assert(typeid(CanonicalRuntimeSample.Nested).name == canonicalSample.canonicalNames[1].name);
+    assert(canonicalClassName(typeid(CanonicalRuntimeSample)) == "flint.java.lang.CanonicalRuntimeSample");
+    const nested = canonicalClassName(typeid(CanonicalRuntimeSample.Nested));
+    assert(nested == "flint.java.lang.CanonicalRuntimeSample.Nested");
+    assert(canonicalClassName(typeid(CanonicalRuntimeOther)) == typeid(CanonicalRuntimeOther).name);
 }

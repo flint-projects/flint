@@ -992,6 +992,10 @@ unittest
     expect(generated.canFind("final class Greeter__FlintProxy : product.app.Greeter")).toBeTrue();
     expect(generated.canFind("final class Counter__FlintProxy : product.app.Counter")).toBeTrue();
     expect(generated.canFind("definition.proxyDescriptor = descriptor_Greeter;")).toBeTrue();
+    // No package in this closure moves a class, so the registry installs exactly as before (zero added bytes).
+    const registry = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot_registry.d"));
+    expect(registry.canFind("installRegistry(&populate);")).toBeTrue();
+    expect(registry.canFind("RegistryInstallation")).toBeFalse();
 }
 
 @("@CanonicalName: a type moved into an internal leaf keeps its name in generated definitions and descriptors")
@@ -1014,6 +1018,10 @@ unittest
     expect(generated.canFind(`"moved.Payload"`)).toBeTrue();
     expect(generated.canFind(`"moved.internal.leaf.MovedService"`)).toBeFalse();
     expect(generated.canFind(`"moved.internal.leaf.DerivedService"`)).toBeTrue();
+    // The package's canonical-name list reaches the registry, which installs it with the populate function.
+    const registry = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot_registry.d"));
+    expect(registry.canFind(`CanonicalEntry("moved.internal.leaf.MovedService", "moved.MovedService")`)).toBeTrue();
+    expect(registry.canFind("installRegistry(&installation);")).toBeTrue();
 }
 
 @("Boot web-application conditions distinguish servlet, reactive and non-web contexts")

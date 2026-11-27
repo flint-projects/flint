@@ -436,9 +436,20 @@ interface AotRegistry
 }
 
 alias RegistryPopulator = void function(scope AotRegistry registry) @safe;
-void installRegistry(RegistryPopulator populate) nothrow @nogc;   // called once, from a module constructor
+struct RegistryInstallation { RegistryPopulator populate; immutable(CanonicalEntry)[] canonicalNames; }
+void installRegistry(immutable(RegistryInstallation)* installation) nothrow @nogc; // from a module constructor
+void installRegistry(RegistryPopulator populate) nothrow;         // hand-written registries and tests
 RegistryPopulator installedRegistry() nothrow @nogc;              // null when the program has no registry
+string canonicalClassName(const TypeInfo_Class info) nothrow @nogc; // Java's name for info's class
 ```
+
+The run-time names of moved classes (`@CanonicalName`): every framework package that moves a class or interface
+checks in a generated `<package module>.internal.canonical_names` (tools/canonical_names.py; the structural gate
+fails on drift, FLINT-E0537). The generator merges the lists of the packages a build reads, sorted by D name
+(`typeid(T).name`), and installs them with the populate function in one static `RegistryInstallation`; two classes
+claiming one canonical name stop the build (FLINT-E1144). `canonicalClassName` answers a listed class's canonical
+name and every other class's `typeid(T).name`, also before installation. A closure that moves no class keeps the
+one-argument `installRegistry(&populate)`.
 
 ### 4.10 Contract 2 additions
 

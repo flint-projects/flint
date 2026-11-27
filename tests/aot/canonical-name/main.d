@@ -3,7 +3,7 @@ module canonical_name_test;
 
 import aot_context : AotContext;
 import flint.engine.aot.name : typeNameOf;
-import flint.engine.aot.registry : installedRegistry;
+import flint.engine.aot.registry : canonicalClassName, installedRegistry;
 import moved : DerivedService, MovedService, Payload;
 
 @safe:
@@ -28,4 +28,9 @@ unittest
     foreach (descriptor; context.descriptors)
         described |= descriptor.name == typeNameOf!Payload;
     assert(described, "no descriptor under the canonical name");
+    // At run time the registry installed the closure's list: classes answer their canonical names, nested ones
+    // included, and a subclass that declares none keeps typeid(T).name.
+    assert(canonicalClassName(typeid(MovedService)) == "moved.MovedService");
+    assert(canonicalClassName(typeid(MovedService.Detail)) == "moved.MovedService.Detail");
+    assert(canonicalClassName(typeid(DerivedService)) == typeid(DerivedService).name);
 }

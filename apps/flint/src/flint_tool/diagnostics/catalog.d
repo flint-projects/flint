@@ -416,6 +416,13 @@ private enum CodeInfo[] generalCodes = [
             ~ "and `__monitor` are off limits. `synchronized (typeid(X))` is fine: its monitor is C heap. A "
             ~ "deliberate negative test may carry `// flint: allow-class-monitor (reason)` on the line or the line "
             ~ "above.", "private Mutex lock;\nthis() { lock = new Mutex(); }    // not new Mutex(typeid(Registry))"),
+    CodeInfo("FLINT-E0537", ExitCode.user, "a package's canonical-name list is stale",
+            "A class or interface that declares `@CanonicalName` is listed in its package's checked-in "
+            ~ "`<package module>.internal.canonical_names`, which the generated registry merges so "
+            ~ "`canonicalClassName` answers its Java name at run time. The list is generated from the source: a "
+            ~ "commit that adds, renames or removes a `@CanonicalName` regenerates it. The tool also rejects a "
+            ~ "`@CanonicalName` it cannot list (inside a function, on a template, an enum or an alias, without a "
+            ~ "name) and one canonical name claimed by two classes.", "python3 tools/canonical_names.py --write"),
     CodeInfo("FLINT-E0601", ExitCode.user, "source is not formatted",
             "One formatter: dfmt 0.15.2 with Flint's stacked-UDA patch and the repository's .editorconfig. "
             ~ "`flint check` compares its output byte for byte.", "flint fmt"),
@@ -740,6 +747,11 @@ private enum CodeInfo[] generalCodes = [
     CodeInfo("FLINT-E1143", ExitCode.user, "a Jakarta PostLoad callback cannot be generated",
             "Use an accessible void instance method with no parameters on the entity, or one entity parameter "
             ~ "on a fieldless listener with an implicit constructor.", "@PostLoad void loaded() {}"),
+    CodeInfo("FLINT-E1144", ExitCode.user,
+            "two classes claim one canonical name",
+            "The canonical-name lists of the packages an application reads (tools/canonical_names.py) may not give "
+            ~ "one @CanonicalName to two classes: canonicalClassName would answer the same Java name for both.",
+            `@CanonicalName("flint.java.lang.IllegalArgumentException") on one class only`),
     CodeInfo("FLINT-E1160", ExitCode.user, "unsupported Thymeleaf text resource",
             "Use a single div, p, or span with one th:text attribute, a bare model variable in its value, "
             ~ "and a plain text body.", `<div th:text="${applicationName}">Old text</div>`),

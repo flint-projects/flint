@@ -566,6 +566,9 @@ struct Plan
     string[] removed;
     /// Modules declaring `META-INF/services` providers: the registry imports them (set by the driver).
     string[] serviceModules;
+    /// The closure's moved classes, [D name, canonical name] sorted by D name, from each package's
+    /// `internal.canonical_names` list (tools/canonical_names.py): the registry installs them (set by the driver).
+    string[2][] movedClasses;
     /// The runtime's canonical name (`typeNameOf`) of each template instance the model spells, by its spelling:
     /// generated code names those with a literal instead of instantiating them.
     string[string] canonicalNames;

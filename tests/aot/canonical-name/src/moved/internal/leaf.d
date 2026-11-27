@@ -19,6 +19,12 @@ final class Payload
 @Component
 class MovedService
 {
+    /// A nested class moved with it.
+    @CanonicalName("moved.MovedService.Detail")
+    static class Detail
+    {
+    }
+
     /// The payload it hands out.
     Payload payload()
     {

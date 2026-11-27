@@ -63,7 +63,16 @@ string renderRegistry(const ref Plan plan, scope const string[] modules)
                 plan.application) ~ ", " ~ stringArray(plan.scanPackages) ~ ");\n";
     foreach (name; modules)
         text ~= "    " ~ entryPoint(name) ~ "(registry);\n";
-    return text ~ "    registry.end();\n}\n\nshared static this()\n{\n    installRegistry(&populate);\n}\n";
+    text ~= "    registry.end();\n}\n\n";
+    if (plan.movedClasses.length == 0)
+        return text ~ "shared static this()\n{\n    installRegistry(&populate);\n}\n";
+    // The moved classes' canonical names, installed with the populate function (canonicalClassName).
+    text ~= "private static immutable imported!\"flint.engine.aot.registry\".RegistryInstallation installation = "
+        ~ "imported!\"flint.engine.aot.registry\".RegistryInstallation(&populate, [\n";
+    foreach (row; plan.movedClasses)
+        text ~= "    imported!\"flint.engine.aot.name\".CanonicalEntry(" ~ literal(
+                row[0]) ~ ", " ~ literal(row[1]) ~ "),\n";
+    return text ~ "]);\n\nshared static this()\n{\n    installRegistry(&installation);\n}\n";
 }
 
 /// A D array literal of strings, or `null`.

@@ -280,6 +280,9 @@ def in_home(repo):
 def platform_outputs():
     """The bill of materials and the lock partitions are current (ADR-023 platform modules): a policy edit
     regenerates them in the same commit, and a rebase that touches policy regenerates them again."""
+    # Each package's run-time list of @CanonicalName classes is generated from its source (FLINT-E0537).
+    import canonical_names
+    for problem in canonical_names.problems(ROOT):require(False,problem)
     if not (ROOT/'platform.lock').is_file():return
     import platform_modules
     for problem in platform_modules.problems(ROOT):require(False,problem)
