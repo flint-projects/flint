@@ -747,8 +747,7 @@ private enum CodeInfo[] generalCodes = [
     CodeInfo("FLINT-E1143", ExitCode.user, "a Jakarta PostLoad callback cannot be generated",
             "Use an accessible void instance method with no parameters on the entity, or one entity parameter "
             ~ "on a fieldless listener with an implicit constructor.", "@PostLoad void loaded() {}"),
-    CodeInfo("FLINT-E1144", ExitCode.user,
-            "two classes claim one canonical name",
+    CodeInfo("FLINT-E1144", ExitCode.user, "two classes claim one canonical name",
             "The canonical-name lists of the packages an application reads (tools/canonical_names.py) may not give "
             ~ "one @CanonicalName to two classes: canonicalClassName would answer the same Java name for both.",
             `@CanonicalName("flint.java.lang.IllegalArgumentException") on one class only`),

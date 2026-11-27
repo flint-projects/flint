@@ -992,10 +992,11 @@ unittest
     expect(generated.canFind("final class Greeter__FlintProxy : product.app.Greeter")).toBeTrue();
     expect(generated.canFind("final class Counter__FlintProxy : product.app.Counter")).toBeTrue();
     expect(generated.canFind("definition.proxyDescriptor = descriptor_Greeter;")).toBeTrue();
-    // No package in this closure moves a class, so the registry installs exactly as before (zero added bytes).
+    // No package in this closure moves a class: the static installation carries no names, and the module
+    // constructor allocates nothing.
     const registry = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot_registry.d"));
-    expect(registry.canFind("installRegistry(&populate);")).toBeTrue();
-    expect(registry.canFind("RegistryInstallation")).toBeFalse();
+    expect(registry.canFind("RegistryInstallation(&populate, null);")).toBeTrue();
+    expect(registry.canFind("installRegistry(&installation);")).toBeTrue();
 }
 
 @("@CanonicalName: a type moved into an internal leaf keeps its name in generated definitions and descriptors")

@@ -64,15 +64,21 @@ string renderRegistry(const ref Plan plan, scope const string[] modules)
     foreach (name; modules)
         text ~= "    " ~ entryPoint(name) ~ "(registry);\n";
     text ~= "    registry.end();\n}\n\n";
-    if (plan.movedClasses.length == 0)
-        return text ~ "shared static this()\n{\n    installRegistry(&populate);\n}\n";
-    // The moved classes' canonical names, installed with the populate function (canonicalClassName).
+    // One static installation: the populate function and the moved classes' canonical names (canonicalClassName),
+    // with no allocation in the module constructor, moved classes or not.
     text ~= "private static immutable imported!\"flint.engine.aot.registry\".RegistryInstallation installation = "
-        ~ "imported!\"flint.engine.aot.registry\".RegistryInstallation(&populate, [\n";
-    foreach (row; plan.movedClasses)
-        text ~= "    imported!\"flint.engine.aot.name\".CanonicalEntry(" ~ literal(
-                row[0]) ~ ", " ~ literal(row[1]) ~ "),\n";
-    return text ~ "]);\n\nshared static this()\n{\n    installRegistry(&installation);\n}\n";
+        ~ "imported!\"flint.engine.aot.registry\".RegistryInstallation(&populate, ";
+    if (plan.movedClasses.length == 0)
+        text ~= "null";
+    else
+    {
+        text ~= "[\n";
+        foreach (row; plan.movedClasses)
+            text ~= "    imported!\"flint.engine.aot.name\".CanonicalEntry(" ~ literal(
+                    row[0]) ~ ", " ~ literal(row[1]) ~ "),\n";
+        text ~= "]";
+    }
+    return text ~ ");\n\nshared static this()\n{\n    installRegistry(&installation);\n}\n";
 }
 
 /// A D array literal of strings, or `null`.

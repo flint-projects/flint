@@ -90,7 +90,8 @@ void installRegistry(immutable(RegistryInstallation)* installation) nothrow @nog
     atomicStore(installed, installation);
 }
 
-/// Install a populate function with no canonical names (hand-written registries and tests).
+/// Install a populate function with no canonical names: hand-written registries and tests only. It allocates the
+/// installation; generated registries install a static one.
 void installRegistry(RegistryPopulator populate) nothrow
 {
     installRegistry(new immutable RegistryInstallation(populate, null));
@@ -106,7 +107,8 @@ RegistryPopulator installedRegistry() nothrow @nogc
 /++
 The name Java code sees for `info`'s class (`getClass().getName()`, `Throwable.toString`, rollback rules): its
 `@CanonicalName` when the installed registry lists it, else `info.name`. Before a registry is installed (static
-constructors, a package's unit tests without one) every class answers `info.name`. No allocation.
+constructors, a package's unit tests without one) every class answers `info.name`. `info` must not be null. No
+allocation.
 +/
 string canonicalClassName(const TypeInfo_Class info) nothrow @nogc
 {
