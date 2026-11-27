@@ -217,6 +217,15 @@
     "file": "src/java.base/share/classes/java/net/URI.java",
     "method": "Parser.removeDots"
    }
+  },
+  {
+   "file": "framework/java/source/flint/java/internal/math/floatingdecimal.d",
+   "function": "parseHex",
+   "upstream": {
+    "project": "openjdk",
+    "file": "src/java.base/share/classes/jdk/internal/math/FloatingDecimal.java",
+    "method": "parseHexString"
+   }
   }
  ]
 }
