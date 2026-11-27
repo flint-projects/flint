@@ -61,7 +61,7 @@ private struct LaunchBlock
     if (block is null)
         return Result!ThreadID(ThreadID.init, notStarted);
     block.launch = launch;
-    const id = createLowLevelThread(&block.run);
+    auto id = createLowLevelThread(&block.run);
     if (id == ThreadID.init)
     {
         free(block);

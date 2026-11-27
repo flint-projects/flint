@@ -199,7 +199,7 @@ private Error startCoordinator(ref Coordinator state) nothrow @nogc
         return Error.init;
 
     const epoch = ++state.epoch;
-    const started = startLowLevel(CoordinatorLaunch(state.descriptor, epoch, &dispatchLoop));
+    auto started = startLowLevel(CoordinatorLaunch(state.descriptor, epoch, &dispatchLoop));
     if (!started.ok)
     {
         --state.epoch;
