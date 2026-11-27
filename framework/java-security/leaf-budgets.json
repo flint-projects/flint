@@ -28,5 +28,10 @@
     "incremental_linked_bytes": 854,
     "template_instances": 482,
     "control": "framework/java-security/closure/controls/providerexception.d"
+  },
+  "flint.java.security.securerandom": {
+    "incremental_linked_bytes": 13033,
+    "template_instances": 273,
+    "control": "framework/java-security/closure/controls/securerandom.d"
   }
 }
