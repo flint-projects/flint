@@ -620,14 +620,15 @@ private void rekey(const ref AotRequest request, scope const SourceModule[] sour
     }
 }
 
-/// Modules declaring the classes that the cached models' `@Import`s name, and the types of `@Bean` products bound
-/// by a method-level `@ConfigurationProperties`, whose descriptors the binder needs (an engine type such as
-/// `FlintDataSource` that nothing else extracts).
+/// Modules declaring the classes that the cached models' `@Import`s name, the types of `@Bean` products bound by a
+/// method-level `@ConfigurationProperties` (whose descriptors the binder needs, an engine type such as
+/// `FlintDataSource` that nothing else extracts), and the base classes of a user class that inherits an annotated method
+/// (an advised method declared in an ancestor outside the extracted modules otherwise has no declaring class and no
+/// published ancestor).
 private string[] importTargets(string cache, scope const SourceModule[] sources, ref State state)
 {
-    import std.algorithm.searching : any, canFind;
     import flint_tool.engine.aot.model : ModuleModel;
-    import flint_tool.engine.aot.names : bean, configurationProperties, packageOf;
+    import flint_tool.engine.aot.names : packageOf;
     import flint_tool.engine.aot.plan : importedClasses;
 
     const types = cachedAnnotationTypes(cache, state);
@@ -640,25 +641,56 @@ private string[] importTargets(string cache, scope const SourceModule[] sources,
         foreach (ref decl; model.types)
         {
             foreach (name; importedClasses(decl.annotations, types))
+                addTarget(modules, packageOf(name));
+            if (source.user && inheritsAnnotatedMethod(decl))
             {
-                const moduleName = packageOf(name);
-                if (moduleName.length && !modules.canFind(moduleName))
-                    modules ~= moduleName;
+                foreach (ref supertype; decl.supertypes)
+                {
+                    if (supertype.kind != "class")
+                        continue;
+                    foreach (moduleName; supertype.modules)
+                    {
+                        if (moduleName != "object") // Object declares no advised methods
+                            addTarget(modules, moduleName);
+                    }
+                }
             }
             foreach (ref method; decl.methods)
             {
-                if (!method.annotations.any!(a => a.type == bean)
-                        || !method.annotations.any!(a => a.type == configurationProperties))
-                    continue;
-                foreach (moduleName; method.returns.modules)
-                {
-                    if (!modules.canFind(moduleName))
-                        modules ~= moduleName;
-                }
+                if (boundBeanProduct(method))
+                    foreach (moduleName; method.returns.modules)
+                        addTarget(modules, moduleName);
             }
         }
     }
     return modules;
+}
+
+private void addTarget(ref string[] modules, string moduleName)
+{
+    import std.algorithm.searching : canFind;
+
+    if (moduleName.length && !modules.canFind(moduleName))
+        modules ~= moduleName;
+}
+
+// Whether `decl` inherits a method that carries UDAs (advice such as `@Transactional` declared in a base class): only
+// then does a base class outside the extracted modules need its own model, for the method's declaring class.
+private bool inheritsAnnotatedMethod(const ref imported!"flint_tool.engine.aot.model".TypeDecl decl)
+{
+    import std.algorithm.searching : any;
+
+    return decl.methods.any!(m => m.inherited && m.annotations.length);
+}
+
+// An `@Bean` method that also carries `@ConfigurationProperties`: its product is bound, so its type is described.
+private bool boundBeanProduct(const ref imported!"flint_tool.engine.aot.model".Method method)
+{
+    import std.algorithm.searching : any;
+    import flint_tool.engine.aot.names : bean, configurationProperties;
+
+    return method.annotations.any!(a => a.type == bean)
+        && method.annotations.any!(a => a.type == configurationProperties);
 }
 
 /// The extraction key of each module: its interface, the interfaces of the extracted modules it imports

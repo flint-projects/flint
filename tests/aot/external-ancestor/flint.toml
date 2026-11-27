@@ -1,0 +1,6 @@
+[project]
+name = "external-ancestor"
+version = "0.1.0"
+flint = "1.0"
+type = "executable"
+description = "Flint AOT fixture: an advised method inherited from a class declared outside the extracted sources."

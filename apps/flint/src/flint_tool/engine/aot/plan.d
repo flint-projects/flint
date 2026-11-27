@@ -735,6 +735,8 @@ private final class Analysis
     bool[string] described;
     /// Types `describeProperties` has visited.
     bool[string] describedTypes;
+    /// Ancestors given a descriptor because an advised method is declared in them (describeDeclaringAncestors).
+    bool[string] ancestorShells;
 
     this(const Model model, const ref AnalysisInput input)
     {
@@ -2505,7 +2507,31 @@ private final class Analysis
         target.proxies ~= proxy;
         addDescriptor(*target, descriptor);
         bean.described = true;
+        describeDeclaringAncestors(decl, descriptor);
         return true;
+    }
+
+    /// Publish the descriptor of each ancestor an advised method is declared in (`MethodDescriptor.declaringIndex`),
+    /// wherever it is declared, so advice that reads the declaring class (its `@CacheConfig` defaults) finds it.
+    /// A shell is enough (name, kind, merged annotations, supertypes): an abstract ancestor is never constructed.
+    void describeDeclaringAncestors(const ref TypeDecl decl, const ref DescriptorPlan descriptor)
+    {
+        foreach (ref method; descriptor.methods)
+        {
+            if (method.declaringIndex == 0 || method.declaringIndex > decl.supertypes.length)
+                continue;
+            const name = decl.supertypes[method.declaringIndex - 1].name;
+            const base = model.type(name);
+            if (base is null || name in ancestorShells)
+                continue;
+            ancestorShells[name] = true;
+            if (const declaring = model.module_(base.module_))
+            {
+                if (declaring.exportsDescriptors)
+                    continue; // the platform module registers its own descriptors
+            }
+            addDescriptor(moduleFor(base.module_), descriptorShell(*base, mergedOf(*base)));
+        }
     }
 
     /// Methods a proxy subclass may override, before visibility and attribute checks.
@@ -2773,6 +2799,13 @@ private final class Analysis
             if (existing.type == descriptor.type)
             {
                 existing.methods ~= descriptor.methods;
+                // A declaring-ancestor shell (describeDeclaringAncestors) gains the data a later full descriptor brings.
+                if (existing.properties.length == 0)
+                    existing.properties = descriptor.properties;
+                if (existing.create.length == 0)
+                    existing.create = descriptor.create;
+                if (existing.constructors.length == 0)
+                    existing.constructors = descriptor.constructors;
                 return;
             }
         }

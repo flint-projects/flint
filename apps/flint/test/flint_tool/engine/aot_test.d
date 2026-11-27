@@ -1025,6 +1025,21 @@ unittest
     expect(registry.canFind("installRegistry(&installation);")).toBeTrue();
 }
 
+@("an advised method inherited from an ancestor outside the sources keeps its declaring class and descriptor")
+unittest
+{
+    import std.path : buildPath;
+
+    const project = copyFixture("external-ancestor");
+    scope (exit)
+        remove(project);
+    const root = repositoryRoot();
+    const extra = "-I" ~ buildPath(project, "extra");
+    runGeneratedStartup(project, [
+        "-I" ~ runtimeSource(), "-I" ~ buildPath(root, "tests", "aot", "annotations"), extra
+    ], ["-I" ~ buildPath(root, "tests", "aot", "support")]);
+}
+
 @("Boot web-application conditions distinguish servlet, reactive and non-web contexts")
 unittest
 {
@@ -1877,12 +1892,17 @@ unittest
     // audit() is inherited from BaseService, ReportService's first supertype: the declaring type for qualified-name
     // pointcuts (Spring's getDeclaringClass); run(), declared on ReportService, keeps the default 0.
     expect(service.canFind("].declaringIndex = 1;")).toBeTrue();
-    // BaseService's own @Transactional is only in the descriptor's table, as aggregate 1.
+    // BaseService's own @Transactional is in ReportService's table as aggregate 1, and in BaseService's own
+    // descriptor (published because it declares audit()) as aggregate 0.
+    string[] baseManager;
     foreach (line; imported!"std.string".splitLines(service))
     {
         if (line.canFind(`"baseManager"`))
-            expect(line.canFind("), 0, 1)")).toBeTrue(); // the list's last element closes the call
+            baseManager ~= line;
     }
+    expect(baseManager.length).toEqual(2);
+    expect(baseManager.canFind!(line => line.canFind("), 0, 1)"))).toBeTrue(); // the list's last element closes
+    expect(baseManager.canFind!(line => line.canFind("), 0)"))).toBeTrue(); // aggregate 0 omits its index
 }
 
 @("a platform module exporting flintAotDescriptors is called instead of described (template diet)")
