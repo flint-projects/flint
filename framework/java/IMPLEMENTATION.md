@@ -38,3 +38,7 @@ causes and trace-free control-flow exceptions; `mixin JavaObject` with `==`, ass
 messages; `Optional`; lists, sets and maps including unmodifiable variants, stable sorting, comparators, the erased
 views and descriptors; lazy, short-circuiting streams and the collectors with Java's duplicate-key message; the
 functional interfaces; `java.io`.
+
+The original Flint tests in `tests/throwable_suppression_test.d` cover the Java SE 21 suppression contract and
+D's native collateral chain. The OpenJDK 21.0.13 suppression jtreg source carries GPL-2.0-only, so this suite
+uses the public API specification and independent D unwinding fixtures.

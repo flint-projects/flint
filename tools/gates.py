@@ -9,6 +9,7 @@ import module_budgets
 import framework_budgets
 import check_exchange_retention
 import check_class_monitor
+import check_throwable_next
 import jdk_link_closure
 import jdk_package_licences
 import request_allocation_ratchet
@@ -386,6 +387,9 @@ def structural(selected):
     # Owner rule of 2026-11-25: class metadata never owns a GC monitor (FLINT-E0536, tools/check_class_monitor.py).
     # Typed: it compiles the modules that can reach Mutex(Object)/setSameMutex. The summary goes to stderr, as stdout is parity-checked.
     monitors=check_class_monitor.check(ROOT);print(monitors.summary(),file=sys.stderr);require(monitors.ok,'; '.join(monitors.lines()))
+    # D-JDK-2 (coordinator, 2026-11-27): framework code walks Throwable.next only through collateralNext (FLINT-E0538,
+    # tools/check_throwable_next.py), so the suppressed-list holder never reaches it. Typed, like the class-monitor gate.
+    chains=check_throwable_next.check(ROOT);print(chains.summary(),file=sys.stderr);require(chains.ok,'; '.join(chains.lines()))
     framework=framework_layers()
     layer_registration()
     mixin_packages=set()

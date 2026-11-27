@@ -14,6 +14,7 @@ import flint.core : Ordered;
 import flint.engine.aot.any : Any;
 import flint.jakarta.servlet : RequestDispatcher, ServletException;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
+import flint.java.lang : collateralNext;
 import flint.java.util : Date, LinkedHashMap;
 import flint.web.context.request : RequestAttributes, WebRequest;
 import flint.web.servlet : HandlerExceptionResolver, ModelAndView;
@@ -113,8 +114,9 @@ class DefaultErrorAttributes : ErrorAttributes, HandlerExceptionResolver, Ordere
         Throwable error = getError(webRequest);
         if (error !is null)
         {
-            while (cast(ServletException) error && error.next !is null)
-                error = error.next;
+            // D's collateral chain, past Flint's suppressed-list holders (D-JDK-2).
+            while (cast(ServletException) error && collateralNext(error) !is null)
+                error = collateralNext(error);
             errorAttributes.put("exception", Any.of(typeid(error).name));
             if (includeStackTrace)
                 errorAttributes.put("trace", Any.of(stackTraceOf(error)));

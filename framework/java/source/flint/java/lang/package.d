@@ -33,6 +33,7 @@ public import flint.java.lang.runtimeexception : IllegalArgumentException, Illeg
 public import flint.java.lang.stringbuffer : StringBuffer;
 public import flint.java.lang.system : System;
 public import flint.java.lang.thread : Thread;
+public import flint.java.lang.throwable : addSuppressed, collateralNext, getSuppressed;
 public import flint.java.lang.inheritablethreadlocal : InheritableThreadLocal;
 public import flint.java.lang.threadlocal : ThreadLocal;
 

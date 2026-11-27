@@ -50300,5 +50300,8 @@
 "java.lang.VirtualMachineError#<init>()":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","status":"ported"},
 "java.lang.VirtualMachineError#<init>(String)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","rules":["R26"],"status":"adapted"},
 "java.lang.VirtualMachineError#<init>(String,Throwable)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","rules":["R26"],"status":"adapted"},
-"java.lang.VirtualMachineError#<init>(Throwable)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","status":"ported"}
+"java.lang.VirtualMachineError#<init>(Throwable)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","status":"ported"},
+"java.lang.Throwable":{"status":"adapted","rules":["R8"],"d":"flint.java.lang.throwable.Throwable","note":"The native D Throwable is shared with D Exception and its subclasses."},
+"java.lang.Throwable#addSuppressed(Throwable)":{"status":"adapted","rules":["R8","D-JDK-2"],"d":"flint.java.lang.throwable.addSuppressed","note":"A UFCS function on every throwable: Java's own list per throwable, duplicates included, honouring RuntimeException's enableSuppression. Null and self-suppression throw as in Java. The list rides on D's next chain as a hidden holder (D-JDK-2)."},
+"java.lang.Throwable#getSuppressed()":{"status":"adapted","rules":["R8","D-JDK-2"],"d":"flint.java.lang.throwable.getSuppressed","note":"A UFCS function returning a copy of the throwable's own list; empty is null under R26 (D-JDK-2)."}
 }}

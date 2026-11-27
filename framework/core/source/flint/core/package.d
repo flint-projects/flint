@@ -30,7 +30,7 @@
 module flint.core;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalStateException, Integer, RuntimeException;
+import flint.java.lang : IllegalStateException, Integer, RuntimeException, collateralNext;
 import flint.java.util : List, Optional, RawCollection, stableSort;
 import flint.util : Assert, StringValueResolver;
 
@@ -706,7 +706,8 @@ Throwable causeOf(Throwable t) pure nothrow @nogc
         return runtime.getCause();
     if (auto io = cast(IOException) t)
         return io.getCause();
-    return t is null ? null : t.next;
+    // D's collateral chain, past Flint's suppressed-list holders (D-JDK-2).
+    return t is null ? null : collateralNext(t);
 }
 
 /++

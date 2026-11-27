@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-2",
+ "deviation": "A throwable's suppressed list rides on D's collateral `next` chain as a hidden holder linked directly after the throwable, ahead of any collateral exceptions druntime chains during unwinding. Code that walks `next` sees the holder unless it uses `flint.java.lang.collateralNext`, which steps over it; druntime's uncaught-exception printout shows the holder as Java-style `Suppressed:` lines. `addSuppressed` and `getSuppressed` otherwise behave as in Java on every throwable.",
+ "reason": "D's `Throwable` has no slot for a list, and adding a field to Flint's exception roots changes every root's layout and links the storage into each program that constructs one. The holder costs nothing until `addSuppressed` is called and gives Java's list semantics on D's own throwables too."
+}

@@ -9,7 +9,7 @@
 /// `org.springframework.boot.diagnostics`: turning a startup failure into the "APPLICATION FAILED TO START" report.
 module flint.boot.diagnostics;
 
-import flint.java.lang : RuntimeException;
+import flint.java.lang : RuntimeException, collateralNext;
 
 @safe:
 
@@ -79,12 +79,13 @@ E findCause(E : Throwable)(Throwable failure)
     return null;
 }
 
-/// Java's `getCause()`: a `RuntimeException`'s cause, else D's chained throwable.
+/// Java's `getCause()`: a `RuntimeException`'s cause, else D's chained throwable, past Flint's suppressed-list
+/// holders (D-JDK-2).
 Throwable causeOf(Throwable failure)
 {
     if (auto runtime = cast(RuntimeException) failure)
         return runtime.getCause();
-    return failure.next;
+    return collateralNext(failure);
 }
 
 /// Reports a failure analysis.

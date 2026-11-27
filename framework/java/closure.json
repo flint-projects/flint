@@ -212,6 +212,18 @@
         "source": "closure/runtimeexception_leaf.d"
       }
     },
+    "flint.java.lang.throwable": {
+      "throwable-suppression": {
+        "data": [],
+        "leaves": [
+          "flint.java.lang",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.long_"
+        ],
+        "source": "closure/throwable-suppression.d"
+      }
+    },
     "flint.java.lang.virtualmachineerror": {
       "virtual-machine-error-leaf": {
         "data": [],

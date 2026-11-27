@@ -17,7 +17,7 @@ module flint.security.web.access;
 
 import flint.jakarta.servlet : FilterChain;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang : IllegalArgumentException, collateralNext;
 import flint.security.access : AccessDeniedException;
 import flint.security.authentication : AuthenticationTrustResolverImpl, InsufficientAuthenticationException;
 import flint.security.authorization : AuthenticationSupplier, AuthorizationDecision,
@@ -89,7 +89,7 @@ class ExceptionTranslationFilter : SecurityFilter
     /// Flint's fast path asks it too (S4).
     package(flint.security) bool translates(Exception e)
     {
-        for (Throwable cause = e; cause !is null; cause = cause.next)
+        for (Throwable cause = e; cause !is null; cause = collateralNext(cause))
             if (cast(AuthenticationException) cause || cast(AccessDeniedException) cause)
                 return true;
         return false;
@@ -98,7 +98,7 @@ class ExceptionTranslationFilter : SecurityFilter
     /// Answer `e`, which `translates`: start authentication, or handle the denied access.
     package(flint.security) void translate(HttpServletRequest request, HttpServletResponse response, Exception e)
     {
-        for (Throwable cause = e; cause !is null; cause = cause.next)
+        for (Throwable cause = e; cause !is null; cause = collateralNext(cause))
         {
             if (auto authentication = cast(AuthenticationException) cause)
                 return sendStartAuthentication(request, response, authentication);

@@ -4,7 +4,9 @@ Java's unchecked exception root, `java.lang.RuntimeException`, and the two excep
 
 `IllegalStateException` and `IllegalArgumentException` live in this leaf with `RuntimeException` because
 `RuntimeException.initCause` throws them: a separate leaf for either would import this one and be imported by it,
-a circular import. The package module `flint.java.lang` re-exports every name here.
+a circular import. The package module `flint.java.lang` re-exports every name here. Java's suppressed lists ride on
+D's `next` chain as a hidden holder (D-JDK-2); the holder lives here because the four-argument constructor's
+`enableSuppression = false` marks it, and `flint.java.lang.throwable` builds `addSuppressed` on it.
 
 Ports `java.lang.RuntimeException`, `java.lang.IllegalStateException` and `java.lang.IllegalArgumentException`
 from OpenJDK 21.0.13 (R8). Modified by the Flint authors.
@@ -81,12 +83,16 @@ class RuntimeException : Exception
 
     /++
     Java's protected four-argument constructor. With `writableStackTrace` false, throwing captures no stack
-    trace: the framework's control-flow exceptions use it. Suppression is always enabled in D.
+    trace: the framework's control-flow exceptions use it. With `enableSuppression` false, `addSuppressed` records
+    nothing.
     +/
     protected this(string message, Throwable cause, bool enableSuppression, bool writableStackTrace,
             string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         this(message, cause, file, line);
+        // Java's enableSuppression = false: a holder marked disabled, so the layout stays as it is (D-JDK-2).
+        if (!enableSuppression)
+            disableSuppression(this);
         // druntime captures a trace only while `info` is null (rt.deh._d_createTrace).
         if (!writableStackTrace)
             info = new NoTrace;
@@ -155,6 +161,57 @@ package(flint) mixin template CanonicalRuntimeName()
         const actual = typeid(this);
         return actual is typeid(Declared) ? typeNameOf!Declared : actual.name;
     }
+}
+
+/++
+Java's suppressed list for one throwable (R8, D-JDK-2). D's `Throwable` has no slot for it, so the list rides on D's
+`next` chain as this holder, linked directly after the throwable it belongs to. druntime still appends the
+collateral exceptions of unwinding after it. It is never thrown, and `collateralNext` steps over it. Its message is
+the Java-style `Suppressed:` lines, so druntime's uncaught-exception printout, which walks `next`, shows them.
++/
+package(flint.java.lang) final class SuppressedHolder : Exception
+{
+    package(flint.java.lang) Throwable owner;
+    package(flint.java.lang) Throwable[] entries;
+    package(flint.java.lang) bool disabled;
+
+    this(Throwable owner) pure nothrow @nogc
+    {
+        super(null, null, 0); // no file or line: druntime prints only the Suppressed: lines
+        this.owner = owner;
+    }
+}
+
+/// A new holder for `t`, linked directly after it ahead of any collateral exceptions.
+package(flint.java.lang) SuppressedHolder attachHolder(Throwable t) pure nothrow
+{
+    auto holder = new SuppressedHolder(t);
+    holder.next = t.next;
+    t.next = holder;
+    return holder;
+}
+
+// Java's enableSuppression = false for `t`: a holder that records nothing.
+private void disableSuppression(Throwable t) pure nothrow
+{
+    attachHolder(t).disabled = true;
+}
+
+/// The holder after `t` that carries `t`'s own list, or null.
+package(flint.java.lang) SuppressedHolder holderOf(Throwable t) pure nothrow @nogc
+{
+    auto holder = cast(SuppressedHolder) t.next;
+    return holder !is null && holder.owner is t ? holder : null;
+}
+
+/// The next throwable on D's collateral `next` chain after `t`, stepping over Flint's suppressed-list holders.
+/// Framework code that walks `next` uses this, not `next` itself (D-JDK-2).
+Throwable collateralNext(Throwable t) pure nothrow @nogc
+{
+    auto next = t.next;
+    while (next !is null && cast(SuppressedHolder) next !is null)
+        next = next.next;
+    return next;
 }
 
 /// Java's `Throwable.toString()` for any throwable: its class name, then `: message` when there is one.
