@@ -117,6 +117,13 @@ class CanonicalNamesTest(unittest.TestCase):
                 self.assertEqual(len(problems), 1, problems)
                 self.assertTrue(problems[0].startswith('FLINT-E0537'), problems)
 
+    def test_a_package_module_deeper_than_the_generator_looks_fails(self):
+        package(self.root, 'deep', 'a.b.c.d.e.f.g', {
+            'a/b/c/d/e/f/g/x.d': 'module a.b.c.d.e.f.g.x;\n@CanonicalName("a.T") class T {}\n'})
+        files, problems = canonical_names.expected(self.root)
+        self.assertEqual(files, {})
+        self.assertIn('more than 6 directories', problems[0])
+
     def test_one_canonical_name_claimed_twice_fails_across_packages(self):
         package(self.root, 'one', 'flint.one', {
             'flint/one/a.d': 'module flint.one.a;\n@CanonicalName("flint.shared.T") class T {}\n'})

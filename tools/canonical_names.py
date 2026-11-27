@@ -26,6 +26,8 @@ AGGREGATES = LISTED | {'struct', 'union'}
 # Words that may sit between a UDA and the declaration it annotates.
 ATTRIBUTES = {'final', 'abstract', 'public', 'private', 'protected', 'package', 'export', 'static', 'extern',
               'synchronized', 'shared', 'immutable', 'const', 'scope', 'deprecated', '__gshared'}
+# The generator's search depth below each import path (driver.d findCanonicalNameLists).
+MAX_DEPTH = 6
 ESCAPES = {'"': '"', '\\': '\\', 'n': '\n', 't': '\t'}
 # Words that may follow a function's parameter list before its body.
 FUNCTION_ATTRIBUTES = {'nothrow', 'pure', 'const', 'immutable', 'inout', 'shared', 'scope', 'return', 'ref', '@',
@@ -208,7 +210,11 @@ def expected(root=ROOT):
                                         f'({path.relative_to(root)}:{line})')
             except (Problem, ValueError) as error:
                 problems.append(f'FLINT-E0537: {error}')
-        if entries:
+        if entries and len(module.split('.')) > MAX_DEPTH:
+            # The generator looks for lists at most MAX_DEPTH directories below each import path.
+            problems.append(f'FLINT-E0537: flint:{package}\'s module {module} is more than {MAX_DEPTH} directories '
+                            'below its source root, where the generator does not look for canonical-name lists')
+        elif entries:
             files[list_path(source, module)] = render(package, module, sorted(entries))
     return files, problems
 
