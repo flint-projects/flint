@@ -1,7 +1,9 @@
 /++
 One process-wide instance of a class, for Java's shared constants: `statelessInstance` for a class that has no
 fields, such as `Collections.emptyList()`'s `EMPTY_LIST`, and `sharedInstance` for a class whose fields Java's
-`static final` constant shares as well, such as Spring AI's `EmbeddingResultMetadata.EMPTY`. Java hands out one
+`static final` constant shares as well, such as Spring AI's `EmbeddingResultMetadata.EMPTY`, and `constantInstance`
+for a class whose fields are all `immutable`, built at compile time, such as `InetAddress.getLoopbackAddress()`'s
+object. Java hands out one
 object, and identity comparisons with it rely on that; building a new one per call also costs an allocation.
 
 For `statelessInstance`, a class qualifies only when no class in its hierarchy declares a field (`isStateless`, checked at compile time), so
@@ -128,6 +130,34 @@ private @trusted void releaseSlot(ref shared SharedSlot slot, Object value) noth
     atomicStore!(MemoryOrder.rel)(slot.instance, cast(shared) value);
 }
 
+/// Whether every field of every class in `T`'s hierarchy, `Object` excepted, is `immutable`. `immutable` is
+/// transitive, so such an object reaches no mutable data.
+template isImmutableState(T) if (is(T == class))
+{
+    static if (is(T == Object))
+        enum bool isImmutableState = true;
+    else static if (is(T Bases == super))
+        enum bool isImmutableState = () {
+            bool all = true;
+            static foreach (Field; typeof(T.tupleof))
+                all = all && is(Field == immutable);
+            return all;
+        }() && isImmutableState!(Bases[0]);
+}
+
+/// The one object `make` returns when evaluated at compile time, the same object on every call and every thread
+/// (Java's shared constants with state, such as `InetAddress.getLoopbackAddress()`). `make` is a factory, such as a
+/// private static function or a lambda, so a class whose constructor is private or package still qualifies: the
+/// alias is resolved where `constantInstance` is instantiated.
+// SAFETY: the instance is built at compile time and never reassigned; every field in its class hierarchy is immutable
+// (isImmutableState), so threads share only immutable data and druntime's monitor, which druntime synchronizes itself.
+@trusted auto constantInstance(alias make)() nothrow @nogc
+        if (is(typeof(make()) == class) && isImmutableState!(typeof(make())))
+{
+    __gshared typeof(make()) instance = make();
+    return instance;
+}
+
 unittest
 {
     static class Base
@@ -241,4 +271,62 @@ unittest
     assert(threw);
     const built = sharedInstance!FailsOnce();
     assert(built !is null && built is sharedInstance!FailsOnce() && FailsOnce.attempts == 2);
+}
+
+unittest
+{
+    static class Address
+    {
+        immutable string host;
+        immutable int port;
+
+        this(string host, int port) pure nothrow @safe
+        {
+            this.host = host;
+            this.port = port;
+        }
+    }
+
+    static final class Loopback : Address
+    {
+        immutable ubyte[4] octets;
+
+        this(string host, int port, ubyte[4] octets) pure nothrow @safe
+        {
+            super(host, port);
+            this.octets = octets;
+        }
+    }
+
+    static class Mutable
+    {
+        immutable int fixed;
+        int count;
+    }
+
+    static final class FromMutable : Mutable
+    {
+        immutable int extra;
+    }
+
+    static class ConstOnly
+    {
+        const int value;
+    }
+
+    // Positive: one object per factory, built by it at compile time, shared by every call.
+    static assert(isImmutableState!Loopback);
+    alias local80 = () => new Loopback("localhost", 80, [127, 0, 0, 1]);
+    alias local81 = () => new Loopback("localhost", 81, [127, 0, 0, 1]);
+    const first = constantInstance!local80();
+    assert(first is constantInstance!local80());
+    assert(first.host == "localhost" && first.port == 80 && first.octets == [127, 0, 0, 1]);
+    assert(typeid(first) is typeid(Loopback));
+    assert(constantInstance!local81() !is first);
+
+    // Negative: a mutable field, a mutable field in a base class, or a const (not immutable) field.
+    static assert(!isImmutableState!Mutable && !isImmutableState!FromMutable && !isImmutableState!ConstOnly);
+    static assert(!__traits(compiles, constantInstance!(() => new Mutable)()));
+    static assert(!__traits(compiles, constantInstance!(() => new FromMutable)()));
+    static assert(!__traits(compiles, constantInstance!(() => new ConstOnly)()));
 }
