@@ -1,6 +1,6 @@
 module app;
 
-import flint.java.util : ArrayList;
+import flint.java.util.arraylist : ArrayList;
 
 @safe:
 
