@@ -19,7 +19,7 @@ module flint.java.sql;
 
 import flint.engine.aot.any : Any;
 import flint.java.lang : AutoCloseable, javaToString;
-import flint.java.util : Properties;
+import flint.java.util.properties : Properties;
 
 @safe:
 
