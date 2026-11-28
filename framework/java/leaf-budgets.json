@@ -236,5 +236,13 @@
   "flint.java.util.deque": {
     "incremental_linked_bytes": 2048,
     "template_instances": 381
+  },
+  "flint.java.net": {
+    "incremental_linked_bytes": 22286,
+    "template_instances": 310
+  },
+  "flint.java.net.urisyntaxexception": {
+    "incremental_linked_bytes": 10134,
+    "template_instances": 267
   }
 }
