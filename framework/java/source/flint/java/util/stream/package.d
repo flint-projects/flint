@@ -57,6 +57,17 @@ final class Stream(T)
         return new Stream!T((out T next) => false);
     }
 
+    /// A stream of `t`, or the empty stream when `t` is null (Java's `ofNullable`).
+    static Stream!T ofNullable(T t)
+    {
+        static if (__traits(compiles, t is null))
+        {
+            if (t is null)
+                return empty();
+        }
+        return ofArray([t]);
+    }
+
     /// `a`'s elements, then `b`'s.
     static Stream!T concat()(Stream!T a, Stream!T b)
     {
@@ -91,6 +102,35 @@ final class Stream(T)
         });
     }
 
+    /// `seed`, `next(seed)`, ... while `hasNext` holds; the seed is checked before it is emitted (Java's
+    /// three-argument `iterate`).
+    static Stream!T iterate()(T seed, bool delegate(T) @safe hasNext, T delegate(T) @safe next)
+    {
+        if (next is null)
+            throwNullPointerException();
+        if (hasNext is null)
+            throwNullPointerException();
+        bool started;
+        T current = seed;
+        return new Stream!T((out T element) {
+            if (started)
+                current = next(current);
+            started = true;
+            if (!hasNext(current))
+                return false;
+            element = current;
+            return true;
+        });
+    }
+
+    /// `supplier()`'s results, forever: an infinite stream; bound it with `limit`.
+    static Stream!T generate()(Supplier!T supplier)
+    {
+        if (supplier is null)
+            throwNullPointerException();
+        return new Stream!T((out T next) { next = supplier.get(); return true; });
+    }
+
     private bool delegate(out T) @safe take()
     {
         if (consumed)
@@ -110,6 +150,47 @@ final class Stream(T)
                 if (predicate(next))
                     return true;
             return false;
+        });
+    }
+
+    /// The longest prefix whose elements satisfy `predicate` (Java 9's `takeWhile`).
+    Stream!T takeWhile()(bool delegate(T) @safe predicate)
+    {
+        if (predicate is null)
+            throwNullPointerException();
+        auto source = take();
+        bool taking = true;
+        return new Stream!T(true, (out T next) {
+            if (!taking || !source(next))
+                return false;
+            if (!predicate(next))
+            {
+                taking = false;
+                return false;
+            }
+            return true;
+        });
+    }
+
+    /// The elements after the longest prefix whose elements satisfy `predicate` (Java 9's `dropWhile`).
+    Stream!T dropWhile()(bool delegate(T) @safe predicate)
+    {
+        if (predicate is null)
+            throwNullPointerException();
+        auto source = take();
+        bool dropping = true;
+        return new Stream!T(true, (out T next) {
+            if (dropping)
+            {
+                while (source(next))
+                    if (!predicate(next))
+                    {
+                        dropping = false;
+                        return true;
+                    }
+                return false;
+            }
+            return source(next);
         });
     }
 
@@ -159,6 +240,30 @@ final class Stream(T)
     Stream!long mapToLong()(long delegate(T) @safe mapper)
     {
         return map!long(mapper);
+    }
+
+    /// Java's `mapToDouble`: each element as a `double`.
+    Stream!double mapToDouble()(double delegate(T) @safe mapper)
+    {
+        return map!double(mapper);
+    }
+
+    /// Java's `flatMapToInt`: each element replaced by the elements of an `int` stream.
+    Stream!int flatMapToInt()(Stream!int delegate(T) @safe mapper)
+    {
+        return flatMap!int(mapper);
+    }
+
+    /// Java's `flatMapToLong`: each element replaced by the elements of a `long` stream.
+    Stream!long flatMapToLong()(Stream!long delegate(T) @safe mapper)
+    {
+        return flatMap!long(mapper);
+    }
+
+    /// Java's `flatMapToDouble`: each element replaced by the elements of a `double` stream.
+    Stream!double flatMapToDouble()(Stream!double delegate(T) @safe mapper)
+    {
+        return flatMap!double(mapper);
     }
 
     /// The elements without duplicates, keeping the first occurrence.
@@ -315,6 +420,12 @@ final class Stream(T)
 
     /// The same stream.
     Stream!T sequential() pure nothrow @nogc
+    {
+        return this;
+    }
+
+    /// The same stream: Flint streams are sequential, so there is no other order to drop.
+    Stream!T unordered() pure nothrow @nogc
     {
         return this;
     }
