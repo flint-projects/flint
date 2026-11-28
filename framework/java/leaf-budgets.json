@@ -86,5 +86,13 @@
   "flint.java.lang.thread": {
     "incremental_linked_bytes": 11022,
     "template_instances": 346
+  },
+  "flint.java.util.queue": {
+    "incremental_linked_bytes": 2048,
+    "template_instances": 248
+  },
+  "flint.java.util.deque": {
+    "incremental_linked_bytes": 2048,
+    "template_instances": 381
   }
 }
