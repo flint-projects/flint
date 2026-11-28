@@ -197,26 +197,32 @@ struct Files
 
     private static string failureMessage(string path, PathFailure failure)
     {
-        final switch (failure)
+        immutable string suffix = failureSuffix(failure);
+        return suffix.length == 0 ? path : path ~ suffix;
+    }
+
+    private static string failureSuffix(PathFailure failure) pure nothrow @nogc
+    {
+        switch (failure)
         {
-        case PathFailure.none:
-            return path;
         case PathFailure.notFound:
-            return path ~ ": No such file or directory";
+            return ": No such file or directory";
         case PathFailure.notDirectory:
-            return path ~ ": Not a directory";
+            return ": Not a directory";
         case PathFailure.accessDenied:
-            return path ~ ": Permission denied";
+            return ": Permission denied";
         case PathFailure.loop:
-            return path ~ ": Too many levels of symbolic links";
+            return ": Too many levels of symbolic links";
         case PathFailure.nameTooLong:
-            return path ~ ": File name too long";
+            return ": File name too long";
         case PathFailure.invalid:
-            return path ~ ": Invalid argument";
+            return ": Invalid argument";
         case PathFailure.ioError:
-            return path ~ ": I/O error";
+            return ": I/O error";
         case PathFailure.unsupported:
-            return path ~ ": Unsupported operation";
+            return ": Unsupported operation";
+        default:
+            return "";
         }
     }
 }
