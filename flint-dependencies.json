@@ -539,6 +539,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-text-decimal": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-time": {
       "repo": "framework",
       "version": "monorepo"
