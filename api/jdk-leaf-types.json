@@ -5,7 +5,6 @@
   "java.io.UnsupportedEncodingException": "flint.java.io.unsupportedencodingexception",
   "java.lang.ArrayIndexOutOfBoundsException": "flint.java.lang.arrayindexoutofboundsexception",
   "java.lang.Byte": "flint.java.lang.byte_",
-  "java.lang.Float": "flint.java.lang.float_",
   "java.lang.InternalError": "flint.java.lang.virtualmachineerror",
   "java.lang.Math": "flint.java.lang.math",
   "java.lang.NegativeArraySizeException": "flint.java.lang.negativearraysizeexception",
