@@ -50303,5 +50303,22 @@
 "java.lang.VirtualMachineError#<init>(Throwable)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","status":"ported"},
 "java.lang.Throwable":{"status":"adapted","rules":["R8"],"d":"flint.java.lang.throwable.Throwable","note":"The native D Throwable is shared with D Exception and its subclasses."},
 "java.lang.Throwable#addSuppressed(Throwable)":{"status":"adapted","rules":["R8","D-JDK-2"],"d":"flint.java.lang.throwable.addSuppressed","note":"A UFCS function on every throwable: Java's own list per throwable, duplicates included, honouring RuntimeException's enableSuppression. Null and self-suppression throw as in Java. The list rides on D's next chain as a hidden holder (D-JDK-2)."},
-"java.lang.Throwable#getSuppressed()":{"status":"adapted","rules":["R8","D-JDK-2"],"d":"flint.java.lang.throwable.getSuppressed","note":"A UFCS function returning a copy of the throwable's own list; empty is null under R26 (D-JDK-2)."}
+"java.lang.Throwable#getSuppressed()":{"status":"adapted","rules":["R8","D-JDK-2"],"d":"flint.java.lang.throwable.getSuppressed","note":"A UFCS function returning a copy of the throwable's own list; empty is null under R26 (D-JDK-2)."},
+"java.math.BigInteger#ONE":{"status":"adapted","rules":["R17"],"d":"flint.java.math.biginteger.BigInteger.ONE","note":"Static accessor returning a value-equal BigInteger (1); no mutable module-level cache."},
+"java.math.BigInteger#TEN":{"status":"adapted","rules":["R17"],"d":"flint.java.math.biginteger.BigInteger.TEN","note":"Static accessor returning a value-equal BigInteger (10); no mutable module-level cache."},
+"java.math.BigInteger#TWO":{"status":"adapted","rules":["R17"],"d":"flint.java.math.biginteger.BigInteger.TWO","note":"Static accessor returning a value-equal BigInteger (2); no mutable module-level cache."},
+"java.math.BigInteger#ZERO":{"status":"adapted","rules":["R17"],"d":"flint.java.math.biginteger.BigInteger.ZERO","note":"Static accessor returning a value-equal BigInteger (0); no mutable module-level cache."},
+"java.math.BigInteger#and(BigInteger)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.and"},
+"java.math.BigInteger#andNot(BigInteger)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.andNot"},
+"java.math.BigInteger#bitCount()":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.bitCount"},
+"java.math.BigInteger#clearBit(int)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.clearBit"},
+"java.math.BigInteger#flipBit(int)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.flipBit"},
+"java.math.BigInteger#getLowestSetBit()":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.getLowestSetBit"},
+"java.math.BigInteger#not()":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.not"},
+"java.math.BigInteger#or(BigInteger)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.or"},
+"java.math.BigInteger#setBit(int)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.setBit"},
+"java.math.BigInteger#shiftLeft(int)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.shiftLeft"},
+"java.math.BigInteger#shiftRight(int)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.shiftRight"},
+"java.math.BigInteger#testBit(int)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.testBit"},
+"java.math.BigInteger#xor(BigInteger)":{"status":"ported","d":"flint.java.math.biginteger.BigInteger.xor"}
 }}
