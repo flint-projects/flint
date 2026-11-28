@@ -42,7 +42,7 @@ public import flint.java.lang.threadlocal : ThreadLocal;
 
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
 public import flint.java.classref : ClassRef, classOf; // a leaf, so annotation-only clients skip this module
-import flint.java.util : Iterator; // module scope: a template-scoped import breaks -i builds (forward references)
+import flint.java.util.iterator : Iterator; // module scope: a template-scoped import breaks -i builds (forward references)
 import flint.java.util.function_.consumer : Consumer;
 import flint.engine.aot.any : Any;
 
