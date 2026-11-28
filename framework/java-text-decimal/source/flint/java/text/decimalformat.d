@@ -170,28 +170,28 @@ class DecimalFormat
         return pattern.maximumFractionDigits;
     }
 
-    /// Sets the minimum number of integer digits.
+    /// Sets the minimum number of integer digits, raising the maximum to match as Java does.
     void setMinimumIntegerDigits(int digits) pure nothrow @nogc
     {
-        pattern.minimumIntegerDigits = digits < 0 ? 0 : cast(uint) digits;
+        pattern.setMinimumIntegerDigits(digits);
     }
 
-    /// Sets the maximum number of integer digits.
+    /// Sets the maximum number of integer digits, lowering the minimum to match as Java does.
     void setMaximumIntegerDigits(int digits) pure nothrow @nogc
     {
-        pattern.maximumIntegerDigits = digits < 0 ? 0 : cast(uint) digits;
+        pattern.setMaximumIntegerDigits(digits);
     }
 
-    /// Sets the minimum number of fraction digits.
+    /// Sets the minimum number of fraction digits, raising the maximum to match as Java does.
     void setMinimumFractionDigits(int digits) pure nothrow @nogc
     {
-        pattern.minimumFractionDigits = digits < 0 ? 0 : cast(uint) digits;
+        pattern.setMinimumFractionDigits(digits);
     }
 
-    /// Sets the maximum number of fraction digits.
+    /// Sets the maximum number of fraction digits, lowering the minimum to match as Java does.
     void setMaximumFractionDigits(int digits) pure nothrow @nogc
     {
-        pattern.maximumFractionDigits = digits < 0 ? 0 : cast(uint) digits;
+        pattern.setMaximumFractionDigits(digits);
     }
 
     /// The multiplier applied to the value, which is 1 when the pattern has no percent or per-mille sign.

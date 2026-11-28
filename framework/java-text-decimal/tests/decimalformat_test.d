@@ -56,6 +56,49 @@ unittest
     assert(format.getMaximumIntegerDigits() == 4);
 }
 
+@("The digit setters clamp and cross-clamp like java.text.DecimalFormat")
+unittest
+{
+    auto format = new DecimalFormat("#,##0.###");
+    assert(format.getMinimumIntegerDigits() == 1);
+    assert(format.getMaximumIntegerDigits() == 2_147_483_647);
+    assert(format.getMinimumFractionDigits() == 0);
+    assert(format.getMaximumFractionDigits() == 3);
+
+    format.setMinimumFractionDigits(5);
+    assert(format.getMinimumFractionDigits() == 5);
+    assert(format.getMaximumFractionDigits() == 5);
+
+    format.setMaximumFractionDigits(2);
+    assert(format.getMaximumFractionDigits() == 2);
+    assert(format.getMinimumFractionDigits() == 2);
+
+    format.setMaximumIntegerDigits(3);
+    assert(format.getMaximumIntegerDigits() == 3);
+    assert(format.getMinimumIntegerDigits() == 1);
+
+    format.setMinimumIntegerDigits(6);
+    assert(format.getMinimumIntegerDigits() == 6);
+    assert(format.getMaximumIntegerDigits() == 6);
+
+    format.setMinimumIntegerDigits(-2);
+    format.setMaximumIntegerDigits(-3);
+    format.setMinimumFractionDigits(-1);
+    format.setMaximumFractionDigits(-4);
+    assert(format.getMinimumIntegerDigits() == 0);
+    assert(format.getMaximumIntegerDigits() == 0);
+    assert(format.getMinimumFractionDigits() == 0);
+    assert(format.getMaximumFractionDigits() == 0);
+}
+
+@("A fixed pattern starts with equal minimum and maximum fraction digits")
+unittest
+{
+    auto format = new DecimalFormat("0.00");
+    assert(format.getMinimumFractionDigits() == 2);
+    assert(format.getMaximumFractionDigits() == 2);
+}
+
 @("Grouping is on exactly when the interval is nonzero")
 unittest
 {
