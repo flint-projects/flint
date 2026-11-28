@@ -125,6 +125,20 @@ unittest
             Collectors.toList())).isEmpty());
 }
 
+@("groupingBy composes over another groupingBy")
+unittest
+{
+    auto inner = Collectors.groupingBy((string s) => s[0 .. 1]);
+    auto byLength = Collectors.groupingBy((string s) => cast(int) s.length, inner);
+    auto nested = Stream!string.of("a", "bb", "b", "cc").collect(byLength);
+    assert(nested.size() == 2);
+    auto ones = nested.get(1);
+    assert(ones.size() == 2 && ones.get("a").size() == 1 && ones.get("a").get(0) == "a");
+    assert(ones.get("b").get(0) == "b");
+    auto twos = nested.get(2);
+    assert(twos.size() == 2 && twos.get("b").get(0) == "bb" && twos.get("c").get(0) == "cc");
+}
+
 @("groupingBy rejects a null group key while accumulating")
 unittest
 {
