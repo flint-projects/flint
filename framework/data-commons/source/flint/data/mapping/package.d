@@ -84,9 +84,6 @@ class MappingException : RuntimeException
     this(Nullable!string message, Throwable cause)
     {
         super(message.isNull ? null : message.get, cause);
-        // The two-argument Java constructor initializes even a null cause.
-        if (cause is null)
-            super.initCause(null);
     }
 }
 
