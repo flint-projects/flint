@@ -883,6 +883,14 @@ private F requireCollectorFunction(F)(F function_, string name)
 /// Java's `Collectors`: the common terminal reductions for `Stream.collect`.
 struct Collectors
 {
+    /// The elements in the collection `collectionFactory` supplies. The factory is applied when collection starts,
+    /// as Java's `Collectors.toCollection` does: a null factory throws when collection starts, even for an empty
+    /// stream.
+    static ToCollection!(S) toCollection(S)(S collectionFactory)
+    {
+        return ToCollection!(S)(collectionFactory);
+    }
+
     /// The elements as a mutable `ArrayList`.
     static ToList toList() pure nothrow @nogc
     {
@@ -1268,6 +1276,41 @@ private bool callPredicate(P, E)(P predicate, E value)
         return predicate.test(value);
     else
         return predicate(value);
+}
+
+/// `Collectors.toCollection(collectionFactory)`.
+struct ToCollection(S)
+{
+    /// Supplies the collection to collect into.
+    S collectionFactory;
+
+    /// The collection `collectionFactory` supplies, before the first element is read.
+    auto supply(E)()
+    {
+        return callSupplier(collectionFactory);
+    }
+
+    /// Add `element` to `collection`. A null collection throws `NullPointerException`, as Java's
+    /// `Collection.add` dereference does.
+    void accumulate(C, E)(C collection, E element)
+    {
+        static if (__traits(compiles, collection is null))
+            if (collection is null)
+                throwNullPointerException();
+        collection.add(element);
+    }
+
+    /// The supplied collection.
+    C finish(C)(C collection)
+    {
+        return collection;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
 }
 
 /// `Collectors.toList()`.
