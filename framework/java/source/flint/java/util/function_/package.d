@@ -9,6 +9,7 @@ module flint.java.util.function_;
 
 public import flint.java.util.function_.consumer : Consumer;
 public import flint.java.util.function_.doubleconsumer : DoubleConsumer;
+public import flint.java.util.function_.doublesupplier : DoubleSupplier;
 public import flint.java.util.function_.function_ : Function;
 public import flint.java.util.function_.intbinaryoperator : IntBinaryOperator;
 public import flint.java.util.function_.intconsumer : IntConsumer;
@@ -127,42 +128,6 @@ interface BooleanSupplier
 {
     /// A result.
     bool getAsBoolean();
-}
-
-/// Java's `DoubleSupplier`.
-interface DoubleSupplier
-{
-    /// A result.
-    double getAsDouble();
-
-    /// A `DoubleSupplier` calling `dg`.
-    static DoubleSupplier of(double delegate() @safe dg)
-    {
-        return new DelegateDoubleSupplier(dg);
-    }
-}
-
-private final class DelegateDoubleSupplier : DoubleSupplier
-{
-    private double delegate() @safe dg;
-
-    this(double delegate() @safe dg) pure nothrow @nogc
-    {
-        this.dg = dg;
-    }
-
-    double getAsDouble()
-    {
-        return dg();
-    }
-}
-
-unittest
-{
-    double level = 0.25;
-    auto supplier = DoubleSupplier.of(() => level);
-    level = 0.5;
-    assert(supplier.getAsDouble() == 0.5);
 }
 
 /// Java's `IntFunction`.
