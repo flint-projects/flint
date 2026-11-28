@@ -752,6 +752,21 @@ final class Stream(T)
         return result;
     }
 
+    /// Java's three-argument `reduce`: fold the elements with `accumulator`, starting from `identity`. A sequential
+    /// stream never calls `combiner`, but as in Java a null one throws `NullPointerException` before the source is
+    /// taken. `identity` may be null, as in Java.
+    U reduce(U)(U identity, U delegate(U, T) @safe accumulator, U delegate(U, U) @safe combiner)
+    {
+        if (accumulator is null || combiner is null)
+            throwNullPointerException();
+        auto source = take();
+        U result = identity;
+        T next;
+        while (source(next))
+            result = accumulator(result, next);
+        return result;
+    }
+
     /// Fold the elements with `accumulator`; empty for an empty stream. Throws `NullPointerException` for a null result.
     Optional!T reduce()(T delegate(T, T) @safe accumulator)
     {
