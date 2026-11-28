@@ -9027,7 +9027,7 @@
  "java.util.stream.Stream#reduce(U,BiFunction,BinaryOperator)":{"d":"flint.java.util.stream.Stream.reduce","status":"ported"},
 "java.util.stream.Stream#sorted()":{"status":"excluded","category":"deferred","phase":"2","reason":"Flint compares using the declared element type. Java sorts Comparable values even when they are typed as Object. Flint compares text by UTF-8 bytes, where Java uses UTF-16 code units (R14). The comparison inherits D's null class dispatch limitation (R8), which can fault on a null receiver. Java throws NullPointerException when comparing mixed null input."},
 "java.util.stream.Stream#sorted(Comparator)":{"d":"flint.java.util.stream.Stream.sorted","status":"ported"},
-"java.util.stream.Stream#toArray(IntFunction)":{"status":"excluded","category":"deferred","phase":"2","reason":"Flint has no typed array-generator overload. Java passes the result size to the generator and rejects elements incompatible with the returned array type."},
+"java.util.stream.Stream#toArray(IntFunction)":{"d":"flint.java.util.stream.Stream.toArray","status":"ported"},
 "java.util.zip.DataFormatException":{"status":"adapted","d":"flint.java.util.zip.dataformatexception.DataFormatException","rules":["R26"],"note":"An explicitly empty Java detail message is reported as absent."},
 "java.util.zip.DataFormatException#<init>()":{"status":"excluded","category":"deferred","phase":"2","reason":"Java leaves the cause open to one later initCause call. Flint lacks that API until the shared checked base lands."},
 "java.util.zip.DataFormatException#<init>(String)":{"status":"excluded","category":"deferred","phase":"2","reason":"Java leaves the cause open to one later initCause call. Flint lacks that API until the shared checked base lands."},
