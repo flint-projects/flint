@@ -995,6 +995,15 @@ struct Collectors
         return ToMapMerge!(KF, VF, MF)(keyMapper, valueMapper, mergeFunction);
     }
 
+    /// The same, collecting into the map `mapFactory` supplies. The factory, mappers and merge function are applied
+    /// lazily, as Java's `Collectors.toMap(keyMapper, valueMapper, mergeFunction, mapFactory)` does: a null factory
+    /// throws when collection starts, a null mapper, value or merge function when an element reaches it.
+    static ToMapFactory!(KF, VF, MF, S) toMap(KF, VF, MF, S)(KF keyMapper, VF valueMapper,
+            MF mergeFunction, S mapFactory)
+    {
+        return ToMapFactory!(KF, VF, MF, S)(keyMapper, valueMapper, mergeFunction, mapFactory);
+    }
+
     /// An unmodifiable map from `keyMapper`'s result to `valueMapper`'s. Both arguments are checked at
     /// construction; a duplicate key throws `IllegalStateException` when it is read, a null value
     /// `NullPointerException` when it is read, and a null key `NullPointerException` when the map is finished.
@@ -1145,6 +1154,17 @@ private auto callFunction(F, E)(F function_, E value)
         return function_.apply(value);
     else
         return function_(value);
+}
+
+private auto callSupplier(S)(S supplier)
+{
+    static if (__traits(compiles, supplier is null))
+        if (supplier is null)
+            throwNullPointerException();
+    static if (__traits(compiles, supplier.get()))
+        return supplier.get();
+    else
+        return supplier();
 }
 
 private int callAsInt(M, E)(M mapper, E value)
@@ -1760,6 +1780,60 @@ struct ToMapMerge(KF, VF, MF)
 
     /// The map.
     Map!(K, V) finish(K, V)(HashMap!(K, V) map)
+    {
+        return map;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.toMap(keyMapper, valueMapper, mergeFunction, mapFactory)`.
+struct ToMapFactory(KF, VF, MF, S)
+{
+    /// Computes each key.
+    KF keyMapper;
+    /// Computes each value.
+    VF valueMapper;
+    /// Merges a duplicate key's existing and new values; a null result removes the key.
+    MF mergeFunction;
+    /// Supplies the map to collect into.
+    S mapFactory;
+
+    /// The map `mapFactory` supplies, before the first element is read.
+    auto supply(E)()
+    {
+        return callSupplier(mapFactory);
+    }
+
+    /// Map `element` to its key and value, merging a value already mapped to that key. A null value or a null
+    /// `mergeFunction` throws `NullPointerException`, as Java's `Map.merge` does before it looks at the key.
+    void accumulate(M, E)(M map, E element)
+    {
+        auto key = callFunction(keyMapper, element);
+        auto value = callFunction(valueMapper, element);
+        if (Objects.isNull(value))
+            throwNullPointerException();
+        static if (__traits(compiles, mergeFunction is null))
+            if (mergeFunction is null)
+                throwNullPointerException();
+        if (map.containsKey(key))
+        {
+            auto merged = callBinary(mergeFunction, map.get(key), value);
+            if (Objects.isNull(merged))
+                map.remove(key);
+            else
+                map.put(key, merged);
+        }
+        else
+            map.put(key, value);
+    }
+
+    /// The supplied map.
+    M finish(M)(M map)
     {
         return map;
     }
