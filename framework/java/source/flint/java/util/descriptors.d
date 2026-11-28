@@ -14,7 +14,8 @@ module flint.java.util.descriptors;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, TypeKind;
-import flint.java.util : RawCollection, RawMap;
+import flint.java.util.rawcollection : RawCollection;
+import flint.java.util.rawmap : RawMap;
 
 @safe:
 

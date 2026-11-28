@@ -13,7 +13,7 @@ module flint.java.text;
 
 import flint.engine.aot.any : Any;
 import flint.java.lang : IllegalArgumentException;
-import flint.java.util : Locale;
+import flint.java.util.locale : Locale;
 public import flint.java.text.simpledateformat : DateFormat, ParseException, ParsePosition, SimpleDateFormat;
 
 @safe:
