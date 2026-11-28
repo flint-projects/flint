@@ -12,16 +12,16 @@
     "template_instances": 2
   },
   "flint.java.lang.arrayindexoutofboundsexception": {
-    "incremental_linked_bytes": 748,
-    "template_instances": 497,
     "control": "tools/jdk-closure-controls/index-out-of-bounds-exception.d",
-    "template_compile": "separate"
+    "incremental_linked_bytes": 748,
+    "template_compile": "separate",
+    "template_instances": 497
   },
   "flint.java.lang.negativearraysizeexception": {
-    "incremental_linked_bytes": 652,
-    "template_instances": 498,
     "control": "tools/jdk-closure-controls/runtime-exception.d",
-    "template_compile": "separate"
+    "incremental_linked_bytes": 652,
+    "template_compile": "separate",
+    "template_instances": 498
   },
   "flint.java.lang.number": {
     "incremental_linked_bytes": 1232,
@@ -80,10 +80,10 @@
     "template_instances": 42
   },
   "flint.java.util.nosuchelementexception": {
-    "incremental_linked_bytes": 616,
-    "template_instances": 498,
     "control": "tools/jdk-closure-controls/runtime-exception.d",
-    "template_compile": "separate"
+    "incremental_linked_bytes": 616,
+    "template_compile": "separate",
+    "template_instances": 498
   },
   "flint.java.lang.javaobject": {
     "incremental_linked_bytes": 1168,
@@ -228,5 +228,13 @@
   "flint.java.util.function_.doublebinaryoperator": {
     "incremental_linked_bytes": 1197,
     "template_instances": 37
+  },
+  "flint.java.util.queue": {
+    "incremental_linked_bytes": 2048,
+    "template_instances": 248
+  },
+  "flint.java.util.deque": {
+    "incremental_linked_bytes": 2048,
+    "template_instances": 381
   }
 }

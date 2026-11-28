@@ -699,6 +699,7 @@ probes use 445 and 462 templates respectively.
 
 | B-113 | **Keep scoped OS path queries in a leaf.** Copy a validated byte path to a bounded native buffer. Capture the native result immediately and preserve the error category, size and timestamp without allocating a path. The 4 KiB Linux (1 KiB macOS) copy fits the minimum 256 KiB reactor fiber stack, with a 16 KiB guard. | Matched Venus stock OS probes on d69c24be2 and 8ab8e27ee with the pinned toolchain. Both add 12,581 O3 and 8,537 Oz loadable bytes. DMD package templates increase from 1,965 to 1,978 against the 2,350 cap. | OS metadata and access tests, canonical sanitizer and the stock OS fixture. |
 
+| B-131 | **Keep the Java `Queue` and `Deque` contracts storage-free in their own leaves.** `Queue` extends `Collection` and declares the head operations; `Deque` extends `Queue`, gives `reversed()` a live view, and defers `SequencedCollection`. | Venus, release O3/Oz ThinLTO over the minimal control (330,117 loadable bytes): the Queue dispatch probe adds 1,900 O3 and 724 Oz bytes with 225 DMD template instances; the Deque probe adds 1,916 O3 and 740 Oz bytes with 346 templates. Both retain only the known legacy aggregate module records (decision 523bd5bd). The first caps are 2,048 bytes (the coordinator's 2 KB no-approval bound; the 10% formula would be 2,090/2,108) and 248/381 templates. | `java` Queue and Deque closure probes and leaf budgets, the JDK link-closure audit, and the DMD/LDC unit tests. |
 ## 4. Measuring honestly
 
 | ID | Rule | Evidence |
