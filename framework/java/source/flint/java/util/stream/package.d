@@ -9,7 +9,7 @@ module flint.java.util.stream;
 
 import flint.java.lang : IllegalStateException, valueOf;
 public import flint.java.util.stream.collector : Collector;
-import flint.java.util.function_ : BiConsumer, Supplier;
+import flint.java.util.function_ : BiConsumer, Consumer, DoubleConsumer, IntConsumer, LongConsumer, Supplier;
 import flint.java.util : ArrayList, Collection, Comparator, HashMap, Iterator, LinkedHashMap,
     LinkedHashSet, List, Map, NoSuchElementException, Objects, Optional, Set, compareNatural, stableSort;
 
@@ -55,6 +55,47 @@ final class Stream(T)
     static Stream!T empty()
     {
         return new Stream!T((out T next) => false);
+    }
+
+    /// Java's `Stream.Builder` (Java 8): append elements, then build their stream.
+    interface Builder : Consumer!T
+    {
+        /// Append `t` and return this builder.
+        final Builder add(T t)
+        {
+            accept(t);
+            return this;
+        }
+
+        /// The stream of the appended elements. A builder builds once; a second build throws `IllegalStateException`.
+        Stream!T build();
+    }
+
+    /// A new `Stream.Builder`.
+    static Builder builder()
+    {
+        return new StreamBuilder;
+    }
+
+    private static final class StreamBuilder : Builder
+    {
+        private T[] items;
+        private bool built;
+
+        void accept(T t)
+        {
+            if (built)
+                throw new IllegalStateException();
+            items ~= t;
+        }
+
+        Stream!T build()
+        {
+            if (built)
+                throw new IllegalStateException();
+            built = true;
+            return Stream!T.ofArray(items);
+        }
     }
 
     /// A stream of `t`, or the empty stream when `t` is null (Java's `ofNullable`).
@@ -264,6 +305,99 @@ final class Stream(T)
     Stream!double flatMapToDouble()(Stream!double delegate(T) @safe mapper)
     {
         return flatMap!double(mapper);
+    }
+
+    /// Replace each element with the elements `mapper` passes to its sink, in order (Java 16's `mapMulti`). The
+    /// mapper runs only when the stream is pulled, and the elements it emitted before throwing are still delivered
+    /// before the throw, as Java's push sink does.
+    Stream!R mapMulti(R)(void delegate(T, Consumer!R) @safe mapper)
+    {
+        if (mapper is null)
+            throwNullPointerException();
+        auto source = take();
+        R[] buffer;
+        size_t position;
+        Exception failure;
+        auto sink = Consumer!R.of((R value) { buffer ~= value; });
+        return new Stream!R(true, (out R next) {
+            for (;;)
+            {
+                if (position < buffer.length)
+                {
+                    next = buffer[position++];
+                    return true;
+                }
+                if (failure !is null)
+                {
+                    auto error = failure;
+                    failure = null;
+                    throw error;
+                }
+                T element;
+                if (!source(element))
+                    return false;
+                buffer.length = 0;
+                position = 0;
+                try
+                    mapper(element, sink);
+                catch (Exception error)
+                    failure = error;
+            }
+        });
+    }
+
+    /// Java's `mapMultiToInt`: replace each element with the `int`s `mapper` passes to its sink.
+    Stream!int mapMultiToInt()(void delegate(T, IntConsumer) @safe mapper)
+    {
+        return mapMultiIntLike!(int, IntConsumer)(mapper);
+    }
+
+    /// Java's `mapMultiToLong`: replace each element with the `long`s `mapper` passes to its sink.
+    Stream!long mapMultiToLong()(void delegate(T, LongConsumer) @safe mapper)
+    {
+        return mapMultiIntLike!(long, LongConsumer)(mapper);
+    }
+
+    /// Java's `mapMultiToDouble`: replace each element with the `double`s `mapper` passes to its sink.
+    Stream!double mapMultiToDouble()(void delegate(T, DoubleConsumer) @safe mapper)
+    {
+        return mapMultiIntLike!(double, DoubleConsumer)(mapper);
+    }
+
+    private Stream!R mapMultiIntLike(R, C)(void delegate(T, C) @safe mapper)
+    {
+        if (mapper is null)
+            throwNullPointerException();
+        auto source = take();
+        R[] buffer;
+        size_t position;
+        Exception failure;
+        auto sink = C.of((R value) { buffer ~= value; });
+        return new Stream!R(true, (out R next) {
+            for (;;)
+            {
+                if (position < buffer.length)
+                {
+                    next = buffer[position++];
+                    return true;
+                }
+                if (failure !is null)
+                {
+                    auto error = failure;
+                    failure = null;
+                    throw error;
+                }
+                T element;
+                if (!source(element))
+                    return false;
+                buffer.length = 0;
+                position = 0;
+                try
+                    mapper(element, sink);
+                catch (Exception error)
+                    failure = error;
+            }
+        });
     }
 
     /// The elements without duplicates, keeping the first occurrence.
