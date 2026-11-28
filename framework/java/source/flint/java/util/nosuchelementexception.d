@@ -38,14 +38,26 @@ import flint.java.lang : RuntimeException;
 /++
 Thrown when an element is requested and there is none: `Optional.get`, `Iterator.next` at the end.
 
-Java's two constructors are one D constructor whose message and cause default to null, so an explicitly null
-message is the same as no message (R8).
+A message-only construction leaves the cause open for one `initCause`; the cause constructor initializes it,
+even to null (R8).
 +/
 class NoSuchElementException : RuntimeException
 {
-    /// `message`, and optionally a `cause`.
-    this(string message = null, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// The detail message, with a cause that can still be initialized.
+    this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(message, file, line);
+    }
+
+    /// The supplied cause is initialized even when it is null.
+    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
+    }
+
+    /// Selects the cause overload when its argument is a null literal.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
     }
 }
