@@ -1021,6 +1021,37 @@ struct Collectors
     {
         return GroupingBy!F(classifier);
     }
+
+    /// The elements grouped by `classifier`'s result and collected in each group by `downstream`.
+    static GroupingByDownstream!(F, D) groupingBy(F, D)(F classifier, D downstream)
+    {
+        requireCollectorFunction(downstream, "downstream");
+        return GroupingByDownstream!(F, D)(classifier, downstream);
+    }
+
+    /// `mapper`'s result for each element, collected by `downstream`. As Java does when it builds the composed
+    /// collector, a null `downstream` throws at construction; a null `mapper` is applied lazily.
+    static Mapping!(F, D) mapping(F, D)(F mapper, D downstream)
+    {
+        requireCollectorFunction(downstream, "downstream");
+        return Mapping!(F, D)(mapper, downstream);
+    }
+
+    /// The elements matching `predicate`, collected by `downstream`. A null `predicate` is applied lazily.
+    static Filtering!(P, D) filtering(P, D)(P predicate, D downstream)
+    {
+        requireCollectorFunction(downstream, "downstream");
+        return Filtering!(P, D)(predicate, downstream);
+    }
+
+    /// `downstream`'s result, then `finisher`'s. Both arguments are checked at construction with Java's
+    /// `NullPointerException`, as `Collectors.collectingAndThen` does.
+    static CollectingAndThen!(D, F) collectingAndThen(D, F)(D downstream, F finisher)
+    {
+        requireCollectorFunction(downstream, "downstream");
+        requireCollectorFunction(finisher, "finisher");
+        return CollectingAndThen!(D, F)(downstream, finisher);
+    }
 }
 
 /++
@@ -1054,6 +1085,41 @@ private struct AverageState
 {
     long count;
     long sum;
+}
+
+// A collector composed over a downstream one holds the downstream container and forwards to the downstream
+// collector's `supply`/`accumulate`/`finish` (the same structural protocol `Stream.collect` drives), so a composed
+// collector needs no nominal `Collector`. The container type is whatever the downstream collector supplies for the
+// element type it receives: the mapped type for `mapping`, the stream's own for `filtering`/`collectingAndThen`.
+private struct DownstreamStage(D, U)
+{
+    typeof(D.init.supply!U()) inner;
+}
+
+// `groupingBy(classifier, downstream)`: one downstream container per group, keyed by the classifier's result. A
+// holder class keeps the group's container off the map's value slot as a struct (a map boxes a struct value into an
+// `Any`, which the grouping never needs), and gives `accumulate` a stable place to mutate.
+private final class GroupHolder(D, E)
+{
+    typeof(D.init.supply!E()) value;
+
+    this(typeof(D.init.supply!E()) value)
+    {
+        this.value = value;
+    }
+}
+
+private struct GroupingStage(K, D, E)
+{
+    LinkedHashMap!(K, GroupHolder!(D, E)) groups;
+}
+
+// The type a downstream collector finishes with, without needing an lvalue container. Used only in `typeof`.
+private auto downstreamResult(D, C)()
+{
+    D collector;
+    C container;
+    return collector.finish(container);
 }
 
 // A functional argument may be a D delegate/function or Java's interface; these call whichever it is, and throw
@@ -1101,6 +1167,17 @@ private long callAsLong(M, E)(M mapper, E value)
         return mapper.applyAsLong(value);
     else
         return cast(long) mapper(value);
+}
+
+private bool callPredicate(P, E)(P predicate, E value)
+{
+    static if (__traits(compiles, predicate is null))
+        if (predicate is null)
+            throwNullPointerException();
+    static if (__traits(compiles, predicate.test(value)))
+        return predicate.test(value);
+    else
+        return predicate(value);
 }
 
 /// `Collectors.toList()`.
@@ -1833,6 +1910,155 @@ struct GroupingBy(F)
     Map!(K, List!E) finish(K, E)(LinkedHashMap!(K, List!E) groups)
     {
         return groups;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.groupingBy(classifier, downstream)`.
+struct GroupingByDownstream(F, D)
+{
+    /// Computes each element's group.
+    F classifier;
+    /// Collects each group's elements.
+    D downstream;
+
+    /// One downstream container per group, in a new `LinkedHashMap`.
+    auto supply(E)()
+    {
+        alias K = typeof(callFunction(classifier, E.init));
+        return GroupingStage!(K, D, E)(new LinkedHashMap!(K, GroupHolder!(D, E))());
+    }
+
+    /// Add `element` to its group's downstream container. A null group key throws `NullPointerException`.
+    void accumulate(K, D2, E)(ref GroupingStage!(K, D2, E) state, E element)
+    {
+        auto key = callFunction(classifier, element);
+        if (Objects.isNull(key))
+            throwNullPointerException("element cannot be mapped to a null key");
+        auto group = state.groups.get(key);
+        if (group is null)
+        {
+            group = new GroupHolder!(D, E)(downstream.supply!E());
+            state.groups.put(key, group);
+        }
+        downstream.accumulate(group.value, element);
+    }
+
+    /// Each group's downstream result, in first-seen group order.
+    auto finish(K, D2, E)(ref GroupingStage!(K, D2, E) state)
+    {
+        alias Inner = typeof(D2.init.supply!E());
+        alias R = typeof(downstreamResult!(D2, Inner)());
+        auto result = new LinkedHashMap!(K, R)();
+        foreach (key, group; state.groups)
+            result.put(key, downstream.finish(group.value));
+        return result;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.mapping(mapper, downstream)`.
+struct Mapping(F, D)
+{
+    /// Maps an element before the downstream collector receives it.
+    F mapper;
+    /// Collects the mapped elements.
+    D downstream;
+
+    /// The downstream container for `mapper`'s result type.
+    auto supply(E)()
+    {
+        alias U = typeof(callFunction(mapper, E.init));
+        return DownstreamStage!(D, U)(downstream.supply!U());
+    }
+
+    /// Accumulate `mapper`'s result for `element`.
+    void accumulate(D2, U, E)(ref DownstreamStage!(D2, U) state, E element)
+    {
+        downstream.accumulate(state.inner, callFunction(mapper, element));
+    }
+
+    /// The downstream result.
+    auto finish(D2, U)(ref DownstreamStage!(D2, U) state)
+    {
+        return downstream.finish(state.inner);
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.filtering(predicate, downstream)`.
+struct Filtering(P, D)
+{
+    /// Whether an element reaches the downstream collector.
+    P predicate;
+    /// Collects the matching elements.
+    D downstream;
+
+    /// The downstream container.
+    auto supply(E)()
+    {
+        return DownstreamStage!(D, E)(downstream.supply!E());
+    }
+
+    /// Accumulate `element` when `predicate` matches it.
+    void accumulate(D2, E)(ref DownstreamStage!(D2, E) state, E element)
+    {
+        if (callPredicate(predicate, element))
+            downstream.accumulate(state.inner, element);
+    }
+
+    /// The downstream result.
+    auto finish(D2, E)(ref DownstreamStage!(D2, E) state)
+    {
+        return downstream.finish(state.inner);
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.collectingAndThen(downstream, finisher)`.
+struct CollectingAndThen(D, F)
+{
+    /// Collects the elements.
+    D downstream;
+    /// Transforms the downstream result.
+    F finisher;
+
+    /// The downstream container.
+    auto supply(E)()
+    {
+        return DownstreamStage!(D, E)(downstream.supply!E());
+    }
+
+    /// Accumulate `element` into the downstream container.
+    void accumulate(D2, E)(ref DownstreamStage!(D2, E) state, E element)
+    {
+        downstream.accumulate(state.inner, element);
+    }
+
+    /// Apply `finisher` to the downstream result.
+    auto finish(D2, E)(ref DownstreamStage!(D2, E) state)
+    {
+        return callFunction(finisher, downstream.finish(state.inner));
     }
 
     /// Collect `items`.
