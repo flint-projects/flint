@@ -1038,6 +1038,15 @@ struct Collectors
         return GroupingByDownstream!(F, D)(classifier, downstream);
     }
 
+    /// The same, collecting into the map `mapFactory` supplies. The downstream is checked when the collector is
+    /// made, while the factory and classifier are applied lazily, as Java's `groupingBy(classifier, mapFactory,
+    /// downstream)` does: a null factory throws when collection starts, a null classifier when an element reaches it.
+    static GroupingByFactory!(F, S, D) groupingBy(F, S, D)(F classifier, S mapFactory, D downstream)
+    {
+        requireCollectorFunction(downstream, "downstream");
+        return GroupingByFactory!(F, S, D)(classifier, mapFactory, downstream);
+    }
+
     /// `mapper`'s result for each element, collected by `downstream`. As Java does when it builds the composed
     /// collector, a null `downstream` throws at construction; a null `mapper` is applied lazily.
     static Mapping!(F, D) mapping(F, D)(F mapper, D downstream)
@@ -1120,6 +1129,14 @@ private final class GroupHolder(D, E)
 
 private struct GroupingStage(K, D, E)
 {
+    LinkedHashMap!(K, GroupHolder!(D, E)) groups;
+}
+
+// The same for a map the caller supplies: `result` is the factory's map (finished into at the end), while the
+// downstream containers are held per group until then.
+private struct GroupingFactoryStage(K, M, D, E)
+{
+    M result;
     LinkedHashMap!(K, GroupHolder!(D, E)) groups;
 }
 
@@ -2032,6 +2049,55 @@ struct GroupingByDownstream(F, D)
         foreach (key, group; state.groups)
             result.put(key, downstream.finish(group.value));
         return result;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.groupingBy(classifier, mapFactory, downstream)`.
+struct GroupingByFactory(F, S, D)
+{
+    /// Computes each element's group.
+    F classifier;
+    /// Supplies the map to collect into.
+    S mapFactory;
+    /// Collects each group's elements.
+    D downstream;
+
+    /// The map `mapFactory` supplies and one downstream container per group, in a new `LinkedHashMap`.
+    auto supply(E)()
+    {
+        alias K = typeof(callFunction(classifier, E.init));
+        alias M = typeof(callSupplier(mapFactory));
+        return GroupingFactoryStage!(K, M, D, E)(callSupplier(mapFactory), new LinkedHashMap!(K,
+                GroupHolder!(D, E))());
+    }
+
+    /// Add `element` to its group's downstream container. A null group key throws `NullPointerException`.
+    void accumulate(K, M, D2, E)(ref GroupingFactoryStage!(K, M, D2, E) state, E element)
+    {
+        auto key = callFunction(classifier, element);
+        if (Objects.isNull(key))
+            throwNullPointerException("element cannot be mapped to a null key");
+        auto group = state.groups.get(key);
+        if (group is null)
+        {
+            group = new GroupHolder!(D, E)(downstream.supply!E());
+            state.groups.put(key, group);
+        }
+        downstream.accumulate(group.value, element);
+    }
+
+    /// Each group's downstream result, written into the supplied map in first-seen group order.
+    auto finish(K, M, D2, E)(ref GroupingFactoryStage!(K, M, D2, E) state)
+    {
+        foreach (key, group; state.groups)
+            state.result.put(key, downstream.finish(group.value));
+        return state.result;
     }
 
     /// Collect `items`.
