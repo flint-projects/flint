@@ -7,8 +7,10 @@
     "flint.java.lang",
     "flint.java.lang.javaobject",
     "flint.java.lang.system",
+    "flint.java.net",
     "flint.java.net.internal.ipv6literal",
     "flint.java.net.malformedurlexception",
+    "flint.java.net.urisyntaxexception",
     "flint.java.nio.charset"
   ],
   "data": []
