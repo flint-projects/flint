@@ -167,6 +167,8 @@
   "java.util.concurrent.atomic.LongAdder": "flint.java.util.concurrent.atomic.longadder",
   "java.util.jar.JarEntry": "flint.java.util.jar.jarentry",
   "java.util.jar.JarException": "flint.java.util.jar.jarexception",
+  "java.util.zip.Deflater": "flint.java.util.zip.deflater",
+  "java.util.zip.Inflater": "flint.java.util.zip.inflater",
   "java.util.zip.ZipEntry": "flint.java.util.zip.zipentry",
   "java.util.zip.ZipException": "flint.java.util.zip.zipexception"
  }

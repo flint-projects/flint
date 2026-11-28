@@ -551,6 +551,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-zip-compression": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-zip-entry": {
       "repo": "framework",
       "version": "monorepo"
