@@ -401,12 +401,16 @@ final class Stream(T)
         });
     }
 
-    /// The elements without duplicates, keeping the first occurrence.
+    /// The elements without duplicates, keeping the first occurrence. Reference elements use equals/hashCode (so an
+    /// array element is kept by identity, as `Object.equals` does), and `float`/`double` elements use
+    /// `Float.equals`/`Double.equals` (all NaNs are one value, and the signed zeros are distinct).
     Stream!T distinct()()
     {
         auto source = take();
         static if (is(T : E[], E))
             return distinctByIdentity(source);
+        else static if (is(T == float) || is(T == double))
+            return distinctByJavaFloating(source);
         else static if (!__traits(compiles, { bool[T] probe; probe[T.init] = true; }))
             return distinctByValue(source);
         else
@@ -474,6 +478,64 @@ final class Stream(T)
                 return false;
         seen ~= next;
         return true;
+    }
+
+    /// Distinct floating-point elements with Java's `Double.equals`/`Float.equals`: every NaN is one value, and the
+    /// signed zeros are distinct. D's associative-array equality is the opposite on both counts, so key by Java's
+    /// canonicalized bits instead. A function template, so only the floating branch is instantiated.
+    private static Stream!E distinctByJavaFloating(E)(bool delegate(out E) @safe source)
+    {
+        static if (is(E == double))
+            bool[ulong] seen;
+        else
+            bool[uint] seen;
+        return new Stream!E(true, (out E next) {
+            while (source(next))
+            {
+                auto key = javaFloatingBits(next);
+                if (key in seen)
+                    continue;
+                seen[key] = true;
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /// Java's `Double.doubleToLongBits`/`Float.floatToIntBits` key: NaNs collapse to Java's canonical pattern and a
+    /// zero keeps its sign.
+    private static auto javaFloatingBits(E)(E value)
+    {
+        static if (is(E == double))
+        {
+            union Bits
+            {
+                double value;
+                ulong bits;
+            }
+
+            Bits b = Bits(value);
+            const exponent = b.bits & 0x7ff0_0000_0000_0000UL;
+            const mantissa = b.bits & 0x000f_ffff_ffff_ffffUL;
+            if (exponent == 0x7ff0_0000_0000_0000UL && mantissa != 0)
+                return 0x7ff8_0000_0000_0000UL;
+            return b.bits;
+        }
+        else
+        {
+            union Bits
+            {
+                float value;
+                uint bits;
+            }
+
+            Bits b = Bits(value);
+            const exponent = b.bits & 0x7f80_0000U;
+            const mantissa = b.bits & 0x007f_ffffU;
+            if (exponent == 0x7f80_0000U && mantissa != 0)
+                return 0x7fc0_0000U;
+            return b.bits;
+        }
     }
 
     /// The elements in natural order (stable), sorted on the first pull. After a failure, a retried pull keeps the
