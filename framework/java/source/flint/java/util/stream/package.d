@@ -1047,6 +1047,32 @@ struct Collectors
         return GroupingByFactory!(F, S, D)(classifier, mapFactory, downstream);
     }
 
+    /// The elements split into the partitions `predicate` selects, each collected as a list. Both the `false` and
+    /// `true` keys are always present, in that order, an empty partition being an empty list. A null `predicate` is
+    /// applied lazily, as Java's `partitioningBy(Predicate)` does.
+    static PartitioningBy!(P, ToList) partitioningBy(P)(P predicate)
+    {
+        return PartitioningBy!(P, ToList)(predicate, ToList.init);
+    }
+
+    /// The same, with each partition reduced by `downstream`. A null `downstream` throws at construction, while a
+    /// null `predicate` is applied lazily.
+    static PartitioningBy!(P, D) partitioningBy(P, D)(P predicate, D downstream)
+    {
+        requireCollectorFunction(downstream, "downstream");
+        return PartitioningBy!(P, D)(predicate, downstream);
+    }
+
+    /// Each element collected by both `downstream1` and `downstream2`, whose results `merger` combines. All three
+    /// arguments are checked when the collector is made, as Java's `Collectors.teeing` does.
+    static Teeing!(D1, D2, M) teeing(D1, D2, M)(D1 downstream1, D2 downstream2, M merger)
+    {
+        requireCollectorFunction(downstream1, "downstream1");
+        requireCollectorFunction(downstream2, "downstream2");
+        requireCollectorFunction(merger, "merger");
+        return Teeing!(D1, D2, M)(downstream1, downstream2, merger);
+    }
+
     /// `mapper`'s result for each element, collected by `downstream`. As Java does when it builds the composed
     /// collector, a null `downstream` throws at construction; a null `mapper` is applied lazily.
     static Mapping!(F, D) mapping(F, D)(F mapper, D downstream)
@@ -1140,6 +1166,21 @@ private struct GroupingFactoryStage(K, M, D, E)
     LinkedHashMap!(K, GroupHolder!(D, E)) groups;
 }
 
+// `partitioningBy`: the `false` and `true` partitions' downstream containers, both made before the first element, so
+// a partition with no elements still finishes to its downstream's empty result.
+private struct PartitionStage(A)
+{
+    A forFalse;
+    A forTrue;
+}
+
+// `teeing`: the two downstream collectors' containers, both made before the first element.
+private struct TeePair(A1, A2)
+{
+    A1 left;
+    A2 right;
+}
+
 // The type a downstream collector finishes with, without needing an lvalue container. Used only in `typeof`.
 private auto downstreamResult(D, C)()
 {
@@ -1152,6 +1193,18 @@ private auto downstreamResult(D, C)()
 // Java's `NullPointerException` when a null is actually applied (lazily, as the collectors that do not check at
 // construction do).
 private auto callBinary(Op, E)(Op op, E left, E right)
+{
+    static if (__traits(compiles, op is null))
+        if (op is null)
+            throwNullPointerException();
+    static if (__traits(compiles, op.apply(left, right)))
+        return op.apply(left, right);
+    else
+        return op(left, right);
+}
+
+// The same for a two-argument function whose arguments have different types, as `teeing`'s merger's do.
+private auto callBi(Op, L, R)(Op op, L left, R right)
 {
     static if (__traits(compiles, op is null))
         if (op is null)
@@ -2098,6 +2151,88 @@ struct GroupingByFactory(F, S, D)
         foreach (key, group; state.groups)
             state.result.put(key, downstream.finish(group.value));
         return state.result;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.partitioningBy(predicate)` and `Collectors.partitioningBy(predicate, downstream)`.
+struct PartitioningBy(P, D)
+{
+    /// Splits each element into the `true` or `false` partition.
+    P predicate;
+    /// Collects each partition's elements.
+    D downstream;
+
+    /// Both partitions' downstream containers, made before the first element.
+    auto supply(E)()
+    {
+        alias A = typeof(D.init.supply!E());
+        return PartitionStage!A(downstream.supply!E(), downstream.supply!E());
+    }
+
+    /// Add `element` to the partition its predicate selects. A null predicate throws `NullPointerException` when
+    /// the element reaches it.
+    void accumulate(A, E)(ref PartitionStage!A state, E element)
+    {
+        if (callPredicate(predicate, element))
+            downstream.accumulate(state.forTrue, element);
+        else
+            downstream.accumulate(state.forFalse, element);
+    }
+
+    /// Both partitions' downstream results, the `false` partition first, as Java's `Partition` iterates.
+    auto finish(A)(ref PartitionStage!A state)
+    {
+        alias R = typeof(downstreamResult!(D, A)());
+        auto result = new LinkedHashMap!(bool, R)();
+        result.put(false, downstream.finish(state.forFalse));
+        result.put(true, downstream.finish(state.forTrue));
+        return result;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.teeing(downstream1, downstream2, merger)`.
+struct Teeing(D1, D2, M)
+{
+    /// Collects every element the first way.
+    D1 downstream1;
+    /// Collects every element the second way.
+    D2 downstream2;
+    /// Combines the two results.
+    M merger;
+
+    /// Both downstream containers, made before the first element.
+    auto supply(E)()
+    {
+        alias A1 = typeof(D1.init.supply!E());
+        alias A2 = typeof(D2.init.supply!E());
+        return TeePair!(A1, A2)(downstream1.supply!E(), downstream2.supply!E());
+    }
+
+    /// Add `element` to both downstream containers.
+    void accumulate(A1, A2, E)(ref TeePair!(A1, A2) state, E element)
+    {
+        downstream1.accumulate(state.left, element);
+        downstream2.accumulate(state.right, element);
+    }
+
+    /// Both downstream results, then `merger`'s. A null merger throws `NullPointerException` when it is applied.
+    auto finish(A1, A2)(ref TeePair!(A1, A2) state)
+    {
+        auto left = downstream1.finish(state.left);
+        auto right = downstream2.finish(state.right);
+        return callBi(merger, left, right);
     }
 
     /// Collect `items`.
