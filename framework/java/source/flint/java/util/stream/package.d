@@ -405,42 +405,75 @@ final class Stream(T)
     Stream!T distinct()()
     {
         auto source = take();
-        static if (!__traits(compiles, { bool[T] probe; probe[T.init] = true; }))
-        {
-            // A mutable array cannot key an associative array (Java's List<Object[]>): compare by value.
-            T[] seen;
-            return new Stream!T(true, (out T next) {
-                while (source(next))
-                {
-                    bool duplicate;
-                    foreach (previous; seen)
-                        if (previous == next)
-                        {
-                            duplicate = true;
-                            break;
-                        }
-                    if (duplicate)
-                        continue;
-                    seen ~= next;
-                    return true;
-                }
-                return false;
-            });
-        }
+        static if (is(T : E[], E))
+            return distinctByIdentity(source);
+        else static if (!__traits(compiles, { bool[T] probe; probe[T.init] = true; }))
+            return distinctByValue(source);
         else
-        {
-            bool[T] seen;
-            return new Stream!T(true, (out T next) {
-                while (source(next))
-                {
-                    if (next in seen)
-                        continue;
-                    seen[next] = true;
+            return distinctByHash(source);
+    }
+
+    /// Distinct elements kept by reference identity: Java's array elements, where `Object.equals` is identity, so two
+    /// distinct arrays with equal contents are both kept (Java's `List<Object[]>` keeps each row). A slice cannot key
+    /// an associative array, so keep them in an array and compare pointers. A function template, so only the branch
+    /// `distinct` selects is instantiated for an element type.
+    private static Stream!E distinctByIdentity(E)(bool delegate(out E) @safe source)
+    {
+        E[] seen;
+        return new Stream!E(true, (out E next) {
+            while (source(next))
+                if (keepDistinctIdentity(seen, next))
                     return true;
-                }
+            return false;
+        });
+    }
+
+    /// Distinct elements kept by value: an element type that cannot key an associative array.
+    private static Stream!E distinctByValue(E)(bool delegate(out E) @safe source)
+    {
+        E[] seen;
+        return new Stream!E(true, (out E next) {
+            while (source(next))
+                if (keepDistinctValue(seen, next))
+                    return true;
+            return false;
+        });
+    }
+
+    /// Distinct elements kept by equals/hashCode, as Java's `HashSet` does.
+    private static Stream!E distinctByHash(E)(bool delegate(out E) @safe source)
+    {
+        bool[E] seen;
+        return new Stream!E(true, (out E next) {
+            while (source(next))
+            {
+                if (next in seen)
+                    continue;
+                seen[next] = true;
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /// Add `next` to `seen` by reference identity; true when it was not already there.
+    private static bool keepDistinctIdentity(E)(ref E[] seen, E next)
+    {
+        foreach (previous; seen)
+            if (previous is next)
                 return false;
-            });
-        }
+        seen ~= next;
+        return true;
+    }
+
+    /// Add `next` to `seen` by value; true when it was not already there.
+    private static bool keepDistinctValue(E)(ref E[] seen, E next)
+    {
+        foreach (previous; seen)
+            if (previous == next)
+                return false;
+        seen ~= next;
+        return true;
     }
 
     /// The elements in natural order (stable), sorted on the first pull. After a failure, a retried pull keeps the
