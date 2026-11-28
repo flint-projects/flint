@@ -871,6 +871,15 @@ pragma(inline, false) private noreturn throwNullPointerException(string message 
     throw new NullPointerException(message);
 }
 
+// Java's eager `Objects.requireNonNull(argument, name)` on the collector factories that check at construction.
+private F requireCollectorFunction(F)(F function_, string name)
+{
+    static if (__traits(compiles, function_ is null))
+        if (function_ is null)
+            throwNullPointerException(name);
+    return function_;
+}
+
 /// Java's `Collectors`: the common terminal reductions for `Stream.collect`.
 struct Collectors
 {
@@ -892,6 +901,13 @@ struct Collectors
         return ToSet.init;
     }
 
+    /// The elements as an unmodifiable `Set`, without duplicates. A null element throws `NullPointerException`
+    /// after every element has been accumulated, as Java's `Set.copyOf` does.
+    static ToUnmodifiableSet toUnmodifiableSet() pure nothrow @nogc
+    {
+        return ToUnmodifiableSet.init;
+    }
+
     /// The elements as strings, concatenated with `delimiter`, between `prefix` and `suffix`.
     static Joining joining(string delimiter = "", string prefix = "", string suffix = "") pure nothrow @nogc
     {
@@ -909,6 +925,33 @@ struct Collectors
     static ToMap!(KF, VF) toMap(KF, VF)(KF keyMapper, VF valueMapper)
     {
         return ToMap!(KF, VF)(keyMapper, valueMapper);
+    }
+
+    /// The same, merging a duplicate key's values with `mergeFunction`. A null value throws `NullPointerException`
+    /// when the element is read, and a `mergeFunction` result of null removes the key, as Java's `Map.merge` does.
+    static ToMapMerge!(KF, VF, MF) toMap(KF, VF, MF)(KF keyMapper, VF valueMapper, MF mergeFunction)
+    {
+        return ToMapMerge!(KF, VF, MF)(keyMapper, valueMapper, mergeFunction);
+    }
+
+    /// An unmodifiable map from `keyMapper`'s result to `valueMapper`'s. Both arguments are checked at
+    /// construction; a duplicate key throws `IllegalStateException` when it is read, a null value
+    /// `NullPointerException` when it is read, and a null key `NullPointerException` when the map is finished.
+    static ToUnmodifiableMap!(KF, VF) toUnmodifiableMap(KF, VF)(KF keyMapper, VF valueMapper)
+    {
+        requireCollectorFunction(keyMapper, "keyMapper");
+        requireCollectorFunction(valueMapper, "valueMapper");
+        return ToUnmodifiableMap!(KF, VF)(keyMapper, valueMapper);
+    }
+
+    /// The same, merging a duplicate key's values with `mergeFunction`. Its null result removes the key.
+    static ToUnmodifiableMapMerge!(KF, VF, MF) toUnmodifiableMap(KF, VF, MF)(KF keyMapper,
+            VF valueMapper, MF mergeFunction)
+    {
+        requireCollectorFunction(keyMapper, "keyMapper");
+        requireCollectorFunction(valueMapper, "valueMapper");
+        requireCollectorFunction(mergeFunction, "mergeFunction");
+        return ToUnmodifiableMapMerge!(KF, VF, MF)(keyMapper, valueMapper, mergeFunction);
     }
 
     /// The elements grouped into lists by `classifier`'s result, in first-seen order. A null result throws
@@ -1011,6 +1054,38 @@ struct ToSet
     Set!E finish(E)(LinkedHashSet!E set)
     {
         return set;
+    }
+
+    /// Collect `items`.
+    Set!E apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.toUnmodifiableSet()`.
+struct ToUnmodifiableSet
+{
+    /// A new, empty `LinkedHashSet`.
+    LinkedHashSet!E supply(E)()
+    {
+        return new LinkedHashSet!E();
+    }
+
+    /// Add `element`.
+    void accumulate(E)(LinkedHashSet!E set, E element)
+    {
+        set.add(element);
+    }
+
+    /// The elements as an unmodifiable set, without duplicates. Throws `NullPointerException` for a null element,
+    /// as Java's `Set.copyOf` does after accumulating them all.
+    Set!E finish(E)(LinkedHashSet!E set)
+    {
+        foreach (e; set)
+            if (Objects.isNull(e))
+                throwNullPointerException();
+        return Set!E.copyOf(set);
     }
 
     /// Collect `items`.
@@ -1128,6 +1203,161 @@ struct ToMap(KF, VF)
     Map!(K, V) finish(K, V)(HashMap!(K, V) map)
     {
         return map;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.toMap(keyMapper, valueMapper, mergeFunction)`.
+struct ToMapMerge(KF, VF, MF)
+{
+    /// Computes each key.
+    KF keyMapper;
+    /// Computes each value.
+    VF valueMapper;
+    /// Merges a duplicate key's existing and new values; a null result removes the key.
+    MF mergeFunction;
+
+    /// A new, empty `HashMap`.
+    auto supply(E)()
+    {
+        alias K = typeof(keyMapper(E.init));
+        alias V = typeof(valueMapper(E.init));
+        return new HashMap!(K, V)();
+    }
+
+    /// Map `element` to its key and value, merging a value already mapped to that key. A null value or a null
+    /// `mergeFunction` throws `NullPointerException`, as Java's `Map.merge` does before it looks at the key.
+    void accumulate(K, V, E)(HashMap!(K, V) map, E element)
+    {
+        auto key = keyMapper(element);
+        auto value = valueMapper(element);
+        if (Objects.isNull(value))
+            throwNullPointerException();
+        static if (__traits(compiles, mergeFunction is null))
+            if (mergeFunction is null)
+                throwNullPointerException();
+        if (map.containsKey(key))
+        {
+            V merged = mergeFunction(map.get(key), value);
+            if (Objects.isNull(merged))
+                map.remove(key);
+            else
+                map.put(key, merged);
+        }
+        else
+            map.put(key, value);
+    }
+
+    /// The map.
+    Map!(K, V) finish(K, V)(HashMap!(K, V) map)
+    {
+        return map;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.toUnmodifiableMap(keyMapper, valueMapper)`.
+struct ToUnmodifiableMap(KF, VF)
+{
+    /// Computes each key.
+    KF keyMapper;
+    /// Computes each value.
+    VF valueMapper;
+
+    /// A new, empty `HashMap`.
+    auto supply(E)()
+    {
+        alias K = typeof(keyMapper(E.init));
+        alias V = typeof(valueMapper(E.init));
+        return new HashMap!(K, V)();
+    }
+
+    /// Map `element` to its key and value. A null value throws `NullPointerException` and a key already present
+    /// `IllegalStateException`, as Java's throwing merge does.
+    void accumulate(K, V, E)(HashMap!(K, V) map, E element)
+    {
+        auto key = keyMapper(element);
+        auto value = valueMapper(element);
+        if (Objects.isNull(value))
+            throwNullPointerException();
+        if (map.containsKey(key))
+            throw duplicateKey(valueOf(key), valueOf(map.get(key)), valueOf(value));
+        map.put(key, value);
+    }
+
+    /// The map as an unmodifiable snapshot. Throws `NullPointerException` for a null key, as Java's `Map.copyOf`
+    /// does after accumulating them all.
+    Map!(K, V) finish(K, V)(HashMap!(K, V) map)
+    {
+        foreach (key, value; map)
+            if (Objects.isNull(key) || Objects.isNull(value))
+                throwNullPointerException();
+        return Map!(K, V).copyOf(map);
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.toUnmodifiableMap(keyMapper, valueMapper, mergeFunction)`.
+struct ToUnmodifiableMapMerge(KF, VF, MF)
+{
+    /// Computes each key.
+    KF keyMapper;
+    /// Computes each value.
+    VF valueMapper;
+    /// Merges a duplicate key's existing and new values; a null result removes the key.
+    MF mergeFunction;
+
+    /// A new, empty `HashMap`.
+    auto supply(E)()
+    {
+        alias K = typeof(keyMapper(E.init));
+        alias V = typeof(valueMapper(E.init));
+        return new HashMap!(K, V)();
+    }
+
+    /// Map `element` to its key and value, merging a value already mapped to that key. A null value throws
+    /// `NullPointerException`, as Java's `Map.merge` does.
+    void accumulate(K, V, E)(HashMap!(K, V) map, E element)
+    {
+        auto key = keyMapper(element);
+        auto value = valueMapper(element);
+        if (Objects.isNull(value))
+            throwNullPointerException();
+        if (map.containsKey(key))
+        {
+            V merged = mergeFunction(map.get(key), value);
+            if (Objects.isNull(merged))
+                map.remove(key);
+            else
+                map.put(key, merged);
+        }
+        else
+            map.put(key, value);
+    }
+
+    /// The map as an unmodifiable snapshot. Throws `NullPointerException` for a null key, as Java's `Map.copyOf`
+    /// does after accumulating them all.
+    Map!(K, V) finish(K, V)(HashMap!(K, V) map)
+    {
+        foreach (key, value; map)
+            if (Objects.isNull(key) || Objects.isNull(value))
+                throwNullPointerException();
+        return Map!(K, V).copyOf(map);
     }
 
     /// Collect `items`.
