@@ -167,6 +167,64 @@ class HashSet(T) if (!isErasedElement!T) : AbstractCollection!T, Set!T
         return true;
     }
 
+    /// The first element in insertion order. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T firstElement()
+    {
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        return items[0];
+    }
+
+    /// The last element in insertion order. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T lastElement()
+    {
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        return items[$ - 1];
+    }
+
+    /// Add `e`, or move it, to the first position.
+    package(flint.java.util) void insertFirst(T e)
+    {
+        checkModifiable();
+        if (auto position = e in positions)
+            removeAtPosition(*position);
+        items = e ~ items;
+        foreach (i; 0 .. items.length)
+            positions[items[i]] = i;
+    }
+
+    /// Add `e`, or move it, to the last position.
+    package(flint.java.util) void insertLast(T e)
+    {
+        checkModifiable();
+        if (auto position = e in positions)
+            removeAtPosition(*position);
+        insert(e);
+    }
+
+    /// Remove and return the first element. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T removeFirstElement()
+    {
+        checkModifiable();
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        auto e = items[0];
+        removeAtPosition(0);
+        return e;
+    }
+
+    /// Remove and return the last element. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T removeLastElement()
+    {
+        checkModifiable();
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        auto e = items[$ - 1];
+        removeAtPosition(items.length - 1);
+        return e;
+    }
+
     private static final class SetIterator : Iterator!T
     {
         private HashSet!T set;
@@ -320,6 +378,64 @@ abstract class ErasedHashSet : RawCollection
             positions[items[i - 1]] = i - 1;
         }
         items = items[0 .. $ - 1];
+    }
+
+    /// The first element in insertion order. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) Object firstObject()
+    {
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        return items[0];
+    }
+
+    /// The last element in insertion order. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) Object lastObject()
+    {
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        return items[$ - 1];
+    }
+
+    /// Add `e`, or move it, to the first position.
+    package(flint.java.util) void insertObjectFirst(Object e)
+    {
+        checkModifiable();
+        if (auto position = e in positions)
+            removeAtPosition(*position);
+        items = e ~ items;
+        foreach (i; 0 .. items.length)
+            positions[items[i]] = i;
+    }
+
+    /// Add `e`, or move it, to the last position.
+    package(flint.java.util) void insertObjectLast(Object e)
+    {
+        checkModifiable();
+        if (auto position = e in positions)
+            removeAtPosition(*position);
+        insertObject(e);
+    }
+
+    /// Remove and return the first element. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) Object removeFirstObject()
+    {
+        checkModifiable();
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        auto e = items[0];
+        removeAtPosition(0);
+        return e;
+    }
+
+    /// Remove and return the last element. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) Object removeLastObject()
+    {
+        checkModifiable();
+        if (items.length == 0)
+            throw new NoSuchElementException();
+        auto e = items[$ - 1];
+        removeAtPosition(items.length - 1);
+        return e;
     }
 
     private bool removeObjectsIf(scope bool delegate(Object) @safe filter)
@@ -493,6 +609,42 @@ class HashSet(T) if (isErasedElement!T) : ErasedHashSet, Set!T
     string elementTypeName()
     {
         return typeNameOf!T;
+    }
+
+    /// The first element in insertion order. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T firstElement()
+    {
+        return assumeClass!T(firstObject());
+    }
+
+    /// The last element in insertion order. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T lastElement()
+    {
+        return assumeClass!T(lastObject());
+    }
+
+    /// Add `e`, or move it, to the first position.
+    package(flint.java.util) void insertFirst(T e)
+    {
+        insertObjectFirst(cast(Object) e);
+    }
+
+    /// Add `e`, or move it, to the last position.
+    package(flint.java.util) void insertLast(T e)
+    {
+        insertObjectLast(cast(Object) e);
+    }
+
+    /// Remove and return the first element. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T removeFirstElement()
+    {
+        return assumeClass!T(removeFirstObject());
+    }
+
+    /// Remove and return the last element. Throws `NoSuchElementException` when empty.
+    package(flint.java.util) T removeLastElement()
+    {
+        return assumeClass!T(removeLastObject());
     }
 
     /// Java's `Set.equals`: another set with the same elements.

@@ -38,7 +38,7 @@ import flint.java.util.rawcollection : RawCollection;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.comparator : Comparator, compareNatural, stableSort;
 import flint.java.util.collection : Collection;
-import flint.java.util.list : List;
+import flint.java.util.list : List, ReversedList;
 import flint.java.util.abstractlist : AbstractList;
 import flint.java.util.function_.consumer : Consumer;
 
@@ -648,19 +648,7 @@ private mixin template ErasedListMethods(T, bool mutable)
         return result;
     }
 
-    T getFirst()
-    {
-        if (size() == 0)
-            throw new NoSuchElementException();
-        return get(0);
-    }
-
-    T getLast()
-    {
-        if (size() == 0)
-            throw new NoSuchElementException();
-        return get(size() - 1);
-    }
+    mixin List!T.Defaults;
 
     Iterator!T iterator()
     {

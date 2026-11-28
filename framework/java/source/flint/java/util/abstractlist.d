@@ -33,7 +33,7 @@ import flint.java.lang : IllegalStateException, IndexOutOfBoundsException, Unsup
 import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.comparator : Comparator, compareNatural, stableSort;
-import flint.java.util.list : List;
+import flint.java.util.list : List, ReversedList;
 import flint.java.util.abstractcollection : AbstractCollection;
 import flint.java.util.arraylist : ArrayList;
 
@@ -132,6 +132,8 @@ abstract class AbstractList(T) : AbstractCollection!T, List!T
             throw new NoSuchElementException();
         return get(size() - 1);
     }
+
+    mixin List!T.Defaults;
 
     override Iterator!T iterator()
     {

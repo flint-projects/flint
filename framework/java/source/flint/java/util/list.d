@@ -29,14 +29,18 @@
  */
 module flint.java.util.list;
 
+import flint.java.lang : IndexOutOfBoundsException;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.comparator : Comparator;
 import flint.java.util.collection : Collection;
-import flint.java.util.arraylist : ArrayList, ImmutableList, isListInterface;
+import flint.java.util.arraylist : ArrayList, ImmutableList, isListInterface, checkIndex;
 import flint.java.util.collections : Collections;
+import flint.java.util.abstractlist : AbstractList;
+import flint.java.util.sequencedcollection : SequencedCollection;
 
 @safe:
 
-interface List(T) : Collection!T
+interface List(T) : SequencedCollection!T
 {
     /// The element at `index`. Throws `IndexOutOfBoundsException`.
     T get(int index);
@@ -58,6 +62,70 @@ interface List(T) : Collection!T
     T getFirst();
     /// The last element. Throws `NoSuchElementException` when empty.
     T getLast();
+    /// Add `e` as the first element.
+    void addFirst(T e);
+    /// Add `e` as the last element.
+    void addLast(T e);
+    /// Remove and return the first element.
+    T removeFirst();
+    /// Remove and return the last element.
+    T removeLast();
+    /// A reverse-ordered live view of this list.
+    override List!T reversed();
+
+    /// Java's `List` default methods (rule R3).
+    mixin template Defaults()
+    {
+        /// Java's default: `add(0, e)`.
+        void addFirst(T e)
+        {
+            this.add(0, e);
+        }
+
+        /// Java's default: `add(e)`.
+        void addLast(T e)
+        {
+            this.add(e);
+        }
+
+        /// Java's default: `get(0)`, or `NoSuchElementException` when empty.
+        override T getFirst()
+        {
+            if (this.isEmpty())
+                throw new NoSuchElementException();
+            return this.get(0);
+        }
+
+        /// Java's default: `get(size() - 1)`, or `NoSuchElementException` when empty.
+        override T getLast()
+        {
+            if (this.isEmpty())
+                throw new NoSuchElementException();
+            return this.get(this.size() - 1);
+        }
+
+        /// Java's default: `remove(0)`, or `NoSuchElementException` when empty.
+        T removeFirst()
+        {
+            if (this.isEmpty())
+                throw new NoSuchElementException();
+            return this.removeAt(0);
+        }
+
+        /// Java's default: `remove(size() - 1)`, or `NoSuchElementException` when empty.
+        T removeLast()
+        {
+            if (this.isEmpty())
+                throw new NoSuchElementException();
+            return this.removeAt(this.size() - 1);
+        }
+
+        /// Java's default: a reverse-ordered live list view.
+        List!T reversed()
+        {
+            return new ReversedList!T(this);
+        }
+    }
 
     static if (!is(T : int))
     {
@@ -100,6 +168,56 @@ interface List(T) : Collection!T
     static List!T copyOf(Collection!T c)
     {
         return new ImmutableList!T(c.toArray());
+    }
+}
+
+/++
+The reverse-ordered live view `List.reversed` returns (Java's `ReverseOrderListView`, rule R3). Reads and writes go
+through the base list with the index inverted, so mutating the view writes through to the base; `reversed()` of the
+view is the base list itself.
++/
+package(flint.java.util) final class ReversedList(T) : AbstractList!T
+{
+    private List!T base;
+
+    this(List!T base) pure nothrow @nogc
+    {
+        this.base = base;
+    }
+
+    override T get(int index)
+    {
+        checkIndex(index, base.size());
+        return base.get(base.size() - 1 - index);
+    }
+
+    override T set(int index, T element)
+    {
+        checkIndex(index, base.size());
+        return base.set(base.size() - 1 - index, element);
+    }
+
+    override void add(int index, T element)
+    {
+        if (index < 0 || index > base.size())
+            throw new IndexOutOfBoundsException();
+        base.add(base.size() - index, element);
+    }
+
+    override T removeAt(int index)
+    {
+        checkIndex(index, base.size());
+        return base.removeAt(base.size() - 1 - index);
+    }
+
+    override int size()
+    {
+        return base.size();
+    }
+
+    override List!T reversed()
+    {
+        return base;
     }
 }
 

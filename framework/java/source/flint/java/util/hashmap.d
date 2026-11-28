@@ -157,6 +157,89 @@ class HashMap(K, V) : Map!(K, V)
         indexed = true;
     }
 
+    // Rebuild the slot table after a reorder or an insertion at a position.
+    private void reindex()
+    {
+        if (!indexed)
+            return;
+        positions = null;
+        foreach (i, ref e; entries_[0 .. count_])
+            positions[e.key] = i;
+    }
+
+    // Move the live slot at `from` to `to`.
+    private void moveSlotTo(size_t from, size_t to)
+    {
+        if (from == to)
+            return;
+        auto moved = entries_[from];
+        if (from > to)
+            foreach_reverse (i; to + 1 .. from + 1)
+                entries_[i] = entries_[i - 1];
+        else
+            foreach (i; from .. to)
+                entries_[i] = entries_[i + 1];
+        entries_[to] = moved;
+        reindex();
+    }
+
+    // Insert a new slot at `at`.
+    private void insertSlotAt(size_t at, K key, V value)
+    {
+        if (count_ == entries_.length)
+        {
+            if (entries_.length == 0)
+                entries_.reserve(firstCapacity);
+            entries_ ~= Entry.init;
+        }
+        else
+            entries_[count_] = Entry.init;
+        foreach_reverse (i; at + 1 .. count_ + 1)
+            entries_[i] = entries_[i - 1];
+        entries_[at] = Entry(key, value);
+        ++count_;
+        ++modCount;
+        reindex();
+    }
+
+    /// The entry at `index` in encounter order, connected to this map.
+    package(flint.java.util) MapEntry!(K, V) entryAt(int index)
+    {
+        return new MapEntry!(K, V)(entries_[index].key, entries_[index].value, this);
+    }
+
+    /// Insert `key`, or move it, to the front with value `value`; the previous value, or `V.init`.
+    package(flint.java.util) V moveFirst(K key, V value)
+    {
+        checkModifiable();
+        const at = slotOf(key);
+        if (at < 0)
+        {
+            insertSlotAt(0, key, value);
+            return V.init;
+        }
+        auto previous = entries_[at].value;
+        entries_[at].value = value;
+        moveSlotTo(cast(size_t) at, 0);
+        return previous;
+    }
+
+    /// Insert `key`, or move it, to the end with value `value`; the previous value, or `V.init`.
+    package(flint.java.util) V moveLast(K key, V value)
+    {
+        checkModifiable();
+        const at = slotOf(key);
+        if (at < 0)
+        {
+            store(key, value);
+            return V.init;
+        }
+        auto previous = entries_[at].value;
+        entries_[at].value = value;
+        moveSlotTo(cast(size_t) at, count_ - 1);
+        return previous;
+    }
+
     // The live keys, copied: iteration reads values live but walks the keys it started with, as before.
     private K[] keysCopy()
     {
