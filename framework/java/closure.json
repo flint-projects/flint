@@ -307,38 +307,6 @@
         "source": "closure/time-format.d"
       }
     },
-    "flint.java.util": {
-      "arraylist": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
-        ],
-        "source": "closure/arraylist.d"
-      },
-      "hashmap": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
-        ],
-        "source": "closure/hashmap.d"
-      },
-      "optional": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_"
-        ],
-        "source": "closure/optional.d"
-      }
-    },
     "flint.java.util.calendar": {
       "calendar": {
         "data": [],
@@ -404,8 +372,10 @@
       "descriptors": {
         "data": [],
         "leaves": [
-          "flint.java.lang.runtimeexception",
+          "flint.java.lang",
           "flint.java.util",
+          "flint.java.util.rawcollection",
+          "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.long_"
         ],
@@ -455,10 +425,20 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
+          "flint.java.util",
+          "flint.java.util.abstractcollection",
+          "flint.java.util.abstractlist",
+          "flint.java.util.arraylist",
+          "flint.java.util.collection",
+          "flint.java.util.comparator",
+          "flint.java.util.iterator",
+          "flint.java.util.list",
+          "flint.java.util.nosuchelementexception",
+          "flint.java.util.rawcollection",
+          "flint.java.util.sequencedcollection",
           "flint.java.lang.long_",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.runtimeexception",
-          "flint.java.util"
+          "flint.java.lang.runtimeexception"
         ],
         "source": "closure/stream.d"
       }
