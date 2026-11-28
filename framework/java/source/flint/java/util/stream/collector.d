@@ -9,7 +9,7 @@ need none of it, so a program that never names `Collector` does not link this mo
 +/
 module flint.java.util.stream.collector;
 
-import flint.java.util : Set;
+import flint.java.util.set : Set;
 import flint.java.util.function_ : BiConsumer, BinaryOperator, Function, Supplier;
 
 @safe:

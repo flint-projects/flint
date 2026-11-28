@@ -11,8 +11,19 @@ import flint.java.lang : IllegalStateException, valueOf;
 public import flint.java.util.stream.collector : Collector;
 import flint.java.util.function_ : BiConsumer, Consumer, DoubleConsumer, IntConsumer, IntFunction,
     LongConsumer, Supplier, ToIntFunction, ToLongFunction;
-import flint.java.util : ArrayList, Collection, Comparator, HashMap, Iterator, LinkedHashMap,
-    LinkedHashSet, List, Map, NoSuchElementException, Objects, Optional, Set, compareNatural, stableSort;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collection : Collection;
+import flint.java.util.comparator : Comparator, compareNatural, stableSort;
+import flint.java.util.hashmap : HashMap;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.objects : Objects;
+import flint.java.util.optional : Optional;
+import flint.java.util.set : Set;
 
 @safe:
 
