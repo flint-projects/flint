@@ -10,7 +10,7 @@ module flint.java.util.stream;
 import flint.java.lang : IllegalStateException, valueOf;
 public import flint.java.util.stream.collector : Collector;
 import flint.java.util.function_ : BiConsumer, Consumer, DoubleConsumer, IntConsumer, IntFunction,
-    LongConsumer, Supplier;
+    LongConsumer, Supplier, ToIntFunction, ToLongFunction;
 import flint.java.util : ArrayList, Collection, Comparator, HashMap, Iterator, LinkedHashMap,
     LinkedHashSet, List, Map, NoSuchElementException, Objects, Optional, Set, compareNatural, stableSort;
 
@@ -920,6 +920,67 @@ struct Collectors
         return Counting.init;
     }
 
+    /// The least element under `comparator`, or empty. A null `comparator` throws `NullPointerException` when the
+    /// collector is made, as Java's `BinaryOperator.minBy` does.
+    static MinBy!(Comparator!E) minBy(E)(Comparator!E comparator)
+    {
+        if (comparator is null)
+            throwNullPointerException();
+        return MinBy!(Comparator!E)(comparator);
+    }
+
+    /// The greatest element under `comparator`, or empty. A null `comparator` throws `NullPointerException` when the
+    /// collector is made.
+    static MaxBy!(Comparator!E) maxBy(E)(Comparator!E comparator)
+    {
+        if (comparator is null)
+            throwNullPointerException();
+        return MaxBy!(Comparator!E)(comparator);
+    }
+
+    /// The elements folded left with `op`, or empty. As in Java, a null `op` throws only when a second element is
+    /// folded, and a fold result of null ends the collection as an empty `Optional`.
+    static ReducingOptional!Op reducing(Op)(Op op)
+    {
+        return ReducingOptional!Op(op);
+    }
+
+    /// The elements folded left with `op`, starting from `identity`.
+    static ReducingValue!(Id, Op) reducing(Id, Op)(Id identity, Op op)
+    {
+        return ReducingValue!(Id, Op)(identity, op);
+    }
+
+    /// The elements mapped by `mapper` and folded left with `op`, starting from `identity`.
+    static ReducingMapped!(Id, F, Op) reducing(Id, F, Op)(Id identity, F mapper, Op op)
+    {
+        return ReducingMapped!(Id, F, Op)(identity, mapper, op);
+    }
+
+    /// The sum of `mapper`'s results, as Java's wrapping `int`.
+    static SummingInt!M summingInt(M)(M mapper)
+    {
+        return SummingInt!M(mapper);
+    }
+
+    /// The sum of `mapper`'s results, as Java's wrapping `long`.
+    static SummingLong!M summingLong(M)(M mapper)
+    {
+        return SummingLong!M(mapper);
+    }
+
+    /// The mean of `mapper`'s results, or `0.0` for no elements.
+    static AveragingInt!M averagingInt(M)(M mapper)
+    {
+        return AveragingInt!M(mapper);
+    }
+
+    /// The mean of `mapper`'s results, or `0.0` for no elements.
+    static AveragingLong!M averagingLong(M)(M mapper)
+    {
+        return AveragingLong!M(mapper);
+    }
+
     /// A map from `keyMapper`'s result to `valueMapper`'s. A duplicate key throws `IllegalStateException`, a null
     /// value `NullPointerException`.
     static ToMap!(KF, VF) toMap(KF, VF)(KF keyMapper, VF valueMapper)
@@ -973,6 +1034,73 @@ private auto collectArray(C, E)(ref C collector, E[] items)
     foreach (e; items)
         collector.accumulate(state, e);
     return collector.finish(state);
+}
+
+// The container of a `minBy`/`maxBy`/`reducing(op)` collector: Java's `Optional.ofNullable` at the end distinguishes
+// an empty fold from a fold that produced null.
+private struct MinState(T)
+{
+    T value;
+    bool present;
+}
+
+private struct OptionalBox(T)
+{
+    T value;
+    bool present;
+}
+
+private struct AverageState
+{
+    long count;
+    long sum;
+}
+
+// A functional argument may be a D delegate/function or Java's interface; these call whichever it is, and throw
+// Java's `NullPointerException` when a null is actually applied (lazily, as the collectors that do not check at
+// construction do).
+private auto callBinary(Op, E)(Op op, E left, E right)
+{
+    static if (__traits(compiles, op is null))
+        if (op is null)
+            throwNullPointerException();
+    static if (__traits(compiles, op.apply(left, right)))
+        return op.apply(left, right);
+    else
+        return op(left, right);
+}
+
+private auto callFunction(F, E)(F function_, E value)
+{
+    static if (__traits(compiles, function_ is null))
+        if (function_ is null)
+            throwNullPointerException();
+    static if (__traits(compiles, function_.apply(value)))
+        return function_.apply(value);
+    else
+        return function_(value);
+}
+
+private int callAsInt(M, E)(M mapper, E value)
+{
+    static if (__traits(compiles, mapper is null))
+        if (mapper is null)
+            throwNullPointerException();
+    static if (__traits(compiles, mapper.applyAsInt(value)))
+        return mapper.applyAsInt(value);
+    else
+        return cast(int) mapper(value);
+}
+
+private long callAsLong(M, E)(M mapper, E value)
+{
+    static if (__traits(compiles, mapper is null))
+        if (mapper is null)
+            throwNullPointerException();
+    static if (__traits(compiles, mapper.applyAsLong(value)))
+        return mapper.applyAsLong(value);
+    else
+        return cast(long) mapper(value);
 }
 
 /// `Collectors.toList()`.
@@ -1165,6 +1293,306 @@ struct Counting
 
     /// Collect `items`.
     long apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.minBy(comparator)`.
+struct MinBy(C)
+{
+    /// Orders the elements.
+    C comparator;
+
+    /// An empty container.
+    MinState!E supply(E)()
+    {
+        return MinState!E.init;
+    }
+
+    /// Keep the least of `element` and the one held so far.
+    void accumulate(E)(ref MinState!E state, E element)
+    {
+        if (state.present && comparator.compare(state.value, element) <= 0)
+            return;
+        state.value = element;
+        state.present = true;
+    }
+
+    /// The least element, or empty.
+    Optional!E finish(E)(ref MinState!E state)
+    {
+        return state.present ? Optional!E.ofNullable(state.value) : Optional!E.empty();
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.maxBy(comparator)`.
+struct MaxBy(C)
+{
+    /// Orders the elements.
+    C comparator;
+
+    /// An empty container.
+    MinState!E supply(E)()
+    {
+        return MinState!E.init;
+    }
+
+    /// Keep the greatest of `element` and the one held so far.
+    void accumulate(E)(ref MinState!E state, E element)
+    {
+        if (state.present && comparator.compare(state.value, element) >= 0)
+            return;
+        state.value = element;
+        state.present = true;
+    }
+
+    /// The greatest element, or empty.
+    Optional!E finish(E)(ref MinState!E state)
+    {
+        return state.present ? Optional!E.ofNullable(state.value) : Optional!E.empty();
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.reducing(op)`.
+struct ReducingOptional(Op)
+{
+    /// Folds two elements.
+    Op op;
+
+    /// An empty container.
+    OptionalBox!E supply(E)()
+    {
+        return OptionalBox!E.init;
+    }
+
+    /// Fold `element` into the value held so far.
+    void accumulate(E)(ref OptionalBox!E state, E element)
+    {
+        if (state.present)
+            state.value = callBinary(op, state.value, element);
+        else
+        {
+            state.value = element;
+            state.present = true;
+        }
+    }
+
+    /// The folded value, or empty.
+    Optional!E finish(E)(ref OptionalBox!E state)
+    {
+        return state.present ? Optional!E.ofNullable(state.value) : Optional!E.empty();
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.reducing(identity, op)`.
+struct ReducingValue(Id, Op)
+{
+    /// The value an empty stream folds to.
+    Id identity;
+    /// Folds the value so far and an element.
+    Op op;
+
+    /// `identity`.
+    Id supply(E)()
+    {
+        return identity;
+    }
+
+    /// Fold `element` into `state`.
+    void accumulate(E)(ref Id state, E element)
+    {
+        state = callBinary(op, state, element);
+    }
+
+    /// The folded value.
+    Id finish(ref Id state)
+    {
+        return state;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.reducing(identity, mapper, op)`.
+struct ReducingMapped(Id, F, Op)
+{
+    /// The value an empty stream folds to.
+    Id identity;
+    /// Maps an element before folding it.
+    F mapper;
+    /// Folds the value so far and a mapped element.
+    Op op;
+
+    /// `identity`.
+    Id supply(E)()
+    {
+        return identity;
+    }
+
+    /// Fold `mapper`'s result for `element` into `state`.
+    void accumulate(E)(ref Id state, E element)
+    {
+        Id mapped = cast(Id) callFunction(mapper, element);
+        state = callBinary(op, state, mapped);
+    }
+
+    /// The folded value.
+    Id finish(ref Id state)
+    {
+        return state;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.summingInt(mapper)`.
+struct SummingInt(M)
+{
+    /// Maps an element to its `int`.
+    M mapper;
+
+    /// Zero.
+    int supply(E)()
+    {
+        return 0;
+    }
+
+    /// Add `mapper`'s result for `element`, wrapping on overflow as Java's `int` does.
+    void accumulate(E)(ref int sum, E element)
+    {
+        sum += callAsInt(mapper, element);
+    }
+
+    /// The sum.
+    int finish(ref int sum)
+    {
+        return sum;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.summingLong(mapper)`.
+struct SummingLong(M)
+{
+    /// Maps an element to its `long`.
+    M mapper;
+
+    /// Zero.
+    long supply(E)()
+    {
+        return 0;
+    }
+
+    /// Add `mapper`'s result for `element`, wrapping on overflow as Java's `long` does.
+    void accumulate(E)(ref long sum, E element)
+    {
+        sum += callAsLong(mapper, element);
+    }
+
+    /// The sum.
+    long finish(ref long sum)
+    {
+        return sum;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.averagingInt(mapper)`.
+struct AveragingInt(M)
+{
+    /// Maps an element to its `int`.
+    M mapper;
+
+    /// No elements, no sum.
+    AverageState supply(E)()
+    {
+        return AverageState.init;
+    }
+
+    /// Add `mapper`'s result for `element`.
+    void accumulate(E)(ref AverageState state, E element)
+    {
+        state.sum += callAsInt(mapper, element);
+        state.count++;
+    }
+
+    /// The mean, or `0.0` when there were no elements.
+    double finish(ref AverageState state)
+    {
+        return state.count == 0 ? 0.0 : cast(double) state.sum / state.count;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
+    {
+        return collectArray(this, items);
+    }
+}
+
+/// `Collectors.averagingLong(mapper)`.
+struct AveragingLong(M)
+{
+    /// Maps an element to its `long`.
+    M mapper;
+
+    /// No elements, no sum.
+    AverageState supply(E)()
+    {
+        return AverageState.init;
+    }
+
+    /// Add `mapper`'s result for `element`, wrapping on overflow as Java's `long` does.
+    void accumulate(E)(ref AverageState state, E element)
+    {
+        state.sum += callAsLong(mapper, element);
+        state.count++;
+    }
+
+    /// The mean, or `0.0` when there were no elements.
+    double finish(ref AverageState state)
+    {
+        return state.count == 0 ? 0.0 : cast(double) state.sum / state.count;
+    }
+
+    /// Collect `items`.
+    auto apply(E)(E[] items)
     {
         return collectArray(this, items);
     }
