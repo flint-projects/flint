@@ -2564,6 +2564,7 @@
     "flint.java.util.random",
     "flint.java.util.random.random",
     "flint.java.util.random.randomgenerator",
+    "flint.java.util.scanner",
     "flint.java.util.splittablerandom",
     "flint.java.util.stringjoiner"
    ],
