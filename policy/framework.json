@@ -1513,7 +1513,9 @@
    "directory": "framework/java-nio-file",
    "module": "flint.java.nio.file",
    "java_types": [
+    "java.nio.file.Files",
     "java.nio.file.InvalidPathException",
+    "java.nio.file.LinkOption",
     "java.nio.file.Path"
    ],
    "repo": "framework",
@@ -1521,7 +1523,9 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-filetime",
+    "os"
    ],
    "bench": {
     "fixture": "framework/java-nio-file/bench",

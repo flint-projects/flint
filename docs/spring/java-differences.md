@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,908 | 1,319 | 0 | 1,963 | 12,231 |
+| framework | openjdk@21.0.13 | 2,914 | 1,324 | 0 | 1,963 | 12,220 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 559 | 33 | 0 | 88 | 11,733 |
@@ -289,7 +289,9 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.math.MathContext` | `flint.java.math.mathcontext.MathContext` | A null context string counts as empty text under R26. Java throws NullPointerException. |
 | framework | `java.math.RoundingMode` | `flint.java.math.roundingmode.RoundingMode` | A null name counts as empty text under R26. Java throws NullPointerException. |
 | framework | `java.nio.ByteBuffer#asCharBuffer()` | `flint.java.nio.bytebuffer.ByteBuffer.asCharBuffer` | Final in Flint because construction is package-internal in both Java and Flint. |
+| framework | `java.nio.file.Files` | `flint.java.nio.file.Files` | The metadata and access predicates the Spring resource loaders use; other operations remain deferred under java.nio.file.**. Windows metadata is deferred to the native GetFileAttributesExW slice. |
 | framework | `java.nio.file.InvalidPathException` | `flint.java.nio.file.InvalidPathException` | Null input and reason strings count as empty under R26. |
+| framework | `java.nio.file.LinkOption` | `flint.java.nio.file.LinkOption` | A plain D enum. The OpenOption and CopyOption marker interfaces are deferred until those types are ported. |
 | framework | `java.nio.file.Path` | `flint.java.nio.file.Path` | Lexical path and provider-specific value contract. Iterable<Path> and Watchable inheritance and their operations remain deferred. Null strings and an array of additional parts that is null count as empty under R26. |
 | framework | `java.time.zone.ZoneOffsetTransitionRule.TimeDefinition` | `flint.java.time.zone.zoneoffsettransitionrule.ZoneOffsetTransitionRule.TimeDefinition` | A null name counts as empty (R26). Java throws NullPointerException. |
 | framework | `java.util.ArrayDeque#peek()` | `flint.java.util.arraydeque.ArrayDeque.peek` | An empty deque yields T.init. |
@@ -3068,6 +3070,11 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `java.nio.file.Files#exists(Path,LinkOption...)` | `flint.java.nio.file.Files.exists` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#getLastModifiedTime(Path,LinkOption...)` | `flint.java.nio.file.Files.getLastModifiedTime` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#isDirectory(Path,LinkOption...)` | `flint.java.nio.file.Files.isDirectory` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#isRegularFile(Path,LinkOption...)` | `flint.java.nio.file.Files.isRegularFile` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#notExists(Path,LinkOption...)` | `flint.java.nio.file.Files.notExists` | [R7](api-mapping.md#r7-overloads) |  |
 | `java.nio.file.InvalidPathException#<init>(String,String)` | `flint.java.nio.file.InvalidPathException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.nio.file.InvalidPathException#<init>(String,String,int)` | `flint.java.nio.file.InvalidPathException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.nio.file.InvalidPathException#getMessage()` | `flint.java.nio.file.InvalidPathException.getMessage` | [D-JDK-3](api-mapping.md#deviations) |  |
@@ -11937,7 +11944,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.nio.channels | 0 | 254 |
 | java.nio.channels.spi | 0 | 46 |
 | java.nio.charset | 9 | 0 |
-| java.nio.file | 265 | 0 |
+| java.nio.file | 254 | 0 |
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
 | java.security | 627 | 0 |
