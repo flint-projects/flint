@@ -170,6 +170,7 @@
   "java.util.zip.Deflater": "flint.java.util.zip.deflater",
   "java.util.zip.Inflater": "flint.java.util.zip.inflater",
   "java.util.zip.ZipEntry": "flint.java.util.zip.zipentry",
+  "java.util.zip.ZipError": "flint.java.util.zip.ziperror",
   "java.util.zip.ZipException": "flint.java.util.zip.zipexception"
  }
 }
