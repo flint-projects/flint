@@ -9,7 +9,8 @@ module flint.java.util.stream;
 
 import flint.java.lang : IllegalStateException, valueOf;
 public import flint.java.util.stream.collector : Collector;
-import flint.java.util.function_ : BiConsumer, Consumer, DoubleConsumer, IntConsumer, LongConsumer, Supplier;
+import flint.java.util.function_ : BiConsumer, Consumer, DoubleConsumer, IntConsumer, IntFunction,
+    LongConsumer, Supplier;
 import flint.java.util : ArrayList, Collection, Comparator, HashMap, Iterator, LinkedHashMap,
     LinkedHashSet, List, Map, NoSuchElementException, Objects, Optional, Set, compareNatural, stableSort;
 
@@ -593,6 +594,31 @@ final class Stream(T)
     T[] toArray()()
     {
         return drain(take());
+    }
+
+    /// Java's typed `toArray(IntFunction<A[]>)`: read the elements, then call `generator` once with their count and
+    /// copy them into the array it returns, in order. Extra slots the generator's array has stay at their default.
+    /// A null `generator` throws `NullPointerException` before the source is taken. D requires the generator's
+    /// element type to accept the stream's element type, so where Java's unrelated types fail a store with
+    /// `ArrayStoreException`, the call does not compile.
+    A[] toArray(A)(IntFunction!(A[]) generator)
+    {
+        if (generator is null)
+            throwNullPointerException();
+        return toArray!A(generator.asDelegate());
+    }
+
+    /// The same with a D delegate (R9).
+    A[] toArray(A)(A[]delegate(int) @safe generator)
+    {
+        if (generator is null)
+            throwNullPointerException();
+        auto source = take();
+        T[] items = drain(source);
+        A[] result = generator(cast(int) items.length);
+        foreach (i, item; items)
+            result[i] = item;
+        return result;
     }
 
     /// Append every remaining element of `source` to `items`, then drop `source`. A throwing `source` stays set, with

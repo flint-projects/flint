@@ -135,6 +135,18 @@ interface IntFunction(R)
 {
     /// Apply the function to `value`.
     R apply(int value);
+
+    /// The `apply` method as a delegate.
+    final R delegate(int) @safe asDelegate()
+    {
+        return &apply;
+    }
+
+    /// An `IntFunction` calling `dg`.
+    static IntFunction!R of(R delegate(int) @safe dg)
+    {
+        return new DelegateIntFunction!R(dg);
+    }
 }
 
 /// Java's `ToIntFunction`.
@@ -178,6 +190,21 @@ private final class DelegateBiConsumer(T, U) : BiConsumer!(T, U)
     void accept(T t, U u)
     {
         dg(t, u);
+    }
+}
+
+private final class DelegateIntFunction(R) : IntFunction!R
+{
+    private R delegate(int) @safe dg;
+
+    this(R delegate(int) @safe dg) pure nothrow @nogc
+    {
+        this.dg = dg;
+    }
+
+    R apply(int value)
+    {
+        return dg(value);
     }
 }
 
