@@ -1,28 +1,28 @@
 {
   "flint.java.lang.error": {
+    "control": "tools/jdk-closure-controls/d-exception.d",
     "incremental_linked_bytes": 4559,
-    "template_instances": 69,
-    "control": "tools/jdk-closure-controls/d-exception.d"
+    "template_instances": 69
   },
   "flint.java.lang.illegalmonitorstateexception": {
+    "control": "tools/jdk-closure-controls/runtime-exception.d",
     "incremental_linked_bytes": 951,
-    "template_instances": 37,
-    "control": "tools/jdk-closure-controls/runtime-exception.d"
+    "template_instances": 37
   },
   "flint.java.lang.interruptedexception": {
+    "control": "tools/jdk-closure-controls/d-exception.d",
     "incremental_linked_bytes": 3419,
-    "template_instances": 61,
-    "control": "tools/jdk-closure-controls/d-exception.d"
+    "template_instances": 61
   },
   "flint.java.lang.nullpointerexception": {
+    "control": "tools/jdk-closure-controls/runtime-exception.d",
     "incremental_linked_bytes": 916,
-    "template_instances": 37,
-    "control": "tools/jdk-closure-controls/runtime-exception.d"
+    "template_instances": 37
   },
   "flint.java.lang.runtimeexception": {
+    "control": "tools/jdk-closure-controls/d-exception.d",
     "incremental_linked_bytes": 6926,
-    "template_instances": 87,
-    "control": "tools/jdk-closure-controls/d-exception.d"
+    "template_instances": 87
   },
   "flint.java.io.closeable": {
     "incremental_linked_bytes": 2152,
@@ -293,5 +293,13 @@
   "flint.java.util.stringtokenizer": {
     "incremental_linked_bytes": 12721,
     "template_instances": 268
+  },
+  "flint.java.lang.double_": {
+    "incremental_linked_bytes": 32714,
+    "template_instances": 259
+  },
+  "flint.java.lang.float_": {
+    "incremental_linked_bytes": 33964,
+    "template_instances": 267
   }
 }
