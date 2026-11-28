@@ -1,7 +1,3 @@
-/*
- * Ported from openjdk 21.0.13 java.util (see flint.java.util/package.d).
- * Modified by the Flint authors.
- */
 module flint.java.util.rawcollection;
 
 import flint.engine.aot.any : Any;
