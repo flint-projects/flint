@@ -50351,5 +50351,8 @@
 "java.util.Scanner#hasNextLine()":{"status":"ported","d":"flint.java.util.scanner.Scanner.hasNextLine"},
 "java.util.Scanner#nextLine()":{"status":"ported","d":"flint.java.util.scanner.Scanner.nextLine"},
 "java.util.Scanner#close()":{"status":"ported","d":"flint.java.util.scanner.Scanner.close"},
-"java.util.Scanner#ioException()":{"status":"adapted","d":"flint.java.util.scanner.Scanner.ioException","rules":["R8"],"note":"Returns D's Throwable; it is always null for a String source, where Java declares IOException."}
+"java.util.Scanner#ioException()":{"status":"adapted","d":"flint.java.util.scanner.Scanner.ioException","rules":["R8"],"note":"Returns D's Throwable; it is always null for a String source, where Java declares IOException."},
+"java.util.TooManyListenersException":{"status":"adapted","d":"flint.java.util.toomanylistenersexception.TooManyListenersException","rules":["R1","R8"],"note":"Import the checked exception from its leaf module. Its checked base is D's Exception (D-8), and the detail message is preserved exactly, including an explicitly empty one."},
+"java.util.TooManyListenersException#<init>()":{"status":"ported","d":"flint.java.util.toomanylistenersexception.TooManyListenersException.this"},
+"java.util.TooManyListenersException#<init>(String)":{"status":"ported","d":"flint.java.util.toomanylistenersexception.TooManyListenersException.this"}
 }}
