@@ -18,6 +18,8 @@ key returns `V.init` (null for references and strings). `List!int` names its ind
 +/
 module flint.java.util;
 
+@safe:
+
 public import flint.java.util.calendar : Calendar, GregorianCalendar;
 public import flint.java.util.date : Date;
 public import flint.java.util.timezone : SimpleTimeZone, TimeZone;
