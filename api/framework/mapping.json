@@ -6097,7 +6097,6 @@
 "java.lang.Float#compareTo(Float)":{"d":"flint.java.lang.float_.Float.compare","rules":["R5"],"status":"adapted","note":"A boxed Float is the D float: compareTo is Float.compare(x, y)."},
 "java.lang.Float#describeConstable()":{"status":"excluded","category":"runtime-reflection","reason":"A java.lang.constant descriptor for the JVM's constant pool and method handles; java.lang.invoke is out of the JDK port's scope (docs/spring/phase2/jdk-port.md)."},
 "java.lang.Float#resolveConstantDesc(MethodHandles.Lookup)":{"status":"excluded","category":"runtime-reflection","reason":"Resolves a java.lang.constant descriptor through a MethodHandles.Lookup; java.lang.invoke is out of the JDK port's scope (docs/spring/phase2/jdk-port.md)."},
-
 "java.lang.IllegalArgumentException":{"d":"flint.java.lang.runtimeexception.IllegalArgumentException","rules":["R26"],"status":"adapted","note":"A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String."},
 "java.lang.IllegalArgumentException#<init>()":{"d":"flint.java.lang.runtimeexception.IllegalArgumentException.this","status":"ported"},
 "java.lang.IllegalArgumentException#<init>(String)":{"d":"flint.java.lang.runtimeexception.IllegalArgumentException.this","rules":["R26"],"status":"adapted"},
@@ -50141,5 +50140,15 @@
 "java.net.URISyntaxException#getIndex()":{"status":"ported","d":"flint.java.net.urisyntaxexception.URISyntaxException.getIndex"},
 "java.net.URISyntaxException#getMessage()":{"status":"ported","d":"flint.java.net.urisyntaxexception.URISyntaxException.getMessage"},
 "java.lang.IllegalMonitorStateException":{"d":"flint.java.lang.illegalmonitorstateexception.IllegalMonitorStateException","rules":["R26"],"status":"adapted","note":"A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String."},
-"java.lang.InterruptedException":{"d":"flint.java.lang.interruptedexception.InterruptedException","rules":["R8"],"status":"adapted","note":"Uses the D checked-exception hierarchy (deviation D-8): throws clauses are dropped. The merged constructor represents omitted and explicit null causes identically under R8; the checked family lacks initCause."}
+"java.lang.InterruptedException":{"d":"flint.java.lang.interruptedexception.InterruptedException","rules":["R8"],"status":"adapted","note":"Uses the D checked-exception hierarchy (deviation D-8): throws clauses are dropped. The merged constructor represents omitted and explicit null causes identically under R8; the checked family lacks initCause."},
+"java.lang.InternalError":{"d":"flint.java.lang.virtualmachineerror.InternalError","rules":["R8","R26"],"status":"adapted","note":"Import from flint.java.lang.virtualmachineerror; flint.java.lang does not re-export the new leaf. Java's Error maps to the catchable D Exception base through Error_ (R8), and a runtime-empty D detail can be indistinguishable from a null slice and report no detail (R26). Inherits message and cause handling from Error_."},
+"java.lang.InternalError#<init>()":{"d":"flint.java.lang.virtualmachineerror.InternalError.this","status":"ported"},
+"java.lang.InternalError#<init>(String)":{"d":"flint.java.lang.virtualmachineerror.InternalError.this","rules":["R26"],"status":"adapted"},
+"java.lang.InternalError#<init>(String,Throwable)":{"d":"flint.java.lang.virtualmachineerror.InternalError.this","rules":["R26"],"status":"adapted"},
+"java.lang.InternalError#<init>(Throwable)":{"d":"flint.java.lang.virtualmachineerror.InternalError.this","status":"ported"},
+"java.lang.VirtualMachineError":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError","rules":["R8","R26"],"status":"adapted","note":"Abstract parent of InternalError; import from flint.java.lang.virtualmachineerror, which flint.java.lang does not re-export. Java's Error maps to the catchable D Exception base through Error_ (R8), and a runtime-empty D detail can be indistinguishable from a null slice and report no detail (R26). Inherits message and cause handling from Error_."},
+"java.lang.VirtualMachineError#<init>()":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","status":"ported"},
+"java.lang.VirtualMachineError#<init>(String)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","rules":["R26"],"status":"adapted"},
+"java.lang.VirtualMachineError#<init>(String,Throwable)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","rules":["R26"],"status":"adapted"},
+"java.lang.VirtualMachineError#<init>(Throwable)":{"d":"flint.java.lang.virtualmachineerror.VirtualMachineError.this","status":"ported"}
 }}
