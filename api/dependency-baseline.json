@@ -1,6 +1,5 @@
 {
  "gaps": {
-  "jakarta.servlet.http.HttpServletRequest#getRequestURL() -> StringBuffer": "framework: java.lang.StringBuffer is deferred",
   "org.springframework.boot.diagnostics.FailureAnalyzedException#analysis() -> FailureAnalysis": "boot: org.springframework.boot.diagnostics.FailureAnalysis is deferred",
   "org.springframework.context.PayloadApplicationEvent#<init>(Object,T,ResolvableType) -> ResolvableType": "framework: org.springframework.core.ResolvableType is excluded",
   "org.springframework.context.event.ApplicationEventMulticaster#multicastEvent(ApplicationEvent,ResolvableType) -> ResolvableType": "framework: org.springframework.core.ResolvableType is excluded",
