@@ -1,6 +1,6 @@
 module app;
 
-import flint.java.util : Optional;
+import flint.java.util.optional : Optional;
 
 @safe:
 

@@ -1,6 +1,6 @@
 module app;
 
-import flint.java.util : HashMap;
+import flint.java.util.hashmap : HashMap;
 
 @safe:
 
