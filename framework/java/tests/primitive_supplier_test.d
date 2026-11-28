@@ -1,6 +1,8 @@
 module flint.java.primitive_supplier_test;
 
-import flint.java.util.function_ : FacadeIntSupplier = IntSupplier, FacadeLongSupplier = LongSupplier;
+import flint.java.util.function_ : FacadeDoubleSupplier = DoubleSupplier,
+    FacadeIntSupplier = IntSupplier, FacadeLongSupplier = LongSupplier;
+import flint.java.util.function_.doublesupplier : DoubleSupplier;
 import flint.java.util.function_.intsupplier : IntSupplier;
 import flint.java.util.function_.longsupplier : LongSupplier;
 
@@ -8,8 +10,16 @@ import flint.java.util.function_.longsupplier : LongSupplier;
 
 unittest
 {
+    static assert(is(FacadeDoubleSupplier == DoubleSupplier));
     static assert(is(FacadeIntSupplier == IntSupplier));
     static assert(is(FacadeLongSupplier == LongSupplier));
+
+    double fraction = 0.25;
+    auto doubles = DoubleSupplier.of(() => fraction);
+    auto readDouble = doubles.asDelegate();
+    assert(readDouble() == 0.25);
+    fraction = 0.5;
+    assert(doubles.getAsDouble() == 0.5 && readDouble() == 0.5);
 
     int integer = int.min;
     auto ints = IntSupplier.of(() => integer);
