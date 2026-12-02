@@ -45,7 +45,7 @@ interface DataBufferFactory
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBufferLimitException sha256:197ee71f8124c3afedaf7df05b5447a7fd7de885d1ced5a53f947958f5cc2e64
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBufferLimitException sha256:c98bc30bff30f829daeae92bcc450f5f09bbcd363cf7f7d0492e7ba59c4c661d
 /// Exception that indicates the cumulative number of bytes consumed from a stream of `DataBuffer`'s exceeded some
 /// pre-configured limit. This can be raised when data buffers are cached and aggregated, for example,
 /// `DataBufferUtils.join`. Or it could also be raised when data buffers have been released but a parsed representation
@@ -58,7 +58,11 @@ class DataBufferLimitException : IllegalStateException
         super(message);
     }
 
-    // port:pending org.springframework.core.io.buffer.DataBufferLimitException#<init>(String,Throwable): type java.lang.Throwable is not mapped to a D symbol
+    /// Create an instance with a message and a cause, e.g. `OutOfMemoryError`.
+    this(string message, Throwable cause)
+    {
+        super(message, cause);
+    }
 }
 // port:end
 

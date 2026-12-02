@@ -845,7 +845,7 @@ interface BeanClassLoaderAware : Aware
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanExpressionException sha256:4507acefa28216e7b9b5cf8ea07408a7e499f17ea9ea35c6d6bfeb399ad60626
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanExpressionException sha256:0649c7f8455428e69149674229742c4398ac2a9d1346b2a0af23539358bf2a3b
 /// Exception that indicates an expression evaluation attempt having failed.
 class BeanExpressionException : FatalBeanException
 {
@@ -855,7 +855,17 @@ class BeanExpressionException : FatalBeanException
         super(msg, file, line);
     }
 
-    // port:pending org.springframework.beans.factory.BeanExpressionException#<init>(String,Throwable): type java.lang.Throwable is not mapped to a D symbol
+    /// Create a new BeanExpressionException with the specified message and root cause.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
 // port:end
 

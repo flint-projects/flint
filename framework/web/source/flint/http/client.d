@@ -34,10 +34,11 @@ import flint.java.net : URI;
 import std.typecons : Nullable;
 import flint.java.util : Map;
 import flint.engine.aot.any : Any;
+import flint.java.io : OutputStream;
 
 @safe:
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.client.AbstractClientHttpRequest sha256:ece79e2faf72818b53467e3b0b18449c9e7cd76fcf1bcd221b8d7962e8fac769
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.client.AbstractClientHttpRequest sha256:58b91d454a36faa3bd5b00b614f98bf826864564f0ea7cf81e6edf9afabfdab4
 /// Abstract base for `ClientHttpRequest` that makes sure that headers and body are not written multiple times.
 abstract class AbstractClientHttpRequest : ClientHttpRequest
 {
@@ -47,6 +48,9 @@ abstract class AbstractClientHttpRequest : ClientHttpRequest
     private Map!(string, Any) attributes;
 
     @disable this();
+
+    /// Abstract template method that returns the body.
+    protected abstract OutputStream getBodyInternal(HttpHeaders headers);
 
     /// Abstract template method that writes the given headers and content to the HTTP request.
     protected abstract ClientHttpResponse executeInternal(HttpHeaders headers);
@@ -59,15 +63,13 @@ abstract class AbstractClientHttpRequest : ClientHttpRequest
 
     // port:pending org.springframework.http.client.AbstractClientHttpRequest#getAttributes(): the body is not written yet (--strip-pending)
 
-    // port:pending org.springframework.http.client.AbstractClientHttpRequest#getBody(): type java.io.OutputStream is not mapped to a D symbol
-
-    // port:pending org.springframework.http.client.AbstractClientHttpRequest#getBodyInternal(HttpHeaders): type java.io.OutputStream is not mapped to a D symbol
+    // port:pending org.springframework.http.client.AbstractClientHttpRequest#getBody(): the body is not written yet (--strip-pending)
 
     // port:pending org.springframework.http.client.AbstractClientHttpRequest#getHeaders(): the body is not written yet (--strip-pending)
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.client.AbstractClientHttpRequestFactoryWrapper sha256:4f6f37b9c82ce7601866027a397092b8d9a7aadb42d2e9dcb4b6d8bc651bdcde
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.client.AbstractClientHttpRequestFactoryWrapper sha256:0a5b446f6570e9f6a3260e93d56050e1c7a86ab3b7aeea11ccd6c735b6d2056f
 /// Abstract base class for `ClientHttpRequestFactory` implementations that decorate another delegate request factory.
 abstract class AbstractClientHttpRequestFactoryWrapper : ClientHttpRequestFactory
 {
