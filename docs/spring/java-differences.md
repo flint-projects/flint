@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,863 | 1,289 | 0 | 1,963 | 12,306 |
+| framework | openjdk@21.0.13 | 2,881 | 1,307 | 0 | 1,963 | 12,270 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 551 | 33 | 0 | 88 | 11,741 |
@@ -3070,6 +3070,29 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | --- | --- | --- | --- |
 | `java.nio.file.attribute.FileTime` | `flint.java.nio.file.attribute.filetime.FileTime` | [R11](api-mapping.md#r11-object-identity-and-equality) | Immutable value struct ported into the leaf module flint.java.nio.file.attribute.filetime; the canonical flint.java.nio.file.attribute path does not exist yet. Null checks on the unit, an Instant or a compared object follow R26/R8: D value types and enums cannot be null. |
 | `java.nio.file.attribute.FileTime#equals(Object)` | `flint.java.nio.file.attribute.filetime.FileTime.equals` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+
+#### java.security
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `java.security.DigestException` | `flint.java.security.digestexception.DigestException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.GeneralSecurityException` | `flint.java.security.generalsecurityexception.GeneralSecurityException` | [R8](api-mapping.md#r8-exceptions), [R26](api-mapping.md#r26-null-arrays) | Java's checked Exception base is D's Exception. Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.MessageDigest` | `flint.java.security.messagedigest.MessageDigest` | [R26](api-mapping.md#r26-null-arrays) | Plain D array parameters treat null as empty. A null algorithm name is handled as an unknown empty name. |
+| `java.security.MessageDigest#digest(byte[])` | `flint.java.security.messagedigest.MessageDigest.digest` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.MessageDigest#digest(byte[],int,int)` | `flint.java.security.messagedigest.MessageDigest.digest` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.MessageDigest#getInstance(String)` | `flint.java.security.messagedigest.MessageDigest.getInstance` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.MessageDigest#update(byte[])` | `flint.java.security.messagedigest.MessageDigest.update` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.MessageDigestSpi` | `flint.java.security.messagedigestspi.MessageDigestSpi` | [R26](api-mapping.md#r26-null-arrays) | Plain D byte arrays treat null input as empty. |
+| `java.security.MessageDigestSpi#engineDigest(byte[],int,int)` | `flint.java.security.messagedigestspi.MessageDigestSpi.engineDigest` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.NoSuchAlgorithmException` | `flint.java.security.nosuchalgorithmexception.NoSuchAlgorithmException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.ProviderException` | `flint.java.security.providerexception.ProviderException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.ProviderException#<init>(String)` | `flint.java.security.providerexception.ProviderException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.ProviderException#<init>(String,Throwable)` | `flint.java.security.providerexception.ProviderException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.SecureRandom` | `flint.java.security.securerandom.SecureRandom` | [R26](api-mapping.md#r26-null-arrays), [D-JDK-7](api-mapping.md#deviations) | Byte-array and algorithm-name parameters treat null slices as empty. |
+| `java.security.SecureRandom#<init>(byte[])` | `flint.java.security.securerandom.SecureRandom.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.SecureRandom#getInstance(String)` | `flint.java.security.securerandom.SecureRandom.getInstance` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.SecureRandom#nextBytes(byte[])` | `flint.java.security.securerandom.SecureRandom.nextBytes` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.SecureRandom#setSeed(byte[])` | `flint.java.security.securerandom.SecureRandom.setSeed` | [R26](api-mapping.md#r26-null-arrays) |  |
 
 #### java.sql
 
@@ -11905,7 +11928,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.nio.file | 265 | 0 |
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
-| java.security | 663 | 0 |
+| java.security | 627 | 0 |
 | java.security.cert | 0 | 466 |
 | java.security.interfaces | 0 | 61 |
 | java.security.spec | 0 | 201 |
@@ -12901,10 +12924,35 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.security.GeneralSecurityException#<init>(String)` | 2 | The Java constructor leaves the cause open to one later initCause call. The checked Flint exception base lacks that API. |
 | framework | `java.security.GeneralSecurityException#<init>(String,Throwable)` | 2 | Java initializes the cause even when it is null. The checked Flint exception base carries a D exception chain and still needs Java cause access and initialization. |
 | framework | `java.security.GeneralSecurityException#<init>(Throwable)` | 2 | Requires Java cause initialization, including null, and derives the detail from a non-null cause's virtual toString. The checked Flint exception base still needs that behavior. |
+| framework | `java.security.MessageDigest#clone()` | 2 | Cloneable native context and provider SPI clone semantics are pending. |
+| framework | `java.security.MessageDigest#getDigestLength()` | 2 | Built-in digests report their lengths. Subclass fallback via clone is pending. |
+| framework | `java.security.MessageDigest#getInstance(String,Provider)` | 2 | Provider-object selection awaits the Java provider API. |
+| framework | `java.security.MessageDigest#getInstance(String,String)` | 2 | Named-provider selection awaits the Java provider API. |
+| framework | `java.security.MessageDigest#getProvider()` | 2 | Provider inspection awaits the Java provider API. |
+| framework | `java.security.MessageDigest#isEqual(byte[],byte[])` | 2 | Digest comparison needs separate parity and timing evidence. |
+| framework | `java.security.MessageDigest#toString()` | 2 | The provider and digest-state diagnostic is outside this byte-array slice. |
+| framework | `java.security.MessageDigest#update(ByteBuffer)` | 2 | virtual ByteBuffer SPI adds ~1.5 KB to every MessageDigest user; revisit when a ported caller needs it |
+| framework | `java.security.MessageDigest#update(byte[],int,int)` | 2 | Negative input ranges need the canonical ArrayIndexOutOfBoundsException subtype. |
+| framework | `java.security.MessageDigestSpi#<init>()` | 2 | The draft has an implicit D constructor. The explicit upstream constructor is pending API check. |
+| framework | `java.security.MessageDigestSpi#clone()` | 2 | Provider SPI cloning is pending. |
+| framework | `java.security.MessageDigestSpi#engineUpdate(ByteBuffer)` | 2 | virtual ByteBuffer SPI adds ~1.5 KB to every MessageDigest user; revisit when a ported caller needs it |
 | framework | `java.security.NoSuchAlgorithmException#<init>()` | 2 | The Java constructor leaves the cause open to one later initCause call. The checked Flint exception base lacks that API. |
 | framework | `java.security.NoSuchAlgorithmException#<init>(String)` | 2 | The Java constructor leaves the cause open to one later initCause call. The checked Flint exception base lacks that API. |
 | framework | `java.security.NoSuchAlgorithmException#<init>(String,Throwable)` | 2 | Java initializes the cause even when it is null. The checked Flint exception base carries a D exception chain and still needs Java cause access and initialization. |
 | framework | `java.security.NoSuchAlgorithmException#<init>(Throwable)` | 2 | Requires Java cause initialization, including null, and derives the detail from a non-null cause's virtual toString. The checked Flint exception base still needs that behavior. |
+| framework | `java.security.SecureRandom#<init>(SecureRandomSpi,Provider)` | 2 | Custom SecureRandom SPI and provider construction are deferred. |
+| framework | `java.security.SecureRandom#getInstance(String,Provider)` | 2 | Provider-object selection awaits the Java provider API. |
+| framework | `java.security.SecureRandom#getInstance(String,SecureRandomParameters)` | 2 | Parameterized DRBG construction is deferred. |
+| framework | `java.security.SecureRandom#getInstance(String,SecureRandomParameters,Provider)` | 2 | Parameterized construction and provider objects are deferred. |
+| framework | `java.security.SecureRandom#getInstance(String,SecureRandomParameters,String)` | 2 | Parameterized construction and provider names are deferred. |
+| framework | `java.security.SecureRandom#getInstance(String,String)` | 2 | Named-provider selection awaits the Java provider API. |
+| framework | `java.security.SecureRandom#getInstanceStrong()` | 2 | The configurable strong-algorithm policy is deferred. |
+| framework | `java.security.SecureRandom#getParameters()` | 2 | DRBG parameter reporting is deferred. |
+| framework | `java.security.SecureRandom#getProvider()` | 2 | Provider inspection awaits the Java provider API. |
+| framework | `java.security.SecureRandom#nextBytes(byte[],SecureRandomParameters)` | 2 | Parameterized byte generation is deferred. |
+| framework | `java.security.SecureRandom#reseed()` | 2 | The explicit provider reseed operation is deferred. |
+| framework | `java.security.SecureRandom#reseed(SecureRandomParameters)` | 2 | Parameterized provider reseeding is deferred. |
+| framework | `java.security.SecureRandom#toString()` | 2 | Provider-specific diagnostics await the corresponding Java provider representations. |
 | framework | `java.text.DateFormat` | 2 | Java DateFormat extends Format and is usable through its generic format(Object) contract. Flint has no Format supertype. |
 | framework | `java.text.DateFormat#<init>()` | 2 | Subclass initialization is implicit. Flint has no DateFormat constructor for an explicit super() call, which Java subclasses can make. |
 | framework | `java.text.DateFormat#format(Date)` | 2 | Flint uses an abstract string overload. Java supplies a final convenience overload that dispatches through the three-argument Format contract. |
