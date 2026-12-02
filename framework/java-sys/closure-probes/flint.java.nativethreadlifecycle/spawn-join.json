@@ -1,0 +1,9 @@
+{
+  "source": "closure/lifecycle.d",
+  "leaves": [
+    "flint.java",
+    "flint.java.lang.sys.threadtable",
+    "flint.java.nativethreadidentity"
+  ],
+  "data": []
+}
