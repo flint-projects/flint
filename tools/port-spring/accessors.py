@@ -78,6 +78,24 @@ def d_name(name):
     return name + '_' if name in D_KEYWORDS else name
 
 
+# The JDK's source-port matrix entry (policy/upstream-licences.json): its types go to one leaf module per type.
+JDK_MATRIX = 'openjdk'
+
+
+def is_jdk(universe, type_id):
+    """Whether a pinned type is ported from the JDK (the flint:java* packages and their leaf layout)."""
+    entry = universe.types.get(type_id)
+    pin = universe.pins.get((entry[0], entry[1])) if entry else None
+    return bool(pin) and pin.get('matrix', pin.get('project')) == JDK_MATRIX
+
+
+def jdk_leaf(package, name):
+    """(leaf module, D symbol) of a top-level JDK type under the JDK's rule 1 (docs/spring/phase2/jdk-port.md):
+    `java.security.spec.KeySpec` lives in `flint.java.security.spec.keyspec` and its package module re-exports it."""
+    module = '.'.join(['flint'] + [d_name(part) for part in package.split('.')] + [d_name(name.lower())])
+    return module, f'{module}.{name}'
+
+
 # ---- the Java side ----------------------------------------------------------------------------------------------
 
 class Universe:
@@ -124,6 +142,8 @@ class Universe:
         name = type_id[len(package) + 1:]
         if '.' in name:
             return None  # a nested type follows R13 inside its outer type's port
+        if is_jdk(self, type_id):
+            return {'status': 'predicted', 'd': jdk_leaf(package, name)[1]}
         parts, tail = package.split('.'), []
         while parts and '.'.join(parts) not in self._packages:
             tail.insert(0, parts.pop())
@@ -259,7 +279,10 @@ def d_type(java, nullable, scope, rules, element=False, throwables=False):
     if java in PRIMITIVES:
         return PRIMITIVES[java]
     if java == 'char':
-        raise Unsupported('no rule maps Java char')
+        if not scope.package.startswith(('java.', 'javax.')):
+            raise Unsupported('no rule maps Java char')
+        rules.add('R14')  # the JDK's char is one UTF-16 code unit, as the hand ports spell it
+        return 'wchar'
     base, _, arguments = java.partition('<')
     arguments = split_arguments(arguments[:-1]) if arguments else []
     if base in scope.type_variables:

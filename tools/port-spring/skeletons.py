@@ -65,9 +65,17 @@ import porter_gate as gate  # noqa: E402  (accessors and porter_gate import each
 SHAPE = 'skeleton'
 # Java annotations with no D counterpart on a declaration: compile-time checks, nullness carried by the type.
 IGNORED = {'Override', 'SuppressWarnings', 'Nullable', 'NonNull', 'Contract', 'Serial', 'SafeVarargs',
-           'CheckReturnValue', 'FunctionalInterface', 'Deprecated', 'NullMarked', 'NullUnmarked'}
+           'CheckReturnValue', 'FunctionalInterface', 'Deprecated', 'NullMarked', 'NullUnmarked',
+           # HotSpot's compiler hints on JDK sources (jdk.internal.vm.annotation): no API and no D counterpart.
+           'IntrinsicCandidate', 'ForceInline', 'DontInline', 'Stable', 'Hidden', 'ReservedStackAccess'}
+
+
+def simple_name(annotation):
+    """An annotation's simple name: `@java.io.Serial` and `@Serial` are the same annotation."""
+    return annotation['name'].rsplit('.', 1)[-1]
 JAVA_OBJECT = {'equals(Object)': 'bool equals(Object other)', 'hashCode()': 'int hashCode()'}
 CLASS_KINDS = ('class', 'final class', 'abstract class')
+D_OBJECT = {'Throwable', 'Exception', 'Error', 'Object'}  # declared in druntime's `object`
 
 
 STRIPPED = 'the body is not written yet (--strip-pending)'
@@ -106,7 +114,7 @@ def deprecation(decl):
 
 def check_annotations(decl, what):
     for annotation in decl['annotations']:
-        if annotation['name'] not in IGNORED:
+        if simple_name(annotation) not in IGNORED:
             raise accessors.Unsupported(f'{what} annotation @{annotation["name"]}')
 
 
@@ -125,7 +133,7 @@ def parameters_of(member, scope, rules, throwable=False):
         if p.get('variadic'):
             raise accessors.Unsupported('varargs (R7)')
         for annotation in p['annotations']:
-            if annotation['name'] not in IGNORED:
+            if simple_name(annotation) not in IGNORED:
                 raise accessors.Unsupported(f'parameter annotation @{annotation["name"]}')
         is_null = any(a['name'] == 'Nullable' for a in p['annotations']) or accessors.strip_annotations(p['type'])[1]
         if throwable and is_null and accessors.strip_annotations(p['type'])[0] == 'String':
@@ -788,6 +796,8 @@ def with_imports(text, module, used=None):
     lines = []
     for name, symbol in sorted((used or {}).items()):
         home = symbol.rsplit('.', 1)[0]
+        if name in D_OBJECT:
+            continue  # druntime's own, visible everywhere: an import would only link its re-exporting module
         if (own and own.group(1) == home) or re.search(rf'^(?:public\s+|private\s+|static\s+)*import\s[^;]*\b{name}\b',
                                                         module, re.M) \
                 or re.search(rf'\b(?:class|interface|struct|enum|alias)\s+{name}\b', module):
@@ -826,6 +836,8 @@ def deferred_types(universe):
         manifest = gate.load_json(path)
         pin = universe.pins.get((manifest['project'], manifest['version']))
         if pin is None or pin.get('repo') not in universe.classifiers or pin.get('signatures_only'):
+            continue
+        if getattr(universe, 'project', None) and manifest['project'] != universe.project:
             continue
         classifier = universe.classifiers[pin['repo']]
         for t in manifest['types']:
@@ -873,6 +885,8 @@ LICENCE_LINES = {('port-source', 'Apache-2.0'): 'Licensed under the Apache Licen
 
 def licence_line(entry):
     """flint_tool.api.headers.licenceLine for the uses a skeleton may be generated under: source ports only."""
+    if entry.get('use') == 'gpl-ce-module':
+        return ''  # OpenJDK's own file header states GPL-2.0-only WITH Classpath-exception-2.0, as the hand ports keep it
     if entry.get('use') == 'port-source-bsd-option':
         return 'Licensed under the BSD 3-Clause License'
     if entry.get('use') == 'port-source' and entry.get('licence', '').startswith('BSD-'):
@@ -892,6 +906,54 @@ def licence_of(universe, project, tag):
         raise accessors.Unsupported(f'{entry["name"]} is `{entry.get("use")}` ({entry.get("licence")}): skeletons '
                                     'are generated only for source ports into packages without a licence of their own')
     return entry
+
+
+GPL_CE = 'GPL-2.0-only WITH Classpath-exception-2.0'
+
+
+def package_licence(path):
+    """The `license` the DUB package holding `path` declares, or None."""
+    best = None
+    for directory in gate.sub_packages():
+        if path.is_relative_to(directory) and (best is None or len(directory.parts) > len(best.parts)):
+            best = directory
+    found = re.search(r'^license "([^"]+)"', (best / 'dub.sdl').read_text(encoding='utf-8'), re.M) \
+        if best is not None and (best / 'dub.sdl').is_file() else None
+    return found.group(1) if found else None
+
+
+def check_destination(entry, path):
+    """The licence matrix's rule for where a source port may go: GPL-CE (the JDK) only into a package declaring that
+    licence, never mixed with Apache, MIT or BSD ports (policy/upstream-licences.json, docs/spring/phase2/jdk-port.md)."""
+    gpl = entry.get('use') == 'gpl-ce-module'
+    if gpl != (package_licence(path) == GPL_CE):
+        raise accessors.Unsupported(f'{entry["name"]} ({entry.get("licence")}) may not be ported into a package '
+                                    f'licensed {package_licence(path)}')
+
+
+def jdk_package_modules(items):
+    """{package module: [(leaf module, D name)]} for the JDK leaves of a batch: each package module re-exports its
+    leaves (rule 1), so `import flint.java.security.spec : KeySpec` works as Java's import does."""
+    out = collections.defaultdict(list)
+    for item in items:
+        if item.get('jdk'):
+            out[item['module'].rsplit('.', 1)[0]].append((item['module'], item['symbol'].rsplit('.', 1)[1]))
+    return out
+
+
+def package_module_text(existing, module, java_package, leaves):
+    """A JDK package module with a `public import` for each leaf: added after the last top-level import of an
+    existing module, or a new module holding only the re-exports."""
+    lines = [f'public import {leaf} : {name};\n' for leaf, name in sorted(leaves)]
+    if existing is None:
+        return (f'// SPDX-License-Identifier: {GPL_CE}\n// Copyright 2026 The Flint authors\n'
+                f'/// The Java package `{java_package}`.\nmodule {module};\n\n' + ''.join(lines) + '\n@safe:\n')
+    missing = [line for line in lines if line not in existing]
+    if not missing:
+        return existing
+    tops = list(re.finditer(r'^(?:public\s+)?import\s[^;]*;\n', existing, re.M))
+    at = tops[-1].end() if tops else re.search(r'^module\s+[\w.]+\s*;\n', existing, re.M).end()
+    return existing[:at] + ('' if tops else '\n') + ''.join(missing) + existing[at:]
 
 
 def default_plan(item):
@@ -985,8 +1047,9 @@ def module_header(universe, group):
     names = [f.rsplit('/', 1)[1] for f in files] if directory else files
     lines = [f'// {line}' for line in wrap(', '.join(names), 113)]
     marker = f'// Ported from {project} {tag}: ' + (directory + '/' if directory else '')
+    licence = licence_line(entry)
     return (header.rstrip('\n') + '\n' + marker + '\n' + '\n'.join(lines) + '\n'
-            + f'// {licence_line(entry)}\n// Modified by the Flint authors.\n\n')
+            + (f'// {licence}\n' if licence else '') + '// Modified by the Flint authors.\n\n')
 
 
 def import_block(module_text, types_text, used):
@@ -1034,9 +1097,19 @@ def render(universe, items, derived):
             out[(root, path)] = merged(existing, regions, import_block(existing, types_text, used))
             continue
         java_package = universe.types[group[0]['type']][2].get('package', '')
-        head = module_header(universe, group) + f'/// The Java package `{java_package}`.\nmodule {module};\n\n'
+        what = f'The Java type `{group[0]["type"]}`' if group[0].get('jdk') else f'The Java package `{java_package}`'
+        head = module_header(universe, group) + f'/// {what}.\nmodule {module};\n\n'
         imports = import_block(head, types_text, used)
         out[(root, path)] = head + imports + ('\n' if imports else '') + '@safe:\n\n' + '\n'.join(regions.values())
+    index = None
+    for module, leaves in sorted(jdk_package_modules(i for i in items if i['type'] in derived).items()):
+        if index is None:
+            index = gate.module_index(gate.import_roots())
+        root, path, exists = place_of(module, index, [leaf for leaf, _ in leaves])
+        java_package = next(universe.types[i['type']][2]['package'] for i in items if i.get('jdk')
+                            and i['module'].rsplit('.', 1)[0] == module)
+        current = out.get((root, path)) or (path.read_text(encoding='utf-8') if exists else None)
+        out[(root, path)] = package_module_text(current, module, java_package, leaves)
     return out
 
 
@@ -1045,19 +1118,26 @@ def batch_items(universe, helper, type_ids, index):
     universe.predict, universe.batch = True, set(type_ids)
     items, rejected = {}, {}
     planned = {row['d'].rsplit('.', 1)[0] for row in map(lambda t: accessors.mapped_row(universe, t), type_ids) if row}
+    leaves = {t: accessors.jdk_leaf(universe.types[t][2]['package'], t[len(universe.types[t][2]['package']) + 1:])
+              for t in type_ids if t in universe.types and accessors.is_jdk(universe, t)
+              and '.' not in t[len(universe.types[t][2]['package']) + 1:]}
+    planned |= {m for m, _ in leaves.values()} | {m.rsplit('.', 1)[0] for m, _ in leaves.values()}
     for type_id in sorted(type_ids):
         try:
             if type_id not in universe.types:
                 raise accessors.Unsupported('not a type of a pinned manifest')
             project, tag, manifest_type = universe.types[type_id]
-            licence_of(universe, project, tag)
+            entry = licence_of(universe, project, tag)
             item = read(universe, helper, {'project': project, 'tag': tag, 'type': type_id,
                                            'kind': manifest_type['kind']})
             row = accessors.mapped_row(universe, type_id)
+            if type_id in leaves:  # the JDK: one leaf module per type, whatever an old deferred row names
+                row = {'d': leaves[type_id][1]}
             if row is None:
                 raise accessors.Unsupported('no D module: no enclosing Java package is mapped (R1)')
             module = row['d'].rsplit('.', 1)[0]
             root, path, _ = place_of(module, index, planned)
+            check_destination(entry, path)
             package = gate.package_of(path)
             if package is None:
                 raise accessors.Unsupported(f'no DUB package holds {path}')
@@ -1068,7 +1148,7 @@ def batch_items(universe, helper, type_ids, index):
             rejected[type_id] = str(problem)
             continue
         items[type_id] = {**item, 'default_plan': default_plan(item), 'module': module, 'symbol': row['d'],
-                          'place': (root, path), 'package': package}
+                          'place': (root, path), 'package': package, 'jdk': type_id in leaves}
     return items, rejected
 
 
@@ -1340,11 +1420,13 @@ def main(argv=None):
                         'is not written; its row stays deferred (what lands on main)')
     parser.add_argument('--predict', action='store_true', help='with --yield: name unmapped pinned types by R1, '
                         'as if their skeletons were generated in the same batch')
+    parser.add_argument('--project', help='with --yield: only this pinned upstream (for example openjdk)')
     parser.add_argument('--json', type=Path)
     parser.add_argument('--only', action='append', help='compare one Java type id; repeatable (development)')
     args = parser.parse_args(argv)
     universe = accessors.Universe(args.cache.resolve())
     universe.predict = args.predict and args.yield_
+    universe.project = args.project
     if args.emit:
         if bool(args.output) == args.in_place:
             parser.error('--emit needs exactly one of --output DIR and --in-place')
