@@ -573,6 +573,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			status = 1
 		}
 	}()
+	if len(args) > 0 && args[0] == "gate" {
+		return GateMain(args[1:], root, stdout, stderr)
+	}
 	var helper, cache, render, renderEach, project, jsonPath, output string
 	var emit, only, probes, newPackages, syncPackages, pipelinePackages []string
 	var settle, settleReport, settleRows, commitMessage string
@@ -647,7 +650,6 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			return fail("unrecognized arguments: " + a)
 		}
 	}
-	_ = only
 	// The probe modes need neither the helper nor the cache: they read and write the package tree.
 	if len(probes) > 0 {
 		n, err := NewRepo(root).WriteProbes(probes, stderr)
@@ -691,8 +693,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		return fail("one of the arguments --compare --render --yield --emit is required")
 	}
 	if compare {
-		fmt.Fprintln(stderr, "error: --compare is not ported to the Go porter yet; use tools/port-spring/skeletons.py")
-		return 2
+		return CompareMain(root, helper, cache, only, jsonPath, stdout, stderr)
 	}
 	cacheAbs, err := filepath.Abs(cache)
 	if err != nil {
