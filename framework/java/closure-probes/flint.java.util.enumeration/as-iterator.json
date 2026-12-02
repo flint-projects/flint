@@ -2,7 +2,10 @@
   "data": [],
   "leaves": [
     "flint.java.lang",
-    "flint.java.util"
+    "flint.java.util",
+    "flint.java.lang.long_",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "source": "closure/enumeration.d"
 }

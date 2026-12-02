@@ -13,7 +13,8 @@
           "flint.java.math.internal.products",
           "flint.java.math.internal.radix",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.long_"
         ],
         "data": []
       }
@@ -21,7 +22,7 @@
     "flint.java.math.roundingmode": {
       "lookup": {
         "source": "closure/roundingmode.d",
-        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception"],
+        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
         "data": []
       }
     }

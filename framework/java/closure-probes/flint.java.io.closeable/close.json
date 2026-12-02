@@ -1,5 +1,5 @@
 {
   "source": "closure/closeable.d",
-  "leaves": ["flint.java.lang", "flint.java.lang.runtimeexception", "flint.java.lang.nullpointerexception"],
+  "leaves": ["flint.java.lang", "flint.java.lang.runtimeexception", "flint.java.lang.nullpointerexception", "flint.java.lang.long_"],
   "data": []
 }

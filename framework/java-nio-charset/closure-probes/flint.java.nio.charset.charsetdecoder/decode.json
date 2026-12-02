@@ -20,7 +20,8 @@
     "flint.java.nio.invalidmarkexception",
     "flint.java.nio.readonlybufferexception",
     "flint.java.lang.nullpointerexception",
-    "flint.java.lang.runtimeexception"
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_"
   ],
   "data": []
 }

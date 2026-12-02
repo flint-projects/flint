@@ -1,5 +1,5 @@
 {
   "source": "closure/zone-offset-transition-rule-display.d",
-  "leaves": ["flint.java.lang", "flint.java.time", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception"],
+  "leaves": ["flint.java.lang", "flint.java.time", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
   "data": []
 }

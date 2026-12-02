@@ -6,7 +6,8 @@
     "flint.java.lang.runtimeexception",
     "flint.java.lang.internal.threadcontrol",
     "flint.java.lang.sys.threadslot",
-    "flint.java.nativethreadidentity"
+    "flint.java.nativethreadidentity",
+    "flint.java.lang.long_"
   ],
   "data": []
 }

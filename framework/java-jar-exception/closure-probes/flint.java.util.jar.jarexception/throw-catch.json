@@ -18,7 +18,8 @@
     "flint.java.util.timezone",
     "flint.java.util.zip.zipexception",
     "flint.java.lang.nullpointerexception",
-    "flint.java.lang.runtimeexception"
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_"
   ],
   "data": []
 }

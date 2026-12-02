@@ -5,7 +5,8 @@
     "flint.java.lang",
     "flint.java.lang.math",
     "flint.java.lang.nullpointerexception",
-    "flint.java.lang.runtimeexception"
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_"
   ],
   "source": "closure/double__leaf.d"
 }

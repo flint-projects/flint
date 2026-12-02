@@ -8,7 +8,8 @@
     "flint.java.lang.internal.threadlocalprovider",
     "flint.java.lang.sys.threadtable",
     "flint.java.util.function_.supplier",
-    "flint.java.nativethreadlocal"
+    "flint.java.nativethreadlocal",
+    "flint.java.lang.long_"
   ],
   "data": []
 }

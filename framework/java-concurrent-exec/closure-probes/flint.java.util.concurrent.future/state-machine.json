@@ -6,7 +6,8 @@
     "flint.java.util.concurrent",
     "flint.java.util.concurrent.executionexception",
     "flint.java.lang.nullpointerexception",
-    "flint.java.lang.runtimeexception"
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_"
   ],
   "data": []
 }

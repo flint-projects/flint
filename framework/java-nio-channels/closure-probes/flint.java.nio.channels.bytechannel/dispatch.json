@@ -1,5 +1,5 @@
 {
   "source": "closure/byte_channel.d",
-  "leaves": ["flint.java.io.closeable", "flint.java.lang", "flint.java.nio.bytebuffer", "flint.java.nio.channels.channel", "flint.java.nio.channels.readablebytechannel", "flint.java.nio.channels.writablebytechannel", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception"],
+  "leaves": ["flint.java.io.closeable", "flint.java.lang", "flint.java.nio.bytebuffer", "flint.java.nio.channels.channel", "flint.java.nio.channels.readablebytechannel", "flint.java.nio.channels.writablebytechannel", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
   "data": []
 }

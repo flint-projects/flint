@@ -13,7 +13,8 @@
     "flint.java.net.urisyntaxexception",
     "flint.java.nio.charset",
     "flint.java.lang.nullpointerexception",
-    "flint.java.lang.runtimeexception"
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_"
   ],
   "data": []
 }
