@@ -22,19 +22,36 @@ import flint.java.util : Locale;
 /// `jakarta.servlet.ServletException`: a general exception a servlet can throw (R8: checked in Java).
 class ServletException : Exception
 {
-    /// With a message and an optional root cause.
-    // dfmt off
-    this(string message = null, Throwable rootCause = null, string file = __FILE__, size_t line = __LINE__)
-            pure nothrow @nogc
+    // The root cause is D's `next`, as before. Java leaves the cause of `ServletException()` and `(String)` open
+    // for one later `initCause`; this records whether a constructor or `initCause` has set it yet.
+    private bool causeSet;
+
+    /// Java's `ServletException()` and `ServletException(String)`: `message`, with a cause that can still be set.
+    this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
+    {
+        super(message, file, line);
+    }
+
+    /// Java's `ServletException(String, Throwable)`: `message` and a set `rootCause`, even `null`.
+    this(string message, Throwable rootCause, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
     {
         super(message, file, line, rootCause);
+        causeSet = true;
     }
-    // dfmt on
 
-    /// With a root cause only; the message is the cause's text.
+    /// Selects the root-cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
+    {
+        this(message, cast(Throwable) null, file, line);
+    }
+
+    /// Java's `ServletException(Throwable)`: the message is `rootCause.toString()`, or null; the cause is set.
     this(Throwable rootCause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(rootCause is null ? null : typeid(rootCause).name ~ ": " ~ rootCause.msg, file, line, rootCause);
+        import flint.java.lang : javaToString;
+
+        super(rootCause is null ? null : javaToString(rootCause), file, line, rootCause);
+        causeSet = true;
     }
 
     /// The root cause, or `null`.
@@ -53,6 +70,23 @@ class ServletException : Exception
     Throwable getCause() pure nothrow @nogc
     {
         return next;
+    }
+
+    /// Java's `Throwable.initCause`: set the cause once. Throws `IllegalStateException` when a constructor or an
+    /// earlier call already set it, and `IllegalArgumentException` for a self-cause. Final, so the exceptions it throws
+    /// link only into programs that call it.
+    final ServletException initCause(Throwable cause)
+    {
+        import flint.java.lang : IllegalArgumentException, IllegalStateException, javaToString;
+
+        if (causeSet)
+            throw new IllegalStateException("Can't overwrite cause with " ~ (cause is null ? "a null" : javaToString(
+                    cause)));
+        if (cause is this)
+            throw new IllegalArgumentException("Self-causation not permitted");
+        next = cause;
+        causeSet = true;
+        return this;
     }
 }
 
