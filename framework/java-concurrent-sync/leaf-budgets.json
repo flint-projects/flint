@@ -17,7 +17,7 @@
   },
   "flint.java.util.concurrent.delayed": {
     "incremental_linked_bytes": 1496,
-    "template_instances": 249
+    "template_instances": 253
   },
   "flint.java.util.concurrent.locks.contracts": {
     "incremental_linked_bytes": 2535,

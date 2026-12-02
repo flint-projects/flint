@@ -1,7 +1,7 @@
 {
   "flint.java.io.closeable": {
     "incremental_linked_bytes": 2152,
-    "template_instances": 241
+    "template_instances": 245
   },
   "flint.java.io.flushable": {
     "incremental_linked_bytes": 792,
@@ -15,7 +15,7 @@
     "control": "tools/jdk-closure-controls/index-out-of-bounds-exception.d",
     "incremental_linked_bytes": 748,
     "template_compile": "separate",
-    "template_instances": 497
+    "template_instances": 505
   },
   "flint.java.lang.negativearraysizeexception": {
     "control": "tools/jdk-closure-controls/runtime-exception.d",
@@ -247,11 +247,11 @@
   },
   "flint.java.util.inputmismatchexception": {
     "incremental_linked_bytes": 7124,
-    "template_instances": 244
+    "template_instances": 246
   },
   "flint.java.util.eventobject": {
     "incremental_linked_bytes": 6895,
-    "template_instances": 260
+    "template_instances": 261
   },
   "flint.java.util.eventlistener": {
     "incremental_linked_bytes": 1062,
@@ -263,10 +263,10 @@
   },
   "flint.java.util.enumeration": {
     "incremental_linked_bytes": 8576,
-    "template_instances": 258
+    "template_instances": 262
   },
   "flint.java.util.stringtokenizer": {
     "incremental_linked_bytes": 12721,
-    "template_instances": 266
+    "template_instances": 268
   }
 }

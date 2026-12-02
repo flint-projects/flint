@@ -494,7 +494,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 16540,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 312
+    "template_instances": 316
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -846,7 +846,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 964,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 486
+    "template_instances": 494
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1010,7 +1010,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3551,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1145,7 +1145,7 @@
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
     "incremental_linked_bytes": 2862,
-    "template_instances": 494
+    "template_instances": 502
    }
   },
   "java-nio-buffers": {
@@ -1364,7 +1364,7 @@
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
     "incremental_linked_bytes": 7524,
-    "template_instances": 531
+    "template_instances": 539
    }
   },
   "java-nio-numeric-buffers": {
@@ -1467,7 +1467,7 @@
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
     "incremental_linked_bytes": 59959,
-    "template_instances": 728
+    "template_instances": 736
    }
   },
   "java-filetime": {
@@ -1494,7 +1494,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 13786,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 491
+    "template_instances": 499
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1618,7 +1618,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3507,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1687,7 +1687,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3754,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1830,7 +1830,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3930,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1863,7 +1863,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3947,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1933,7 +1933,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3947,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1966,7 +1966,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3965,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2075,7 +2075,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3402,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2109,7 +2109,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 4018,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2225,7 +2225,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3402,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2260,7 +2260,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3402,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2295,7 +2295,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3402,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2633,7 +2633,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 3586,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2668,7 +2668,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 4264,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 480
+    "template_instances": 488
    },
    "provisional": [
     "dmd_cold_seconds",
