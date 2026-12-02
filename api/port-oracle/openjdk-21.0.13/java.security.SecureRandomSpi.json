@@ -1,0 +1,13 @@
+{
+"schema":"flint.port-oracle/1",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.SecureRandomSpi",
+"bodies":{
+"java.security.SecureRandomSpi#engineGetParameters()":{"source":"9a35e525e47267b0183deb0415bd0e502fb27169b87cabda3a605f841d3196cb","cases":[
+{"args":[],"result":"null"}
+]},
+"java.security.SecureRandomSpi#engineReseed(SecureRandomParameters)":{"source":"9be92ea2b70d7d8b7405bd6f31c46e92dbe2e182087ec5e07a7a33d2d9d85b9f","cases":[
+{"args":["null"],"throws":"java.lang.UnsupportedOperationException"}
+]}
+}
+}

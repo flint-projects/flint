@@ -1,0 +1,27 @@
+{
+"schema":"flint.port-oracle/1",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.cert.CertificateFactorySpi",
+"bodies":{
+"java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream)":{"source":"9be92ea2b70d7d8b7405bd6f31c46e92dbe2e182087ec5e07a7a33d2d9d85b9f","cases":[
+{"args":["null"],"throws":"java.lang.UnsupportedOperationException"}
+]},
+"java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream,String)":{"source":"9be92ea2b70d7d8b7405bd6f31c46e92dbe2e182087ec5e07a7a33d2d9d85b9f","cases":[
+{"args":["null","s:"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:61"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:61 62 63"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:41 42 43"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:61 2d 62"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:72 77 78"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:72 77 2d 72 2d 2d 72 2d 2d"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:30"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:31 32 33"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:2d 31"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:20"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:e9 74 e9"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:d83d de00"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","s:d800"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","null"],"throws":"java.lang.UnsupportedOperationException"}
+]}
+}
+}

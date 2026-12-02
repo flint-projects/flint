@@ -117,3 +117,25 @@ The order changed on 2026-11-27 18:45Z: skeleton mode moves ahead of M3, because
     - M3, ninth part (seventh real emit, 2026-11-28): `--emit org.springframework.beans.factory --in-place --strip-pending` appended 6 skeletons to the existing module `flint.beans.factory` (`framework/beans/source/flint/beans/factory/package.d`, 160 lines: `BeanClassLoaderAware`, `BeanExpressionException`, `BeanFactoryUtils`, `BeanRegistrar`, `BeanRegistry`, `NamedBean`) from 10 deferred classes and interfaces. 4 rejected: two generic types (`BeanFactoryInitializer`, `SmartFactoryBean`), `CannotLoadBeanClassException` whose base `FatalBeanException` has no default constructor, and `InjectionPoint` on the unmapped `java.lang.annotation.Annotation`); 0 compile errors, 13 elements declared under porter provenance, 34 members pending and no placeholder. `dub test :beans` passes 14 modules on DMD and LDC; the `api`, `structural` and `quality` gates pass; `--gate porter --digests-only` finds 64 regions. The full gate remains red only on the same six corpus-divergence types; none is in this package.
 4. **M4 (was M3):** `equals`/`hashCode`/`toString`, records, builders, exception families and enums, filling bodies inside skeletons. Also the behaviour oracle (c) and the first `flint check --perf` rules (f).
 5. **M5:** body statement forms, one rule ID at a time, chosen by how many deferred elements each unlocks.
+   - M5, first part (Go porter, coordinator workstream W5, 2026-12-02).
+     - **The translator.** `tools/porter/internal/body` translates the C helper's `--bodies` syntax trees under rules B1–B21, which the rulebook's "Body forms" section states. Every translated body cites its rules in a `// port:translated` line. Bodies get `pure nothrow @nogc` inferred where their forms allow, on non-virtual members only. The compile check refuses a single body instead of dropping its type. Gate (c) is `--oracle`: goldens from the pinned Temurin go in `api/port-oracle/<upstream>-<tag>/<type>.json`, and a `port:oracle` unittest per body runs on DMD and LDC. A body without a passing replay stays pending.
+     - **Whole-JDK emit** (`--emit` every OpenJDK package, `--strip-pending --oracle --output`, 2.5 minutes on venus). It gives 213 skeletons in 239 modules with 0 compile errors, the same 213 as without bodies. 17 bodies are translated, and all 17 are oracle-verified on DMD and LDC: `PosixFilePermissions.isSet/isR/isW/isX`, the two `EncodedKeySpec.getFormat` overrides, and eleven `*Spi`, `KeyPairGenerator` and `FileStore` defaults that throw or return `null`. Those 17 use B1 (8), B2 (8), B11 (8), B3 (5), B12 (3), B5 (2) and B7 (2).
+     - **Refused in the emit.** 28 bodies don't compile:
+       - `java.sql.Date`/`Time` overrides of members the D `Date` lacks;
+       - `*Provider` constructors whose base has no default constructor in D;
+       - `Console`'s constructor, whose class doesn't implement `Flushable`.
+
+       4 bodies have no oracle: 2 constructors, a `byte[]` parameter and a String parameter the oracle would sample as `null`.
+     - **Yield over every deferred JDK type** (`--body-yield`, with R1 prediction). Of 1,763 bodies whose member otherwise declares, 140 translate: 122 instance, 12 static and 6 constructors. By rule: B2 72, B1 71, B11 53, B3 38, B12 35, B5 10, B7 4, B4 3, B6 3, B18 3, B19 3, B14 2, B17 1, B21 1. The first refusal per body, in order:
+       - instance calls through a reference other than `this`, 380 (R8's `null` receiver, plus mostly unmapped callee types);
+       - calls to members that are themselves pending, 218;
+       - signatures adapted by R5 or R23, 68;
+       - generic types, 64;
+       - `super(...)` and `this(...)`, 61;
+       - unmapped callees, 57;
+       - `synchronized`, 47;
+       - chained calls, 40;
+       - `try`, 27.
+
+       Most static bodies are blocked by unported JDK internals (`LocaleProviderAdapter`, `GetInstance.Instance`), so the yield grows with W3/W4's mapped types as much as with new forms.
+     - **Also fixed:** a Java `native` method is now pending instead of a bare D prototype, which compiled but left an undefined symbol for every link of its module.
