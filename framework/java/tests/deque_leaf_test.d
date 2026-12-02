@@ -358,3 +358,27 @@ unittest
     assert(reversed.size() == deque.size() && reversed.contains(2));
     assert(reversed.toString() == "[3, 2]");
 }
+
+@("Deque.reversed walks Iterable.forEach in reversed order and rejects a null action")
+unittest
+{
+    import flint.java.lang : NullPointerException;
+    import flint.java.util.function_.consumer : Consumer;
+    import std.exception : assertThrown;
+
+    Deque!int deque = new TestDeque!int();
+    deque.addLast(1);
+    deque.addLast(2);
+    deque.addLast(3);
+    auto reversed = deque.reversed();
+
+    int[] seen;
+    reversed.forEach(Consumer!int.of((int e) { seen ~= e; }));
+    assert(seen == [3, 2, 1]);
+    seen = null;
+    reversed.forEach((int e) { seen ~= e; });
+    assert(seen == [3, 2, 1]);
+
+    assertThrown!NullPointerException(reversed.forEach(cast(Consumer!int) null));
+    assertThrown!NullPointerException(reversed.forEach(cast(void delegate(int) @safe) null));
+}

@@ -28,7 +28,7 @@
 module flint.java.util.deque;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : javaEquals, valueOf;
+import flint.java.lang : Iterable, javaEquals, valueOf;
 import flint.java.util : Collection, Iterator;
 import flint.java.util.queue : Queue;
 
@@ -186,11 +186,7 @@ private abstract class DequeViewBase(T) : Deque!T
         return result;
     }
 
-    void forEach(void delegate(T) @safe action)
-    {
-        for (auto it = iterator(); it.hasNext();)
-            action(it.next());
-    }
+    mixin Iterable!T.Defaults;
 
     int opApply(scope int delegate(T) @safe dg)
     {
