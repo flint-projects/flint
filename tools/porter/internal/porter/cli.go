@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime/debug"
 	"sort"
 	"strings"
 
@@ -252,6 +253,8 @@ type EmitOptions struct {
 	Output       string // --output DIR, or "" for --in-place
 	InPlace      bool
 	StripPending bool
+	// Oracle lands a translated body only when its Temurin replay passes on DMD and LDC (needs --translate-bodies).
+	Oracle bool
 }
 
 // EmitMain is skeletons.emit_main.
@@ -272,7 +275,11 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 	places := map[string]Place{}
 	var result *EmitResult
 	var problems []Problem
-	for attempt := 0; attempt < 6; attempt++ {
+	attempts := 6
+	if opts.Oracle {
+		attempts = 16
+	}
+	for attempt := 0; attempt < attempts; attempt++ {
 		var batch []string
 		for _, t := range types {
 			if _, ok := dropped[t]; !ok {
@@ -291,7 +298,20 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 		problems = p.CompileCheck(result, scratch)
 		culprits := false
 		for _, pr := range problems {
-			culprits = culprits || len(pr.Culprits) > 0
+			culprits = culprits || len(pr.Culprits) > 0 || len(pr.Bodies) > 0
+			for _, b := range pr.Bodies {
+				p.U.Bodies.Refuse(b[0], "does not compile ("+pr.Compiler+"): "+b[1])
+			}
+		}
+		if len(problems) == 0 && opts.Oracle {
+			root := p.U.Root
+			if !opts.InPlace {
+				root = opts.Output
+			}
+			if p.Oracle(result, scratch, OracleOptions{GoldenRoot: root}, p.Log) {
+				continue // replays added or bodies refused: derive again
+			}
+			break
 		}
 		if len(problems) == 0 || !culprits {
 			break
@@ -347,6 +367,9 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 		Set("modules", len(result.Files)).Set("declared", declared).Set("openBodies", openBodies).
 		Set("rows", rowCount).Set("pending", pendingCount).Set("rejected", rejected).
 		Set("compileErrors", compileErrors).Set("keptRegions", keptAny)
+	if p.U.Bodies != nil {
+		summary.Set("translatedBodies", p.U.Bodies.Report(result.Files))
+	}
 	fmt.Fprintln(stdout, py.Dumps(summary, 1, false, false))
 	if len(problems) > 0 {
 		fmt.Fprintln(stderr, "error: the skeletons do not compile; nothing written")
@@ -531,6 +554,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				fmt.Fprintf(stderr, "Traceback (most recent call last):\nporter_gate.EnvironmentProblem: %s\n", e.Msg)
 			} else {
 				fmt.Fprintf(stderr, "Traceback (most recent call last):\n%v\n", r)
+				if os.Getenv("FLINT_PORTER_STACK") != "" {
+					stderr.Write(debug.Stack())
+				}
 			}
 			status = 1
 		}
@@ -539,7 +565,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	var emit, only, probes, newPackages, syncPackages, pipelinePackages []string
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
-	var compare, yield, inPlace, strip, predict, dryRun bool
+	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle bool
 	modes := 0
 	fail := func(msg string) int {
 		fmt.Fprint(stderr, usage)
@@ -597,6 +623,12 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			predict = true
 		case "--dry-run":
 			dryRun = true
+		case "--translate-bodies":
+			translateBodies = true
+		case "--body-yield":
+			bodyYield = true
+		case "--oracle":
+			oracle, translateBodies = true, true
 		default:
 			return fail("unrecognized arguments: " + a)
 		}
@@ -633,7 +665,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		return 0
 	}
 	for _, on := range []bool{compare, render != "", yield, len(emit) > 0 || (pipeline && len(pipelinePackages) > 0),
-		renderEach != "", len(newPackages) > 0} {
+		renderEach != "", len(newPackages) > 0, bodyYield} {
 		if on {
 			modes++
 		}
@@ -664,6 +696,16 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		return NewPackagesMain(u, p.Helper, root, NewPackagesOptions{Prefixes: newPackages, DryRun: dryRun}, stdout,
 			stderr)
 	}
+	if translateBodies || bodyYield {
+		u.Bodies = NewBodyTranslator(helper)
+		if !u.Bodies.Supported() {
+			fmt.Fprintln(stderr, "error: the helper has no --bodies mode; rebuild tools/port-spring")
+			return 2
+		}
+	}
+	if bodyYield {
+		return p.BodyYield(project, jsonPath, stdout)
+	}
 	if len(emit) > 0 {
 		if !pipeline && (output != "") == inPlace {
 			return fail("--emit needs exactly one of --output DIR and --in-place")
@@ -677,8 +719,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs,
 				Commit: commitMessage}, stdout, stderr)
 		}
-		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip},
-			stdout, stderr)
+		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
+			Oracle: oracle}, stdout, stderr)
 	}
 	if pipeline {
 		return p.Pipeline(PipelineOptions{Packages: pipelinePackages, Jobs: jobs, Commit: commitMessage}, stdout, stderr)

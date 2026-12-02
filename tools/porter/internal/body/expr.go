@@ -1,0 +1,806 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package body
+
+import (
+	"strconv"
+	"strings"
+)
+
+// expr is a translated expression: its D text and Java type. atom marks text that needs no parentheses as an
+// operand; konst holds an integral constant's value.
+type expr struct {
+	text  string
+	t     JType
+	atom  bool
+	konst *int64
+}
+
+func paren(e expr) string {
+	if e.atom {
+		return e.text
+	}
+	return "(" + e.text + ")"
+}
+
+func konst(v int64) *int64 { return &v }
+
+var dKeywords = func() map[string]bool {
+	m := map[string]bool{}
+	for _, w := range strings.Fields(`abstract alias align asm assert auto body bool break byte case cast catch cdouble
+cent cfloat char class const continue creal dchar debug default delegate delete deprecated do double else enum export
+extern false final finally float for foreach foreach_reverse function goto idouble if ifloat immutable import in inout
+int interface invariant ireal is lazy long macro mixin module new nothrow null out override package pragma private
+protected public pure real ref return scope shared short static struct super switch synchronized template this throw
+true try typeid typeof ubyte ucent uint ulong union unittest ushort version void wchar while with`) {
+		m[w] = true
+	}
+	return m
+}()
+
+// dName is the porter's DName (R19): `$` becomes `_`, a D keyword takes a trailing underscore.
+func dName(name string) string {
+	name = strings.ReplaceAll(name, "$", "_")
+	if dKeywords[name] {
+		return name + "_"
+	}
+	return name
+}
+
+func (t *translator) expr(n *Node) expr {
+	switch n.K {
+	case "parenthesized_expression":
+		e := t.expr(n.Kids()[0])
+		return expr{text: paren(e), t: e.t, atom: true, konst: e.konst}
+	case "decimal_integer_literal", "hex_integer_literal", "octal_integer_literal", "binary_integer_literal":
+		t.use(B2)
+		v, long, err := integral(n.Text())
+		if err != nil {
+			refuse("literal", "%v", err)
+		}
+		if long {
+			return expr{text: intD(v, true), t: TLong, atom: v >= 0, konst: konst(v)}
+		}
+		return expr{text: intD(v, false), t: TInt, atom: v >= 0, konst: konst(v)}
+	case "decimal_floating_point_literal", "hex_floating_point_literal":
+		t.use(B2)
+		v, isFloat, err := floating(n.Text())
+		if err != nil {
+			refuse("literal", "%v", err)
+		}
+		if isFloat {
+			return expr{text: floatD(v, true), t: TFloat, atom: true}
+		}
+		return expr{text: floatD(v, false), t: TDouble, atom: true}
+	case "true", "false":
+		t.use(B2)
+		return expr{text: n.K, t: TBoolean, atom: true}
+	case "null_literal":
+		t.use(B2)
+		return expr{text: "null", t: TNull, atom: true}
+	case "character_literal":
+		t.use(B2)
+		u, err := charValue(n.Text())
+		if err != nil {
+			refuse("literal", "%v", err)
+		}
+		return expr{text: charD(u), t: TChar, atom: true, konst: konst(int64(u))}
+	case "string_literal":
+		t.use(B2)
+		text := n.Text()
+		if strings.HasPrefix(text, `"""`) {
+			refuse("text block", "")
+		}
+		units, err := javaString(text[1 : len(text)-1])
+		if err != nil {
+			refuse("literal", "%v", err)
+		}
+		return expr{text: stringD(utf8Of(units)), t: TString, atom: true}
+	case "identifier":
+		return t.name(n.Text())
+	case "this":
+		t.use(B3)
+		if t.member.Static || t.member.This == "" {
+			refuse("this in a static member", "")
+		}
+		t.receiver = true
+		return expr{text: "this", t: JType{Kind: Ref, Name: t.member.This}, atom: true}
+	case "object_creation_expression":
+		t.use(B12)
+		return t.newObject(n)
+	case "field_access":
+		return t.fieldAccess(n)
+	case "binary_expression":
+		return t.binary(n)
+	case "unary_expression":
+		return t.unary(n)
+	case "ternary_expression":
+		return t.ternary(n)
+	case "cast_expression":
+		return t.cast(n)
+	case "method_invocation":
+		return t.call(n)
+	case "update_expression":
+		refuse("++/-- inside an expression", "")
+	case "assignment_expression":
+		refuse("assignment inside an expression", "")
+	}
+	refuse("expression "+n.K, "")
+	return expr{}
+}
+
+// name reads a simple name: a local or parameter, else a field of the class (B3).
+func (t *translator) name(java string) expr {
+	t.use(B3)
+	if l := t.lookup(java); l != nil {
+		return expr{text: l.d, t: l.t, atom: true}
+	}
+	v, err := t.env.Field(java)
+	must(err)
+	return t.fieldRead(v)
+}
+
+func (t *translator) fieldRead(v *Var) expr {
+	if v.Member != "" {
+		t.refs[v.Member] = true
+	}
+	if v.Static && !v.Final {
+		t.attrs.Pure = false
+	}
+	if !v.Static && t.member.Static {
+		refuse("instance field from a static member", "%s", v.D)
+	}
+	if !v.Static {
+		t.receiver = true
+	}
+	return expr{text: v.D, t: v.Type, atom: true}
+}
+
+func (t *translator) fieldAccess(n *Node) expr {
+	object, field := n.Field("object"), n.Field("field")
+	t.use(B3)
+	switch object.K {
+	case "this":
+		if t.member.Static {
+			refuse("this in a static member", "")
+		}
+		v, err := t.env.Field(field.Text())
+		must(err)
+		if v.Static {
+			refuse("this.static", "")
+		}
+		return t.fieldRead(v)
+	case "identifier", "scoped_identifier", "field_access":
+		if t.variable(object) {
+			e := t.expr(object)
+			if e.t.Kind == Array && field.Text() == "length" {
+				t.adapted["R26"] = true // a null array's length is 0 in D, NullPointerException in Java
+				return expr{text: "cast(int) " + paren(e) + ".length", t: TInt}
+			}
+			refuse("field of a reference", "%s.%s", object.Text(), field.Text())
+		}
+		if typeID, ok := t.env.TypeName(dotted(object)); ok {
+			v, err := t.env.StaticField(typeID, field.Text())
+			must(err)
+			return t.fieldRead(v)
+		}
+	}
+	refuse("field access", "%s", n.Text())
+	return expr{}
+}
+
+// variable reports whether a name or field access denotes a variable (a local, parameter or field of the class),
+// not a type.
+func (t *translator) variable(n *Node) bool {
+	switch n.K {
+	case "identifier":
+		if t.lookup(n.Text()) != nil {
+			return true
+		}
+		_, err := t.env.Field(n.Text())
+		return err == nil
+	case "field_access":
+		return n.Field("object").K == "this" || t.variable(n.Field("object"))
+	}
+	return false
+}
+
+// dotted is a name or field access chain as Java writes it ("java.lang.Integer").
+func dotted(n *Node) string {
+	switch n.K {
+	case "identifier", "type_identifier":
+		return n.Text()
+	case "field_access", "scoped_identifier", "scoped_type_identifier":
+		var parts []string
+		for _, c := range n.Kids() {
+			parts = append(parts, dotted(c))
+		}
+		return strings.Join(parts, ".")
+	}
+	return n.Text()
+}
+
+// ---- conversions ----
+
+// convert translates an expression in an assignment, return or argument context to a target type (JLS 5.2):
+// identity, primitive widening, an int constant narrowed to byte, short or char, null to a reference.
+func (t *translator) convert(n *Node, target JType, context string) string {
+	e := t.expr(n)
+	return t.coerce(e, target, context)
+}
+
+func (t *translator) coerce(e expr, target JType, context string) string {
+	switch {
+	case e.t.Is(target):
+		return e.text
+	case target.Numeric() && e.t.Numeric() && Widens(e.t, target):
+		return e.text
+	case target.Numeric() && e.t.Kind == Prim && e.t.Name == "int" && e.konst != nil && context != "argument":
+		if fits(*e.konst, target) {
+			return "cast(" + PrimD[target.Name] + ") " + paren(e)
+		}
+	case target.Reference() && e.t.Kind == Null:
+		if target.Kind == Str {
+			refuse("null String", "R26: a null String %s", context)
+		}
+		return "null"
+	}
+	refuse("conversion", "%s to %s in %s", e.t, target, context)
+	return ""
+}
+
+func fits(v int64, t JType) bool {
+	switch t.Name {
+	case "byte":
+		return v >= -128 && v <= 127
+	case "short":
+		return v >= -32768 && v <= 32767
+	case "char":
+		return v >= 0 && v <= 0xffff
+	case "int", "long", "float", "double":
+		return true
+	}
+	return false
+}
+
+// ---- operators ----
+
+func (t *translator) binary(n *Node) expr {
+	op := n.Field("operator").K
+	if op == "+" {
+		l, r := t.expr(n.Field("left")), t.expr(n.Field("right"))
+		if l.t.Kind == Str || r.t.Kind == Str {
+			return t.concat(l, r)
+		}
+		return t.arithmetic(op, l, r)
+	}
+	switch op {
+	case "&&", "||":
+		t.use(B5)
+		l, r := t.expr(n.Field("left")), t.expr(n.Field("right"))
+		if !l.t.Bool() || !r.t.Bool() {
+			refuse("logical operator", "on %s and %s", l.t, r.t)
+		}
+		return expr{text: paren(l) + " " + op + " " + paren(r), t: TBoolean}
+	}
+	l, r := t.expr(n.Field("left")), t.expr(n.Field("right"))
+	switch op {
+	case "-", "*", "/", "%":
+		return t.arithmetic(op, l, r)
+	case "<", "<=", ">", ">=":
+		t.use(B5)
+		if !l.t.Numeric() || !r.t.Numeric() {
+			refuse("comparison", "of %s and %s", l.t, r.t)
+		}
+		return expr{text: paren(l) + " " + op + " " + paren(r), t: TBoolean}
+	case "==", "!=":
+		t.use(B5)
+		return t.equality(op, l, r)
+	case "&", "|", "^":
+		t.use(B17)
+		switch {
+		case l.t.Bool() && r.t.Bool():
+			return expr{text: "cast(bool) (" + paren(l) + " " + op + " " + paren(r) + ")", t: TBoolean}
+		case l.t.Integral() && r.t.Integral():
+			return expr{text: paren(l) + " " + op + " " + paren(r), t: Promote(l.t, r.t)}
+		}
+		refuse("bitwise operator", "on %s and %s", l.t, r.t)
+	case "<<", ">>", ">>>":
+		return t.shift(op, l, r)
+	}
+	refuse("operator "+op, "")
+	return expr{}
+}
+
+func (t *translator) arithmetic(op string, l, r expr) expr {
+	t.use(B4)
+	if !l.t.Numeric() || !r.t.Numeric() {
+		refuse("arithmetic", "%s on %s and %s", op, l.t, r.t)
+	}
+	result := Promote(l.t, r.t)
+	if (op == "/" || op == "%") && result.Integral() {
+		if r.konst == nil || *r.konst == 0 || *r.konst == -1 {
+			refuse("integer division by a variable", "B20 needs Flint's helper")
+		}
+	}
+	return expr{text: paren(l) + " " + op + " " + paren(r), t: result}
+}
+
+func (t *translator) shift(op string, l, r expr) expr {
+	t.use(B13)
+	if !l.t.Integral() || !r.t.Integral() {
+		refuse("shift", "of %s by %s", l.t, r.t)
+	}
+	result := Unary(l.t)
+	bits := int64(31)
+	if result.Name == "long" {
+		bits = 63
+	}
+	left := paren(l)
+	if op == ">>>" && result.Name == "int" && l.t.Name != "int" {
+		left = "(cast(int) " + paren(l) + ")"
+	}
+	distance := paren(r)
+	if r.konst == nil || *r.konst < 0 || *r.konst > bits {
+		if r.konst != nil {
+			distance = strconv.FormatInt(*r.konst&bits, 10)
+		} else {
+			distance = "(" + paren(r) + " & " + strconv.FormatInt(bits, 10) + ")"
+		}
+	}
+	return expr{text: left + " " + op + " " + distance, t: result}
+}
+
+func (t *translator) equality(op string, l, r expr) expr {
+	switch {
+	case l.t.Numeric() && r.t.Numeric(), l.t.Bool() && r.t.Bool():
+		return expr{text: paren(l) + " " + op + " " + paren(r), t: TBoolean}
+	case (l.t.Kind == Ref || l.t.Kind == Null) && (r.t.Kind == Ref || r.t.Kind == Null):
+		if l.t.Kind == Null && r.t.Kind == Null {
+			refuse("null == null", "")
+		}
+		dop := "is"
+		if op == "!=" {
+			dop = "!is"
+		}
+		return expr{text: paren(l) + " " + dop + " " + paren(r), t: TBoolean}
+	}
+	refuse("equality", "%s %s %s", l.t, op, r.t)
+	return expr{}
+}
+
+// concat is B19: string concatenation of String operands. A null D string is empty (R26), so Java's "null" text
+// for a null String operand is out of reach and such operands are refused unless they are literals.
+func (t *translator) concat(l, r expr) expr {
+	t.use(B19)
+	for _, e := range []expr{l, r} {
+		if e.t.Kind != Str {
+			refuse("string conversion", "of %s", e.t)
+		}
+	}
+	t.attrs.NoGC = false
+	return expr{text: paren(l) + " ~ " + paren(r), t: TString}
+}
+
+func (t *translator) unary(n *Node) expr {
+	op := n.Field("operator").K
+	operand := n.Field("operand")
+	if op == "-" && operand.K == "decimal_integer_literal" {
+		text := strings.ReplaceAll(operand.Text(), "_", "")
+		if text == "2147483648" {
+			t.use(B2)
+			return expr{text: "int.min", t: TInt, atom: true, konst: konst(-2147483648)}
+		}
+		if strings.EqualFold(text, "9223372036854775808l") {
+			t.use(B2)
+			return expr{text: "long.min", t: TLong, atom: true, konst: konst(-9223372036854775808)}
+		}
+	}
+	e := t.expr(operand)
+	switch op {
+	case "!":
+		t.use(B5)
+		if !e.t.Bool() {
+			refuse("!", "on %s", e.t)
+		}
+		return expr{text: "!" + paren(e), t: TBoolean}
+	case "-", "+":
+		t.use(B4)
+		if !e.t.Numeric() {
+			refuse(op, "on %s", e.t)
+		}
+		var k *int64
+		if e.konst != nil {
+			v := *e.konst
+			if op == "-" {
+				v = -v
+			}
+			k = konst(v)
+		}
+		if op == "+" {
+			return expr{text: e.text, t: Unary(e.t), atom: e.atom, konst: k}
+		}
+		return expr{text: "-" + paren(e), t: Unary(e.t), konst: k}
+	case "~":
+		t.use(B17)
+		if !e.t.Integral() {
+			refuse("~", "on %s", e.t)
+		}
+		return expr{text: "~" + paren(e), t: Unary(e.t)}
+	}
+	refuse("unary "+op, "")
+	return expr{}
+}
+
+// ternary is B6: the operand types decide the result type (JLS 15.25); a branch of another type is cast to it.
+func (t *translator) ternary(n *Node) expr {
+	t.use(B6)
+	c := t.expr(n.Field("condition"))
+	if !c.t.Bool() {
+		refuse("condition", "not boolean")
+	}
+	a, b := t.expr(n.Field("consequence")), t.expr(n.Field("alternative"))
+	var result JType
+	switch {
+	case a.t.Is(b.t):
+		result = a.t
+	case a.t.Numeric() && b.t.Numeric():
+		switch {
+		case narrowConstant(a.t, b):
+			result = a.t
+		case narrowConstant(b.t, a):
+			result = b.t
+		case (a.t.Name == "byte" && b.t.Name == "short") || (a.t.Name == "short" && b.t.Name == "byte"):
+			result = TShort
+		default:
+			result = Promote(a.t, b.t)
+		}
+	case a.t.Kind == Null && b.t.Kind == Ref:
+		result = b.t
+	case b.t.Kind == Null && a.t.Kind == Ref:
+		result = a.t
+	default:
+		refuse("conditional", "of %s and %s", a.t, b.t)
+	}
+	side := func(e expr) string {
+		if e.t.Is(result) || e.t.Kind == Null {
+			return paren(e)
+		}
+		return "cast(" + PrimD[result.Name] + ") " + paren(e)
+	}
+	return expr{text: paren(c) + " ? " + side(a) + " : " + side(b), t: result}
+}
+
+// narrowConstant: one operand is byte, short or char and the other an int constant it can hold (JLS 15.25).
+func narrowConstant(narrow JType, other expr) bool {
+	return (narrow.Name == "byte" || narrow.Name == "short" || narrow.Name == "char") && other.t.Name == "int" &&
+		other.konst != nil && fits(*other.konst, narrow)
+}
+
+// cast is B14: primitive casts. Floating to integral needs Java's saturation and is refused until Flint's helper
+// exists; the rest truncate or widen as D does.
+func (t *translator) cast(n *Node) expr {
+	t.use(B14)
+	types := n.Fields("type")
+	if len(types) != 1 {
+		refuse("intersection cast", "")
+	}
+	target, ok := ParsePrimitive(types[0].Text())
+	if !ok || target.Kind == Void {
+		refuse("reference cast", "(%s)", types[0].Text())
+	}
+	e := t.expr(n.Field("value"))
+	if !e.t.Numeric() || !target.Numeric() {
+		if e.t.Bool() && target.Bool() {
+			return e
+		}
+		refuse("cast", "%s to %s", e.t, target)
+	}
+	if e.t.Floating() && target.Integral() {
+		refuse("floating to integral cast", "B14 needs Java's saturation")
+	}
+	var k *int64
+	if e.konst != nil && target.Integral() {
+		v := *e.konst
+		switch target.Name {
+		case "byte":
+			v = int64(int8(v))
+		case "short":
+			v = int64(int16(v))
+		case "char":
+			v = int64(uint16(v))
+		case "int":
+			v = int64(int32(v))
+		}
+		k = konst(v)
+	}
+	return expr{text: "cast(" + PrimD[target.Name] + ") " + paren(e), t: target, konst: k}
+}
+
+// ---- assignment ----
+
+var compound = map[string]string{"+=": "+", "-=": "-", "*=": "*", "/=": "/", "%=": "%", "&=": "&", "|=": "|",
+	"^=": "^", "<<=": "<<", ">>=": ">>", ">>>=": ">>>"}
+
+// target is an assignable place: a local, parameter or field of the class.
+func (t *translator) target(n *Node) expr {
+	switch n.K {
+	case "identifier":
+		if l := t.lookup(n.Text()); l != nil {
+			return expr{text: l.d, t: l.t, atom: true}
+		}
+		v, err := t.env.Field(n.Text())
+		must(err)
+		return t.fieldWrite(v)
+	case "field_access":
+		if n.Field("object").K == "this" && !t.member.Static {
+			v, err := t.env.Field(n.Field("field").Text())
+			must(err)
+			if v.Static {
+				refuse("this.static", "")
+			}
+			return t.fieldWrite(v)
+		}
+	}
+	refuse("assignment target", "%s", n.K)
+	return expr{}
+}
+
+func (t *translator) fieldWrite(v *Var) expr {
+	if v.Final && !t.member.Ctor {
+		refuse("final field write", "%s", v.D)
+	}
+	if v.Final && v.Static {
+		refuse("static final write", "%s", v.D)
+	}
+	e := t.fieldRead(v)
+	if v.Static {
+		t.attrs.Pure = false
+	}
+	return e
+}
+
+func (t *translator) assignment(n *Node) expr {
+	t.use(B9)
+	op := n.Field("operator").K
+	left := t.target(n.Field("left"))
+	if op == "=" {
+		return expr{text: left.text + " = " + t.convert(n.Field("right"), left.t, "assignment"), t: left.t}
+	}
+	binop := compound[op]
+	r := t.expr(n.Field("right"))
+	switch binop {
+	case "+":
+		if left.t.Kind == Str {
+			t.concat(left, r)
+			return expr{text: left.text + " ~= " + paren(r), t: TString}
+		}
+		fallthrough
+	case "-", "*", "/", "%":
+		t.arithmetic(binop, left, r)
+	case "&", "|", "^":
+		t.use(B17)
+		if left.t.Bool() && r.t.Bool() {
+			break
+		}
+		if !left.t.Integral() || !r.t.Integral() {
+			refuse("compound "+op, "on %s and %s", left.t, r.t)
+		}
+	case "<<", ">>", ">>>":
+		s := t.shift(binop, left, r)
+		_, distance, _ := strings.Cut(s.text, binop+" ")
+		if binop == ">>>" && left.t.Name != "int" && left.t.Name != "long" {
+			refuse("compound >>>", "on %s", left.t)
+		}
+		return expr{text: left.text + " " + op + " " + distance, t: left.t}
+	}
+	if !left.t.Numeric() && !left.t.Bool() {
+		refuse("compound "+op, "on %s", left.t)
+	}
+	if left.t.Integral() && r.t.Floating() {
+		refuse("compound "+op, "floating into integral needs Java's saturation")
+	}
+	return expr{text: left.text + " " + op + " " + paren(r), t: left.t}
+}
+
+func (t *translator) update(n *Node) expr {
+	t.use(B9)
+	var op string
+	var operand *Node
+	prefix := false
+	for i, c := range n.C {
+		if !c.Named() && (c.K == "++" || c.K == "--") {
+			op = c.K
+			prefix = i == 0
+		} else if c.Named() {
+			operand = c
+		}
+	}
+	e := t.target(operand)
+	if !e.t.Numeric() {
+		refuse(op, "on %s", e.t)
+	}
+	if prefix {
+		return expr{text: op + e.text, t: e.t}
+	}
+	return expr{text: e.text + op, t: e.t}
+}
+
+// ---- calls ----
+
+func (t *translator) args(n *Node) []expr {
+	var out []expr
+	for _, a := range n.Field("arguments").Kids() {
+		out = append(out, t.expr(a))
+	}
+	return out
+}
+
+// call is B12: a call of the class's own method or a mapped method of another type, resolved as Java resolves
+// overloads (strict then loose invocation, most specific).
+func (t *translator) call(n *Node) expr {
+	t.use(B12)
+	if n.Field("type_arguments") != nil {
+		refuse("explicit type arguments", "")
+	}
+	name := n.Field("name").Text()
+	object := n.Field("object")
+	var callees []*Callee
+	var err error
+	switch {
+	case object == nil:
+		callees, err = t.env.Methods("", name, false)
+	case object.K == "this":
+		callees, err = t.env.Methods("", name, false)
+		var inst []*Callee
+		for _, c := range callees {
+			if !c.Static {
+				inst = append(inst, c)
+			}
+		}
+		callees = inst
+	case object.K == "identifier" || object.K == "field_access" || object.K == "scoped_identifier":
+		if object.K == "identifier" && t.lookup(object.Text()) != nil {
+			refuse("instance call on a reference", "%s.%s", object.Text(), name)
+		}
+		typeID, ok := t.env.TypeName(dotted(object))
+		if !ok {
+			refuse("instance call on a reference", "%s.%s", object.Text(), name)
+		}
+		if typeID == "java.util.Objects" && (name == "requireNonNull") {
+			refuse("Objects.requireNonNull as an expression", "")
+		}
+		callees, err = t.env.Methods(typeID, name, true)
+	default:
+		refuse("call on "+object.K, "")
+	}
+	must(err)
+	args := t.args(n)
+	c := t.choose(name, callees, args)
+	if c.Unmapped != "" {
+		refuse("unmapped callee", "%s", c.Unmapped)
+	}
+	if !c.Static && t.member.Static {
+		refuse("instance method from a static member", "%s", name)
+	}
+	if !c.Static {
+		t.receiver = true
+	}
+	if c.Member != "" {
+		t.refs[c.Member] = true
+	}
+	t.attrs = t.attrs.Meet(c.Attrs)
+	texts := make([]string, len(args))
+	for i, a := range args {
+		texts[i] = t.coerce(a, c.Params[i], "argument")
+	}
+	return expr{text: c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
+}
+
+// invocable reports whether an argument converts to a parameter by method invocation conversion, without boxing.
+func invocable(a, p JType) bool {
+	switch {
+	case a.Is(p):
+		return true
+	case a.Numeric() && p.Numeric():
+		return Widens(a, p)
+	case a.Kind == Null:
+		return p.Reference() && p.Kind != Str
+	}
+	return false
+}
+
+func (t *translator) choose(name string, callees []*Callee, args []expr) *Callee {
+	var applicable []*Callee
+	for _, c := range callees {
+		if c.Varargs || len(c.Params) != len(args) {
+			continue
+		}
+		ok := true
+		for i, a := range args {
+			if !invocable(a.t, c.Params[i]) {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			applicable = append(applicable, c)
+		}
+	}
+	if len(applicable) == 0 {
+		for _, c := range callees {
+			if c.Varargs {
+				refuse("varargs call", "%s", name)
+			}
+		}
+		types := make([]string, len(args))
+		for i, a := range args {
+			types[i] = a.t.String()
+		}
+		refuse("unresolved call", "%s(%s) among %d overloads", name, strings.Join(types, ","), len(callees))
+	}
+	var best []*Callee
+	for _, c := range applicable {
+		most := true
+		for _, o := range applicable {
+			if o == c {
+				continue
+			}
+			for i := range c.Params {
+				if !invocable(c.Params[i], o.Params[i]) {
+					most = false
+					break
+				}
+			}
+			if !most {
+				break
+			}
+		}
+		if most {
+			best = append(best, c)
+		}
+	}
+	if len(best) != 1 {
+		refuse("ambiguous call", "%s", name)
+	}
+	return best[0]
+}
+
+// newObject is a `new X(args)` of a mapped constructor (B11 throws it).
+func (t *translator) newObject(n *Node) expr {
+	if n.Field("type_arguments") != nil || firstKind(n, "class_body") != nil {
+		refuse("anonymous class", "")
+	}
+	typeText := n.Field("type").Text()
+	typeID, ok := t.env.TypeName(typeText)
+	if !ok {
+		refuse("new of an unknown type", "%s", typeText)
+	}
+	callees, err := t.env.Constructors(typeID)
+	must(err)
+	args := t.args(n)
+	c := t.choose("new "+typeText, callees, args)
+	if c.Unmapped != "" {
+		refuse("unmapped constructor", "%s", c.Unmapped)
+	}
+	t.attrs = t.attrs.Meet(c.Attrs)
+	t.attrs.NoGC = false
+	texts := make([]string, len(args))
+	for i, a := range args {
+		texts[i] = t.coerce(a, c.Params[i], "argument")
+	}
+	return expr{text: "new " + c.D + "(" + strings.Join(texts, ", ") + ")", t: JType{Kind: Ref, Name: typeID}}
+}
+
+// charValue is a Java char literal's UTF-16 unit.
+func charValue(text string) (uint16, error) {
+	units, err := javaString(text[1 : len(text)-1])
+	if err != nil {
+		return 0, err
+	}
+	if len(units) != 1 {
+		return 0, strconv.ErrSyntax
+	}
+	return units[0], nil
+}

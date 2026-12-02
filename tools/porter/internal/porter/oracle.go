@@ -1,0 +1,523 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+
+	"flint/tools/porter/internal/body"
+)
+
+// The body oracle's run (porter-plan gate (c)): goldens recorded on the pinned Temurin under
+// api/port-oracle/<upstream>-<tag>/<type>.json, a `port:oracle` unittest per body generated beside its type, and a
+// runner that executes exactly those unittests on DMD and LDC. With --oracle, a translated body lands only when its
+// replay passes on both.
+
+// OracleJava is the pinned Java runtime under the API cache.
+const OracleJava = "temurin-jdk-21.0.13+9"
+
+type oracleInfo struct {
+	element, typeID, project, tag string
+	name                          string // Java's method name
+	dClass, dMember               string
+	static, receiver, ctor        bool
+	params                        []body.JType
+	returns                       body.JType
+	digest                        string
+}
+
+type replayText struct {
+	text    string
+	imports [][2]string // (name, symbol)
+}
+
+func (b *BodyTranslator) remember(ctx *context, s *sibling, res *body.Result, file *body.File) {
+	if s == nil {
+		return
+	}
+	ast := file.Find(s.line(), s.name())
+	info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
+		name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
+		receiver: res.Receiver, ctor: s.ctor, params: s.params, returns: s.returns, digest: body.SourceDigest(ast)}
+	b.mu.Lock()
+	b.info[s.element] = info
+	b.mu.Unlock()
+}
+
+// replays is the unittest text Derive appends after a type: one block per generated body with a replay.
+func (b *BodyTranslator) replays(ctx *context) string {
+	var elements []string
+	for el := range ctx.generated {
+		elements = append(elements, el)
+	}
+	sort.Strings(elements)
+	var out strings.Builder
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, el := range elements {
+		r := b.replay[el]
+		if r == nil {
+			continue
+		}
+		for _, imp := range r.imports {
+			ctx.scope.Used.Set(imp[0], imp[1])
+		}
+		out.WriteString("\n\n" + r.text)
+	}
+	return out.String()
+}
+
+// oracleable is "" when the oracle can sample and compare a body, else why not.
+func oracleable(i *oracleInfo) string {
+	switch {
+	case i.ctor:
+		return "a constructor"
+	case !i.static && i.receiver:
+		return "an instance body that reads its object"
+	case !body.Comparable(i.returns):
+		return "a result of type " + i.returns.String()
+	}
+	for _, p := range i.params {
+		if !body.Sampleable(p) {
+			return "a parameter of type " + p.String()
+		}
+	}
+	return ""
+}
+
+func (p *Porter) goldenPath(root string, i *oracleInfo) string {
+	return filepath.Join(root, "api", "port-oracle", i.project+"-"+i.tag, i.typeID+".json")
+}
+
+func readGolden(path string) *body.GoldenFile {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var g body.GoldenFile
+	if json.Unmarshal(raw, &g) != nil || g.Schema != body.OracleVersion {
+		return nil
+	}
+	return &g
+}
+
+// OracleOptions are the emit's oracle settings.
+type OracleOptions struct {
+	GoldenRoot string // the checkout (--in-place) or the output directory the goldens are written under
+}
+
+// Oracle runs one round over an emit's translated bodies: it refuses those without an oracle, records missing
+// goldens, writes replays, and once the replays are in the modules, runs them. It reports whether the emit must be
+// derived again (replays added or bodies refused).
+func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, log func(string)) bool {
+	b := p.U.Bodies
+	present := map[string]bool{}
+	modules := map[string]Place{}
+	for place, text := range result.Files {
+		for _, s := range translatedSpans(text) {
+			present[s.element] = true
+		}
+		_ = place
+	}
+	for _, t := range result.Order {
+		if item := result.Items[t]; item != nil {
+			modules[item.Module] = item.Place
+		}
+	}
+	var elements []string
+	for el := range present {
+		elements = append(elements, el)
+	}
+	sort.Strings(elements)
+	changed := false
+	var need []*oracleInfo
+	for _, el := range elements {
+		b.mu.Lock()
+		info, replayed, passed := b.info[el], b.replay[el] != nil, b.passed[el]
+		b.mu.Unlock()
+		if passed || replayed {
+			continue
+		}
+		if info == nil {
+			b.Refuse(el, "no oracle: the body was not recorded")
+			changed = true
+			continue
+		}
+		if why := oracleable(info); why != "" {
+			b.Refuse(el, "no oracle: "+why)
+			changed = true
+			continue
+		}
+		need = append(need, info)
+	}
+	if len(need) > 0 {
+		goldens := p.recordGoldens(need, scratch, opts, log)
+		for _, info := range need {
+			g := goldens[info.element]
+			if g == nil {
+				continue // refused while recording
+			}
+			call := info.dClass + "." + info.dMember
+			prefix := ""
+			if !info.static {
+				call = "self." + info.dMember
+				prefix = "    auto storage = new void[__traits(classInstanceSize, " + info.dClass + ")];\n" +
+					"    storage[] = __traits(initSymbol, " + info.dClass + ")[];\n" +
+					"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
+			}
+			var imports [][2]string
+			exception := func(java string) (string, error) {
+				row := MappedRow(p.U, java)
+				if row == nil || row.DName() == "" {
+					return "", fmt.Errorf("the thrown %s is not mapped", java)
+				}
+				imports = append(imports, [2]string{lastPart(row.DName()), row.DName()})
+				return lastPart(row.DName()), nil
+			}
+			text, err := body.DReplay(info.element, call, info.params, info.returns, g.Cases, exception)
+			if err != nil {
+				b.Refuse(info.element, "no oracle: "+err.Error())
+				changed = true
+				continue
+			}
+			if prefix != "" {
+				text = strings.Replace(text, "unittest\n{\n", "@system unittest\n{\n"+prefix, 1)
+			}
+			if text, err = formatTop(p.U.Root, text); err != nil {
+				b.Refuse(info.element, "no oracle: "+err.Error())
+				changed = true
+				continue
+			}
+			b.mu.Lock()
+			b.replay[info.element] = &replayText{text: text, imports: imports}
+			b.mu.Unlock()
+			changed = true
+		}
+		return true
+	}
+	if changed {
+		return true
+	}
+	// every present body has its replay in the modules: run the ones not yet passed
+	byModule := map[string][]string{}
+	for _, el := range elements {
+		b.mu.Lock()
+		info, passed := b.info[el], b.passed[el]
+		b.mu.Unlock()
+		if passed || info == nil {
+			continue
+		}
+		for _, t := range result.Order {
+			if t == info.typeID || strings.HasPrefix(info.typeID, t+".") {
+				byModule[result.Items[t].Module] = append(byModule[result.Items[t].Module], el)
+			}
+		}
+	}
+	names := make([]string, 0, len(byModule))
+	for m := range byModule {
+		names = append(names, m)
+	}
+	sort.Strings(names)
+	type job struct{ module, compiler string }
+	var jobs []job
+	for _, m := range names {
+		for _, c := range Compilers {
+			jobs = append(jobs, job{m, c})
+		}
+	}
+	outcomes := make([]map[string]string, len(jobs)) // element -> "" (passed) or the failure
+	parallel(len(jobs), func(i int) {
+		outcomes[i] = p.runReplays(result, scratch, jobs[i].module, jobs[i].compiler, byModule[jobs[i].module])
+	})
+	verdict := map[string]string{}
+	for i, j := range jobs {
+		for _, el := range byModule[j.module] {
+			failure, ok := outcomes[i][el]
+			if !ok {
+				failure = "no result"
+			}
+			if failure != "" && verdict[el] == "" {
+				verdict[el] = j.compiler + ": " + failure
+			} else if _, seen := verdict[el]; !seen {
+				verdict[el] = ""
+			}
+		}
+	}
+	for el, failure := range verdict {
+		b.mu.Lock()
+		if failure == "" {
+			b.passed[el] = true
+		} else {
+			delete(b.replay, el)
+		}
+		b.mu.Unlock()
+		if failure != "" {
+			b.Refuse(el, "oracle: "+failure)
+			changed = true
+		}
+	}
+	return changed
+}
+
+// recordGoldens loads each body's golden or records it on Temurin; a body whose recording fails is refused.
+func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOptions,
+	log func(string)) map[string]*body.Golden {
+	b := p.U.Bodies
+	out := map[string]*body.Golden{}
+	files := map[string]*body.GoldenFile{}
+	var record []*oracleInfo
+	for _, info := range need {
+		path := p.goldenPath(opts.GoldenRoot, info)
+		g, ok := files[path]
+		if !ok {
+			g = readGolden(path)
+			if g == nil && opts.GoldenRoot != p.U.Root {
+				g = readGolden(p.goldenPath(p.U.Root, info))
+			}
+			if g == nil {
+				g = &body.GoldenFile{Schema: body.OracleVersion, Java: OracleJava, Type: info.typeID,
+					Bodies: map[string]*body.Golden{}}
+			}
+			files[path] = g
+		}
+		if old := g.Bodies[info.element]; old != nil && old.Source == info.digest {
+			out[info.element] = old
+			continue
+		}
+		record = append(record, info)
+	}
+	if len(record) > 0 {
+		recorded := p.runJava(record, scratch, log)
+		for _, info := range record {
+			cases, err := recorded[info.element], recorded[info.element] == nil
+			if err {
+				b.Refuse(info.element, "no oracle: Temurin did not run the body")
+				continue
+			}
+			g := &body.Golden{Source: info.digest, Cases: cases}
+			files[p.goldenPath(opts.GoldenRoot, info)].Bodies[info.element] = g
+			out[info.element] = g
+		}
+		for path, g := range files {
+			if len(g.Bodies) == 0 {
+				continue
+			}
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				panic(err)
+			}
+			if err := os.WriteFile(path, g.Marshal(), 0o644); err != nil {
+				panic(err)
+			}
+		}
+	}
+	return out
+}
+
+// runJava records the bodies on the pinned Temurin: element -> cases, nil for a body the driver could not call.
+func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string)) map[string][]body.Case {
+	java := filepath.Join(p.U.Cache, OracleJava, "bin", "java")
+	dir := filepath.Join(scratch, "oracle-java")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		panic(err)
+	}
+	var calls []body.OracleBody
+	opens := map[string]bool{}
+	for _, info := range bodies {
+		calls = append(calls, body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name,
+			Static: info.static, Params: info.params, Returns: info.returns,
+			Inputs: body.Inputs(info.element, info.params)})
+		if entry, ok := p.U.Types[info.typeID]; ok && entry.T.Module != nil && entry.T.Package != nil {
+			opens[*entry.T.Module+"/"+*entry.T.Package] = true
+		} else if entry, ok := p.U.Types[headPart(info.typeID)]; ok && entry.T.Module != nil && entry.T.Package != nil {
+			opens[*entry.T.Module+"/"+*entry.T.Package] = true
+		}
+	}
+	source := filepath.Join(dir, "Driver.java")
+	if err := os.WriteFile(source, []byte(body.JavaDriver(calls)), 0o644); err != nil {
+		panic(err)
+	}
+	args := []string{"-Xshare:auto", "-XX:TieredStopAtLevel=1"}
+	keys := make([]string, 0, len(opens))
+	for k := range opens {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		args = append(args, "--add-opens", k+"=ALL-UNNAMED")
+	}
+	args = append(args, source)
+	cmd := exec.Command(java, args...)
+	cmd.Dir = dir
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		log(fmt.Sprintf("oracle: Temurin failed: %v: %s", err, head(stderr.String(), 1500)))
+		return nil
+	}
+	out := map[string][]body.Case{}
+	bad := map[string]bool{}
+	scanner := bufio.NewScanner(&stdout)
+	scanner.Buffer(make([]byte, 1<<20), 1<<24)
+	for scanner.Scan() {
+		parts := strings.SplitN(scanner.Text(), "\t", 4)
+		if len(parts) != 4 {
+			continue
+		}
+		bi, _ := strconv.Atoi(parts[0])
+		ci, _ := strconv.Atoi(parts[1])
+		if bi < 0 || bi >= len(calls) || ci >= len(calls[bi].Inputs) {
+			continue
+		}
+		el := calls[bi].Element
+		if ci < 0 {
+			log("oracle: Temurin cannot call " + el + ": " + parts[3])
+			bad[el] = true
+			continue
+		}
+		c := body.Case{Args: calls[bi].Inputs[ci]}
+		switch parts[2] {
+		case "R":
+			v := parts[3]
+			if v == "ref" {
+				bad[el] = true
+				continue
+			}
+			c.Result = &v
+		case "E":
+			c.Throws = parts[3]
+		default:
+			bad[el] = true
+			continue
+		}
+		out[el] = append(out[el], c)
+	}
+	for el := range bad {
+		delete(out, el)
+	}
+	for _, c := range calls {
+		if len(out[c.Element]) != len(c.Inputs) {
+			delete(out, c.Element)
+		}
+	}
+	return out
+}
+
+func head(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n]
+}
+
+func tail(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[len(s)-n:]
+}
+
+// runReplays builds a runner that executes the module's `port:oracle` unittests (and no other test) and returns
+// element -> "" for a pass or the failure.
+func (p *Porter) runReplays(result *EmitResult, scratch, module, compiler string, elements []string) map[string]string {
+	out := map[string]string{}
+	fail := func(why string) map[string]string {
+		for _, el := range elements {
+			out[el] = why
+		}
+		return out
+	}
+	var item *Item
+	for _, t := range result.Order {
+		if result.Items[t].Module == module {
+			item = result.Items[t]
+			break
+		}
+	}
+	if item == nil {
+		return fail("module not emitted")
+	}
+	dir := filepath.Join(scratch, "oracle-d", strings.ReplaceAll(module, ".", "_")+"-"+compiler)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		panic(err)
+	}
+	runner := `module flint_port_oracle_runner;
+
+import core.runtime : Runtime, UnitTestResult;
+static import target = ` + module + `;
+
+shared static this()
+{
+    Runtime.extendedModuleUnitTester = () => UnitTestResult(0, 0, true, false);
+}
+
+void main() @system
+{
+    import core.stdc.stdio : printf;
+
+    static foreach (test; __traits(getUnitTests, target))
+    {{
+        static foreach (uda; __traits(getAttributes, test))
+        {
+            static if (is(typeof(uda) == string) && uda.length > 12 && uda[0 .. 12] == "port:oracle ")
+            {
+                try
+                {
+                    test();
+                    printf("PASS\t%.*s\n", cast(int) uda.length - 12, uda.ptr + 12);
+                }
+                catch (Throwable e)
+                {
+                    printf("FAIL\t%.*s\t%.*s(%d): %.*s\n", cast(int) uda.length - 12, uda.ptr + 12,
+                        cast(int) e.file.length, e.file.ptr, cast(int) e.line, cast(int) e.msg.length, e.msg.ptr);
+                }
+            }
+        }
+    }}
+}
+`
+	source := filepath.Join(dir, "runner.d")
+	if err := os.WriteFile(source, []byte(runner), 0o644); err != nil {
+		panic(err)
+	}
+	// Unrelated modules the import closure compiles may declare natives the runner never calls (an emitted
+	// `native` member is a bare prototype): the link ignores unresolved symbols, and a replay that reaches one
+	// crashes and fails.
+	args := []string{"-unittest", "-i", "-preview=dip1000", "-L--unresolved-symbols=ignore-all", "-I" + result.Overlay}
+	for _, r := range p.Repo.ImportPaths(item.Package) {
+		args = append(args, "-I"+r)
+	}
+	args = append(args, "-of="+filepath.Join(dir, "runner"), source)
+	cmd := exec.Command(compiler, args...)
+	cmd.Dir, cmd.Env = dir, CompilerEnv()
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		return fail("the runner does not build: " + FirstError(stderr.String()))
+	}
+	run := exec.Command(filepath.Join(dir, "runner"))
+	var stdout bytes.Buffer
+	run.Stdout, run.Stderr = &stdout, &stderr
+	if err := run.Run(); err != nil {
+		return fail("the runner failed: " + tail(stderr.String(), 300))
+	}
+	for _, line := range strings.Split(stdout.String(), "\n") {
+		parts := strings.SplitN(line, "\t", 3)
+		switch {
+		case len(parts) >= 2 && parts[0] == "PASS":
+			out[parts[1]] = ""
+		case len(parts) == 3 && parts[0] == "FAIL":
+			out[parts[1]] = parts[2]
+		}
+	}
+	return out
+}
