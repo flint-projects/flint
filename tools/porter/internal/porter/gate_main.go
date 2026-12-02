@@ -614,7 +614,7 @@ func skeletonDivergences(baseline *py.Dict, byType map[string]*skeletonEntry, se
 // WriteBaseline is porter_gate.write_baseline: fixed divergences dropped, floors raised; a new divergence is
 // refused unless seed.
 func (g *Gate) WriteBaseline(path string, baseline *py.Dict, results *Results, summary *py.Dict, seed bool,
-	accessorResults, beanResults *Results, skeletonTypes map[string]*skeletonEntry) {
+	accessorResults, beanResults *Results, skeletonTypes map[string]*skeletonEntry, regenHit map[string]bool) {
 	listed := dictOf(baseline, "divergences")
 	divergences := py.NewDict()
 	for _, typeID := range results.Keys() {
@@ -671,6 +671,18 @@ func (g *Gate) WriteBaseline(path string, baseline *py.Dict, results *Results, s
 		Set("accessorDivergences", perElement(baseline, "accessorDivergences", accessorResults, seed)).
 		Set("beanDivergences", perElement(baseline, "beanDivergences", beanResults, seed)).
 		Set("skeletonDivergences", skeletonDivergences(baseline, skeletonTypes, seed))
+	if listed := dictOf(baseline, "regenerationBlocked"); listed != nil {
+		kept := py.NewDict()
+		for _, k := range listed.Keys() {
+			if regenHit[k] {
+				v, _ := listed.Get(k)
+				kept.Set(k, v)
+			}
+		}
+		if kept.Len() > 0 {
+			document.Set("regenerationBlocked", kept)
+		}
+	}
 	if err := os.WriteFile(path, []byte(py.Dumps(document, 1, false, false)+"\n"), 0o644); err != nil {
 		panic(err)
 	}
@@ -737,6 +749,7 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 
 	var mu sync.Mutex
 	// Each step's failures, appended in porter_gate.py's order once all have run.
+	var regenFailed []RegenFailure
 	var det, regenerated, skeletonRegions, accessorFailures, beanFailures, skeletonFailures, cpFailures []string
 	var results, accessorResults, beanResults *Results
 	var skeletonTypes map[string]*skeletonEntry
@@ -745,15 +758,19 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 	steps := []func(){
 		func() { // (a) and (b) for port-spring's shapes
 			t := time.Now()
-			first := g.PortAll(jobs, nil)
-			g.timed("port-spring runs", t)
+			// The second, reversed run under another locale starts at once; reproduction needs only the first.
+			var second map[string][]byte
+			var first map[string][]byte
 			parallel(2, func(i int) {
 				if i == 0 {
-					det = g.Determinism(jobs, first)
-				} else {
-					results = g.Reproduce(jobs, first, filepath.Join(scratch, "typerow"))
+					second = g.SecondRun(jobs)
+					return
 				}
+				first = g.PortAll(jobs, nil)
+				g.timed("port-spring runs", t)
+				results = g.Reproduce(jobs, first, filepath.Join(scratch, "typerow"))
 			})
+			det = g.Determinism(jobs, first, second)
 			g.timed("port-spring determinism and reproduction", t)
 		},
 		func() { // (a) committed regions regenerated
@@ -779,7 +796,7 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 				if i == 0 {
 					regenerated = g.Regenerate(plain, modules)
 				} else if len(skeleton) > 0 {
-					skeletonRegions = g.RegenerateSkeletons(skeleton, filepath.Join(scratch, "regenerate"))
+					regenFailed = g.RegenerateSkeletons(skeleton, filepath.Join(scratch, "regenerate"))
 				}
 			})
 			g.timed("regenerated regions", t)
@@ -818,6 +835,23 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 		},
 	}
 	parallel(len(steps), func(i int) { steps[i]() })
+	baselinePath := filepath.Join(g.Repo.Root, "api", "porter-baseline.json")
+	var baseline *py.Dict
+	if isFile(baselinePath) {
+		b, err := LoadOrdered(baselinePath)
+		if err != nil {
+			panic(err)
+		}
+		baseline = b
+	}
+	var regenHit map[string]bool
+	if len(opts.Only) == 0 {
+		skeletonRegions, regenHit = ListedRegenerations(baseline, regenFailed)
+	} else {
+		for _, f := range regenFailed {
+			skeletonRegions = append(skeletonRegions, f.Msg)
+		}
+	}
 	for _, f := range [][]string{det, regenerated, skeletonRegions, accessorFailures, beanFailures, skeletonFailures,
 		cpFailures} {
 		failures = append(failures, f...)
@@ -857,15 +891,6 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 		report.Set(k, v)
 	}
 	report.Set("tests", g.Tests)
-	baselinePath := filepath.Join(g.Repo.Root, "api", "porter-baseline.json")
-	var baseline *py.Dict
-	if isFile(baselinePath) {
-		b, err := LoadOrdered(baselinePath)
-		if err != nil {
-			panic(err)
-		}
-		baseline = b
-	}
 	if opts.WriteBaseline {
 		if len(opts.Only) > 0 || !g.Tests {
 			panic(&EnvironmentProblem{"--write-baseline needs the whole corpus with tests"})
@@ -873,7 +898,8 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 		if baseline == nil {
 			baseline = py.NewDict()
 		}
-		g.WriteBaseline(baselinePath, baseline, results, s, opts.Seed, accessorResults, beanResults, skeletonTypes)
+		g.WriteBaseline(baselinePath, baseline, results, s, opts.Seed, accessorResults, beanResults, skeletonTypes,
+			regenHit)
 		b, err := LoadOrdered(baselinePath)
 		if err != nil {
 			panic(err)

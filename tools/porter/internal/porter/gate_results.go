@@ -63,6 +63,16 @@ func (r *Results) Delete(key string) {
 	r.mu.Unlock()
 }
 
+// SetHandAttributes records the hand member's attributes on a key's result.
+func (r *Results) SetHandAttributes(key string, attrs []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if cur := r.m[key]; cur != nil {
+		a := append([]string{}, attrs...)
+		cur.HandAttributes = &a
+	}
+}
+
 // Map is the results as a plain map (not to be used concurrently with writes).
 func (r *Results) Map() map[string]*Result { return r.m }
 
