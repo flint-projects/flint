@@ -1,6 +1,6 @@
 {
   "flint.java.nio.charbuffer": {
-    "incremental_linked_bytes": 27940,
+    "incremental_linked_bytes": 27996,
     "template_instances": 598,
     "control": "framework/java-nio-char-buffer/bench/baseline/source/app.d",
     "template_compile": "separate"

@@ -1,6 +1,6 @@
 {
   "flint.java.util.regex.pattern": {
-    "incremental_linked_bytes": 68092,
+    "incremental_linked_bytes": 68148,
     "template_instances": 1527,
     "template_compile": "separate"
   }

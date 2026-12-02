@@ -4,7 +4,7 @@
     "template_instances": 1000
   },
   "flint.java.time.temporal.valuerange": {
-    "incremental_linked_bytes": 7548,
+    "incremental_linked_bytes": 7604,
     "template_instances": 968
   },
   "flint.java.time.temporal.chronofield": {

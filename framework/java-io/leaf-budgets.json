@@ -4,7 +4,7 @@
     "template_instances": 247
   },
   "flint.java.io.unsupportedencodingexception": {
-    "incremental_linked_bytes": 3551,
+    "incremental_linked_bytes": 3615,
     "template_instances": 490,
     "template_compile": "separate"
   }
