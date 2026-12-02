@@ -30,186 +30,42 @@ BASELINE = 'framework/java/closure-baseline.json'
 BASELINE_SCHEMA = 'flint.jdk-closure-baseline/1'
 LEGACY_RECORD = re.compile(r'link\|(java(?:-[a-z0-9-]+)?)\|(flint\.java\w*(?:\.\w+)+)\|'
                            r'([a-z][a-z0-9-]*)\|(?:O3|Oz)\|undeclared module records (flint\.java(?:\.\w+)+)')
-# Temporary first-object exception approved in 64f0653bc. Remove when the compile-scope fix lands.
-INTERRUPTED_IO_FIRST_OBJECT = {
-    'profiles': ('O3', 'Oz'),
-    'module': 'flint.java.io.interruptedioexception',
-    'member': 'flint.java.io.interruptedioexception.o',
-    'referrer': 'flint.java.io.unsupportedencodingexception.o',
-    'trigger': '_D6object__T10RTInfoImplVAmA2i96i2728ZQBayG2m',
-    'sections': {
-        '.rodata._D6object__T10RTInfoImplVAmA2i96i2728ZQBayG2m': 16,
-        '.data._D5flint4java2io22interruptedioexception12__ModuleInfoZ': 48,
-        '__minfo': 8,
-    },
-}
-# The adders' class layout RTInfo is a template instance in the package's first object.
-ADDER_FIRST_OBJECT = {
-    'profiles': ('O3', 'Oz'),
-    'module': 'flint.java.util.concurrent.atomic.atomicmarkablereference',
-    'member': 'flint.java.util.concurrent.atomic.atomicmarkablereference.o',
-    'trigger': '_D6object__T10RTInfoImplVAmA2i48i16ZQyyG2m',
-    'sections': {
-        '.rodata._D6object__T10RTInfoImplVAmA2i48i16ZQyyG2m': 16,
-        '.rodata._D6object__T10RTInfoImplVAmA2i84i680ZQzyG2m': 16,
-        '.data._D5flint4java4util10concurrent6atomic23atomicmarkablereference12__ModuleInfoZ': 68,
-        '__minfo': 8,
-    },
-}
-FIRST_OBJECT_ALLOWANCES = {
-    ('java-security', 'flint.java.security.providerexception', 'message'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.security.generalsecurityexception',
-        'member': 'flint.java.security.generalsecurityexception.o',
-        'referrer': 'flint.java.security.providerexception.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m',
-        'sections': {
-            '.text._D4core10checkedint__T4muluZQgFNaNbNiNfmmKbZm': 15,
-            '.text._D4core8internal5array5utils__T12__arrayAllocTaZQrFNaNbNemZAv': 36,
-            '.rodata._D6object__T10RTInfoImplVAmA2i84i680ZQzyG2m': 16,
-            '.rodata._D6object__T10RTInfoImplVAmA2i16i1ZQxyG2m': 16,
-            '.rodata._D6object__T10RTInfoImplVAmA2i32i8ZQxyG2m': 16,
-            '.rodata._D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m': 16,
-            '.eh_frame': 48,
-            '.data._D5flint4java8security24generalsecurityexception12__ModuleInfoZ': 56,
-            '__minfo': 8,
-        },
-    },
-    ('java-concurrent-exec', 'flint.java.util.concurrent.executor', 'dispatch'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.util.concurrent.executionexception',
-        'member': 'flint.java.util.concurrent.executionexception.o',
-        'referrer': 'flint.java.util.concurrent.executor.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i40i8ZQxyG2m',
-        'sections': {
-            '.text._D4core8internal5array13concatenation__T14_d_arraycatnTXHTAyaTyaTQhTQkZQBfFNaNbNeQxQzZQBc': 162,
-            '.text._D4core8internal5array5utils__T12__arrayAllocTaZQrFNaNbNemZAv': 36,
-            '.rodata.str1.16': 115,
-            '.rodata._D6object__T10RTInfoImplVAmA2i40i8ZQxyG2m': 16,
-            '.eh_frame': 104,
-            '.data._D5flint4java4util10concurrent18executionexception12__ModuleInfoZ': 56,
-            '__minfo': 8,
-        },
-    },
-    ('java-io', 'flint.java.io.unsupportedencodingexception', 'throw-catch'): {
-        **INTERRUPTED_IO_FIRST_OBJECT,
-        'existing_probe': True,
-    },
-    ('java-net', 'flint.java.net.urldecoder', 'named-charset'): INTERRUPTED_IO_FIRST_OBJECT,
-    ('java-net', 'flint.java.net.urlencoder', 'named-charset'): INTERRUPTED_IO_FIRST_OBJECT,
-    ('java-concurrent-sync', 'flint.java.util.concurrent.brokenbarrierexception', 'construct'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.util.concurrent.atomic.atomicmarkablereference',
-        'member': 'flint.java.util.concurrent.atomic.atomicmarkablereference.o',
-        'referrer': 'flint.java.util.concurrent.brokenbarrierexception.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i84i680ZQzyG2m',
-        'sections': {
-            '.rodata._D6object__T10RTInfoImplVAmA2i84i680ZQzyG2m': 16,
-            '.data._D5flint4java4util10concurrent6atomic23atomicmarkablereference12__ModuleInfoZ': 68,
-            '__minfo': 8,
-        },
-        'existing_probe': True,
-    },
-    ('java-concurrent-sync', 'flint.java.util.concurrent.atomic.doubleadder', 'operations'): {
-        **ADDER_FIRST_OBJECT,
-        'referrer': 'flint.java.util.concurrent.atomic.doubleadder.o',
-    },
-    ('java-concurrent-sync', 'flint.java.util.concurrent.atomic.longadder', 'operations'): {
-        **ADDER_FIRST_OBJECT,
-        'referrer': 'flint.java.util.concurrent.atomic.longadder.o',
-    },
-    ('java-nio', 'flint.java.nio.bufferunderflowexception', 'underflow'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.nio.bufferoverflowexception',
-        'member': 'flint.java.nio.bufferoverflowexception.o',
-        'referrer': 'flint.java.nio.bufferunderflowexception.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m',
-        'sections': {
-            '.rodata._D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m': 16,
-            '.data._D5flint4java3nio23bufferoverflowexception12__ModuleInfoZ': 48,
-            '__minfo': 8,
-        },
-        'existing_probe': True,
-    },
-    ('java-nio', 'flint.java.nio.invalidmarkexception', 'reset-without-mark'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.nio.bufferoverflowexception',
-        'member': 'flint.java.nio.bufferoverflowexception.o',
-        'referrer': 'flint.java.nio.invalidmarkexception.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m',
-        'sections': {
-            '.rodata._D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m': 16,
-            '.data._D5flint4java3nio23bufferoverflowexception12__ModuleInfoZ': 48,
-            '__minfo': 8,
-        },
-    },
-    ('java-nio', 'flint.java.nio.readonlybufferexception', 'write-read-only'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.nio.bufferoverflowexception',
-        'member': 'flint.java.nio.bufferoverflowexception.o',
-        'referrer': 'flint.java.nio.readonlybufferexception.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m',
-        'sections': {
-            '.rodata._D6object__T10RTInfoImplVAmA2i97i2728ZQBayG2m': 16,
-            '.data._D5flint4java3nio23bufferoverflowexception12__ModuleInfoZ': 48,
-            '__minfo': 8,
-        },
-    },
-    ('java-util', 'flint.java.util.stringjoiner', 'full'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.util.hexformat',
-        'member': 'flint.java.util.hexformat.o',
-        'referrer': 'flint.java.util.stringjoiner.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i132i2728ZQBbyG2m',
-        'sections': {
-            '.rodata._D6object__T10RTInfoImplVAmA2i132i2728ZQBbyG2m': 16,
-            '.data._D5flint4java4util9hexformat12__ModuleInfoZ': 36,
-            '__minfo': 8,
-            '.text._D4core10checkedint__T4muluZQgFNaNbNiNfmmKbZm': 15,
-            '.text._D4core8internal5array5utils__T12__arrayAllocTaZQrFNaNbNemZAv': 36,
-            '.eh_frame': 48,
-        },
-    },
-    ('java-zip', 'flint.java.util.zip.dataformatexception', 'catch'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.util.zip.checksum',
-        'member': 'flint.java.util.zip.checksum.o',
-        'referrer': 'flint.java.util.zip.dataformatexception.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i84i680ZQzyG2m',
-        'sections': {
-            '.rodata._D6object__T10RTInfoImplVAmA2i84i680ZQzyG2m': 16,
-            '.data._D5flint4java4util3zip8checksum12__ModuleInfoZ': 40,
-            '__minfo': 8,
-        },
-    },
-    ('java-util', 'flint.java.util.scanner', 'tokens'): {
-        'profiles': ('O3', 'Oz'),
-        'module': 'flint.java.util.hexformat',
-        'member': 'flint.java.util.hexformat.o',
-        'referrer': 'flint.java.util.scanner.o',
-        'trigger': '_D6object__T10RTInfoImplVAmA2i49i16ZQyyG2m',
-        'sections': {
-            '.rodata._D6object__T10RTInfoImplVAmA2i49i16ZQyyG2m': 16,
-            '.data._D5flint4java4util9hexformat12__ModuleInfoZ': 36,
-            '__minfo': 8,
-            '.text._D4core10checkedint__T4muluZQgFNaNbNiNfmmKbZm': 15,
-            '.text._D4core8internal5array5utils__T12__arrayAllocTaZQrFNaNbNemZAv': 36,
-            '.eh_frame': 48,
-        },
-    },
-}
-# Keep the reviewed row and its seeding mode as history when the live allowance is retired.
+# First-object placement rows reviewed before ADR-036. The live allowances (exact archive admission and section
+# receipts) are retired: every one of these leaves has a byte budget, so the placed module records are no longer
+# violations and their bytes are capped in incremental_linked_bytes. The rows stay so the baseline ratchet can
+# replay the history that seeded them; True marks a row admitted for an existing, unchanged probe.
 FIRST_OBJECT_ROWS = {
-    '|'.join(('link', *probe, profile, f"undeclared module records {allowance['module']}")):
-        allowance.get('existing_probe', False)
-    for probe, allowance in FIRST_OBJECT_ALLOWANCES.items() for profile in allowance['profiles']
-}
-# The barrier probe's first archive object was AtomicReference until AtomicMarkableReference sorted ahead of it.
-FIRST_OBJECT_ROWS.update({
-    f'link|java-concurrent-sync|flint.java.util.concurrent.brokenbarrierexception|construct|{profile}|'
-    'undeclared module records flint.java.util.concurrent.atomic.atomicreference': True
+    f'link|{package}|{leaf}|{probe}|{profile}|undeclared module records {module}': existing
+    for package, leaf, probe, module, existing in (
+        ('java-concurrent-exec', 'flint.java.util.concurrent.executor', 'dispatch',
+         'flint.java.util.concurrent.executionexception', False),
+        ('java-concurrent-sync', 'flint.java.util.concurrent.atomic.doubleadder', 'operations',
+         'flint.java.util.concurrent.atomic.atomicmarkablereference', False),
+        ('java-concurrent-sync', 'flint.java.util.concurrent.atomic.longadder', 'operations',
+         'flint.java.util.concurrent.atomic.atomicmarkablereference', False),
+        ('java-concurrent-sync', 'flint.java.util.concurrent.brokenbarrierexception', 'construct',
+         'flint.java.util.concurrent.atomic.atomicmarkablereference', True),
+        # The barrier probe's first archive object was AtomicReference until AtomicMarkableReference sorted first.
+        ('java-concurrent-sync', 'flint.java.util.concurrent.brokenbarrierexception', 'construct',
+         'flint.java.util.concurrent.atomic.atomicreference', True),
+        ('java-io', 'flint.java.io.unsupportedencodingexception', 'throw-catch',
+         'flint.java.io.interruptedioexception', True),
+        ('java-net', 'flint.java.net.urldecoder', 'named-charset', 'flint.java.io.interruptedioexception', False),
+        ('java-net', 'flint.java.net.urlencoder', 'named-charset', 'flint.java.io.interruptedioexception', False),
+        ('java-nio', 'flint.java.nio.bufferunderflowexception', 'underflow',
+         'flint.java.nio.bufferoverflowexception', True),
+        ('java-nio', 'flint.java.nio.invalidmarkexception', 'reset-without-mark',
+         'flint.java.nio.bufferoverflowexception', False),
+        ('java-nio', 'flint.java.nio.readonlybufferexception', 'write-read-only',
+         'flint.java.nio.bufferoverflowexception', False),
+        ('java-security', 'flint.java.security.providerexception', 'message',
+         'flint.java.security.generalsecurityexception', False),
+        ('java-util', 'flint.java.util.scanner', 'tokens', 'flint.java.util.hexformat', False),
+        ('java-util', 'flint.java.util.stringjoiner', 'full', 'flint.java.util.hexformat', False),
+        ('java-zip', 'flint.java.util.zip.dataformatexception', 'catch', 'flint.java.util.zip.checksum', False),
+    )
     for profile in ('O3', 'Oz')
-})
+}
 # The original Character generator keeps these tables beside the public functions.
 # New tables belong in data modules so the checker can identify them by module owner.
 CHARACTER_TABLES = {f'flint.java.character.{name}' for name in (
@@ -305,33 +161,6 @@ def defined_symbols(text):
     return {name for name in rows if SYMBOL.fullmatch(name)}
 
 
-def first_object_placement(text, allowance):
-    """Verify the admission and exact live contributions of the allowed archive member."""
-    header, _, live = text.partition('Linker script and memory map\n')
-    member = re.escape(allowance['member'])
-    referrer = re.escape(allowance['referrer'])
-    trigger = re.escape(allowance['trigger'])
-    admission = rf'^\S+\({member}\)\n[ \t]+{referrer} \(symbol from plugin\) \({trigger}\)$'
-    if not re.search(admission, header, re.MULTILINE):
-        return None
-    contributions = re.findall(r'^[ \t]+(\S+)(?:[ \t]+|\n[ \t]+)0x[0-9a-f]+[ \t]+0x([0-9a-f]+)'
-                               r'[ \t]+(\S+\.o)$', live, re.MULTILINE)
-    trigger_section = f".rodata.{allowance['trigger']}"
-    providers = [obj for section, _, obj in contributions if section == trigger_section]
-    if len(providers) != 1:
-        return None
-    provider = providers[0]
-    rows = [(section, int(size, 16)) for section, size, obj in contributions if obj == provider]
-    provider_lines = [parts for line in live.splitlines()
-                      if (parts := line.split()) and parts[-1] == provider and parts[0] != 'LOAD']
-    if len(rows) != len(provider_lines):
-        return None
-    rows = [(section, size) for section, size in rows if size and section != '.comment']
-    if sorted(rows) != sorted(allowance['sections'].items()):
-        return None
-    return dict(rows)
-
-
 def mangle_prefix(name):
     return '_D' + ''.join(f'{len(part)}{part}' for part in name.split('.'))
 
@@ -399,6 +228,44 @@ def violations(symbols, modules, leaves, data, *, probe_module=None):
             kind = 'module records' if is_module_record(symbol, end) else 'leaf'
             problems.setdefault(f'undeclared {kind} {module}', symbol)
     return dict(sorted(problems.items()))
+
+
+MODULE_RECORDS = 'undeclared module records '
+
+
+def budgeted_module_records(problems):
+    """Split a budgeted probe's findings into hard violations and the module records its byte budget caps (ADR-036).
+
+    Batch-scope compilation places a package's shared ModuleInfo references in its first-sorted object, so a probe
+    can retain records of sibling modules. For a leaf with a leaf-budgets.json row those bytes are already part of
+    incremental_linked_bytes, which the budget caps in O3 and Oz. Undeclared leaves, banned Phobos and undeclared
+    data are returned unchanged as violations.
+    """
+    kept, records = {}, {}
+    for issue, symbol in problems.items():
+        if issue.startswith(MODULE_RECORDS):
+            records[issue.removeprefix(MODULE_RECORDS)] = symbol
+        else:
+            kept[issue] = symbol
+    return kept, records
+
+
+def budgeted_leaves(root):
+    """{(package, leaf)} for every row of every JDK package's leaf-budgets.json."""
+    path = root / 'policy/framework.json'
+    if not path.is_file():
+        return set()
+    found = set()
+    for name, entry in json.loads(path.read_text())['modules'].items():
+        file = root / entry['directory'] / 'leaf-budgets.json'
+        if is_jdk_package(name) and file.is_file():
+            found.update((name, leaf) for leaf in json.loads(file.read_text(), object_pairs_hook=unique_object))
+    return found
+
+
+def stale_budgeted_rows(rows, budgeted):
+    """Baseline module-record rows whose leaf has a byte budget. ADR-036 makes them stale: remove them."""
+    return sorted(row for row in rows if (record := LEGACY_RECORD.fullmatch(row)) and record.group(1, 2) in budgeted)
 
 
 def loadable_section_bytes(text):
@@ -997,6 +864,8 @@ def audit(package, evidence, *, budget_report=None):
                                                               profiles[profile], evidence)
                     problems = violations(symbols, all_modules, {leaf, *entry['leaves']}, set(entry['data']),
                                           probe_module=fixture_module)
+                    if leaf in budgets:
+                        problems, records = budgeted_module_records(problems)
                     families = {issue.removeprefix('banned Phobos ') for issue in problems
                                 if issue.startswith('banned Phobos ')}
                     result = {
@@ -1004,15 +873,8 @@ def audit(package, evidence, *, budget_report=None):
                         'signed_delta_bytes': loadable - control_bytes, 'violations': problems,
                         'phobos_archive_triggers': phobos_triggers(map_text, families),
                     }
-                    allowance = FIRST_OBJECT_ALLOWANCES.get((package, leaf, name))
-                    if allowance and profile in allowance['profiles']:
-                        module = allowance['module']
-                        record = f'undeclared module records {module}'
-                        if record in problems:
-                            if placement := first_object_placement(map_text, allowance):
-                                result['first_object_contributions'] = placement
-                            else:
-                                problems[f'unexpected first-object contributions from {module}'] = problems[record]
+                    if leaf in budgets:
+                        result['budgeted_module_records'] = records
                     if covered := coverage.get((leaf, name)):
                         result['covers'] = {
                             f'{base}/{case}': covered_symbols(symbols, base, covering)
@@ -1025,6 +887,7 @@ def audit(package, evidence, *, budget_report=None):
                         budget['profiles'][profile] = {
                             'loadable_bytes': loadable, 'control_bytes': baseline_bytes,
                             'incremental_linked_bytes': loadable - baseline_bytes,
+                            'module_records': sorted(records),
                         }
     return report
 
@@ -1041,8 +904,11 @@ def main():
         budgets = {}
         report = audit(args.package, args.evidence, budget_report=budgets)
         baseline = baseline_at(ROOT)
-        current = {row for row in baseline if row.startswith(f'link|{args.package}|')}
+        own = {row for row in baseline if row.startswith(f'link|{args.package}|')}
+        stale = stale_budgeted_rows(own, budgeted_leaves(ROOT))
+        current = own - set(stale)
         problems = baseline_growth(ROOT, baseline)
+        problems += [f'baseline row is stale, its leaf has a byte budget (ADR-036): {row}' for row in stale]
         problems += check_violations(link_violations(args.package, report), current, args.release)
         budget_problems = leaf_budget_violations(budgets)
         problems += budget_problems

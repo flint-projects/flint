@@ -60,33 +60,132 @@ class LinkClosureTests(unittest.TestCase):
         budget['template_instances'] = 2
         self.assertEqual(closure.leaf_budget_violations(report), [])
 
-    def test_stringjoiner_first_object_receipt_is_exact(self):
-        sections = {
-            '.text._D4core10checkedint__T4muluZQgFNaNbNiNfmmKbZm': 15,
-            '.text._D4core8internal5array5utils__T12__arrayAllocTaZQrFNaNbNemZAv': 36,
-            '.rodata._D6object__T10RTInfoImplVAmA2i132i2728ZQBbyG2m': 16,
-            '.data._D5flint4java4util9hexformat12__ModuleInfoZ': 36,
-            '.eh_frame': 48,
-            '__minfo': 8,
+    def test_module_records_split_from_hard_violations_for_a_budgeted_probe(self):
+        problems = {
+            'banned Phobos std.conv': '_D3std4conv4testFZv',
+            'undeclared data flint.java.data.table': '_D5flint4java4data5table6valuesyG6i',
+            'undeclared leaf flint.java.util': '_D5flint4java4util4workFZv',
+            'undeclared module records flint.java.util': '_D5flint4java4util11__moduleRefZ',
+            'undeclared module records flint.java.time': '_D5flint4java4time12__ModuleInfoZ',
         }
-        trigger = '_D6object__T10RTInfoImplVAmA2i132i2728ZQBbyG2m'
-        header = ('Archive member included to satisfy reference by file (symbol)\n\n'
-                  'lib.a(flint.java.util.hexformat.o)\n'
-                  f'  flint.java.util.stringjoiner.o (symbol from plugin) ({trigger})\n\n'
-                  'Discarded input sections\n'
-                  ' .text.discarded 0x0000 0xb /tmp/lto-llvm-test.o\n'
-                  'Linker script and memory map\n')
-        rows = ''.join(f' {name}\n                0x0100 {size:#x} /tmp/lto-llvm-test.o\n'
-                       for name, size in sections.items())
-        rows += ' .comment 0x0040 0x14 /tmp/lto-llvm-test.o\n'
-        allowance = closure.FIRST_OBJECT_ALLOWANCES['java-util', 'flint.java.util.stringjoiner', 'full']
-        self.assertEqual(closure.first_object_placement(header + rows, allowance), sections)
-        self.assertIsNone(closure.first_object_placement(header.replace(trigger, '_D3badFZv') + rows, allowance))
-        self.assertIsNone(closure.first_object_placement(header + rows.replace('0x30', '0x31'), allowance))
-        extra = ' .text._D5flint4java4util9hexformat3badFZv 0x0200 0xf /tmp/lto-llvm-test.o\n'
-        self.assertIsNone(closure.first_object_placement(header + rows + extra, allowance))
-        unparsed = ' .extra unexpected-layout\t/tmp/lto-llvm-test.o\n'
-        self.assertIsNone(closure.first_object_placement(header + rows + unparsed, allowance))
+        kept, records = closure.budgeted_module_records(problems)
+        self.assertEqual(set(kept), {'banned Phobos std.conv', 'undeclared data flint.java.data.table',
+                                     'undeclared leaf flint.java.util'})
+        self.assertEqual(records, {'flint.java.util': '_D5flint4java4util11__moduleRefZ',
+                                   'flint.java.time': '_D5flint4java4time12__ModuleInfoZ'})
+
+    def test_module_record_rows_of_budgeted_leaves_are_stale(self):
+        leaf = 'flint.java.util.stringjoiner'
+        row = f'link|java-util|{leaf}|full|O3|undeclared module records flint.java.util.hexformat'
+        other = row.replace(leaf, 'flint.java.util.scanner')
+        undeclared_leaf = row.replace('module records', 'leaf')
+        imported = 'import|java-util|flint.java.util.stringjoiner|std.conv'
+        rows = {row, other, undeclared_leaf, imported}
+        self.assertEqual(closure.stale_budgeted_rows(rows, {('java-util', leaf)}), [row])
+        self.assertEqual(closure.stale_budgeted_rows(rows, {('java-net', leaf)}), [])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'policy').mkdir()
+            (root / 'policy/framework.json').write_text(json.dumps({'modules': {
+                'java-util': {'directory': 'framework/java-util'}, 'web': {'directory': 'framework/web'}}}))
+            for package in ('java-util', 'web'):
+                (root / 'framework' / package).mkdir(parents=True)
+                (root / 'framework' / package / 'leaf-budgets.json').write_text(json.dumps({leaf: {}}))
+            self.assertEqual(closure.budgeted_leaves(root), {('java-util', leaf)})
+
+    def test_retired_first_object_allowances_are_all_byte_budgeted(self):
+        # ADR-036 retired the live first-object allowances because each leaf's budget caps the placed bytes.
+        budgeted = closure.budgeted_leaves(closure.ROOT)
+        for row in closure.FIRST_OBJECT_ROWS:
+            record = closure.LEGACY_RECORD.fullmatch(row)
+            self.assertIsNotNone(record, row)
+            self.assertIn(record.group(1, 2), budgeted, row)
+
+    def budgeted_audit(self, root, symbols, budget=None, baseline=()):
+        """Run main() on a synthetic package whose probe links `symbols` at 300 bytes over the control."""
+        package = root / 'framework/java'
+        if budget is not None:
+            (package / 'leaf-budgets.json').write_text(json.dumps({'flint.java.sample': budget}))
+        elif (package / 'leaf-budgets.json').exists():
+            (package / 'leaf-budgets.json').unlink()
+        (root / closure.BASELINE).write_text(json.dumps({'schema': closure.BASELINE_SCHEMA, 'source_commit': 'a' * 40,
+                                                         'violations': sorted(baseline)}))
+
+        def build(workspace, directory, package_name, source, flags, evidence):
+            return (1000, set(), '') if directory.name.startswith('.jdk-control-') else (1300, set(symbols), '')
+
+        def templates(workspace, package_name, entries, budgets, evidence):
+            for leaf, row in budgets.items():
+                yield leaf, 'sample', {'limits': {key: row[key] for key in sorted(closure.LEAF_BUDGET_METRICS)},
+                                       'control': None, 'profiles': {}, 'template_compile': 'joint',
+                                       'template_instances': 7, 'template_detail': {'joint': 7}}
+
+        output = io.StringIO()
+        with (patch.object(closure, 'ROOT', root), patch.object(closure, 'copy_workspace', lambda dest: None),
+              patch.object(closure, 'native_profiles', return_value={'O3': [], 'Oz': []}),
+              patch.object(closure, 'build_probe', build), patch.object(closure, 'measure_leaf_templates', templates),
+              patch.object(sys, 'argv', ['jdk_link_closure.py', '--package', 'java']),
+              contextlib.redirect_stdout(output)):
+            code = closure.main()
+        return code, json.loads(output.getvalue())
+
+    def test_budgeted_probe_passes_with_module_records_counted_in_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package = root / 'framework/java'
+            modules = package / 'source/flint/java'
+            for directory in (root / 'policy', modules / 'internal', package / 'closure'):
+                directory.mkdir(parents=True)
+            (root / 'policy/framework.json').write_text('{"modules":{"java":{"directory":"framework/java"}}}')
+            (modules / 'sample.d').write_text('module flint.java.sample;\n@safe:\nint run() { return 1; }\n')
+            (modules / 'internal/shared.d').write_text('module flint.java.internal.shared;\n@safe:\n')
+            (package / 'closure/sample.d').write_text('module sample_probe;\nimport flint.java.sample;\n')
+            entry = {'source': 'closure/sample.d', 'leaves': [], 'data': []}
+            fragment = package / closure.PROBE_DIRECTORY / 'flint.java.sample/sample.json'
+            fragment.parent.mkdir(parents=True)
+            fragment.write_text(json.dumps(entry))
+            own = closure.mangle_prefix('flint.java.sample') + '3runFZi'
+            record = closure.mangle_prefix('flint.java.internal.shared') + '11__moduleRefZ'
+            code = closure.mangle_prefix('flint.java.internal.shared') + '4workFZv'
+            row = 'link|java|flint.java.sample|sample|{}|undeclared module records flint.java.internal.shared'
+            cap = {'incremental_linked_bytes': 300, 'template_instances': 7}
+
+            # Positive: the sibling's module records are capped in bytes, not reported as violations.
+            status, result = self.budgeted_audit(root, {own, record}, cap)
+            self.assertEqual((status, result['problems']), (0, []))
+            for profile in ('O3', 'Oz'):
+                self.assertEqual(result['probes']['flint.java.sample']['sample'][profile]['violations'], {})
+                self.assertEqual(result['probes']['flint.java.sample']['sample'][profile]['budgeted_module_records'],
+                                 {'flint.java.internal.shared': record})
+                measured = result['budgets']['flint.java.sample']['sample']['profiles'][profile]
+                self.assertEqual((measured['incremental_linked_bytes'], measured['module_records']),
+                                 (300, ['flint.java.internal.shared']))
+            # Their bytes count: one byte less of budget fails both profiles.
+            status, result = self.budgeted_audit(root, {own, record}, dict(cap, incremental_linked_bytes=299))
+            self.assertEqual(status, 1)
+            self.assertEqual(len(result['problems']), 2)
+            self.assertTrue(all('leaf budget: 300 loadable bytes > 299' in problem for problem in result['problems']))
+
+            # Negative: code from an undeclared leaf stays a hard violation under a budget.
+            status, result = self.budgeted_audit(root, {own, record, code}, cap)
+            self.assertEqual(status, 1)
+            self.assertEqual(result['problems'], [
+                f'new violation: link|java|flint.java.sample|sample|{profile}|'
+                'undeclared leaf flint.java.internal.shared' for profile in ('O3', 'Oz')])
+
+            # A module-record row left in the baseline for the budgeted leaf is stale.
+            status, result = self.budgeted_audit(root, {own, record}, cap, {row.format('O3'), row.format('Oz')})
+            self.assertEqual(status, 1)
+            self.assertEqual(result['problems'], [
+                f'baseline row is stale, its leaf has a byte budget (ADR-036): {row.format(profile)}'
+                for profile in ('O3', 'Oz')])
+
+            # Without a budget row nothing becomes unguarded: the records are violations again.
+            status, result = self.budgeted_audit(root, {own, record})
+            self.assertEqual(status, 1)
+            self.assertEqual(result['problems'], [f'new violation: {row.format(profile)}' for profile in ('O3', 'Oz')])
+            status, result = self.budgeted_audit(root, {own, record}, None, {row.format('O3'), row.format('Oz')})
+            self.assertEqual((status, result['problems']), (0, []))
 
     def test_only_exact_stringjoiner_metadata_profiles_can_seed_new_probe(self):
         with tempfile.TemporaryDirectory() as temporary:

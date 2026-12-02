@@ -199,6 +199,9 @@ def framework_layers():
     jdk_baseline=jdk_link_closure.baseline_at(ROOT)
     jdk_history=jdk_link_closure.baseline_growth(ROOT,jdk_baseline)
     require(not jdk_history,'; '.join(jdk_history))
+    # ADR-036: a budgeted leaf's module records are capped in bytes, so its baseline rows must go.
+    jdk_stale=jdk_link_closure.stale_budgeted_rows(jdk_baseline,jdk_link_closure.budgeted_leaves(ROOT))
+    require(not jdk_stale,jdk_link_closure.BASELINE+': stale module-record rows for budgeted leaves (ADR-036): '+'; '.join(jdk_stale))
     def layer_owner(module):
         # A module may own further package roots ("also"): spring-tx is both flint.dao and flint.transaction. The
         # longest root wins, so webmvc owns flint.web.servlet under web's flint.web whatever framework.json's order.
