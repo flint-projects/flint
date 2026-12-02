@@ -73,6 +73,11 @@ public class Sample {
         return (int) d;
     }
 
+    static boolean empty(String s) {
+        @SuppressWarnings("unused") int unused = 0;
+        return s.isEmpty() || s.equals("x");
+    }
+
     static void check(String s, Object o) {
         if (s == null) throw new NullPointerException("s");
         assert o != null;

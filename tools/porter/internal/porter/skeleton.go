@@ -251,6 +251,10 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	if err != nil {
 		return memberText{}, err
 	}
+	if has(method.Modifiers, "native") {
+		// no Java body: a bare D prototype would compile and leave an undefined symbol for every link
+		return memberText{}, Unsupportedf("a native method")
+	}
 	_, isObject := javaObject[sig]
 	if acc, ok := ctx.accessors[method]; ok && !isObject && sig != "toString()" {
 		item := &AccessorItem{Accessor: acc, TypeID: ctx.item.Type, Scope: ctx.scope, Class: ctx.decl,

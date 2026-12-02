@@ -290,8 +290,12 @@ func (t *translator) condition(n *Node) string {
 // declare names a new local, refusing a D shadowing conflict.
 func (t *translator) declare(java string, jt JType) *local {
 	d := dName(java)
-	if t.used[d] {
-		refuse("local shadowing", "%s is declared twice in the body", java)
+	for _, scope := range t.scopes {
+		for _, l := range scope {
+			if l.d == d {
+				refuse("local shadowing", "%s shadows a visible local (D forbids it)", java)
+			}
+		}
 	}
 	t.used[d] = true
 	l := &local{d: d, t: jt, java: java}
@@ -303,7 +307,7 @@ func (t *translator) local(n *Node) {
 	t.use(B8)
 	if mods := firstKind(n, "modifiers"); mods != nil {
 		for _, c := range mods.C {
-			if c.Named() {
+			if c.Named() && !noEffect(c) {
 				refuse("local annotation", "%s", c.Text())
 			}
 		}
@@ -686,4 +690,11 @@ func firstKind(n *Node, kind string) *Node {
 		}
 	}
 	return nil
+}
+
+// noEffect reports whether a local's annotation changes nothing at run time (javac's warning controls).
+func noEffect(a *Node) bool {
+	name := a.Field("name")
+	return (a.K == "annotation" || a.K == "marker_annotation") && name != nil &&
+		(name.Text() == "SuppressWarnings" || name.Text() == "java.lang.SuppressWarnings")
 }

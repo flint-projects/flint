@@ -322,7 +322,37 @@ public class Driver {
             }
         }
     }
+    // An abstract class gets an empty subclass in its own package, so an instance exists without a constructor.
+    static java.util.Map<Class<?>, Class<?>> concretes = new java.util.HashMap<>();
+    static Class<?> concrete(Class<?> c) throws Exception {
+        if (!Modifier.isAbstract(c.getModifiers()) || c.isInterface()) return c;
+        Class<?> made = concretes.get(c);
+        if (made != null) return made;
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+        out.writeInt(0xCAFEBABE);
+        out.writeShort(0);
+        out.writeShort(52);
+        out.writeShort(5);
+        out.writeByte(1);
+        out.writeUTF(c.getName().replace('.', '/') + "$FlintPortOracle");
+        out.writeByte(7);
+        out.writeShort(1);
+        out.writeByte(1);
+        out.writeUTF(c.getName().replace('.', '/'));
+        out.writeByte(7);
+        out.writeShort(3);
+        out.writeShort(0x1031);
+        out.writeShort(2);
+        out.writeShort(4);
+        for (int i = 0; i < 4; i++) out.writeShort(0);
+        made = java.lang.invoke.MethodHandles.privateLookupIn(c, java.lang.invoke.MethodHandles.lookup())
+            .defineClass(bytes.toByteArray());
+        concretes.put(c, made);
+        return made;
+    }
     static Object receiver(Class<?> c) throws Exception {
+        c = concrete(c);
         Field f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
         f.setAccessible(true);
         Object u = f.get(null);
@@ -488,10 +518,16 @@ func floatExact(v float64, isFloat bool) string {
 
 // DReplay is one body's unittest: each case calls the D member and compares with the golden. exception maps a Java
 // exception class to the D class to expect (and records its import); an unmapped class refuses the body.
-func DReplay(element, call string, params []JType, returns JType, cases []Case,
+// setup, when not empty, makes the unittest @system and runs before the cases (an instance made without a
+// constructor).
+func DReplay(element, call, setup string, params []JType, returns JType, cases []Case,
 	exception func(string) (string, error)) (string, error) {
 	var b strings.Builder
-	fmt.Fprintf(&b, "@(%s)\nunittest\n{\n", stringD("port:oracle "+element))
+	attr := ""
+	if setup != "" {
+		attr = "@system "
+	}
+	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", stringD("port:oracle "+element), attr)
 	needsFloat := returns.Floating()
 	thrown := false
 	for _, c := range cases {
@@ -503,6 +539,7 @@ func DReplay(element, call string, params []JType, returns JType, cases []Case,
 	if thrown {
 		b.WriteString("    import std.exception : collectException;\n\n")
 	}
+	b.WriteString(setup)
 	for _, c := range cases {
 		args := make([]string, len(c.Args))
 		for i, v := range c.Args {

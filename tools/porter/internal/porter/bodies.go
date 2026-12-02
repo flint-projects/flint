@@ -82,6 +82,8 @@ type BodyTranslator struct {
 	outcomeMu sync.Mutex
 	Outcome   map[string]string
 	Forms     map[string][]string // element -> rules of a translated body
+	// Shape is "static" for a body the oracle can sample whatever it reads (static, sampleable parameters).
+	Shape map[string]string
 }
 
 type bodyFile struct {
@@ -94,8 +96,8 @@ type bodyFile struct {
 func NewBodyTranslator(helper string) *BodyTranslator {
 	return &BodyTranslator{Helper: helper, files: map[string]*bodyFile{}, refused: map[string]string{},
 		info: map[string]*oracleInfo{}, replay: map[string]*replayText{}, passed: map[string]bool{},
-		Outcome: map[string]string{},
-		Forms:   map[string][]string{}}
+		Outcome: map[string]string{}, Shape: map[string]string{},
+		Forms: map[string][]string{}}
 }
 
 // Supported reports whether the helper has the --bodies mode.
@@ -634,6 +636,7 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 	}
 	sort.Strings(elements)
 	for _, el := range elements {
+		b.noteShape(bySibling[el])
 		if res, ok := results[el]; ok && res != nil {
 			if b.Verified != nil && !b.Verified[el] {
 				b.record(el, "not oracle-verified", nil)
@@ -843,4 +846,24 @@ func formatTop(root, text string) (string, error) {
 		return "", fmt.Errorf("dfmt: unexpected layout")
 	}
 	return strings.TrimSuffix(out[len(head):], "\n"), nil
+}
+
+func (b *BodyTranslator) noteShape(s *sibling) {
+	if s == nil || s.err != nil {
+		return
+	}
+	shape := "instance"
+	if s.ctor {
+		shape = "constructor"
+	} else if s.static {
+		shape = "static"
+		for _, p := range s.params {
+			if !body.Sampleable(p) {
+				shape = "static-unsampled"
+			}
+		}
+	}
+	b.outcomeMu.Lock()
+	b.Shape[s.element] = shape
+	b.outcomeMu.Unlock()
 }

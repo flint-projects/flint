@@ -170,7 +170,8 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 			call := info.dClass + "." + info.dMember
 			prefix := ""
 			if !info.static {
-				call = "self." + info.dMember
+				// a non-virtual call: LDC leaves an abstract class's vtable empty
+				call = "self." + info.dClass + "." + info.dMember
 				prefix = "    auto storage = new void[__traits(classInstanceSize, " + info.dClass + ")];\n" +
 					"    storage[] = __traits(initSymbol, " + info.dClass + ")[];\n" +
 					"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
@@ -184,14 +185,11 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 				imports = append(imports, [2]string{lastPart(row.DName()), row.DName()})
 				return lastPart(row.DName()), nil
 			}
-			text, err := body.DReplay(info.element, call, info.params, info.returns, g.Cases, exception)
+			text, err := body.DReplay(info.element, call, prefix, info.params, info.returns, g.Cases, exception)
 			if err != nil {
 				b.Refuse(info.element, "no oracle: "+err.Error())
 				changed = true
 				continue
-			}
-			if prefix != "" {
-				text = strings.Replace(text, "unittest\n{\n", "@system unittest\n{\n"+prefix, 1)
 			}
 			if text, err = formatTop(p.U.Root, text); err != nil {
 				b.Refuse(info.element, "no oracle: "+err.Error())

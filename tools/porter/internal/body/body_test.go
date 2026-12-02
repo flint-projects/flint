@@ -303,7 +303,7 @@ func TestOracleValuesRoundTrip(t *testing.T) {
 		t.Errorf("java string: %s", j)
 	}
 	result := "true"
-	text, err := DReplay("p.Sample#f(int)", "Sample.f", []JType{TInt}, TBoolean,
+	text, err := DReplay("p.Sample#f(int)", "Sample.f", "", []JType{TInt}, TBoolean,
 		[]Case{{Args: []Value{"1"}, Result: &result}, {Args: []Value{"2"}, Throws: "java.lang.IllegalStateException"}},
 		func(string) (string, error) { return "IllegalStateException", nil })
 	if err != nil {
@@ -313,5 +313,17 @@ func TestOracleValuesRoundTrip(t *testing.T) {
 		"    assert(Sample.f(1));\n    assert(typeid(collectException(Sample.f(2))) is typeid(IllegalStateException));\n}"
 	if text != want {
 		t.Fatalf("replay\n%s\nwant\n%s", text, want)
+	}
+}
+
+func TestStringIsEmptyAndEqualsAreR26(t *testing.T) {
+	r, err := translate(t, "empty", Member{Params: []Param{{Name: "s", D: "s", Type: TString}}, Returns: TBoolean,
+		Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "int unused = 0;\nreturn (s.length == 0) || (s == \"x\");"
+	if got := strings.Join(r.Lines, "\n"); got != want || strings.Join(r.Adapted, " ") != "R26" {
+		t.Fatalf("got\n%s\nadapted %v", got, r.Adapted)
 	}
 }
