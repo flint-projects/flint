@@ -148,10 +148,25 @@ the operation.
 
 The initial JDK packages' existing violations are recorded in
 [`framework/java/closure-baseline.json`](../../../framework/java/closure-baseline.json). The structural and
-link-closure checks reject new violations and require stale entries to be removed. A new probe whose declared
-closure needs the legacy `flint.java.lang` aggregate may seed the initial baseline's known module records in the
-same commit as the probe (decision `523bd5bd`). Retained code, tables and banned Phobos have separate diagnostics.
-The release check fails with any violation still present.
+link-closure checks reject new violations and require stale entries to be removed. Retained code, tables and
+banned Phobos have separate diagnostics. The release check fails with any violation still present.
+
+**Module records count in bytes under a leaf budget** ([ADR-036](../../adr/ADR-036-jdk-closure-byte-budgets.md),
+owner, 2026-12-02). LDC compiles a package's sources in one batch, so the package's shared ModuleInfo references
+land in its first-sorted object. A probe that links that object retains sibling modules' records, reported as
+`undeclared module records <module>`.
+- **Budgeted leaf:** for a probe whose leaf has a row in its package's `leaf-budgets.json`, these records are not
+  violations. Their bytes are already in the probe's `incremental_linked_bytes`, which the budget caps in O3 and Oz.
+  The report lists them per profile under `budgeted_module_records`, and under `module_records` in the budget.
+- **Still violations:** undeclared leaves (any code from another JDK module), banned Phobos and undeclared data
+  tables fail under a budget exactly as before.
+- **No budget:** a probe whose leaf has no budget row keeps the old rule. Its module records are violations,
+  and a new probe that declares `flint.java.lang` may seed the known ones in the same commit (decision `523bd5bd`).
+- **Stale rows:** every JDK leaf with an executable probe has a budget, so the baseline holds no module-record
+  rows for them. The structural gate and the link-closure step report any such row left for a budgeted leaf.
+- **A new leaf** gets its budget row in the commit that adds its probe. If it sorts first in an existing package
+  and moves module records into another leaf's probe, that probe grows. Its cap is raised in a separate commit,
+  measured, under `api-growth-rule` with the table and trailer.
 
 ## Lanes
 
