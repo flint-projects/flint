@@ -2,7 +2,7 @@
  "schema": "flint.porter-baseline/1",
  "about": "Shrink-only list of accepted-but-divergent porter outputs, and the reproduced count per shape, which only grows. tools/porter_gate.py; docs/spring/phase2/porter-plan.md.",
  "reproduced": {
-  "annotation-r2": 126,
+  "annotation-r2": 128,
   "bean-class": 4,
   "configuration-properties-field": 117,
   "constant-holder-r1": 1,
@@ -10,22 +10,17 @@
   "enum-method-r20": 1,
   "exception-r8": 1,
   "marker-interface-r3": 1,
-  "r6-accessor": 395,
-  "skeleton": 981
+  "r6-accessor": 413,
+  "skeleton": 1054
  },
  "blocked": {
-  ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
+  ":core/dmd": "W6 2026-12-02: core's tests fail on main without any splice: framework/core/tests/util_stream_utils_test.d:145 (nonClosingInputStream counts 4 bulk reads, not 3, after the stranded-backlog merge). Owner: framework-core.",
+  ":framework-test/dmd": "W6 2026-12-02: framework-test's tests fail on main without any splice: exception_handler_exception_resolver_tests.d:680 (exception not handled) and exception_handler_method_resolver_tests.d:37 (no handler method resolved), after the stranded-backlog merge. Owner: framework-web.",
+  ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it).",
+  ":tx/dmd": "W6 2026-12-02: tx's tests fail on main without any splice: framework/tx/tests/rollback_rules.d:314 (rollback rules matched by the JDK exceptions' old module names after java.io/java.lang moved to leaf modules). Owner: tx."
  },
  "divergences": {
-  "org.springframework.beans.factory.annotation.Qualifier": {
-   "kind": "mapping+api",
-   "reason": "Hand mapping rows: the type row is adapted R2 since 2026-11-27, but the attribute rows are still ported with no rule; R2 makes them adapted R2 (R4 too when Class-valued), as the Jakarta attribute rows are. Fix sent to the owner, 2026-11-27. D API: a Java default of \"\" is D null in the hand port (== equal, `is null` differs); the porter writes \"\" as the other annotations do. Asked the owner, 2026-11-27."
-  },
   "org.springframework.context.annotation.PropertySource": {
-   "kind": "mapping+api",
-   "reason": "Hand mapping rows: the type row is adapted R2 since 2026-11-27, but the attribute rows are still ported with no rule; R2 makes them adapted R2 (R4 too when Class-valued), as the Jakarta attribute rows are. Fix sent to the owner, 2026-11-27. D API: a Java default of \"\" is D null in the hand port (== equal, `is null` differs); the porter writes \"\" as the other annotations do. Asked the owner, 2026-11-27."
-  },
-  "org.springframework.stereotype.Component": {
    "kind": "mapping+api",
    "reason": "Hand mapping rows: the type row is adapted R2 since 2026-11-27, but the attribute rows are still ported with no rule; R2 makes them adapted R2 (R4 too when Class-valued), as the Jakarta attribute rows are. Fix sent to the owner, 2026-11-27. D API: a Java default of \"\" is D null in the hand port (== equal, `is null` differs); the porter writes \"\" as the other annotations do. Asked the owner, 2026-11-27."
   },
@@ -66,6 +61,30 @@
   "jakarta.servlet.http.Cookie#getValue()": {
    "kind": "mapping",
    "reason": "triage: row: hand adapted ['R1', 'R10'], porter ported []"
+  },
+  "java.net.URI#getHost()": {
+   "kind": "mapping",
+   "reason": "W6 2026-12-02: The hand rows cite R5 (Java returns null for an undefined component) but the hand getters return a plain string (a null slice), which the porter derives too: JDK sources carry no @Nullable. Hand fix pending (owner, flint:java, apps closure): Nullable!string per R5, or rows without R5 with an R26 note."
+  },
+  "java.net.URI#getRawAuthority()": {
+   "kind": "mapping",
+   "reason": "W6 2026-12-02: The hand rows cite R5 (Java returns null for an undefined component) but the hand getters return a plain string (a null slice), which the porter derives too: JDK sources carry no @Nullable. Hand fix pending (owner, flint:java, apps closure): Nullable!string per R5, or rows without R5 with an R26 note."
+  },
+  "java.net.URI#getRawFragment()": {
+   "kind": "mapping",
+   "reason": "W6 2026-12-02: The hand rows cite R5 (Java returns null for an undefined component) but the hand getters return a plain string (a null slice), which the porter derives too: JDK sources carry no @Nullable. Hand fix pending (owner, flint:java, apps closure): Nullable!string per R5, or rows without R5 with an R26 note."
+  },
+  "java.net.URI#getRawPath()": {
+   "kind": "mapping",
+   "reason": "W6 2026-12-02: The hand rows cite R5 (Java returns null for an undefined component) but the hand getters return a plain string (a null slice), which the porter derives too: JDK sources carry no @Nullable. Hand fix pending (owner, flint:java, apps closure): Nullable!string per R5, or rows without R5 with an R26 note."
+  },
+  "java.net.URI#getRawQuery()": {
+   "kind": "mapping",
+   "reason": "W6 2026-12-02: The hand rows cite R5 (Java returns null for an undefined component) but the hand getters return a plain string (a null slice), which the porter derives too: JDK sources carry no @Nullable. Hand fix pending (owner, flint:java, apps closure): Nullable!string per R5, or rows without R5 with an R26 note."
+  },
+  "java.net.URI#getRawUserInfo()": {
+   "kind": "mapping",
+   "reason": "W6 2026-12-02: The hand rows cite R5 (Java returns null for an undefined component) but the hand getters return a plain string (a null slice), which the porter derives too: JDK sources carry no @Nullable. Hand fix pending (owner, flint:java, apps closure): Nullable!string per R5, or rows without R5 with an R26 note."
   },
   "java.net.URI#getScheme()": {
    "kind": "mapping",
@@ -110,6 +129,26 @@
   "java.util.regex.Pattern#toString()": {
    "kind": "api+body+mapping",
    "reason": "triage: dmd: does not compile: Error: cannot implicitly override base class method `object.Object.toString` with `flint.java.util.regex.pattern.Pattern.toString`; add `override` attribute | the derived body does not compile against the hand class: dmd: does not compile: Error: cannot implicitly override bas"
+  },
+  "java.util.regex.PatternSyntaxException#getDescription()": {
+   "kind": "api+mapping",
+   "reason": "W6 2026-12-02: The hand getters return Nullable!string (R5: Java's description and pattern may be null); JDK sources carry no @Nullable, so the porter derives string. Justified: the hand port is the better D until the porter reads JDK nullness."
+  },
+  "java.util.regex.PatternSyntaxException#getPattern()": {
+   "kind": "api+mapping",
+   "reason": "W6 2026-12-02: The hand getters return Nullable!string (R5: Java's description and pattern may be null); JDK sources carry no @Nullable, so the porter derives string. Justified: the hand port is the better D until the porter reads JDK nullness."
+  },
+  "org.aspectj.lang.NoAspectBoundException#getCause()": {
+   "kind": "api+body+mapping",
+   "reason": "W6 2026-12-02: The hand port maps getCause onto D's Throwable chain (R8 rows), so the derived `override Throwable getCause()` overrides nothing. Justified until the porter maps Throwable's members onto D's."
+  },
+  "org.aspectj.lang.SoftException#getCause()": {
+   "kind": "api+body+mapping",
+   "reason": "W6 2026-12-02: The hand port maps getCause onto D's Throwable chain (R8 rows), so the derived `override Throwable getCause()` overrides nothing. Justified until the porter maps Throwable's members onto D's."
+  },
+  "org.aspectj.lang.SoftException#getWrappedThrowable()": {
+   "kind": "api+mapping",
+   "reason": "W6 2026-12-02: The hand getter is inout (R8 row) to keep a const exception's cause const; no porter rule gives inout. Justified."
   },
   "org.slf4j.event.DefaultLoggingEvent#getKeyValuePairs()": {
    "kind": "api+body+mapping",
@@ -475,14 +514,6 @@
    "kind": "api+body+mapping",
    "reason": "triage: dmd: does not compile: Error: template instance `List!Filter` template `List` is not defined | the derived body does not compile against the hand class: dmd: does not compile: Error: template instance `List!Filter` template `List` is not defined | row: hand ported [], porter adapted ['R10']"
   },
-  "org.springframework.security.web.authentication.www.BasicAuthenticationEntryPoint#getRealmName()": {
-   "kind": "api+body+mapping",
-   "reason": "triage: dmd: does not compile: Error: template instance `Nullable!string` template `Nullable` is not defined | the derived body does not compile against the hand class: dmd: does not compile: Error: template instance `Nullable!string` template `Nullable` is not defined | row: hand ported [], porter adapted "
-  },
-  "org.springframework.security.web.authentication.www.BasicAuthenticationEntryPoint#setRealmName(String)": {
-   "kind": "api+body+mapping",
-   "reason": "triage: dmd: does not compile: Error: template instance `Nullable!string` template `Nullable` is not defined | the derived body does not compile against the hand class: dmd: does not compile: Error: template instance `Nullable!string` template `Nullable` is not defined | row: hand ported [], porter adapted "
-  },
   "org.springframework.transaction.interceptor.DefaultTransactionAttribute#getDescriptor()": {
    "kind": "api+body+mapping",
    "reason": "triage: dmd: does not compile: Error: template instance `Nullable!string` template `Nullable` is not defined | the derived body does not compile against the hand class: dmd: does not compile: Error: template instance `Nullable!string` template `Nullable` is not defined | row: hand ported [], porter adapted "
@@ -807,10 +838,6 @@
    "elements": 2,
    "reason": "triage: io.micrometer.core.instrument.AbstractMeter#equals(Object): dependency: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Meter"
   },
-  "io.micrometer.core.instrument.Clock": {
-   "elements": 2,
-   "reason": "triage: io.micrometer.core.instrument.Clock#monotonicTime(): attributes: dmd: hand `Clock.monotonicTime public nothrow @nogc @safe long() nothrow @nogc @safe virtual abstract` / generated `Clock.monotonicTime public @safe long() @safe virtual abstract`"
-  },
   "io.micrometer.core.instrument.Counter": {
    "elements": 4,
    "reason": "triage: io.micrometer.core.instrument.Counter#builder(String): dependency+mapping: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Counter | hand adapted ['R12', 'R13'], porter ported []"
@@ -828,19 +855,15 @@
    "reason": "triage: io.micrometer.core.instrument.Meter#getId(): dependency: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Meter"
   },
   "io.micrometer.core.instrument.MockClock": {
-   "elements": 4,
+   "elements": 2,
    "reason": "triage: io.micrometer.core.instrument.MockClock#add(Duration): attributes: dmd: hand `MockClock.add public nothrow @nogc @safe long(long amount, TimeUnit unit) nothrow @nogc @safe virtual` / generated `MockClock.add public @safe long(long amount, TimeUnit unit) @safe virtual"
   },
-  "io.micrometer.core.instrument.config.InvalidConfigurationException": {
-   "elements": 1,
-   "reason": "triage: io.micrometer.core.instrument.config.InvalidConfigurationException#<init>(String): api: dmd: hand has 2 lines, generated 1"
-  },
   "io.micrometer.core.instrument.distribution.CountAtBucket": {
-   "elements": 7,
+   "elements": 4,
    "reason": "7th (2026-12-02): the @Deprecated <init>(long,double) is now declared instead of pending, and like its siblings differs only by the hand's nothrow @nogc. triage: io.micrometer.core.instrument.distribution.CountAtBucket#<init>(double,double): api: dmd: hand `CountAtBucket.__ctor public deprecated nothrow @nogc @safe CountAtBucket(double bucket, double count) nothrow @nogc @safe final` / generated `CountAtBucket.__ctor public @safe CountAtBucket"
   },
   "io.micrometer.core.instrument.distribution.Histogram": {
-   "elements": 3,
+   "elements": 1,
    "reason": "triage: io.micrometer.core.instrument.distribution.Histogram#close(): api: dmd: hand has 0 lines, generated 1"
   },
   "io.micrometer.core.instrument.distribution.TimeWindowMax": {
@@ -848,7 +871,7 @@
    "reason": "triage: io.micrometer.core.instrument.distribution.TimeWindowMax#<init>(Clock,DistributionStatisticConfig): api: dmd: hand `TimeWindowMax.__ctor public @safe TimeWindowMax(Clock clock, const(DistributionStatisticConfig) config) @safe` / generated `TimeWindowMax.__ctor public @safe TimeWindowMax(Clock clock, Dist"
   },
   "io.micrometer.core.instrument.distribution.ValueAtPercentile": {
-   "elements": 6,
+   "elements": 4,
    "reason": "triage: io.micrometer.core.instrument.distribution.ValueAtPercentile#<init>(double,double): attributes: dmd: hand `ValueAtPercentile.__ctor public nothrow @nogc @safe ValueAtPercentile(double percentile, double value) nothrow @nogc @safe final` / generated `ValueAtPercentile.__ctor public @safe ValueAtP"
   },
   "io.micrometer.core.instrument.noop.NoopCounter": {
@@ -935,73 +958,113 @@
    "elements": 7,
    "reason": "triage: jakarta.servlet.ServletContext#getAttribute(String): mapping: hand adapted ['R1', 'R10'], porter adapted ['R23']"
   },
+  "jakarta.servlet.ServletException": {
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `ServletException.__ctor public pure nothrow @nogc @safe ServletException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @nogc @safe` / generated `ServletException"
+  },
+  "jakarta.servlet.ServletInputStream": {
+   "elements": 3,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: isFinished(): dependency+mapping: :jakarta-servlet has no DUB dependency declaring flint.java.nio.bytebuffer | hand adapted ['R1', 'R10'], porter ported []"
+  },
+  "jakarta.servlet.ServletOutputStream": {
+   "elements": 15,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: isReady(): dependency+mapping: :jakarta-servlet has no DUB dependency declaring flint.java.nio.bytebuffer | hand adapted ['R1', 'R10'], porter ported []"
+  },
   "jakarta.servlet.ServletRequest": {
-   "elements": 29,
-   "reason": "triage: jakarta.servlet.ServletRequest#getAttribute(String): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.ServletRequestWrapper` interface function `Map!(string, string[]) getParameterMap() @safe` is not implemented | "
+   "elements": 30,
+   "reason": "W6 2026-12-02, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: getAttribute(String): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.ServletRequestWrapper` interface function `void setCharacterEncoding(Charset encoding) @safe` is not implemented | hand adapted ['R1"
   },
   "jakarta.servlet.ServletResponse": {
-   "elements": 14,
-   "reason": "triage: jakarta.servlet.ServletResponse#flushBuffer(): mapping: hand adapted ['R1', 'R10'], porter ported []"
+   "elements": 15,
+   "reason": "W6 2026-12-02, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: flushBuffer(): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.ServletResponseWrapper` interface function `void setCharacterEncoding(Charset encoding) @safe` is not implemented | hand adapted ['R"
   },
   "jakarta.servlet.http.HttpFilter": {
    "elements": 2,
    "reason": "triage: jakarta.servlet.http.HttpFilter#doFilter(HttpServletRequest,HttpServletResponse,FilterChain): mapping: hand adapted ['R1', 'R10'], porter ported []"
   },
   "jakarta.servlet.http.HttpServletRequest": {
-   "elements": 17,
-   "reason": "triage: jakarta.servlet.http.HttpServletRequest#getAuthType(): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.http.HttpServletRequestWrapper` interface function `string changeSessionId() @safe` is not implemented | hand ad"
+   "elements": 18,
+   "reason": "W6 2026-12-02, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: getAuthType(): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.http.HttpServletRequestWrapper` interface function `StringBuffer getRequestURL() @safe` is not implemented | hand adapted ['R1', 'R1"
   },
   "jakarta.servlet.http.HttpServletResponse": {
    "elements": 66,
    "reason": "triage: jakarta.servlet.http.HttpServletResponse#SC_ACCEPTED: compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.http.HttpServletResponseWrapper` interface function `void sendRedirect(string location, bool clearBuffer) @safe`"
   },
   "jakarta.validation.ConstraintDeclarationException": {
-   "elements": 2,
-   "reason": "triage: jakarta.validation.ConstraintDeclarationException#<init>(): api: dmd: hand `ConstraintDeclarationException.__ctor public pure nothrow @safe ConstraintDeclarationException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong"
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `ConstraintDeclarationException.__ctor public pure nothrow @safe ConstraintDeclarationException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure noth"
   },
   "jakarta.validation.ConstraintDefinitionException": {
-   "elements": 2,
-   "reason": "triage: jakarta.validation.ConstraintDefinitionException#<init>(): api: dmd: hand `ConstraintDefinitionException.__ctor public pure nothrow @safe ConstraintDefinitionException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)_"
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `ConstraintDefinitionException.__ctor public pure nothrow @safe ConstraintDefinitionException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothro"
   },
   "jakarta.validation.ConstraintValidatorContext": {
    "elements": 3,
    "reason": "triage: jakarta.validation.ConstraintValidatorContext#buildConstraintViolationWithTemplate(String): dependency: :jakarta-validation has no DUB dependency declaring flint.jakarta.validation.ConstraintValidatorContext"
   },
   "jakarta.validation.GroupDefinitionException": {
-   "elements": 2,
-   "reason": "triage: jakarta.validation.GroupDefinitionException#<init>(): api: dmd: hand `GroupDefinitionException.__ctor public pure nothrow @safe GroupDefinitionException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) p"
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `GroupDefinitionException.__ctor public pure nothrow @safe GroupDefinitionException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` /"
   },
   "jakarta.validation.MessageInterpolator": {
    "elements": 2,
    "reason": "triage: jakarta.validation.MessageInterpolator#interpolate(String,Context): dependency: :jakarta-validation has no DUB dependency declaring flint.jakarta.validation.MessageInterpolator"
   },
   "jakarta.validation.NoProviderFoundException": {
-   "elements": 2,
-   "reason": "triage: jakarta.validation.NoProviderFoundException#<init>(): api: dmd: hand `NoProviderFoundException.__ctor public pure nothrow @safe NoProviderFoundException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) p"
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `NoProviderFoundException.__ctor public pure nothrow @safe NoProviderFoundException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` /"
   },
   "jakarta.validation.UnexpectedTypeException": {
-   "elements": 2,
-   "reason": "triage: jakarta.validation.UnexpectedTypeException#<init>(): api: dmd: hand `UnexpectedTypeException.__ctor public pure nothrow @safe UnexpectedTypeException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pur"
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `UnexpectedTypeException.__ctor public pure nothrow @safe UnexpectedTypeException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / g"
   },
   "jakarta.validation.ValidationException": {
+   "elements": 4,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `ValidationException.__ctor public @safe ValidationException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ValidationException.__ctor public pure nothrow @safe V"
+  },
+  "java.io.ByteArrayOutputStream": {
+   "elements": 11,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(): compile: dmd: the spliced :java does not compile: Error: function `@safe void flint.java.io.ByteArrayOutputStream.write(byte[] b, int off, int len)` does not override any function"
+  },
+  "java.io.FileNotFoundException": {
    "elements": 2,
-   "reason": "triage: jakarta.validation.ValidationException#<init>(): api: dmd: hand `ValidationException.__ctor public pure nothrow @safe ValidationException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothro"
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `FileNotFoundException.__ctor public pure nothrow @safe FileNotFoundException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `FileNotFoundExcept"
+  },
+  "java.io.IOException": {
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `IOException.__ctor public pure nothrow @safe IOException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `IOException.__ctor public pure nothrow"
+  },
+  "java.io.InterruptedIOException": {
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `InterruptedIOException.__ctor public pure nothrow @safe InterruptedIOException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `InterruptedIOExc"
+  },
+  "java.io.UncheckedIOException": {
+   "elements": 3,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(IOException): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe IOException flint.java.io.UncheckedIOException.getCause()` does not override any function | hand adapted ['R8', 'R26'], porter ported []"
+  },
+  "java.io.UnsupportedEncodingException": {
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `UnsupportedEncodingException.__ctor public pure nothrow @safe UnsupportedEncodingException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Unsu"
   },
   "java.lang.ArithmeticException": {
    "elements": 2,
    "reason": "triage: java.lang.ArithmeticException#<init>(): api: dmd: hand `ArithmeticException.__ctor public @safe ArithmeticException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ArithmeticException.__ctor public "
+  },
+  "java.lang.AssertionError": {
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `AssertionError.__ctor public pure nothrow @safe AssertionError(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Assertio"
   },
   "java.lang.ClassCastException": {
    "elements": 2,
    "reason": "triage: java.lang.ClassCastException#<init>(): api: dmd: hand `ClassCastException.__ctor public @safe ClassCastException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ClassCastException.__ctor public pur"
   },
   "java.lang.IllegalArgumentException": {
-   "elements": 2,
-   "reason": "triage: java.lang.IllegalArgumentException#<init>(): api: dmd: hand `IllegalArgumentException.__ctor public @safe IllegalArgumentException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `IllegalArgumentException"
+   "elements": 4,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `IllegalArgumentException.__ctor public @safe IllegalArgumentException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `IllegalArgumentException.__ctor public pure "
   },
   "java.lang.IllegalStateException": {
-   "elements": 2,
-   "reason": "triage: java.lang.IllegalStateException#<init>(): api: dmd: hand `IllegalStateException.__ctor public @safe IllegalStateException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `IllegalStateException.__ctor p"
+   "elements": 4,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `IllegalStateException.__ctor public @safe IllegalStateException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `IllegalStateException.__ctor public pure nothrow @"
   },
   "java.lang.IndexOutOfBoundsException": {
    "elements": 4,
@@ -1016,12 +1079,12 @@
    "reason": "triage: java.lang.NumberFormatException#<init>(): api: dmd: hand `NumberFormatException.__ctor public @safe NumberFormatException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `NumberFormatException.__ctor p"
   },
   "java.lang.RuntimeException": {
-   "elements": 2,
-   "reason": "triage: java.lang.RuntimeException#<init>(): api: dmd: hand `RuntimeException.__ctor public @safe RuntimeException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `RuntimeException.__ctor public pure noth"
+   "elements": 5,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(): compile: dmd: the spliced :java does not compile: Error: function `flint.java.lang.runtimeexception.IllegalStateException.CanonicalRuntimeName!().runtimeName` does not override any function"
   },
   "java.lang.UnsupportedOperationException": {
-   "elements": 2,
-   "reason": "triage: java.lang.UnsupportedOperationException#<init>(): api: dmd: hand `UnsupportedOperationException.__ctor public @safe UnsupportedOperationException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `UnsupportedOpe"
+   "elements": 4,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `UnsupportedOperationException.__ctor public @safe UnsupportedOperationException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `UnsupportedOperationException.__ct"
   },
   "java.nio.Buffer": {
    "elements": 20,
@@ -1032,20 +1095,20 @@
    "reason": "triage: java.nio.file.InvalidPathException#<init>(String,String): compile+mapping: dmd: the spliced :java-nio-file does not compile: Error: function `@safe string flint.java.nio.file.invalidpathexception.InvalidPathException.getMessage()` does not override any function | hand adapte"
   },
   "java.sql.BatchUpdateException": {
-   "elements": 2,
-   "reason": "triage: java.sql.BatchUpdateException#getLargeUpdateCounts(): api: dmd: hand `BatchUpdateException.getLargeUpdateCounts public const pure nothrow @nogc @safe const(long)[]() const pure nothrow @nogc @safe virtual` / generated `BatchUpdateException.getLargeUpdateCount"
+   "elements": 3,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: <init>(Throwable): api: dmd: hand `BatchUpdateException.__ctor public pure nothrow @safe BatchUpdateException(long[] updateCounts, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated"
   },
   "java.sql.Connection": {
    "elements": 31,
    "reason": "triage: java.sql.Connection#TRANSACTION_NONE: dependency: :java has no DUB dependency declaring flint.java.util.concurrent.executor"
   },
   "java.sql.PreparedStatement": {
-   "elements": 3,
-   "reason": "triage: java.sql.PreparedStatement#executeLargeUpdate(): mapping: hand ported [], porter adapted ['R3']"
+   "elements": 20,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: addBatch(): dependency: :java has no DUB dependency declaring flint.java.math.bigdecimal, flint.java.net.url"
   },
   "java.sql.ResultSet": {
-   "elements": 2,
-   "reason": "triage: java.sql.ResultSet#getBytes(String): api: dmd: hand `ResultSet.getBytes public @safe ubyte[](int columnIndex) @safe virtual abstract` / generated `ResultSet.getBytes public @safe byte[](int columnIndex) @safe virtual abstract`"
+   "elements": 42,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: CLOSE_CURSORS_AT_COMMIT: dependency: :java has no DUB dependency declaring flint.java.math.bigdecimal, flint.java.net.url"
   },
   "java.sql.SQLDataException": {
    "elements": 1,
@@ -1096,7 +1159,7 @@
    "reason": "triage: java.sql.SQLTransientException#<init>(): api: dmd: hand `SQLTransientException.__ctor public @safe SQLTransientException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `SQLTransientException.__ctor p"
   },
   "java.sql.SQLWarning": {
-   "elements": 3,
+   "elements": 1,
    "reason": "triage: java.sql.SQLWarning#<init>(): api: dmd: hand `SQLWarning.__ctor public @safe SQLWarning(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `SQLWarning.__ctor public pure nothrow @safe SQLWarni"
   },
   "java.sql.Statement": {
@@ -1108,48 +1171,48 @@
    "reason": "triage: java.text.ParseException#<init>(String,int): api: dmd: hand `ParseException.__ctor public pure nothrow @nogc @safe ParseException(string message, int errorOffset, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @nogc @safe` / g"
   },
   "java.text.ParsePosition": {
-   "elements": 2,
+   "elements": 1,
    "reason": "triage: java.text.ParsePosition#<init>(int): attributes: dmd: hand `ParsePosition.__ctor public pure nothrow @nogc @safe ParsePosition(int index) pure nothrow @nogc @safe` / generated `ParsePosition.__ctor public @safe ParsePosition(int index) @safe`"
   },
   "java.time.DateTimeException": {
-   "elements": 1,
-   "reason": "triage: java.time.DateTimeException#<init>(String): api+mapping: dmd: hand `DateTimeException.__ctor public pure nothrow @safe DateTimeException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / "
+   "elements": 2,
+   "reason": "W6 2026-12-02, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(String): mapping: hand adapted ['R26'], porter ported []"
   },
   "java.time.format.DateTimeParseException": {
    "elements": 2,
    "reason": "triage: java.time.format.DateTimeParseException#getErrorIndex(): compile: dmd: the spliced :java does not compile: Error: class `flint.java.time.format.DateTimeParseException` cannot implicitly generate a default constructor when base class `flint.java.time.DateTimeExceptio"
   },
   "java.util.ConcurrentModificationException": {
-   "elements": 2,
-   "reason": "triage: java.util.ConcurrentModificationException#<init>(): compile: dmd: the spliced :java does not compile: Error: alias `flint.java.util.Collection` recursive alias declaration"
+   "elements": 4,
+   "reason": "W6 2026-12-02, compile: The spliced skeleton does not compile beside the hand port (first error below). Justified until the porter rule exists. First: <init>(): compile: dmd: the spliced :java does not compile: Error: alias `flint.java.util.Collection` recursive alias declaration"
   },
   "java.util.HexFormat": {
-   "elements": 21,
-   "reason": "triage: java.util.HexFormat#delimiter(): mapping: hand adapted ['R5'], porter ported []"
+   "elements": 27,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: delimiter(): mapping: hand adapted ['R5'], porter ported []"
   },
   "java.util.MissingFormatArgumentException": {
-   "elements": 2,
-   "reason": "triage: java.util.MissingFormatArgumentException#<init>(String): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe string flint.java.util.formatter.MissingFormatArgumentException.getMessage()` does not override any function | hand adapted ['R26'], por"
+   "elements": 3,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe string flint.java.util.formatter.MissingFormatArgumentException.getMessage()` does not override any function | hand adapted ['R26'], porter ported []"
   },
   "java.util.NoSuchElementException": {
-   "elements": 2,
-   "reason": "triage: java.util.NoSuchElementException#<init>(): api: dmd: hand `NoSuchElementException.__ctor public pure nothrow @safe NoSuchElementException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure "
+   "elements": 4,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `NoSuchElementException.__ctor public pure nothrow @safe NoSuchElementException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `NoSuchElementExc"
   },
   "java.util.StringJoiner": {
-   "elements": 2,
-   "reason": "triage: java.util.StringJoiner#length(): api+mapping: dmd: hand `StringJoiner.length public const pure nothrow @nogc @safe int() const pure nothrow @nogc @safe final` / generated `StringJoiner.length public @safe int() @safe final` | hand adapted ['R14']"
+   "elements": 6,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: <init>(CharSequence): api+mapping: dmd: hand `StringJoiner.__ctor public @safe StringJoiner(string delimiter) @safe final` / generated `StringJoiner.__ctor public @safe StringJoiner(CharSequence delimiter) @safe final` | hand adapted ['R5', 'R14', 'R26'],"
   },
   "java.util.UnknownFormatConversionException": {
-   "elements": 2,
-   "reason": "triage: java.util.UnknownFormatConversionException#<init>(String): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe string flint.java.util.formatter.UnknownFormatConversionException.getMessage()` does not override any function | hand adapted ['R26'], p"
+   "elements": 3,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe string flint.java.util.formatter.UnknownFormatConversionException.getMessage()` does not override any function | hand adapted ['R26'], porter ported []"
   },
   "java.util.concurrent.BrokenBarrierException": {
    "elements": 2,
    "reason": "triage: java.util.concurrent.BrokenBarrierException#<init>(): api: dmd: hand `BrokenBarrierException.__ctor public pure nothrow @nogc @safe BrokenBarrierException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @nogc @saf"
   },
   "java.util.concurrent.ExecutionException": {
-   "elements": 2,
-   "reason": "triage: java.util.concurrent.ExecutionException#<init>(): api: dmd: hand `ExecutionException.__ctor public @safe ExecutionException(Throwable cause) @safe` / generated `ExecutionException.__ctor protected pure nothrow @safe ExecutionException(string file = __FILE"
+   "elements": 3,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `ExecutionException.__ctor public @safe ExecutionException(Throwable cause) @safe` / generated `ExecutionException.__ctor public pure nothrow @safe ExecutionException(Throwable cause, string file = __FILE__, ul"
   },
   "java.util.concurrent.Executor": {
    "elements": 1,
@@ -1172,24 +1235,48 @@
    "reason": "triage: java.util.random.RandomGenerator#nextDouble(): api: dmd: hand has 1 lines, generated 3"
   },
   "java.util.regex.PatternSyntaxException": {
-   "elements": 1,
-   "reason": "triage: java.util.regex.PatternSyntaxException#getIndex(): compile: dmd: the spliced :java-regex does not compile: Error: function `@safe string flint.java.util.regex.pattern.PatternSyntaxException.getMessage()` does not override any function"
+   "elements": 5,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String,String,int): compile+mapping: dmd: the spliced :java-regex does not compile: Error: function `@safe string flint.java.util.regex.pattern.PatternSyntaxException.getMessage()` does not override any function | hand adapted ['R5'], porter ported []"
   },
   "org.aopalliance.aop.AspectException": {
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `AspectException.__ctor public @safe AspectException(string message) @safe` / generated `AspectException.__ctor public pure nothrow @safe AspectException(string message, Throwable cause, string file = __FILE__,"
+  },
+  "org.aspectj.lang.JoinPoint": {
+   "elements": 22,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: ADVICE_EXECUTION: dependency+mapping: :aspectj has no DUB dependency declaring flint.aspectj.lang.JoinPoint | hand adapted ['R3'], porter ported []"
+  },
+  "org.aspectj.lang.NoAspectBoundException": {
+   "elements": 3,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(): compile: dmd: the spliced :aspectj does not compile: Error: function `@safe Throwable flint.aspectj.lang.NoAspectBoundException.getCause()` does not override any function"
+  },
+  "org.aspectj.lang.ProceedingJoinPoint": {
    "elements": 1,
-   "reason": "triage: org.aopalliance.aop.AspectException#<init>(String): api: dmd: hand `AspectException.__ctor public @safe AspectException(string message) @safe` / generated `AspectException.__ctor public pure nothrow @safe AspectException(string message, string file = __FILE"
+   "reason": "W6 2026-12-02, param-names: The hand port renames Java's parameters (D named arguments make the names API; R19 gives `in_`/`out_` for keywords). Hand fix pending (owner). First: proceed(): api+mapping: dmd: hand `ProceedingJoinPoint.proceed public @safe Any(Any[] arguments) @safe virtual abstract` / generated `ProceedingJoinPoint.proceed public @safe Any(Any[] args) @safe virtual abstract` | hand adapted ['R8', 'R23'],"
+  },
+  "org.aspectj.lang.Signature": {
+   "elements": 1,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: toString(): api: dmd: hand `Signature.toString public const @safe string() const @safe virtual abstract` / generated `Signature.toString public @safe string() @safe virtual abstract`"
+  },
+  "org.aspectj.lang.SoftException": {
+   "elements": 3,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(Throwable): compile+mapping: dmd: the spliced :aspectj does not compile: Error: function `@safe Throwable flint.aspectj.lang.SoftException.getCause()` does not override any function | hand adapted ['R8'], porter ported []"
   },
   "org.slf4j.Logger": {
    "elements": 38,
    "reason": "triage: org.slf4j.Logger#atDebug(): api+mapping: dmd: hand `Logger.atDebug public @safe LoggingEventBuilder() @safe final abstract` / generated `Logger.atDebug public @safe LoggingEventBuilder() @safe virtual abstract` | hand ported [], porter adapt"
+  },
+  "org.slf4j.LoggerFactory": {
+   "elements": 2,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: getILoggerFactory(): dependency: :slf4j-api has no DUB dependency declaring flint.java.net.url"
   },
   "org.slf4j.MDC": {
    "elements": 10,
    "reason": "triage: org.slf4j.MDC#clear(): dependency: :slf4j-api has no DUB dependency declaring flint.slf4j.MDC"
   },
   "org.slf4j.event.DefaultLoggingEvent": {
-   "elements": 16,
-   "reason": "triage: org.slf4j.event.DefaultLoggingEvent#<init>(Level,Logger): compile: dmd: the spliced :slf4j-api does not compile: Error: class `flint.slf4j.event.DefaultLoggingEvent` interface function `Marker[] getMarkers() @safe` is not implemented"
+   "elements": 18,
+   "reason": "W6 2026-12-02, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: <init>(Level,Logger): compile: dmd: the spliced :slf4j-api does not compile: Error: class `flint.slf4j.event.DefaultLoggingEvent` interface function `Marker[] getMarkers() @safe` is not implemented"
   },
   "org.slf4j.event.KeyValuePair": {
    "elements": 4,
@@ -1228,7 +1315,7 @@
    "reason": "triage: org.slf4j.spi.LoggingEventBuilder#addArgument(Object): api+mapping: dmd: hand `LoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual abstract` / generated `LoggingEventBuilder.addArgument public @safe Loggi"
   },
   "org.slf4j.spi.NOPLoggingEventBuilder": {
-   "elements": 9,
+   "elements": 8,
    "reason": "triage: org.slf4j.spi.NOPLoggingEventBuilder#addArgument(Object): api+mapping: dmd: hand `NOPLoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual abstract` / generated `NOPLoggingEventBuilder.addArgument public @safe"
   },
   "org.springframework.ai.chat.messages.AbstractMessage": {
@@ -1240,7 +1327,7 @@
    "reason": "triage: org.springframework.ai.chat.messages.SystemMessage#<init>(String): dependency: :ai-model has no DUB dependency declaring flint.ai.chat.messages.SystemMessage"
   },
   "org.springframework.ai.chat.metadata.EmptyRateLimit": {
-   "elements": 6,
+   "elements": 2,
    "reason": "triage: org.springframework.ai.chat.metadata.EmptyRateLimit#getRequestsLimit(): attributes: dmd: hand `EmptyRateLimit.getRequestsLimit public pure nothrow @nogc @safe Nullable!long() pure nothrow @nogc @safe virtual` / generated `EmptyRateLimit.getRequestsLimit public @safe Nullable!long() @"
   },
   "org.springframework.ai.chat.metadata.RateLimit": {
@@ -1262,14 +1349,6 @@
   "org.springframework.ai.content.Content": {
    "elements": 1,
    "reason": "triage: org.springframework.ai.content.Content#getMetadata(): mapping: hand ported [], porter adapted ['R23']"
-  },
-  "org.springframework.ai.converter.MarkdownCodeBlockCleaner": {
-   "elements": 1,
-   "reason": "triage: org.springframework.ai.converter.MarkdownCodeBlockCleaner#clean(String): attributes: dmd: hand `MarkdownCodeBlockCleaner.clean public pure nothrow @nogc @safe Nullable!string(Nullable!string text) pure nothrow @nogc @safe virtual` / generated `MarkdownCodeBlockCleaner.clean public @sa"
-  },
-  "org.springframework.ai.converter.WhitespaceCleaner": {
-   "elements": 1,
-   "reason": "triage: org.springframework.ai.converter.WhitespaceCleaner#clean(String): attributes: dmd: hand `WhitespaceCleaner.clean public pure nothrow @nogc @safe Nullable!string(Nullable!string text) pure nothrow @nogc @safe virtual` / generated `WhitespaceCleaner.clean public @safe Nullable!st"
   },
   "org.springframework.ai.document.DefaultContentFormatter": {
    "elements": 8,
@@ -1296,7 +1375,7 @@
    "reason": "triage: org.springframework.ai.evaluation.EvaluationRequest#<init>(List,String): api+mapping: dmd: hand `EvaluationRequest.__ctor public @safe EvaluationRequest(string userText, string responseContent) @safe` / generated `EvaluationRequest.__ctor public @safe EvaluationRequest(List!(Document) "
   },
   "org.springframework.ai.evaluation.EvaluationResponse": {
-   "elements": 5,
+   "elements": 3,
    "reason": "triage: org.springframework.ai.evaluation.EvaluationResponse#<init>(boolean,String,Map): attributes: dmd: hand `EvaluationResponse.__ctor public pure nothrow @nogc @safe EvaluationResponse(bool pass, float score, string feedback, Map!(string, Any) metadata) pure nothrow @nogc @safe` / generated `Eval"
   },
   "org.springframework.ai.evaluation.Evaluator": {
@@ -1304,12 +1383,8 @@
    "reason": "triage: org.springframework.ai.evaluation.Evaluator#doGetSupportingData(EvaluationRequest): api: dmd: hand `Evaluator.doGetSupportingData public @safe string(EvaluationRequest request) @safe virtual abstract` / generated `Evaluator.doGetSupportingData public @safe string(EvaluationRequest evaluat"
   },
   "org.springframework.ai.image.Image": {
-   "elements": 4,
+   "elements": 3,
    "reason": "triage: org.springframework.ai.image.Image#<init>(String,String): attributes: dmd: hand `Image.__ctor public pure nothrow @nogc @safe Image(Nullable!string url, Nullable!string b64Json) pure nothrow @nogc @safe` / generated `Image.__ctor public @safe Image(Nullable!string url, "
-  },
-  "org.springframework.ai.model.NoopApiKey": {
-   "elements": 1,
-   "reason": "triage: org.springframework.ai.model.NoopApiKey#getValue(): attributes: dmd: hand `NoopApiKey.getValue public pure nothrow @nogc @safe string() pure nothrow @nogc @safe virtual` / generated `NoopApiKey.getValue public @safe string() @safe virtual`"
   },
   "org.springframework.ai.model.SpringAIModelProperties": {
    "elements": 1,
@@ -1332,8 +1407,8 @@
    "reason": "triage: org.springframework.ai.tokenizer.TokenCountEstimator#estimate(MediaContent): api: dmd: hand `TokenCountEstimator.estimate public @safe int(Iterable!(MediaContent) messages) @safe virtual abstract` / generated `TokenCountEstimator.estimate public @safe int(MediaContent content) @saf"
   },
   "org.springframework.aop.AopInvocationException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.aop.AopInvocationException#<init>(String): api: dmd: hand `AopInvocationException.__ctor public @safe AopInvocationException(string message) @safe` / generated `AopInvocationException.__ctor public pure nothrow @safe AopInvocationException(string m"
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `AopInvocationException.__ctor public @safe AopInvocationException(string message) @safe` / generated `AopInvocationException.__ctor public pure nothrow @safe AopInvocationException(string msg, Throwable cause,"
   },
   "org.springframework.aop.Pointcut": {
    "elements": 1,
@@ -1352,8 +1427,8 @@
    "reason": "triage: org.springframework.aop.framework.Advised#addAdvice(Advice): api: dmd: hand `Advised.addAdvice public @safe void(int position, Advice advice) @safe virtual abstract` / generated `Advised.addAdvice public @safe void(int pos, Advice advice) @safe virtual abstract`"
   },
   "org.springframework.aop.framework.AopConfigException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.aop.framework.AopConfigException#<init>(String): api: dmd: hand `AopConfigException.__ctor public @safe AopConfigException(string message) @safe` / generated `AopConfigException.__ctor public pure nothrow @safe AopConfigException(string msg, string file "
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `AopConfigException.__ctor public @safe AopConfigException(string message) @safe` / generated `AopConfigException.__ctor public pure nothrow @safe AopConfigException(string msg, Throwable cause, string file = _"
   },
   "org.springframework.aop.framework.adapter.UnknownAdviceTypeException": {
    "elements": 2,
@@ -1378,10 +1453,6 @@
   "org.springframework.aop.support.ClassFilters": {
    "elements": 3,
    "reason": "triage: org.springframework.aop.support.ClassFilters#intersection(ClassFilter,ClassFilter): api+mapping: dmd: hand `ClassFilters.intersection public @safe ClassFilter(ClassFilter first, ClassFilter second) @safe static` / generated `ClassFilters.intersection public @safe ClassFilter(ClassFilter cf1, Clas"
-  },
-  "org.springframework.aop.support.DynamicMethodMatcher": {
-   "elements": 1,
-   "reason": "triage: org.springframework.aop.support.DynamicMethodMatcher#isRuntime(): attributes: dmd: hand `DynamicMethodMatcher.isRuntime public nothrow @nogc @safe bool() nothrow @nogc @safe virtual final` / generated `DynamicMethodMatcher.isRuntime public @safe bool() @safe virtual final`"
   },
   "org.springframework.aop.support.MethodMatchers": {
    "elements": 3,
@@ -1415,25 +1486,21 @@
    "elements": 1,
    "reason": "triage: org.springframework.beans.BeansException#<init>(String): api: dmd: hand `BeansException.__ctor public pure nothrow @safe BeansException(string msg, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `BeansE"
   },
-  "org.springframework.beans.FatalBeanException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.beans.FatalBeanException#<init>(String): api: dmd: hand `FatalBeanException.__ctor public pure nothrow @safe FatalBeanException(string msg, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated"
-  },
   "org.springframework.beans.factory.BeanCreationException": {
-   "elements": 5,
-   "reason": "triage: org.springframework.beans.factory.BeanCreationException#<init>(String): compile: dmd: the spliced :beans does not compile: Error: function `@safe string flint.beans.factory.BeanCreationException.toString()` does not override any function"
+   "elements": 8,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile: dmd: the spliced :beans does not compile: Error: function `@safe string flint.beans.factory.BeanCreationException.toString()` does not override any function"
   },
   "org.springframework.beans.factory.BeanCreationNotAllowedException": {
    "elements": 1,
    "reason": "triage: org.springframework.beans.factory.BeanCreationNotAllowedException#<init>(String,String): api: dmd: hand `BeanCreationNotAllowedException.__ctor public @safe BeanCreationNotAllowedException(string beanName, string message) @safe` / generated `BeanCreationNotAllowedException.__ctor public @safe "
   },
   "org.springframework.beans.factory.BeanDefinitionStoreException": {
-   "elements": 4,
-   "reason": "triage: org.springframework.beans.factory.BeanDefinitionStoreException#<init>(String): api: dmd: hand `BeanDefinitionStoreException.__ctor public @safe BeanDefinitionStoreException(Nullable!string resourceDescription, string beanName, Nullable!string msg) @safe` / generated `BeanDefinitionSt"
+   "elements": 7,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `BeanDefinitionStoreException.__ctor public @safe BeanDefinitionStoreException(Nullable!string resourceDescription, string beanName, Nullable!string msg) @safe` / generated `BeanDefinitionStoreException.__ctor "
   },
   "org.springframework.beans.factory.BeanInitializationException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.beans.factory.BeanInitializationException#<init>(String): api: dmd: hand `BeanInitializationException.__ctor public pure nothrow @safe BeanInitializationException(string message) pure nothrow @safe` / generated `BeanInitializationException.__ctor public pure noth"
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `BeanInitializationException.__ctor public pure nothrow @safe BeanInitializationException(string message) pure nothrow @safe` / generated `BeanInitializationException.__ctor public pure nothrow @safe BeanInitia"
   },
   "org.springframework.beans.factory.FactoryBeanNotInitializedException": {
    "elements": 2,
@@ -1468,8 +1535,8 @@
    "reason": "triage: org.springframework.beans.factory.support.BeanDefinitionRegistry#containsBeanDefinition(String): compile: dmd: the spliced :beans does not compile: Error: class `flint.beans.factory.support.DefaultListableBeanFactory` interface function `bool isBeanDefinitionOverridable(string beanName) @safe` is not impl"
   },
   "org.springframework.beans.factory.support.BeanDefinitionValidationException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.beans.factory.support.BeanDefinitionValidationException#<init>(String): api: dmd: hand `BeanDefinitionValidationException.__ctor public pure nothrow @safe BeanDefinitionValidationException(string message) pure nothrow @safe` / generated `BeanDefinitionValidationException.__cto"
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `BeanDefinitionValidationException.__ctor public pure nothrow @safe BeanDefinitionValidationException(string message) pure nothrow @safe` / generated `BeanDefinitionValidationException.__ctor public pure nothro"
   },
   "org.springframework.boot.actuate.info.InfoContributor": {
    "elements": 1,
@@ -1512,7 +1579,7 @@
    "reason": "triage: org.springframework.cache.support.NoOpCache#<init>(String): compile: dmd: the spliced :context does not compile: Error: class `flint.cache.support.NoOpCache` interface function `Object getNativeCache() @safe` is not implemented"
   },
   "org.springframework.cache.support.NoOpCacheManager": {
-   "elements": 2,
+   "elements": 1,
    "reason": "triage: org.springframework.cache.support.NoOpCacheManager#getCacheNames(): attributes+mapping: dmd: hand `NoOpCacheManager.getCacheNames public nothrow @nogc @safe Collection!string() nothrow @nogc @safe virtual` / generated `NoOpCacheManager.getCacheNames public @safe Collection!string() @safe"
   },
   "org.springframework.cache.support.SimpleValueWrapper": {
@@ -1520,8 +1587,12 @@
    "reason": "triage: org.springframework.cache.support.SimpleValueWrapper#<init>(Object): dependency+mapping: :context has no DUB dependency declaring flint.cache.Cache | hand adapted ['R7'], porter adapted ['R23']"
   },
   "org.springframework.context.ApplicationContextException": {
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `ApplicationContextException.__ctor public pure nothrow @safe ApplicationContextException(string msg) pure nothrow @safe` / generated `ApplicationContextException.__ctor public pure nothrow @safe ApplicationCon"
+  },
+  "org.springframework.context.ApplicationEvent": {
    "elements": 1,
-   "reason": "triage: org.springframework.context.ApplicationContextException#<init>(String): api: dmd: hand `ApplicationContextException.__ctor public pure nothrow @safe ApplicationContextException(string msg) pure nothrow @safe` / generated `ApplicationContextException.__ctor public pure nothrow "
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(Object): api+mapping: dmd: hand `ApplicationEvent.__ctor public @safe ApplicationEvent(Object source) @safe` / generated `ApplicationEvent.__ctor public @safe ApplicationEvent(Any source) @safe` | hand ported [], porter adapted ['R23']"
   },
   "org.springframework.context.ApplicationEventPublisher": {
    "elements": 2,
@@ -1571,6 +1642,10 @@
    "elements": 10,
    "reason": "triage: org.springframework.context.support.AbstractMessageSource#getCommonMessages(): compile: dmd: the spliced :context does not compile: Error: function `@safe string flint.context.support.StaticMessageSource.resolveCodeWithoutArguments(string code, Locale locale)` does not override any funct"
   },
+  "org.springframework.context.support.AbstractResourceBasedMessageSource": {
+   "elements": 5,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: getBasenameSet(): api: dmd: hand `AbstractResourceBasedMessageSource.getBasenameSet public @safe string[]() @safe virtual` / generated `AbstractResourceBasedMessageSource.getBasenameSet public const pure nothrow @nogc @safe Set!string() const "
+  },
   "org.springframework.context.support.DelegatingMessageSource": {
    "elements": 4,
    "reason": "triage: org.springframework.context.support.DelegatingMessageSource#getMessage(MessageSourceResolvable,Locale): compile+mapping: dmd: the spliced :context does not compile: Error: class `flint.context.support.DelegatingMessageSource` interface function `string getMessage(string code, Any[] args, string defaultMessage, Locale lo"
@@ -1588,16 +1663,12 @@
    "reason": "triage: org.springframework.core.AttributeAccessor#getAttribute(String): mapping: hand ported [], porter adapted ['R23']"
   },
   "org.springframework.core.NestedRuntimeException": {
-   "elements": 3,
+   "elements": 2,
    "reason": "triage: org.springframework.core.NestedRuntimeException#<init>(String): api+mapping: dmd: hand `NestedRuntimeException.__ctor public pure nothrow @safe NestedRuntimeException(string msg, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / g"
   },
   "org.springframework.core.annotation.AnnotationAwareOrderComparator": {
    "elements": 2,
    "reason": "triage: org.springframework.core.annotation.AnnotationAwareOrderComparator#findOrder(Object): compile+mapping: dmd: the spliced :core does not compile: Error: function `@safe Nullable!int flint.core.annotation.types.AnnotationAwareOrderComparator.findOrder(Any obj)` does not override any function | hand ported"
-  },
-  "org.springframework.core.annotation.AnnotationConfigurationException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.core.annotation.AnnotationConfigurationException#<init>(String): api: dmd: hand `AnnotationConfigurationException.__ctor public pure nothrow @safe AnnotationConfigurationException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__)"
   },
   "org.springframework.core.convert.ConversionService": {
    "elements": 2,
@@ -1648,120 +1719,120 @@
    "reason": "triage: org.springframework.core.env.SystemEnvironmentPropertySource#<init>(String,Map): mapping: hand ported [], porter adapted ['R23']"
   },
   "org.springframework.core.io.AbstractResource": {
-   "elements": 11,
-   "reason": "triage: org.springframework.core.io.AbstractResource#contentLength(): dependency: :core has no DUB dependency declaring flint.java.nio.channels.readablebytechannel"
+   "elements": 13,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: contentLength(): dependency: :core has no DUB dependency declaring flint.java.net.url, flint.java.nio.channels.readablebytechannel"
   },
   "org.springframework.core.io.ByteArrayResource": {
-   "elements": 5,
-   "reason": "triage: org.springframework.core.io.ByteArrayResource#contentLength(): compile: dmd: the spliced :core does not compile: Error: function `@safe byte[] flint.core.io.ByteArrayResource.getContentAsByteArray()` does not override any function"
+   "elements": 6,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: contentLength(): compile: dmd: the spliced :core does not compile: Error: function `@safe byte[] flint.core.io.ByteArrayResource.getContentAsByteArray()` does not override any function"
   },
   "org.springframework.core.io.DescriptiveResource": {
    "elements": 1,
    "reason": "triage: org.springframework.core.io.DescriptiveResource#<init>(String): api+mapping: dmd: hand `DescriptiveResource.__ctor public @safe DescriptiveResource(string description) @safe` / generated `DescriptiveResource.__ctor public @safe DescriptiveResource(Nullable!string description) "
   },
   "org.springframework.core.io.InputStreamResource": {
-   "elements": 4,
-   "reason": "triage: org.springframework.core.io.InputStreamResource#<init>(InputStreamSource): api+mapping: dmd: hand `InputStreamResource.__ctor public @safe InputStreamResource(InputStream delegate() @safe inputStreamSource) @safe` / generated `InputStreamResource.__ctor public @safe InputStreamResource(I"
+   "elements": 7,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(InputStream): api: dmd: hand `InputStreamResource.__ctor public @safe InputStreamResource(InputStream delegate() @safe inputStreamSource) @safe` / generated `InputStreamResource.__ctor public @safe InputStreamResource(InputStream inputStre"
   },
   "org.springframework.core.io.Resource": {
-   "elements": 10,
-   "reason": "triage: org.springframework.core.io.Resource#contentLength(): dependency: :core has no DUB dependency declaring flint.java.nio.channels.readablebytechannel, flint.java.nio.file"
+   "elements": 12,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: contentLength(): dependency: :core has no DUB dependency declaring flint.java.net.url, flint.java.nio.channels.readablebytechannel, flint.java.nio.file"
   },
   "org.springframework.dao.CannotAcquireLockException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.CannotAcquireLockException#<init>(String): api+mapping: dmd: hand `CannotAcquireLockException.__ctor public pure nothrow @safe CannotAcquireLockException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure not"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `CannotAcquireLockException.__ctor public pure nothrow @safe CannotAcquireLockException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / genera"
   },
   "org.springframework.dao.CannotSerializeTransactionException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.CannotSerializeTransactionException#<init>(String): api: dmd: hand `CannotSerializeTransactionException.__ctor public pure nothrow @safe CannotSerializeTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `CannotSerializeTransactionException.__ctor public pure nothrow @safe CannotSerializeTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothr"
   },
   "org.springframework.dao.ConcurrencyFailureException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.ConcurrencyFailureException#<init>(String): api+mapping: dmd: hand `ConcurrencyFailureException.__ctor public pure nothrow @safe ConcurrencyFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure n"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `ConcurrencyFailureException.__ctor public pure nothrow @safe ConcurrencyFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / gene"
   },
   "org.springframework.dao.DataAccessException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.DataAccessException#<init>(String): api+mapping: dmd: hand `DataAccessException.__ctor public pure nothrow @safe DataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / "
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataAccessException.__ctor public pure nothrow @safe DataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `DataAcces"
   },
   "org.springframework.dao.DataAccessResourceFailureException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.DataAccessResourceFailureException#<init>(String): api+mapping: dmd: hand `DataAccessResourceFailureException.__ctor public pure nothrow @safe DataAccessResourceFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataAccessResourceFailureException.__ctor public pure nothrow @safe DataAccessResourceFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow"
   },
   "org.springframework.dao.DataIntegrityViolationException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.DataIntegrityViolationException#<init>(String): api+mapping: dmd: hand `DataIntegrityViolationException.__ctor public pure nothrow @safe DataIntegrityViolationException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataIntegrityViolationException.__ctor public pure nothrow @safe DataIntegrityViolationException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
   },
   "org.springframework.dao.DataRetrievalFailureException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.DataRetrievalFailureException#<init>(String): api+mapping: dmd: hand `DataRetrievalFailureException.__ctor public pure nothrow @safe DataRetrievalFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pu"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataRetrievalFailureException.__ctor public pure nothrow @safe DataRetrievalFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / "
   },
   "org.springframework.dao.DuplicateKeyException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.DuplicateKeyException#<init>(String): api+mapping: dmd: hand `DuplicateKeyException.__ctor public pure nothrow @safe DuplicateKeyException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DuplicateKeyException.__ctor public pure nothrow @safe DuplicateKeyException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Dupli"
   },
   "org.springframework.dao.EmptyResultDataAccessException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.dao.EmptyResultDataAccessException#<init>(String,int): api+mapping: dmd: hand `EmptyResultDataAccessException.__ctor public pure nothrow @safe EmptyResultDataAccessException(string msg, int expectedSize, Throwable ex = null, string file = __FILE__, ulong line = cast(u"
+   "elements": 3,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String,int): api+mapping: dmd: hand `EmptyResultDataAccessException.__ctor public pure nothrow @safe EmptyResultDataAccessException(string msg, int expectedSize, Throwable ex = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure "
   },
   "org.springframework.dao.IncorrectResultSizeDataAccessException": {
-   "elements": 4,
-   "reason": "triage: org.springframework.dao.IncorrectResultSizeDataAccessException#<init>(String,int): api: dmd: hand `IncorrectResultSizeDataAccessException.__ctor public pure nothrow @safe IncorrectResultSizeDataAccessException(string msg, int expectedSize, Throwable ex = null, string file = __FILE__, ulo"
+   "elements": 6,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String,int): api: dmd: hand `IncorrectResultSizeDataAccessException.__ctor public pure nothrow @safe IncorrectResultSizeDataAccessException(string msg, int expectedSize, Throwable ex = null, string file = __FILE__, ulong line = cast(ulong"
   },
   "org.springframework.dao.IncorrectUpdateSemanticsDataAccessException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.dao.IncorrectUpdateSemanticsDataAccessException#<init>(String): api: dmd: hand `IncorrectUpdateSemanticsDataAccessException.__ctor public pure nothrow @safe IncorrectUpdateSemanticsDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong li"
+   "elements": 3,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `IncorrectUpdateSemanticsDataAccessException.__ctor public pure nothrow @safe IncorrectUpdateSemanticsDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LI"
   },
   "org.springframework.dao.InvalidDataAccessApiUsageException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.InvalidDataAccessApiUsageException#<init>(String): api+mapping: dmd: hand `InvalidDataAccessApiUsageException.__ctor public pure nothrow @safe InvalidDataAccessApiUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `InvalidDataAccessApiUsageException.__ctor public pure nothrow @safe InvalidDataAccessApiUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow"
   },
   "org.springframework.dao.InvalidDataAccessResourceUsageException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.InvalidDataAccessResourceUsageException#<init>(String): api+mapping: dmd: hand `InvalidDataAccessResourceUsageException.__ctor public pure nothrow @safe InvalidDataAccessResourceUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cas"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `InvalidDataAccessResourceUsageException.__ctor public pure nothrow @safe InvalidDataAccessResourceUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pu"
   },
   "org.springframework.dao.NonTransientDataAccessException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.NonTransientDataAccessException#<init>(String): api+mapping: dmd: hand `NonTransientDataAccessException.__ctor public pure nothrow @safe NonTransientDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `NonTransientDataAccessException.__ctor public pure nothrow @safe NonTransientDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
   },
   "org.springframework.dao.NonTransientDataAccessResourceException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.NonTransientDataAccessResourceException#<init>(String): api+mapping: dmd: hand `NonTransientDataAccessResourceException.__ctor public pure nothrow @safe NonTransientDataAccessResourceException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cas"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `NonTransientDataAccessResourceException.__ctor public pure nothrow @safe NonTransientDataAccessResourceException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pu"
   },
   "org.springframework.dao.OptimisticLockingFailureException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.OptimisticLockingFailureException#<init>(String): api+mapping: dmd: hand `OptimisticLockingFailureException.__ctor public pure nothrow @safe OptimisticLockingFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LI"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `OptimisticLockingFailureException.__ctor public pure nothrow @safe OptimisticLockingFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @"
   },
   "org.springframework.dao.PessimisticLockingFailureException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.PessimisticLockingFailureException#<init>(String): api+mapping: dmd: hand `PessimisticLockingFailureException.__ctor public pure nothrow @safe PessimisticLockingFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `PessimisticLockingFailureException.__ctor public pure nothrow @safe PessimisticLockingFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow"
   },
   "org.springframework.dao.QueryTimeoutException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.QueryTimeoutException#<init>(String): api+mapping: dmd: hand `QueryTimeoutException.__ctor public pure nothrow @safe QueryTimeoutException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `QueryTimeoutException.__ctor public pure nothrow @safe QueryTimeoutException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Query"
   },
   "org.springframework.dao.RecoverableDataAccessException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.RecoverableDataAccessException#<init>(String): api: dmd: hand `RecoverableDataAccessException.__ctor public pure nothrow @safe RecoverableDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) "
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `RecoverableDataAccessException.__ctor public pure nothrow @safe RecoverableDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` "
   },
   "org.springframework.dao.TransientDataAccessException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.TransientDataAccessException#<init>(String): api+mapping: dmd: hand `TransientDataAccessException.__ctor public pure nothrow @safe TransientDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `TransientDataAccessException.__ctor public pure nothrow @safe TransientDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / ge"
   },
   "org.springframework.dao.TransientDataAccessResourceException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.dao.TransientDataAccessResourceException#<init>(String): api: dmd: hand `TransientDataAccessResourceException.__ctor public pure nothrow @safe TransientDataAccessResourceException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulon"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransientDataAccessResourceException.__ctor public pure nothrow @safe TransientDataAccessResourceException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure not"
   },
   "org.springframework.dao.TypeMismatchDataAccessException": {
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `TypeMismatchDataAccessException.__ctor public pure nothrow @safe TypeMismatchDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
+  },
+  "org.springframework.dao.UncategorizedDataAccessException": {
    "elements": 1,
-   "reason": "triage: org.springframework.dao.TypeMismatchDataAccessException#<init>(String): api+mapping: dmd: hand `TypeMismatchDataAccessException.__ctor public pure nothrow @safe TypeMismatchDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__"
+   "reason": "W6 2026-12-02, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(String,Throwable): mapping: hand ported [], porter adapted ['R26']"
   },
   "org.springframework.data.core.PropertyResolutionException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.data.core.PropertyResolutionException#<init>(String): api+mapping: dmd: hand `PropertyResolutionException.__ctor public pure nothrow @safe PropertyResolutionException(string message, Throwable cause = null) pure nothrow @safe` / generated `PropertyResolutionException"
-  },
-  "org.springframework.data.domain.Limit": {
-   "elements": 1,
-   "reason": "triage: org.springframework.data.domain.Limit#unlimited(): attributes: dmd: hand `Limit.unlimited public nothrow @nogc @safe Limit() nothrow @nogc @safe static abstract` / generated `Limit.unlimited public @safe Limit() @safe static abstract`"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `PropertyResolutionException.__ctor public pure nothrow @safe PropertyResolutionException(string message, Throwable cause = null) pure nothrow @safe` / generated `PropertyResolutionException.__ctor public pure "
   },
   "org.springframework.data.domain.OffsetScrollPosition": {
    "elements": 1,
@@ -1776,7 +1847,7 @@
    "reason": "triage: org.springframework.data.domain.Pageable#toOptional(): mapping: hand adapted ['R5', 'R3'], porter adapted ['R3', 'R5']"
   },
   "org.springframework.data.domain.ScrollPosition": {
-   "elements": 4,
+   "elements": 1,
    "reason": "triage: org.springframework.data.domain.ScrollPosition#isInitial(): compile: dmd: the spliced :data-commons does not compile: Error: no property `Direction` for type `flint.data.domain.scroll_position.ScrollPosition`"
   },
   "org.springframework.data.mapping.Alias": {
@@ -1784,8 +1855,8 @@
    "reason": "triage: org.springframework.data.mapping.Alias#empty(): compile+mapping: dmd: the spliced :data-commons does not compile: Error: class `flint.data.mapping.EmptyAlias` cannot inherit from class `Alias` because it is `final` | hand adapted ['R17'], porter ported []"
   },
   "org.springframework.data.mapping.MappingException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.data.mapping.MappingException#<init>(String): api+mapping: dmd: hand `MappingException.__ctor public @safe MappingException(Nullable!string message, Throwable cause) @safe` / generated `MappingException.__ctor public pure nothrow @safe MappingException(string"
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api+mapping: dmd: hand `MappingException.__ctor public @safe MappingException(Nullable!string message, Throwable cause) @safe` / generated `MappingException.__ctor public pure nothrow @safe MappingException(string s, Throwable throwa"
   },
   "org.springframework.data.support.IsNewStrategy": {
    "elements": 1,
@@ -1808,12 +1879,12 @@
    "reason": "triage: org.springframework.expression.Expression#getValue(): mapping: hand ported [], porter adapted ['R23']"
   },
   "org.springframework.expression.ExpressionException": {
-   "elements": 9,
-   "reason": "triage: org.springframework.expression.ExpressionException#<init>(String): compile: dmd: the spliced :expression does not compile: Error: function `@safe string flint.expression.ExpressionException.getMessage()` does not override any function"
+   "elements": 11,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile: dmd: the spliced :expression does not compile: Error: function `@safe string flint.expression.ExpressionException.getMessage()` does not override any function"
   },
   "org.springframework.expression.ParseException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.expression.ParseException#<init>(String,int,String): api+mapping: dmd: hand `ParseException.__ctor public @safe ParseException(int position, string message) @safe` / generated `ParseException.__ctor public @safe ParseException(Nullable!string expressionString, int p"
+   "elements": 3,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String,int,String): api+mapping: dmd: hand `ParseException.__ctor public @safe ParseException(int position, string message) @safe` / generated `ParseException.__ctor public @safe ParseException(Nullable!string expressionString, int position, string mess"
   },
   "org.springframework.expression.PropertyAccessor": {
    "elements": 4,
@@ -1831,49 +1902,41 @@
    "elements": 1,
    "reason": "triage: org.springframework.expression.spel.SpelParseException#getMessageCode(): compile: dmd: the spliced :expression does not compile: Error: class `flint.expression.spel.SpelParseException` cannot implicitly generate a default constructor when base class `flint.expression.ParseException"
   },
+  "org.springframework.http.HttpInputMessage": {
+   "elements": 1,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: getBody(): api+mapping: dmd: hand `HttpInputMessage.getBody public @safe const(ubyte)[]() @safe virtual abstract` / generated `HttpInputMessage.getBody public @safe InputStream() @safe virtual abstract` | hand adapted ['R10'], porter ported []"
+  },
+  "org.springframework.http.HttpOutputMessage": {
+   "elements": 1,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: getBody(): api+mapping: dmd: hand has 0 lines, generated 1 | hand adapted ['R10'], porter ported []"
+  },
   "org.springframework.http.InvalidMediaTypeException": {
    "elements": 3,
    "reason": "triage: org.springframework.http.InvalidMediaTypeException#<init>(String,String): compile+mapping: dmd: the spliced :web does not compile: Error: function `@safe string flint.http.InvalidMediaTypeException.getMessage()` does not override any function | hand ported [], porter adapted ['R26']"
   },
   "org.springframework.http.converter.HttpMessageConversionException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.http.converter.HttpMessageConversionException#<init>(String): api: dmd: hand `HttpMessageConversionException.__ctor public pure nothrow @safe HttpMessageConversionException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `HttpMessageConversionException.__ctor public pure nothrow @safe HttpMessageConversionException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @sa"
   },
   "org.springframework.http.converter.HttpMessageNotReadableException": {
    "elements": 2,
    "reason": "triage: org.springframework.http.converter.HttpMessageNotReadableException#<init>(String,HttpInputMessage): api: dmd: hand `HttpMessageNotReadableException.__ctor public pure nothrow @safe HttpMessageNotReadableException(string message, Throwable cause, HttpInputMessage httpInputMessage, string file = __FILE__, "
   },
   "org.springframework.http.converter.HttpMessageNotWritableException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.http.converter.HttpMessageNotWritableException#<init>(String): api: dmd: hand `HttpMessageNotWritableException.__ctor public pure nothrow @safe HttpMessageNotWritableException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LI"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `HttpMessageNotWritableException.__ctor public pure nothrow @safe HttpMessageNotWritableException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @"
   },
   "org.springframework.http.server.ServletServerHttpResponse": {
-   "elements": 6,
-   "reason": "triage: org.springframework.http.server.ServletServerHttpResponse#<init>(HttpServletResponse): compile: dmd: the spliced :web does not compile: Error: class `flint.http.server.ServletServerHttpResponse` interface function `void writeBody(scope const(ubyte)[] bytes) @safe` is not implemented"
-  },
-  "org.springframework.jdbc.BadSqlGrammarException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.jdbc.BadSqlGrammarException#<init>(String,String,SQLException): attributes: dmd: hand `BadSqlGrammarException.__ctor public @safe BadSqlGrammarException(string task, string sql, SQLException ex, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `Bad"
-  },
-  "org.springframework.jdbc.CannotGetJdbcConnectionException": {
-   "elements": 3,
-   "reason": "triage: org.springframework.jdbc.CannotGetJdbcConnectionException#<init>(String): attributes: dmd: hand `CannotGetJdbcConnectionException.__ctor public @safe CannotGetJdbcConnectionException(string msg, IllegalStateException ex, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` "
-  },
-  "org.springframework.jdbc.IncorrectResultSetColumnCountException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.jdbc.IncorrectResultSetColumnCountException#<init>(String,int,int): attributes: dmd: hand `IncorrectResultSetColumnCountException.__ctor public @safe IncorrectResultSetColumnCountException(int expectedCount, int actualCount, string file = __FILE__, ulong line = cast(ulong)__LINE_"
+   "elements": 7,
+   "reason": "W6 2026-12-02, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: <init>(HttpServletResponse): compile: dmd: the spliced :web does not compile: Error: class `flint.http.server.ServletServerHttpResponse` interface function `void writeBody(scope const(ubyte)[] bytes) @safe` is not implemented"
   },
   "org.springframework.jdbc.InvalidResultSetAccessException": {
-   "elements": 3,
+   "elements": 1,
    "reason": "triage: org.springframework.jdbc.InvalidResultSetAccessException#<init>(SQLException): attributes: dmd: hand `InvalidResultSetAccessException.__ctor public @safe InvalidResultSetAccessException(SQLException ex, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `InvalidRes"
   },
   "org.springframework.jdbc.JdbcUpdateAffectedIncorrectNumberOfRowsException": {
    "elements": 4,
    "reason": "triage: org.springframework.jdbc.JdbcUpdateAffectedIncorrectNumberOfRowsException#<init>(String,int,int): compile: dmd: the spliced :jdbc does not compile: Error: function `@safe bool flint.jdbc.JdbcUpdateAffectedIncorrectNumberOfRowsException.wasDataUpdated()` does not override any function"
-  },
-  "org.springframework.jdbc.LobRetrievalFailureException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.jdbc.LobRetrievalFailureException#<init>(String): attributes: dmd: hand `LobRetrievalFailureException.__ctor public @safe LobRetrievalFailureException(string msg, IOException ex, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `LobRe"
   },
   "org.springframework.jdbc.SQLWarningException": {
    "elements": 2,
@@ -2004,16 +2067,16 @@
    "reason": "triage: org.springframework.jdbc.datasource.init.ResourceDatabasePopulator#<init>(): api: dmd: hand has 3 lines, generated 1"
   },
   "org.springframework.jdbc.datasource.init.ScriptException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.jdbc.datasource.init.ScriptException#<init>(String): api: dmd: hand `ScriptException.__ctor public @safe ScriptException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ScriptException.__c"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `ScriptException.__ctor public @safe ScriptException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ScriptException.__ctor public pure noth"
   },
   "org.springframework.jdbc.datasource.init.ScriptUtils": {
    "elements": 7,
    "reason": "triage: org.springframework.jdbc.datasource.init.ScriptUtils#DEFAULT_BLOCK_COMMENT_END_DELIMITER: compile: dmd: the spliced :jdbc does not compile: Error: no property `DEFAULT_COMMENT_PREFIXES` for type `flint.jdbc.datasource.init.ScriptUtils`"
   },
   "org.springframework.jdbc.datasource.init.UncategorizedScriptException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.jdbc.datasource.init.UncategorizedScriptException#<init>(String): api: dmd: hand `UncategorizedScriptException.__ctor public @safe UncategorizedScriptException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / gene"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `UncategorizedScriptException.__ctor public @safe UncategorizedScriptException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `Uncategorized"
   },
   "org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator": {
    "elements": 3,
@@ -2052,64 +2115,24 @@
    "reason": "triage: org.springframework.jdbc.support.SQLStateSQLExceptionTranslator#doTranslate(String,String,SQLException): api+mapping: dmd: hand `SQLStateSQLExceptionTranslator.doTranslate protected @safe DataAccessException(string task, string sql, SQLException ex) @safe virtual` / generated `SQLStateSQLExceptionTranslator.doTransla"
   },
   "org.springframework.orm.ObjectRetrievalFailureException": {
-   "elements": 3,
-   "reason": "triage: org.springframework.orm.ObjectRetrievalFailureException#<init>(String,Object): api+mapping: dmd: hand `ObjectRetrievalFailureException.__ctor public @safe ObjectRetrievalFailureException(const(TypeInfo_Class) persistentClass, Any identifier, string file = __FILE__, ulong line = cast(ulong)__"
-  },
-  "org.springframework.security.access.AccessDeniedException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.access.AccessDeniedException#<init>(String): api: dmd: hand `AccessDeniedException.__ctor public pure nothrow @safe AccessDeniedException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` /"
+   "elements": 5,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String,Object): api+mapping: dmd: hand `ObjectRetrievalFailureException.__ctor public @safe ObjectRetrievalFailureException(const(TypeInfo_Class) persistentClass, Any identifier, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / gen"
   },
   "org.springframework.security.authentication.AbstractAuthenticationToken": {
    "elements": 9,
    "reason": "triage: org.springframework.security.authentication.AbstractAuthenticationToken#<init>(Collection): compile+api: dmd: the spliced :security-core does not compile: Error: class `flint.security.authentication.UsernamePasswordAuthenticationToken` interface function `GrantedAuthority[] getAuthorities() @safe` is not"
   },
-  "org.springframework.security.authentication.AccountExpiredException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.AccountExpiredException#<init>(String): api: dmd: hand `AccountExpiredException.__ctor public pure nothrow @safe AccountExpiredException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @saf"
-  },
-  "org.springframework.security.authentication.AccountStatusException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.AccountStatusException#<init>(String): api: dmd: hand `AccountStatusException.__ctor public pure nothrow @safe AccountStatusException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe`"
-  },
-  "org.springframework.security.authentication.AuthenticationCredentialsNotFoundException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.AuthenticationCredentialsNotFoundException#<init>(String): api: dmd: hand `AuthenticationCredentialsNotFoundException.__ctor public pure nothrow @safe AuthenticationCredentialsNotFoundException(string message, Throwable cause, string file = __FILE__, ulong line = "
-  },
-  "org.springframework.security.authentication.AuthenticationServiceException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.AuthenticationServiceException#<init>(String): api: dmd: hand `AuthenticationServiceException.__ctor public pure nothrow @safe AuthenticationServiceException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pur"
-  },
   "org.springframework.security.authentication.AuthenticationTrustResolver": {
    "elements": 2,
    "reason": "triage: org.springframework.security.authentication.AuthenticationTrustResolver#isAuthenticated(Authentication): mapping: hand ported [], porter adapted ['R3']"
-  },
-  "org.springframework.security.authentication.BadCredentialsException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.BadCredentialsException#<init>(String): api+mapping: dmd: hand `BadCredentialsException.__ctor public pure nothrow @safe BadCredentialsException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @saf"
   },
   "org.springframework.security.authentication.CachingUserDetailsService": {
    "elements": 1,
    "reason": "triage: org.springframework.security.authentication.CachingUserDetailsService#<init>(UserDetailsService): api: dmd: hand `CachingUserDetailsService.__ctor public @safe CachingUserDetailsService(UserDetailsService backingService) @safe` / generated `CachingUserDetailsService.__ctor public @safe CachingUserDetai"
   },
-  "org.springframework.security.authentication.CredentialsExpiredException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.CredentialsExpiredException#<init>(String): api: dmd: hand `CredentialsExpiredException.__ctor public pure nothrow @safe CredentialsExpiredException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure noth"
-  },
-  "org.springframework.security.authentication.DisabledException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.DisabledException#<init>(String): api: dmd: hand `DisabledException.__ctor public pure nothrow @safe DisabledException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generat"
-  },
-  "org.springframework.security.authentication.InsufficientAuthenticationException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.InsufficientAuthenticationException#<init>(String): api: dmd: hand `InsufficientAuthenticationException.__ctor public pure nothrow @safe InsufficientAuthenticationException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__L"
-  },
   "org.springframework.security.authentication.InternalAuthenticationServiceException": {
    "elements": 1,
    "reason": "triage: org.springframework.security.authentication.InternalAuthenticationServiceException#<init>(String): api: dmd: hand `InternalAuthenticationServiceException.__ctor public pure nothrow @safe InternalAuthenticationServiceException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulo"
-  },
-  "org.springframework.security.authentication.LockedException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.LockedException#<init>(String): api: dmd: hand `LockedException.__ctor public pure nothrow @safe LockedException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `"
   },
   "org.springframework.security.authentication.ProviderManager": {
    "elements": 4,
@@ -2127,24 +2150,16 @@
    "elements": 21,
    "reason": "triage: org.springframework.security.authentication.dao.AbstractUserDetailsAuthenticationProvider#additionalAuthenticationChecks(UserDetails,UsernamePasswordAuthenticationToken): compile+api: dmd: the spliced :security-core does not compile: Error: class `flint.security.authentication.dao.DaoAuthenticationProvider` interface function `bool supports(string authenticationType) @safe` is not "
   },
-  "org.springframework.security.authentication.event.AbstractAuthenticationEvent": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.event.AbstractAuthenticationEvent#getAuthentication(): attributes: dmd: hand `AbstractAuthenticationEvent.getAuthentication public pure nothrow @nogc @safe Authentication() pure nothrow @nogc @safe virtual` / generated `AbstractAuthenticationEvent.getAuthentication p"
-  },
   "org.springframework.security.authentication.password.CompromisedPasswordChecker": {
    "elements": 1,
    "reason": "triage: org.springframework.security.authentication.password.CompromisedPasswordChecker#check(String): api+mapping: dmd: hand `CompromisedPasswordChecker.check public @safe CompromisedPasswordDecision(string password) @safe virtual abstract` / generated `CompromisedPasswordChecker.check public @safe CompromisedPass"
-  },
-  "org.springframework.security.authentication.password.CompromisedPasswordException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.authentication.password.CompromisedPasswordException#<init>(String): api: dmd: hand `CompromisedPasswordException.__ctor public pure nothrow @safe CompromisedPasswordException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure no"
   },
   "org.springframework.security.authorization.AuthorityAuthorizationDecision": {
    "elements": 3,
    "reason": "triage: org.springframework.security.authorization.AuthorityAuthorizationDecision#<init>(boolean,Collection): api: dmd: hand `AuthorityAuthorizationDecision.__ctor public @safe AuthorityAuthorizationDecision(bool granted, GrantedAuthority[] authorities) @safe` / generated `AuthorityAuthorizationDecision.__ctor pub"
   },
   "org.springframework.security.authorization.AuthorizationDecision": {
-   "elements": 2,
+   "elements": 1,
    "reason": "triage: org.springframework.security.authorization.AuthorizationDecision#<init>(boolean): attributes: dmd: hand `AuthorizationDecision.__ctor public pure nothrow @nogc @safe AuthorizationDecision(bool granted) pure nothrow @nogc @safe` / generated `AuthorizationDecision.__ctor public @safe Authorizati"
   },
   "org.springframework.security.authorization.AuthorizationDeniedException": {
@@ -2172,7 +2187,7 @@
    "reason": "triage: org.springframework.security.core.authority.mapping.NullAuthoritiesMapper#mapAuthorities(Collection): api+mapping: dmd: hand `NullAuthoritiesMapper.mapAuthorities public @safe GrantedAuthority[](GrantedAuthority[] authorities) @safe virtual` / generated `NullAuthoritiesMapper.mapAuthorities public @safe Collection"
   },
   "org.springframework.security.core.context.SecurityContextImpl": {
-   "elements": 3,
+   "elements": 1,
    "reason": "triage: org.springframework.security.core.context.SecurityContextImpl#<init>(): attributes: dmd: hand `SecurityContextImpl.__ctor public pure nothrow @nogc @safe SecurityContextImpl() pure nothrow @nogc @safe` / generated `SecurityContextImpl.__ctor public @safe SecurityContextImpl() @safe`"
   },
   "org.springframework.security.core.userdetails.User": {
@@ -2184,24 +2199,24 @@
    "reason": "triage: org.springframework.security.core.userdetails.UserDetailsChecker#check(UserDetails): api: dmd: hand `UserDetailsChecker.check public @safe void(UserDetails user) @safe virtual abstract` / generated `UserDetailsChecker.check public @safe void(UserDetails toCheck) @safe virtual abstract`"
   },
   "org.springframework.security.core.userdetails.UsernameNotFoundException": {
-   "elements": 3,
-   "reason": "triage: org.springframework.security.core.userdetails.UsernameNotFoundException#<init>(String): api: dmd: hand `UsernameNotFoundException.__ctor public pure nothrow @safe UsernameNotFoundException(string message, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow "
+   "elements": 4,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `UsernameNotFoundException.__ctor public pure nothrow @safe UsernameNotFoundException(string msg, typeof(null), string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Usernam"
   },
   "org.springframework.security.core.userdetails.cache.SpringCacheBasedUserCache": {
    "elements": 5,
    "reason": "triage: org.springframework.security.core.userdetails.cache.SpringCacheBasedUserCache#<init>(Cache): compile: dmd: the spliced :security-core does not compile: Error: undefined identifier `FlintCacheBasedUserCache` in module `flint.security.core.userdetails.cache`"
   },
   "org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder": {
-   "elements": 2,
-   "reason": "triage: org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder#upgradeEncoding(String): api+mapping: dmd: hand `AbstractValidatingPasswordEncoder.upgradeEncoding public @safe bool(string encodedPassword) @safe virtual final` / generated `AbstractValidatingPasswordEncoder.upgradeEncoding public @safe "
+   "elements": 4,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: encode(CharSequence): api+mapping: dmd: hand `AbstractValidatingPasswordEncoder.encode public @safe string(string rawPassword) @safe virtual final` / generated `AbstractValidatingPasswordEncoder.encode public @safe Nullable!string(CharSequence rawPassword"
   },
   "org.springframework.security.crypto.password.DelegatingPasswordEncoder": {
    "elements": 3,
    "reason": "triage: org.springframework.security.crypto.password.DelegatingPasswordEncoder#<init>(String,Map): api: dmd: hand `DelegatingPasswordEncoder.__ctor public @safe DelegatingPasswordEncoder(string idForEncode, PasswordEncoder[string] idToPasswordEncoder) @safe` / generated `DelegatingPasswordEncoder.__ctor"
   },
   "org.springframework.security.crypto.password.PasswordEncoder": {
-   "elements": 1,
-   "reason": "triage: org.springframework.security.crypto.password.PasswordEncoder#upgradeEncoding(String): api+mapping: dmd: hand `PasswordEncoder.upgradeEncoding public @safe bool(string encodedPassword) @safe virtual abstract` / generated `PasswordEncoder.upgradeEncoding public @safe bool(Nullable!string encodedPassw"
+   "elements": 3,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: encode(CharSequence): api+mapping: dmd: hand `PasswordEncoder.encode public @safe string(string rawPassword) @safe virtual abstract` / generated `PasswordEncoder.encode public @safe Nullable!string(CharSequence rawPassword) @safe virtual abstract` | hand "
   },
   "org.springframework.security.web.DefaultSecurityFilterChain": {
    "elements": 4,
@@ -2244,12 +2259,8 @@
    "reason": "triage: org.springframework.test.web.servlet.ResultMatcher#match(MvcResult): mapping: hand adapted ['R8'], porter ported []"
   },
   "org.springframework.test.web.servlet.result.CookieResultMatchers": {
-   "elements": 6,
+   "elements": 5,
    "reason": "triage: org.springframework.test.web.servlet.result.CookieResultMatchers#<init>(): attributes: dmd: hand `CookieResultMatchers.__ctor protected pure nothrow @nogc @safe CookieResultMatchers() pure nothrow @nogc @safe` / generated `CookieResultMatchers.__ctor protected @safe CookieResultMatchers"
-  },
-  "org.springframework.test.web.servlet.result.HandlerResultMatchers": {
-   "elements": 1,
-   "reason": "triage: org.springframework.test.web.servlet.result.HandlerResultMatchers#<init>(): attributes: dmd: hand `HandlerResultMatchers.__ctor protected pure nothrow @nogc @safe HandlerResultMatchers() pure nothrow @nogc @safe` / generated `HandlerResultMatchers.__ctor protected @safe HandlerResultMatc"
   },
   "org.springframework.test.web.servlet.result.HeaderResultMatchers": {
    "elements": 6,
@@ -2260,72 +2271,64 @@
    "reason": "triage: org.springframework.test.web.servlet.result.JsonPathResultMatchers#value(Object): api+mapping: dmd: hand `JsonPathResultMatchers.value public symbol` / generated `JsonPathResultMatchers.value public @safe ResultMatcher(Any expectedValue) @safe virtual` | hand adapted ['R4'], porter adapted ['R2"
   },
   "org.springframework.test.web.servlet.result.ModelResultMatchers": {
-   "elements": 2,
+   "elements": 1,
    "reason": "triage: org.springframework.test.web.servlet.result.ModelResultMatchers#<init>(): attributes: dmd: hand `ModelResultMatchers.__ctor protected pure nothrow @nogc @safe ModelResultMatchers() pure nothrow @nogc @safe` / generated `ModelResultMatchers.__ctor protected @safe ModelResultMatchers() @"
   },
   "org.springframework.test.web.servlet.result.StatusResultMatchers": {
    "elements": 72,
    "reason": "triage: org.springframework.test.web.servlet.result.StatusResultMatchers#<init>(): dependency: :framework-test has no DUB dependency declaring flint.http.HttpStatus"
   },
-  "org.springframework.test.web.servlet.result.ViewResultMatchers": {
-   "elements": 1,
-   "reason": "triage: org.springframework.test.web.servlet.result.ViewResultMatchers#<init>(): attributes: dmd: hand `ViewResultMatchers.__ctor protected pure nothrow @nogc @safe ViewResultMatchers() pure nothrow @nogc @safe` / generated `ViewResultMatchers.__ctor protected @safe ViewResultMatchers() @safe"
-  },
   "org.springframework.transaction.CannotCreateTransactionException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.CannotCreateTransactionException#<init>(String): api: dmd: hand `CannotCreateTransactionException.__ctor public pure nothrow @safe CannotCreateTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE"
-  },
-  "org.springframework.transaction.HeuristicCompletionException": {
-   "elements": 6,
-   "reason": "triage: org.springframework.transaction.HeuristicCompletionException#STATE_COMMITTED: compile: dmd: the spliced :tx does not compile: Error: class `flint.transaction.HeuristicCompletionException` cannot implicitly generate a default constructor when base class `flint.transaction.TransactionExce"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `CannotCreateTransactionException.__ctor public pure nothrow @safe CannotCreateTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @sa"
   },
   "org.springframework.transaction.IllegalTransactionStateException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.IllegalTransactionStateException#<init>(String): api: dmd: hand `IllegalTransactionStateException.__ctor public pure nothrow @safe IllegalTransactionStateException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `IllegalTransactionStateException.__ctor public pure nothrow @safe IllegalTransactionStateException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @sa"
   },
   "org.springframework.transaction.NestedTransactionNotSupportedException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.NestedTransactionNotSupportedException#<init>(String): api: dmd: hand `NestedTransactionNotSupportedException.__ctor public pure nothrow @safe NestedTransactionNotSupportedException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast("
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `NestedTransactionNotSupportedException.__ctor public pure nothrow @safe NestedTransactionNotSupportedException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure"
   },
   "org.springframework.transaction.NoTransactionException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.NoTransactionException#<init>(String): api: dmd: hand `NoTransactionException.__ctor public pure nothrow @safe NoTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @sa"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `NoTransactionException.__ctor public pure nothrow @safe NoTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `NoT"
   },
   "org.springframework.transaction.SavepointManager": {
    "elements": 3,
    "reason": "triage: org.springframework.transaction.SavepointManager#createSavepoint(): api+mapping: dmd: hand `SavepointManager.createSavepoint public @safe Object() @safe virtual abstract` / generated `SavepointManager.createSavepoint public @safe Any() @safe virtual abstract` | hand ported [], por"
   },
   "org.springframework.transaction.TransactionDefinition": {
-   "elements": 2,
+   "elements": 1,
    "reason": "triage: org.springframework.transaction.TransactionDefinition#getName(): api+mapping: dmd: hand `TransactionDefinition.getName public @safe string() @safe virtual abstract` / generated `TransactionDefinition.getName public @safe Nullable!string() @safe virtual abstract` | hand adapted "
   },
   "org.springframework.transaction.TransactionException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.TransactionException#<init>(String): api: dmd: hand `TransactionException.__ctor public pure nothrow @safe TransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` "
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionException.__ctor public pure nothrow @safe TransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Transac"
   },
   "org.springframework.transaction.TransactionExecutionListener": {
    "elements": 6,
    "reason": "triage: org.springframework.transaction.TransactionExecutionListener#afterBegin(TransactionExecution,Throwable): api: dmd: hand has 1 lines, generated 0"
   },
   "org.springframework.transaction.TransactionSuspensionNotSupportedException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.TransactionSuspensionNotSupportedException#<init>(String): api: dmd: hand `TransactionSuspensionNotSupportedException.__ctor public pure nothrow @safe TransactionSuspensionNotSupportedException(string msg, Throwable cause = null, string file = __FILE__, ulong line"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionSuspensionNotSupportedException.__ctor public pure nothrow @safe TransactionSuspensionNotSupportedException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE"
   },
   "org.springframework.transaction.TransactionSystemException": {
    "elements": 2,
    "reason": "triage: org.springframework.transaction.TransactionSystemException#<init>(String): api: dmd: hand `TransactionSystemException.__ctor public pure nothrow @safe TransactionSystemException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure not"
   },
   "org.springframework.transaction.TransactionTimedOutException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.TransactionTimedOutException#<init>(String): api: dmd: hand `TransactionTimedOutException.__ctor public pure nothrow @safe TransactionTimedOutException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionTimedOutException.__ctor public pure nothrow @safe TransactionTimedOutException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / ge"
   },
   "org.springframework.transaction.TransactionUsageException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.TransactionUsageException#<init>(String): api: dmd: hand `TransactionUsageException.__ctor public pure nothrow @safe TransactionUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothr"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionUsageException.__ctor public pure nothrow @safe TransactionUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generate"
   },
   "org.springframework.transaction.UnexpectedRollbackException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.transaction.UnexpectedRollbackException#<init>(String): api: dmd: hand `UnexpectedRollbackException.__ctor public pure nothrow @safe UnexpectedRollbackException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure n"
+   "elements": 2,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `UnexpectedRollbackException.__ctor public pure nothrow @safe UnexpectedRollbackException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / gene"
   },
   "org.springframework.transaction.interceptor.DefaultTransactionAttribute": {
    "elements": 13,
@@ -2387,9 +2390,13 @@
    "elements": 4,
    "reason": "triage: org.springframework.util.SimpleRouteMatcher#<init>(PathMatcher): compile: dmd: the spliced :core does not compile: Error: class `flint.util.SimpleRouteMatcher` interface function `Route parseRoute(string routeValue) @safe` is not implemented"
   },
+  "org.springframework.util.StreamUtils": {
+   "elements": 6,
+   "reason": "W6 2026-12-02, param-names: The hand port renames Java's parameters (D named arguments make the names API; R19 gives `in_`/`out_` for keywords). Hand fix pending (owner). First: copy(InputStream,OutputStream): api: dmd: hand `StreamUtils.copy public @safe int(InputStream input, OutputStream output) @safe static` / generated `StreamUtils.copy public @safe int(InputStream in_, OutputStream out_) @safe static`"
+  },
   "org.springframework.util.StringUtils": {
-   "elements": 26,
-   "reason": "triage: org.springframework.util.StringUtils#applyRelativePath(String,String): attributes: dmd: hand `StringUtils.applyRelativePath public pure nothrow @safe string(string path, string relativePath) pure nothrow @safe static` / generated `StringUtils.applyRelativePath public @safe string(st"
+   "elements": 30,
+   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: commaDelimitedListToSet(String): api+mapping: dmd: hand `StringUtils.commaDelimitedListToSet public @safe Set!string(string str) @safe static` / generated `StringUtils.commaDelimitedListToSet public @safe Set!string(Nullable!string str) @safe static` | hand ported ["
   },
   "org.springframework.util.StringValueResolver": {
    "elements": 1,
@@ -2484,8 +2491,8 @@
    "reason": "triage: org.springframework.web.bind.MissingServletRequestParameterException#<init>(String,MethodParameter,boolean): compile: dmd: the spliced :web does not compile: Error: function `@safe string flint.web.bind.MissingServletRequestParameterException.getMessage()` does not override any function"
   },
   "org.springframework.web.bind.ServletRequestBindingException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.web.bind.ServletRequestBindingException#<init>(String): api+mapping: dmd: hand `ServletRequestBindingException.__ctor public @safe ServletRequestBindingException(string message, Throwable cause = null) @safe` / generated `ServletRequestBindingException.__ctor public pu"
+   "elements": 3,
+   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `ServletRequestBindingException.__ctor public @safe ServletRequestBindingException(string message, Throwable cause = null) @safe` / generated `ServletRequestBindingException.__ctor public pure nothrow @safe Ser"
   },
   "org.springframework.web.context.request.NativeWebRequest": {
    "elements": 2,
@@ -2512,7 +2519,7 @@
    "reason": "triage: org.springframework.web.method.support.HandlerMethodArgumentResolver#resolveArgument(MethodParameter,ModelAndViewContainer,NativeWebRequest,WebDataBinderFactory): mapping: hand ported [], porter adapted ['R23']"
   },
   "org.springframework.web.method.support.HandlerMethodArgumentResolverComposite": {
-   "elements": 5,
+   "elements": 4,
    "reason": "triage: org.springframework.web.method.support.HandlerMethodArgumentResolverComposite#addResolvers(List): api+mapping: dmd: hand `HandlerMethodArgumentResolverComposite.addResolvers public @safe HandlerMethodArgumentResolverComposite(HandlerMethodArgumentResolver[] resolvers...) @safe virtual` / generated `HandlerMeth"
   },
   "org.springframework.web.method.support.HandlerMethodReturnValueHandler": {
@@ -2524,8 +2531,8 @@
    "reason": "triage: org.springframework.web.method.support.HandlerMethodReturnValueHandlerComposite#addHandlers(List): api+mapping: dmd: hand `HandlerMethodReturnValueHandlerComposite.addHandlers public @safe HandlerMethodReturnValueHandlerComposite(HandlerMethodReturnValueHandler[] handlers...) @safe virtual` / generated `Handler"
   },
   "org.springframework.web.server.ResponseStatusException": {
-   "elements": 4,
-   "reason": "triage: org.springframework.web.server.ResponseStatusException#<init>(HttpStatusCode): compile: dmd: the spliced :web does not compile: Error: function `@safe ProblemDetail flint.web.server.ResponseStatusException.updateAndGetBody(MessageSource messageSource, Locale locale)` does not override an"
+   "elements": 6,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(HttpStatusCode): compile: dmd: the spliced :web does not compile: Error: function `@safe ProblemDetail flint.web.server.ResponseStatusException.updateAndGetBody(MessageSource messageSource, Locale locale)` does not override any function"
   },
   "org.springframework.web.servlet.HandlerAdapter": {
    "elements": 2,
@@ -2552,7 +2559,7 @@
    "reason": "triage: org.springframework.web.servlet.ViewResolver#resolveViewName(String,Locale): api: dmd: hand `ViewResolver.resolveViewName public @safe View(string viewName) @safe virtual abstract` / generated `ViewResolver.resolveViewName public @safe View(string viewName, Locale locale) @safe vir"
   },
   "org.springframework.web.servlet.config.annotation.InterceptorRegistration": {
-   "elements": 6,
+   "elements": 4,
    "reason": "triage: org.springframework.web.servlet.config.annotation.InterceptorRegistration#<init>(HandlerInterceptor): attributes: dmd: hand `InterceptorRegistration.__ctor public pure nothrow @nogc @safe InterceptorRegistration(HandlerInterceptor interceptor) pure nothrow @nogc @safe` / generated `InterceptorRegistration.__ctor "
   },
   "org.springframework.web.servlet.config.annotation.InterceptorRegistry": {
@@ -2604,15 +2611,15 @@
    "reason": "triage: org.springframework.web.servlet.resource.NoResourceFoundException#<init>(HttpMethod,String,String): api: dmd: hand `NoResourceFoundException.__ctor public @safe NoResourceFoundException(HttpMethod httpMethod, string requestUri, string resourcePath) @safe` / generated `NoResourceFoundException.__ctor publ"
   },
   "org.thymeleaf.cache.AlwaysValidCacheEntryValidity": {
-   "elements": 3,
+   "elements": 1,
    "reason": "triage: org.thymeleaf.cache.AlwaysValidCacheEntryValidity#<init>(): api: dmd: hand has 1 lines, generated 0"
   },
   "org.thymeleaf.cache.NonCacheableCacheEntryValidity": {
-   "elements": 3,
+   "elements": 1,
    "reason": "triage: org.thymeleaf.cache.NonCacheableCacheEntryValidity#<init>(): api: dmd: hand has 1 lines, generated 0"
   },
   "org.thymeleaf.cache.TTLCacheEntryValidity": {
-   "elements": 3,
+   "elements": 1,
    "reason": "triage: org.thymeleaf.cache.TTLCacheEntryValidity#<init>(long): api: dmd: hand `TTLCacheEntryValidity.__ctor public nothrow @nogc @safe TTLCacheEntryValidity(long cacheTTLMs) nothrow @nogc @safe` / generated `TTLCacheEntryValidity.__ctor public @safe TTLCacheEntryValid"
   },
   "org.thymeleaf.context.IContext": {
@@ -2620,7 +2627,7 @@
    "reason": "triage: org.thymeleaf.context.IContext#getVariableNames(): mapping: hand adapted ['R10'], porter ported []"
   },
   "org.thymeleaf.context.IdentifierSequences": {
-   "elements": 4,
+   "elements": 3,
    "reason": "triage: org.thymeleaf.context.IdentifierSequences#<init>(): attributes: dmd: hand `IdentifierSequences.__ctor public pure nothrow @nogc @safe IdentifierSequences() pure nothrow @nogc @safe final` / generated `IdentifierSequences.__ctor public @safe IdentifierSequences() @"
   },
   "org.thymeleaf.dialect.AbstractDialect": {
@@ -2632,32 +2639,36 @@
    "reason": "triage: org.thymeleaf.engine.IThrottledTemplateWriterControl#isOverflown(): mapping: hand adapted ['D-8'], porter ported []"
   },
   "org.thymeleaf.exceptions.AlreadyInitializedException": {
-   "elements": 1,
-   "reason": "triage: org.thymeleaf.exceptions.AlreadyInitializedException#<init>(String): api+mapping: dmd: hand has 2 lines, generated 1 | hand adapted ['R8'], porter ported []"
+   "elements": 2,
+   "reason": "W6 2026-12-02, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(String): mapping: hand adapted ['R8'], porter ported []"
   },
   "org.thymeleaf.exceptions.CacheConfigurationException": {
-   "elements": 1,
-   "reason": "triage: org.thymeleaf.exceptions.CacheConfigurationException#<init>(String): api+mapping: dmd: hand has 2 lines, generated 1 | hand adapted ['R8'], porter ported []"
+   "elements": 2,
+   "reason": "W6 2026-12-02, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(String): mapping: hand adapted ['R8'], porter ported []"
   },
   "org.thymeleaf.exceptions.ConfigurationException": {
-   "elements": 1,
-   "reason": "triage: org.thymeleaf.exceptions.ConfigurationException#<init>(String): api+mapping: dmd: hand has 2 lines, generated 1 | hand adapted ['R8'], porter ported []"
+   "elements": 2,
+   "reason": "W6 2026-12-02, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(String): mapping: hand adapted ['R8'], porter ported []"
   },
   "org.thymeleaf.exceptions.ParserInitializationException": {
-   "elements": 1,
-   "reason": "triage: org.thymeleaf.exceptions.ParserInitializationException#<init>(String): api+mapping: dmd: hand has 2 lines, generated 1 | hand adapted ['R8'], porter ported []"
+   "elements": 2,
+   "reason": "W6 2026-12-02, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(String): mapping: hand adapted ['R8'], porter ported []"
   },
   "org.thymeleaf.exceptions.TemplateEngineException": {
-   "elements": 1,
-   "reason": "triage: org.thymeleaf.exceptions.TemplateEngineException#<init>(String): api+mapping: dmd: hand `TemplateEngineException.__ctor protected @safe TemplateEngineException(string message) @safe` / generated `TemplateEngineException.__ctor protected pure nothrow @safe TemplateEngineExceptio"
+   "elements": 2,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api+mapping: dmd: hand `TemplateEngineException.__ctor protected @safe TemplateEngineException(string message) @safe` / generated `TemplateEngineException.__ctor protected pure nothrow @safe TemplateEngineException(string message, Th"
   },
   "org.thymeleaf.exceptions.TemplateInputException": {
-   "elements": 2,
-   "reason": "triage: org.thymeleaf.exceptions.TemplateInputException#<init>(String): api+mapping: dmd: hand `TemplateInputException.__ctor public @safe TemplateInputException(string message, Nullable!string templateName, Throwable cause) @safe` / generated `TemplateInputException.__ctor public @sa"
+   "elements": 5,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api+mapping: dmd: hand `TemplateInputException.__ctor public @safe TemplateInputException(string message, Nullable!string templateName, Throwable cause) @safe` / generated `TemplateInputException.__ctor public @safe TemplateInputExce"
+  },
+  "org.thymeleaf.exceptions.TemplateOutputException": {
+   "elements": 1,
+   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String,String,int,int,Throwable): api+mapping: dmd: hand `TemplateOutputException.__ctor public @safe TemplateOutputException(string message, Nullable!string templateName, int line, int col, Throwable cause) @safe` / generated `TemplateOutputException.__ctor public @"
   },
   "org.thymeleaf.exceptions.TemplateProcessingException": {
-   "elements": 10,
-   "reason": "triage: org.thymeleaf.exceptions.TemplateProcessingException#<init>(String): compile+mapping: dmd: the spliced :thymeleaf does not compile: Error: function `@safe string flint.thymeleaf.exceptions.TemplateProcessingException.getMessage()` does not override any function | hand adapted ['R8'], p"
+   "elements": 13,
+   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile+mapping: dmd: the spliced :thymeleaf does not compile: Error: function `@safe string flint.thymeleaf.exceptions.TemplateProcessingException.getMessage()` does not override any function | hand adapted ['R8'], porter ported []"
   },
   "org.thymeleaf.expression.IExpressionObjects": {
    "elements": 2,
@@ -2684,12 +2695,12 @@
    "reason": "triage: org.thymeleaf.util.Validate#notNull(Object,String): api: dmd: hand `Validate.notNull public @safe void(const(Any) value, string message) @safe static final` / generated `Validate.notNull public @safe void(Any object, string message) @safe static final`"
   },
   "tools.jackson.core.ObjectReadContext": {
-   "elements": 1,
-   "reason": "triage: tools.jackson.core.ObjectReadContext#empty(): attributes: dmd: hand `ObjectReadContext.empty public pure nothrow @safe ObjectReadContext() pure nothrow @safe static abstract` / generated `ObjectReadContext.empty public @safe ObjectReadContext() @safe static "
+   "elements": 2,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: empty(): dependency: :jackson-core has no DUB dependency declaring flint.java.io"
   },
   "tools.jackson.core.ObjectWriteContext": {
-   "elements": 1,
-   "reason": "triage: tools.jackson.core.ObjectWriteContext#empty(): attributes: dmd: hand `ObjectWriteContext.empty public pure nothrow @safe ObjectWriteContext() pure nothrow @safe static abstract` / generated `ObjectWriteContext.empty public @safe ObjectWriteContext() @safe sta"
+   "elements": 3,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: empty(): dependency: :jackson-core has no DUB dependency declaring flint.java.io"
   },
   "tools.jackson.core.TokenStreamContext": {
    "elements": 19,
@@ -2704,12 +2715,12 @@
    "reason": "triage: tools.jackson.core.exc.StreamConstraintsException#<init>(String): api: dmd: hand `StreamConstraintsException.__ctor public pure nothrow @safe StreamConstraintsException(string msg, TokenStreamLocation loc = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) "
   },
   "tools.jackson.core.exc.StreamReadException": {
-   "elements": 4,
-   "reason": "triage: tools.jackson.core.exc.StreamReadException#<init>(JsonParser,String): compile: dmd: the spliced :jackson-core does not compile: Error: function `flint.jackson.core.exc.StreamReadException.processor` does not override any function"
+   "elements": 6,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: <init>(JsonParser,String): dependency: :jackson-core has no DUB dependency declaring flint.java.lang.throwable"
   },
   "tools.jackson.core.exc.StreamWriteException": {
-   "elements": 2,
-   "reason": "triage: tools.jackson.core.exc.StreamWriteException#<init>(JsonGenerator,String): compile: dmd: the spliced :jackson-core does not compile: Error: function `flint.jackson.core.exc.StreamWriteException.processor` does not override any function"
+   "elements": 4,
+   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: <init>(JsonGenerator,String): dependency: :jackson-core has no DUB dependency declaring flint.java.lang.throwable"
   },
   "tools.jackson.core.exc.UnexpectedEndOfInputException": {
    "elements": 2,
@@ -2747,5 +2758,9 @@
    "elements": 17,
    "reason": "triage: tools.jackson.databind.node.StringNode#<init>(String): dependency: :jackson-databind has no DUB dependency declaring flint.java.math"
   }
+ },
+ "regenerationBlocked": {
+  "org.springframework.beans.factory.aot.AotException": "W6 2026-12-02: regenerating declares the (String, Throwable) constructor now that Throwable is mapped, and then AotBeanProcessingException (its constructors pending on the unmapped RegisteredBean) has no constructor D accepts under a base without a default constructor, so the batch cannot compile. Regenerate the three together once RegisteredBean is mapped.",
+  "org.springframework.beans.factory.aot.AotProcessingException": "W6 2026-12-02: as AotException: its (String, Throwable) constructor now derives, and AotBeanProcessingException below it then has no constructor D accepts. Regenerate with AotException once RegisteredBean is mapped."
  }
 }
