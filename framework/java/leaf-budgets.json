@@ -342,5 +342,97 @@
   "flint.java.util.primitiveiterator": {
     "incremental_linked_bytes": 9218,
     "template_instances": 293
+  },
+  "flint.java.character": {
+    "incremental_linked_bytes": 7700,
+    "template_instances": 0
+  },
+  "flint.java.classref": {
+    "incremental_linked_bytes": 56,
+    "template_instances": 6
+  },
+  "flint.java.io": {
+    "incremental_linked_bytes": 12004,
+    "template_instances": 503
+  },
+  "flint.java.lang": {
+    "incremental_linked_bytes": 73580,
+    "template_instances": 321
+  },
+  "flint.java.lang.character.decimaldigits": {
+    "incremental_linked_bytes": 704,
+    "template_instances": 0
+  },
+  "flint.java.lang.throwable": {
+    "incremental_linked_bytes": 9636,
+    "template_instances": 81
+  },
+  "flint.java.nio.charset": {
+    "incremental_linked_bytes": 9612,
+    "template_instances": 267
+  },
+  "flint.java.sql": {
+    "incremental_linked_bytes": 3444,
+    "template_instances": 326
+  },
+  "flint.java.time": {
+    "incremental_linked_bytes": 88816,
+    "template_instances": 423
+  },
+  "flint.java.time.format": {
+    "incremental_linked_bytes": 32468,
+    "template_instances": 812
+  },
+  "flint.java.util": {
+    "incremental_linked_bytes": 101828,
+    "template_instances": 1773
+  },
+  "flint.java.util.calendar": {
+    "incremental_linked_bytes": 21476,
+    "template_instances": 275
+  },
+  "flint.java.util.concurrent": {
+    "incremental_linked_bytes": 2116,
+    "template_instances": 243
+  },
+  "flint.java.util.concurrent.atomic.atomicboolean": {
+    "incremental_linked_bytes": 544,
+    "template_instances": 221
+  },
+  "flint.java.util.concurrent.atomic.atomicinteger": {
+    "incremental_linked_bytes": 3252,
+    "template_instances": 266
+  },
+  "flint.java.util.concurrent.atomic.atomiclong": {
+    "incremental_linked_bytes": 3420,
+    "template_instances": 269
+  },
+  "flint.java.util.date": {
+    "incremental_linked_bytes": 8428,
+    "template_instances": 307
+  },
+  "flint.java.util.descriptors": {
+    "incremental_linked_bytes": 8444,
+    "template_instances": 298
+  },
+  "flint.java.util.formatter": {
+    "incremental_linked_bytes": 73452,
+    "template_instances": 491
+  },
+  "flint.java.util.function_": {
+    "incremental_linked_bytes": 800,
+    "template_instances": 35
+  },
+  "flint.java.util.stream": {
+    "incremental_linked_bytes": 52656,
+    "template_instances": 649
+  },
+  "flint.java.util.timezone": {
+    "incremental_linked_bytes": 10020,
+    "template_instances": 275
+  },
+  "flint.javax.sql": {
+    "incremental_linked_bytes": 2820,
+    "template_instances": 243
   }
 }

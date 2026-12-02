@@ -11,5 +11,9 @@
   "flint.java.math.mathcontext": {
     "incremental_linked_bytes": 14155,
     "template_instances": 293
+  },
+  "flint.java.math.bigdecimal": {
+    "incremental_linked_bytes": 45478,
+    "template_instances": 260
   }
 }

@@ -3,5 +3,9 @@
     "incremental_linked_bytes": 68148,
     "template_instances": 1527,
     "template_compile": "separate"
+  },
+  "flint.java.util.regex.matchresult": {
+    "incremental_linked_bytes": 1380,
+    "template_instances": 81
   }
 }
