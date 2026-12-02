@@ -3,10 +3,12 @@
   "leaves": [
     "flint.java.lang",
     "flint.java.util",
+    "flint.java.util.enumeration",
     "flint.java.util.function_",
     "flint.java.util.function_.function_",
     "flint.java.util.function_.supplier",
-    "flint.java.util.internal.enumbitset"
+    "flint.java.util.internal.enumbitset",
+    "flint.java.util.internal.iterator"
   ],
   "source": "closure/collector.d"
 }

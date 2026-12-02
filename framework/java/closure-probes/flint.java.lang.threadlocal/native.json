@@ -5,8 +5,10 @@
     "flint.java.lang.internal.threadlocalbindings",
     "flint.java.lang.internal.threadlocalprovider",
     "flint.java.lang.sys.threadtable",
+    "flint.java.nativethreadlocal",
+    "flint.java.util.enumeration",
     "flint.java.util.function_.supplier",
-    "flint.java.nativethreadlocal"
+    "flint.java.util.internal.iterator"
   ],
   "data": []
 }
