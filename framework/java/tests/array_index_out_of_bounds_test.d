@@ -25,12 +25,9 @@ unittest
 @("forArrayIndex gives the JVM's implicit array-access detail")
 unittest
 {
-    assert(ArrayIndexOutOfBoundsException.forArrayIndex(5, 3).getMessage()
-            == "Index 5 out of bounds for length 3");
-    assert(ArrayIndexOutOfBoundsException.forArrayIndex(0, 0).getMessage()
-            == "Index 0 out of bounds for length 0");
-    assert(ArrayIndexOutOfBoundsException.forArrayIndex(-1, 7).getMessage()
-            == "Index -1 out of bounds for length 7");
+    assert(ArrayIndexOutOfBoundsException.forArrayIndex(5, 3).getMessage() == "Index 5 out of bounds for length 3");
+    assert(ArrayIndexOutOfBoundsException.forArrayIndex(0, 0).getMessage() == "Index 0 out of bounds for length 0");
+    assert(ArrayIndexOutOfBoundsException.forArrayIndex(-1, 7).getMessage() == "Index -1 out of bounds for length 7");
 }
 
 @("The exception can be caught through IndexOutOfBoundsException")

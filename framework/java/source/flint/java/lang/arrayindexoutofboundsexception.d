@@ -66,8 +66,8 @@ class ArrayIndexOutOfBoundsException : IndexOutOfBoundsException
     The JVM's detail for an implicit array access that is out of bounds: `Index N out of bounds for length M`.
     A port that checks an array bound explicitly uses this where Java's own array access would throw.
     +/
-    static ArrayIndexOutOfBoundsException forArrayIndex(int index, int length,
-            string file = __FILE__, size_t line = __LINE__) pure nothrow
+    static ArrayIndexOutOfBoundsException forArrayIndex(int index, int length, string file = __FILE__,
+            size_t line = __LINE__) pure nothrow
     {
         return new ArrayIndexOutOfBoundsException(
                 "Index " ~ decimal(index) ~ " out of bounds for length " ~ decimal(length), null, file, line);

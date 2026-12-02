@@ -392,10 +392,7 @@ unittest
 unittest
 {
     auto iterator = new ArrayList!ListReference([new ReferenceValue(2)]).iterator();
-    expectThrow!NullPointerException(() @safe {
-        iterator.forEachRemaining(null);
-        return 0;
-    });
+    expectThrow!NullPointerException(() @safe { iterator.forEachRemaining(null); return 0; });
     assert(iterator.hasNext());
 }
 
