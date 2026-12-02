@@ -2418,7 +2418,11 @@
         "link|java-text|flint.java.text|message-format|O3|undeclared module records flint.java.internal.math.fdbiginteger",
         "link|java-text|flint.java.text|message-format|O3|undeclared module records flint.java.text.internal.binarydecimal",
         "link|java-text|flint.java.text|message-format|Oz|undeclared module records flint.java.internal.math.fdbiginteger",
-        "link|java-text|flint.java.text|message-format|Oz|undeclared module records flint.java.text.internal.binarydecimal"
+        "link|java-text|flint.java.text|message-format|Oz|undeclared module records flint.java.text.internal.binarydecimal",
+        "link|java-util|flint.java.util.uuid|random|O3|undeclared module records flint.java.lang.internal.characterwhitespace",
+        "link|java-util|flint.java.util.uuid|random|O3|undeclared module records flint.java.util.scanner",
+        "link|java-util|flint.java.util.uuid|random|Oz|undeclared module records flint.java.lang.internal.characterwhitespace",
+        "link|java-util|flint.java.util.uuid|random|Oz|undeclared module records flint.java.util.scanner"
       ]
     },
     "java-concurrent-copyonwrite-module-records": {
@@ -2525,6 +2529,24 @@
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util.date"
       ]
     },
+    "java-nio-file-files-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. Files is a new separate package (decision of 2026-12-02 04:00Z, item 5) whose probe declares its real imports flint.java.io, flint.java.lang, the java.lang leaves, flint.java.nio.file.attribute.filetime and flint.java.util.concurrent with what they retain; the listed modules are not real imports. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
+      "violations": [
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.character",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.sql",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.time",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.time.format",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.util",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.util.date",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.character",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.sql",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.time",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.time.format",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.util",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.util.date"
+      ]
+    },
     "java-util-random-bounds-module-records": {
       "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
       "reason": "Random's bounded draws throw IllegalArgumentException from the flint.java.lang.runtimeexception leaf, and the seeded probe links them through Random's vtable. That leaf inherits the known flint.java.lang module metadata debt (decision 523bd5bd; decisions.md 2026-11-28 sol-jpa runtimeexception entry): its shared core.internal.array concatenation instance lands in flint.java.character and drags these module records. The probe declares flint.java.lang and its exception leaves; the listed modules are not real imports. Drop this group when the exception leaves stop carrying that metadata or a per-source compile scope lands.",
@@ -2541,6 +2563,24 @@
         "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.time.format",
         "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.util",
         "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.util.date"
+      ]
+    },
+    "java-util-scanner-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. The Scanner tokens probe declares its real imports (flint.java.lang and its exception leaves, the Character whitespace leaf and flint.java.util); the flint.java.util.hexformat record arrives with the reviewed first-object allowance in tools/jdk_link_closure.py, and the others are the known flint.java.lang module metadata debt. None is a real import. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
+      "violations": [
+        "link|java-util|flint.java.util.scanner|tokens|O3|undeclared module records flint.java.character",
+        "link|java-util|flint.java.util.scanner|tokens|O3|undeclared module records flint.java.sql",
+        "link|java-util|flint.java.util.scanner|tokens|O3|undeclared module records flint.java.time",
+        "link|java-util|flint.java.util.scanner|tokens|O3|undeclared module records flint.java.time.format",
+        "link|java-util|flint.java.util.scanner|tokens|O3|undeclared module records flint.java.util.date",
+        "link|java-util|flint.java.util.scanner|tokens|O3|undeclared module records flint.java.util.hexformat",
+        "link|java-util|flint.java.util.scanner|tokens|Oz|undeclared module records flint.java.character",
+        "link|java-util|flint.java.util.scanner|tokens|Oz|undeclared module records flint.java.sql",
+        "link|java-util|flint.java.util.scanner|tokens|Oz|undeclared module records flint.java.time",
+        "link|java-util|flint.java.util.scanner|tokens|Oz|undeclared module records flint.java.time.format",
+        "link|java-util|flint.java.util.scanner|tokens|Oz|undeclared module records flint.java.util.date",
+        "link|java-util|flint.java.util.scanner|tokens|Oz|undeclared module records flint.java.util.hexformat"
       ]
     },
     "java-zip-compression": {
@@ -2635,24 +2675,6 @@
         "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.time.format",
         "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util",
         "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util.date"
-      ]
-    },
-    "java-nio-file-files-module-records": {
-      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
-      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. Files is a new separate package (decision of 2026-12-02 04:00Z, item 5) whose probe declares its real imports flint.java.io, flint.java.lang, the java.lang leaves, flint.java.nio.file.attribute.filetime and flint.java.util.concurrent with what they retain; the listed modules are not real imports. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
-      "violations": [
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.character",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.sql",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.time",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.time.format",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.util",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.util.date",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.character",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.sql",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.time",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.time.format",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.util",
-        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.util.date"
       ]
     }
   }
