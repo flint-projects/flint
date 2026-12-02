@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/1",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.spec.X509EncodedKeySpec",
+"bodies":{
+"java.security.spec.X509EncodedKeySpec#getFormat()":{"source":"4fc9866b86f7b5acc9755e1c01a4ec23506e8a2f2de5e95d6ca3ad701d9c230e","cases":[
+{"args":[],"result":"s:58 2e 35 30 39"}
+]}
+}
+}

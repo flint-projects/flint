@@ -348,6 +348,48 @@ A Java generic type or method becomes a D template, declared the way the JDK han
 
 Mapping: a generic type and the members that keep Java's shape are `ported`, like `Iterator` and `Comparator.comparing`. An element whose unbounded wildcard became a bound or `Object` is `adapted` with rule `R27`, and `d` names the template, never an instance.
 
+## Body forms (porter M5)
+
+The porter's body translator (`tools/porter/internal/body`, `flint-porter --translate-bodies`) writes a method or constructor body in D only when every statement and expression form in it has one of the rules below. A body with any other form stays a `port:body` region (stripped under `--strip-pending`), never a guess. A translated body starts with `// port:translated <element>: <rule IDs>`, so a rule change finds every body that cites it. Mapping rows don't cite B rules: a translated body keeps its member's row, plus R26 where the body carries R26's difference. These rules add forms without changing R1–R26, so the rulebook version stays 2. Coordinator workstream W5, 2026-12-02.
+
+Java's semantics bind every rule. Integer arithmetic wraps in both languages. The rules below cover the places where D differs: division, shifts, floating-to-integral casts, `char`, `null` and string indexing.
+
+| Rule | Form | D translation and the semantics it keeps |
+|---|---|---|
+| B1 | `return e;`, `return;` | `return e;` after assignment conversion to the declared type |
+| B2 | literals | Integral literals are re-spelt from their Java value: octal `017` is `15`, the int `0xFFFFFFFF` is `-1` (D would make it a `uint`), `-2147483648` is `int.min`, and digit groups follow D-Scanner. A floating literal is exact: its shortest decimal when that has at most 15 significant digits, otherwise a hexadecimal literal. A `char` is `wchar('a')` or `wchar(0x00E9)` (R14). A string decodes Java's escapes and is written as UTF-8, with a lone surrogate becoming U+FFFD (R14). Text blocks are refused. |
+| B3 | parameter, local and field reads, `this`, `this.x`, `Type.CONSTANT` | A field of the class names its D storage (R24's `name_` behind an accessor). A constant of another type needs a ported or adapted row, and its import is added. Reading mutable static state makes a body impure. |
+| B4 | `+ - * / %` on numbers, unary `+ -` | Binary numeric promotion (JLS 5.6.2) gives the result type. An integer `/` or `%` is written only when the divisor is a constant other than `0` and `-1`; any other divisor needs B20. |
+| B5 | `< <= > >= == != && \|\| !` | Numeric and boolean operands as written. `==` on class references is identity (`is`, `!is`). `==` on `String` is refused, because Java's result is identity and D's `==` compares contents. |
+| B6 | `c ? a : b` | The result type follows JLS 15.25. A narrow operand against an int constant keeps the narrow type, otherwise the operands are promoted. A branch of another type is cast to the result type. |
+| B7 | `if` / `else` | as written; `else if` chains stay flat |
+| B8 | local variables (`T x = e;`, `var`) | One D declaration per declarator. A name D forbids shadowing is refused, and annotated locals and C-style array declarators are refused. |
+| B9 | `=`, compound assignment, `++`, `--` | D's compound assignment narrows implicitly, as Java's does (`b += 1000` on a byte wraps the same way). `+=` on a String is `~=`. A shift-assignment masks its distance (B13). A floating value compound-assigned into an integral variable is refused (B14). |
+| B10 | `while`, `do`, `for`, `break`, `continue` | Only unlabelled jumps. A `for` takes at most one initializer. |
+| B11 | `throw new X(...)` | X's constructor must have a ported or adapted row. A message-only constructor of an R8 family is `pure nothrow`. |
+| B12 | calls: the class's own members, mapped static methods of other types, `new X(...)` | Overloads resolve as Java resolves them: by arity, then primitive widening, then the most specific match. Boxing and varargs are refused. The chosen callee must be declared (members of the class) or mapped with a row whose rules leave the signature as Java wrote it (R1, R7, R14, R19, R26). An instance call through any reference other than `this` is refused until a rule settles R8's `null` receiver. |
+| B13 | `<< >> >>>` | Java masks the shift distance to 5 bits (int) or 6 bits (long), and D doesn't, so a non-constant distance is written `(n & 31)` or `(n & 63)`. A `>>>` on a byte, short or char operand is widened to int first, as Java does. |
+| B14 | primitive casts | Integral narrowing and widening are the same in both languages. A cast from floating to integral is refused: Java saturates and maps NaN to 0, where D's result is undefined. That form needs a Flint helper, which is the next rule. |
+| B15 | `switch` on an int, short, byte or char | A group that falls through in Java gets `goto case;` (or `goto default;`). D requires a `default:`, so one that only breaks is added when Java has none. A local declared in a group is refused. |
+| B16 | `assert` | Nothing, because Java runs without `-ea` and its assertions don't execute. |
+| B17 | `& \| ^ ~` | Integral operands are promoted. Boolean `&`, `\|` and `^` evaluate both sides, as Java does, and are cast back to `bool`. |
+| B18 | `Objects.requireNonNull(x[, "msg"])`, `if (x == null) throw new NullPointerException(...)` | On a class reference, it's an explicit check that throws `NullPointerException` (R8). On a `String` or array parameter, R26 drops the check, because a `null` slice is empty in D. The member's row then cites R26. |
+| B19 | `String + String` | `~`, with `@nogc` dropped. An operand that isn't a String (Java's `String.valueOf`) is refused until a rule maps each conversion. |
+| B21 | `s.isEmpty()`, `s.equals(t)` on a String variable `s` and a String `t` | `s.length == 0` and `s == t`. A `null` receiver, which throws `NullPointerException` in Java, is R26's empty string here, so the member's row cites R26. A `null` argument is refused. |
+| B20 | integer `/` and `%` by a variable | Refused for now. Java throws `ArithmeticException` on zero and wraps `MIN_VALUE / -1`, and D traps on both, so this needs Flint's helper. |
+
+**Attributes (jdk-port.md rule 6).** A translated body that is static, private, package, `final`, a constructor, or in a `final` class gets the attributes its forms allow:
+- `pure` unless it reads or writes mutable static state or calls an impure callee;
+- `nothrow` unless it throws or calls a callee that may throw;
+- `@nogc` unless it allocates (`new`, `~`).
+
+A callee's attributes come from its own translation, solved as a fixpoint across the class, or from R8's message constructors. Callees whose attributes are unknown give none. A virtual member gets no inferred attributes, because they would bind every override.
+
+**The behaviour oracle (porter-plan gate (c)).** With `--oracle`, a translated body lands only when its replay passes on DMD and LDC.
+- **Inputs.** They're sampled from the parameter types (`body.Samples`): boundaries, small values, non-ASCII and surrogate `char`s, and strings beyond ASCII. With few inputs every combination runs; otherwise a deterministic sample of 48 cases runs, seeded by the element.
+- **Goldens.** The inputs run once through the pinned Temurin, `temurin-jdk-21.0.13+9`. A static member is called by reflection. An instance member that never reads its object is called on an instance made without a constructor. The results or thrown exception classes are stored in `api/port-oracle/<upstream>-<tag>/<type>.json` (schema `flint.port-oracle/1`). Each body is keyed by a digest of its Java text, so a changed body records again. Goldens are data recorded from running GPL-CE code; no jtreg source is copied.
+- **Replay.** Each body gets a `@("port:oracle <element>") unittest` after its type. It compares values exactly: floating results by bit pattern, and a lone surrogate as U+FFFD (R14). An exception must have the exact mapped D class. A runner builds the module with `-unittest`, runs only those unittests, and refuses every body that fails on either compiler.
+
 ## Namespaces
 
 Each D namespace has one owner, so a Spring package never collides with Flint's own code:

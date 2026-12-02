@@ -181,6 +181,14 @@ OpenJDK types (the upstream whose licence-matrix entry is `openjdk`) follow the 
 
 Re-emitting after each landing maps more bases, so the yield grows with every round.
 
+### Body translator (porter-plan M5)
+
+`flint-port-spring --bodies <file>` prints every method and constructor body of a Java file as a tree-sitter syntax tree. Nodes are `{"k": kind, "f": field, "x": text, "c": children}`, keyed by the declaration's line and name as `--describe` reports them. The Go porter's `tools/porter/internal/body` translates those trees one rule at a time. The rules are B1–B21 in the rulebook's "Body forms" section.
+
+- **`flint-porter … --emit … --translate-bodies`** writes every body the rules cover as generated D. Each body opens with `// port:translated <element>: <rules>` and is laid out by the pinned dfmt. A body that calls a member of its class that isn't declared is dropped, repeating until nothing changes. A body that doesn't compile is refused on its own, without its type.
+- **`--oracle`** (which implies `--translate-bodies`) keeps a translated body only when its behaviour oracle passes. Goldens are recorded on the pinned Temurin and kept in `api/port-oracle/<upstream>-<tag>/<type>.json`. Each body gets a `@("port:oracle <element>") unittest` beside its type, and a runner executes exactly those unittests on DMD and LDC. A body without an oracle stays pending. That covers constructors, bodies that read their own object, and parameters or results the oracle can't sample or compare.
+- **`--body-yield [--json F]`** derives every deferred type of a project (`openjdk` by default) and reports translated and refused bodies by rule and by form. `F` lists each body as a tab-separated line: element, `translated`/`refused`, the rules or the refusal, and the body's shape.
+
 `tools/port_plan.py --seed` writes `api/port-plan/<project>-<version>.json` from the mapped type rows and the hand ports' D kinds, keeping entries a lane already edited; `--check` validates the plans against the manifests and mapping rows.
 
 ## Verification
