@@ -33,6 +33,7 @@ import (
 // PipelineOptions are --pipeline's settings.
 type PipelineOptions struct {
 	Selectors []string
+	Packages  []string // DUB packages to probe, settle and check as well (alone: no emit)
 	Jobs      int
 	Commit    string // a commit message: commit the result and run the checks; "" stops after the audits
 }
@@ -301,9 +302,11 @@ func (p *Porter) Pipeline(opts PipelineOptions, stdout, stderr io.Writer) int {
 		panic(err)
 	}
 	started := time.Now()
-	if status := p.EmitMain(EmitOptions{Selectors: opts.Selectors, InPlace: true, StripPending: true},
-		io.Discard, stderr); status != 0 {
-		return status
+	if len(opts.Selectors) > 0 {
+		if status := p.EmitMain(EmitOptions{Selectors: opts.Selectors, InPlace: true, StripPending: true},
+			io.Discard, stderr); status != 0 {
+			return status
+		}
 	}
 	emitted := time.Since(started)
 	after, err := changedPaths(root)
@@ -321,6 +324,14 @@ func (p *Porter) Pipeline(opts PipelineOptions, stdout, stderr io.Writer) int {
 				touched[name] = dir
 			}
 		}
+	}
+	for _, name := range opts.Packages {
+		dir, err := p.Repo.packageDir(name)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		touched[name] = dir
 	}
 	names := make([]string, 0, len(touched))
 	for name := range touched {

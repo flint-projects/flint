@@ -536,7 +536,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		}
 	}()
 	var helper, cache, render, renderEach, project, jsonPath, output string
-	var emit, only, probes, newPackages, syncPackages []string
+	var emit, only, probes, newPackages, syncPackages, pipelinePackages []string
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun bool
@@ -553,7 +553,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
 			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage}
 		multi := name == "--emit" || name == "--only" || name == "--probes" || name == "--new-packages" ||
-			name == "--sync-packages"
+			name == "--sync-packages" || name == "--package"
 		if ptr, ok := takes[name]; ok || multi {
 			if !inline {
 				if i+1 >= len(args) {
@@ -573,6 +573,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				newPackages = append(newPackages, value)
 			case "--sync-packages":
 				syncPackages = append(syncPackages, value)
+			case "--package":
+				pipelinePackages = append(pipelinePackages, value)
 			default:
 				*ptr = value
 			}
@@ -630,7 +632,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		fmt.Fprintf(stdout, "%d probe records updated, %d module-record rows\n", changed, len(rows))
 		return 0
 	}
-	for _, on := range []bool{compare, render != "", yield, len(emit) > 0, renderEach != "", len(newPackages) > 0} {
+	for _, on := range []bool{compare, render != "", yield, len(emit) > 0 || (pipeline && len(pipelinePackages) > 0),
+		renderEach != "", len(newPackages) > 0} {
 		if on {
 			modes++
 		}
@@ -670,10 +673,14 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			}
 		}
 		if pipeline {
-			return p.Pipeline(PipelineOptions{Selectors: emit, Jobs: jobs, Commit: commitMessage}, stdout, stderr)
+			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs,
+				Commit: commitMessage}, stdout, stderr)
 		}
 		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip},
 			stdout, stderr)
+	}
+	if pipeline {
+		return p.Pipeline(PipelineOptions{Packages: pipelinePackages, Jobs: jobs, Commit: commitMessage}, stdout, stderr)
 	}
 	if render != "" {
 		return p.RenderType(render, stdout, stderr)
