@@ -31,6 +31,9 @@
         "source": "closure/mathcontext-numeric.d",
         "leaves": [
           "flint.java.lang",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.long_",
           "flint.java.math.roundingmode"
         ],
         "data": []
@@ -39,6 +42,9 @@
         "source": "closure/mathcontext-text.d",
         "leaves": [
           "flint.java.lang",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.long_",
           "flint.java.math.roundingmode",
           "flint.java.lang.character",
           "flint.java.lang.character.decimaldigits",
