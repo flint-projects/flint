@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/pprof"
 
 	"flint/tools/porter/internal/porter"
 )
@@ -52,6 +53,15 @@ func main() {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(2)
+	}
+	if path := os.Getenv("FLINT_PORTER_CPUPROFILE"); path != "" {
+		f, err := os.Create(path)
+		if err == nil && pprof.StartCPUProfile(f) == nil {
+			status := porter.Main(os.Args[1:], r, os.Stdout, os.Stderr)
+			pprof.StopCPUProfile()
+			f.Close()
+			os.Exit(status)
+		}
 	}
 	os.Exit(porter.Main(os.Args[1:], r, os.Stdout, os.Stderr))
 }

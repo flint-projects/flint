@@ -83,15 +83,20 @@ func (p *Porter) Read(project, tag, typeID, kind string) (*Item, error) {
 
 // PrefetchSources runs the helper over the source files of several types concurrently.
 func (p *Porter) PrefetchSources(types []string) {
+	found := make([]string, len(types))
+	parallel(len(types), func(i int) {
+		entry, ok := p.U.Types[types[i]]
+		if !ok {
+			return
+		}
+		if path, _, err := p.U.Source(entry.Project, entry.Tag, types[i]); err == nil {
+			found[i] = path
+		}
+	})
 	var paths []string
 	seen := map[string]bool{}
-	for _, t := range types {
-		entry, ok := p.U.Types[t]
-		if !ok {
-			continue
-		}
-		path, _, err := p.U.Source(entry.Project, entry.Tag, t)
-		if err == nil && !seen[path] {
+	for _, path := range found {
+		if path != "" && !seen[path] {
 			seen[path] = true
 			paths = append(paths, path)
 		}
