@@ -165,11 +165,13 @@ struct FileTime
             nanos = cast(int) floorMod(value_, nanosPerSecond);
             break;
         }
+        // Saturated into the instant range above, so the unchecked constructor applies (Java's
+        // Instant.ofEpochSecond range check cannot fail here).
         if (secs <= minSecond)
-            return Instant.ofEpochSecond(minSecond, 0);
+            return Instant(minSecond, 0);
         if (secs >= maxSecond)
-            return Instant.ofEpochSecond(maxSecond, 999_999_999);
-        return Instant.ofEpochSecond(secs, nanos);
+            return Instant(maxSecond, 999_999_999);
+        return Instant(secs, nanos);
     }
 
     /// Whether this file time equals `other`, comparing the same point on the time-line.
