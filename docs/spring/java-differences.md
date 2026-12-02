@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,853 | 1,281 | 0 | 1,963 | 12,324 |
+| framework | openjdk@21.0.13 | 2,861 | 1,286 | 0 | 1,963 | 12,311 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 551 | 33 | 0 | 88 | 11,741 |
@@ -286,6 +286,7 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.lang.RuntimeException#<init>(Throwable)` | `flint.java.lang.runtimeexception.RuntimeException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.UnsupportedOperationException#<init>(Throwable)` | `flint.java.lang.UnsupportedOperationException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.math.BigInteger` | `flint.java.math.BigInteger` | A null byte-array argument counts as empty under R26. Java throws NullPointerException. |
+| framework | `java.math.MathContext` | `flint.java.math.mathcontext.MathContext` | A null context string counts as empty text under R26. Java throws NullPointerException. |
 | framework | `java.math.RoundingMode` | `flint.java.math.roundingmode.RoundingMode` | A null name counts as empty text under R26. Java throws NullPointerException. |
 | framework | `java.nio.ByteBuffer#asCharBuffer()` | `flint.java.nio.bytebuffer.ByteBuffer.asCharBuffer` | Final in Flint because construction is package-internal in both Java and Flint. |
 | framework | `java.nio.file.InvalidPathException` | `flint.java.nio.file.InvalidPathException` | Null input and reason strings count as empty under R26. |
@@ -2705,6 +2706,11 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.math.BigInteger#hashCode()` | `flint.java.math.biginteger.BigInteger.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.math.BigInteger#toString()` | `flint.java.math.biginteger.BigInteger.toString` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.math.BigInteger#toString(int)` | `flint.java.math.biginteger.BigInteger.toString` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.math.MathContext#<init>(String)` | `flint.java.math.mathcontext.MathContext.this` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R7](api-mapping.md#r7-overloads), [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.math.MathContext#<init>(int,RoundingMode)` | `flint.java.math.mathcontext.MathContext.this` | [R7](api-mapping.md#r7-overloads), [R8](api-mapping.md#r8-exceptions), [R20](api-mapping.md#r20-enums-with-methods-but-no-fields-or-interfaces) |  |
+| `java.math.MathContext#equals(Object)` | `flint.java.math.mathcontext.MathContext.equals` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.math.MathContext#hashCode()` | `flint.java.math.mathcontext.MathContext.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.math.MathContext#toString()` | `flint.java.math.mathcontext.MathContext.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.math.RoundingMode#valueOf(String)` | `flint.java.math.roundingmode.valueOf` | [R20](api-mapping.md#r20-enums-with-methods-but-no-fields-or-interfaces), [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.math.RoundingMode#valueOf(int)` | `flint.java.math.roundingmode.valueOf` | [R20](api-mapping.md#r20-enums-with-methods-but-no-fields-or-interfaces) |  |
 | `java.math.RoundingMode#values()` | `flint.java.math.roundingmode.values` | [R20](api-mapping.md#r20-enums-with-methods-but-no-fields-or-interfaces) |  |
@@ -11886,7 +11892,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.lang | 1,466 | 0 |
 | java.lang.annotation | 17 | 0 |
 | java.lang.ref | 29 | 0 |
-| java.math | 132 | 0 |
+| java.math | 119 | 0 |
 | java.net | 493 | 0 |
 | java.net.spi | 0 | 1 |
 | java.nio | 18 | 0 |
