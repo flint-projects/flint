@@ -138,6 +138,7 @@
   "java.util.InputMismatchException": "flint.java.util.inputmismatchexception",
   "java.util.MissingFormatArgumentException": "flint.java.util.formatter",
   "java.util.MissingFormatWidthException": "flint.java.util.formatter",
+  "java.util.PrimitiveIterator": "flint.java.util.primitiveiterator",
   "java.util.PriorityQueue": "flint.java.util.priorityqueue",
   "java.util.Queue": "flint.java.util.queue",
   "java.util.Random": "flint.java.util.random.random",
