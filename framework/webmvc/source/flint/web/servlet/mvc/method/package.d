@@ -559,15 +559,31 @@ final class RequestMappingInfo
 
     private static int indexOfEqualMediaType(MediaTypeExpression[] expressions, MediaType candidate)
     {
-        import std.uni : sicmp;
-
         foreach (index, expression; expressions)
         {
-            if (sicmp(candidate.getType(), expression.mediaType.getType()) == 0
-                    && sicmp(candidate.getSubtype(), expression.mediaType.getSubtype()) == 0)
+            if (equalsIgnoreAsciiCase(candidate.getType(), expression.mediaType.getType())
+                    && equalsIgnoreAsciiCase(candidate.getSubtype(), expression.mediaType.getSubtype()))
                 return cast(int) index;
         }
         return -1;
+    }
+
+    /+ Java's `String.equalsIgnoreCase` for media type and subtype names, which MediaType parsing restricts to ASCII
+    tokens. Not std.uni's sicmp: its object is the first referrer of Phobos uni/package.o, whose references pull curl.o,
+    std.socket and the rest of the S-9 cascade into every program that links Web MVC. +/
+    private static bool equalsIgnoreAsciiCase(scope const(char)[] a, scope const(char)[] b) pure nothrow @nogc
+    {
+        if (a.length != b.length)
+            return false;
+        foreach (i, c; a)
+            if (lowerAscii(c) != lowerAscii(b[i]))
+                return false;
+        return true;
+    }
+
+    private static char lowerAscii(char c) pure nothrow @nogc
+    {
+        return c >= 'A' && c <= 'Z' ? cast(char)(c + ('a' - 'A')) : c;
     }
 
     private static int indexOfIncludedMediaType(MediaTypeExpression[] expressions, MediaType candidate)
@@ -981,4 +997,17 @@ private bool equalsIgnoreCase(scope const(char)[] a, scope const(char)[] b) pure
             return false;
     }
     return true;
+}
+
+@("RequestMappingInfo compares produces media types as Java's equalsIgnoreCase does for ASCII tokens")
+unittest
+{
+    assert(RequestMappingInfo.equalsIgnoreAsciiCase("application", "APPLICATION"));
+    assert(RequestMappingInfo.equalsIgnoreAsciiCase("vnd.Example+JSON", "VND.example+json"));
+    assert(RequestMappingInfo.equalsIgnoreAsciiCase("", ""));
+    assert(!RequestMappingInfo.equalsIgnoreAsciiCase("json", "jsonx"));
+    assert(!RequestMappingInfo.equalsIgnoreAsciiCase("json", "xml!"));
+    // Only letters fold: '@' (0x40) and '`' (0x60) differ by the case bit but are not a case pair.
+    assert(!RequestMappingInfo.equalsIgnoreAsciiCase("a@", "a`"));
+    assert(!RequestMappingInfo.equalsIgnoreAsciiCase("[", "{"));
 }
