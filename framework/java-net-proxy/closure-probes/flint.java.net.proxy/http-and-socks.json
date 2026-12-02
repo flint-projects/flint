@@ -13,7 +13,8 @@
     "flint.java.net.internal.hostcase",
     "flint.java.net.internal.ipaddressutil",
     "flint.java.net.socketaddress",
-    "flint.java.net.unknownhostexception"
+    "flint.java.net.unknownhostexception",
+    "flint.java.nio.charset"
   ],
   "data": [
     "flint.java.character.letterRanges",

@@ -7,6 +7,7 @@
     "flint.java.io.flushable",
     "flint.java.lang",
     "flint.java.lang.system",
+    "flint.java.nio.charset",
     "flint.java.sql",
     "flint.java.text.simpledateformat",
     "flint.java.time",

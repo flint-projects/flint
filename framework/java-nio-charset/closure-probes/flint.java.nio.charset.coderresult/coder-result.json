@@ -1,5 +1,11 @@
 {
   "source": "closure/coder_result.d",
-  "leaves": ["flint.java.lang"],
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.flushable",
+    "flint.java.lang",
+    "flint.java.lang.system",
+    "flint.java.nio.charset"
+  ],
   "data": []
 }

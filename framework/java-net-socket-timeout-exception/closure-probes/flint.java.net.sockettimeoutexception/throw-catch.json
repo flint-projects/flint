@@ -6,7 +6,8 @@
     "flint.java.io.flushable",
     "flint.java.io.interruptedioexception",
     "flint.java.lang",
-    "flint.java.lang.system"
+    "flint.java.lang.system",
+    "flint.java.nio.charset"
   ],
   "data": []
 }
