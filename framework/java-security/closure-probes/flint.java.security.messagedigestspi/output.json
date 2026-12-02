@@ -5,6 +5,7 @@
     "flint.java.security.digestexception",
     "flint.java.security.generalsecurityexception",
     "flint.java.lang.nullpointerexception",
+    "flint.java.lang.indexoutofboundsexception",
     "flint.java.lang.runtimeexception",
     "flint.java.lang.long_"
   ],

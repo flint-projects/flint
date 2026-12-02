@@ -9,6 +9,7 @@
     "flint.java.security.nosuchalgorithmexception",
     "flint.java.security.providerexception",
     "flint.java.lang.nullpointerexception",
+    "flint.java.lang.indexoutofboundsexception",
     "flint.java.lang.runtimeexception",
     "flint.java.lang.long_"
   ],
