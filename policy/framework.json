@@ -26,7 +26,7 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12761,
+    "incremental_linked_bytes": 12840,
     "compiler_peak_rss_bytes": 536870912,
     "template_instances": 1589
    },
@@ -3009,7 +3009,7 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 132592,
+    "incremental_linked_bytes": 137880,
     "compiler_peak_rss_bytes": 536870912,
     "template_instances": 3520
    },
@@ -3280,7 +3280,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 8280,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 939
+    "template_instances": 973
    },
    "provisional": [
     "dmd_cold_seconds",
