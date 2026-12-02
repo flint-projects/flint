@@ -537,7 +537,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	}()
 	var helper, cache, render, renderEach, project, jsonPath, output string
 	var emit, only, probes []string
-	var settle, settleReport, settleRows string
+	var settle, settleReport, settleRows, commitMessage string
+	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict bool
 	modes := 0
 	fail := func(msg string) int {
@@ -550,7 +551,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		name, value, inline := strings.Cut(a, "=")
 		takes := map[string]*string{"--helper": &helper, "--cache": &cache, "--render": &render,
 			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
-			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows}
+			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage}
 		if ptr, ok := takes[name]; ok || name == "--emit" || name == "--only" || name == "--probes" {
 			if !inline {
 				if i+1 >= len(args) {
@@ -574,6 +575,10 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		switch a {
 		case "--compare":
 			compare = true
+		case "--pipeline":
+			pipeline = true
+		case "--jobs=2", "--jobs=4", "--jobs=8", "--jobs=16":
+			fmt.Sscanf(a, "--jobs=%d", &jobs)
 		case "--yield":
 			yield = true
 		case "--in-place":
@@ -641,13 +646,16 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	u.Project = project
 	p := &Porter{U: u, Helper: NewHelper(helper), Repo: NewRepo(root)}
 	if len(emit) > 0 {
-		if (output != "") == inPlace {
+		if !pipeline && (output != "") == inPlace {
 			return fail("--emit needs exactly one of --output DIR and --in-place")
 		}
 		if output != "" {
 			if _, err := os.Stat(output); err == nil {
 				return fail(output + " exists; the output directory must be new")
 			}
+		}
+		if pipeline {
+			return p.Pipeline(PipelineOptions{Selectors: emit, Jobs: jobs, Commit: commitMessage}, stdout, stderr)
 		}
 		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip},
 			stdout, stderr)

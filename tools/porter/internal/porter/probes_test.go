@@ -85,3 +85,53 @@ func TestSettleProbesAddsLeavesOnlyToThePortersProbes(t *testing.T) {
 		t.Errorf("a lane's probe was rewritten: %v", b.Leaves)
 	}
 }
+
+func TestBudgetRowsAppendAndReplaceWithoutTouchingOtherRows(t *testing.T) {
+	dir := t.TempDir()
+	existing := "{\n  \"flint.java.x.a\": {\n    \"incremental_linked_bytes\": 5,\n    \"template_instances\": 1\n  }\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "leaf-budgets.json"), []byte(existing), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	b, err := loadBudgets(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.set("flint.java.x.b", 110, 0, true, "")
+	b.set("flint.java.x.b", 121, 3, true, "framework/java-x/closure/generated/controls/flint.java.x.b.d")
+	b.set("flint.java.x.a", 999, 999, false, "") // a lane's row: never rewritten
+	var rows map[string]map[string]any
+	if err := json.Unmarshal([]byte(b.text), &rows); err != nil {
+		t.Fatalf("%v\n%s", err, b.text)
+	}
+	if rows["flint.java.x.a"]["incremental_linked_bytes"] != 5.0 || rows["flint.java.x.b"]["incremental_linked_bytes"] != 121.0 ||
+		rows["flint.java.x.b"]["template_instances"] != 3.0 || rows["flint.java.x.b"]["control"] == nil ||
+		!strings.HasPrefix(b.text, existing[:len(existing)-3]) {
+		t.Fatalf("rows %v\n%s", rows, b.text)
+	}
+	empty := &leafBudgets{text: "{\n}\n", rows: map[string]map[string]int{}}
+	empty.set("flint.java.x.c", 1, 2, true, "")
+	if err := json.Unmarshal([]byte(empty.text), &rows); err != nil || rows["flint.java.x.c"]["template_instances"] != 2.0 {
+		t.Fatalf("%v %s", err, empty.text)
+	}
+}
+
+func TestControlNamesTheLeafsBases(t *testing.T) {
+	leaf := "module flint.java.x.e;\n\nimport flint.java.lang.runtimeexception : IllegalStateException;\n\n@safe:\n\n" +
+		"class E : IllegalStateException\n{\n}\n"
+	control := controlSource(leaf)
+	for _, want := range []string{"import flint.java.lang.runtimeexception : IllegalStateException;",
+		"typeid(IllegalStateException).toString()"} {
+		if !strings.Contains(control, want) {
+			t.Errorf("control lacks %q:\n%s", want, control)
+		}
+	}
+	if strings.Contains(control, "flint.java.x.e") {
+		t.Errorf("a control never imports its leaf:\n%s", control)
+	}
+	if controlSource("module m;\n\ninterface I\n{\n}\n") != "" {
+		t.Error("a type without bases has no control")
+	}
+	if c := controlSource("module m;\n\nclass E : Exception\n{\n}\n"); !strings.Contains(c, "typeid(Exception)") {
+		t.Errorf("druntime bases need no import:\n%s", c)
+	}
+}
