@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,862 | 1,289 | 0 | 1,963 | 12,307 |
+| framework | openjdk@21.0.13 | 2,863 | 1,289 | 0 | 1,963 | 12,306 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 551 | 33 | 0 | 88 | 11,741 |
@@ -11917,7 +11917,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.time.format | 58 | 0 |
 | java.time.temporal | 113 | 0 |
 | java.time.zone | 14 | 0 |
-| java.util | 1,663 | 0 |
+| java.util | 1,662 | 0 |
 | java.util.concurrent | 1,137 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
 | java.util.concurrent.locks | 197 | 0 |
@@ -13094,7 +13094,7 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.util.PriorityQueue#<init>(SortedSet)` | 2 | SortedSet is not ported, so the sorted-set constructor waits for the sorted-collection hierarchy. |
 | framework | `java.util.PriorityQueue#spliterator()` | 2 | Flint has no Spliterator in the collection contract; Collection.stream() derives a Stream from toArray(). |
 | framework | `java.util.PriorityQueue#toArray(T[])` | 2 | D's Collection.toArray() already returns a fresh T[]; the runtime-typed array copy of Java's toArray(T[]) has no D equivalent. |
-| framework | `java.util.Random` | 2 | The seeded constructor and core generator methods (setSeed, next, nextBytes, nextInt, nextLong, nextBoolean, nextFloat, nextDouble) are available. The default constructor, bounded draws, nextGaussian, RandomGenerator interface and streams are deferred. |
+| framework | `java.util.Random` | 2 | The seeded constructor, core generator methods (setSeed, next, nextBytes, nextInt, nextLong, nextBoolean, nextFloat, nextDouble) and the bounded draws nextInt/nextLong/nextDouble are available. The default constructor, nextGaussian, RandomGenerator interface and streams are deferred. |
 | framework | `java.util.Scanner#<init>(Readable)` | 2 | The Readable constructor awaits the interface's cross-package placement. Its method takes a java.nio CharBuffer. Revisit after the compile-scope decision on 2026-11-27. |
 | framework | `java.util.SplittableRandom` | 2 | The seeded constructor, split(), split(SplittableGenerator), nextInt(), nextLong() and nextBytes(byte[]) are available at flint.java.util.splittablerandom.SplittableRandom, which implements RandomGenerator.SplittableGenerator with Java's isDeprecated, nextBoolean, nextFloat and nextDouble defaults. The default constructor and the stream methods (splits, ints, longs, doubles) are deferred. |
 | framework | `java.util.UUID#fromString(String)` | 2 | The Java UUID parser, including shortened hexadecimal fields, awaits Character radix conversion. |
