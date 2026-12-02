@@ -2385,22 +2385,16 @@
       "violations": [
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.character",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.sql",
-        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.text.simpledateformat",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.time",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.time.format",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.util",
-        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.util.calendar",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.util.date",
-        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|O3|undeclared module records flint.java.util.timezone",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.character",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.sql",
-        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.text.simpledateformat",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.time",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.time.format",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.util",
-        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.util.calendar",
-        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.util.date",
-        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.util.timezone"
+        "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.util.date"
       ]
     }
   }
