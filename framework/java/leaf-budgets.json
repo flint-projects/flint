@@ -324,5 +324,9 @@
     "incremental_linked_bytes": 2662,
     "template_instances": 36,
     "control": "tools/jdk-closure-controls/d-exception.d"
+  },
+  "flint.java.util.primitiveiterator": {
+    "incremental_linked_bytes": 9218,
+    "template_instances": 293
   }
 }
