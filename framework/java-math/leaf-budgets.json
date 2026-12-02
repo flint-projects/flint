@@ -7,5 +7,9 @@
   "flint.java.math.roundingmode": {
     "incremental_linked_bytes": 7714,
     "template_instances": 500
+  },
+  "flint.java.math.mathcontext": {
+    "incremental_linked_bytes": 14155,
+    "template_instances": 293
   }
 }
