@@ -1,0 +1,559 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package body
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math"
+	"sort"
+	"strconv"
+	"strings"
+	"unicode/utf16"
+)
+
+// The behaviour oracle (porter-plan gate (c)): a translated body's inputs are sampled from its parameter types,
+// run once through the pinned Temurin to record a golden file, and replayed in D on DMD and LDC by a unittest the
+// porter writes beside the type. A body lands only if its replay passes.
+
+// OracleVersion names the sampling rules; goldens recorded under another version are recorded again.
+const OracleVersion = "flint.port-oracle/1"
+
+// MaxCases bounds the inputs of one body.
+const MaxCases = 48
+
+// Value is one sampled or recorded value in its canonical text: integral and char values in decimal (a char is its
+// UTF-16 unit), booleans as true/false, float and double as their canonical bit pattern ("f:" or "d:" and decimal
+// Float.floatToIntBits / Double.doubleToLongBits), strings as "s:" and their UTF-16 units in lower-case hex joined by
+// spaces, "null", or "void".
+type Value = string
+
+// Case is one oracle case: the arguments and the result or the thrown exception's Java class.
+type Case struct {
+	Args   []Value `json:"args"`
+	Result *Value  `json:"result,omitempty"`
+	Throws string  `json:"throws,omitempty"`
+}
+
+// Golden is one body's recorded behaviour.
+type Golden struct {
+	Source string `json:"source"` // sha256 of the Java body's text: a changed body records again
+	Cases  []Case `json:"cases"`
+}
+
+// GoldenFile is api/port-oracle/<upstream>/<type>.json.
+type GoldenFile struct {
+	Schema string             `json:"schema"`
+	Java   string             `json:"java"`
+	Type   string             `json:"type"`
+	Bodies map[string]*Golden `json:"bodies"`
+}
+
+// Marshal writes a golden file deterministically, one case per line.
+func (g *GoldenFile) Marshal() []byte {
+	var b strings.Builder
+	q := func(s string) string { out, _ := json.Marshal(s); return string(out) }
+	fmt.Fprintf(&b, "{\n\"schema\":%s,\n\"java\":%s,\n\"type\":%s,\n\"bodies\":{", q(g.Schema), q(g.Java), q(g.Type))
+	keys := make([]string, 0, len(g.Bodies))
+	for k := range g.Bodies {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for i, k := range keys {
+		if i > 0 {
+			b.WriteString(",")
+		}
+		body := g.Bodies[k]
+		fmt.Fprintf(&b, "\n%s:{\"source\":%s,\"cases\":[", q(k), q(body.Source))
+		for j, c := range body.Cases {
+			if j > 0 {
+				b.WriteString(",")
+			}
+			line, _ := json.Marshal(c)
+			b.WriteString("\n" + string(line))
+		}
+		b.WriteString("\n]}")
+	}
+	b.WriteString("\n}\n}\n")
+	return []byte(b.String())
+}
+
+// SourceDigest is the golden's key for a Java body.
+func SourceDigest(ast *Node) string {
+	sum := sha256.Sum256([]byte(OracleVersion + "\n" + ast.Text()))
+	return fmt.Sprintf("%x", sum[:])
+}
+
+// Sampleable reports whether the oracle can sample a parameter of this type, and compare a result of it.
+func Sampleable(t JType) bool {
+	return t.Kind == Prim || t.Kind == Str || t.Kind == Ref
+}
+
+// Comparable reports whether a result of this type can be compared (a reference only as null).
+func Comparable(t JType) bool {
+	return t.Kind == Prim || t.Kind == Str || t.Kind == Void || t.Kind == Ref
+}
+
+func ints(vs ...int64) []Value {
+	out := make([]Value, len(vs))
+	for i, v := range vs {
+		out[i] = strconv.FormatInt(v, 10)
+	}
+	return out
+}
+
+func floats(vs ...float32) []Value {
+	out := make([]Value, len(vs))
+	for i, v := range vs {
+		out[i] = "f:" + strconv.FormatInt(int64(int32(math.Float32bits(v))), 10)
+	}
+	return out
+}
+
+func doubles(vs ...float64) []Value {
+	out := make([]Value, len(vs))
+	for i, v := range vs {
+		out[i] = "d:" + strconv.FormatInt(int64(math.Float64bits(v)), 10)
+	}
+	return out
+}
+
+// StringValue is a Java string's canonical value.
+func StringValue(units []uint16) Value {
+	parts := make([]string, len(units))
+	for i, u := range units {
+		parts[i] = strconv.FormatUint(uint64(u), 16)
+	}
+	return "s:" + strings.Join(parts, " ")
+}
+
+func strs(vs ...string) []Value {
+	out := make([]Value, len(vs))
+	for i, v := range vs {
+		out[i] = StringValue(utf16.Encode([]rune(v)))
+	}
+	return out
+}
+
+// Samples are each type's inputs: boundaries, small values, and characters and strings beyond ASCII.
+func Samples(t JType) []Value {
+	switch t.Kind {
+	case Str:
+		s := strs("", "a", "abc", "ABC", "a-b", "rwx", "rw-r--r--", "0", "123", "-1", " ", "été", "\U0001F600")
+		return append(s, StringValue([]uint16{0xd800}), "null")
+	case Ref:
+		return []Value{"null"}
+	}
+	switch t.Name {
+	case "boolean":
+		return []Value{"true", "false"}
+	case "byte":
+		return ints(0, 1, -1, 2, 7, 42, 127, -128, -42)
+	case "short":
+		return ints(0, 1, -1, 2, 1000, 32767, -32768, 255, -1000)
+	case "char":
+		return ints('a', 'z', 'A', 'Z', '0', '9', '-', '_', ' ', 'r', 'w', 'x', 0xe9, 0x3c0, 0xd800, 0xdc00, 0xffff, 0,
+			'\n', 0x7f, 0x80)
+	case "int":
+		return ints(0, 1, -1, 2, 3, 7, 10, 31, 32, 63, 64, 100, -100, 255, 256, 1000, 65535, 65536, math.MaxInt32,
+			math.MinInt32, math.MaxInt32-1, math.MinInt32+1, 0x12345678, -0x12345678)
+	case "long":
+		return ints(0, 1, -1, 2, 31, 32, 63, 64, 1000, math.MaxInt32, math.MinInt32, math.MaxInt64, math.MinInt64,
+			1<<40, -(1 << 40), 0x123456789abcdef)
+	case "float":
+		return floats(0, float32(math.Copysign(0, -1)), 1, -1, 0.5, 1.5, -2.5, 100, 0.1, float32(math.NaN()),
+			float32(math.Inf(1)), float32(math.Inf(-1)), math.SmallestNonzeroFloat32, math.MaxFloat32, 2147483648, 1e10)
+	case "double":
+		return doubles(0, math.Copysign(0, -1), 1, -1, 0.5, 1.5, -2.5, 100, 0.1, math.NaN(), math.Inf(1), math.Inf(-1),
+			math.SmallestNonzeroFloat64, math.MaxFloat64, 2147483648, 9.3e18, 1e300)
+	}
+	return nil
+}
+
+// Inputs are a body's sampled argument lists: every combination when there are few, else a deterministic sample
+// seeded by the element (each value of each parameter still appears).
+func Inputs(element string, params []JType) [][]Value {
+	pools := make([][]Value, len(params))
+	total := 1
+	for i, p := range params {
+		pools[i] = Samples(p)
+		if len(pools[i]) == 0 {
+			return nil
+		}
+		if total <= MaxCases {
+			total *= len(pools[i])
+		}
+	}
+	if len(params) == 0 {
+		return [][]Value{{}}
+	}
+	var out [][]Value
+	if total <= MaxCases {
+		idx := make([]int, len(params))
+		for {
+			c := make([]Value, len(params))
+			for i := range params {
+				c[i] = pools[i][idx[i]]
+			}
+			out = append(out, c)
+			k := len(idx) - 1
+			for k >= 0 {
+				idx[k]++
+				if idx[k] < len(pools[k]) {
+					break
+				}
+				idx[k] = 0
+				k--
+			}
+			if k < 0 {
+				return out
+			}
+		}
+	}
+	longest := 0
+	for _, p := range pools {
+		if len(p) > longest {
+			longest = len(p)
+		}
+	}
+	for i := 0; i < longest; i++ { // every value appears: the i-th of each pool, cycling
+		c := make([]Value, len(params))
+		for j := range params {
+			c[j] = pools[j][i%len(pools[j])]
+		}
+		out = append(out, c)
+	}
+	seed := sha256.Sum256([]byte(element))
+	state := binary.LittleEndian.Uint64(seed[:8]) | 1
+	next := func(n int) int {
+		state ^= state << 13
+		state ^= state >> 7
+		state ^= state << 17
+		return int(state % uint64(n))
+	}
+	for len(out) < MaxCases {
+		c := make([]Value, len(params))
+		for j := range params {
+			c[j] = pools[j][next(len(pools[j]))]
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+// ---- Java ----
+
+// JavaClassLiteral is the class literal of a parameter type for reflection.
+func JavaClassLiteral(t JType) string {
+	switch t.Kind {
+	case Prim:
+		return t.Name + ".class"
+	case Str:
+		return "String.class"
+	case Ref:
+		return "Class.forName(\"" + binaryName(t.Name) + "\")"
+	}
+	return "Object.class"
+}
+
+// binaryName turns a nested type id's dots after the outer class into `$` when the porter knows the split; type ids
+// here are top-level or nested (the driver tries both spellings at run time).
+func binaryName(id string) string { return id }
+
+// JavaValue spells a canonical value as a Java expression of the type.
+func JavaValue(v Value, t JType) string {
+	if v == "null" {
+		return "null"
+	}
+	switch {
+	case strings.HasPrefix(v, "s:"):
+		var b strings.Builder
+		b.WriteString("\"")
+		for _, h := range strings.Fields(v[2:]) {
+			n, _ := strconv.ParseUint(h, 16, 16)
+			fmt.Fprintf(&b, "\\u%04x", n)
+		}
+		b.WriteString("\"")
+		return b.String()
+	case strings.HasPrefix(v, "f:"):
+		return "Float.intBitsToFloat(" + v[2:] + ")"
+	case strings.HasPrefix(v, "d:"):
+		return "Double.longBitsToDouble(" + v[2:] + "L)"
+	}
+	switch t.Name {
+	case "byte", "short", "char":
+		return "(" + t.Name + ")" + v
+	case "long":
+		return v + "L"
+	}
+	return v
+}
+
+// OracleBody is what the driver needs to call one body through reflection.
+type OracleBody struct {
+	Element string
+	Type    string // the declaring type's id
+	Name    string // the Java method name
+	Static  bool
+	Params  []JType
+	Returns JType
+	Inputs  [][]Value
+}
+
+// JavaDriver is a single-file Java program (run with `java --add-opens ... Driver.java`) printing one line per case:
+// `<body index>\t<case index>\tR\t<value>` or `...\tE\t<exception class>`. Instance members run on an object made
+// without a constructor (Unsafe.allocateInstance): the oracle only samples bodies that never read their receiver.
+func JavaDriver(bodies []OracleBody) string {
+	var b strings.Builder
+	b.WriteString(`// Generated by flint-porter's body oracle; not stored.
+import java.lang.reflect.*;
+
+public class Driver {
+    static Class<?> load(String id) throws Exception {
+        String name = id;
+        while (true) {
+            try { return Class.forName(name); } catch (ClassNotFoundException e) {
+                int dot = name.lastIndexOf('.');
+                if (dot < 0) throw e;
+                name = name.substring(0, dot) + "$" + name.substring(dot + 1);
+            }
+        }
+    }
+    static Object receiver(Class<?> c) throws Exception {
+        Field f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
+        f.setAccessible(true);
+        Object u = f.get(null);
+        return u.getClass().getMethod("allocateInstance", Class.class).invoke(u, c);
+    }
+    static String canon(Object v, Class<?> t) {
+        if (t == void.class) return "void";
+        if (v == null) return "null";
+        if (v instanceof Character ch) return Integer.toString(ch.charValue());
+        if (v instanceof Float f) return "f:" + Float.floatToIntBits(f);
+        if (v instanceof Double d) return "d:" + Double.doubleToLongBits(d);
+        if (v instanceof String s) {
+            StringBuilder b = new StringBuilder("s:");
+            for (int i = 0; i < s.length(); i++) {
+                if (i > 0) b.append(' ');
+                b.append(Integer.toHexString(s.charAt(i)));
+            }
+            return b.toString();
+        }
+        if (v instanceof Number || v instanceof Boolean) return v.toString();
+        return "ref";
+    }
+    static void run(int body, int index, Method m, Object self, Object... args) {
+        String out;
+        try {
+            out = "R\t" + canon(m.invoke(self, args), m.getReturnType());
+        } catch (InvocationTargetException e) {
+            out = "E\t" + e.getCause().getClass().getName();
+        } catch (Throwable e) {
+            out = "X\t" + e;
+        }
+        System.out.println(body + "\t" + index + "\t" + out);
+    }
+    public static void main(String[] a) throws Exception {
+`)
+	for i := range bodies {
+		fmt.Fprintf(&b, "        try { body%d(); } catch (Throwable e) { System.out.println(\"%d\\t-1\\tX\\t\" + e); }\n", i, i)
+	}
+	b.WriteString("    }\n")
+	for i, body := range bodies {
+		classes := make([]string, len(body.Params))
+		for j, p := range body.Params {
+			classes[j] = JavaClassLiteral(p)
+		}
+		fmt.Fprintf(&b, "    static void body%d() throws Exception {\n", i)
+		fmt.Fprintf(&b, "        Class<?> c = load(%q);\n", body.Type)
+		fmt.Fprintf(&b, "        Method m = c.getDeclaredMethod(%q%s);\n", body.Name, prefixed(classes))
+		b.WriteString("        m.setAccessible(true);\n")
+		if body.Static {
+			b.WriteString("        Object self = null;\n")
+		} else {
+			b.WriteString("        Object self = receiver(c);\n")
+		}
+		for k, in := range body.Inputs {
+			args := make([]string, len(in))
+			for j, v := range in {
+				args[j] = JavaValue(v, body.Params[j])
+				if v == "null" {
+					args[j] = "(" + javaTypeName(body.Params[j]) + ") null"
+				}
+			}
+			fmt.Fprintf(&b, "        run(%d, %d, m, self%s);\n", i, k, prefixed(args))
+		}
+		b.WriteString("    }\n")
+	}
+	b.WriteString("}\n")
+	return b.String()
+}
+
+func javaTypeName(t JType) string {
+	if t.Kind == Str {
+		return "String"
+	}
+	return "Object"
+}
+
+func prefixed(items []string) string {
+	if len(items) == 0 {
+		return ""
+	}
+	return ", " + strings.Join(items, ", ")
+}
+
+// ---- D ----
+
+// DValue spells a canonical value as a D expression of the type (R14: a string's lone surrogate is U+FFFD).
+func DValue(v Value, t JType) (string, error) {
+	if v == "null" {
+		if t.Kind == Str {
+			return "", fmt.Errorf("a null String (R26)")
+		}
+		return "null", nil
+	}
+	switch {
+	case strings.HasPrefix(v, "s:"):
+		var units []uint16
+		for _, h := range strings.Fields(v[2:]) {
+			n, _ := strconv.ParseUint(h, 16, 16)
+			units = append(units, uint16(n))
+		}
+		return stringD(utf8Of(units)), nil
+	case strings.HasPrefix(v, "f:"):
+		bits, _ := strconv.ParseInt(v[2:], 10, 64)
+		f := math.Float32frombits(uint32(int32(bits)))
+		if f == 0 && math.Signbit(float64(f)) {
+			return "-0.0f", nil
+		}
+		return floatExact(float64(f), true), nil
+	case strings.HasPrefix(v, "d:"):
+		bits, _ := strconv.ParseInt(v[2:], 10, 64)
+		f := math.Float64frombits(uint64(bits))
+		if f == 0 && math.Signbit(f) {
+			return "-0.0", nil
+		}
+		return floatExact(f, false), nil
+	}
+	n, err := strconv.ParseInt(v, 10, 64)
+	switch t.Name {
+	case "boolean":
+		return v, nil
+	case "char":
+		return charD(uint16(n)), err
+	case "byte", "short":
+		return "cast(" + PrimD[t.Name] + ") " + intOperand(n, false), err
+	case "long":
+		return intOperand(n, true), err
+	}
+	return intOperand(n, false), err
+}
+
+func intOperand(n int64, long bool) string {
+	s := intD(n, long)
+	if n < 0 && !strings.HasSuffix(s, ".min") {
+		return "(" + s + ")"
+	}
+	return s
+}
+
+// floatExact is a floating value that survives any intermediate precision: hexadecimal unless it is special.
+func floatExact(v float64, isFloat bool) string {
+	switch {
+	case math.IsNaN(v):
+		if isFloat {
+			return "float.nan"
+		}
+		return "double.nan"
+	case math.IsInf(v, 1), math.IsInf(v, -1):
+		s := "double.infinity"
+		if isFloat {
+			s = "float.infinity"
+		}
+		if v < 0 {
+			return "-" + s
+		}
+		return s
+	}
+	bits, suffix := 64, ""
+	if isFloat {
+		bits, suffix = 32, "f"
+	}
+	return strconv.FormatFloat(v, 'x', -1, bits) + suffix
+}
+
+// DReplay is one body's unittest: each case calls the D member and compares with the golden. exception maps a Java
+// exception class to the D class to expect (and records its import); an unmapped class refuses the body.
+func DReplay(element, call string, params []JType, returns JType, cases []Case,
+	exception func(string) (string, error)) (string, error) {
+	var b strings.Builder
+	fmt.Fprintf(&b, "@(%s)\nunittest\n{\n", stringD("port:oracle "+element))
+	needsFloat := returns.Floating()
+	thrown := false
+	for _, c := range cases {
+		thrown = thrown || c.Throws != ""
+	}
+	if needsFloat {
+		b.WriteString("    import std.math : isIdentical, isNaN;\n\n")
+	}
+	if thrown {
+		b.WriteString("    import std.exception : collectException;\n\n")
+	}
+	for _, c := range cases {
+		args := make([]string, len(c.Args))
+		for i, v := range c.Args {
+			d, err := DValue(v, params[i])
+			if err != nil {
+				return "", err
+			}
+			args[i] = d
+		}
+		invoke := call + "(" + strings.Join(args, ", ") + ")"
+		if c.Throws != "" {
+			d, err := exception(c.Throws)
+			if err != nil {
+				return "", err
+			}
+			fmt.Fprintf(&b, "    assert(typeid(collectException(%s)) is typeid(%s));\n", invoke, d)
+			continue
+		}
+		if c.Result == nil {
+			return "", fmt.Errorf("a case with neither result nor exception")
+		}
+		r := *c.Result
+		switch {
+		case returns.Kind == Void:
+			fmt.Fprintf(&b, "    %s;\n", invoke)
+		case r == "null":
+			fmt.Fprintf(&b, "    assert(%s is null);\n", invoke)
+		case returns.Kind == Ref:
+			return "", fmt.Errorf("a non-null %s result", returns)
+		case returns.Floating():
+			d, err := DValue(r, returns)
+			if err != nil {
+				return "", err
+			}
+			if strings.HasSuffix(d, ".nan") {
+				fmt.Fprintf(&b, "    assert(isNaN(%s));\n", invoke)
+			} else {
+				fmt.Fprintf(&b, "    assert(isIdentical(%s, %s));\n", invoke, d)
+			}
+		case returns.Bool() && r == "true":
+			fmt.Fprintf(&b, "    assert(%s);\n", invoke)
+		case returns.Bool() && r == "false":
+			fmt.Fprintf(&b, "    assert(!%s);\n", invoke)
+		default:
+			d, err := DValue(r, returns)
+			if err != nil {
+				return "", err
+			}
+			fmt.Fprintf(&b, "    assert(%s == %s);\n", invoke, d)
+		}
+	}
+	b.WriteString("}")
+	return b.String(), nil
+}

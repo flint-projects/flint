@@ -1,0 +1,317 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package body
+
+import (
+	"math"
+	"os"
+	"strings"
+	"testing"
+)
+
+// fakeEnv is the class of testdata/Sample.java.
+type fakeEnv struct{}
+
+func (fakeEnv) Field(name string) (*Var, error) {
+	switch name {
+	case "count":
+		return &Var{D: "count", Type: TInt, Member: "p.Sample#count"}, nil
+	case "LIMIT":
+		return &Var{D: "LIMIT", Type: TInt, Final: true, Static: true, Member: "p.Sample#LIMIT"}, nil
+	}
+	return nil, Refuse("inherited or outer field", "%s", name)
+}
+
+func (fakeEnv) StaticField(typeID, name string) (*Var, error) {
+	return nil, Refuse("unknown static field", "%s.%s", typeID, name)
+}
+
+func (fakeEnv) TypeName(name string) (string, bool) {
+	switch name {
+	case "NullPointerException":
+		return "java.lang.NullPointerException", true
+	case "Sample":
+		return "p.Sample", true
+	}
+	return "", false
+}
+
+func (fakeEnv) Type(text string) (JType, error) {
+	if t, ok := ParsePrimitive(text); ok {
+		return t, nil
+	}
+	switch text {
+	case "String":
+		return TString, nil
+	case "Object":
+		return JType{Kind: Ref, Name: "java.lang.Object"}, nil
+	}
+	return JType{}, Refuse("unresolved type", "%s", text)
+}
+
+func (fakeEnv) D(t JType) (string, error) {
+	switch t.Kind {
+	case Prim:
+		return PrimD[t.Name], nil
+	case Str:
+		return "string", nil
+	}
+	return "", Refuse("type", "%s", t)
+}
+
+func (fakeEnv) Methods(typeID, name string, static bool) ([]*Callee, error) {
+	return nil, Refuse("unknown method", "%s", name)
+}
+
+func (fakeEnv) Constructors(typeID string) ([]*Callee, error) {
+	if typeID != "java.lang.NullPointerException" {
+		return nil, Refuse("no constructor", "%s", typeID)
+	}
+	return []*Callee{{D: "NullPointerException", Ctor: true, Attrs: Attrs{Pure: true, Nothrow: true}},
+		{D: "NullPointerException", Ctor: true, Params: []JType{TString}, Attrs: Attrs{Pure: true, Nothrow: true}}}, nil
+}
+
+func (fakeEnv) Import(module, name string) {}
+
+func sample(t *testing.T) *File {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/Sample.bodies.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+func translate(t *testing.T, name string, m Member) (*Result, error) {
+	t.Helper()
+	for _, b := range sample(t).Bodies {
+		if b.Name == name {
+			m.This = "p.Sample"
+			return Translate(fakeEnv{}, b.AST, m)
+		}
+	}
+	t.Fatalf("no body %s", name)
+	return nil, nil
+}
+
+func ints1(names ...string) []Param {
+	var out []Param
+	for _, n := range names {
+		out = append(out, Param{Name: n, D: n, Type: TInt})
+	}
+	return out
+}
+
+func TestReturnsAndIfElse(t *testing.T) {
+	r, err := translate(t, "clamp", Member{Params: ints1("v"), Returns: TInt, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "if (v < 0)\n{\n    return 0;\n}\nelse if (v > LIMIT)\n{\n    return LIMIT;\n}\nreturn v;"
+	if got := strings.Join(r.Lines, "\n"); got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+	if r.Attrs != All {
+		t.Fatalf("attrs %v", r.Attrs)
+	}
+	if strings.Join(r.Rules, " ") != "B1 B2 B3 B5 B7" {
+		t.Fatalf("rules %v", r.Rules)
+	}
+}
+
+func TestShiftsMaskAndLiteralsKeepJavaValues(t *testing.T) {
+	params := []Param{{Name: "x", D: "x", Type: TInt}, {Name: "y", D: "y", Type: TLong}, {Name: "s", D: "s", Type: TInt}}
+	r, err := translate(t, "bits", Member{Params: params, Returns: TInt, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(r.Lines, "\n")
+	for _, want := range []string{"int a = x << (s & 31);", "long b = y >>> 3;", "int c = x >>> 8;",
+		"return (((a + (cast(int) b)) + (c / 4)) + (-1)) + 15;"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in\n%s", want, got)
+		}
+	}
+}
+
+func TestCharTernaryCastsToJavaResultType(t *testing.T) {
+	r, err := translate(t, "upper", Member{Params: []Param{{Name: "c", D: "c", Type: TChar}}, Returns: TChar,
+		Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "return ((c >= wchar('a')) && (c <= wchar('z'))) ? (cast(wchar) (c - 32)) : c;"
+	if got := strings.Join(r.Lines, "\n"); got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
+func TestLoops(t *testing.T) {
+	r, err := translate(t, "loops", Member{Params: ints1("n"), Returns: TInt, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(r.Lines, "\n")
+	for _, want := range []string{"for (int i = 0; i < n; i++)", "continue;", "sum += i;", "while (sum > 100)",
+		"sum -= 7;"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in\n%s", want, got)
+		}
+	}
+}
+
+func TestSwitchFallThroughIsExplicit(t *testing.T) {
+	r, err := translate(t, "sw", Member{Params: ints1("k"), Returns: TInt, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(r.Lines, "\n")
+	for _, want := range []string{"case 1:\n    r = 10;\n    goto case;", "case 3:\ncase 4:\n    return -1;",
+		"default:\n    r = 5;\n    break;"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q in\n%s", want, got)
+		}
+	}
+}
+
+func TestStringsAreUTF8AndConcatenationAllocates(t *testing.T) {
+	r, err := translate(t, "text", Member{Params: []Param{{Name: "b", D: "b", Type: TBoolean}}, Returns: TString,
+		Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(r.Lines, "\n"); got != "return b ? \"yes\\u00E9\" : (\"no\" ~ \"\\t\");" {
+		t.Fatalf("got %s", got)
+	}
+	if r.Attrs.NoGC || !r.Attrs.Pure || !r.Attrs.Nothrow {
+		t.Fatalf("attrs %v", r.Attrs)
+	}
+}
+
+func TestInstanceStateIsTheReceiver(t *testing.T) {
+	r, err := translate(t, "next", Member{Returns: TInt})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.Receiver || strings.Join(r.Refs, " ") != "p.Sample#count" {
+		t.Fatalf("receiver %v refs %v", r.Receiver, r.Refs)
+	}
+	if _, err := translate(t, "next", Member{Returns: TInt, Static: true}); err == nil {
+		t.Fatal("an instance field from a static member translated")
+	}
+}
+
+func TestRefusals(t *testing.T) {
+	if _, err := translate(t, "divide", Member{Params: ints1("a", "b"), Returns: TInt, Static: true}); err == nil ||
+		!strings.Contains(err.Error(), "integer division by a variable") {
+		t.Fatalf("division by a variable: %v", err)
+	}
+	_, err := translate(t, "narrow", Member{Params: []Param{{Name: "d", D: "d", Type: TDouble}}, Returns: TInt,
+		Static: true})
+	if err == nil || !strings.Contains(err.Error(), "floating to integral cast") {
+		t.Fatalf("saturating cast: %v", err)
+	}
+}
+
+func TestNullGuardOfAStringIsR26AndAssertIsDropped(t *testing.T) {
+	params := []Param{{Name: "s", D: "s", Type: TString}, {Name: "o", D: "o", Type: JType{Kind: Ref,
+		Name: "java.lang.Object"}}}
+	r, err := translate(t, "check", Member{Params: params, Returns: TVoid, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Lines) != 0 || strings.Join(r.Adapted, " ") != "R26" || r.Attrs != All {
+		t.Fatalf("lines %v adapted %v attrs %v", r.Lines, r.Adapted, r.Attrs)
+	}
+}
+
+func TestLiterals(t *testing.T) {
+	for text, want := range map[string]string{"0": "0", "017": "15", "0xFFFFFFFF": "-1", "0x7fffffff": "2_147_483_647",
+		"0b101": "5", "1_000_000": "1_000_000", "0x8000000000000000L": "long.min", "10L": "10L"} {
+		v, long, err := integral(text)
+		if err != nil {
+			t.Fatal(text, err)
+		}
+		if got := intD(v, long); got != want {
+			t.Errorf("%s: got %s want %s", text, got, want)
+		}
+	}
+	for text, want := range map[string]string{"1.5": "1.5", "1e10": "1.0e+10", "0.1f": "0.1f", "2D": "2.0",
+		"0x1.8p1": "3.0"} {
+		v, isFloat, err := floating(text)
+		if err != nil {
+			t.Fatal(text, err)
+		}
+		if got := floatD(v, isFloat); got != want {
+			t.Errorf("%s: got %s want %s", text, got, want)
+		}
+	}
+	units, err := javaString("a\\u00e9\\ud83d\\ude00\\ud800\\101\\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := stringD(utf8Of(units)); got != "\"a\\u00E9\\U0001F600\\uFFFDA\\n\"" {
+		t.Errorf("string: %s", got)
+	}
+	if charD('\'') != `wchar('\'')` || charD(0xd800) != "wchar(0xD800)" {
+		t.Error("char literals")
+	}
+}
+
+func TestOracleInputsAreDeterministicAndCoverEveryValue(t *testing.T) {
+	a := Inputs("p.Sample#bits(int,long,int)", []JType{TInt, TLong, TInt})
+	b := Inputs("p.Sample#bits(int,long,int)", []JType{TInt, TLong, TInt})
+	if len(a) != MaxCases || strings.Join(a[MaxCases-1], ",") != strings.Join(b[MaxCases-1], ",") {
+		t.Fatalf("inputs differ or miscount: %d", len(a))
+	}
+	seen := map[string]bool{}
+	for _, c := range a {
+		seen[c[0]] = true
+	}
+	if len(seen) != len(Samples(TInt)) {
+		t.Fatalf("not every int sampled: %d", len(seen))
+	}
+	if n := len(Inputs("x", []JType{TBoolean, TBoolean})); n != 4 {
+		t.Fatalf("small product: %d", n)
+	}
+}
+
+func TestOracleValuesRoundTrip(t *testing.T) {
+	nan := doubles(math.NaN())[0]
+	if d, _ := DValue(nan, TDouble); d != "double.nan" {
+		t.Errorf("nan: %s", d)
+	}
+	if d, _ := DValue(doubles(math.Copysign(0, -1))[0], TDouble); d != "-0.0" {
+		t.Errorf("-0.0: %s", d)
+	}
+	if d, _ := DValue("-5", TByte); d != "cast(byte) (-5)" {
+		t.Errorf("byte: %s", d)
+	}
+	if j := JavaValue("-5", TByte); j != "(byte)-5" {
+		t.Errorf("java byte: %s", j)
+	}
+	s := StringValue([]uint16{'a', 0xd800})
+	if d, _ := DValue(s, TString); d != "\"a\\uFFFD\"" {
+		t.Errorf("lone surrogate (R14): %s", d)
+	}
+	if j := JavaValue(s, TString); j != "\"\\u0061\\ud800\"" {
+		t.Errorf("java string: %s", j)
+	}
+	result := "true"
+	text, err := DReplay("p.Sample#f(int)", "Sample.f", []JType{TInt}, TBoolean,
+		[]Case{{Args: []Value{"1"}, Result: &result}, {Args: []Value{"2"}, Throws: "java.lang.IllegalStateException"}},
+		func(string) (string, error) { return "IllegalStateException", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "@(\"port:oracle p.Sample#f(int)\")\nunittest\n{\n    import std.exception : collectException;\n\n" +
+		"    assert(Sample.f(1));\n    assert(typeid(collectException(Sample.f(2))) is typeid(IllegalStateException));\n}"
+	if text != want {
+		t.Fatalf("replay\n%s\nwant\n%s", text, want)
+	}
+}

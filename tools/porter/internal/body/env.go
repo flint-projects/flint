@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package body
+
+import "fmt"
+
+// Attrs are the function attributes a callee is known to carry.
+type Attrs struct {
+	Pure, Nothrow, NoGC bool
+}
+
+// All is pure nothrow @nogc.
+var All = Attrs{true, true, true}
+
+// orThrowing is a constructor's attributes for a throw site: its own purity, since the throw already gives up
+// nothrow and @nogc.
+func (a Attrs) orThrowing() Attrs { return Attrs{Pure: a.Pure, Nothrow: true, NoGC: true} }
+
+// Var is a field a body reads: of the class itself or a constant of another type.
+type Var struct {
+	D      string // the D expression naming it: "count_", "MAX_VALUE", "Integer.MAX_VALUE"
+	Type   JType
+	Final  bool   // not assignable (a static final constant is a D enum)
+	Static bool   // static state: reading it mutable makes a body impure
+	Member string // the element id when it is the class's own member (the fixpoint drops bodies over stripped ones)
+}
+
+// Callee is a method or constructor a call can resolve to.
+type Callee struct {
+	D       string // the D callee: "foo", "Math.max", "flint.java.lang.character.isDigit"
+	Params  []JType
+	Returns JType
+	Static  bool
+	Varargs bool
+	Member  string // the element id when it is the class's own member
+	Attrs   Attrs  // what the D declaration carries
+	Ctor    bool
+	// Unmapped is why the overload has no D target (it still takes part in overload resolution).
+	Unmapped string
+}
+
+// Env is what the porter tells the translator about the body's class and the mapped API around it. Every method
+// returns a *Refusal (or nil) for something it cannot resolve.
+type Env interface {
+	// Field is a field of the class itself (instance or static) by its Java name.
+	Field(name string) (*Var, error)
+	// StaticField is a static field of another type.
+	StaticField(typeID, name string) (*Var, error)
+	// TypeName is the type id a simple or qualified Java name denotes, when it names a type.
+	TypeName(name string) (string, bool)
+	// Type is the JType a Java type's source text denotes.
+	Type(text string) (JType, error)
+	// D spells a JType in D, recording the import it needs.
+	D(t JType) (string, error)
+	// Methods are the overloads named name: of the class itself when typeID is "" (instance and static), else the
+	// static (static true) or instance methods of typeID.
+	Methods(typeID, name string, static bool) ([]*Callee, error)
+	// Constructors are the mapped constructors of a type.
+	Constructors(typeID string) ([]*Callee, error)
+	// Import records a D import of name from module.
+	Import(module, name string)
+}
+
+// Refusal is a body the translator does not translate: the form it lacks a rule for.
+type Refusal struct {
+	Form   string
+	Detail string
+}
+
+func (r *Refusal) Error() string {
+	if r.Detail == "" {
+		return r.Form
+	}
+	return r.Form + ": " + r.Detail
+}
+
+// Refuse is a Refusal error.
+func Refuse(form, format string, args ...any) error {
+	return &Refusal{Form: form, Detail: fmt.Sprintf(format, args...)}
+}
+
+// refuse panics with a Refusal; Translate recovers it.
+func refuse(form, format string, args ...any) {
+	panic(&Refusal{Form: form, Detail: fmt.Sprintf(format, args...)})
+}
+
+// must panics with err when it is a Refusal (or wraps it).
+func must(err error) {
+	if err == nil {
+		return
+	}
+	if r, ok := err.(*Refusal); ok {
+		panic(r)
+	}
+	panic(&Refusal{Form: "env", Detail: err.Error()})
+}

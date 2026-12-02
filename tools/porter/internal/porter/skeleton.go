@@ -196,9 +196,18 @@ type context struct {
 	filled        map[string][]string
 	strip         bool
 	dDefaults     map[string]bool // nil is None
+	generated     map[string]*Translated
 }
 
 func (c *context) body(element, indent string) (string, error) {
+	if g, ok := c.generated[element]; ok {
+		var b strings.Builder
+		b.WriteString(strings.TrimRight(indent+Translated_+element+": "+strings.Join(g.Rules, " "), " ") + "\n")
+		for _, line := range g.Lines {
+			b.WriteString(indent + line + "\n")
+		}
+		return b.String(), nil
+	}
 	if written, ok := c.filled[element]; ok {
 		var b strings.Builder
 		b.WriteString(indent + "// port:body " + element + "\n")
@@ -311,11 +320,19 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	if plan.Methods != nil {
 		extra = plan.Methods[sig]
 	}
+	if g, ok := ctx.generated[element]; ok {
+		extra = withAttrs(extra, g.Attrs)
+	}
 	suffix := ""
 	if len(extra) > 0 {
 		suffix = " " + strings.Join(extra, " ")
 	}
 	text := strings.Join(append(prefix, head), " ") + suffix
+	if g, ok := ctx.generated[element]; ok {
+		for _, r := range g.Adapted {
+			rules[r] = true
+		}
+	}
 	if isDefault {
 		rules["R3"] = true
 	}
@@ -323,6 +340,7 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 		return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), status(rules), false}, nil
 	}
 	_, written := ctx.filled[element]
+	written = written || ctx.generated[element] != nil
 	if isDefault && ctx.iface {
 		// R3: the interface declares it, and `mixin template Defaults` carries the body for implementors.
 		region, err := ctx.body(element, "    ")
@@ -421,12 +439,21 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 	if v := visibilityOf(ctor.Modifiers, false); v != "public" {
 		parts = append(parts, v)
 	}
+	if g, ok := ctx.generated[element]; ok {
+		if a := g.Attrs.AttrText(); a != "" && suffix == "" {
+			suffix = " " + a
+		}
+		for _, r := range g.Adapted {
+			rules[r] = true
+		}
+	}
 	parts = append(parts, "this("+strings.Join(params, ", ")+")"+suffix)
 	region, err := ctx.body(element, "    ")
 	if err != nil {
 		return memberText{}, "", err
 	}
 	_, written := ctx.filled[element]
+	written = written || ctx.generated[element] != nil
 	return memberText{joinLines(ddoc(ctor.Javadoc, 4), []string{strings.Join(parts, " ") + "\n{\n" + region + "}"}),
 		status(rules), !written}, element, nil
 }
@@ -739,6 +766,9 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	for _, p := range fieldPending {
 		d.setPending(p.element, p.reason)
 	}
+	if u.Bodies != nil && !iface {
+		ctx.generated = u.Bodies.derive(ctx, plan, names, fieldPending, computed)
+	}
 	type lined struct {
 		line int // -1 is None
 		text string
@@ -899,6 +929,9 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		body = head + "\n{\n" + inner + "\n}"
 	}
 	d.Text = joinLines(ddoc(decl.Javadoc, 0), []string{body})
+	if u.Bodies != nil {
+		d.Text += u.Bodies.replays(ctx)
+	}
 	d.Name = name
 	d.Imports = scope.Used.clone()
 	return d, nil

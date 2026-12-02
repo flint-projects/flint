@@ -1729,6 +1729,80 @@ static int describe(JavaFile *java)
     return fflush(stdout) == EOF ? diagnostic(java, java->root, "cannot write output") : 0;
 }
 
+// --bodies: every method and constructor body in the file (nested and anonymous types included) as a tree-sitter
+// syntax tree, for the Go porter's body translator (tools/porter/internal/body). A node is {"k": its grammar type,
+// "f": its field name in the parent, "x": its source text (leaves and literals), "c": its children}; anonymous
+// tokens keep their spelling as "k", and comments are left out. Each body is keyed by the declaration's first line
+// and name, as --describe reports them.
+static void body_node(const JavaFile *java, TSNode node, const char *field)
+{
+    const char *type = ts_node_type(node);
+    fputs("{\"k\":", stdout);
+    json_string(literal(type));
+    if (field) {
+        fputs(",\"f\":", stdout);
+        json_string(literal(field));
+    }
+    uint32_t count = ts_node_child_count(node);
+    size_t length = strlen(type);
+    bool literal_kind = length > 8 && !strcmp(type + length - 8, "_literal");
+    if (ts_node_is_named(node) && (count == 0 || literal_kind)) {
+        fputs(",\"x\":", stdout);
+        json_string(node_text(java, node));
+    }
+    if (count && !literal_kind) {
+        fputs(",\"c\":[", stdout);
+        bool first = true;
+        TSTreeCursor cursor = ts_tree_cursor_new(node);
+        if (ts_tree_cursor_goto_first_child(&cursor)) {
+            do {
+                TSNode child = ts_tree_cursor_current_node(&cursor);
+                if (kind(child, "line_comment") || kind(child, "block_comment"))
+                    continue;
+                if (!first)
+                    putchar(',');
+                first = false;
+                body_node(java, child, ts_tree_cursor_current_field_name(&cursor));
+            } while (ts_tree_cursor_goto_next_sibling(&cursor));
+        }
+        ts_tree_cursor_delete(&cursor);
+        putchar(']');
+    }
+    putchar('}');
+}
+
+static bool body_walk(const JavaFile *java, TSNode node, bool first)
+{
+    uint32_t count = ts_node_named_child_count(node);
+    for (uint32_t index = 0; index < count; ++index) {
+        TSNode child = ts_node_named_child(node, index);
+        bool callable = kind(child, "method_declaration") || kind(child, "constructor_declaration") ||
+            kind(child, "compact_constructor_declaration");
+        TSNode body = callable ? member(child, "body") : (TSNode){0};
+        if (!ts_node_is_null(body)) {
+            fputs(first ? "\n{\"line\":" : ",\n{\"line\":", stdout);
+            first = false;
+            printf("%" PRIu32 ",\"name\":", ts_node_start_point(child).row + 1);
+            json_string(node_text(java, member(child, "name")));
+            fputs(",\"ast\":", stdout);
+            body_node(java, body, NULL);
+            putchar('}');
+        }
+        first = body_walk(java, child, first);
+    }
+    return first;
+}
+
+static int bodies(JavaFile *java)
+{
+    if (ts_node_has_error(java->root))
+        return diagnostic(java, java->root, "Java syntax error");
+    fputs("{\"bodies\":[", stdout);
+    body_walk(java, java->root, true);
+    puts("]}");
+    return fflush(stdout) == EOF ? diagnostic(java, java->root, "cannot write output") : 0;
+}
+
 static char *read_source(const char *path, uint32_t *size)
 {
     FILE *file = fopen(path, "rb");
@@ -1754,8 +1828,9 @@ int main(int argc, char **argv)
 {
     bool scope_only = argc == 3 && !strcmp(argv[1], "--annotation-scope");
     bool describe_only = argc == 3 && !strcmp(argv[1], "--describe");
-    if (argc != 2 && !scope_only && !describe_only) {
-        fputs("usage: flint-port-spring [--annotation-scope | --describe] <Java file>\n", stderr);
+    bool bodies_only = argc == 3 && !strcmp(argv[1], "--bodies");
+    if (argc != 2 && !scope_only && !describe_only && !bodies_only) {
+        fputs("usage: flint-port-spring [--annotation-scope | --describe | --bodies] <Java file>\n", stderr);
         return 1;
     }
     const char *path = argv[argc - 1];
@@ -1772,7 +1847,8 @@ int main(int argc, char **argv)
     int status = 1;
     if (tree) {
         JavaFile annotation = {.source = source, .path = path, .root = ts_tree_root_node(tree)};
-        status = describe_only ? describe(&annotation) : translate(&annotation, scope_only);
+        status = describe_only ? describe(&annotation)
+            : bodies_only ? bodies(&annotation) : translate(&annotation, scope_only);
         ts_tree_delete(tree);
     } else {
         fputs("cannot parse with the pinned Java grammar\n", stderr);

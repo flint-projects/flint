@@ -1,0 +1,80 @@
+package p;
+
+// Fixtures for the body translator's tests (original code).
+public class Sample {
+    private int count;
+    static final int LIMIT = 10;
+
+    static int clamp(int v) {
+        if (v < 0) {
+            return 0;
+        } else if (v > LIMIT) {
+            return LIMIT;
+        }
+        return v;
+    }
+
+    static int bits(int x, long y, int s) {
+        int a = x << s;
+        long b = y >>> 3;
+        int c = x >>> 40;
+        return a + (int) b + c / 4 + 0xFFFFFFFF + 017;
+    }
+
+    static char upper(char c) {
+        return c >= 'a' && c <= 'z' ? (char) (c - 32) : c;
+    }
+
+    static int loops(int n) {
+        int sum = 0;
+        for (int i = 0; i < n; i++) {
+            if (i % 3 == 0) {
+                continue;
+            }
+            sum += i;
+        }
+        while (sum > 100) {
+            sum -= 7;
+        }
+        return sum;
+    }
+
+    static int sw(int k) {
+        int r = 0;
+        switch (k) {
+            case 1:
+                r = 10;
+            case 2:
+                r += 20;
+                break;
+            case 3:
+            case 4:
+                return -1;
+            default:
+                r = 5;
+        }
+        return r;
+    }
+
+    static String text(boolean b) {
+        return b ? "yesé" : "no" + "\t";
+    }
+
+    int next() {
+        count++;
+        return count;
+    }
+
+    static int divide(int a, int b) {
+        return a / b;
+    }
+
+    static int narrow(double d) {
+        return (int) d;
+    }
+
+    static void check(String s, Object o) {
+        if (s == null) throw new NullPointerException("s");
+        assert o != null;
+    }
+}

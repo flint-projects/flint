@@ -1139,6 +1139,7 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 type Problem struct {
 	Module, Compiler, First string
 	Culprits                [][2]string // in order of the diagnostics
+	Bodies                  [][2]string // translated bodies the diagnostics fall in: (element, error)
 }
 
 // CompileCheck is skeletons.compile_check: every emitted module that doesn't compile against its package, the
@@ -1213,8 +1214,19 @@ func (p *Porter) CompileCheck(result *EmitResult, scratch string) []Problem {
 		problem := &Problem{Module: jobs[i].module, Compiler: jobs[i].compiler, First: FirstError(diagnostics)}
 		seen := map[string]bool{}
 		errorRe := cachedRe(`(?m)^` + regexp.QuoteMeta(source) + `\((\d+)[,\d]*\): (Error: .*)$`)
+		bodySpans := translatedSpans(text)
+	diagnostic:
 		for _, m := range errorRe.FindAllStringSubmatch(diagnostics, -1) {
 			n := atoi(m[1])
+			for _, b := range bodySpans {
+				if b.start <= n && n <= b.end {
+					if !seen[b.element] {
+						seen[b.element] = true
+						problem.Bodies = append(problem.Bodies, [2]string{b.element, py.Strip(m[2])})
+					}
+					continue diagnostic
+				}
+			}
 			for _, s := range spans {
 				if s.start < n && n <= s.end && !seen[s.typeID] {
 					seen[s.typeID] = true

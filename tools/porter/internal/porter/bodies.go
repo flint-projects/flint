@@ -1,0 +1,846 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"bytes"
+	"fmt"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+
+	"flint/tools/porter/internal/body"
+)
+
+// The body translator's hook into Derive (porter-plan M5): every method or constructor body the rules of
+// tools/porter/internal/body translate becomes generated D instead of a `port:body` region, with the attributes the
+// body allows (jdk-port.md rule 6). A body that calls a member of its own class that is not declared is dropped, to
+// a fixpoint, so a generated body never names a stripped member.
+
+// Translated_ opens a generated body: `// port:translated <element>: <rules>`.
+const Translated_ = "// port:translated "
+
+// translatedSpans are the line ranges (1-based, inclusive) of every translated member in a module's text, from the
+// blank line before its declaration to its closing brace, with the element.
+func translatedSpans(text string) []translatedSpan {
+	lines := strings.Split(text, "\n")
+	var spans []translatedSpan
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if !strings.HasPrefix(trimmed, Translated_) || i == 0 {
+			continue
+		}
+		element, _, _ := strings.Cut(trimmed[len(Translated_):], ":")
+		open := i - 1 // the `{` line
+		indent := lines[open][:len(lines[open])-len(strings.TrimLeft(lines[open], " "))]
+		start := open
+		for start > 0 && strings.TrimSpace(lines[start-1]) != "" {
+			start--
+		}
+		end := i
+		for end < len(lines) && lines[end] != indent+"}" {
+			end++
+		}
+		spans = append(spans, translatedSpan{start + 1, end + 1, element})
+	}
+	return spans
+}
+
+type translatedSpan struct {
+	start, end int
+	element    string
+}
+
+// Translated is one generated body.
+type Translated struct {
+	Lines   []string
+	Rules   []string
+	Attrs   body.Attrs
+	Adapted []string // mapping rules the body's row cites (R26)
+}
+
+// BodyTranslator runs the C helper's --bodies mode once per Java file and records what every derivation translated.
+type BodyTranslator struct {
+	Helper string
+	// Verified, when set, keeps only the bodies whose element it holds (the oracle's passing set).
+	Verified map[string]bool
+
+	mu    sync.Mutex
+	files map[string]*bodyFile
+	// refused holds bodies the compile check rejected: they stay pending in later derivations.
+	refused map[string]string
+	// the oracle's state: what each translated body needs to be called, the replays written beside the types, and
+	// the bodies whose replay passed on DMD and LDC
+	info   map[string]*oracleInfo
+	replay map[string]*replayText
+	passed map[string]bool
+	verify bool
+	// Outcome is every body's result in the last derivation of its type: "" when translated, else the refusal.
+	outcomeMu sync.Mutex
+	Outcome   map[string]string
+	Forms     map[string][]string // element -> rules of a translated body
+}
+
+type bodyFile struct {
+	once sync.Once
+	file *body.File
+	err  error
+}
+
+// NewBodyTranslator wraps a helper binary that has the --bodies mode.
+func NewBodyTranslator(helper string) *BodyTranslator {
+	return &BodyTranslator{Helper: helper, files: map[string]*bodyFile{}, refused: map[string]string{},
+		info: map[string]*oracleInfo{}, replay: map[string]*replayText{}, passed: map[string]bool{},
+		Outcome: map[string]string{},
+		Forms:   map[string][]string{}}
+}
+
+// Supported reports whether the helper has the --bodies mode.
+func (b *BodyTranslator) Supported() bool {
+	cmd := exec.Command(b.Helper, "--bodies", "/dev/null")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	_ = cmd.Run()
+	return !strings.Contains(stderr.String(), "usage:")
+}
+
+func (b *BodyTranslator) file(path string) (*body.File, error) {
+	b.mu.Lock()
+	f := b.files[path]
+	if f == nil {
+		f = &bodyFile{}
+		b.files[path] = f
+	}
+	b.mu.Unlock()
+	f.once.Do(func() {
+		cmd := exec.Command(b.Helper, "--bodies", path)
+		var stdout, stderr bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+		if err := cmd.Run(); err != nil {
+			f.err = Unsupportedf("the helper cannot read the bodies: %s", strings.TrimSpace(stderr.String()))
+			return
+		}
+		f.file, f.err = body.Parse(stdout.Bytes())
+	})
+	return f.file, f.err
+}
+
+// Refuse keeps a body pending from now on (the compile check rejected it).
+func (b *BodyTranslator) Refuse(element, reason string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.refused[element] = reason
+}
+
+func (b *BodyTranslator) refusal(element string) (string, bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	r, ok := b.refused[element]
+	return r, ok
+}
+
+func (b *BodyTranslator) record(element, outcome string, rules []string) {
+	b.outcomeMu.Lock()
+	defer b.outcomeMu.Unlock()
+	b.Outcome[element] = outcome
+	if outcome == "" {
+		b.Forms[element] = rules
+	} else {
+		delete(b.Forms, element)
+	}
+}
+
+// ---- the environment of one type ----
+
+type sibling struct {
+	method  *Callable
+	ctor    bool
+	virtual bool // D dispatches it: inferred attributes would bind every override, so it carries none
+	element string
+	static  bool
+	params  []body.JType
+	returns body.JType
+	err     error // the parameter or return type does not resolve
+}
+
+type typeEnv struct {
+	u             *Universe
+	ctx           *context
+	names         map[string]string
+	pendingFields map[string]string
+	siblings      map[string][]*sibling
+	available     map[string]bool
+	attrs         map[string]body.Attrs
+}
+
+func (e *typeEnv) field(name string) (*Field, *Declarator) {
+	for _, f := range e.ctx.decl.Fields {
+		for i := range f.Declarators {
+			if f.Declarators[i].Name == name {
+				return f, &f.Declarators[i]
+			}
+		}
+	}
+	return nil, nil
+}
+
+func (e *typeEnv) Field(name string) (*body.Var, error) {
+	f, d := e.field(name)
+	if f == nil {
+		return nil, body.Refuse("inherited or outer field", "%s", name)
+	}
+	element := e.ctx.typeID + "#" + name
+	if reason, ok := e.pendingFields[element]; ok {
+		return nil, body.Refuse("pending field", "%s: %s", name, reason)
+	}
+	jt, err := e.Type(str(f.Type) + str(d.Dimensions))
+	if err != nil {
+		return nil, err
+	}
+	static := e.ctx.javaInterface || has(f.Modifiers, "static")
+	if static {
+		if name == "serialVersionUID" {
+			return nil, body.Refuse("serialVersionUID", "")
+		}
+		return &body.Var{D: DName(name), Type: jt, Final: true, Static: true, Member: element}, nil
+	}
+	return &body.Var{D: e.names[name], Type: jt, Final: has(f.Modifiers, "final"), Member: element}, nil
+}
+
+func (e *typeEnv) StaticField(typeID, name string) (*body.Var, error) {
+	if typeID == e.ctx.typeID {
+		v, err := e.Field(name)
+		if err == nil && !v.Static {
+			return nil, body.Refuse("instance field through the type", "%s", name)
+		}
+		return v, err
+	}
+	entry, ok := e.u.Types[typeID]
+	if !ok {
+		return nil, body.Refuse("unpinned type", "%s", typeID)
+	}
+	for _, m := range entry.T.Members {
+		if m.Kind != "field" || m.Name != name {
+			continue
+		}
+		if !has(m.Modifiers, "static") || !has(m.Modifiers, "final") {
+			return nil, body.Refuse("mutable static of another type", "%s.%s", typeID, name)
+		}
+		jt, err := e.typeIn(str(m.Type), typeID)
+		if err != nil {
+			return nil, err
+		}
+		spelled, err := e.mapped(entry, typeID+"#"+name)
+		if err != nil {
+			return nil, err
+		}
+		return &body.Var{D: spelled, Type: jt, Final: true, Static: true}, nil
+	}
+	return nil, body.Refuse("unknown static field", "%s.%s", typeID, name)
+}
+
+// mapped spells a mapped member of another type in D and records its import.
+func (e *typeEnv) mapped(entry *TypeEntry, element string) (string, error) {
+	row := e.u.Row(entry.Project, entry.Tag, element)
+	if row == nil || (row.Status != "ported" && row.Status != "adapted") || row.DName() == "" {
+		return "", body.Refuse("unmapped callee", "%s", element)
+	}
+	for _, r := range row.Rules {
+		switch r {
+		case "R1", "R7", "R14", "R19", "R26":
+		default:
+			return "", body.Refuse("callee adapted by "+r, "%s", element)
+		}
+	}
+	symbol := row.DName()
+	parent := headPart(symbol)
+	typeID, _, _ := strings.Cut(element, "#")
+	if typeRow := MappedRow(e.u, typeID); typeRow != nil && typeRow.DName() == parent {
+		e.ctx.scope.Used.Set(lastPart(parent), parent)
+		return lastPart(parent) + "." + lastPart(symbol), nil
+	}
+	e.ctx.scope.Used.Set(lastPart(symbol), symbol)
+	return lastPart(symbol), nil
+}
+
+func (e *typeEnv) TypeName(name string) (string, bool) {
+	if strings.ContainsAny(name, "<[ ") {
+		return "", false
+	}
+	if f, _ := e.field(name); f != nil {
+		return "", false // a variable shadows a type of the same name
+	}
+	full, err := e.ctx.scope.Resolve(name)
+	if err != nil {
+		return "", false
+	}
+	return full, true
+}
+
+func (e *typeEnv) Type(text string) (body.JType, error) {
+	return e.typeIn(text, "")
+}
+
+// typeIn resolves a type's text; from is the type id whose source wrote it ("" for the class being translated).
+func (e *typeEnv) typeIn(text, from string) (body.JType, error) {
+	text, _ = StripAnnotations(text)
+	text = strings.TrimSpace(text)
+	if strings.HasSuffix(text, "[]") {
+		inner, err := e.typeIn(text[:len(text)-2], from)
+		if err != nil {
+			return body.JType{}, err
+		}
+		return body.JType{Kind: body.Array, Elem: &inner}, nil
+	}
+	if t, ok := body.ParsePrimitive(text); ok {
+		return t, nil
+	}
+	if strings.ContainsAny(text, "<?") || strings.HasSuffix(text, "...") {
+		return body.JType{}, body.Refuse("generic type", "%s", text)
+	}
+	var full string
+	if from == "" {
+		if e.ctx.scope.TypeVariables[text] {
+			return body.JType{}, body.Refuse("type variable", "%s", text)
+		}
+		f, err := e.ctx.scope.Resolve(text)
+		if err != nil {
+			return body.JType{}, body.Refuse("unresolved type", "%s", text)
+		}
+		full = f
+	} else {
+		// a manifest type text: simple names of java.lang or the declaring package, or qualified
+		var ok bool
+		full, ok = e.manifestType(text, from)
+		if !ok {
+			return body.JType{}, body.Refuse("unresolved type", "%s", text)
+		}
+	}
+	if full == "java.lang.String" {
+		return body.TString, nil
+	}
+	return body.JType{Kind: body.Ref, Name: full}, nil
+}
+
+func (e *typeEnv) manifestType(text, from string) (string, bool) {
+	if _, ok := e.u.Types[text]; ok {
+		return text, true
+	}
+	pkg := ""
+	if entry, ok := e.u.Types[from]; ok {
+		pkg = str(entry.T.Package)
+	}
+	for _, c := range []string{"java.lang." + text, pkg + "." + text, from + "." + text} {
+		if _, ok := e.u.Types[c]; ok {
+			return c, true
+		}
+	}
+	if text == "String" || text == "Object" {
+		return "java.lang." + text, true
+	}
+	return "", false
+}
+
+func (e *typeEnv) D(t body.JType) (string, error) {
+	switch t.Kind {
+	case body.Prim:
+		return body.PrimD[t.Name], nil
+	case body.Str:
+		return "string", nil
+	case body.Array:
+		inner, err := e.D(*t.Elem)
+		if err != nil {
+			return "", err
+		}
+		return inner + "[]", nil
+	case body.Ref:
+		if t.Name == "java.lang.Object" {
+			return "", body.Refuse("Object local", "R23 Any")
+		}
+		rules := Rules{}
+		d, err := DType(t.Name, false, e.ctx.scope, rules, false, true)
+		if err != nil {
+			return "", body.Refuse("unmapped type", "%s", err.Error())
+		}
+		if len(rules) > 0 {
+			return "", body.Refuse("adapted type", "%s", t.Name)
+		}
+		return d, nil
+	}
+	return "", body.Refuse("type", "%s", t)
+}
+
+func (e *typeEnv) Methods(typeID, name string, static bool) ([]*body.Callee, error) {
+	if typeID == "" || typeID == e.ctx.typeID {
+		var out []*body.Callee
+		for _, s := range e.siblings[name] {
+			if s.ctor || (typeID != "" && static && !s.static) {
+				continue
+			}
+			if s.err != nil {
+				return nil, s.err
+			}
+			out = append(out, &body.Callee{D: DName(name), Params: s.params, Returns: s.returns, Static: s.static,
+				Member: s.element, Attrs: e.attrs[s.element], Varargs: s.method != nil && variadic(s.method)})
+		}
+		if len(out) == 0 {
+			return nil, body.Refuse("inherited or outer method", "%s", name)
+		}
+		return out, nil
+	}
+	entry, ok := e.u.Types[typeID]
+	if !ok {
+		return nil, body.Refuse("unpinned type", "%s", typeID)
+	}
+	var out []*body.Callee
+	for _, m := range entry.T.Members {
+		if m.Kind != "method" || m.Name != name || has(m.Modifiers, "static") != static {
+			continue
+		}
+		c := &body.Callee{Static: static}
+		if len(m.TypeParameters) > 0 {
+			c.Unmapped = "a generic callee"
+		}
+		ret, err := e.typeIn(str(m.Type), typeID)
+		if err != nil && c.Unmapped == "" {
+			c.Unmapped = err.Error()
+		}
+		c.Returns = ret
+		for _, p := range m.Parameters {
+			text := strings.TrimSpace(p)
+			if i := strings.LastIndex(text, " "); i >= 0 {
+				text = text[:i]
+			}
+			if strings.HasSuffix(text, "...") {
+				c.Varargs = true
+			}
+			pt, err := e.typeIn(text, typeID)
+			if err != nil && c.Unmapped == "" {
+				c.Unmapped = err.Error()
+			}
+			c.Params = append(c.Params, pt)
+		}
+		if c.Unmapped == "" {
+			spelled, err := e.mapped(entry, typeID+"#"+str(m.Signature))
+			if err != nil {
+				c.Unmapped = err.Error()
+			}
+			c.D = spelled
+		}
+		out = append(out, c)
+	}
+	if len(out) == 0 {
+		return nil, body.Refuse("unknown method", "%s.%s", typeID, name)
+	}
+	return out, nil
+}
+
+func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
+	entry, ok := e.u.Types[typeID]
+	if !ok {
+		return nil, body.Refuse("unpinned type", "%s", typeID)
+	}
+	row := MappedRow(e.u, typeID)
+	if row == nil || row.DName() == "" {
+		return nil, body.Refuse("unmapped type", "%s", typeID)
+	}
+	var out []*body.Callee
+	for _, m := range entry.T.Members {
+		if m.Kind != "constructor" {
+			continue
+		}
+		c := &body.Callee{Ctor: true, Returns: body.JType{Kind: body.Ref, Name: typeID}}
+		for _, p := range m.Parameters {
+			text := strings.TrimSpace(p)
+			if i := strings.LastIndex(text, " "); i >= 0 {
+				text = text[:i]
+			}
+			if strings.HasSuffix(text, "...") {
+				c.Varargs = true
+			}
+			pt, err := e.typeIn(text, typeID)
+			if err != nil && c.Unmapped == "" {
+				c.Unmapped = err.Error()
+			}
+			c.Params = append(c.Params, pt)
+		}
+		if c.Unmapped == "" {
+			r := e.u.Row(entry.Project, entry.Tag, typeID+"#"+str(m.Signature))
+			if r == nil || (r.Status != "ported" && r.Status != "adapted") {
+				c.Unmapped = "unmapped constructor " + typeID + "#" + str(m.Signature)
+			}
+			for _, rule := range r.rulesOrNil() {
+				if rule != "R26" && rule != "R1" {
+					c.Unmapped = "constructor adapted by " + rule
+				}
+			}
+		}
+		c.D = lastPart(row.DName())
+		if Throwable(e.u, typeID) || dThrowables[typeID] != "" {
+			// R8's message constructors are `pure nothrow` in every Flint exception family
+			stringsOnly := true
+			for _, p := range c.Params {
+				stringsOnly = stringsOnly && p.Kind == body.Str
+			}
+			c.Attrs = body.Attrs{Pure: stringsOnly, Nothrow: stringsOnly}
+		}
+		out = append(out, c)
+	}
+	if len(out) == 0 {
+		return nil, body.Refuse("no constructor", "%s", typeID)
+	}
+	e.ctx.scope.Used.Set(lastPart(row.DName()), row.DName())
+	return out, nil
+}
+
+func (r *Row) rulesOrNil() []string {
+	if r == nil {
+		return nil
+	}
+	return r.Rules
+}
+
+func (e *typeEnv) Import(module, name string) { e.ctx.scope.Used.Set(name, module+"."+name) }
+
+func variadic(m *Callable) bool {
+	for _, p := range m.Parameters {
+		if p.Variadic {
+			return true
+		}
+	}
+	return false
+}
+
+// ---- the fixpoint ----
+
+// translateBodies is every body of the type the rules translate, given the members that are declared whatever
+// their bodies (declared) and the D field names. It returns element -> translation.
+func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, pendingFields map[string]string,
+	declared map[string]bool, candidates []*sibling) map[string]*Translated {
+	path, _, err := ctx.u.Source(ctx.item.Project, ctx.item.Tag, ctx.item.Type)
+	if err != nil {
+		return nil
+	}
+	file, err := b.file(path)
+	if err != nil {
+		for _, c := range candidates {
+			b.record(c.element, "helper: "+err.Error(), nil)
+		}
+		return nil
+	}
+	env := &typeEnv{u: ctx.u, ctx: ctx, names: names, pendingFields: pendingFields, siblings: map[string][]*sibling{},
+		available: map[string]bool{}, attrs: map[string]body.Attrs{}}
+	for _, m := range ctx.decl.Methods {
+		s := &sibling{method: m, element: ctx.typeID + "#" + Signature(m), static: has(m.Modifiers, "static"),
+			virtual: virtualIn(ctx, m)}
+		s.returns, s.err = env.Type(str(m.Type) + str(m.Dimensions))
+		for _, p := range m.Parameters {
+			if s.err != nil {
+				break
+			}
+			var pt body.JType
+			pt, s.err = env.Type(p.TypeText())
+			s.params = append(s.params, pt)
+		}
+		if str(m.TypeParameters) != "" {
+			s.err = body.Refuse("generic sibling", "%s", m.Name)
+		}
+		env.siblings[m.Name] = append(env.siblings[m.Name], s)
+	}
+	for el := range declared {
+		env.available[el] = true
+	}
+	results := map[string]*body.Result{}
+	refusals := map[string]string{}
+	for _, c := range candidates {
+		if c.err != nil {
+			refusals[c.element] = c.err.Error()
+			continue
+		}
+		if reason, ok := b.refusal(c.element); ok {
+			refusals[c.element] = reason
+			continue
+		}
+		results[c.element] = nil
+		env.attrs[c.element] = body.All // optimistic: the greatest fixpoint
+		if c.virtual {
+			env.attrs[c.element] = body.Attrs{}
+		}
+		env.available[c.element] = true
+	}
+	for round := 0; round < 32; round++ {
+		changed := false
+		for _, c := range candidates {
+			if _, live := results[c.element]; !live {
+				continue
+			}
+			ast := file.Find(c.line(), c.name())
+			if ast == nil {
+				refusals[c.element] = "no body in the helper's output"
+				delete(results, c.element)
+				env.available[c.element] = false
+				changed = true
+				continue
+			}
+			params := make([]body.Param, len(c.params))
+			for i, p := range c.method.Parameters {
+				params[i] = body.Param{Name: p.Name, D: DName(p.Name), Type: c.params[i]}
+			}
+			res, err := body.Translate(env, ast, body.Member{Params: params, Returns: c.returns, Static: c.static,
+				Ctor: c.ctor, This: ctx.typeID})
+			if err == nil {
+				for _, ref := range res.Refs {
+					if !env.available[ref] {
+						err = body.Refuse("calls a pending member", "%s", ref)
+						break
+					}
+				}
+			}
+			if err == nil {
+				var lines []string
+				if lines, err = formatBody(ctx.u.Root, res.Lines); err == nil {
+					res.Lines = lines
+				}
+			}
+			if err != nil {
+				refusals[c.element] = err.Error()
+				delete(results, c.element)
+				env.available[c.element] = false
+				changed = true
+				continue
+			}
+			if c.virtual {
+				res.Attrs = body.Attrs{}
+			}
+			if env.attrs[c.element] != res.Attrs {
+				env.attrs[c.element] = res.Attrs
+				changed = true
+			}
+			results[c.element] = res
+		}
+		if !changed {
+			break
+		}
+	}
+	out := map[string]*Translated{}
+	elements := make([]string, 0, len(candidates))
+	bySibling := map[string]*sibling{}
+	for _, c := range candidates {
+		elements = append(elements, c.element)
+		bySibling[c.element] = c
+	}
+	sort.Strings(elements)
+	for _, el := range elements {
+		if res, ok := results[el]; ok && res != nil {
+			if b.Verified != nil && !b.Verified[el] {
+				b.record(el, "not oracle-verified", nil)
+				continue
+			}
+			out[el] = &Translated{Lines: res.Lines, Rules: res.Rules, Attrs: res.Attrs, Adapted: res.Adapted}
+			b.remember(ctx, bySibling[el], res, file)
+			b.record(el, "", res.Rules)
+		} else if reason, ok := refusals[el]; ok {
+			b.record(el, reason, nil)
+		}
+	}
+	return out
+}
+
+func (s *sibling) line() int {
+	return s.method.Line
+}
+
+func (s *sibling) name() string {
+	return s.method.Name
+}
+
+// withAttrs adds a translated body's attributes to a plan's per-member extras.
+func withAttrs(extra []string, a body.Attrs) []string {
+	out := append([]string(nil), extra...)
+	for _, w := range strings.Fields(a.AttrText()) {
+		if !has(out, w) {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// derive picks the type's bodies to translate (members that derive whole but whose body would be a placeholder)
+// and those declared whatever their body, then runs the fixpoint.
+func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]string, fieldPending []pendingEntry,
+	computed bool) map[string]*Translated {
+	pending := map[string]string{}
+	for _, p := range fieldPending {
+		pending[p.element] = p.reason
+	}
+	probe := *ctx
+	probe.strip, probe.defaults, probe.generated = false, nil, nil
+	saved := ctx.scope.Used.clone()
+	declared := map[string]bool{}
+	var candidates []*sibling
+	env := &typeEnv{u: ctx.u, ctx: ctx}
+	plain := func(text string, nullable bool) error {
+		rules := Rules{}
+		if _, err := DType(text, nullable, ctx.scope, rules, false, true); err != nil {
+			return err
+		}
+		for r := range rules {
+			if r != "R14" {
+				return body.Refuse("adapted signature type", "%s (%s)", text, r)
+			}
+		}
+		return nil
+	}
+	typed := func(s *sibling, m *Callable, returns string) {
+		if returns != "" && returns != "void" {
+			s.err = plain(returns, nullableDecl(m.Annotations, str(m.Type)))
+			if s.err == nil {
+				s.returns, s.err = env.Type(returns)
+			}
+		} else {
+			s.returns = body.TVoid
+		}
+		for _, p := range m.Parameters {
+			if s.err != nil {
+				return
+			}
+			if p.Variadic {
+				s.err = body.Refuse("varargs member", "")
+				return
+			}
+			stripped, nullable := StripAnnotations(p.TypeText())
+			if s.err = plain(stripped, nullable); s.err != nil {
+				return
+			}
+			var pt body.JType
+			pt, s.err = env.Type(p.TypeText())
+			s.params = append(s.params, pt)
+		}
+	}
+	for _, m := range ctx.decl.Methods {
+		element := ctx.typeID + "#" + Signature(m)
+		text, err := deriveMethod(m, &probe, plan)
+		if err != nil {
+			continue
+		}
+		if !text.pending {
+			declared[element] = true
+			continue
+		}
+		if plan.Methods != nil && len(plan.Methods[Signature(m)]) > 0 {
+			continue // a plan that chose attributes keeps a hand body
+		}
+		s := &sibling{method: m, element: element, static: has(m.Modifiers, "static"), virtual: virtualIn(ctx, m)}
+		typed(s, m, str(m.Type)+str(m.Dimensions))
+		candidates = append(candidates, s)
+	}
+	if !computed && !ctx.throwable && !Throwable(ctx.u, ctx.typeID) {
+		// a Throwable's constructors pass R8's file and line on; the mechanical rules already write those
+		for _, c := range ctx.decl.Constructors {
+			text, element, err := deriveConstructor(c, &probe, names, computed)
+			if err != nil || !text.pending {
+				continue
+			}
+			s := &sibling{method: c, ctor: true, element: element, returns: body.TVoid}
+			typed(s, c, "")
+			candidates = append(candidates, s)
+		}
+	}
+	ctx.scope.Used = saved
+	if len(candidates) == 0 {
+		return nil
+	}
+	return b.translateBodies(ctx, names, pending, declared, candidates)
+}
+
+// virtualIn reports whether D dispatches a method of the class: not static, private, package or final, in a class
+// that is not final.
+func virtualIn(ctx *context, m *Callable) bool {
+	if has(m.Modifiers, "static") || has(m.Modifiers, "final") || ctx.finalClass {
+		return false
+	}
+	v := visibilityOf(m.Modifiers, ctx.iface)
+	return v == "public" || v == "protected"
+}
+
+// dfmt lays generated D text out as the quality check's pinned dfmt does (`dfmt --config <checkout>`), so a
+// generated body or replay is already the formatter's fixed point. Results are cached by text.
+type dfmt struct {
+	mu    sync.Mutex
+	cache map[string]string
+}
+
+var formatter = &dfmt{cache: map[string]string{}}
+
+func (f *dfmt) run(root, text string) (string, error) {
+	f.mu.Lock()
+	if out, ok := f.cache[text]; ok {
+		f.mu.Unlock()
+		return out, nil
+	}
+	f.mu.Unlock()
+	cmd := exec.Command(filepath.Join(root, ".tools", "bin", "dfmt"), "--config", root)
+	cmd.Stdin = strings.NewReader(text)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		return "", fmt.Errorf("dfmt: %v: %s", err, strings.TrimSpace(stderr.String()))
+	}
+	out := stdout.String()
+	f.mu.Lock()
+	f.cache[text] = out
+	f.mu.Unlock()
+	return out, nil
+}
+
+// formatBody lays a translated body out at a top-level class method's depth and returns it unindented again.
+func formatBody(root string, lines []string) ([]string, error) {
+	const indent = "        "
+	var b strings.Builder
+	b.WriteString("module flint_porter_format;\n\nclass C\n{\n    void f()\n    {\n")
+	for _, l := range lines {
+		b.WriteString(indent + l + "\n")
+	}
+	b.WriteString("    }\n}\n")
+	out, err := formatter.run(root, b.String())
+	if err != nil {
+		return nil, err
+	}
+	all := strings.Split(out, "\n")
+	start, end := -1, -1
+	for i, l := range all {
+		if l == "    {" && start < 0 {
+			start = i + 1
+		}
+		if l == "    }" {
+			end = i
+		}
+	}
+	if start < 0 || end < start {
+		return nil, fmt.Errorf("dfmt: unexpected layout")
+	}
+	var formatted []string
+	for _, l := range all[start:end] {
+		if l != "" && !strings.HasPrefix(l, indent) {
+			return nil, fmt.Errorf("dfmt: a line left the body's depth")
+		}
+		formatted = append(formatted, strings.TrimPrefix(l, indent))
+	}
+	return formatted, nil
+}
+
+// formatTop lays a top-level declaration (a replay unittest) out as dfmt does.
+func formatTop(root, text string) (string, error) {
+	const head = "module flint_porter_format;\n\n"
+	out, err := formatter.run(root, head+text+"\n")
+	if err != nil {
+		return "", err
+	}
+	if !strings.HasPrefix(out, head) {
+		return "", fmt.Errorf("dfmt: unexpected layout")
+	}
+	return strings.TrimSuffix(out[len(head):], "\n"), nil
+}

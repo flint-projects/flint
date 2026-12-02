@@ -83,12 +83,17 @@ type Member struct {
 	Signature  *string  `json:"signature"`
 	Visibility *string  `json:"visibility"`
 	Modifiers  []string `json:"modifiers"`
+	// Type, Parameters ("Type name" each) and TypeParameters type the member for the body translator.
+	Type           *string  `json:"type"`
+	Parameters     []string `json:"parameters"`
+	TypeParameters []string `json:"typeParameters"`
 }
 
 // ManifestType is one type of an api/upstream manifest.
 type ManifestType struct {
 	ID             string   `json:"id"`
 	Package        *string  `json:"package"`
+	Module         *string  `json:"module"`
 	File           *string  `json:"file"`
 	Kind           string   `json:"kind"`
 	Visibility     *string  `json:"visibility"`
@@ -163,6 +168,8 @@ type Universe struct {
 	Project string
 	// Sources overrides Source (tests).
 	Sources map[string]string
+	// Bodies translates method bodies in Derive when set (porter-plan M5).
+	Bodies *BodyTranslator
 
 	packagesOnce sync.Once
 	packages     map[string]string
