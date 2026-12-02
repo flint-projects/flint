@@ -9,6 +9,8 @@
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception",
           "flint.java.lang.character",
           "flint.java.lang.character.decimaldigits",
           "flint.java.lang.internal.asciidigits",
@@ -25,7 +27,9 @@
           "flint.java.lang",
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "data": []
       }
@@ -39,7 +43,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.lang.long_",
           "flint.java.lang.internal.characterwhitespace",
-          "flint.java.util"
+          "flint.java.util",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "data": []
       }

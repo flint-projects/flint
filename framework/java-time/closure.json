@@ -4,43 +4,43 @@
     "flint.java.time.monthday": {
       "parse-render": {
         "source": "closure/month-day-text.d",
-        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       },
       "calendar": {
         "source": "closure/month-day-calendar.d",
-        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       }
     },
     "flint.java.time.year": {
       "parse-render": {
         "source": "closure/year-text.d",
-        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       },
       "calendar": {
         "source": "closure/year-calendar.d",
-        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.monthday", "flint.java.time.yearmonth", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.monthday", "flint.java.time.yearmonth", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       }
     },
     "flint.java.time.yearmonth": {
       "parse-render": {
         "source": "closure/year-month-text.d",
-        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       },
       "arithmetic": {
         "source": "closure/year-month-arithmetic.d",
-        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       }
     },
     "flint.java.time.temporal.chronounit": {
       "duration": {
         "source": "closure/chrono-unit-duration.d",
-        "leaves": ["flint.java.time", "flint.java.time.format", "flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.time", "flint.java.time.format", "flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       },
       "name": {
@@ -52,7 +52,7 @@
     "flint.java.time.temporal.chronofield": {
       "range": {
         "source": "closure/chrono-field-range.d",
-        "leaves": ["flint.java.time.temporal.valuerange", "flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.time.temporal.valuerange", "flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       },
       "name": {
@@ -69,19 +69,19 @@
     "flint.java.time.temporal.valuerange": {
       "bounds": {
         "source": "closure/value-range.d",
-        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       },
       "display": {
         "source": "closure/value-range-display.d",
-        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       }
     },
     "flint.java.time.period": {
       "parse-render": {
         "source": "closure/period.d",
-        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+        "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.format", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
         "data": []
       }
     }

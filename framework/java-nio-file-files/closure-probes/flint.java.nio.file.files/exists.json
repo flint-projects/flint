@@ -11,7 +11,9 @@
     "flint.java.lang.system",
     "flint.java.nio.charset",
     "flint.java.nio.file.attribute.filetime",
-    "flint.java.util.concurrent"
+    "flint.java.util.concurrent",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception"
   ],
   "source": "closure/files_exists.d"
 }

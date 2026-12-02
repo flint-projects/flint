@@ -9,7 +9,9 @@
     "flint.java.lang.internal.threadlocalprovider",
     "flint.java.lang.sys.threadtable",
     "flint.java.nativethreadlocal",
-    "flint.java.lang.long_"
+    "flint.java.lang.long_",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception"
   ],
   "data": []
 }

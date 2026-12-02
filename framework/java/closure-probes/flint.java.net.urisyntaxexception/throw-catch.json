@@ -4,7 +4,9 @@
     "flint.java.lang",
     "flint.java.lang.long_",
     "flint.java.lang.nullpointerexception",
-    "flint.java.lang.runtimeexception"
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception"
   ],
   "source": "closure/urisyntaxexception.d"
 }

@@ -13,10 +13,18 @@ static immutable string[2][] canonicalNames = [
         "flint.java.lang.illegalmonitorstateexception.IllegalMonitorStateException",
         "flint.java.lang.IllegalMonitorStateException"
     ],
+    [
+        "flint.java.lang.indexoutofboundsexception.IndexOutOfBoundsException",
+        "flint.java.lang.IndexOutOfBoundsException"
+    ],
     ["flint.java.lang.interruptedexception.InterruptedException", "flint.java.lang.InterruptedException"],
     ["flint.java.lang.nullpointerexception.NullPointerException", "flint.java.lang.NullPointerException"],
     ["flint.java.lang.runtimeexception.IllegalArgumentException", "flint.java.lang.IllegalArgumentException"],
     ["flint.java.lang.runtimeexception.IllegalStateException", "flint.java.lang.IllegalStateException"],
     ["flint.java.lang.runtimeexception.RuntimeException", "flint.java.lang.RuntimeException"],
+    [
+        "flint.java.lang.unsupportedoperationexception.UnsupportedOperationException",
+        "flint.java.lang.UnsupportedOperationException"
+    ],
 ];
 // dfmt on

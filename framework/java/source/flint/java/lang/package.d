@@ -22,6 +22,7 @@ public import flint.java.lang.double_ : Double;
 public import flint.java.lang.error : AssertionError, Error_;
 public import flint.java.lang.float_ : Float;
 public import flint.java.lang.illegalmonitorstateexception : IllegalMonitorStateException;
+public import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 public import flint.java.lang.integer : Integer;
 public import flint.java.lang.interruptedexception : InterruptedException;
 public import flint.java.lang.long_ : Long;
@@ -34,6 +35,7 @@ public import flint.java.lang.stringbuffer : StringBuffer;
 public import flint.java.lang.system : System;
 public import flint.java.lang.thread : Thread;
 public import flint.java.lang.throwable : addSuppressed, collateralNext, getSuppressed;
+public import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 public import flint.java.lang.inheritablethreadlocal : InheritableThreadLocal;
 public import flint.java.lang.threadlocal : ThreadLocal;
 
@@ -49,12 +51,6 @@ package(flint) import flint.java.lang.character.decimaldigits : javaDecimalDigit
 // ---------------------------------------------------------------------------------------------------------------
 // Exceptions (R8)
 
-/// Thrown when an operation is not supported, such as a write to an unmodifiable collection.
-class UnsupportedOperationException : RuntimeException
-{
-    mixin JavaExceptionConstructors;
-}
-
 /// Thrown when a cast is not possible.
 class ClassCastException : RuntimeException
 {
@@ -65,40 +61,6 @@ class ClassCastException : RuntimeException
 class ArithmeticException : RuntimeException
 {
     mixin JavaExceptionConstructors;
-}
-
-/// Thrown when an index is out of range.
-class IndexOutOfBoundsException : RuntimeException
-{
-    /// No message.
-    this() pure nothrow
-    {
-        super();
-    }
-
-    /// `message`, with a cause that can still be initialized.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
-    {
-        super(message, file, line);
-    }
-
-    /// `message` and an initialized `cause`.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
-    {
-        super(message, cause, file, line);
-    }
-
-    /// Select the cause overload when the caller supplies a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
-    {
-        this(message, cast(Throwable) null, file, line);
-    }
-
-    /// Java's `IndexOutOfBoundsException(int index)`: "Index out of range: " and the index.
-    this(long index, string file = __FILE__, size_t line = __LINE__) pure nothrow
-    {
-        super("Index out of range: " ~ decimal(index), file, line);
-    }
 }
 
 /// Thrown when a string cannot be converted to a number.

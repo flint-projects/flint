@@ -6,7 +6,9 @@
         "leaves": [
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/character-ascii-lower.d"
       },
@@ -17,7 +19,9 @@
         "leaves": [
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/character-category.d"
       },
@@ -28,7 +32,9 @@
         "leaves": [
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/character-lower.d"
       }
@@ -51,7 +57,9 @@
           "flint.java.lang.system",
           "flint.java.nio.charset",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/bytearray-input.d"
       }
@@ -72,7 +80,9 @@
           "flint.java.lang.character.decimaldigits",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/integer.d"
       },
@@ -83,7 +93,9 @@
           "flint.java.lang.character.decimaldigits",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/long.d"
       },
@@ -112,7 +124,9 @@
           "flint.java.util.internal.formatter_unicode",
           "flint.java.util.internal.gregorian",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/string-format.d"
       },
@@ -121,7 +135,9 @@
         "leaves": [
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/string-hash.d"
       },
@@ -142,7 +158,9 @@
           "flint.java.lang",
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/array-index.d"
       }
@@ -161,7 +179,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/error_leaf.d"
       }
@@ -173,7 +193,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/illegalmonitorstateexception_leaf.d"
       }
@@ -185,7 +207,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/interruptedexception_leaf.d"
       }
@@ -196,7 +220,9 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/nullpointerexception_leaf.d"
       }
@@ -207,7 +233,9 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/runtimeexception_leaf.d"
       }
@@ -219,7 +247,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/throwable-suppression.d"
       }
@@ -232,7 +262,9 @@
           "flint.java.lang.error",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/virtualmachineerror_leaf.d"
       }
@@ -245,7 +277,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.net.urisyntaxexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/uri.d"
       }
@@ -257,7 +291,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/charset.d"
       }
@@ -276,7 +312,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/sql-exception.d"
       }
@@ -289,7 +327,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.time.format",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/localdate.d"
       }
@@ -302,7 +342,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.time",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/time-format.d"
       }
@@ -314,7 +356,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/arraylist.d"
       },
@@ -324,7 +368,9 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/hashmap.d"
       },
@@ -334,7 +380,9 @@
           "flint.java.lang",
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/optional.d"
       }
@@ -350,7 +398,9 @@
           "flint.java.util.internal.gregorian",
           "flint.java.util.timezone",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/calendar.d"
       }
@@ -361,7 +411,9 @@
         "leaves": [
           "flint.java.lang.runtimeexception",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/time-unit.d"
       }
@@ -395,7 +447,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.time",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/date.d"
       }
@@ -407,7 +461,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.util",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/descriptors.d"
       }
@@ -438,7 +494,9 @@
           "flint.java.util.internal.formatter_unicode",
           "flint.java.util.internal.gregorian",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/formatter.d"
       }
@@ -458,7 +516,9 @@
           "flint.java.lang.long_",
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
-          "flint.java.util"
+          "flint.java.util",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/stream.d"
       }
@@ -471,7 +531,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.time",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/timezone.d"
       }
@@ -483,7 +545,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.sql",
           "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/datasource.d"
       }

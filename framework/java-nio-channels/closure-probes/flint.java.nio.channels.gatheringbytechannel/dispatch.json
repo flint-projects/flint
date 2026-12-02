@@ -1,5 +1,5 @@
 {
   "source": "closure/gathering_byte_channel.d",
-  "leaves": ["flint.java.io.closeable", "flint.java.lang", "flint.java.nio.bytebuffer", "flint.java.nio.channels.channel", "flint.java.nio.channels.writablebytechannel", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_"],
+  "leaves": ["flint.java.io.closeable", "flint.java.lang", "flint.java.nio.bytebuffer", "flint.java.nio.channels.channel", "flint.java.nio.channels.writablebytechannel", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
   "data": []
 }

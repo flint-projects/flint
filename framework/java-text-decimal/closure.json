@@ -9,7 +9,9 @@
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
           "flint.java.text.internal.decimalformatsymbols",
-          "flint.java.util"
+          "flint.java.util",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/decimal-formats-symbols.d"
       }
@@ -31,7 +33,9 @@
           "flint.java.text.internal.decimalfixedbinary",
           "flint.java.text.internal.decimalformatsymbols",
           "flint.java.text.internal.decimalpattern",
-          "flint.java.util"
+          "flint.java.util",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/decimal-format.d"
       }

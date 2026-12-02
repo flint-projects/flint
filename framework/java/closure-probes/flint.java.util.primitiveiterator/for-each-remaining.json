@@ -6,7 +6,9 @@
     "flint.java.lang.runtimeexception",
     "flint.java.lang.long_",
     "flint.java.util",
-    "flint.java.util.function_.intconsumer"
+    "flint.java.util.function_.intconsumer",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception"
   ],
   "source": "closure/primitiveiterator.d"
 }

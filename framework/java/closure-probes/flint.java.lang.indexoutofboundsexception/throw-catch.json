@@ -1,0 +1,11 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.long_",
+    "flint.java.lang.unsupportedoperationexception"
+  ],
+  "source": "closure/indexoutofboundsexception_leaf.d"
+}

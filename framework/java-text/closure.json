@@ -9,7 +9,9 @@
           "flint.java.util",
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/message-format.d"
       }
@@ -27,7 +29,9 @@
           "flint.java.util.timezone",
           "flint.java.lang.nullpointerexception",
           "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.unsupportedoperationexception"
         ],
         "source": "closure/date-format.d"
       }

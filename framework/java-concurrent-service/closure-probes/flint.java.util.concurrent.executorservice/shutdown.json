@@ -17,7 +17,9 @@
     "flint.java.util.concurrent.rejectedexecutionexception",
     "flint.java.lang.nullpointerexception",
     "flint.java.lang.runtimeexception",
-    "flint.java.lang.long_"
+    "flint.java.lang.long_",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception"
   ],
   "data": []
 }

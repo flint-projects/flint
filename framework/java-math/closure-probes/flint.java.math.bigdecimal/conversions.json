@@ -19,7 +19,9 @@
     "flint.java.math.internal.limbs",
     "flint.java.math.internal.products",
     "flint.java.math.internal.radix",
-    "flint.java.math.internal.radixparse"
+    "flint.java.math.internal.radixparse",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception"
   ],
   "data": []
 }

@@ -1,5 +1,5 @@
 {
   "source": "bench/source/app.d",
-  "leaves": ["flint.java.lang", "flint.java.internal.integers", "flint.java.lang.integer", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.util.enumset", "flint.java.lang.long_"],
+  "leaves": ["flint.java.lang", "flint.java.internal.integers", "flint.java.lang.integer", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.util.enumset", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
   "data": []
 }
