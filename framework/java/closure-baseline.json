@@ -2688,6 +2688,22 @@
         "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util",
         "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util.date"
       ]
+    },
+    "java-util-primitiveiterator-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. The PrimitiveIterator probe declares its real imports (flint.java.lang and its exception leaves, flint.java.util and the IntConsumer leaf); the listed modules are the known flint.java.lang module metadata debt, not real imports (playbook B-127). Drop this whole group when the first-object/compile-scope model stops carrying module records.",
+      "violations": [
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|O3|undeclared module records flint.java.character",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|O3|undeclared module records flint.java.sql",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|O3|undeclared module records flint.java.time",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|O3|undeclared module records flint.java.time.format",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|O3|undeclared module records flint.java.util.date",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|Oz|undeclared module records flint.java.character",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|Oz|undeclared module records flint.java.sql",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|Oz|undeclared module records flint.java.time",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|Oz|undeclared module records flint.java.time.format",
+        "link|java|flint.java.util.primitiveiterator|for-each-remaining|Oz|undeclared module records flint.java.util.date"
+      ]
     }
   }
 }

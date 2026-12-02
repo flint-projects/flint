@@ -2,6 +2,9 @@
   "data": [],
   "leaves": [
     "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_",
     "flint.java.util",
     "flint.java.util.function_.intconsumer"
   ],
