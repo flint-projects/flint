@@ -5,6 +5,9 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
+          "flint.java.lang.long_",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.runtimeexception",
           "flint.java.text.internal.decimalformatsymbols",
           "flint.java.util"
         ],
@@ -17,6 +20,9 @@
         "leaves": [
           "flint.java.internal.math.fdbiginteger",
           "flint.java.lang",
+          "flint.java.lang.long_",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.runtimeexception",
           "flint.java.text.decimalformatsymbols",
           "flint.java.text.internal.binarydecimal",
           "flint.java.text.internal.decimaldigitlist",
