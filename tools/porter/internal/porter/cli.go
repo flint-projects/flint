@@ -536,10 +536,10 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		}
 	}()
 	var helper, cache, render, renderEach, project, jsonPath, output string
-	var emit, only, probes []string
+	var emit, only, probes, newPackages, syncPackages []string
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
-	var compare, yield, inPlace, strip, predict bool
+	var compare, yield, inPlace, strip, predict, dryRun bool
 	modes := 0
 	fail := func(msg string) int {
 		fmt.Fprint(stderr, usage)
@@ -552,7 +552,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		takes := map[string]*string{"--helper": &helper, "--cache": &cache, "--render": &render,
 			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
 			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage}
-		if ptr, ok := takes[name]; ok || name == "--emit" || name == "--only" || name == "--probes" {
+		multi := name == "--emit" || name == "--only" || name == "--probes" || name == "--new-packages" ||
+			name == "--sync-packages"
+		if ptr, ok := takes[name]; ok || multi {
 			if !inline {
 				if i+1 >= len(args) {
 					return fail("argument " + name + ": expected one argument")
@@ -567,6 +569,10 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				only = append(only, value)
 			case "--probes":
 				probes = append(probes, value)
+			case "--new-packages":
+				newPackages = append(newPackages, value)
+			case "--sync-packages":
+				syncPackages = append(syncPackages, value)
 			default:
 				*ptr = value
 			}
@@ -587,6 +593,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			strip = true
 		case "--predict":
 			predict = true
+		case "--dry-run":
+			dryRun = true
 		default:
 			return fail("unrecognized arguments: " + a)
 		}
@@ -601,6 +609,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		}
 		fmt.Fprintf(stdout, "%d probes written\n", n)
 		return 0
+	}
+	if len(syncPackages) > 0 {
+		return SyncPackagesMain(root, SyncOptions{Packages: syncPackages, Audit: settleReport}, stdout, stderr)
 	}
 	if settle != "" {
 		if settleReport == "" {
@@ -619,7 +630,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		fmt.Fprintf(stdout, "%d probe records updated, %d module-record rows\n", changed, len(rows))
 		return 0
 	}
-	for _, on := range []bool{compare, render != "", yield, len(emit) > 0, renderEach != ""} {
+	for _, on := range []bool{compare, render != "", yield, len(emit) > 0, renderEach != "", len(newPackages) > 0} {
 		if on {
 			modes++
 		}
@@ -645,6 +656,10 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	u.Predict = predict && yield
 	u.Project = project
 	p := &Porter{U: u, Helper: NewHelper(helper), Repo: NewRepo(root)}
+	if len(newPackages) > 0 {
+		return NewPackagesMain(u, p.Helper, root, NewPackagesOptions{Prefixes: newPackages, DryRun: dryRun}, stdout,
+			stderr)
+	}
 	if len(emit) > 0 {
 		if !pipeline && (output != "") == inPlace {
 			return fail("--emit needs exactly one of --output DIR and --in-place")
