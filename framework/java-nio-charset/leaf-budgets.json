@@ -21,7 +21,7 @@
     "template_compile": "separate"
   },
   "flint.java.nio.charset.coderresult": {
-    "incremental_linked_bytes": 2588,
+    "incremental_linked_bytes": 2740,
     "template_instances": 522,
     "control": "tools/jdk-closure-controls/runtime-exception.d",
     "template_compile": "separate"

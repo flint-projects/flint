@@ -1,11 +1,11 @@
 {
   "flint.java.fiber": {
-    "incremental_linked_bytes": 2112,
+    "incremental_linked_bytes": 2256,
     "template_instances": 318,
     "control": "framework/java-fiber/closure/install-control.d"
   },
   "flint.java.fiberthreadidentity": {
-    "incremental_linked_bytes": 2253,
+    "incremental_linked_bytes": 2397,
     "template_instances": 292,
     "control": "framework/java-fiber/closure/install-control.d"
   }

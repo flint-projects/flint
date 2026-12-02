@@ -6,7 +6,7 @@
     "template_compile": "separate"
   },
   "flint.java.nio.bufferunderflowexception": {
-    "incremental_linked_bytes": 712,
+    "incremental_linked_bytes": 720,
     "template_instances": 490,
     "control": "tools/jdk-closure-controls/runtime-exception.d",
     "template_compile": "separate"
@@ -21,7 +21,7 @@
     "template_instances": 2
   },
   "flint.java.nio.invalidmarkexception": {
-    "incremental_linked_bytes": 687,
+    "incremental_linked_bytes": 695,
     "template_instances": 490,
     "control": "tools/jdk-closure-controls/illegal-state-exception.d",
     "template_compile": "separate"

@@ -24,6 +24,16 @@
     "incremental_linked_bytes": 916,
     "template_instances": 37
   },
+  "flint.java.lang.indexoutofboundsexception": {
+    "control": "tools/jdk-closure-controls/runtime-exception.d",
+    "incremental_linked_bytes": 2904,
+    "template_instances": 73
+  },
+  "flint.java.lang.unsupportedoperationexception": {
+    "control": "tools/jdk-closure-controls/runtime-exception.d",
+    "incremental_linked_bytes": 889,
+    "template_instances": 37
+  },
   "flint.java.lang.runtimeexception": {
     "control": "tools/jdk-closure-controls/d-exception.d",
     "incremental_linked_bytes": 6926,
