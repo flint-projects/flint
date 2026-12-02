@@ -30,6 +30,10 @@ unittest
     auto decodeCharset = collectException!NullPointerException(URLDecoder.decode(absent, Charset.init));
     assert(encodeCharset !is null && encodeCharset.msg == "charset");
     assert(decodeCharset !is null && decodeCharset.msg == "Charset");
+    // Objects.requireNonNull leaves the cause open, so exactly one initCause succeeds.
+    auto cause = new IllegalArgumentException("cause");
+    assert(encodeCharset.getCause() is null && encodeCharset.initCause(cause) is encodeCharset);
+    assert(decodeCharset.getCause() is null && decodeCharset.initCause(cause) is decodeCharset);
     assertThrown!UnsupportedEncodingException(URLEncoder.encode(absent, "not-a-real-charset"));
     assertThrown!UnsupportedEncodingException(URLDecoder.decode(absent, "not-a-real-charset"));
 }

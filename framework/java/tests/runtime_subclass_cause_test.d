@@ -1,6 +1,8 @@
 module flint.java.runtime_subclass_cause_test;
 
 import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+import flint.java.lang.negativearraysizeexception : NegativeArraySizeException;
 import flint.java.nio.charset : IllegalCharsetNameException, UnsupportedCharsetException;
 import flint.java.time : DateTimeException;
 import flint.java.util : ConcurrentModificationException, NoSuchElementException;
@@ -76,4 +78,21 @@ unittest
 unittest
 {
     checkOpenCause(new MissingFormatArgumentException("%s"));
+}
+
+@("ArrayIndexOutOfBoundsException cause initialization")
+unittest
+{
+    checkOpenCause(new ArrayIndexOutOfBoundsException("boom"));
+    checkOpenCause(new ArrayIndexOutOfBoundsException(5));
+    checkFixedCause(new ArrayIndexOutOfBoundsException("boom", null), null);
+    auto cause = new IllegalArgumentException("cause");
+    checkFixedCause(new ArrayIndexOutOfBoundsException("boom", cause), cause);
+}
+
+@("NegativeArraySizeException cause initialization")
+unittest
+{
+    checkOpenCause(new NegativeArraySizeException("-1"));
+    checkOpenCause(new NegativeArraySizeException());
 }

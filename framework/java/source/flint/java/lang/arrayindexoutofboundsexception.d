@@ -50,16 +50,28 @@ class ArrayIndexOutOfBoundsException : IndexOutOfBoundsException
         super();
     }
 
-    /// `message`, and optionally a `cause`.
-    this(string message, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// `message`, with a cause that can still be initialized.
+    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(message, file, line);
+    }
+
+    /// `message` and an initialized `cause`, including an explicit null.
+    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
+    }
+
+    /// Select the cause overload when the caller supplies a null literal.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
     }
 
     /// Java's `ArrayIndexOutOfBoundsException(int index)`: "Array index out of range: " and the index.
     this(int index, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super("Array index out of range: " ~ decimal(index), null, file, line);
+        super("Array index out of range: " ~ decimal(index), file, line);
     }
 
     /++

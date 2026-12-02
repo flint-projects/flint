@@ -39,5 +39,5 @@ bool isSingleByte(Mode mode) pure nothrow @nogc
 
 pragma(inline, false) noreturn throwNullArgument(string message, string file = __FILE__, size_t line = __LINE__) pure
 {
-    throw new NullPointerException(message, null, file, line);
+    throw new NullPointerException(message, file, line);
 }
