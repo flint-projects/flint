@@ -2420,7 +2420,7 @@
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
-    "incremental_linked_bytes": 23003,
+    "incremental_linked_bytes": 25707,
     "template_instances": 623
    },
    "provisional": [
