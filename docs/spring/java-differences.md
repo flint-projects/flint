@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,661 | 1,085 | 0 | 1,957 | 12,718 |
+| framework | openjdk@21.0.13 | 2,688 | 1,120 | 0 | 1,957 | 12,656 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 551 | 33 | 0 | 88 | 11,741 |
@@ -304,11 +304,20 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.util.Deque#peekLast()` | `flint.java.util.deque.Deque.peekLast` | An empty deque yields T.init. |
 | framework | `java.util.Deque#pollFirst()` | `flint.java.util.deque.Deque.pollFirst` | An empty deque yields T.init. |
 | framework | `java.util.Deque#pollLast()` | `flint.java.util.deque.Deque.pollLast` | An empty deque yields T.init. |
+| framework | `java.util.DuplicateFormatFlagsException#getMessage()` | `flint.java.util.formatter.DuplicateFormatFlagsException.getMessage` | Inherits RuntimeException.getMessage; the duplicate flag is recorded in the constructor. |
+| framework | `java.util.FormatFlagsConversionMismatchException#getMessage()` | `flint.java.util.formatter.FormatFlagsConversionMismatchException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
+| framework | `java.util.IllegalFormatCodePointException#getMessage()` | `flint.java.util.formatter.IllegalFormatCodePointException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
+| framework | `java.util.IllegalFormatConversionException#getMessage()` | `flint.java.util.formatter.IllegalFormatConversionException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
+| framework | `java.util.IllegalFormatFlagsException#getMessage()` | `flint.java.util.formatter.IllegalFormatFlagsException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
+| framework | `java.util.IllegalFormatPrecisionException#getMessage()` | `flint.java.util.formatter.IllegalFormatPrecisionException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
+| framework | `java.util.IllegalFormatWidthException#getMessage()` | `flint.java.util.formatter.IllegalFormatWidthException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
 | framework | `java.util.List#sort(Comparator)` | `flint.java.util.List.sort` | When a comparison throws, the list still holds every element and equal elements keep their order. Java leaves the order unspecified; Temurin 21 keeps every element below 32 elements and can lose elements from larger lists (TimSort merges). |
+| framework | `java.util.MissingFormatWidthException#getMessage()` | `flint.java.util.formatter.MissingFormatWidthException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
 | framework | `java.util.PriorityQueue#peek()` | `flint.java.util.priorityqueue.PriorityQueue.peek` | An empty queue yields T.init. |
 | framework | `java.util.PriorityQueue#poll()` | `flint.java.util.priorityqueue.PriorityQueue.poll` | An empty queue yields T.init. |
 | framework | `java.util.Queue#peek()` | `flint.java.util.queue.Queue.peek` | An empty queue yields T.init, as Map.get does for a missing key. |
 | framework | `java.util.Queue#poll()` | `flint.java.util.queue.Queue.poll` | An empty queue yields T.init, as Map.get does for a missing key. |
+| framework | `java.util.UnknownFormatFlagsException#getMessage()` | `flint.java.util.formatter.UnknownFormatFlagsException.getMessage` | Inherits RuntimeException.getMessage; the constructor records the diagnostic. |
 | framework | `java.util.regex.Pattern` | `flint.java.util.regex.Pattern` | Under R26, a null expression or input slice counts as empty text. Java throws NullPointerException. |
 | framework | `org.springframework.core.convert.support.DefaultConversionService#addDefaultConverters(ConverterRegistry)` | `flint.core.convert.support.DefaultConversionService.addDefaultConverters` | The package-private CharacterToNumberFactory is represented in the erased numeric converter for char and wchar code units. |
 | framework | `org.springframework.core.convert.support.DefaultConversionService#getSharedInstance()` | `flint.core.convert.support.DefaultConversionService.getSharedInstance` | Returns a fresh default conversion service on each call. Flint keeps no mutable module-level state (ADR-030 section 4). |
@@ -3195,11 +3204,21 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.Deque#removeFirstOccurrence(Object)` | `flint.java.util.deque.Deque.removeFirstOccurrence` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Deque#removeLastOccurrence(Object)` | `flint.java.util.deque.Deque.removeLastOccurrence` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Deque#reversed()` | `flint.java.util.deque.Deque.reversed` | [R10](api-mapping.md#r10-streams-and-collections) | Returns a live Deque view; SequencedCollection is deferred. |
+| `java.util.DuplicateFormatFlagsException` | `flint.java.util.formatter.DuplicateFormatFlagsException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. A null flag slice counts as empty under R26. |
+| `java.util.DuplicateFormatFlagsException#<init>(String)` | `flint.java.util.formatter.DuplicateFormatFlagsException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.EnumSet` | `flint.java.util.enumset.EnumSet` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.enumset. Java's Class<E> token becomes the EnumSet!E template parameter (R4). AbstractSet is deferred to sol-jdk-core's collections design, so the class derives from AbstractCollection and Set and is reparented when AbstractSet lands. |
 | `java.util.EnumSet#allOf(Class)` | `flint.java.util.enumset.EnumSet.allOf` | [R4](api-mapping.md#r4-classt-parameters) |  |
 | `java.util.EnumSet#noneOf(Class)` | `flint.java.util.enumset.EnumSet.noneOf` | [R4](api-mapping.md#r4-classt-parameters) |  |
 | `java.util.EnumSet#of(E,E...)` | `flint.java.util.enumset.EnumSet.of` | [R7](api-mapping.md#r7-overloads) |  |
 | `java.util.EnumSet#of(E...)` | `flint.java.util.enumset.EnumSet.of` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.util.Enumeration` | `flint.java.util.enumeration.Enumeration` | [R1](api-mapping.md#r1-packages-and-names), [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | Import the generic interface from its direct Java leaf. |
+| `java.util.Enumeration#asIterator()` | `flint.java.util.enumeration.Enumeration.asIterator` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | Implementors can mix in Enumeration.Defaults for the Java default. The method delegates to the existing enumeration and returns the canonical Iterator. |
+| `java.util.EventListener` | `flint.java.util.eventlistener.EventListener` | [R1](api-mapping.md#r1-packages-and-names) | Import the marker from its direct Java leaf. |
+| `java.util.EventObject` | `flint.java.util.eventobject.EventObject` | [R1](api-mapping.md#r1-packages-and-names) | Import the event base from its direct Java leaf. Java serialization is excluded from the JDK port. |
+| `java.util.EventObject#toString()` | `flint.java.util.eventobject.EventObject.toString` | [R1](api-mapping.md#r1-packages-and-names), [R11](api-mapping.md#r11-object-identity-and-equality) | Uses the runtime D class name in the same [source=...] layout and dispatches the source's toString. |
+| `java.util.FormatFlagsConversionMismatchException` | `flint.java.util.formatter.FormatFlagsConversionMismatchException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. A null flag slice counts as empty under R26. The conversion is a UTF-16 code unit; a lone surrogate displays as U+FFFD under R14. |
+| `java.util.FormatFlagsConversionMismatchException#<init>(String,char)` | `flint.java.util.formatter.FormatFlagsConversionMismatchException.this` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.FormatFlagsConversionMismatchException#getConversion()` | `flint.java.util.formatter.FormatFlagsConversionMismatchException.getConversion` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.util.HashMap#containsKey(Object)` | `flint.java.util.HashMap.containsKey` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.HashMap#containsValue(Object)` | `flint.java.util.HashMap.containsValue` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.HashMap#get(Object)` | `flint.java.util.HashMap.get` | [R23](api-mapping.md#r23-object-typed-values) |  |
@@ -3233,8 +3252,16 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.HexFormat#withDelimiter(String)` | `flint.java.util.hexformat.HexFormat.withDelimiter` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.HexFormat#withPrefix(String)` | `flint.java.util.hexformat.HexFormat.withPrefix` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.HexFormat#withSuffix(String)` | `flint.java.util.hexformat.HexFormat.withSuffix` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.IllegalFormatCodePointException` | `flint.java.util.formatter.IllegalFormatCodePointException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. |
 | `java.util.IllegalFormatConversionException` | `flint.java.util.formatter.IllegalFormatConversionException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. |
+| `java.util.IllegalFormatConversionException#getConversion()` | `flint.java.util.formatter.IllegalFormatConversionException.getConversion` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.util.IllegalFormatException` | `flint.java.util.formatter.IllegalFormatException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. |
+| `java.util.IllegalFormatFlagsException` | `flint.java.util.formatter.IllegalFormatFlagsException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. A null flag slice counts as empty under R26. |
+| `java.util.IllegalFormatFlagsException#<init>(String)` | `flint.java.util.formatter.IllegalFormatFlagsException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.IllegalFormatPrecisionException` | `flint.java.util.formatter.IllegalFormatPrecisionException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. |
+| `java.util.IllegalFormatWidthException` | `flint.java.util.formatter.IllegalFormatWidthException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. |
+| `java.util.InputMismatchException` | `flint.java.util.inputmismatchexception.InputMismatchException` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | An empty detail string is treated as absent. Java preserves an explicitly empty detail (R26). Import from flint.java.util.inputmismatchexception while the canonical NoSuchElementException is declared in the util aggregate (R1). |
+| `java.util.InputMismatchException#<init>(String)` | `flint.java.util.inputmismatchexception.InputMismatchException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.List#indexOf(Object)` | `flint.java.util.List.indexOf` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.List#lastIndexOf(Object)` | `flint.java.util.List.lastIndexOf` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.List#of(E...)` | `flint.java.util.List.of` | [R7](api-mapping.md#r7-overloads) |  |
@@ -3261,6 +3288,8 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.Map.Entry` | `flint.java.util.MapEntry` | [R13](api-mapping.md#r13-nested-and-inner-classes) | Hoisted to MapEntry and exposed through Map.Entry as an alias. |
 | `java.util.MissingFormatArgumentException` | `flint.java.util.formatter.MissingFormatArgumentException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. A null format specifier slice counts as empty under R26. |
 | `java.util.MissingFormatArgumentException#<init>(String)` | `flint.java.util.formatter.MissingFormatArgumentException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.MissingFormatWidthException` | `flint.java.util.formatter.MissingFormatWidthException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. A null specifier slice counts as empty under R26. |
+| `java.util.MissingFormatWidthException#<init>(String)` | `flint.java.util.formatter.MissingFormatWidthException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.Objects#equals(Object,Object)` | `flint.java.util.Objects.equals` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Objects#hash(Object...)` | `flint.java.util.Objects.hash` | [R7](api-mapping.md#r7-overloads) |  |
 | `java.util.Objects#hashCode(Object)` | `flint.java.util.Objects.hashCode` | [R23](api-mapping.md#r23-object-typed-values) |  |
@@ -3277,7 +3306,14 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.PriorityQueue#removeIf(Predicate)` | `flint.java.util.priorityqueue.PriorityQueue.removeIf` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.PriorityQueue#retainAll(Collection)` | `flint.java.util.priorityqueue.PriorityQueue.retainAll` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.PriorityQueue#toArray()` | `flint.java.util.priorityqueue.PriorityQueue.toArray` | [R23](api-mapping.md#r23-object-typed-values) |  |
-| `java.util.Properties#setProperty(String,String)` | `flint.java.util.Properties.setProperty` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.Properties` | `flint.java.util.Properties` | [R26](api-mapping.md#r26-null-arrays) | A null string slice passed as a property key or as a value to setProperty counts as empty. |
+| `java.util.Properties#getProperty(String)` | `flint.java.util.Properties.getProperty` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.Properties#getProperty(String,String)` | `flint.java.util.Properties.getProperty` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.Properties#list(PrintWriter)` | `flint.java.util.Properties.list` | [R14](api-mapping.md#r14-strings-and-text) | Java's Hashtable order is unspecified; entries render in insertion order. A value over 40 UTF-16 units is cut to 37 units plus "...", with a surviving lone surrogate as U+FFFD. |
+| `java.util.Properties#load(InputStream)` | `flint.java.util.Properties.load` | [R14](api-mapping.md#r14-strings-and-text) | Decodes ISO-8859-1 and leaves the stream open. An isolated UTF-16 surrogate escape becomes U+FFFD in the D UTF-8 string. |
+| `java.util.Properties#setProperty(String,String)` | `flint.java.util.Properties.setProperty` | [R23](api-mapping.md#r23-object-typed-values), [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.Properties#store(OutputStream,String)` | `flint.java.util.Properties.store` | [R8](api-mapping.md#r8-exceptions), [R14](api-mapping.md#r14-strings-and-text) | Writes ISO-8859-1 bytes and leaves the stream open. D has no checked IOException (D-8). |
+| `java.util.Properties#store(Writer,String)` | `flint.java.util.Properties.store` | [R8](api-mapping.md#r8-exceptions), [R14](api-mapping.md#r14-strings-and-text) | D has no checked IOException (D-8). The date comment uses the default time-zone (UTC). |
 | `java.util.Queue` | `flint.java.util.queue.Queue` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.queue while the java.util aggregate is being split. |
 | `java.util.Random#nextBytes(byte[])` | `flint.java.util.random.random.Random.nextBytes` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.Set#of(E...)` | `flint.java.util.Set.of` | [R7](api-mapping.md#r7-overloads) |  |
@@ -3290,6 +3326,12 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.StringJoiner#length()` | `flint.java.util.stringjoiner.StringJoiner.length` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.util.StringJoiner#setEmptyValue(CharSequence)` | `flint.java.util.stringjoiner.StringJoiner.setEmptyValue` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.StringJoiner#toString()` | `flint.java.util.stringjoiner.StringJoiner.toString` | [R11](api-mapping.md#r11-object-identity-and-equality), [R14](api-mapping.md#r14-strings-and-text) |  |
+| `java.util.StringTokenizer` | `flint.java.util.stringtokenizer.StringTokenizer` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Import the leaf flint.java.util.stringtokenizer. Positions are UTF-8 offsets and delimiters match whole code points. A null string or delimiter set counts as empty under R26, where Java throws NullPointerException. |
+| `java.util.StringTokenizer#<init>(String)` | `flint.java.util.stringtokenizer.StringTokenizer.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.StringTokenizer#<init>(String,String)` | `flint.java.util.stringtokenizer.StringTokenizer.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.StringTokenizer#<init>(String,String,boolean)` | `flint.java.util.stringtokenizer.StringTokenizer.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.StringTokenizer#nextElement()` | `flint.java.util.stringtokenizer.StringTokenizer.nextElement` | [R23](api-mapping.md#r23-object-typed-values) | Returns the String token as Any. |
+| `java.util.StringTokenizer#nextToken(String)` | `flint.java.util.stringtokenizer.StringTokenizer.nextToken` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.UUID` | `flint.java.util.uuid.UUID` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.uuid; flint.java.util does not re-export it until the JDK aggregate exists. |
 | `java.util.UUID#equals(Object)` | `flint.java.util.uuid.UUID.equals` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.util.UUID#hashCode()` | `flint.java.util.uuid.UUID.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
@@ -3297,6 +3339,8 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.UUID#version()` | `flint.java.util.uuid.UUID.version_` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) |  |
 | `java.util.UnknownFormatConversionException` | `flint.java.util.formatter.UnknownFormatConversionException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. A null conversion slice counts as empty under R26. |
 | `java.util.UnknownFormatConversionException#<init>(String)` | `flint.java.util.formatter.UnknownFormatConversionException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.UnknownFormatFlagsException` | `flint.java.util.formatter.UnknownFormatFlagsException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. A null flag slice counts as empty under R26. |
+| `java.util.UnknownFormatFlagsException#<init>(String)` | `flint.java.util.formatter.UnknownFormatFlagsException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 
 #### java.util.concurrent
 
@@ -11695,7 +11739,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.time.format | 130 | 0 |
 | java.time.temporal | 113 | 0 |
 | java.time.zone | 14 | 0 |
-| java.util | 1,772 | 0 |
+| java.util | 1,710 | 0 |
 | java.util.concurrent | 1,139 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
 | java.util.concurrent.locks | 197 | 0 |
@@ -12890,7 +12934,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.util.PriorityQueue#<init>(SortedSet)` | 2 | SortedSet is not ported, so the sorted-set constructor waits for the sorted-collection hierarchy. |
 | framework | `java.util.PriorityQueue#spliterator()` | 2 | Flint has no Spliterator in the collection contract; Collection.stream() derives a Stream from toArray(). |
 | framework | `java.util.PriorityQueue#toArray(T[])` | 2 | D's Collection.toArray() already returns a fresh T[]; the runtime-typed array copy of Java's toArray(T[]) has no D equivalent. |
-| framework | `java.util.Properties#load(InputStream)` | 2 | The legacy byte-stream overload treats the input as UTF-8. Java Properties.load(InputStream) decodes ISO-8859-1 and leaves the stream open. |
 | framework | `java.util.Random` | 2 | The seeded constructor and core generator methods (setSeed, next, nextBytes, nextInt, nextLong, nextBoolean, nextFloat, nextDouble) are available. The default constructor, bounded draws, nextGaussian, RandomGenerator interface and streams are deferred. |
 | framework | `java.util.Scanner#<init>(Readable)` | 2 | The Readable constructor awaits the interface's cross-package placement. Its method takes a java.nio CharBuffer. Revisit after the compile-scope decision on 2026-11-27. |
 | framework | `java.util.SplittableRandom` | 2 | The seeded constructor, split(), split(SplittableGenerator), nextInt(), nextLong() and nextBytes(byte[]) are available at flint.java.util.splittablerandom.SplittableRandom, which implements RandomGenerator.SplittableGenerator with Java's isDeprecated, nextBoolean, nextFloat and nextDouble defaults. The default constructor and the stream methods (splits, ints, longs, doubles) are deferred. |
