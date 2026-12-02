@@ -94,22 +94,22 @@ interface UserDetailsChecker
 /// Thrown when a user cannot be found.
 class UsernameNotFoundException : AuthenticationException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 
     /// For the user named `username`.
