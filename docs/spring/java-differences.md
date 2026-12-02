@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,211 | 809 | 0 | 1,957 | 13,444 |
+| framework | openjdk@21.0.13 | 2,226 | 824 | 0 | 1,957 | 13,414 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 553 | 31 | 0 | 88 | 11,741 |
@@ -2643,18 +2643,23 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.nio.channels.AlreadyBoundException` | `flint.java.nio.channels.alreadyboundexception.AlreadyBoundException` | [R1](api-mapping.md#r1-packages-and-names) | Import AlreadyBoundException from flint.java.nio.channels.alreadyboundexception. It extends IllegalStateException. |
 | `java.nio.channels.AlreadyConnectedException` | `flint.java.nio.channels.alreadyconnectedexception.AlreadyConnectedException` | [R1](api-mapping.md#r1-packages-and-names) | Import AlreadyConnectedException from flint.java.nio.channels.alreadyconnectedexception. It extends IllegalStateException. |
 | `java.nio.channels.AsynchronousChannel` | `flint.java.nio.channels.asynchronouschannel.AsynchronousChannel` | [R1](api-mapping.md#r1-packages-and-names) | Import AsynchronousChannel from flint.java.nio.channels.asynchronouschannel. |
+| `java.nio.channels.AsynchronousCloseException` | `flint.java.nio.channels.asynchronouscloseexception.AsynchronousCloseException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import AsynchronousCloseException from flint.java.nio.channels.asynchronouscloseexception. It extends ClosedChannelException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
 | `java.nio.channels.ByteChannel` | `flint.java.nio.channels.bytechannel.ByteChannel` | [R1](api-mapping.md#r1-packages-and-names) | Import ByteChannel from flint.java.nio.channels.bytechannel. |
 | `java.nio.channels.CancelledKeyException` | `flint.java.nio.channels.cancelledkeyexception.CancelledKeyException` | [R1](api-mapping.md#r1-packages-and-names) | Import CancelledKeyException from flint.java.nio.channels.cancelledkeyexception. It extends IllegalStateException. |
 | `java.nio.channels.Channel` | `flint.java.nio.channels.channel.Channel` | [R1](api-mapping.md#r1-packages-and-names) | Import Channel from flint.java.nio.channels.channel. |
+| `java.nio.channels.ClosedByInterruptException` | `flint.java.nio.channels.closedbyinterruptexception.ClosedByInterruptException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import ClosedByInterruptException from flint.java.nio.channels.closedbyinterruptexception. It extends AsynchronousCloseException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
+| `java.nio.channels.ClosedChannelException` | `flint.java.nio.channels.closedchannelexception.ClosedChannelException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import ClosedChannelException from flint.java.nio.channels.closedchannelexception. It extends IOException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
 | `java.nio.channels.ClosedSelectorException` | `flint.java.nio.channels.closedselectorexception.ClosedSelectorException` | [R1](api-mapping.md#r1-packages-and-names) | Import ClosedSelectorException from flint.java.nio.channels.closedselectorexception. It extends IllegalStateException. |
 | `java.nio.channels.CompletionHandler` | `flint.java.nio.channels.completionhandler.CompletionHandler` | [R1](api-mapping.md#r1-packages-and-names) | Import CompletionHandler from flint.java.nio.channels.completionhandler. |
 | `java.nio.channels.ConnectionPendingException` | `flint.java.nio.channels.connectionpendingexception.ConnectionPendingException` | [R1](api-mapping.md#r1-packages-and-names) | Import ConnectionPendingException from flint.java.nio.channels.connectionpendingexception. It extends IllegalStateException. |
+| `java.nio.channels.FileLockInterruptionException` | `flint.java.nio.channels.filelockinterruptionexception.FileLockInterruptionException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import FileLockInterruptionException from flint.java.nio.channels.filelockinterruptionexception. It extends IOException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
 | `java.nio.channels.GatheringByteChannel` | `flint.java.nio.channels.gatheringbytechannel.GatheringByteChannel` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Import GatheringByteChannel from flint.java.nio.channels.gatheringbytechannel. A null ByteBuffer[] slice counts as empty under R26. |
 | `java.nio.channels.GatheringByteChannel#write(ByteBuffer[])` | `flint.java.nio.channels.gatheringbytechannel.GatheringByteChannel.write` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.nio.channels.GatheringByteChannel#write(ByteBuffer[],int,int)` | `flint.java.nio.channels.gatheringbytechannel.GatheringByteChannel.write` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.nio.channels.IllegalBlockingModeException` | `flint.java.nio.channels.illegalblockingmodeexception.IllegalBlockingModeException` | [R1](api-mapping.md#r1-packages-and-names) | Import IllegalBlockingModeException from flint.java.nio.channels.illegalblockingmodeexception. It extends IllegalStateException. |
 | `java.nio.channels.IllegalChannelGroupException` | `flint.java.nio.channels.illegalchannelgroupexception.IllegalChannelGroupException` | [R1](api-mapping.md#r1-packages-and-names) | Import IllegalChannelGroupException from flint.java.nio.channels.illegalchannelgroupexception. It extends IllegalArgumentException. |
 | `java.nio.channels.IllegalSelectorException` | `flint.java.nio.channels.illegalselectorexception.IllegalSelectorException` | [R1](api-mapping.md#r1-packages-and-names) | Import IllegalSelectorException from flint.java.nio.channels.illegalselectorexception. It extends IllegalArgumentException. |
+| `java.nio.channels.InterruptedByTimeoutException` | `flint.java.nio.channels.interruptedbytimeoutexception.InterruptedByTimeoutException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import InterruptedByTimeoutException from flint.java.nio.channels.interruptedbytimeoutexception. It extends IOException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
 | `java.nio.channels.InterruptibleChannel` | `flint.java.nio.channels.interruptiblechannel.InterruptibleChannel` | [R1](api-mapping.md#r1-packages-and-names) | Import InterruptibleChannel from flint.java.nio.channels.interruptiblechannel. |
 | `java.nio.channels.NoConnectionPendingException` | `flint.java.nio.channels.noconnectionpendingexception.NoConnectionPendingException` | [R1](api-mapping.md#r1-packages-and-names) | Import NoConnectionPendingException from flint.java.nio.channels.noconnectionpendingexception. It extends IllegalStateException. |
 | `java.nio.channels.NonReadableChannelException` | `flint.java.nio.channels.nonreadablechannelexception.NonReadableChannelException` | [R1](api-mapping.md#r1-packages-and-names) | Import NonReadableChannelException from flint.java.nio.channels.nonreadablechannelexception. It extends IllegalStateException. |
@@ -2674,14 +2679,24 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.nio.channels.WritableByteChannel` | `flint.java.nio.channels.writablebytechannel.WritableByteChannel` | [R1](api-mapping.md#r1-packages-and-names) | Import WritableByteChannel from flint.java.nio.channels.writablebytechannel. |
 | `java.nio.channels.WritePendingException` | `flint.java.nio.channels.writependingexception.WritePendingException` | [R1](api-mapping.md#r1-packages-and-names) | Import WritePendingException from flint.java.nio.channels.writependingexception. It extends IllegalStateException. |
 
+#### java.nio.channels.spi
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `java.nio.channels.spi.AbstractInterruptibleChannel` | `flint.java.nio.channels.spi.abstractinterruptiblechannel.AbstractInterruptibleChannel` | [R1](api-mapping.md#r1-packages-and-names), [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | Import AbstractInterruptibleChannel from flint.java.nio.channels.spi.abstractinterruptiblechannel. Java's closeLock monitor is a compare-and-swap on the closed flag, so close runs implCloseChannel at most once. begin's Thread interrupt hook is deferred until the Thread façade lands, exactly as in the java.util.concurrent ports; end still throws AsynchronousCloseException for an incomplete operation on a closed channel, and its ClosedByInterruptException half waits on the same façade. |
+| `java.nio.channels.spi.AbstractInterruptibleChannel#begin()` | `flint.java.nio.channels.spi.abstractinterruptiblechannel.AbstractInterruptibleChannel.begin` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | A no-op until the Thread façade lands: Java arms the current thread's interrupt hook here. |
+| `java.nio.channels.spi.AbstractInterruptibleChannel#end(boolean)` | `flint.java.nio.channels.spi.abstractinterruptiblechannel.AbstractInterruptibleChannel.end` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | Throws AsynchronousCloseException for an incomplete operation on a closed channel; the ClosedByInterruptException half waits on the Thread façade. |
+
 #### java.nio.charset
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `java.nio.charset.CharacterCodingException` | `flint.java.nio.charset.charactercodingexception.CharacterCodingException` | [R1](api-mapping.md#r1-packages-and-names) | Import CharacterCodingException from flint.java.nio.charset.charactercodingexception. It extends the checked IOException and leaves the cause open, as Java's constructor does. |
 | `java.nio.charset.Charset` | `flint.java.nio.charset.Charset` | [R11](api-mapping.md#r11-object-identity-and-equality) | An immutable value struct naming one of the six standard charsets (UTF-8, US-ASCII, ISO-8859-1, UTF-16, UTF-16BE, UTF-16LE). Java's identity comparison of the shared instances is == here, and Charset.init stands for Java's null. It is closed: a CharsetProvider can return only these six. newDecoder, newEncoder, decode and encode wait on a way to reach framework/java-nio-charset's coders, which flint:java cannot import. |
 | `java.nio.charset.Charset#equals(Object)` | `flint.java.nio.charset.Charset.opEquals` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.nio.charset.Charset#hashCode()` | `flint.java.nio.charset.Charset.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.nio.charset.CharsetDecoder` | `flint.java.nio.charset.charsetdecoder.CharsetDecoder` | [R1](api-mapping.md#r1-packages-and-names), [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R8](api-mapping.md#r8-exceptions), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | Import CharsetDecoder from flint.java.nio.charset.charsetdecoder. An abstract class, as in Java; subclasses override decodeLoop. Charset is a value here, and Charset.init stands for Java's null charset. Java's in and out parameters are in_ and out_ (R19). decode(in, out, eoi) checks for null buffers before calling decodeLoop and throws CoderMalfunctionError caused by NullPointerException (R8), where Java's NullPointerException comes from inside the loop. CodingErrorAction is a value struct, so Java's "Null action" IllegalArgumentException cannot occur. |
+| `java.nio.charset.CharsetDecoder#decode(ByteBuffer)` | `flint.java.nio.charset.charsetdecoder.CharsetDecoder.decode` | [R8](api-mapping.md#r8-exceptions), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | Resets the decoder, decodes with endOfInput, flushes, grows the output on overflow and flips it, as Java does. A null input throws NullPointerException; a REPORT action stops on a MalformedInputException or UnmappableCharacterException. |
 | `java.nio.charset.CharsetDecoder#decode(ByteBuffer,CharBuffer,boolean)` | `flint.java.nio.charset.charsetdecoder.CharsetDecoder.decode` | [R8](api-mapping.md#r8-exceptions), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | Null buffers throw CoderMalfunctionError caused by NullPointerException before decodeLoop runs. |
 | `java.nio.charset.CharsetDecoder#decodeLoop(ByteBuffer,CharBuffer)` | `flint.java.nio.charset.charsetdecoder.CharsetDecoder.decodeLoop` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) |  |
 | `java.nio.charset.CharsetDecoder#flush(CharBuffer)` | `flint.java.nio.charset.charsetdecoder.CharsetDecoder.flush` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) |  |
@@ -2690,6 +2705,7 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.nio.charset.CharsetEncoder#<init>(Charset,float,float,byte[])` | `flint.java.nio.charset.charsetencoder.CharsetEncoder.this` | [R26](api-mapping.md#r26-null-arrays) | A null replacement counts as empty, so it throws "Empty replacement" where Java says "Null replacement". |
 | `java.nio.charset.CharsetEncoder#canEncode(CharSequence)` | `flint.java.nio.charset.charsetencoder.CharsetEncoder.canEncode` | [R7](api-mapping.md#r7-overloads), [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) | Two overloads stand in for CharSequence: a UTF-8 string, converted to UTF-16 units, and a CharBuffer, whose position is unchanged. A null string counts as empty and can be encoded; a null CharBuffer throws NullPointerException. |
 | `java.nio.charset.CharsetEncoder#canEncode(char)` | `flint.java.nio.charset.charsetencoder.CharsetEncoder.canEncode` | [R14](api-mapping.md#r14-strings-and-text) | Java's char is wchar. |
+| `java.nio.charset.CharsetEncoder#encode(CharBuffer)` | `flint.java.nio.charset.charsetencoder.CharsetEncoder.encode` | [R8](api-mapping.md#r8-exceptions), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | Resets the encoder, encodes with endOfInput, flushes, grows the output on overflow and flips it, as Java does. A null input throws NullPointerException; a REPORT action stops on a MalformedInputException or UnmappableCharacterException. |
 | `java.nio.charset.CharsetEncoder#encode(CharBuffer,ByteBuffer,boolean)` | `flint.java.nio.charset.charsetencoder.CharsetEncoder.encode` | [R8](api-mapping.md#r8-exceptions), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | Null buffers throw CoderMalfunctionError caused by NullPointerException before encodeLoop runs. |
 | `java.nio.charset.CharsetEncoder#encodeLoop(CharBuffer,ByteBuffer)` | `flint.java.nio.charset.charsetencoder.CharsetEncoder.encodeLoop` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) |  |
 | `java.nio.charset.CharsetEncoder#flush(ByteBuffer)` | `flint.java.nio.charset.charsetencoder.CharsetEncoder.flush` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) |  |
@@ -2703,6 +2719,10 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.nio.charset.CodingErrorAction#IGNORE` | `flint.java.nio.charset.codingerroraction.CodingErrorAction.IGNORE` | [R15](api-mapping.md#r15-enums-with-fields) |  |
 | `java.nio.charset.CodingErrorAction#REPLACE` | `flint.java.nio.charset.codingerroraction.CodingErrorAction.REPLACE` | [R15](api-mapping.md#r15-enums-with-fields) |  |
 | `java.nio.charset.CodingErrorAction#REPORT` | `flint.java.nio.charset.codingerroraction.CodingErrorAction.REPORT` | [R15](api-mapping.md#r15-enums-with-fields) |  |
+| `java.nio.charset.MalformedInputException` | `flint.java.nio.charset.malformedinputexception.MalformedInputException` | [R1](api-mapping.md#r1-packages-and-names) | Import MalformedInputException from flint.java.nio.charset.malformedinputexception. It extends the checked CharacterCodingException and leaves the cause open, as Java's constructor does. |
+| `java.nio.charset.MalformedInputException#getMessage()` | `flint.java.io.IOException.getMessage` | [D-JDK-3](api-mapping.md#deviations) | The message, Input length = and the length, is formatted when constructed, because getMessage is @nogc. A subclass overriding getInputLength() keeps the constructed message. |
+| `java.nio.charset.UnmappableCharacterException` | `flint.java.nio.charset.unmappablecharacterexception.UnmappableCharacterException` | [R1](api-mapping.md#r1-packages-and-names) | Import UnmappableCharacterException from flint.java.nio.charset.unmappablecharacterexception. It extends the checked CharacterCodingException and leaves the cause open, as Java's constructor does. |
+| `java.nio.charset.UnmappableCharacterException#getMessage()` | `flint.java.io.IOException.getMessage` | [D-JDK-3](api-mapping.md#deviations) | The message, Input length = and the length, is formatted when constructed, because getMessage is @nogc. A subclass overriding getInputLength() keeps the constructed message. |
 
 #### java.nio.charset.spi
 
@@ -11282,9 +11302,9 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.net | 552 | 0 |
 | java.net.spi | 0 | 1 |
 | java.nio | 18 | 0 |
-| java.nio.channels | 0 | 264 |
-| java.nio.channels.spi | 0 | 53 |
-| java.nio.charset | 22 | 0 |
+| java.nio.channels | 0 | 254 |
+| java.nio.channels.spi | 0 | 46 |
+| java.nio.charset | 9 | 0 |
 | java.nio.file | 265 | 0 |
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
@@ -12397,9 +12417,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.nio.charset.Charset#encode(String)` | 2 | Not in D yet. Needs the encoders in framework/java-nio-charset, which flint:java cannot import. |
 | framework | `java.nio.charset.Charset#newDecoder()` | 2 | Charset lives in flint:java and cannot import framework/java-nio-charset's decoders. |
 | framework | `java.nio.charset.Charset#newEncoder()` | 2 | Charset lives in flint:java and cannot import framework/java-nio-charset's encoders. |
-| framework | `java.nio.charset.CharsetDecoder#decode(ByteBuffer)` | 2 | Throws CharacterCodingException (through CoderResult.throwException), which waits on checked IOException initCause (framework-core fc-io-charset). canEncode already runs the same loop privately. |
-| framework | `java.nio.charset.CharsetEncoder#encode(CharBuffer)` | 2 | Throws CharacterCodingException (through CoderResult.throwException), which waits on checked IOException initCause (framework-core fc-io-charset). canEncode already runs the same loop privately. |
-| framework | `java.nio.charset.CoderResult#throwException()` | 2 | Requires CharacterCodingException, MalformedInputException and UnmappableCharacterException, which wait on checked IOException initCause. |
 | framework | `java.nio.file.Path#iterator()` | 2 | Name iteration and Iterable<Path> inheritance are deferred. |
 | framework | `java.nio.file.Path#register(WatchService,WatchEvent.Kind...)` | 2 | Filesystem watches and Watchable inheritance are deferred. |
 | framework | `java.nio.file.Path#register(WatchService,WatchEvent.Kind[],WatchEvent.Modifier...)` | 2 | Filesystem watches and Watchable inheritance are deferred. |
