@@ -26,7 +26,7 @@ Overall: types 408/1269 (32%), members 3807/15183 (25%); 0 of the done elements 
 | `java.security.interfaces` | sol-security | 0 / 19 | 0 / 42 | 0% |  |  |  |
 | `java.security.spec` | sol-security | 0 / 35 | 0 / 166 | 0% |  |  |  |
 | `java.sql` | sol-data | 27 / 55 | 259 / 1236 | 21% |  | 286 |  |
-| `java.text` | sol-template | 2 / 32 | 19 / 518 | 4% |  |  |  |
+| `java.text` | sol-template | 2 / 32 | 19 / 518 | 4% |  |  | 2 |
 | `java.text.spi` | sol-template | 0 / 6 | 0 / 21 | 0% |  |  |  |
 | `java.time` | sol-jdk-time-text | 16 / 19 | 329 / 786 | 42% |  | 91 | 4 |
 | `java.time.chrono` | sol-jdk-time-text | 0 / 21 | 0 / 384 | 0% |  |  |  |
@@ -160,6 +160,8 @@ Each is adapted R1 with a note naming its leaf module until the JDK aggregate re
 - `java.nio.charset.UnmappableCharacterException`: declared in `flint.java.nio.charset.unmappablecharacterexception`
 - `java.nio.charset.spi.CharsetProvider`: declared in `flint.java.nio.charset.spi.charsetprovider`
 - `java.nio.file.attribute.FileTime`: declared in `flint.java.nio.file.attribute.filetime`
+- `java.text.DecimalFormat`: declared in `flint.java.text.decimalformat`
+- `java.text.DecimalFormatSymbols`: declared in `flint.java.text.decimalformatsymbols`
 - `java.time.MonthDay`: declared in `flint.java.time.monthday`
 - `java.time.Period`: declared in `flint.java.time.period`
 - `java.time.Year`: declared in `flint.java.time.year`
