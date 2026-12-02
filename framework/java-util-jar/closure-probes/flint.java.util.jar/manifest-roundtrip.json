@@ -6,6 +6,7 @@
     "flint.java.io.flushable",
     "flint.java.lang",
     "flint.java.lang.system",
+    "flint.java.nio.charset",
     "flint.java.util"
   ],
   "data": []

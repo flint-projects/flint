@@ -2,8 +2,12 @@
   "source": "closure/asynchronous_close_exception.d",
   "leaves": [
     "flint.java.io",
+    "flint.java.io.closeable",
+    "flint.java.io.flushable",
     "flint.java.lang",
-    "flint.java.nio.channels.closedchannelexception"
+    "flint.java.lang.system",
+    "flint.java.nio.channels.closedchannelexception",
+    "flint.java.nio.charset"
   ],
   "data": []
 }

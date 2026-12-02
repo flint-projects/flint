@@ -6,7 +6,8 @@
     "flint.java.io.flushable",
     "flint.java.lang",
     "flint.java.lang.system",
-    "flint.java.net.socketexception"
+    "flint.java.net.socketexception",
+    "flint.java.nio.charset"
   ],
   "data": []
 }

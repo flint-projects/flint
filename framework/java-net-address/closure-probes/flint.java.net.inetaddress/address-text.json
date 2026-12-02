@@ -8,7 +8,8 @@
     "flint.java.lang.javaobject",
     "flint.java.lang.system",
     "flint.java.net.internal.ipaddressutil",
-    "flint.java.net.unknownhostexception"
+    "flint.java.net.unknownhostexception",
+    "flint.java.nio.charset"
   ],
   "data": []
 }

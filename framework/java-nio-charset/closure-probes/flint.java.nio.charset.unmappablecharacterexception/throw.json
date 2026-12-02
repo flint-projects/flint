@@ -2,7 +2,11 @@
   "source": "closure/unmappable_character_exception.d",
   "leaves": [
     "flint.java.io",
+    "flint.java.io.closeable",
+    "flint.java.io.flushable",
     "flint.java.lang",
+    "flint.java.lang.system",
+    "flint.java.nio.charset",
     "flint.java.nio.charset.charactercodingexception"
   ],
   "data": []

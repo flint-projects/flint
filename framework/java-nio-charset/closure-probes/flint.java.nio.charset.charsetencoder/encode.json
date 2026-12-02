@@ -1,7 +1,10 @@
 {
   "source": "closure/charset_encoder.d",
   "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.flushable",
     "flint.java.lang",
+    "flint.java.lang.system",
     "flint.java.nio.buffer",
     "flint.java.nio.bufferoverflowexception",
     "flint.java.nio.bufferunderflowexception",
