@@ -1,8 +1,8 @@
 {
   "flint.java.util.bitset": {
-    "incremental_linked_bytes": 17692,
+    "incremental_linked_bytes": 17732,
     "template_compile": "separate",
-    "template_instances": 308
+    "template_instances": 329
   },
   "flint.java.util.enumset": {
     "incremental_linked_bytes": 62564,

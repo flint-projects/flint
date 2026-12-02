@@ -28,7 +28,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 11537,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 1537
+    "template_instances": 1578
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -734,7 +734,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 7480,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 494
+    "template_instances": 532
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -887,7 +887,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 59387,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 1605
+    "template_instances": 1643
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -976,7 +976,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 2535,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 490
+    "template_instances": 528
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1224,7 +1224,7 @@
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
     "incremental_linked_bytes": 26956,
-    "template_instances": 560
+    "template_instances": 598
    }
   },
   "java-nio-channels": {
@@ -1329,7 +1329,7 @@
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
     "incremental_linked_bytes": 26548,
-    "template_instances": 625
+    "template_instances": 661
    }
   },
   "java-nio-channels-spi": {
@@ -1467,7 +1467,7 @@
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
     "incremental_linked_bytes": 59959,
-    "template_instances": 692
+    "template_instances": 728
    }
   },
   "java-filetime": {
@@ -1530,7 +1530,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 18028,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 518
+    "template_instances": 556
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -1584,7 +1584,7 @@
     "ldc_incremental_seconds": 2.7,
     "incremental_linked_bytes": 21970,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 514
+    "template_instances": 552
    },
    "provisional": [
     "dmd_cold_seconds",

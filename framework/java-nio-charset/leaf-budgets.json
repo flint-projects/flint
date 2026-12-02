@@ -11,7 +11,7 @@
   },
   "flint.java.nio.charset.charsetencoder": {
     "incremental_linked_bytes": 66643,
-    "template_instances": 600,
+    "template_instances": 636,
     "template_compile": "separate"
   },
   "flint.java.nio.charset.codermalfunctionerror": {
@@ -22,7 +22,7 @@
   },
   "flint.java.nio.charset.coderresult": {
     "incremental_linked_bytes": 2588,
-    "template_instances": 484,
+    "template_instances": 522,
     "control": "tools/jdk-closure-controls/runtime-exception.d",
     "template_compile": "separate"
   },
@@ -33,7 +33,7 @@
   },
   "flint.java.nio.charset.spi.charsetprovider": {
     "incremental_linked_bytes": 12246,
-    "template_instances": 486,
+    "template_instances": 524,
     "template_compile": "separate"
   },
   "flint.java.nio.charset.unmappablecharacterexception": {

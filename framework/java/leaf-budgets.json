@@ -231,7 +231,7 @@
   },
   "flint.java.util.queue": {
     "incremental_linked_bytes": 2048,
-    "template_instances": 248
+    "template_instances": 267
   },
   "flint.java.util.deque": {
     "incremental_linked_bytes": 2048,
