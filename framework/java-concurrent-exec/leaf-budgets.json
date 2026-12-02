@@ -16,12 +16,12 @@
   },
   "flint.java.util.concurrent.future": {
     "incremental_linked_bytes": 933,
-    "template_instances": 272,
+    "template_instances": 281,
     "control": "framework/java-concurrent-exec/closure/future_provider.d"
   },
   "flint.java.util.concurrent.futuretask": {
     "incremental_linked_bytes": 9869,
-    "template_instances": 539,
+    "template_instances": 569,
     "control": "framework/java-concurrent-exec/closure/futuretask_provider.d"
   },
   "flint.java.util.concurrent.executor": {
@@ -30,7 +30,7 @@
   },
   "flint.java.util.concurrent.scheduledfuture": {
     "incremental_linked_bytes": 3679,
-    "template_instances": 380,
+    "template_instances": 389,
     "control": "framework/java-concurrent-exec/closure/scheduledfuture_provider.d"
   }
 }

@@ -1,7 +1,7 @@
 {
   "flint.java.util.concurrent.executorservice": {
     "incremental_linked_bytes": 59537,
-    "template_instances": 868,
+    "template_instances": 904,
     "control": "framework/java-concurrent-service/closure/executorservice_provider.d"
   },
   "flint.java.util.concurrent.scheduledexecutorservice": {
