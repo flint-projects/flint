@@ -2,6 +2,8 @@
   "source": "closure/threadlocal-native.d",
   "leaves": [
     "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
     "flint.java.lang.internal.threadlocalbindings",
     "flint.java.lang.internal.threadlocalprovider",
     "flint.java.lang.sys.threadtable",
