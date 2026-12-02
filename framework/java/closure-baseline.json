@@ -2031,20 +2031,14 @@
       "violations": [
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.character",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.sql",
-        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.text.simpledateformat",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.time",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.time.format",
-        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.util.calendar",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.util.date",
-        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|O3|undeclared module records flint.java.util.timezone",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.character",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.sql",
-        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.text.simpledateformat",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.time",
         "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.time.format",
-        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.util.calendar",
-        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.util.date",
-        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.util.timezone"
+        "link|java-concurrent-copyonwrite|flint.java.util.concurrent.copyonwritearraylist|list|Oz|undeclared module records flint.java.util.date"
       ]
     },
     "java-concurrent-copyonwrite-set-module-records": {
@@ -2053,20 +2047,14 @@
       "violations": [
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.character",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.sql",
-        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.text.simpledateformat",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.time",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.time.format",
-        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.util.calendar",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.util.date",
-        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|O3|undeclared module records flint.java.util.timezone",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.character",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.sql",
-        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.text.simpledateformat",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.time",
         "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.time.format",
-        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.util.calendar",
-        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.util.date",
-        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.util.timezone"
+        "link|java-concurrent-copyonwrite-set|flint.java.util.concurrent.copyonwritearrayset|list|Oz|undeclared module records flint.java.util.date"
       ]
     },
     "java-filetime-module-records": {
@@ -2075,20 +2063,14 @@
       "violations": [
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.character",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.sql",
-        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.text.simpledateformat",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.time.format",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.util",
-        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.util.calendar",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.util.date",
-        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|O3|undeclared module records flint.java.util.timezone",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.character",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.sql",
-        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.text.simpledateformat",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.time.format",
         "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.util",
-        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.util.calendar",
-        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.util.date",
-        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.util.timezone"
+        "link|java-filetime|flint.java.nio.file.attribute.filetime|filetime|Oz|undeclared module records flint.java.util.date"
       ]
     },
     "java-jar-entry-module-records": {
@@ -2097,20 +2079,14 @@
       "violations": [
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.character",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.sql",
-        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.text.simpledateformat",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.time.format",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.util",
-        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.util.calendar",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.util.date",
-        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|O3|undeclared module records flint.java.util.timezone",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.character",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.sql",
-        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.text.simpledateformat",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.time.format",
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.util",
-        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.util.calendar",
-        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.util.date",
-        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.util.timezone"
+        "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.util.date"
       ]
     },
     "java-nio-channels-spi-module-records": {
@@ -2119,22 +2095,16 @@
       "violations": [
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.character",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.sql",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.text.simpledateformat",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.time",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.time.format",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util.calendar",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util.date",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util.timezone",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.character",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.sql",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.text.simpledateformat",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.time",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.time.format",
         "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util.calendar",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util.date",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util.timezone"
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util.date"
       ]
     },
     "java-zip-entry-module-records": {
@@ -2143,20 +2113,14 @@
       "violations": [
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.character",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.sql",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.text.simpledateformat",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.time.format",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util.calendar",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util.date",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util.timezone",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.character",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.sql",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.text.simpledateformat",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.time.format",
         "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util.calendar",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util.date",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util.timezone"
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util.date"
       ]
     }
   }
