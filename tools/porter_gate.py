@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """The mechanical porter's correctness gate (docs/spring/phase2/porter-plan.md), run as gates.py --gate porter.
 
+The gate runs in Go: `main` builds tools/porter into .flint/bin/flint-porter and runs `flint-porter gate` with the
+same options (tools/porter/internal/porter/gate_*.go). It gives the same per-type and per-element results as this
+module's Python gate, which stays, deprecated, behind `--legacy-python` for comparison; the helpers below are still
+imported by the deprecated Python porter (tools/port-spring/*.py) and tools/port_plan.py.
+
   (a) determinism: the corpus is ported twice under different locales, time zones and job orders, and every
       committed generated region is regenerated at its recorded request; any byte difference fails;
   (b) corpus reproduction: every hand-ported public top-level type whose type row maps to a D symbol is offered to
@@ -999,7 +1004,36 @@ def gate(args):
     return report, failures
 
 
+PORTER = ROOT / '.flint' / 'bin' / 'flint-porter'
+
+
+def build_porter():
+    """Build tools/porter into .flint/bin/flint-porter (incremental: Go caches the build)."""
+    go = ROOT / '.tools' / 'go' / 'bin' / 'go'
+    go = str(go) if go.is_file() else shutil.which('go')
+    if go is None:
+        raise EnvironmentProblem('Go is missing: .tools/go/bin/go (python3 tools/install_toolchains.py) or go on PATH')
+    PORTER.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run([go, 'build', '-o', str(PORTER), '.'], cwd=ROOT / 'tools' / 'porter',
+                            capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise EnvironmentProblem('go build tools/porter failed: ' + result.stderr.strip()[-1500:])
+
+
 def main(argv=None):
+    """The gate: `flint-porter gate` with these options; `--legacy-python` runs the deprecated Python gate."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if '--legacy-python' in argv:
+        return legacy_main([a for a in argv if a != '--legacy-python'])
+    try:
+        build_porter()
+    except EnvironmentProblem as problem:
+        print('PORTER GATE ERROR:', problem, file=sys.stderr)
+        return 2
+    return subprocess.run([str(PORTER), 'gate', *argv], cwd=ROOT, check=False).returncode
+
+
+def legacy_main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--flint', type=Path, default=ROOT / '.flint' / 'bin' / 'flint')
     parser.add_argument('--helper', type=Path, default=ROOT / '.flint' / 'port-spring' / 'flint-port-spring')
