@@ -836,8 +836,8 @@
    "reason": "triage: io.micrometer.core.instrument.config.InvalidConfigurationException#<init>(String): api: dmd: hand has 2 lines, generated 1"
   },
   "io.micrometer.core.instrument.distribution.CountAtBucket": {
-   "elements": 6,
-   "reason": "triage: io.micrometer.core.instrument.distribution.CountAtBucket#<init>(double,double): api: dmd: hand `CountAtBucket.__ctor public deprecated nothrow @nogc @safe CountAtBucket(double bucket, double count) nothrow @nogc @safe final` / generated `CountAtBucket.__ctor public @safe CountAtBucket"
+   "elements": 7,
+   "reason": "7th (2026-12-02): the @Deprecated <init>(long,double) is now declared instead of pending, and like its siblings differs only by the hand's nothrow @nogc. triage: io.micrometer.core.instrument.distribution.CountAtBucket#<init>(double,double): api: dmd: hand `CountAtBucket.__ctor public deprecated nothrow @nogc @safe CountAtBucket(double bucket, double count) nothrow @nogc @safe final` / generated `CountAtBucket.__ctor public @safe CountAtBucket"
   },
   "io.micrometer.core.instrument.distribution.Histogram": {
    "elements": 3,
