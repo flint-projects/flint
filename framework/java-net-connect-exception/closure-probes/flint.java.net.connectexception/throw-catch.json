@@ -7,7 +7,9 @@
     "flint.java.lang",
     "flint.java.lang.system",
     "flint.java.net.socketexception",
-    "flint.java.nio.charset"
+    "flint.java.nio.charset",
+    "flint.java.util.enumeration",
+    "flint.java.util.internal.iterator"
   ],
   "data": []
 }

@@ -1,5 +1,11 @@
 {
   "source": "closure/zone-rules-transition-lookup.d",
-  "leaves": ["flint.java.lang", "flint.java.time", "flint.java.time.zone.zoneoffsettransition"],
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.time",
+    "flint.java.time.zone.zoneoffsettransition",
+    "flint.java.util.enumeration",
+    "flint.java.util.internal.iterator"
+  ],
   "data": []
 }

@@ -11,7 +11,9 @@
           "flint.java.math.internal.floating",
           "flint.java.math.internal.limbs",
           "flint.java.math.internal.products",
-          "flint.java.math.internal.radix"
+          "flint.java.math.internal.radix",
+          "flint.java.util.enumeration",
+          "flint.java.util.internal.iterator"
         ],
         "data": []
       }
@@ -19,7 +21,11 @@
     "flint.java.math.roundingmode": {
       "lookup": {
         "source": "closure/roundingmode.d",
-        "leaves": ["flint.java.lang"],
+        "leaves": [
+          "flint.java.lang",
+          "flint.java.util.enumeration",
+          "flint.java.util.internal.iterator"
+        ],
         "data": []
       }
     }

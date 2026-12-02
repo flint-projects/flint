@@ -3,8 +3,10 @@
   "leaves": [
     "flint.java.lang",
     "flint.java.util",
-    "flint.java.util.queue",
-    "flint.java.util.deque"
+    "flint.java.util.deque",
+    "flint.java.util.enumeration",
+    "flint.java.util.internal.iterator",
+    "flint.java.util.queue"
   ],
   "data": []
 }

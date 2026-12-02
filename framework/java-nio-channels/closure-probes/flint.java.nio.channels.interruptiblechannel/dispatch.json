@@ -1,5 +1,11 @@
 {
   "source": "closure/interruptible_channel.d",
-  "leaves": ["flint.java.io.closeable", "flint.java.lang", "flint.java.nio.channels.channel"],
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.lang",
+    "flint.java.nio.channels.channel",
+    "flint.java.util.enumeration",
+    "flint.java.util.internal.iterator"
+  ],
   "data": []
 }
