@@ -794,6 +794,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		d.setPending(typeID+"."+nested.Name, "a nested "+nested.Kind+" (R13)")
 	}
 	constructors, stripped := 0, false
+	ctorTexts := map[*Callable]string{}
 	for _, ctor := range decl.Constructors {
 		if len(decl.Constructors) == 1 && len(ctor.Parameters) == 0 && !computed && !iface &&
 			has(ctor.Modifiers, "public") && !ctx.throwable {
@@ -812,11 +813,23 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 			stripped = stripped || u.Kind == KindStripPending
 			continue
 		}
+		if attrs, ok := plan.Methods[ctorSignature(ctor)]; ok {
+			text.text = withCtorAttributes(text.text, attrs) // the plan's attributes for this constructor
+		}
 		constructors++
 		d.setRow(element, text.row)
 		members = append(members, lined{ctor.Line, text.text})
+		ctorTexts[ctor] = text.text
 		if text.pending {
 			d.Bodies = append(d.Bodies, element)
+		}
+	}
+	if ctx.throwable && ctx.baseOverloads != nil {
+		overloads := r8NullOverloads(decl.Constructors, ctorTexts) // R8: `new X(msg, null)` picks the cause form
+		for _, ctor := range decl.Constructors {
+			if text, ok := overloads[ctor]; ok {
+				members = append(members, lined{ctor.Line, text})
+			}
 		}
 	}
 	if computed && len(decl.Constructors) == 0 && !iface {
@@ -935,7 +948,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if inner != "" {
 		body = head + "\n{\n" + inner + "\n}"
 	}
-	d.Text = joinLines(ddoc(decl.Javadoc, 0), []string{body})
+	d.Text = WrapLongLines(joinLines(ddoc(decl.Javadoc, 0), []string{body}))
 	if u.Bodies != nil {
 		d.Text += u.Bodies.replays(ctx)
 		u.Bodies.noteDeclared(item.Symbol, d)

@@ -137,3 +137,55 @@ func TestBaselineKeepsKeyOrder(t *testing.T) {
 		t.Fatalf("dump:\n%s", out)
 	}
 }
+
+func TestLongSignaturesWrapAsDfmtDoes(t *testing.T) {
+	// 317848a1b8: dfmt's layout of a signature the porter wrote over 120 columns.
+	line := "    protected abstract ClientHttpRequest createRequest(URI uri, HttpMethod httpMethod, " +
+		"ClientHttpRequestFactory requestFactory);"
+	want := "    protected abstract ClientHttpRequest createRequest(URI uri, HttpMethod httpMethod,\n" +
+		"            ClientHttpRequestFactory requestFactory);"
+	if got := WrapLongLines("{\n" + line + "\n}"); got != "{\n"+want+"\n}" {
+		t.Fatalf("WrapLongLines =\n%s", got)
+	}
+	short := "    void f(int a, int b);"
+	if got := WrapLongLines(short); got != short {
+		t.Fatalf("a short line changed: %q", got)
+	}
+}
+
+func TestR8NullCauseOverload(t *testing.T) {
+	pair := "/// Create a new BeanExpressionException with the specified message and root cause.\n" +
+		"this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow\n{\n" +
+		"    super(msg, cause, file, line);\n}"
+	want := "/// Selects the cause overload for a `null` literal, as Java's overload resolution does.\n" +
+		"this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow\n{\n" +
+		"    this(msg, cast(Throwable) null, file, line);\n}"
+	if got := r8NullText(pair); got != want {
+		t.Fatalf("r8NullText =\n%s", got)
+	}
+	// Only R8's file, line family takes the overload: a plain (String, Throwable) constructor is not ambiguous.
+	if got := r8NullText("this(string message, Throwable cause)\n{\n    super(message, cause);\n}"); got != "" {
+		t.Fatalf("a non-R8 constructor got an overload:\n%s", got)
+	}
+	msg, cause := "String", "Throwable"
+	one := &Callable{Parameters: []Param{{Name: "msg", Type: &msg}}}
+	two := &Callable{Parameters: []Param{{Name: "msg", Type: &msg}, {Name: "cause", Type: &cause}}}
+	if got := r8NullOverloads([]*Callable{one, two}, map[*Callable]string{one: "x", two: pair}); got[two] != want || len(got) != 1 {
+		t.Fatalf("overloads = %v", got)
+	}
+	// Without its message-only sibling, Java's (String, Throwable) alone has no null ambiguity to resolve.
+	if got := r8NullOverloads([]*Callable{two}, map[*Callable]string{two: pair}); len(got) != 0 {
+		t.Fatalf("a lone cause constructor got an overload: %v", got)
+	}
+}
+
+func TestPlanAttributesReplaceConstructorAttributes(t *testing.T) {
+	text := "/// Doc.\nthis(Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow\n{\n}"
+	if got := withCtorAttributes(text, nil); !strings.Contains(got, "size_t line = __LINE__)\n{") {
+		t.Fatalf("an empty attribute list kept R8's default:\n%s", got)
+	}
+	if got := withCtorAttributes("deprecated this(double bucket, double count)\n{\n}", []string{"nothrow", "@nogc"}); got !=
+		"deprecated this(double bucket, double count) nothrow @nogc\n{\n}" {
+		t.Fatalf("withCtorAttributes = %q", got)
+	}
+}
