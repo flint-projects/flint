@@ -2648,6 +2648,36 @@
         "link|java|flint.java.util.primitiveiterator|for-each-remaining|Oz|undeclared module records flint.java.time.format",
         "link|java|flint.java.util.primitiveiterator|for-each-remaining|Oz|undeclared module records flint.java.util.date"
       ]
+    },
+    "porter-jdk-batch-1-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Module records retained by the first porter-generated JDK leaves (tools/porter --probes, 2026-12-02): each new probe declares flint.java.lang, so it may seed the batch-scope module records its leaf retains (decision 523bd5bd). Drop with the batch-placement group if per-source scope is adopted.",
+      "violations": [
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.character",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.lang.autocloseable",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.lang.indexoutofboundsexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.lang.long_",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.lang.nullpointerexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.lang.runtimeexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.lang.unsupportedoperationexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.sql",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.time",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.time.format",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.util",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|O3|undeclared module records flint.java.util.date",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.character",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.lang.autocloseable",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.lang.indexoutofboundsexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.lang.long_",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.lang.nullpointerexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.lang.runtimeexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.lang.unsupportedoperationexception",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.sql",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.time",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.time.format",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.util",
+        "link|java-lang-annotation|flint.java.lang.annotation.annotationformaterror|type|Oz|undeclared module records flint.java.util.date"
+      ]
     }
   }
 }

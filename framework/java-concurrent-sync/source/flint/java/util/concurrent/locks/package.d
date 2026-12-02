@@ -2,5 +2,6 @@
 module flint.java.util.concurrent.locks;
 
 public import flint.java.util.concurrent.locks.contracts : Condition, Lock, ReadWriteLock;
+public import flint.java.util.concurrent.locks.locksupport : LockSupport;
 
 @safe:

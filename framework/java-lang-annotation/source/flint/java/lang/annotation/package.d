@@ -9,5 +9,6 @@ public import flint.java.lang.annotation.repeatable : Repeatable;
 public import flint.java.lang.annotation.retention : Retention;
 public import flint.java.lang.annotation.retentionpolicy : RetentionPolicy;
 public import flint.java.lang.annotation.target : Target;
+public import flint.java.lang.annotation.annotationformaterror : AnnotationFormatError;
 
 @safe:

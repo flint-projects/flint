@@ -6671,10 +6671,10 @@
 "java.lang.annotation.Annotation#equals(Object)":{"category":"deferred","note":"Waits on the Annotation runtime contract.","phase":"2","status":"excluded"},
 "java.lang.annotation.Annotation#hashCode()":{"category":"deferred","note":"Waits on the Annotation runtime contract.","phase":"2","status":"excluded"},
 "java.lang.annotation.Annotation#toString()":{"category":"deferred","note":"Waits on the Annotation runtime contract.","phase":"2","status":"excluded"},
-"java.lang.annotation.AnnotationFormatError":{"category":"deferred","note":"Waits on the canonical Java Error hierarchy (R8) and R22 runtime sibling.","phase":"2","status":"excluded"},
-"java.lang.annotation.AnnotationFormatError#<init>(String)":{"category":"deferred","note":"Waits on AnnotationFormatError.","phase":"2","status":"excluded"},
-"java.lang.annotation.AnnotationFormatError#<init>(String,Throwable)":{"category":"deferred","note":"Waits on AnnotationFormatError.","phase":"2","status":"excluded"},
-"java.lang.annotation.AnnotationFormatError#<init>(Throwable)":{"category":"deferred","note":"Waits on AnnotationFormatError.","phase":"2","status":"excluded"},
+"java.lang.annotation.AnnotationFormatError":{"status":"ported","d":"flint.java.lang.annotation.annotationformaterror.AnnotationFormatError","generated":"port-skeleton/1"},
+"java.lang.annotation.AnnotationFormatError#<init>(String)":{"status":"ported","d":"flint.java.lang.annotation.annotationformaterror.AnnotationFormatError.this","generated":"port-skeleton/1"},
+"java.lang.annotation.AnnotationFormatError#<init>(String,Throwable)":{"status":"ported","d":"flint.java.lang.annotation.annotationformaterror.AnnotationFormatError.this","generated":"port-skeleton/1"},
+"java.lang.annotation.AnnotationFormatError#<init>(Throwable)":{"status":"ported","d":"flint.java.lang.annotation.annotationformaterror.AnnotationFormatError.this","generated":"port-skeleton/1"},
 "java.lang.annotation.AnnotationTypeMismatchException":{"category":"deferred","note":"Waits on the MemberDescriptorRef (D-AOT-MEMBER) and RuntimeException leaf contracts.","phase":"2","status":"excluded"},
 "java.lang.annotation.AnnotationTypeMismatchException#<init>(Method,String)":{"category":"deferred","note":"Waits on AnnotationTypeMismatchException.","phase":"2","status":"excluded"},
 "java.lang.annotation.AnnotationTypeMismatchException#element()":{"category":"deferred","note":"Waits on AnnotationTypeMismatchException.","phase":"2","status":"excluded"},
@@ -50371,5 +50371,7 @@
 "java.util.PrimitiveIterator.OfLong#nextLong()":{"d":"flint.java.util.primitiveiterator.PrimitiveIteratorOfLong.nextLong","status":"ported"},
 "java.util.PrimitiveIterator.OfLong#forEachRemaining(LongConsumer)":{"d":"flint.java.util.primitiveiterator.PrimitiveIteratorOfLong.forEachRemaining","rules":["R3","R8","R9"],"status":"adapted","note":"The Java default comes from OfLong.Defaults. A final overload also takes a void delegate(long) action; Defaults re-exports it beside the consumer form, so both are callable through the implementing class. A null action throws NullPointerException before hasNext is called."},
 "java.util.PrimitiveIterator.OfLong#next()":{"d":"flint.java.util.primitiveiterator.PrimitiveIteratorOfLong.next","rules":["R3","R5"],"status":"adapted","note":"The Java default comes from OfLong.Defaults and returns the long from nextLong unboxed. Java's Tripwire diagnostic is not ported."},
-"java.util.PrimitiveIterator.OfLong#forEachRemaining(Consumer)":{"status":"excluded","category":"deferred","phase":"2","reason":"Overrides Iterator#forEachRemaining(Consumer), which the canonical Iterator does not declare yet; its R3 shape is sol-jdk-core's decision. The Java default forwards a Consumer that is also a LongConsumer unchanged and otherwise adapts its accept method."}
+"java.util.PrimitiveIterator.OfLong#forEachRemaining(Consumer)":{"status":"excluded","category":"deferred","phase":"2","reason":"Overrides Iterator#forEachRemaining(Consumer), which the canonical Iterator does not declare yet; its R3 shape is sol-jdk-core's decision. The Java default forwards a Consumer that is also a LongConsumer unchanged and otherwise adapts its accept method."},
+"java.util.concurrent.locks.LockSupport":{"status":"ported","d":"flint.java.util.concurrent.locks.locksupport.LockSupport","generated":"port-skeleton/1"},
+"java.util.concurrent.locks.LockSupport#<init>()":{"status":"ported","d":"flint.java.util.concurrent.locks.locksupport.LockSupport.this","generated":"port-skeleton/1"}
 }}

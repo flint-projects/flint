@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,927 | 1,337 | 0 | 1,963 | 12,194 |
+| framework | openjdk@21.0.13 | 2,932 | 1,337 | 5 | 1,963 | 12,189 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 559 | 33 | 0 | 88 | 11,733 |
@@ -11948,7 +11948,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 449 | 0 |
 | java.lang | 1,463 | 0 |
-| java.lang.annotation | 17 | 0 |
+| java.lang.annotation | 13 | 0 |
 | java.lang.ref | 29 | 0 |
 | java.math | 91 | 0 |
 | java.net | 493 | 0 |
@@ -11975,7 +11975,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util | 1,635 | 0 |
 | java.util.concurrent | 1,137 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
-| java.util.concurrent.locks | 197 | 0 |
+| java.util.concurrent.locks | 196 | 0 |
 | java.util.function | 32 | 0 |
 | java.util.jar | 32 | 2 |
 | java.util.random | 67 | 0 |
@@ -12906,10 +12906,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.lang.annotation.Annotation#equals(Object)` | 2 | Waits on the Annotation runtime contract. |
 | framework | `java.lang.annotation.Annotation#hashCode()` | 2 | Waits on the Annotation runtime contract. |
 | framework | `java.lang.annotation.Annotation#toString()` | 2 | Waits on the Annotation runtime contract. |
-| framework | `java.lang.annotation.AnnotationFormatError` | 2 | Waits on the canonical Java Error hierarchy (R8) and R22 runtime sibling. |
-| framework | `java.lang.annotation.AnnotationFormatError#<init>(String)` | 2 | Waits on AnnotationFormatError. |
-| framework | `java.lang.annotation.AnnotationFormatError#<init>(String,Throwable)` | 2 | Waits on AnnotationFormatError. |
-| framework | `java.lang.annotation.AnnotationFormatError#<init>(Throwable)` | 2 | Waits on AnnotationFormatError. |
 | framework | `java.lang.annotation.AnnotationTypeMismatchException` | 2 | Waits on the MemberDescriptorRef (D-AOT-MEMBER) and RuntimeException leaf contracts. |
 | framework | `java.lang.annotation.AnnotationTypeMismatchException#<init>(Method,String)` | 2 | Waits on AnnotationTypeMismatchException. |
 | framework | `java.lang.annotation.AnnotationTypeMismatchException#element()` | 2 | Waits on AnnotationTypeMismatchException. |
