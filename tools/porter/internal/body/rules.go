@@ -19,11 +19,12 @@ const (
 	B11 = "B11" // throw new X(...) of a mapped Throwable constructor
 	B12 = "B12" // calls to sibling members and mapped methods of other types (Java overload resolution)
 	B13 = "B13" // shifts: the distance is masked to 5 (int) or 6 (long) bits, as Java does
-	B14 = "B14" // primitive casts; floating to integral saturates through Flint's helper (JLS 5.1.3)
+	B14 = "B14" // primitive casts; floating to integral (Java saturates, JLS 5.1.3) is refused until Flint has a helper
 	B15 = "B15" // switch statements on integral values, with Java fall-through made explicit
 	B16 = "B16" // assert: Java runs without -ea, so an assert statement translates to nothing
 	B17 = "B17" // bitwise and boolean logical operators (&, |, ^, ~)
 	B18 = "B18" // Objects.requireNonNull and explicit null checks of reference parameters (R8)
 	B19 = "B19" // string concatenation of strings and string literals (~)
-	B20 = "B20" // integer / and % by a variable: Flint's helper throws ArithmeticException and wraps MIN / -1
+	B20 = "B20" // integer / and % by a variable: refused until Flint has a helper (ArithmeticException, MIN / -1)
+	B21 = "B21" // String.isEmpty() and String.equals(String) on a String variable (R26 for a null receiver)
 )

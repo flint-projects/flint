@@ -61,12 +61,12 @@ func (p *Porter) BodyYield(project, jsonPath string, stdout io.Writer) int {
 			for _, r := range b.Forms[el] {
 				rules.Add(r, 1)
 			}
-			lines = append(lines, el+"\ttranslated\t"+strings.Join(b.Forms[el], " "))
+			lines = append(lines, el+"\ttranslated\t"+strings.Join(b.Forms[el], " ")+"\t"+b.Shape[el])
 			continue
 		}
 		form, _, _ := strings.Cut(outcome, ":")
 		forms.Add(form, 1)
-		lines = append(lines, el+"\trefused\t"+outcome)
+		lines = append(lines, el+"\trefused\t"+outcome+"\t"+b.Shape[el])
 	}
 	report := py.NewDict().Set("types", len(jobs)).Set("skeletons", skeletons).Set("bodies", len(elements)).Set("translated", translated).
 		Set("refused", forms.MostCommon(40)).Set("rules", rules.MostCommon(40))

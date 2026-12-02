@@ -661,7 +661,10 @@ func (t *translator) call(n *Node) expr {
 		}
 		callees = inst
 	case object.K == "identifier" || object.K == "field_access" || object.K == "scoped_identifier":
-		if object.K == "identifier" && t.lookup(object.Text()) != nil {
+		if t.variable(object) {
+			if e, ok := t.stringCall(object, name, n); ok {
+				return e
+			}
 			refuse("instance call on a reference", "%s.%s", object.Text(), name)
 		}
 		typeID, ok := t.env.TypeName(dotted(object))
@@ -803,4 +806,25 @@ func charValue(text string) (uint16, error) {
 		return 0, strconv.ErrSyntax
 	}
 	return units[0], nil
+}
+
+// stringCall is B21: String's isEmpty() and equals(String) on a String variable. A D string can't be null apart
+// from empty, so Java's NullPointerException for a null receiver is R26's difference (the row cites it).
+func (t *translator) stringCall(object *Node, name string, n *Node) (expr, bool) {
+	recv := t.expr(object)
+	if recv.t.Kind != Str {
+		return expr{}, false
+	}
+	args := t.args(n)
+	switch {
+	case name == "isEmpty" && len(args) == 0:
+		t.use(B21)
+		t.adapted["R26"] = true
+		return expr{text: recv.text + ".length == 0", t: TBoolean}, true
+	case name == "equals" && len(args) == 1 && args[0].t.Kind == Str:
+		t.use(B21)
+		t.adapted["R26"] = true
+		return expr{text: paren(recv) + " == " + paren(args[0]), t: TBoolean}, true
+	}
+	return expr{}, false
 }
