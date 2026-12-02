@@ -12,7 +12,12 @@
     "flint.java.util.concurrent.timeoutexception",
     "flint.java.lang.nullpointerexception",
     "flint.java.lang.runtimeexception",
-    "flint.java.lang.long_"
+    "flint.java.lang.long_",
+    "flint.java.lang.internal.threadcontrol",
+    "flint.java.lang.interruptedexception",
+    "flint.java.lang.sys.threadslot",
+    "flint.java.lang.thread",
+    "flint.java.nativethreadidentity"
   ],
   "data": []
 }
