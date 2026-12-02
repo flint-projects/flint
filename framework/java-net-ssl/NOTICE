@@ -1,0 +1,8 @@
+Flint Java javax.net
+Copyright 2026 The Flint authors
+
+This package implements parts of the Java SE 21 javax.net API. tools/porter generated it from
+OpenJDK 21.0.13 sources, whose notices each source file retains.
+
+SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+See LICENSE for the license and Classpath Exception.

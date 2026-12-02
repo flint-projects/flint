@@ -1,0 +1,274 @@
+{
+  "classes": {
+    "javax/crypto/Cipher/ByteBuffers.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/ByteBuffersNull.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/CipherInputStreamExceptions.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/CipherStreamClose.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/EmptyFinalBuffer.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/ExampleVectors/CheckExampleVectors.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/GCMAPI.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/GetMaxAllowed.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/InOutBuffers.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/TestCipherMode.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/TestDisabledAlgorithms.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/TestDisabledWithOids.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/TestEmptyModePadding.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/TestGetInstance.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Cipher/Turkish.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CipherSpi/CipherByteBufferOverwriteTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CipherSpi/DirectBBRemaining.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CipherSpi/ResetByteBuffer.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CipherSpi/TestGCMWithByteBuffer.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermission/AllPermCheck.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermission/LowercasePermCheck.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermission/RC2PermCheck.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermission/RC4AliasPermCheck.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermission/RSANoLimit.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermissions/CryptoPolicyFallback.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermissions/InconsistentEntries.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermissions/TestExemption.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/CryptoPermissions/TestUnlimited.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/EncryptedPrivateKeyInfo/GetAlgName.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/EncryptedPrivateKeyInfo/GetEncoded.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/EncryptedPrivateKeyInfo/GetKeySpec.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/EncryptedPrivateKeyInfo/GetKeySpecException.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/EncryptedPrivateKeyInfo/GetKeySpecException2.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/EncryptedPrivateKeyInfo/GetKeySpecInvalidEncoding.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/JceSecurity/FinalRestricted.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/JceSecurity/SunJCE_BC_LoadOrdering.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/JceSecurity/VerificationResults.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/KEM/GenLargeNumberOfKeys.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/KEM/KemInterop.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/KEM/KemTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/KEM/RSA_KEM.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/KeyGenerator/CompareKeys.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/KeyGenerator/TestGetInstance.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/KeyGenerator/TestKGParity.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Mac/ByteBuffers.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Mac/NullMacSpi.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/Mac/TestGetInstance.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/NullCipher/TestNPE.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/NullCipher/TestWithoutInit.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/SealedObject/NullKeySealedObject.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/SealedObject/TestSealedObjectNull.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/SecretKeyFactory/PBKDF2TranslateTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/SecretKeyFactory/SecKFTranslateTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/SecretKeyFactory/SecKeyFacSunJCEPrf.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/SecretKeyFactory/TestFailOver.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/DESKeySpec/CheckParity.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/DESKeySpec/CheckWeakKeys.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/DESKeySpec/NullKey.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/GCMParameterSpec/GCMParameterSpecTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/IvParameterSpec/InvalidArgs.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/IvParameterSpec/NullIV.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/PBEKeySpec/PBEKeySpecRacing.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/RC2ParameterSpec/RC2AlgorithmParameters.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/RC2ParameterSpec/RC2ParameterSpecEquals.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/RC5ParameterSpec/InvalidIV.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "javax/crypto/spec/RC5ParameterSpec/RC5ParameterSpecEquals.java": {
+      "phase": "2",
+      "status": "deferred"
+    }
+  },
+  "module": "java-crypto",
+  "schema": "flint.upstream-tests/1",
+  "test_packages": [
+    ":java-crypto"
+  ],
+  "upstream": "openjdk@21.0.13"
+}
