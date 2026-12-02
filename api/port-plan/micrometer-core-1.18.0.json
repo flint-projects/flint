@@ -12,7 +12,17 @@
 "kind": "interface",
 "module": "flint.micrometer.core.instrument",
 "d": "Clock",
-"status": "ported"
+"status": "ported",
+"methods": {
+"monotonicTime()": [
+"nothrow",
+"@nogc"
+],
+"wallTime()": [
+"nothrow",
+"@nogc"
+]
+}
 },
 "io.micrometer.core.instrument.Counter": {
 "kind": "interface",
@@ -106,6 +116,16 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"addSeconds(long)": [
+"nothrow",
+"@nogc"
+],
+"wallTime()": [
+"nothrow",
+"@nogc"
+]
 }
 },
 "io.micrometer.core.instrument.Statistic": {
@@ -169,6 +189,20 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"<init>(double,double)": [
+"nothrow",
+"@nogc"
+],
+"<init>(long,double)": [
+"nothrow",
+"@nogc"
+],
+"equals(Object)": [
+"nothrow",
+"@nogc"
+]
 }
 },
 "io.micrometer.core.instrument.distribution.DistributionStatisticConfig": {
@@ -181,7 +215,17 @@
 "kind": "interface",
 "module": "flint.micrometer.core.instrument.distribution",
 "d": "Histogram",
-"status": "ported"
+"status": "ported",
+"methods": {
+"recordDouble(double)": [
+"nothrow",
+"@nogc"
+],
+"recordLong(long)": [
+"nothrow",
+"@nogc"
+]
+}
 },
 "io.micrometer.core.instrument.distribution.HistogramSnapshot": {
 "kind": "final class",
@@ -231,6 +275,16 @@
 "accessors": {
 "getter": [
 "const",
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"<init>(double,double)": [
+"nothrow",
+"@nogc"
+],
+"equals(Object)": [
 "nothrow",
 "@nogc"
 ]

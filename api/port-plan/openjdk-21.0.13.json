@@ -685,7 +685,19 @@
 "kind": "class",
 "module": "flint.java.sql",
 "d": "SQLWarning",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getNextWarning()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"setNextWarning(SQLWarning)": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "java.sql.Savepoint": {
 "kind": "interface",
@@ -738,6 +750,13 @@
 "@nogc"
 ],
 "setter": [
+"pure",
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"<init>(int)": [
 "pure",
 "nothrow",
 "@nogc"
@@ -1017,6 +1036,20 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"of()": [
+"pure",
+"nothrow"
+],
+"withLowerCase()": [
+"pure",
+"nothrow"
+],
+"withUpperCase()": [
+"pure",
+"nothrow"
+]
 }
 },
 "java.util.IllegalFormatConversionException": {
@@ -1229,6 +1262,7 @@
 ],
 "accessors": {
 "getter": [
+"const",
 "nothrow",
 "@nogc"
 ]
@@ -1245,6 +1279,7 @@
 ],
 "accessors": {
 "getter": [
+"const",
 "nothrow",
 "@nogc"
 ]

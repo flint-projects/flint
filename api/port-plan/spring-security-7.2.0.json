@@ -202,7 +202,14 @@
 "kind": "abstract class",
 "module": "flint.security.authentication.event",
 "d": "AbstractAuthenticationEvent",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getAuthentication()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent": {
 "kind": "abstract class",
@@ -299,7 +306,14 @@
 "kind": "class",
 "module": "flint.security.authorization",
 "d": "AuthorizationDecision",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(boolean)": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.security.authorization.AuthorizationDeniedException": {
 "kind": "class",
@@ -442,6 +456,13 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"setAuthenticationRequest(Authentication)": [
+"pure",
+"nothrow",
+"@nogc"
+]
 }
 },
 "org.springframework.security.core.CredentialsContainer": {
@@ -505,7 +526,19 @@
 "kind": "class",
 "module": "flint.security.core.context",
 "d": "SecurityContextImpl",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"<init>(Authentication)": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.security.core.userdetails.User": {
 "kind": "class",
