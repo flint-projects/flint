@@ -15,6 +15,8 @@
     "flint.java.util",
     "flint.java.util.calendar",
     "flint.java.util.date",
+    "flint.java.util.enumeration",
+    "flint.java.util.internal.iterator",
     "flint.java.util.timezone"
   ],
   "data": []

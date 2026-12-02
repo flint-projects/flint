@@ -4,7 +4,9 @@
     "flint.java.lang",
     "flint.java.nio.file.attribute.filetime",
     "flint.java.time",
-    "flint.java.util.concurrent"
+    "flint.java.util.concurrent",
+    "flint.java.util.enumeration",
+    "flint.java.util.internal.iterator"
   ],
   "data": []
 }
