@@ -1,6 +1,6 @@
 {
   "flint.java.math.biginteger": {
-    "incremental_linked_bytes": 32824,
+    "incremental_linked_bytes": 33240,
     "template_instances": 1040,
     "template_compile": "separate"
   },
