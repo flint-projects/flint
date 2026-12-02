@@ -432,3 +432,36 @@ func (d *Describer) run(compiler, overlay string, roots, symbols []string, n int
 	}
 	return found, ""
 }
+
+var dependencyRe = regexp.MustCompile(`(?m)^\s*dependency\s+"(?:flint)?:([^"]+)"`)
+
+// DirectRoots is the source root of a DUB sub-package and of each sub-package it names as a direct dependency.
+// AGENTS.md: a direct import needs a direct DUB dependency even when another dependency already exposes the
+// module, so a skeleton may only import from these roots, not from every import path DUB resolves.
+func (r *Repo) DirectRoots(pkg string) []string {
+	dirs := map[string]string{}
+	for _, dir := range r.SubPackages() {
+		sdl := filepath.Join(dir, "dub.sdl")
+		if !isFile(sdl) {
+			continue
+		}
+		if m := nameRe.FindStringSubmatch(r.Text(sdl)); m != nil {
+			dirs[m[1]] = dir
+		}
+	}
+	own, ok := dirs[pkg]
+	if !ok {
+		return nil
+	}
+	names := []string{pkg}
+	for _, m := range dependencyRe.FindAllStringSubmatch(r.Text(filepath.Join(own, "dub.sdl")), -1) {
+		names = append(names, m[1])
+	}
+	var roots []string
+	for _, name := range names {
+		if dir, ok := dirs[name]; ok {
+			roots = append(roots, filepath.Join(dir, "source"))
+		}
+	}
+	return roots
+}

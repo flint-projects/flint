@@ -536,7 +536,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		}
 	}()
 	var helper, cache, render, renderEach, project, jsonPath, output string
-	var emit, only []string
+	var emit, only, probes []string
+	var settle, settleReport, settleRows string
 	var compare, yield, inPlace, strip, predict bool
 	modes := 0
 	fail := func(msg string) int {
@@ -548,8 +549,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		a := args[i]
 		name, value, inline := strings.Cut(a, "=")
 		takes := map[string]*string{"--helper": &helper, "--cache": &cache, "--render": &render,
-			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach}
-		if ptr, ok := takes[name]; ok || name == "--emit" || name == "--only" {
+			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
+			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows}
+		if ptr, ok := takes[name]; ok || name == "--emit" || name == "--only" || name == "--probes" {
 			if !inline {
 				if i+1 >= len(args) {
 					return fail("argument " + name + ": expected one argument")
@@ -562,6 +564,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				emit = append(emit, value)
 			case "--only":
 				only = append(only, value)
+			case "--probes":
+				probes = append(probes, value)
 			default:
 				*ptr = value
 			}
@@ -583,6 +587,33 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		}
 	}
 	_ = only
+	// The probe modes need neither the helper nor the cache: they read and write the package tree.
+	if len(probes) > 0 {
+		n, err := NewRepo(root).WriteProbes(probes, stderr)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "%d probes written\n", n)
+		return 0
+	}
+	if settle != "" {
+		if settleReport == "" {
+			return fail("--settle-probes needs --audit REPORT (jdk_link_closure.py's output)")
+		}
+		rows, changed, err := NewRepo(root).SettleProbes(settle, settleReport)
+		if err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+		if settleRows != "" {
+			if err := os.WriteFile(settleRows, []byte(strings.Join(rows, "\n")+"\n"), 0o644); err != nil {
+				panic(err)
+			}
+		}
+		fmt.Fprintf(stdout, "%d probe records updated, %d module-record rows\n", changed, len(rows))
+		return 0
+	}
 	for _, on := range []bool{compare, render != "", yield, len(emit) > 0, renderEach != ""} {
 		if on {
 			modes++

@@ -452,7 +452,7 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 					return err
 				}
 				if ctx.javaInterface || has(modifiers, "static") {
-					if has(modifiers, "static") && has(modifiers, "private") && d.Name == "serialVersionUID" {
+					if has(modifiers, "static") && d.Name == "serialVersionUID" { // Java serialization is out of scope
 						return nil
 					}
 					if !(ctx.javaInterface || has(modifiers, "final")) {

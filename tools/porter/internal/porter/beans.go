@@ -154,9 +154,28 @@ func LiteralText(text, where string) (string, error) {
 		return "", Unsupportedf("%s is not a parameter or literal: %s", where, py.Head(text, 60))
 	}
 	if text != "" && strings.ContainsRune("-0123456789", rune(text[0])) {
-		return longSuffixRe.ReplaceAllString(strings.ReplaceAll(text, "_", ""), "L"), nil
+		return groupDigits(longSuffixRe.ReplaceAllString(strings.ReplaceAll(text, "_", ""), "L")), nil
 	}
 	return text, nil
+}
+
+var decimalRe = regexp.MustCompile(`^(-?)([1-9][0-9]{4,})([LUlu]*)$`)
+
+// groupDigits writes a decimal integer of five or more digits in groups of three (1_000_000L), as D-Scanner's
+// number_style_check asks; hex, octal and shorter literals are unchanged.
+func groupDigits(text string) string {
+	m := decimalRe.FindStringSubmatch(text)
+	if m == nil {
+		return text
+	}
+	digits, out := m[2], ""
+	for i, c := range digits {
+		if i > 0 && (len(digits)-i)%3 == 0 {
+			out += "_"
+		}
+		out += string(c)
+	}
+	return m[1] + out + m[3]
 }
 
 // FieldNames is bean_types.field_names: {Java field name: D field name}.

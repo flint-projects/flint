@@ -409,11 +409,23 @@ func (p *Porter) ModuleHeader(group []*Item) (string, error) {
 	java = py.LStrip(java)
 	var header string
 	if strings.HasPrefix(java, "/*") {
-		end := strings.Index(java, "*/")
-		if end < 0 {
-			panic("ValueError: substring not found")
+		// Every leading block comment: OpenJDK's JSR-166 files follow Oracle's notice with a second one (Doug
+		// Lea's public-domain note) that the ported-header check reads.
+		rest := java
+		for strings.HasPrefix(rest, "/*") {
+			end := strings.Index(rest, "*/")
+			if end < 0 {
+				panic("ValueError: substring not found")
+			}
+			if header != "" {
+				header += "\n\n"
+			}
+			header += rest[:end+2]
+			rest = py.LStrip(rest[end+2:])
+			if strings.HasPrefix(rest, "/**") {
+				break // Javadoc, not a licence notice
+			}
 		}
-		header = java[:end+2]
 	} else {
 		for _, line := range py.SplitLines(java, false) {
 			if strings.HasPrefix(line, "//") {
@@ -993,7 +1005,7 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 		roots := p.Repo.ImportPaths(pkg)
 		groups[i] = packageGroup{pkg, byPackage[pkg], roots}
 		inRoots := map[string]bool{}
-		for _, r := range roots {
+		for _, r := range p.Repo.DirectRoots(pkg) {
 			inRoots[r] = true
 		}
 		reach := map[string]bool{}
@@ -1037,6 +1049,11 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 					modules := map[string]bool{}
 					for _, s := range d.Imports.M {
 						modules[headPart(s)] = true
+					}
+					for _, entry := range beanImports { // rulebook types the module imports when it renders
+						if !strings.HasPrefix(entry[1], "std.") && py.ContainsWord(d.Text, entry[0]) {
+							modules[entry[1]] = true
+						}
 					}
 					var unreachable []string
 					for m := range modules {
