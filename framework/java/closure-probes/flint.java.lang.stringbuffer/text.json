@@ -1,5 +1,5 @@
 {
   "source": "closure/stringbuffer.d",
-  "leaves": ["flint.java.lang.internal.abstractstringbuilder", "flint.java.lang.nullpointerexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
+  "leaves": ["flint.java.lang.internal.abstractstringbuilder", "flint.java.lang.nullpointerexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception", "flint.java.lang.autocloseable"],
   "data": []
 }

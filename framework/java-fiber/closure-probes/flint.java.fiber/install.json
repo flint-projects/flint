@@ -4,7 +4,8 @@
     "flint.java.lang.internal.threadlocalbindings",
     "flint.java.lang.internal.threadlocalprovider",
     "flint.java.lang.indexoutofboundsexception",
-    "flint.java.lang.unsupportedoperationexception"
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.lang.autocloseable"
   ],
   "data": []
 }

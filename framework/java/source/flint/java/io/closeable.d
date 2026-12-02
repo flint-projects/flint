@@ -28,7 +28,7 @@
 
 module flint.java.io.closeable;
 
-import flint.java.lang : AutoCloseable;
+import flint.java.lang.autocloseable : AutoCloseable;
 
 @safe:
 

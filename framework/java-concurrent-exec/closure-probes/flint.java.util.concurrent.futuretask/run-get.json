@@ -19,7 +19,8 @@
     "flint.java.lang.thread",
     "flint.java.nativethreadidentity",
     "flint.java.lang.indexoutofboundsexception",
-    "flint.java.lang.unsupportedoperationexception"
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.lang.autocloseable"
   ],
   "data": []
 }

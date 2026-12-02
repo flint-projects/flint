@@ -17,7 +17,8 @@
           "flint.java.lang.runtimeexception",
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception"
+          "flint.java.lang.unsupportedoperationexception",
+          "flint.java.lang.autocloseable"
         ],
         "data": []
       }
@@ -25,7 +26,7 @@
     "flint.java.math.roundingmode": {
       "lookup": {
         "source": "closure/roundingmode.d",
-        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
+        "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception", "flint.java.lang.autocloseable"],
         "data": []
       }
     },
@@ -39,7 +40,8 @@
           "flint.java.lang.long_",
           "flint.java.math.roundingmode",
           "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception"
+          "flint.java.lang.unsupportedoperationexception",
+          "flint.java.lang.autocloseable"
         ],
         "data": []
       },
@@ -59,7 +61,8 @@
           "flint.java.math.internal.mathcontextparse",
           "flint.java.math.internal.radixparse",
           "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception"
+          "flint.java.lang.unsupportedoperationexception",
+          "flint.java.lang.autocloseable"
         ],
         "data": [
           "flint.java.lang.internal.data.supplementarydigits"

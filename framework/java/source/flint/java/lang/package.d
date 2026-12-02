@@ -16,6 +16,7 @@ $(UL
 module flint.java.lang;
 
 public import flint.java.lang.appendable : Appendable;
+public import flint.java.lang.autocloseable : AutoCloseable;
 public import flint.java.lang.boolean : Boolean;
 public import flint.java.lang.charsequence : CharSequence;
 public import flint.java.lang.double_ : Double;
@@ -83,13 +84,6 @@ class InstantiationException : RuntimeException
 
 // ---------------------------------------------------------------------------------------------------------------
 // Core interfaces
-
-/// Java's `AutoCloseable`: a resource released by `close`.
-interface AutoCloseable
-{
-    /// Release the resource.
-    void close();
-}
 
 /// Reject a null action passed to `Iterable.forEach`.
 pragma(inline, false) package(flint.java) noreturn throwIterableNullAction() pure

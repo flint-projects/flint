@@ -4,7 +4,7 @@
     "flint.java.util.regex.pattern": {
       "whole-input": {
         "source": "bench/source/app.d",
-        "leaves": ["flint.java.lang", "flint.java.util.regex.internal.engine", "flint.java.util.regex.matchresult", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception"],
+        "leaves": ["flint.java.lang", "flint.java.util.regex.internal.engine", "flint.java.util.regex.matchresult", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception", "flint.java.lang.autocloseable"],
         "data": []
       }
     }

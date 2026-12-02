@@ -21,7 +21,8 @@
     "flint.java.math.internal.radix",
     "flint.java.math.internal.radixparse",
     "flint.java.lang.indexoutofboundsexception",
-    "flint.java.lang.unsupportedoperationexception"
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.lang.autocloseable"
   ],
   "data": []
 }

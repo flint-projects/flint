@@ -13,7 +13,8 @@
     "flint.java.nio.file.attribute.filetime",
     "flint.java.util.concurrent",
     "flint.java.lang.indexoutofboundsexception",
-    "flint.java.lang.unsupportedoperationexception"
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.lang.autocloseable"
   ],
   "source": "closure/files_exists.d"
 }
