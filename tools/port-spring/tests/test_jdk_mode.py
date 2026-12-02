@@ -116,6 +116,19 @@ class JdkModeTests(unittest.TestCase):
         self.assertEqual(dict(skeletons.jdk_package_modules(items)),
                          {'flint.java.a': [('flint.java.a.x', 'X')], 'flint.java.a.b': [('flint.java.a.b.y', 'Y')]})
 
+    def test_a_type_declared_by_hand_outside_its_leaf_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / 'package.d'
+            package.write_text('module flint.java.io;\n\nabstract class Writer\n{\n}\n', encoding='utf-8')
+            other = root / 'other.d'
+            other.write_text('module flint.java.nio.writer;\n\nclass Writer\n{\n}\n', encoding='utf-8')
+            index = {'flint.java.io': [(root, package)], 'flint.java.nio.writer': [(root, other)]}
+            self.assertEqual(skeletons.jdk_hand_declaration(index, 'flint.java.io.writer', 'Writer',
+                                                            'java.io.Writer'), 'flint.java.io')
+            self.assertIsNone(skeletons.jdk_hand_declaration(index, 'flint.java.io.reader', 'Reader',
+                                                             'java.io.Reader'))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -956,6 +956,24 @@ def package_module_text(existing, module, java_package, leaves):
     return existing[:at] + ('' if tops else '\n') + ''.join(missing) + existing[at:]
 
 
+_SOURCE_TEXT = {}
+
+
+def jdk_hand_declaration(index, leaf, name, type_id):
+    """The module that already declares a JDK type outside its leaf: the package module or a sibling leaf (hand
+    ports such as java.io.Writer predate the leaf layout and keep deferred type rows), or None."""
+    package = leaf.rsplit('.', 1)[0]
+    for module in sorted(index):
+        if module == leaf or (module != package and module.rsplit('.', 1)[0] != package):
+            continue
+        for _, path in index[module]:
+            if path not in _SOURCE_TEXT:
+                _SOURCE_TEXT[path] = path.read_text(encoding='utf-8', errors='replace')
+            if hand_declares(_SOURCE_TEXT[path], type_id, name):
+                return module
+    return None
+
+
 def default_plan(item):
     """The plan a type without a port plan entry gets: its Java kind."""
     kind = 'interface' if item['class']['kind'] == 'interface' else 'class'
@@ -1144,6 +1162,11 @@ def batch_items(universe, helper, type_ids, index):
             if path.is_file() and hand_declares(path.read_text(encoding='utf-8'), type_id, row['d'].rsplit('.', 1)[1]):
                 raise accessors.Unsupported(f'{module} already declares {row["d"].rsplit(".", 1)[1]} by hand; map '
                                             'its rows instead')
+            if type_id in leaves:
+                hand = jdk_hand_declaration(index, module, row['d'].rsplit('.', 1)[1], type_id)
+                if hand:
+                    raise accessors.Unsupported(f'{hand} already declares {row["d"].rsplit(".", 1)[1]} by hand; '
+                                                'classify its rows instead')
         except accessors.Unsupported as problem:
             rejected[type_id] = str(problem)
             continue

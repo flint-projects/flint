@@ -163,6 +163,24 @@ Then `--in-place` writes the rows for every declared element whose body is deriv
 
 The porter gate fails on any `port:body` region that still holds its placeholder, anywhere in the tree (this also runs with `--digests-only`). It regenerates every committed `port-skeleton` region from the tree with the bodies its file holds, and fails on any difference.
 
+### JDK mode
+
+OpenJDK types (the upstream whose licence-matrix entry is `openjdk`) follow the JDK's own layout from [jdk-port.md](../../docs/spring/phase2/jdk-port.md):
+- **One leaf module per type (rule 1).** `java.security.spec.KeySpec` goes to `flint.java.security.spec.keyspec`; a D keyword takes R19's underscore (`flint.java.lang.long_`). The leaf sits beside its package module, which re-exports it with `public import <leaf> : <Name>;`. A new package module is a `package.d` holding only the re-exports. A type that the package module or a sibling module already declares by hand is refused, even when its type row is still deferred (`java.io.Writer`).
+- **Licence.** OpenJDK is a GPL-2.0-only WITH Classpath-exception-2.0 source port. The Java file's own header carries the licence, followed by the `Ported from` marker and the modification notice. A port lands only in a DUB package whose `dub.sdl` declares the same licence: GPL-CE into `flint:java*` only, and Apache, MIT and BSD ports never into those packages.
+- **Rules.**
+  - Java `char` is `wchar` under R14 (one UTF-16 code unit), in `java.*` and `javax.*` types only.
+  - A trivial getter of a JDK type without a plan entry is `const pure nothrow @nogc` (rule 6), the attributes every reproduced JDK hand getter carries.
+  - HotSpot's compiler hints (`@IntrinsicCandidate`, `@ForceInline`, `@Stable`, …) and qualified annotations (`@java.io.Serial`) are ignored.
+  - druntime's `Throwable`, `Exception`, `Error` and `Object` are never imported.
+
+`--yield --predict --project openjdk` reports the JDK alone. Emitting every JDK package in one batch takes about 6 minutes on venus (2026-12-02: 234 types, 809 elements with rows, no compile errors). The main remaining refusals:
+- 126 types in Java packages with no `flint.java*` source root yet (`javax.crypto`, `javax.net.ssl`, …), which need a DUB package decision;
+- 107 types whose base isn't mapped yet;
+- 71 generic types.
+
+Re-emitting after each landing maps more bases, so the yield grows with every round.
+
 `tools/port_plan.py --seed` writes `api/port-plan/<project>-<version>.json` from the mapped type rows and the hand ports' D kinds, keeping entries a lane already edited; `--check` validates the plans against the manifests and mapping rows.
 
 ## Verification

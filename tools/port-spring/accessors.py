@@ -78,6 +78,10 @@ def d_name(name):
     return name + '_' if name in D_KEYWORDS else name
 
 
+# A trivial JDK getter reads one field: the attributes all 45 hand-ported JDK getters the porter reproduces carry
+# through their plans (jdk-port.md rule 6, nothrow @nogc where Java's contract allows), the default for a JDK type
+# without a plan entry.
+JDK_GETTER = ('const', 'pure', 'nothrow', '@nogc')
 # The JDK's source-port matrix entry (policy/upstream-licences.json): its types go to one leaf module per type.
 JDK_MATRIX = 'openjdk'
 
@@ -478,6 +482,9 @@ def derive(item, universe, default_plan=None):
     if 'final' in method['modifiers'] and plan['kind'] not in ('final class', 'struct'):
         prefix.append('final')
     attributes = list(plan.get('accessors', {}).get(item['kind'], ()))
+    if 'accessors' not in plan and item['kind'] == 'getter' and plan['kind'] not in STRUCTURED \
+            and is_jdk(universe, item['job']['type']):
+        attributes = list(JDK_GETTER)  # what every JDK hand port's plan records for a trivial getter
     field = d_name(item['declarator']['name'])
     if any(d_name(m['name']) == field for m in item['class']['methods']):
         field += '_'  # D can't declare a field and a method with one name (R24's private `name_`)
