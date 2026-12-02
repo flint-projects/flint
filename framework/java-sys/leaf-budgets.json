@@ -8,5 +8,10 @@
     "incremental_linked_bytes": 132,
     "template_instances": 32,
     "control": "framework/java-sys/bench/baseline/source/app.d"
+  },
+  "flint.java.nativethreadlifecycle": {
+    "incremental_linked_bytes": 6566,
+    "template_instances": 184,
+    "control": "framework/java-sys/bench/baseline/source/app.d"
   }
 }
