@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,242 | 830 | 0 | 1,957 | 13,392 |
+| framework | openjdk@21.0.13 | 2,260 | 855 | 0 | 1,957 | 13,349 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 553 | 31 | 0 | 88 | 11,741 |
@@ -2298,6 +2298,9 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.Byte#valueOf(String)` | `flint.java.lang.byte_.Byte.valueOf` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns a byte: a boxed Byte is a D byte. A D null string is Java's "" here: Java reports "Cannot parse null string" for parse and valueOf and throws NullPointerException for decode, where Flint reports the empty-string NumberFormatException (R5). |
 | `java.lang.Byte#valueOf(String,int)` | `flint.java.lang.byte_.Byte.valueOf` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns a byte: a boxed Byte is a D byte. A D null string is Java's "" here: Java reports "Cannot parse null string" for parse and valueOf and throws NullPointerException for decode, where Flint reports the empty-string NumberFormatException (R5). |
 | `java.lang.Byte#valueOf(byte)` | `flint.java.lang.byte_.Byte.valueOf` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns the byte itself: a boxed Byte is a D byte. |
+| `java.lang.Character#digit(char,int)` | `flint.java.lang.character.digit` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.lang.Character#isDigit(char)` | `flint.java.lang.character.isDigit` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.lang.Character#isWhitespace(char)` | `flint.java.lang.character.isWhitespace` | [R7](api-mapping.md#r7-overloads) | Java char maps to a D wchar UTF-16 code unit. |
 | `java.lang.ClassCastException` | `flint.java.lang.ClassCastException` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
 | `java.lang.ClassCastException#<init>(String)` | `flint.java.lang.ClassCastException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.lang.IllegalArgumentException` | `flint.java.lang.IllegalArgumentException` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
@@ -3200,8 +3203,30 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `java.util.regex.MatchResult` | `flint.java.util.regex.MatchResult` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | The numbered capture contract is available. The Java default methods are deferred. |
+| `java.util.regex.MatchResult#group()` | `flint.java.util.regex.matchresult.MatchResult.group` | [R5](api-mapping.md#r5-optional-and-nullable-values) | An absent capture uses Nullable!string. |
+| `java.util.regex.MatchResult#group(int)` | `flint.java.util.regex.matchresult.MatchResult.group` | [R5](api-mapping.md#r5-optional-and-nullable-values) | An absent capture uses Nullable!string. |
+| `java.util.regex.Matcher` | `flint.java.util.regex.Matcher` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | Implements MatchResult captures for whole-input, prefix and search matches, including named capture access and Java replacement syntax. Under R26 a null reset input or replacement counts as empty text. Java throws NullPointerException. The Function-based replacements, region and bounds controls, and appendReplacement/appendTail remain deferred. |
+| `java.util.regex.Matcher#find(int)` | `flint.java.util.regex.pattern.Matcher.find` | [R5](api-mapping.md#r5-optional-and-nullable-values) | The start is a Java UTF-16 offset; an offset inside a surrogate pair searches from that pair's code point. |
+| `java.util.regex.Matcher#group()` | `flint.java.util.regex.pattern.Matcher.group` | [R5](api-mapping.md#r5-optional-and-nullable-values) | An absent capture uses Nullable!string. |
+| `java.util.regex.Matcher#group(String)` | `flint.java.util.regex.pattern.Matcher.group` | [R5](api-mapping.md#r5-optional-and-nullable-values) | An absent capture uses Nullable!string; an unknown name throws IllegalArgumentException, after Java's no-match check. |
+| `java.util.regex.Matcher#group(int)` | `flint.java.util.regex.pattern.Matcher.group` | [R5](api-mapping.md#r5-optional-and-nullable-values) | An absent capture uses Nullable!string. |
+| `java.util.regex.Matcher#quoteReplacement(String)` | `flint.java.util.regex.pattern.Matcher.quoteReplacement` | [R26](api-mapping.md#r26-null-arrays) | A null slice quotes as empty text. Java throws NullPointerException. |
+| `java.util.regex.Matcher#replaceAll(Function)` | `flint.java.util.regex.pattern.Matcher.replaceAll` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R26](api-mapping.md#r26-null-arrays) | The replacer receives the live Matcher as a MatchResult and its text is appended verbatim; a null replacer or a null return raises NullPointerException. A replacer that resets the matcher is not detected (Java throws ConcurrentModificationException). |
+| `java.util.regex.Matcher#replaceAll(String)` | `flint.java.util.regex.pattern.Matcher.replaceAll` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) | Java's $g, ${name} and backslash replacement syntax; a null replacement counts as empty text under R26. |
+| `java.util.regex.Matcher#replaceFirst(Function)` | `flint.java.util.regex.pattern.Matcher.replaceFirst` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R26](api-mapping.md#r26-null-arrays) | The replacer receives the live Matcher as a MatchResult and its text is appended verbatim; a null replacer or a null return raises NullPointerException. A replacer that resets the matcher is not detected (Java throws ConcurrentModificationException). |
+| `java.util.regex.Matcher#replaceFirst(String)` | `flint.java.util.regex.pattern.Matcher.replaceFirst` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) | Java's replacement syntax; a null replacement counts as empty text under R26. |
+| `java.util.regex.Matcher#reset(CharSequence)` | `flint.java.util.regex.pattern.Matcher.reset` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.regex.Matcher#toMatchResult()` | `flint.java.util.regex.pattern.Matcher.toMatchResult` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | Returns a detached snapshot of the numbered MatchResult state. Java default methods remain deferred. |
+| `java.util.regex.Matcher#usePattern(Pattern)` | `flint.java.util.regex.pattern.Matcher.usePattern` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members) | Keeps the input and search position and replaces the compiled expression and its group storage, as Java SE 21 does; the stale whole match keeps the old first/last while group access returns absent until the next match. |
+| `java.util.regex.Pattern#asMatchPredicate()` | `flint.java.util.regex.pattern.Pattern.asMatchPredicate` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R26](api-mapping.md#r26-null-arrays) | Returns a Predicate!string whose test is Java's whole-input matches(); a null slice matches as empty text under R26. |
+| `java.util.regex.Pattern#asPredicate()` | `flint.java.util.regex.pattern.Pattern.asPredicate` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R26](api-mapping.md#r26-null-arrays) | Returns a Predicate!string whose test is Java's find(); a null slice searches as empty text under R26. |
 | `java.util.regex.Pattern#matcher(CharSequence)` | `flint.java.util.regex.pattern.Pattern.matcher` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.regex.Pattern#pattern()` | `flint.java.util.regex.pattern.Pattern.pattern` | [R5](api-mapping.md#r5-optional-and-nullable-values) |  |
+| `java.util.regex.Pattern#quote(String)` | `flint.java.util.regex.pattern.Pattern.quote` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) | A null slice is quoted as empty text. Java throws NullPointerException. |
+| `java.util.regex.Pattern#split(CharSequence)` | `flint.java.util.regex.pattern.Pattern.split` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) | A null slice splits as empty text. Java throws NullPointerException. |
+| `java.util.regex.Pattern#split(CharSequence,int)` | `flint.java.util.regex.pattern.Pattern.split` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) | A null slice splits as empty text. Java throws NullPointerException. |
+| `java.util.regex.Pattern#splitWithDelimiters(CharSequence,int)` | `flint.java.util.regex.pattern.Pattern.splitWithDelimiters` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R26](api-mapping.md#r26-null-arrays) | Java's split with the matched delimiters interleaved; the limit counts pieces, so the result holds at most 2*limit-1 entries. A null slice splits as empty text. |
 | `java.util.regex.Pattern#toString()` | `flint.java.util.regex.pattern.Pattern.toString` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.util.regex.PatternSyntaxException#<init>(String,String,int)` | `flint.java.util.regex.pattern.PatternSyntaxException.this` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Nullable!string preserves absent fields. The string convenience overload treats slices as present. |
 | `java.util.regex.PatternSyntaxException#getDescription()` | `flint.java.util.regex.pattern.PatternSyntaxException.getDescription` | [R5](api-mapping.md#r5-optional-and-nullable-values) |  |
@@ -11301,7 +11326,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 760 | 0 |
-| java.lang | 1,604 | 0 |
+| java.lang | 1,598 | 0 |
 | java.lang.annotation | 17 | 0 |
 | java.lang.ref | 29 | 0 |
 | java.math | 132 | 0 |
@@ -11333,7 +11358,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.function | 89 | 0 |
 | java.util.jar | 32 | 2 |
 | java.util.random | 67 | 0 |
-| java.util.regex | 63 | 0 |
+| java.util.regex | 26 | 0 |
 | java.util.spi | 0 | 43 |
 | java.util.stream | 287 | 0 |
 | java.util.zip | 194 | 0 |
@@ -12641,18 +12666,12 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.util.jar.Attributes#map` | 2 | The protected java.util.Map field is not exposed; putValue and the Map-shaped methods reach the insertion-ordered storage. |
 | framework | `java.util.jar.JarEntry#getCertificates()` | 3 | Returns java.security.cert.Certificate[], which is deferred to phase 3. |
 | framework | `java.util.jar.JarEntry#getCodeSigners()` | 3 | Returns java.security.CodeSigner[], which is deferred to phase 3. |
-| framework | `java.util.regex.Matcher` | 2 | Assignment to Java MatchResult and access to recorded match positions and groups await the Matcher state port. |
-| framework | `java.util.regex.Pattern#asMatchPredicate()` | 2 | Requires a Predicate adapter for whole-input matching. |
-| framework | `java.util.regex.Pattern#asPredicate()` | 2 | Requires the Matcher search API and a Predicate adapter. |
+| framework | `java.util.regex.Matcher#toString()` | 2 | Java's debug form needs the region length and assembled text; a lean implementation adds about 920 linked bytes and the java-regex leaf sits 668 bytes under its whole-input cap. It waits for that headroom rather than a cap raise. |
 | framework | `java.util.regex.Pattern#compile(String)` | 2 | Java supports extended grapheme clusters (\X) and grapheme boundaries (\b{g}). Flint throws RegexUnsupportedException for both. |
 | framework | `java.util.regex.Pattern#compile(String,int)` | 2 | CANON_EQ and UNICODE_CHARACTER_CLASS still throw RegexUnsupportedException. Java supports extended grapheme clusters (\X) and grapheme boundaries (\b{g}). Flint throws RegexUnsupportedException for both. |
 | framework | `java.util.regex.Pattern#matches(String,CharSequence)` | 2 | Java supports extended grapheme clusters (\X) and grapheme boundaries (\b{g}). Flint throws RegexUnsupportedException for both. |
-| framework | `java.util.regex.Pattern#namedGroups()` | 2 | Requires exposing capture names and Java group indices as an unmodifiable map. |
-| framework | `java.util.regex.Pattern#quote(String)` | 2 | Literal text quoting needs an adapter that preserves embedded \E terminators. |
-| framework | `java.util.regex.Pattern#split(CharSequence)` | 2 | Requires Matcher search and Java's default removal of trailing empty results. |
-| framework | `java.util.regex.Pattern#split(CharSequence,int)` | 2 | Requires Matcher search and Java's positive, zero and negative limit behavior. |
+| framework | `java.util.regex.Pattern#namedGroups()` | 2 | Requires exposing capture names and Java group indices as an unmodifiable Map. The flint.java.util Map facade pulls the whole java.util aggregate into this leaf, over its linked-byte and template budgets; blocked on a leaf Map module or an owner budget decision. |
 | framework | `java.util.regex.Pattern#splitAsStream(CharSequence)` | 2 | Requires lazy split traversal through the Java Stream adapter. |
-| framework | `java.util.regex.Pattern#splitWithDelimiters(CharSequence,int)` | 2 | Requires Matcher search, Java limit behavior and inclusion of the matched delimiters. |
 | framework | `java.util.stream.BaseStream#close()` | 2 | Flint's reference Stream lacks Java's close lifecycle. Java closes the pipeline once and propagates ordered handler failures. |
 | framework | `java.util.stream.BaseStream#onClose(Runnable)` | 2 | Flint's reference Stream lacks close handler registration. Java links the handlers to the shared pipeline. |
 | framework | `java.util.stream.Collectors#groupingBy(Function)` | 2 | The existing collector accepts a null classifier result. Java throws NullPointerException during accumulation (R8). |
