@@ -6,7 +6,10 @@
     "flint.java.security.generalsecurityexception",
     "flint.java.security.nosuchalgorithmexception",
     "flint.java.security.providerexception",
-    "flint.java.util.random.random"
+    "flint.java.util.random.random",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_"
   ],
   "data": []
 }

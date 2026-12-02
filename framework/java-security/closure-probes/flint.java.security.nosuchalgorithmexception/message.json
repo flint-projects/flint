@@ -2,7 +2,10 @@
   "source": "closure/nosuchalgorithmexception.d",
   "leaves": [
     "flint.java.security.generalsecurityexception",
-    "flint.java.lang"
+    "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_"
   ],
   "data": []
 }
