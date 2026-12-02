@@ -6,7 +6,14 @@
 "kind": "abstract class",
 "module": "flint.ai.chat.messages",
 "d": "AbstractMessage",
-"status": "ported"
+"status": "ported",
+"methods": {
+"metadata": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.ai.chat.messages.Message": {
 "kind": "interface",
@@ -116,7 +123,29 @@
 "kind": "class",
 "module": "flint.ai.chat.metadata",
 "d": "EmptyRateLimit",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getRequestsLimit()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"getRequestsRemaining()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"getTokensLimit()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"getTokensRemaining()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.ai.chat.metadata.FinishReasonCategory": {
 "kind": "enum",
@@ -179,7 +208,14 @@
 "kind": "class",
 "module": "flint.ai.converter",
 "d": "MarkdownCodeBlockCleaner",
-"status": "ported"
+"status": "ported",
+"methods": {
+"clean(String)": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.ai.converter.ResponseTextCleaner": {
 "kind": "interface",
@@ -191,7 +227,14 @@
 "kind": "class",
 "module": "flint.ai.converter",
 "d": "WhitespaceCleaner",
-"status": "ported"
+"status": "ported",
+"methods": {
+"clean(String)": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.ai.document.ContentFormatter": {
 "kind": "interface",
@@ -322,7 +365,19 @@
 "kind": "class",
 "module": "flint.ai.evaluation",
 "d": "EvaluationResponse",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(boolean,String,Map)": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"<init>(boolean,float,String,Map)": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.ai.evaluation.Evaluator": {
 "kind": "interface",
@@ -343,6 +398,13 @@
 "@nogc"
 ],
 "setter": [
+"pure",
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"<init>(String,String)": [
 "pure",
 "nothrow",
 "@nogc"
@@ -423,7 +485,14 @@
 "kind": "class",
 "module": "flint.ai.model",
 "d": "NoopApiKey",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getValue()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.ai.model.ResultMetadata": {
 "kind": "interface",

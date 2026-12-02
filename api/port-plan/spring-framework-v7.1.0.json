@@ -372,7 +372,13 @@
 "kind": "abstract class",
 "module": "flint.aop.support",
 "d": "DynamicMethodMatcher",
-"status": "ported"
+"status": "ported",
+"methods": {
+"isRuntime()": [
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.aop.support.DynamicMethodMatcherPointcut": {
 "kind": "abstract class",
@@ -1009,7 +1015,13 @@
 "kind": "class",
 "module": "flint.cache.support",
 "d": "NoOpCacheManager",
-"status": "ported"
+"status": "ported",
+"methods": {
+"resetCaches()": [
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.cache.support.SimpleValueWrapper": {
 "kind": "class",
@@ -1367,6 +1379,13 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"setCacheSeconds(int)": [
+"pure",
+"nothrow",
+"@nogc"
+]
 }
 },
 "org.springframework.context.support.DefaultLifecycleProcessor": {
@@ -1472,7 +1491,19 @@
 "kind": "abstract class",
 "module": "flint.core",
 "d": "NestedRuntimeException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getMostSpecificCause()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"getRootCause()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.core.OrderComparator": {
 "kind": "class",
@@ -2370,7 +2401,14 @@
 "kind": "class",
 "module": "flint.http.converter",
 "d": "HttpMessageNotReadableException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getHttpInputMessage()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.http.converter.HttpMessageNotWritableException": {
 "kind": "class",
@@ -2438,25 +2476,41 @@
 "kind": "class",
 "module": "flint.jdbc",
 "d": "BadSqlGrammarException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(String,String,SQLException)": []
+}
 },
 "org.springframework.jdbc.CannotGetJdbcConnectionException": {
 "kind": "class",
 "module": "flint.jdbc",
 "d": "CannotGetJdbcConnectionException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(String)": [],
+"<init>(String,IllegalStateException)": [],
+"<init>(String,SQLException)": []
+}
 },
 "org.springframework.jdbc.IncorrectResultSetColumnCountException": {
 "kind": "class",
 "module": "flint.jdbc",
 "d": "IncorrectResultSetColumnCountException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(String,int,int)": [],
+"<init>(int,int)": []
+}
 },
 "org.springframework.jdbc.InvalidResultSetAccessException": {
 "kind": "class",
 "module": "flint.jdbc",
 "d": "InvalidResultSetAccessException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(SQLException)": [],
+"<init>(String,String,SQLException)": []
+}
 },
 "org.springframework.jdbc.JdbcUpdateAffectedIncorrectNumberOfRowsException": {
 "kind": "class",
@@ -2468,7 +2522,11 @@
 "kind": "class",
 "module": "flint.jdbc",
 "d": "LobRetrievalFailureException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(String)": [],
+"<init>(String,IOException)": []
+}
 },
 "org.springframework.jdbc.SQLWarningException": {
 "kind": "class",
@@ -3040,13 +3098,27 @@
 "kind": "class",
 "module": "flint.test.web.servlet.result",
 "d": "CookieResultMatchers",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.test.web.servlet.result.HandlerResultMatchers": {
 "kind": "class",
 "module": "flint.test.web.servlet.result",
 "d": "HandlerResultMatchers",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.test.web.servlet.result.HeaderResultMatchers": {
 "kind": "class",
@@ -3073,7 +3145,14 @@
 "kind": "class",
 "module": "flint.test.web.servlet.result",
 "d": "ModelResultMatchers",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.test.web.servlet.result.StatusResultMatchers": {
 "kind": "class",
@@ -3085,7 +3164,14 @@
 "kind": "class",
 "module": "flint.test.web.servlet.result",
 "d": "ViewResultMatchers",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.transaction.CannotCreateTransactionException": {
 "kind": "class",
@@ -3107,6 +3193,13 @@
 "accessors": {
 "getter": [
 "const",
+"pure",
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"getStateString(int)": [
 "pure",
 "nothrow",
 "@nogc"
@@ -3167,7 +3260,13 @@
 "kind": "interface",
 "module": "flint.transaction",
 "d": "TransactionDefinition",
-"status": "ported"
+"status": "ported",
+"methods": {
+"withDefaults()": [
+"pure",
+"nothrow"
+]
+}
 },
 "org.springframework.transaction.TransactionException": {
 "kind": "abstract class",
@@ -3215,7 +3314,26 @@
 "kind": "class",
 "module": "flint.transaction",
 "d": "TransactionSystemException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getApplicationException()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"getOriginalException()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+},
+"accessors": {
+"getter": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.transaction.TransactionTimedOutException": {
 "kind": "class",
@@ -3541,6 +3659,19 @@
 "applyRelativePath(String,String)": [
 "pure",
 "nothrow"
+],
+"cleanPath(String)": [
+"pure",
+"nothrow"
+],
+"pathEquals(String,String)": [
+"pure",
+"nothrow"
+],
+"stripFilenameExtension(String)": [
+"pure",
+"nothrow",
+"@nogc"
 ]
 }
 },
@@ -4139,7 +4270,13 @@
 "kind": "class",
 "module": "flint.web.method.support",
 "d": "HandlerMethodArgumentResolverComposite",
-"status": "ported"
+"status": "ported",
+"methods": {
+"clear()": [
+"pure",
+"nothrow"
+]
+}
 },
 "org.springframework.web.method.support.HandlerMethodReturnValueHandler": {
 "kind": "interface",
@@ -4244,7 +4381,14 @@
 "kind": "class",
 "module": "flint.web.servlet",
 "d": "NoHandlerFoundException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getRequestHeaders()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.web.servlet.View": {
 "kind": "interface",
@@ -4269,6 +4413,18 @@
 "accessors": {
 "getter": [
 "const",
+"pure",
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"<init>(HandlerInterceptor)": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"order(int)": [
 "pure",
 "nothrow",
 "@nogc"

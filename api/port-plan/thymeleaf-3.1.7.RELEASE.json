@@ -6,7 +6,17 @@
 "kind": "class",
 "module": "flint.thymeleaf.cache",
 "d": "AlwaysValidCacheEntryValidity",
-"status": "ported"
+"status": "ported",
+"methods": {
+"isCacheStillValid()": [
+"nothrow",
+"@nogc"
+],
+"isCacheable()": [
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.thymeleaf.cache.ICacheEntryValidity": {
 "kind": "interface",
@@ -18,7 +28,17 @@
 "kind": "class",
 "module": "flint.thymeleaf.cache",
 "d": "NonCacheableCacheEntryValidity",
-"status": "ported"
+"status": "ported",
+"methods": {
+"isCacheStillValid()": [
+"nothrow",
+"@nogc"
+],
+"isCacheable()": [
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.thymeleaf.cache.TTLCacheEntryValidity": {
 "kind": "class",
@@ -29,6 +49,16 @@
 "getter": [
 "const",
 "pure",
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"isCacheStillValid()": [
+"nothrow",
+"@nogc"
+],
+"isCacheable()": [
 "nothrow",
 "@nogc"
 ]
@@ -54,7 +84,14 @@
 "kind": "final class",
 "module": "flint.thymeleaf.context",
 "d": "IdentifierSequences",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>()": [
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.thymeleaf.dialect.AbstractDialect": {
 "kind": "class",

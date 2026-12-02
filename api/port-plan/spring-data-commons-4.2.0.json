@@ -196,7 +196,13 @@
 "status": "adapted",
 "rules": [
 "R3"
+],
+"methods": {
+"unlimited()": [
+"nothrow",
+"@nogc"
 ]
+}
 },
 "org.springframework.data.domain.OffsetScrollPosition": {
 "kind": "final class",

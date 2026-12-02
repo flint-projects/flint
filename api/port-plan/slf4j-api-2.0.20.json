@@ -103,6 +103,12 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"<init>(String)": [
+"pure",
+"nothrow"
+]
 }
 },
 "org.slf4j.helpers.MessageFormatter": {
@@ -182,7 +188,13 @@
 "kind": "final class",
 "module": "flint.slf4j.spi",
 "d": "NOPLoggingEventBuilder",
-"status": "ported"
+"status": "ported",
+"methods": {
+"singleton()": [
+"pure",
+"nothrow"
+]
+}
 },
 "org.slf4j.spi.SLF4JServiceProvider": {
 "kind": "interface",
