@@ -83,7 +83,8 @@ abstract class AbstractClientHttpRequestFactoryWrapper : ClientHttpRequestFactor
 
     /// Create a new `ClientHttpRequest` for the specified URI and HTTP method by using the passed-on request factory.
     /// Called from `HttpMethod)`.
-    protected abstract ClientHttpRequest createRequest(URI uri, HttpMethod httpMethod, ClientHttpRequestFactory requestFactory);
+    protected abstract ClientHttpRequest createRequest(URI uri, HttpMethod httpMethod,
+            ClientHttpRequestFactory requestFactory);
 
     // port:pending org.springframework.http.client.AbstractClientHttpRequestFactoryWrapper#<init>(ClientHttpRequestFactory): the body is not written yet (--strip-pending)
 
