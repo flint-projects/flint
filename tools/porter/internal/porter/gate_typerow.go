@@ -108,14 +108,18 @@ func Normalise(message string) string {
 	return py.Head(normaliseTail.ReplaceAllString(message, ""), 120)
 }
 
-// Determinism is gate (a) for port-spring: the corpus ported again under another locale, time zone and job order.
-func (g *Gate) Determinism(jobs []GateJob, first map[string][]byte) []string {
+// SecondRun is gate (a)'s second port-spring run: the corpus in reverse order under another locale and time zone.
+func (g *Gate) SecondRun(jobs []GateJob) map[string][]byte {
 	env := append(os.Environ(), "TZ=Pacific/Chatham", "LANG=tr_TR.UTF-8", "LC_ALL=tr_TR.UTF-8")
 	reversed := make([]GateJob, len(jobs))
 	for i, j := range jobs {
 		reversed[len(jobs)-1-i] = j
 	}
-	second := g.PortAll(reversed, env)
+	return g.PortAll(reversed, env)
+}
+
+// Determinism is gate (a) for port-spring: the two runs' outputs must be byte-identical.
+func (g *Gate) Determinism(jobs []GateJob, first, second map[string][]byte) []string {
 	var failures []string
 	for _, j := range jobs {
 		if s, ok := second[j.Type]; !ok || !bytes.Equal(first[j.Type], s) {

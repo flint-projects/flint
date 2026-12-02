@@ -487,6 +487,20 @@ func (g *Gate) compareSkeletonPackage(pkg string, group []*SkeletonItem, derived
 				}
 				detail := FirstDifference(strings.Join(before[member], "\n"), strings.Join(after[member], "\n"))
 				elements.Diverge(element, kind, compiler+": "+detail)
+				if kind == "attributes" && ci == 0 {
+					// The hand's attributes, when every overload of the member agrees: the port plan's "methods"
+					// entry that reproduces them (porter-plan.md).
+					seen := map[string]bool{}
+					var attrs []string
+					for _, line := range before[member] {
+						a := AttributesOf(line)
+						seen[strings.Join(a, " ")] = true
+						attrs = a
+					}
+					if len(seen) == 1 {
+						elements.SetHandAttributes(element, attrs)
+					}
+				}
 			}
 		}
 	}
@@ -559,9 +573,12 @@ type FoundRegion struct {
 	Version, Upstream, Type, Body string
 }
 
+// RegenFailure is one committed skeleton region that no longer regenerates as committed.
+type RegenFailure struct{ Type, Msg string }
+
 // RegenerateSkeletons is skeletons.regenerate: each file's skeleton regions derived again from the tree, with the
 // bodies the file holds; a placeholder-free file is derived with --strip-pending. Files run concurrently.
-func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []string {
+func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenFailure {
 	byFile := map[string][]FoundRegion{}
 	for _, f := range found {
 		byFile[f.Rel] = append(byFile[f.Rel], f)
@@ -571,7 +588,7 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []string
 		rels = append(rels, r)
 	}
 	sort.Strings(rels)
-	failures := make([][]string, len(rels))
+	failures := make([][]RegenFailure, len(rels))
 	parallel(len(rels), func(i int) {
 		rel := rels[i]
 		entries := byFile[rel]
@@ -604,8 +621,8 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []string
 				if !ok {
 					reason = "unknown"
 				}
-				failures[i] = append(failures[i], fmt.Sprintf("%s:%d: %s no longer gets a skeleton: %s", rel, e.Line,
-					e.Type, reason))
+				failures[i] = append(failures[i], RegenFailure{e.Type, fmt.Sprintf("%s:%d: %s no longer gets a "+
+					"skeleton: %s", rel, e.Line, e.Type, reason)})
 				continue
 			}
 			again := RegionOf(result.Items[e.Type], d)
@@ -614,15 +631,41 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []string
 				rest = rest[:k]
 			}
 			if e.Version != Generator || DigestText(rest) != DigestText(e.Body) {
-				failures[i] = append(failures[i], fmt.Sprintf("%s:%d: regenerating %s with %s differs from the "+
-					"committed region; regenerate it (flint-porter --emit --in-place) in the same commit as the "+
-					"porter or plan change", rel, e.Line, e.Type, Generator))
+				failures[i] = append(failures[i], RegenFailure{e.Type, fmt.Sprintf("%s:%d: regenerating %s with %s "+
+					"differs from the committed region; regenerate it (flint-porter --emit --in-place) in the same "+
+					"commit as the porter or plan change", rel, e.Line, e.Type, Generator)})
 			}
 		}
 	})
-	var out []string
+	var out []RegenFailure
 	for _, f := range failures {
 		out = append(out, f...)
 	}
 	return out
+}
+
+// ListedRegenerations is the baseline's "regenerationBlocked" check: a listed region's failure is accepted, and a
+// listed region that regenerates as committed again fails until its entry is removed (the list only shrinks).
+func ListedRegenerations(baseline *py.Dict, failed []RegenFailure) ([]string, map[string]bool) {
+	listed := dictOf(baseline, "regenerationBlocked")
+	hit := map[string]bool{}
+	var out []string
+	for _, f := range failed {
+		if has2(listed, f.Type) {
+			hit[f.Type] = true
+			continue
+		}
+		out = append(out, f.Msg)
+	}
+	if listed != nil {
+		keys := append([]string(nil), listed.Keys()...)
+		sort.Strings(keys)
+		for _, k := range keys {
+			if !hit[k] {
+				out = append(out, k+": listed under regenerationBlocked but its region now regenerates as committed; "+
+					"remove it (the list only shrinks)")
+			}
+		}
+	}
+	return out, hit
 }
