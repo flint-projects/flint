@@ -118,12 +118,13 @@ int increment()
 `assert(0)` compiles in every attribute context, including `pure nothrow @nogc` and a constructor whose D base has no default constructor. It fails loudly until the body is written, and the element's row stays deferred until then. The signature rules are the accessors' (R5, R10, R19, R23), plus:
 - visibility as in Java (`package` for package-private); `static`, `abstract` and `final` as in Java; `override` where a Java superclass declares the method, or Java says `@Override` and the landed D base chain declares the name;
 - `throws` clauses are dropped (R8), and `@Deprecated` becomes `deprecated`;
-- a `Throwable` subclass's constructors take R8's `file, line` pair and are `pure nothrow`, and a `@Nullable String` message stays a plain `string` (R26, also in `bean_types.py`);
+- a `Throwable` subclass's constructors take R8's `file, line` pair and are `pure nothrow`, and a `@Nullable String` message stays a plain `string` (R26, also in `bean_types.py`). Where Java declares both `(..., String)` and `(..., String, Throwable)`, the Go porter adds R8's `(..., string msg, typeof(null), file, line)` overload, so `new X(msg, null)` picks the cause form (`r8null.go`);
 - `equals`, `hashCode` and `toString` keep their names (R11), with `mixin JavaObject;` when the class declares `equals` or `hashCode`;
 - an interface's default methods are declared in the interface and carried, with their bodies, by `mixin template Defaults` (R3). A class mixes in each interface it implements directly whose D declaration has `Defaults` (or, before the interface lands, whose Java declaration has default methods). An interface whose plan kind is `abstract class` becomes one (deviation D-3);
 - a `public` or `protected` `final` instance field becomes R24's `final` accessor over a private `name_` field, a non-final one stays a D field, and a `static final` field with a literal initializer becomes an `enum`;
 - a field initializer that isn't a literal, or an initializer block, makes every constructor body a marked region, since Java runs them there;
-- a non-accessor method's function attributes come from the type's port plan under `"methods"`, keyed by the Java signature (`"applyRelativePath(String,String)": ["pure", "nothrow"]`): a hand port's mechanical body often carries `pure nothrow @nogc` that no rule can infer from the Java declaration. Accessors read their own `"accessors"` entry the same way.
+- a non-accessor method's function attributes come from the type's port plan under `"methods"`, keyed by the Java signature (`"applyRelativePath(String,String)": ["pure", "nothrow"]`): a hand port's mechanical body often carries `pure nothrow @nogc` that no rule can infer from the Java declaration. Accessors read their own `"accessors"` entry the same way. In the Go porter a constructor's entry (`"<init>(long,double)": ["nothrow", "@nogc"]`) replaces its attributes, R8's `pure nothrow` included (`planattrs.go`). The gate's report gives the hand attributes (`handAttributes`) of each element that differs only in them;
+- a code line over 120 columns wraps as dfmt lays it out: after the last `, ` within 100 columns, continued 8 columns deeper (`wrap.go`), so a formatter pass never edits a generated region.
 
 A member the rules can't declare yet (a generic method, varargs under R7, an unmapped type, a nested type under R13) is left out with a `// port:pending <element id>: <reason>` line, so the rest of the skeleton stays usable. Generic types and unmapped bases are rejected.
 
@@ -161,7 +162,7 @@ Placeholders never land (coordinator, 2026-11-27). A draft holds `assert(0)` pla
 
 Then `--in-place` writes the rows for every declared element whose body is derived or written. Each row carries `"generated": "port-skeleton/1"`. A hand row that is ported or adapted is never replaced. The gate's corpus skips rows with porter provenance, so generated types never count as reproducing themselves.
 
-The porter gate fails on any `port:body` region that still holds its placeholder, anywhere in the tree (this also runs with `--digests-only`). It regenerates every committed `port-skeleton` region from the tree with the bodies its file holds, and fails on any difference.
+The porter gate fails on any `port:body` region that still holds its placeholder, anywhere in the tree (this also runs with `--digests-only`). It regenerates every committed `port-skeleton` region from the tree with the bodies its file holds, and fails on any difference. A region that can't be regenerated as one compilable batch yet is listed under `"regenerationBlocked"` in `api/porter-baseline.json`, with the reason; that list only shrinks, and a listed region that regenerates as committed again fails until its entry goes.
 
 ### JDK mode
 
