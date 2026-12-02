@@ -10,7 +10,8 @@
           "flint.java.lang.nullpointerexception",
           "flint.java.util.zip.ffi.deflate",
           "flint.java.util.zip.ffi.stream",
-          "flint.java.util.zip.internal.exceptions"
+          "flint.java.util.zip.internal.exceptions",
+          "flint.java.lang.long_"
         ],
         "data": []
       }
@@ -27,7 +28,8 @@
           "flint.java.util.zip.ffi.deflate",
           "flint.java.util.zip.ffi.inflate",
           "flint.java.util.zip.ffi.stream",
-          "flint.java.util.zip.internal.exceptions"
+          "flint.java.util.zip.internal.exceptions",
+          "flint.java.lang.long_"
         ],
         "data": []
       }
