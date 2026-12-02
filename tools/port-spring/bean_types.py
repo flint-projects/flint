@@ -226,8 +226,12 @@ def derive_constructor(ctor, decl, scope, names, base_overloads=None):
         raise accessors.Unsupported('a package-private constructor')
     if ctor.get('typeParameters'):
         raise accessors.Unsupported('a generic constructor')
+    deprecated = ''
     for annotation in ctor['annotations']:
-        if annotation['name'] not in ('SuppressWarnings',):
+        if annotation['name'] == 'Deprecated':
+            since = re.search(r'since\s*=\s*"([^"]*)"', annotation.get('arguments') or '')
+            deprecated = f'deprecated("since {since.group(1)}") ' if since else 'deprecated '
+        elif annotation['name'] not in ('SuppressWarnings',):
             raise accessors.Unsupported(f'constructor annotation @{annotation["name"]}')
     rules, parameters, renamed = set(), [], {}
     for p in ctor['parameters']:
@@ -269,7 +273,7 @@ def derive_constructor(ctor, decl, scope, names, base_overloads=None):
             body.insert(0, f'super({", ".join(super_arguments([], base_overloads))});')
         parameters += ['string file = __FILE__', 'size_t line = __LINE__']
         suffix = ' pure nothrow'
-    text = f'{visibility} this({", ".join(parameters)}){suffix}\n{{\n' + ''.join(f'    {s}\n' for s in body) + '}'
+    text = f'{deprecated}{visibility} this({", ".join(parameters)}){suffix}\n{{\n' + ''.join(f'    {s}\n' for s in body) + '}'
     signature = '<init>(' + ','.join(erase_type(p['type']) for p in ctor['parameters']) + ')'
     rules = sorted(rules, key=lambda r: int(r[1:]))
     return text, 'adapted' if rules else 'ported', rules, signature

@@ -65,9 +65,20 @@ import porter_gate as gate  # noqa: E402  (accessors and porter_gate import each
 SHAPE = 'skeleton'
 # Java annotations with no D counterpart on a declaration: compile-time checks, nullness carried by the type.
 IGNORED = {'Override', 'SuppressWarnings', 'Nullable', 'NonNull', 'Contract', 'Serial', 'SafeVarargs',
-           'CheckReturnValue', 'FunctionalInterface', 'Deprecated', 'NullMarked', 'NullUnmarked',
-           # HotSpot's compiler hints on JDK sources (jdk.internal.vm.annotation): no API and no D counterpart.
-           'IntrinsicCandidate', 'ForceInline', 'DontInline', 'Stable', 'Hidden', 'ReservedStackAccess'}
+           'CheckReturnValue', 'FunctionalInterface', 'Deprecated', 'NullMarked', 'NullUnmarked'}
+# Annotations on JDK sources that change nothing a D port observes, each with the reason; every other annotation is
+# translated (INLINE, Deprecated, Override, Nullable) or refuses the member, so none is dropped silently.
+NO_EFFECT = {
+    'IntrinsicCandidate': 'HotSpot may swap the body for a CPU intrinsic; the body port uses the D intrinsic '
+                          '(core.bitop, core.math), the same behaviour',
+    'Stable': 'HotSpot constant-folds the field once set; no behaviour of its own',
+    'Hidden': 'hides the frame from Java stack walks; D has no stack-walk API',
+    'ReservedStackAccess': "HotSpot's reserved stack zone for lock code; no D counterpart, no behaviour",
+    'Native': 'a constant native code may read; D constants are plain enums',
+}
+IGNORED |= set(NO_EFFECT)
+# HotSpot's inlining directives have D's own: pragma(inline).
+INLINE = {'ForceInline': 'pragma(inline, true)', 'DontInline': 'pragma(inline, false)'}
 
 
 def simple_name(annotation):
@@ -114,7 +125,7 @@ def deprecation(decl):
 
 def check_annotations(decl, what):
     for annotation in decl['annotations']:
-        if simple_name(annotation) not in IGNORED:
+        if simple_name(annotation) not in IGNORED and simple_name(annotation) not in INLINE:
             raise accessors.Unsupported(f'{what} annotation @{annotation["name"]}')
 
 
@@ -210,6 +221,7 @@ def derive_method(method, ctx, plan):
     static, body = 'static' in modifiers, method['body']
     default = 'default' in modifiers
     prefix = deprecation(method)
+    prefix += [INLINE[simple_name(a)] for a in method['annotations'] if simple_name(a) in INLINE]
     visibility = visibility_of(modifiers, ctx.interface)
     if visibility != 'public':
         prefix.append(visibility)

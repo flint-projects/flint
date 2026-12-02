@@ -67,10 +67,16 @@ class JdkModeTests(unittest.TestCase):
         with self.assertRaisesRegex(accessors.Unsupported, 'char'):
             accessors.d_type('char', False, Scope('org.springframework.util'), set())
 
-    def test_hotspot_and_qualified_annotations_are_ignored(self):
+    def test_every_jdk_annotation_is_translated_or_has_a_reason(self):
         decl = {'annotations': [{'name': 'java.io.Serial'}, {'name': 'IntrinsicCandidate'},
-                                {'name': 'jdk.internal.vm.annotation.ForceInline'}]}
+                                {'name': 'jdk.internal.vm.annotation.ForceInline'}, {'name': 'DontInline'}]}
         skeletons.check_annotations(decl, 'method')
+        self.assertEqual(skeletons.INLINE, {'ForceInline': 'pragma(inline, true)',
+                                            'DontInline': 'pragma(inline, false)'})
+        self.assertNotIn('ForceInline', skeletons.IGNORED)  # translated, never dropped
+        for name, reason in skeletons.NO_EFFECT.items():
+            self.assertIn(name, skeletons.IGNORED)
+            self.assertTrue(reason)
         with self.assertRaisesRegex(accessors.Unsupported, 'PreviewFeature'):
             skeletons.check_annotations({'annotations': [{'name': 'PreviewFeature'}]}, 'type')
 

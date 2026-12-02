@@ -89,7 +89,7 @@ JDK_MATRIX = 'openjdk'
 def is_jdk(universe, type_id):
     """Whether a pinned type is ported from the JDK (the flint:java* packages and their leaf layout)."""
     entry = universe.types.get(type_id)
-    pin = universe.pins.get((entry[0], entry[1])) if entry else None
+    pin = getattr(universe, 'pins', {}).get((entry[0], entry[1])) if entry else None
     return bool(pin) and pin.get('matrix', pin.get('project')) == JDK_MATRIX
 
 
