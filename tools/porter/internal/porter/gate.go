@@ -1,0 +1,434 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+
+	"flint/tools/porter/internal/py"
+)
+
+// The helpers skeletons.py takes from tools/porter_gate.py: generated regions and their digests, the D source
+// roots, module index, DUB import paths and the describe probe.
+
+// Region markers.
+const (
+	Marker  = "// port:generated "
+	End     = "// port:end"
+	Body    = "// port:body "
+	BodyEnd = "// port:end-body"
+)
+
+// Compilers are porter_gate.COMPILERS.
+var Compilers = []string{"dmd", "ldc2"}
+
+// DigestText is porter_gate.digest_text: a region's text as its digest covers it.
+func DigestText(body string) string {
+	var b strings.Builder
+	inside := false
+	for _, line := range py.SplitLines(body, false) {
+		trimmed := py.Strip(line)
+		switch {
+		case strings.HasPrefix(trimmed, Body):
+			inside = true
+		case trimmed == BodyEnd:
+			inside = false
+		case !inside:
+			b.WriteString(line + "\n")
+		}
+	}
+	return b.String()
+}
+
+// Sha256 is hashlib.sha256(text.encode()).hexdigest().
+func Sha256(text string) string {
+	sum := sha256.Sum256([]byte(text))
+	return hex.EncodeToString(sum[:])
+}
+
+// Region is one generated region: (line number, version, upstream, type, digest, body).
+type Region struct {
+	Line                         int
+	Version, Upstream, Type, Hex string
+	Body                         string
+}
+
+// Regions is porter_gate.regions; an error for a malformed region.
+func Regions(text string) ([]Region, error) {
+	lines := py.SplitLines(text, true)
+	var found []Region
+	open := strings.TrimSpace(Marker) + " "
+	for i := 0; i < len(lines); i++ {
+		stripped := py.Strip(lines[i])
+		if !strings.HasPrefix(stripped, open) {
+			continue
+		}
+		parts := strings.Split(stripped[len(Marker):], " ")
+		if len(parts) != 4 || !strings.HasPrefix(parts[3], "sha256:") {
+			return nil, fmt.Errorf("line %d: malformed generated-region marker", i+1)
+		}
+		j := i + 1
+		for j < len(lines) && py.Strip(lines[j]) != End {
+			if strings.HasPrefix(py.Strip(lines[j]), open) {
+				return nil, fmt.Errorf("line %d: generated region opened inside another", j+1)
+			}
+			j++
+		}
+		if j == len(lines) {
+			return nil, fmt.Errorf("line %d: generated region has no %s", i+1, End)
+		}
+		found = append(found, Region{i + 1, parts[0], parts[1], parts[2], parts[3][len("sha256:"):],
+			strings.Join(lines[i+1:j], "")})
+		i = j
+	}
+	return found, nil
+}
+
+// mustRegions is Regions where Python lets the ValueError end the run.
+func mustRegions(text string) []Region {
+	r, err := Regions(text)
+	if err != nil {
+		panic(err)
+	}
+	return r
+}
+
+// Repo is the repository the porter works on: its D packages, module index and DUB import paths.
+type Repo struct {
+	Root string
+
+	subOnce     sync.Once
+	subPackages []string
+	importMu    sync.Mutex
+	importPaths map[string][]string
+	textMu      sync.Mutex
+	texts       map[string]string
+}
+
+// NewRepo wraps a checkout.
+func NewRepo(root string) *Repo {
+	return &Repo{Root: root, importPaths: map[string][]string{}, texts: map[string]string{}}
+}
+
+var subPackageRe = regexp.MustCompile(`(?m)^subPackage "([^"]+)"`)
+
+// SubPackages is porter_gate.sub_packages.
+func (r *Repo) SubPackages() []string {
+	r.subOnce.Do(func() {
+		text, err := py.ReadText(filepath.Join(r.Root, "dub.sdl"))
+		if err != nil {
+			panic(err)
+		}
+		for _, m := range subPackageRe.FindAllStringSubmatch(text, -1) {
+			r.subPackages = append(r.subPackages, filepath.Clean(filepath.Join(r.Root, m[1])))
+		}
+	})
+	return r.subPackages
+}
+
+// ImportRoots is porter_gate.import_roots.
+func (r *Repo) ImportRoots() []string {
+	var out []string
+	for _, p := range r.SubPackages() {
+		if st, err := os.Stat(filepath.Join(p, "source")); err == nil && st.IsDir() {
+			out = append(out, filepath.Join(p, "source"))
+		}
+	}
+	return out
+}
+
+// Index is porter_gate.module_index: {module: [(root, path)]}.
+type Index map[string][]Place
+
+var moduleRe = py.Re(`(?m)^\s*module\s+([\w.]+)\s*;`)
+
+// pathLess orders paths as pathlib does: by their parts.
+func pathLess(a, b string) bool {
+	pa, pb := strings.Split(a, "/"), strings.Split(b, "/")
+	for i := 0; i < len(pa) && i < len(pb); i++ {
+		if pa[i] != pb[i] {
+			return pa[i] < pb[i]
+		}
+	}
+	return len(pa) < len(pb)
+}
+
+// ModuleIndex is porter_gate.module_index over source roots.
+func (r *Repo) ModuleIndex(roots []string) Index {
+	index := Index{}
+	for _, root := range roots {
+		var paths []string
+		filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && strings.HasSuffix(d.Name(), ".d") {
+				paths = append(paths, path)
+			}
+			return nil
+		})
+		sort.Slice(paths, func(i, j int) bool { return pathLess(paths[i], paths[j]) })
+		modules := make([]string, len(paths))
+		parallel(len(paths), func(i int) {
+			text, err := py.ReadTextReplace(paths[i])
+			if err != nil {
+				return
+			}
+			if m := moduleRe.FindStringSubmatch(py.Head(text, 8192)); m != nil {
+				modules[i] = m[1]
+			}
+		})
+		for i, path := range paths {
+			if modules[i] != "" {
+				index[modules[i]] = append(index[modules[i]], Place{root, path})
+			}
+		}
+	}
+	return index
+}
+
+// SortedModules is sorted(index).
+func (ix Index) SortedModules() []string {
+	out := make([]string, 0, len(ix))
+	for m := range ix {
+		out = append(out, m)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// CompilerEnv is porter_gate.compiler_env.
+func CompilerEnv() []string {
+	var env []string
+	for _, kv := range os.Environ() {
+		key, _, _ := strings.Cut(kv, "=")
+		if key == "FLINT_DMD_SERVER" || key == "FLINT_DMD_SERVER_PRELUDE" || key == "DFLAGS" {
+			continue
+		}
+		env = append(env, kv)
+	}
+	return append(env, "FLINT_DMD_SERVER=0")
+}
+
+// EnvironmentProblem is porter_gate.EnvironmentProblem.
+type EnvironmentProblem struct{ Msg string }
+
+func (e *EnvironmentProblem) Error() string { return e.Msg }
+
+// ImportPaths is porter_gate.import_paths: the package's import paths in DUB's order.
+func (r *Repo) ImportPaths(pkg string) []string {
+	r.importMu.Lock()
+	defer r.importMu.Unlock()
+	if paths, ok := r.importPaths[pkg]; ok {
+		return paths
+	}
+	cmd := exec.Command("dub", "describe", ":"+pkg, "--import-paths")
+	cmd.Dir, cmd.Env = r.Root, CompilerEnv()
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err := cmd.Run()
+	var paths []string
+	for _, line := range py.SplitLines(py.Universal(stdout.String()), false) {
+		if strings.HasPrefix(py.Strip(line), "/") {
+			paths = append(paths, filepath.Clean(py.Strip(line)))
+		}
+	}
+	if err != nil || len(paths) == 0 {
+		msg := py.Strip(py.Universal(stderr.String()))
+		panic(&EnvironmentProblem{fmt.Sprintf("dub describe :%s failed: %s", pkg, py.Tail(msg, 400))})
+	}
+	r.importPaths[pkg] = paths
+	return paths
+}
+
+// PrefetchImportPaths runs `dub describe` for several packages, one at a time (DUB shares state on disk).
+func (r *Repo) PrefetchImportPaths(pkgs []string) {
+	for _, p := range pkgs {
+		r.ImportPaths(p)
+	}
+}
+
+func (r *Repo) bestPackage(path string) string {
+	best := ""
+	for _, dir := range r.SubPackages() {
+		if isRelativeTo(path, dir) && (best == "" || len(strings.Split(dir, "/")) > len(strings.Split(best, "/"))) {
+			best = dir
+		}
+	}
+	return best
+}
+
+func isRelativeTo(path, dir string) bool {
+	return path == dir || strings.HasPrefix(path, strings.TrimSuffix(dir, "/")+"/")
+}
+
+var (
+	nameRe    = regexp.MustCompile(`(?m)^name "([^"]+)"`)
+	licenseRe = regexp.MustCompile(`(?m)^license "([^"]+)"`)
+)
+
+// Text reads a file once per run (the D sources the porter only reads).
+func (r *Repo) Text(path string) string {
+	r.textMu.Lock()
+	text, ok := r.texts[path]
+	r.textMu.Unlock()
+	if ok {
+		return text
+	}
+	text, err := py.ReadText(path)
+	if err != nil {
+		panic(err)
+	}
+	r.textMu.Lock()
+	r.texts[path] = text
+	r.textMu.Unlock()
+	return text
+}
+
+// PackageOf is porter_gate.package_of: the DUB package name holding a path, or "".
+func (r *Repo) PackageOf(path string) string {
+	best := r.bestPackage(path)
+	if best == "" {
+		return ""
+	}
+	sdl := filepath.Join(best, "dub.sdl")
+	if isFile(sdl) {
+		if m := nameRe.FindStringSubmatch(r.Text(sdl)); m != nil {
+			return m[1]
+		}
+	}
+	return filepath.Base(best)
+}
+
+// PackageLicence is skeletons.package_licence: the `license` the DUB package holding a path declares, or "None".
+func (r *Repo) PackageLicence(path string) string {
+	best := r.bestPackage(path)
+	if best != "" {
+		sdl := filepath.Join(best, "dub.sdl")
+		if isFile(sdl) {
+			if m := licenseRe.FindStringSubmatch(r.Text(sdl)); m != nil {
+				return m[1]
+			}
+		}
+	}
+	return "None"
+}
+
+func isFile(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && st.Mode().IsRegular()
+}
+
+// ---- the describe probe ----
+
+// Describer runs gate/porter_describe.d probes, concurrently and cached within a run.
+type Describer struct {
+	Repo    *Repo
+	Scratch string
+	mu      sync.Mutex
+	cache   map[string]*describeResult
+	counter int
+}
+
+type describeResult struct {
+	once  sync.Once
+	found map[string]string
+	err   string // "" when it compiled
+}
+
+// NewDescriber makes a describe runner using a scratch directory.
+func NewDescriber(repo *Repo, scratch string) *Describer {
+	return &Describer{Repo: repo, Scratch: scratch, cache: map[string]*describeResult{}}
+}
+
+var describeOutRe = regexp.MustCompile(`(?s)PORTER-BEGIN (` + py.NS + `+)\n(.*?)PORTER-END`)
+
+// Describe is accessors.describe: {symbol: description} from one probe compile, or the compiler's diagnostics as
+// an error. overlayKey names the overlay's content (its digest), so a result is reused only for the same input.
+func (d *Describer) Describe(compiler, overlay, overlayKey string, roots, symbols []string) (map[string]string, error) {
+	key := strings.Join([]string{compiler, overlayKey, strings.Join(roots, "\x00"), strings.Join(symbols, "\x00")}, "\x01")
+	d.mu.Lock()
+	r := d.cache[key]
+	if r == nil {
+		r = &describeResult{}
+		d.cache[key] = r
+	}
+	d.counter++
+	n := d.counter
+	d.mu.Unlock()
+	r.once.Do(func() { r.found, r.err = d.run(compiler, overlay, roots, symbols, n) })
+	if r.err != "" {
+		return nil, fmt.Errorf("%s", r.err)
+	}
+	return r.found, nil
+}
+
+func (d *Describer) run(compiler, overlay string, roots, symbols []string, n int) (map[string]string, string) {
+	dir := filepath.Join(d.Scratch, fmt.Sprintf("describe-%d", n))
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(dir)
+	probe := filepath.Join(dir, "accessor_probe_"+compiler+".d")
+	lines := []string{"module accessor_probe;", "import porter_describe : describe;"}
+	modules := map[string]bool{}
+	for _, s := range symbols {
+		modules[headPart(s)] = true
+	}
+	var sortedModules []string
+	for m := range modules {
+		sortedModules = append(sortedModules, m)
+	}
+	sort.Strings(sortedModules)
+	for _, m := range sortedModules {
+		lines = append(lines, "static import "+m+";")
+	}
+	for _, s := range symbols {
+		lines = append(lines, `pragma(msg, "PORTER-BEGIN `+s+`\n" ~ describe!(`+s+`) ~ "PORTER-END");`)
+	}
+	if err := os.WriteFile(probe, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+		panic(err)
+	}
+	args := []string{"-o-", "-d", "-preview=dip1000"}
+	if overlay != "" {
+		args = append(args, "-I"+overlay)
+	}
+	for _, r := range roots {
+		args = append(args, "-I"+r)
+	}
+	args = append(args, "-I"+filepath.Join(d.Repo.Root, "tools", "port-spring", "gate"), probe)
+	cmd := exec.Command(compiler, args...)
+	cmd.Dir, cmd.Env = dir, CompilerEnv()
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err := cmd.Run()
+	out, errText := py.Universal(stdout.String()), py.Universal(stderr.String())
+	if err != nil {
+		if _, ok := err.(*exec.ExitError); !ok {
+			panic(fmt.Sprintf("cannot run %s: %v", compiler, err))
+		}
+		return nil, errText
+	}
+	found := map[string]string{}
+	for _, m := range describeOutRe.FindAllStringSubmatch(errText+out, -1) {
+		found[m[1]] = m[2]
+	}
+	var missing []string
+	for _, s := range symbols {
+		if _, ok := found[s]; !ok {
+			missing = append(missing, s)
+		}
+	}
+	if len(missing) > 0 {
+		return nil, "probe printed no description for " + strings.Join(missing, ", ")
+	}
+	return found, ""
+}

@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+// Command flint-porter is the mechanical Java-to-D porter's skeleton mode: tools/port-spring/skeletons.py in Go,
+// with byte-identical output (--yield, --render, --emit) and the helper, describe and compile runs in parallel.
+//
+//	flint-porter --helper H --cache C --yield [--predict] [--project P] [--json F]
+//	flint-porter --helper H --cache C --render TYPE
+//	flint-porter --helper H --cache C --emit PKG_OR_TYPE... (--output DIR | --in-place) [--strip-pending]
+//
+// The repository is the checkout that holds the binary (.flint/bin/flint-porter), or FLINT_ROOT when set.
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"flint/tools/porter/internal/porter"
+)
+
+// root finds the checkout: FLINT_ROOT, else the nearest parent of the executable (then of the working directory)
+// holding api/upstreams.json.
+func root() (string, error) {
+	if r := os.Getenv("FLINT_ROOT"); r != "" {
+		return filepath.EvalSymlinks(r)
+	}
+	var starts []string
+	if exe, err := os.Executable(); err == nil {
+		if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+			starts = append(starts, filepath.Dir(resolved))
+		}
+	}
+	if wd, err := os.Getwd(); err == nil {
+		starts = append(starts, wd)
+	}
+	for _, dir := range starts {
+		for d := dir; ; d = filepath.Dir(d) {
+			if _, err := os.Stat(filepath.Join(d, "api", "upstreams.json")); err == nil {
+				return filepath.EvalSymlinks(d)
+			}
+			if filepath.Dir(d) == d {
+				break
+			}
+		}
+	}
+	return "", fmt.Errorf("no Flint checkout (api/upstreams.json) above the executable or the working directory; set FLINT_ROOT")
+}
+
+func main() {
+	r, err := root()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(2)
+	}
+	os.Exit(porter.Main(os.Args[1:], r, os.Stdout, os.Stderr))
+}

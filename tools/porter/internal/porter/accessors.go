@@ -1,0 +1,700 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+
+	"flint/tools/porter/internal/py"
+)
+
+// The R6 accessor shape (tools/port-spring/accessors.py): trivial Java getters and setters as D member functions.
+
+var (
+	getterRe = py.Full(`\{\s*return\s+(?:this\.)?(\w+)\s*;\s*\}`)
+	setterRe = py.Full(`\{\s*this\.(\w+)\s*=\s*(\w+)\s*;\s*\}`)
+)
+
+var primitives = map[string]string{"boolean": "bool", "byte": "byte", "short": "short", "int": "int",
+	"long": "long", "float": "float", "double": "double"}
+
+var boxed = map[string]string{"Boolean": "bool", "Byte": "byte", "Short": "short", "Integer": "int",
+	"Long": "long", "Float": "float", "Double": "double"}
+
+var collections = map[string]string{"java.util.List": "List", "java.util.Set": "Set",
+	"java.util.Collection": "Collection"}
+
+// dKeywords are the identifiers D reserves (R19): its keywords, plus names Java allows and D rejects.
+var dKeywords = func() map[string]bool {
+	m := map[string]bool{}
+	for _, w := range strings.Fields(`abstract alias align asm assert auto body bool break byte case cast catch cdouble
+cent cfloat char class const continue creal dchar debug default delegate delete deprecated do double else enum export
+extern false final finally float for foreach foreach_reverse function goto idouble if ifloat immutable import in inout
+int interface invariant ireal is lazy long macro mixin module new nothrow null out override package pragma private
+protected public pure real ref return scope shared short static struct super switch synchronized template this throw
+true try typeid typeof ubyte ucent uint ulong union unittest ushort version void wchar while with`) {
+		m[w] = true
+	}
+	return m
+}()
+
+var structured = map[string]bool{"struct": true, "enum": true, "uda": true}
+
+// dThrowables is R8: Java's Throwable and Exception are D's own classes.
+var dThrowables = map[string]string{"java.lang.Throwable": "Throwable", "java.lang.Exception": "Exception"}
+
+// jdkGetter is what every JDK hand port's plan records for a trivial getter (jdk-port.md rule 6).
+var jdkGetter = []string{"const", "pure", "nothrow", "@nogc"}
+
+// DName is accessors.d_name: `$` becomes `_` and a D keyword takes R19's underscore.
+func DName(name string) string {
+	name = strings.ReplaceAll(name, "$", "_")
+	if dKeywords[name] {
+		return name + "_"
+	}
+	return name
+}
+
+// IsJDK reports whether a pinned type is ported from the JDK (the openjdk licence-matrix entry).
+func IsJDK(u *Universe, typeID string) bool {
+	entry, ok := u.Types[typeID]
+	if !ok || u.Pins == nil {
+		return false
+	}
+	pin := u.Pin(entry.Project, entry.Tag)
+	if pin == nil {
+		return false
+	}
+	if pin.Matrix != nil {
+		return *pin.Matrix == "openjdk"
+	}
+	return pin.Project == "openjdk"
+}
+
+// JDKLeaf is (leaf module, D symbol) of a top-level JDK type under jdk-port.md's rule 1.
+func JDKLeaf(pkg, name string) (string, string) {
+	parts := []string{"flint"}
+	for _, p := range strings.Split(pkg, ".") {
+		parts = append(parts, DName(p))
+	}
+	parts = append(parts, DName(strings.ToLower(name)))
+	module := strings.Join(parts, ".")
+	return module, module + "." + name
+}
+
+// ---- the Java side ----
+
+// Used is Scope.used: D name -> fully qualified D symbol, in insertion order.
+type Used struct {
+	Keys []string
+	M    map[string]string
+}
+
+func newUsed() *Used { return &Used{M: map[string]string{}} }
+
+// Set records a D name.
+func (u *Used) Set(name, symbol string) {
+	if _, ok := u.M[name]; !ok {
+		u.Keys = append(u.Keys, name)
+	}
+	u.M[name] = symbol
+}
+
+func (u *Used) clone() *Used {
+	c := newUsed()
+	for _, k := range u.Keys {
+		c.Set(k, u.M[k])
+	}
+	return c
+}
+
+// Scope resolves simple Java type names at one class: its nested types, imports, package and java.lang.
+type Scope struct {
+	U             *Universe
+	Package       string
+	Imports       map[string]string
+	Wildcards     []string
+	Nested        map[string]string
+	Used          *Used
+	TypeVariables map[string]bool
+}
+
+// ChainLink is one (type id, declaration) from the top-level type to the scope's type.
+type ChainLink struct {
+	ID   string
+	Decl *TypeDecl
+}
+
+// NewScope is accessors.Scope.
+func NewScope(u *Universe, tree *Tree, chain []ChainLink) *Scope {
+	s := &Scope{U: u, Package: tree.Package, Imports: map[string]string{}, Nested: map[string]string{},
+		Used: newUsed(), TypeVariables: map[string]bool{}}
+	for _, i := range tree.ReferenceImports {
+		if i.Static {
+			continue
+		}
+		if i.Wildcard {
+			s.Wildcards = append(s.Wildcards, i.Path)
+		} else {
+			s.Imports[lastPart(i.Path)] = i.Path
+		}
+	}
+	for _, link := range chain {
+		for _, inner := range link.Decl.Types {
+			s.Nested[inner.Name] = link.ID + "." + inner.Name
+		}
+	}
+	// Python iterates the typeParameters *text* (`for parameter in decl.get('typeParameters') or ()`), so every
+	// character of it is a "type variable": kept as is for identical output.
+	for _, link := range chain {
+		if link.Decl.TypeParameters == nil {
+			continue
+		}
+		for _, r := range *link.Decl.TypeParameters {
+			if py.IsSpace(r) {
+				s.TypeVariables[""] = true
+			} else {
+				s.TypeVariables[string(r)] = true
+			}
+		}
+	}
+	return s
+}
+
+// Resolve is Scope.resolve: the pinned type id a Java name denotes.
+func (s *Scope) Resolve(name string) (string, error) {
+	head, rest, dotted := strings.Cut(name, ".")
+	var candidates []string
+	if n, ok := s.Nested[head]; ok {
+		candidates = append(candidates, n)
+	}
+	if n, ok := s.Imports[head]; ok {
+		candidates = append(candidates, n)
+	}
+	candidates = append(candidates, s.Package+"."+head)
+	for _, w := range s.Wildcards {
+		candidates = append(candidates, w+"."+head)
+	}
+	candidates = append(candidates, "java.lang."+head, head)
+	for _, c := range candidates {
+		full := c
+		if dotted && rest != "" {
+			full += "." + rest
+		}
+		if _, ok := s.U.Types[full]; ok {
+			return full, nil
+		}
+		if _, ok := s.U.Rows[full]; ok {
+			return full, nil
+		}
+	}
+	return "", Unsupportedf("type %s does not resolve to a pinned type", name)
+}
+
+// MappedRow is accessors.mapped_row: the exact mapped row of a type, or its predicted R1 row; nil otherwise.
+func MappedRow(u *Universe, typeID string) *Row {
+	if row, ok := u.Rows[typeID]; ok {
+		return row
+	}
+	return u.Predicted(typeID)
+}
+
+var (
+	nullableRe   = regexp.MustCompile(`@(?:[` + `\p{L}\p{N}_` + `.]+\.)?Nullable` + py.After)
+	annotationRe = py.Re(`@[\w.]+(\([^)]*\))?\s*`)
+)
+
+// StripAnnotations is accessors.strip_annotations: (the type without annotations, whether it says @Nullable).
+func StripAnnotations(java string) (string, bool) {
+	nullable := nullableRe.MatchString(java)
+	return py.Strip(annotationRe.ReplaceAllString(java, "")), nullable
+}
+
+// SplitArguments is accessors.split_arguments: top-level comma-separated parts of a generic argument list.
+func SplitArguments(text string) []string {
+	var parts []string
+	depth, start := 0, 0
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '<':
+			depth++
+		case '>':
+			depth--
+		case ',':
+			if depth == 0 {
+				parts = append(parts, py.Strip(text[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	parts = append(parts, py.Strip(text[start:]))
+	var out []string
+	for _, p := range parts {
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// Rules is a set of rule ids.
+type Rules map[string]bool
+
+// Sorted is sorted(rules, key=lambda r: int(r[1:])).
+func (r Rules) Sorted() []string {
+	out := make([]string, 0, len(r))
+	for k := range r {
+		out = append(out, k)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		a, _ := strconv.Atoi(out[i][1:])
+		b, _ := strconv.Atoi(out[j][1:])
+		if a != b {
+			return a < b
+		}
+		return out[i] < out[j]
+	})
+	return out
+}
+
+var wildcardRe = py.Re(`^\?\s+(extends|super)\s+`)
+
+// DType is accessors.d_type: the D spelling of a Java type; adds the rules it applies. `throwables` spells Java's
+// Throwable and Exception as D's own (R8).
+func DType(java string, nullable bool, scope *Scope, rules Rules, element, throwables bool) (string, error) {
+	java, _ = StripAnnotations(java)
+	java = py.Strip(wildcardRe.ReplaceAllString(java, ""))
+	if java == "?" {
+		return "", Unsupportedf("unbounded wildcard")
+	}
+	if strings.HasSuffix(java, "[]") {
+		inner, err := DType(java[:len(java)-2], false, scope, rules, true, throwables)
+		if err != nil {
+			return "", err
+		}
+		return inner + "[]", nil
+	}
+	if d, ok := primitives[java]; ok {
+		return d, nil
+	}
+	if java == "char" {
+		if !strings.HasPrefix(scope.Package, "java.") && !strings.HasPrefix(scope.Package, "javax.") {
+			return "", Unsupportedf("no rule maps Java char")
+		}
+		rules["R14"] = true
+		return "wchar", nil
+	}
+	base, arguments, generic := strings.Cut(java, "<")
+	var args []string
+	if generic && arguments != "" {
+		args = SplitArguments(arguments[:len(arguments)-lastRuneLen(arguments)])
+	}
+	if scope.TypeVariables[base] {
+		return "", Unsupportedf("type variable %s", base)
+	}
+	full, err := scope.Resolve(base)
+	if err != nil {
+		return "", err
+	}
+	if full == "java.lang.String" {
+		if nullable && !element {
+			rules["R5"] = true
+			return "Nullable!string", nil
+		}
+		return "string", nil
+	}
+	if d, ok := boxed[base]; ok && strings.HasPrefix(full, "java.lang.") {
+		if element {
+			return d, nil
+		}
+		rules["R5"] = true
+		return "Nullable!" + d, nil
+	}
+	if full == "java.lang.Object" {
+		rules["R23"] = true
+		return "Any", nil
+	}
+	if c, ok := collections[full]; ok {
+		if len(args) != 1 {
+			return "", Unsupportedf("raw %s", base)
+		}
+		inner, err := DType(args[0], false, scope, rules, true, throwables)
+		if err != nil {
+			return "", err
+		}
+		return c + "!(" + inner + ")", nil
+	}
+	if full == "java.util.Map" {
+		if len(args) != 2 {
+			return "", Unsupportedf("raw Map")
+		}
+		key, err := DType(args[0], false, scope, rules, true, throwables)
+		if err != nil {
+			return "", err
+		}
+		value, err := DType(args[1], false, scope, rules, true, throwables)
+		if err != nil {
+			return "", err
+		}
+		return "Map!(" + key + ", " + value + ")", nil
+	}
+	if full == "java.util.Optional" {
+		if len(args) != 1 {
+			return "", Unsupportedf("raw Optional")
+		}
+		rules["R5"] = true
+		inner, err := DType(args[0], false, scope, rules, true, throwables)
+		if err != nil {
+			return "", err
+		}
+		return "Optional!(" + inner + ")", nil
+	}
+	if d, ok := dThrowables[full]; ok && throwables {
+		return d, nil
+	}
+	if full == "java.lang.Class" {
+		return "", Unsupportedf("Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)")
+	}
+	if len(args) > 0 {
+		return "", Unsupportedf("generic type %s<...>", base)
+	}
+	row := MappedRow(scope.U, full)
+	if row == nil {
+		if category := scope.U.Exclusion(full); category != "" {
+			return "", &Unsupported{Msg: "type " + full + " is excluded (" + category + ")", Kind: KindExcluded}
+		}
+		return "", Unsupportedf("type %s is not mapped to a D symbol", full)
+	}
+	plan := scope.U.Plans[full]
+	if !plan.erased() {
+		return "", Unsupportedf("type %s has templated storage", full)
+	}
+	target := lastPart(row.DName())
+	scope.Used.Set(target, row.DName())
+	if nullable && !element && structured[plan.kind()] {
+		rules["R5"] = true
+		return "Nullable!(" + target + ")", nil
+	}
+	return target, nil
+}
+
+func lastRuneLen(s string) int {
+	return len(s) - len(py.Head(s, py.Len(s)-1))
+}
+
+// ---- the corpus ----
+
+// Accessor is one trivial getter or setter: (kind, method, field declaration).
+type Accessor struct {
+	Kind       string
+	Method     *Callable
+	Field      *Field
+	Declarator *Declarator
+}
+
+// AccessorsOf is accessors.accessors_of.
+func AccessorsOf(decl *TypeDecl) []Accessor {
+	type fd struct {
+		f *Field
+		d *Declarator
+	}
+	fields := map[string]fd{}
+	for _, f := range decl.Fields {
+		if has(f.Modifiers, "static") {
+			continue
+		}
+		for i := range f.Declarators {
+			fields[f.Declarators[i].Name] = fd{f, &f.Declarators[i]}
+		}
+	}
+	var found []Accessor
+	for _, method := range decl.Methods {
+		if has(method.Modifiers, "static") || str(method.Body) == "" || str(method.TypeParameters) != "" {
+			continue
+		}
+		body := py.JoinFields(*method.Body)
+		params := method.Parameters
+		var match []string
+		if len(params) == 0 {
+			match = getterRe.FindStringSubmatch(body)
+		} else if len(params) == 1 {
+			match = setterRe.FindStringSubmatch(body)
+		}
+		if match == nil {
+			continue
+		}
+		field, ok := fields[match[1]]
+		if !ok {
+			continue
+		}
+		if len(params) > 0 && (match[2] != params[0].Name || params[0].Variadic) {
+			continue
+		}
+		if len(params) == 0 && str(method.Type) == "void" {
+			continue
+		}
+		kind := "getter"
+		if len(params) > 0 {
+			kind = "setter"
+		}
+		found = append(found, Accessor{kind, method, field.f, field.d})
+	}
+	return found
+}
+
+// Signature is accessors.signature: `name(ErasedType,...)`.
+func Signature(method *Callable) string {
+	parts := make([]string, len(method.Parameters))
+	for i, p := range method.Parameters {
+		parts[i] = EraseType(p.TypeText())
+	}
+	return method.Name + "(" + strings.Join(parts, ",") + ")"
+}
+
+var (
+	eraseAnnotationRe = py.Re(`@[\w.]+(\([^)]*\))?\s*`)
+	eraseArgumentsRe  = regexp.MustCompile(`<[^<>]*>`)
+)
+
+// EraseType is api_differences.erase_type: a Java type reduced to its simple (or Outer.Inner) name.
+func EraseType(text string) string {
+	text = eraseAnnotationRe.ReplaceAllString(text, "")
+	for strings.Contains(text, "<") {
+		next := eraseArgumentsRe.ReplaceAllString(text, "")
+		if next == text {
+			break // Python loops forever here; nothing pinned reaches it
+		}
+		text = next
+	}
+	text = py.Strip(strings.ReplaceAll(strings.ReplaceAll(text, "...", ""), "[]", ""))
+	if text == "" {
+		return ""
+	}
+	parts := strings.Split(text, " ")
+	return parts[len(parts)-1]
+}
+
+var genericTailRe = regexp.MustCompile(`<.*`)
+
+// ParentOf is accessors.parent_of: the Java superclass's type id, from the pinned manifests.
+func ParentOf(u *Universe, typeID string) string {
+	entry, ok := u.Types[typeID]
+	if !ok {
+		return ""
+	}
+	var extends []string
+	for _, e := range entry.T.Extends {
+		if e != "Object" {
+			extends = append(extends, e)
+		}
+	}
+	if len(extends) == 0 || entry.T.Kind != "class" {
+		return ""
+	}
+	name := genericTailRe.ReplaceAllString(extends[0], "")
+	pkg := entry.T.PackageOr(headPart(typeID))
+	if _, ok := u.Types[pkg+"."+name]; ok {
+		return pkg + "." + name
+	}
+	if _, ok := u.Types[name]; ok {
+		return name
+	}
+	var found []string
+	for _, f := range u.BySimple[lastPart(name)] {
+		if strings.HasSuffix(f, "."+name) {
+			found = append(found, f)
+		}
+	}
+	if len(found) == 1 {
+		return found[0]
+	}
+	return ""
+}
+
+// Overrides is accessors.overrides: whether a superclass declares the same non-private instance method.
+func Overrides(u *Universe, typeID, sig string) bool {
+	seen := map[string]bool{}
+	parent := ParentOf(u, typeID)
+	for parent != "" && !seen[parent] {
+		seen[parent] = true
+		for _, m := range u.Types[parent].T.Members {
+			vis := str(m.Visibility)
+			if m.Kind == "method" && m.Signature != nil && *m.Signature == sig &&
+				(vis == "public" || vis == "protected" || vis == "package") && !has(m.Modifiers, "static") {
+				return true
+			}
+		}
+		parent = ParentOf(u, parent)
+	}
+	return false
+}
+
+// ---- derivation ----
+
+// AccessorItem is what accessors.derive reads of one accessor.
+type AccessorItem struct {
+	Accessor
+	TypeID      string // the job's type
+	Scope       *Scope
+	Class       *TypeDecl
+	BaseMembers map[string]bool
+}
+
+// DerivedAccessor is accessors.derive's result.
+type DerivedAccessor struct {
+	Text, SafeText, Name string
+	Arity                int
+	Status               string
+	Rules                []string
+}
+
+func annotated(list []Annotation, name string) bool {
+	for _, a := range list {
+		if a.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+// DeriveAccessor is accessors.derive for one accessor; a type with no plan entry takes defaultPlan when given.
+func DeriveAccessor(item *AccessorItem, u *Universe, defaultPlan *Plan) (*DerivedAccessor, error) {
+	method, scope := item.Method, item.Scope
+	plan, ok := u.Plans[item.TypeID]
+	if !ok {
+		plan = defaultPlan
+	}
+	if plan == nil {
+		return nil, Unsupportedf("the type has no port plan entry")
+	}
+	if !plan.erased() {
+		return nil, Unsupportedf("the type has templated storage")
+	}
+	rules := Rules{}
+	name := DName(method.Name)
+	if name != method.Name {
+		rules["R19"] = true
+	}
+	visibility := ""
+	for _, v := range []string{"public", "protected"} {
+		if has(method.Modifiers, v) {
+			visibility = v
+			break
+		}
+	}
+	if visibility == "" {
+		return nil, Unsupportedf("package-private or private accessor")
+	}
+	methodNullable := annotated(method.Annotations, "Nullable")
+	_, typeNullable := StripAnnotations(str(item.Field.Type))
+	fieldNullable := annotated(item.Field.Annotations, "Nullable") || typeNullable
+	for _, a := range method.Annotations {
+		if a.Name != "Override" && a.Name != "Nullable" && a.Name != "SuppressWarnings" {
+			return nil, Unsupportedf("annotation @%s", a.Name)
+		}
+	}
+	prefix := []string{visibility}
+	javaOverride := annotated(method.Annotations, "Override")
+	if !structured[plan.kind()] && (Overrides(u, item.TypeID, Signature(method)) ||
+		(javaOverride && item.BaseMembers[name])) {
+		prefix = append(prefix, "override")
+	}
+	if has(method.Modifiers, "final") && plan.kind() != "final class" && plan.kind() != "struct" {
+		prefix = append(prefix, "final")
+	}
+	var attributes []string
+	if plan.Accessors != nil {
+		attributes = append(attributes, (*plan.Accessors)[item.Kind]...)
+	}
+	if plan.Accessors == nil && item.Kind == "getter" && !structured[plan.kind()] && IsJDK(u, item.TypeID) {
+		attributes = append([]string(nil), jdkGetter...)
+	}
+	field := DName(item.Declarator.Name)
+	for _, m := range item.Class.Methods {
+		if DName(m.Name) == field {
+			field += "_" // D can't declare a field and a method with one name (R24's private `name_`)
+			break
+		}
+	}
+	var head, body string
+	if item.Kind == "getter" {
+		dtype, err := DType(str(method.Type)+str(method.Dimensions), methodNullable || fieldNullable, scope, rules,
+			false, false)
+		if err != nil {
+			return nil, err
+		}
+		head = strings.Join(prefix, " ") + " " + dtype + " " + name + "()"
+		body = "return this." + field + ";"
+	} else {
+		parameter := method.Parameters[0]
+		nullable := annotated(parameter.Annotations, "Nullable") || fieldNullable
+		for _, a := range parameter.Annotations {
+			if a.Name != "Nullable" {
+				return nil, Unsupportedf("parameter annotation @%s", a.Name)
+			}
+		}
+		dtype, err := DType(parameter.TypeText(), nullable, scope, rules, false, false)
+		if err != nil {
+			return nil, err
+		}
+		pname := DName(parameter.Name)
+		head = strings.Join(prefix, " ") + " void " + name + "(" + dtype + " " + pname + ")"
+		body = "this." + field + " = " + pname + ";"
+	}
+	suffix := ""
+	if len(attributes) > 0 {
+		suffix = " " + strings.Join(attributes, " ")
+	}
+	sorted := rules.Sorted()
+	status := "ported"
+	if len(sorted) > 0 {
+		status = "adapted"
+	}
+	return &DerivedAccessor{
+		Text:     head + suffix + "\n{\n    " + body + "\n}",
+		SafeText: head + suffix + "\n{\n    assert(0);\n}",
+		Name:     name, Arity: len(method.Parameters), Status: status, Rules: sorted,
+	}, nil
+}
+
+// Indented is accessors.indented: every line after the first gets `indent` unless it is empty.
+func Indented(text, indent string) string {
+	lines := strings.Split(text, "\n")
+	for i := 1; i < len(lines); i++ {
+		if lines[i] != "" {
+			lines[i] = indent + lines[i]
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+var (
+	firstErrorSkip = regexp.MustCompile(`CTFE failed|template instance|error instantiating`)
+	firstErrorHead = py.Re(`^\S+?\(\d+(,\d+)?\): `)
+)
+
+// FirstError is accessors.first_error.
+func FirstError(diagnostics string) string {
+	var errors []string
+	lines := py.SplitLines(diagnostics, false)
+	for _, line := range lines {
+		if strings.Contains(line, "Error:") && !firstErrorSkip.MatchString(line) {
+			errors = append(errors, py.Strip(line))
+		}
+	}
+	if len(errors) == 0 {
+		for _, line := range lines {
+			if strings.Contains(line, "Error:") {
+				errors = append(errors, py.Strip(line))
+			}
+		}
+	}
+	if len(errors) == 0 {
+		return py.Tail(diagnostics, 300)
+	}
+	return py.Head(firstErrorHead.ReplaceAllString(errors[0], ""), 300)
+}

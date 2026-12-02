@@ -1,0 +1,641 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"flint/tools/porter/internal/py"
+)
+
+// The skeletons.py command line: --yield, --render and --emit.
+
+// Job is one Java type offered to the porter.
+type Job struct {
+	Project, Tag, Type, Kind string
+	Members                  int
+}
+
+func truthy(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return false
+	case bool:
+		return x
+	case string:
+		return x != ""
+	case float64:
+		return x != 0
+	case []any:
+		return len(x) > 0
+	case map[string]any:
+		return len(x) > 0
+	}
+	return true
+}
+
+// DeferredTypes is skeletons.deferred_types: every public class and interface of a pinned, mapped upstream whose
+// type row is not ported.
+func DeferredTypes(u *Universe) []Job {
+	var jobs []Job
+	for _, m := range u.Manifests {
+		pin := u.Pin(m.Project, m.Version)
+		if pin == nil || pin.Repo == nil || u.Classifiers[*pin.Repo] == nil || truthy(pin.SignaturesOnly) {
+			continue
+		}
+		if u.Project != "" && m.Project != u.Project {
+			continue
+		}
+		c := u.Classifiers[*pin.Repo]
+		for _, t := range m.Types {
+			if str(t.Visibility) != "public" || (t.Kind != "class" && t.Kind != "interface") {
+				continue
+			}
+			if _, row := c.Classify(t.ID); row != nil {
+				s := row.Status
+				if (s == "ported" || s == "adapted" || s == "excluded") && (row.Category == nil || *row.Category != "deferred") {
+					continue
+				}
+			}
+			jobs = append(jobs, Job{m.Project, m.Version, t.ID, t.Kind, len(t.Members)})
+		}
+	}
+	return jobs
+}
+
+var (
+	rejectedReasonRe = py.Re(`(base|type|plan kind|annotation @?)\s?\S+`)
+	pendingReasonRe  = py.Re(`type \S+ is`)
+)
+
+// YieldReport is skeletons.yield_report.
+func (p *Porter) YieldReport() *py.Dict {
+	jobs := DeferredTypes(p.U)
+	types := make([]string, len(jobs))
+	for i, j := range jobs {
+		types[i] = j.Type
+	}
+	p.PrefetchSources(types)
+	totals, rejected, pending := py.NewCounter(), py.NewCounter(), py.NewCounter()
+	for _, job := range jobs {
+		totals.Add("types", 1)
+		d, err := func() (*Derived, error) {
+			item, err := p.Read(job.Project, job.Tag, job.Type, job.Kind)
+			if err != nil {
+				return nil, err
+			}
+			item.DefaultPlan = DefaultPlan(item)
+			return Derive(item, p.U, Facts{}, nil, false)
+		}()
+		if err != nil {
+			if AsUnsupported(err) == nil {
+				panic(err)
+			}
+			rejected.Add(rejectedReasonRe.ReplaceAllString(err.Error(), "${1} X"), 1)
+			continue
+		}
+		totals.Add("skeletons", 1)
+		if len(d.Pending) == 0 {
+			totals.Add("complete", 1)
+		} else {
+			totals.Add("partial", 1)
+		}
+		totals.Add("declared", len(d.Rows))
+		totals.Add("bodies", len(d.Bodies))
+		totals.Add("mechanical", len(d.Rows)-1-len(d.Bodies))
+		totals.Add("pendingDeclarations", len(d.Pending))
+		for _, reason := range d.pendingValues() {
+			pending.Add(pendingReasonRe.ReplaceAllString(reason, "type X is"), 1)
+		}
+	}
+	return py.NewDict().Set("totals", totals.Dict()).Set("rejected", rejected.MostCommon(25)).
+		Set("pending", pending.MostCommon(25))
+}
+
+// pendingValues is d['pending'].values() in insertion order.
+func (d *Derived) pendingValues() []string {
+	out := make([]string, 0, len(d.pendingOrder))
+	for _, k := range d.pendingOrder {
+		out = append(out, d.Pending[k])
+	}
+	return out
+}
+
+// pyList is repr() of a list of strings.
+func pyList(items []string) string {
+	quoted := make([]string, len(items))
+	for i, s := range items {
+		quoted[i] = "'" + strings.ReplaceAll(strings.ReplaceAll(s, `\`, `\\`), "'", `\'`) + "'"
+	}
+	return "[" + strings.Join(quoted, ", ") + "]"
+}
+
+// RenderType is skeletons.py --render: the skeleton and rows for one type, or (message, 2).
+func (p *Porter) RenderType(typeID string, stdout, stderr io.Writer) int {
+	entry, ok := p.U.Types[typeID]
+	if !ok {
+		fmt.Fprintf(stderr, "Traceback (most recent call last):\nKeyError: '%s'\n", typeID)
+		return 1
+	}
+	d, err := func() (*Derived, error) {
+		item, err := p.Read(entry.Project, entry.Tag, typeID, entry.T.Kind)
+		if err != nil {
+			return nil, err
+		}
+		kind := "class"
+		if item.Class.Kind == "interface" {
+			kind = "interface"
+		}
+		item.DefaultPlan = &Plan{Kind: &kind}
+		return Derive(item, p.U, Facts{}, nil, false)
+	}()
+	if err != nil {
+		if AsUnsupported(err) == nil {
+			panic(err)
+		}
+		fmt.Fprintf(stderr, "error: %s\n", err.Error())
+		return 2
+	}
+	fmt.Fprintln(stdout, d.Text)
+	elements := append([]string(nil), d.RowKeys...)
+	sort.Strings(elements)
+	for _, element := range elements {
+		pending := ""
+		if d.IsBody(element) {
+			pending = " (body pending)"
+		}
+		rs := d.Rows[element]
+		fmt.Fprintf(stdout, "// row %s: %s %s%s\n", element, rs.Status, pyList(rs.Rules), pending)
+	}
+	return 0
+}
+
+// RenderEach renders every type id a file lists (one per line), each as `--render` would, framed for the
+// differential test (tools/porter/difftest.py): `=== <type> rc=<status>`, its stdout, `--- stderr`, its stderr.
+// It exists so one process can render thousands of types; it is not a skeletons.py flag.
+func (p *Porter) RenderEach(path string, stdout io.Writer) int {
+	text, err := os.ReadFile(path)
+	if err != nil {
+		panic(err)
+	}
+	var types []string
+	for _, line := range strings.Split(string(text), "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			types = append(types, line)
+		}
+	}
+	p.PrefetchSources(types)
+	for _, t := range types {
+		var out, errOut strings.Builder
+		status := func() (status int) {
+			defer func() {
+				if r := recover(); r != nil {
+					fmt.Fprintf(&errOut, "Traceback (most recent call last):\n%v\n", r)
+					status = 1
+				}
+			}()
+			return p.RenderType(t, &out, &errOut)
+		}()
+		fmt.Fprintf(stdout, "=== %s rc=%d\n%s--- stderr\n%s", t, status, out.String(), errOut.String())
+	}
+	return 0
+}
+
+// EmitTypes is skeletons.emit_types: the public top-level classes and interfaces a list of Java packages or type
+// ids names that are deferred or already carry a skeleton.
+func EmitTypes(u *Universe, selectors []string) []string {
+	deferred := map[string]bool{}
+	for _, j := range DeferredTypes(u) {
+		deferred[j.Type] = true
+	}
+	for _, t := range u.RowOrder {
+		if g, ok := u.Rows[t].Generated.(string); ok && strings.HasPrefix(g, "port-skeleton/") {
+			deferred[t] = true
+		} else if !ok && u.Rows[t].Generated != nil && strings.HasPrefix(pyStr(u.Rows[t].Generated), "port-skeleton/") {
+			deferred[t] = true
+		}
+	}
+	found := map[string]bool{}
+	for _, selector := range selectors {
+		if _, ok := u.Types[selector]; ok {
+			found[selector] = true
+			continue
+		}
+		for t := range deferred {
+			entry, ok := u.Types[t]
+			if !ok {
+				panic("KeyError: " + t)
+			}
+			if str(entry.T.Package) != selector || entry.T.Package == nil {
+				continue
+			}
+			rest := sliceFrom(t, py.Len(selector)+1)
+			if t == selector+"."+rest && !strings.Contains(rest, ".") {
+				found[t] = true
+			}
+		}
+	}
+	return sortedKeys(found)
+}
+
+// EmitOptions are the --emit command's options.
+type EmitOptions struct {
+	Selectors    []string
+	Output       string // --output DIR, or "" for --in-place
+	InPlace      bool
+	StripPending bool
+}
+
+// EmitMain is skeletons.emit_main.
+func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
+	types := EmitTypes(p.U, opts.Selectors)
+	if len(types) == 0 {
+		fmt.Fprintln(stderr, "error: no deferred public class or interface matches")
+		return 2
+	}
+	scratch, err := os.MkdirTemp("", "flint-skeleton-emit-")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(scratch)
+	p.Describer = NewDescriber(p.Repo, scratch)
+	p.Log = func(m string) { fmt.Fprintln(stderr, m) }
+	dropped := map[string]string{}
+	places := map[string]Place{}
+	var result *EmitResult
+	var problems []Problem
+	for attempt := 0; attempt < 6; attempt++ {
+		var batch []string
+		for _, t := range types {
+			if _, ok := dropped[t]; !ok {
+				batch = append(batch, t)
+			}
+		}
+		result, err = p.Emit(batch, scratch, nil, opts.StripPending, 8)
+		if err != nil {
+			panic(err)
+		}
+		for _, t := range result.Order {
+			if _, ok := places[t]; !ok {
+				places[t] = result.Items[t].Place
+			}
+		}
+		problems = p.CompileCheck(result, scratch)
+		culprits := false
+		for _, pr := range problems {
+			culprits = culprits || len(pr.Culprits) > 0
+		}
+		if len(problems) == 0 || !culprits {
+			break
+		}
+		for _, pr := range problems {
+			for _, c := range pr.Culprits {
+				if _, ok := dropped[c[0]]; !ok {
+					dropped[c[0]] = "does not compile (" + pr.Compiler + "): " + c[1]
+				}
+			}
+		}
+	}
+	for k, v := range dropped {
+		result.Rejected[k] = v
+	}
+	var kept []string
+	for t := range result.Rejected {
+		place, ok := places[t]
+		if !ok || !isFile(place.Path) {
+			continue
+		}
+		for _, r := range mustRegions(p.Repo.Text(place.Path)) {
+			if r.Type == t {
+				kept = append(kept, t)
+				break
+			}
+		}
+	}
+	sort.Strings(kept)
+	rows := p.RowsOf(result)
+	declared, openBodies, rowCount, pendingCount := 0, 0, 0, 0
+	for _, d := range result.Derived {
+		declared += len(d.Rows)
+		openBodies += len(d.Bodies)
+		pendingCount += len(d.Pending)
+	}
+	for _, r := range rows {
+		rowCount += r.Len()
+	}
+	rejected := py.NewDict()
+	for _, k := range sortedStringKeys(result.Rejected) {
+		rejected.Set(k, result.Rejected[k])
+	}
+	compileErrors := []any{}
+	for _, pr := range problems {
+		compileErrors = append(compileErrors, pr.Module+" ("+pr.Compiler+"): "+pr.First)
+	}
+	keptAny := make([]any, len(kept))
+	for i, k := range kept {
+		keptAny[i] = k
+	}
+	summary := py.NewDict().Set("types", len(types)).Set("skeletons", len(result.Derived)).
+		Set("modules", len(result.Files)).Set("declared", declared).Set("openBodies", openBodies).
+		Set("rows", rowCount).Set("pending", pendingCount).Set("rejected", rejected).
+		Set("compileErrors", compileErrors).Set("keptRegions", keptAny)
+	fmt.Fprintln(stdout, py.Dumps(summary, 1, false, false))
+	if len(problems) > 0 {
+		fmt.Fprintln(stderr, "error: the skeletons do not compile; nothing written")
+		return 1
+	}
+	if opts.InPlace {
+		var refused []string
+		for place, text := range result.Files {
+			if err := os.MkdirAll(filepath.Dir(place.Path), 0o755); err != nil {
+				panic(err)
+			}
+			if err := os.WriteFile(place.Path, []byte(text), 0o644); err != nil {
+				panic(err)
+			}
+		}
+		if !opts.StripPending {
+			fmt.Fprintln(stderr, "note: a draft writes no mapping rows; emit with --strip-pending once the bodies are "+
+				"written (only that output lands)")
+		} else {
+			repos := make([]string, 0, len(rows))
+			for r := range rows {
+				repos = append(repos, r)
+			}
+			sort.Strings(repos)
+			for _, repo := range repos {
+				refused = append(refused, MergeRows(filepath.Join(p.U.Root, "api", repo, "mapping.json"), rows[repo])...)
+			}
+		}
+		if len(refused) > 0 {
+			fmt.Fprintln(stderr, "warning: hand rows left alone: "+strings.Join(refused, ", "))
+		}
+		return 0
+	}
+	for place, text := range result.Files {
+		rel, err := filepath.Rel(p.U.Root, place.Path)
+		if err != nil || strings.HasPrefix(rel, "..") {
+			panic(fmt.Sprintf("ValueError: %s is not in the subpath of %s", place.Path, p.U.Root))
+		}
+		dest := filepath.Join(opts.Output, rel)
+		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+			panic(err)
+		}
+		if err := os.WriteFile(dest, []byte(text), 0o644); err != nil {
+			panic(err)
+		}
+	}
+	for repo, repoRows := range rows {
+		dir := filepath.Join(opts.Output, "api", repo)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			panic(err)
+		}
+		text := py.Dumps(py.NewDict().Set("elements", repoRows), 1, true, false) + "\n"
+		if err := os.WriteFile(filepath.Join(dir, "mapping-fragment.json"), []byte(text), 0o644); err != nil {
+			panic(err)
+		}
+	}
+	return 0
+}
+
+func sortedStringKeys(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+var typeSplitRe = regexp.MustCompile(`[#*]`)
+
+// MergeRows is skeletons.merge_rows: rows written into a mapping.json, one element per line; a hand row that is
+// ported or adapted is never replaced, and the refused elements are returned.
+func MergeRows(path string, rows *py.Dict) []string {
+	data, err := py.ReadText(path)
+	if err != nil {
+		panic(err)
+	}
+	lines := strings.Split(data, "\n")
+	start := -1
+	for n, line := range lines {
+		if strings.HasPrefix(line, `"elements":`) {
+			start = n
+			break
+		}
+	}
+	if start < 0 {
+		panic("StopIteration: no \"elements\" line in " + path)
+	}
+	isElement := func(n int, line string) bool {
+		return n > start && strings.HasPrefix(line, `"`) && strings.Contains(line, `":{`)
+	}
+	var elementLines []int
+	keys := map[string]int{}
+	byType := map[string][]int{}
+	for n, line := range lines {
+		if !isElement(n, line) {
+			continue
+		}
+		elementLines = append(elementLines, n)
+		head, _, _ := strings.Cut(line, `":{`)
+		var key string
+		if err := json.Unmarshal([]byte(head+`"`), &key); err != nil {
+			panic(err)
+		}
+		keys[key] = n
+	}
+	for key, n := range keys {
+		t := typeSplitRe.Split(key, 2)[0]
+		byType[t] = append(byType[t], n)
+	}
+	var refused []string
+	inserts := map[int][]string{}
+	elements := append([]string(nil), rows.Keys()...)
+	sort.Strings(elements)
+	for _, element := range elements {
+		row, _ := rows.Get(element)
+		text := py.Quote(element) + ":" + py.Dumps(row, -1, false, true)
+		if n, ok := keys[element]; ok {
+			var old map[string]map[string]any
+			if err := json.Unmarshal([]byte("{"+strings.TrimRight(lines[n], ",")+"}"), &old); err != nil {
+				panic(err)
+			}
+			o := old[element]
+			if (o["status"] == "ported" || o["status"] == "adapted") && !truthy(o["generated"]) {
+				refused = append(refused, element)
+			} else {
+				lines[n] = text
+			}
+			continue
+		}
+		t, _, _ := strings.Cut(element, "#")
+		anchor := elementLines[len(elementLines)-1]
+		if anchors := byType[t]; len(anchors) > 0 {
+			anchor = anchors[0]
+			for _, a := range anchors {
+				if a > anchor {
+					anchor = a
+				}
+			}
+		}
+		inserts[anchor] = append(inserts[anchor], text)
+	}
+	var out []string
+	for n, line := range lines {
+		out = append(out, line)
+		out = append(out, inserts[n]...)
+	}
+	last := -1
+	for n, line := range out {
+		if isElement(n, line) {
+			last = n
+		}
+	}
+	for n, line := range out {
+		if isElement(n, line) {
+			out[n] = strings.TrimRight(line, ",")
+			if n < last {
+				out[n] += ","
+			}
+		}
+	}
+	if err := os.WriteFile(path, []byte(strings.Join(out, "\n")), 0o644); err != nil {
+		panic(err)
+	}
+	return refused
+}
+
+// ---- main ----
+
+const usage = `usage: skeletons.py [-h] --helper HELPER --cache CACHE
+                    (--compare | --render TYPE | --yield | --emit PACKAGE_OR_TYPE)
+                    [--output OUTPUT] [--in-place] [--strip-pending]
+                    [--predict] [--project PROJECT] [--json JSON]
+                    [--only ONLY]
+`
+
+// Main runs the skeletons.py command line and returns the exit status.
+func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
+	defer func() {
+		if r := recover(); r != nil {
+			if e, ok := r.(*EnvironmentProblem); ok {
+				fmt.Fprintf(stderr, "Traceback (most recent call last):\nporter_gate.EnvironmentProblem: %s\n", e.Msg)
+			} else {
+				fmt.Fprintf(stderr, "Traceback (most recent call last):\n%v\n", r)
+			}
+			status = 1
+		}
+	}()
+	var helper, cache, render, renderEach, project, jsonPath, output string
+	var emit, only []string
+	var compare, yield, inPlace, strip, predict bool
+	modes := 0
+	fail := func(msg string) int {
+		fmt.Fprint(stderr, usage)
+		fmt.Fprintf(stderr, "skeletons.py: error: %s\n", msg)
+		return 2
+	}
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		name, value, inline := strings.Cut(a, "=")
+		takes := map[string]*string{"--helper": &helper, "--cache": &cache, "--render": &render,
+			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach}
+		if ptr, ok := takes[name]; ok || name == "--emit" || name == "--only" {
+			if !inline {
+				if i+1 >= len(args) {
+					return fail("argument " + name + ": expected one argument")
+				}
+				i++
+				value = args[i]
+			}
+			switch name {
+			case "--emit":
+				emit = append(emit, value)
+			case "--only":
+				only = append(only, value)
+			default:
+				*ptr = value
+			}
+			continue
+		}
+		switch a {
+		case "--compare":
+			compare = true
+		case "--yield":
+			yield = true
+		case "--in-place":
+			inPlace = true
+		case "--strip-pending":
+			strip = true
+		case "--predict":
+			predict = true
+		default:
+			return fail("unrecognized arguments: " + a)
+		}
+	}
+	_ = only
+	for _, on := range []bool{compare, render != "", yield, len(emit) > 0, renderEach != ""} {
+		if on {
+			modes++
+		}
+	}
+	if helper == "" || cache == "" {
+		return fail("the following arguments are required: --helper, --cache")
+	}
+	if modes != 1 {
+		return fail("one of the arguments --compare --render --yield --emit is required")
+	}
+	if compare {
+		fmt.Fprintln(stderr, "error: --compare is not ported to the Go porter yet; use tools/port-spring/skeletons.py")
+		return 2
+	}
+	cacheAbs, err := filepath.Abs(cache)
+	if err != nil {
+		panic(err)
+	}
+	if resolved, err := filepath.EvalSymlinks(cacheAbs); err == nil {
+		cacheAbs = resolved
+	}
+	u := NewUniverse(root, cacheAbs)
+	u.Predict = predict && yield
+	u.Project = project
+	p := &Porter{U: u, Helper: NewHelper(helper), Repo: NewRepo(root)}
+	if len(emit) > 0 {
+		if (output != "") == inPlace {
+			return fail("--emit needs exactly one of --output DIR and --in-place")
+		}
+		if output != "" {
+			if _, err := os.Stat(output); err == nil {
+				return fail(output + " exists; the output directory must be new")
+			}
+		}
+		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip},
+			stdout, stderr)
+	}
+	if render != "" {
+		return p.RenderType(render, stdout, stderr)
+	}
+	if renderEach != "" {
+		return p.RenderEach(renderEach, stdout)
+	}
+	result := p.YieldReport()
+	if jsonPath != "" {
+		if err := os.MkdirAll(filepath.Dir(jsonPath), 0o755); err != nil {
+			panic(err)
+		}
+		if err := os.WriteFile(jsonPath, []byte(py.Dumps(result, 1, true, false)+"\n"), 0o644); err != nil {
+			panic(err)
+		}
+	}
+	fmt.Fprintln(stdout, py.Dumps(result, 1, false, false))
+	return 0
+}

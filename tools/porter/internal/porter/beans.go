@@ -1,0 +1,416 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"regexp"
+	"strings"
+
+	"flint/tools/porter/internal/py"
+)
+
+// The pure-bean shape's rules the skeletons reuse (tools/port-spring/bean_types.py), and beans.doc_text.
+
+var (
+	// Literal is bean_types.LITERAL, for re.fullmatch.
+	Literal      = py.Full(`true|false|null|-?(?:0|[1-9][0-9_]*)[lL]?|"(?:[^"\\]|\\.)*"`)
+	callRe       = py.Full(`(super|this)\s*\((.*)\)`)
+	assignmentRe = py.Full(`(?:this\.)?(\w+)\s*=\s*(.+)`)
+	causeRe      = py.Anchored(`Throwable \w+ = null$`)
+	stringLitRe  = regexp.MustCompile(`"(?:[^"\\]|\\.)*"`)
+	longSuffixRe = regexp.MustCompile(`[lL]$`)
+	fileLine     = []string{"string file = __FILE__", "ulong line = cast(ulong)__LINE__"}
+	throwableIDs = map[string]bool{"java.lang.Throwable": true, "java.lang.Exception": true, "java.lang.RuntimeException": true}
+	beanImports  = [][2]string{{"Nullable", "std.typecons"}, {"Optional", "flint.java.util"}, {"List", "flint.java.util"},
+		{"Set", "flint.java.util"}, {"Collection", "flint.java.util"}, {"Map", "flint.java.util"},
+		{"Any", "flint.engine.aot.any"}}
+)
+
+// BaseName is bean_types.base_name: the D name of a mapped superclass or interface.
+func BaseName(java string, scope *Scope) (string, error) {
+	java, _ = StripAnnotations(java)
+	if strings.Contains(java, "<") {
+		return "", Unsupportedf("generic base %s", java)
+	}
+	full, err := scope.Resolve(java)
+	if err != nil {
+		return "", err
+	}
+	if d, ok := dThrowables[full]; ok {
+		return d, nil
+	}
+	row := MappedRow(scope.U, full)
+	if row == nil {
+		return "", Unsupportedf("base %s is not mapped to a D symbol", full)
+	}
+	scope.Used.Set(lastPart(row.DName()), row.DName())
+	return lastPart(row.DName()), nil
+}
+
+// Throwable is bean_types.throwable: whether a Java superclass chain reaches Throwable, Exception or
+// RuntimeException.
+func Throwable(u *Universe, typeID string) bool {
+	seen := map[string]bool{}
+	parent := ParentOf(u, typeID)
+	for parent != "" && !seen[parent] {
+		if throwableIDs[parent] {
+			return true
+		}
+		seen[parent] = true
+		parent = ParentOf(u, parent)
+	}
+	return false
+}
+
+// DParameters is bean_types.d_parameters: a D parameter list split at top-level commas.
+func DParameters(text string) []string {
+	var parts []string
+	depth, start := 0, 0
+	for i := 0; i < len(text); i++ {
+		switch text[i] {
+		case '(', '[', '{':
+			depth++
+		case ')', ']', '}':
+			depth--
+		case ',':
+			if depth == 0 {
+				parts = append(parts, py.Strip(text[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	parts = append(parts, py.Strip(text[start:]))
+	var out []string
+	for _, p := range parts {
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// ConstructorParameters is bean_types.constructor_parameters: the parameter lists of every constructor a
+// describe!(Base) text lists.
+func ConstructorParameters(description, name string) [][]string {
+	q := regexp.QuoteMeta(name)
+	re := cachedRe(`^(?:` + q + `\.__ctor#\d+ \S+ .*?` + q + `\((.*)\)( [\w@ ]*)?$)`)
+	found := [][]string{}
+	for _, line := range py.SplitLines(description, false) {
+		if m := re.FindStringSubmatch(line); m != nil {
+			found = append(found, DParameters(m[1]))
+		}
+	}
+	return found
+}
+
+// FileLineAt is bean_types.file_line_at: where R8's `file, line` pair sits in a D parameter list, or -1.
+func FileLineAt(params []string) int {
+	for i := 0; i+1 < len(params); i++ {
+		if params[i] == fileLine[0] && params[i+1] == fileLine[1] {
+			return i
+		}
+	}
+	return -1
+}
+
+// SuperArguments is bean_types.super_arguments: the D `super` arguments of a Throwable subclass.
+func SuperArguments(arguments []string, baseOverloads [][]string) ([]string, error) {
+	cat := func(parts ...[]string) []string {
+		var out []string
+		for _, p := range parts {
+			out = append(out, p...)
+		}
+		return out
+	}
+	for _, params := range baseOverloads {
+		at := FileLineAt(params)
+		if at < 0 {
+			continue
+		}
+		before, after := params[:at], params[at+2:]
+		if len(before) == len(arguments) && len(after) == 0 {
+			return cat(arguments, []string{"file", "line"}), nil
+		}
+		if len(before) == len(arguments)+1 && causeRe.MatchString(before[len(before)-1]) && len(after) == 0 {
+			return cat(arguments, []string{"null", "file", "line"}), nil
+		}
+		if len(after) == 1 && causeRe.MatchString(after[0]) {
+			if len(before) == len(arguments) {
+				return cat(arguments, []string{"file", "line"}), nil
+			}
+			if len(before)+1 == len(arguments) {
+				return cat(arguments[:len(arguments)-1], []string{"file", "line", arguments[len(arguments)-1]}), nil
+			}
+		}
+	}
+	return nil, Unsupportedf("the D base has no constructor taking %d argument(s) and file, line (R8)", len(arguments))
+}
+
+// LiteralText is bean_types.literal: a Java literal as D spells it.
+func LiteralText(text, where string) (string, error) {
+	text = py.Strip(text)
+	if !Literal.MatchString(text) {
+		return "", Unsupportedf("%s is not a parameter or literal: %s", where, py.Head(text, 60))
+	}
+	if text != "" && strings.ContainsRune("-0123456789", rune(text[0])) {
+		return longSuffixRe.ReplaceAllString(strings.ReplaceAll(text, "_", ""), "L"), nil
+	}
+	return text, nil
+}
+
+// FieldNames is bean_types.field_names: {Java field name: D field name}.
+func FieldNames(decl *TypeDecl) map[string]string {
+	methods := map[string]bool{}
+	for _, m := range decl.Methods {
+		methods[DName(m.Name)] = true
+	}
+	names := map[string]string{}
+	for _, f := range decl.Fields {
+		for _, d := range f.Declarators {
+			name := DName(d.Name)
+			if methods[name] {
+				name += "_"
+			}
+			names[d.Name] = name
+		}
+	}
+	return names
+}
+
+// statements is bean_types.statements.
+func statements(body *string) ([]string, error) {
+	text := py.JoinFields(str(body))
+	if !(strings.HasPrefix(text, "{") && strings.HasSuffix(text, "}")) {
+		return nil, Unsupportedf("a constructor without a body")
+	}
+	inner := py.Strip(text[1 : len(text)-1])
+	if strings.Contains(inner, `"`) && strings.Contains(strings.Join(stringLitRe.FindAllString(inner, -1), ""), ";") {
+		return nil, Unsupportedf("a string literal holding a semicolon")
+	}
+	var out []string
+	for _, s := range strings.Split(inner, ";") {
+		if s = py.Strip(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out, nil
+}
+
+// DeriveConstructor is bean_types.derive_constructor: (text, row status, rules, element signature) for one
+// mechanical constructor; baseOverloads (non-nil) marks a Throwable subclass.
+func DeriveConstructor(ctor *Callable, decl *TypeDecl, scope *Scope, names map[string]string,
+	baseOverloads [][]string) (string, string, []string, string, error) {
+	fail := func(err error) (string, string, []string, string, error) { return "", "", nil, "", err }
+	visibility := ""
+	for _, v := range []string{"public", "protected", "private"} {
+		if has(ctor.Modifiers, v) {
+			visibility = v
+			break
+		}
+	}
+	if visibility == "" {
+		return fail(Unsupportedf("a package-private constructor"))
+	}
+	if str(ctor.TypeParameters) != "" {
+		return fail(Unsupportedf("a generic constructor"))
+	}
+	deprecated := ""
+	for _, a := range ctor.Annotations {
+		if a.Name == "Deprecated" {
+			if since := sinceRe.FindStringSubmatch(str(a.Arguments)); since != nil {
+				deprecated = `deprecated("since ` + since[1] + `") `
+			} else {
+				deprecated = "deprecated "
+			}
+		} else if a.Name != "SuppressWarnings" {
+			return fail(Unsupportedf("constructor annotation @%s", a.Name))
+		}
+	}
+	rules := Rules{}
+	var parameters []string
+	renamed := map[string]string{}
+	for _, p := range ctor.Parameters {
+		if p.Variadic {
+			return fail(Unsupportedf("a variadic constructor (R7)"))
+		}
+		for _, a := range p.Annotations {
+			if a.Name != "Nullable" {
+				return fail(Unsupportedf("parameter annotation @%s", a.Name))
+			}
+		}
+		nullable := annotated(p.Annotations, "Nullable")
+		if stripped, _ := StripAnnotations(p.TypeText()); nullable && baseOverloads != nil && stripped == "String" {
+			nullable = false // R26: an exception's detail message stays a plain string
+			rules["R26"] = true
+		}
+		dtype, err := DType(p.TypeText(), nullable, scope, rules, false, false)
+		if err != nil {
+			return fail(err)
+		}
+		renamed[p.Name] = DName(p.Name)
+		parameters = append(parameters, dtype+" "+renamed[p.Name])
+	}
+	fields := map[string]bool{}
+	for _, f := range decl.Fields {
+		if !has(f.Modifiers, "static") {
+			for _, d := range f.Declarators {
+				fields[d.Name] = true
+			}
+		}
+	}
+	argument := func(text string) (string, error) {
+		text = py.Strip(text)
+		if r, ok := renamed[text]; ok {
+			return r, nil
+		}
+		return LiteralText(text, "a constructor argument")
+	}
+	list, err := statements(ctor.Body)
+	if err != nil {
+		return fail(err)
+	}
+	var body []string
+	for index, statement := range list {
+		if call := callRe.FindStringSubmatch(statement); call != nil && index == 0 {
+			var args []string
+			if py.Strip(call[2]) != "" {
+				for _, a := range SplitArguments(call[2]) {
+					arg, err := argument(a)
+					if err != nil {
+						return fail(err)
+					}
+					args = append(args, arg)
+				}
+			}
+			if baseOverloads != nil {
+				if call[1] == "this" {
+					args = append(args, "file", "line")
+				} else if args, err = SuperArguments(args, baseOverloads); err != nil {
+					return fail(err)
+				}
+			}
+			body = append(body, call[1]+"("+strings.Join(args, ", ")+");")
+			continue
+		}
+		assignment := assignmentRe.FindStringSubmatch(statement)
+		if assignment == nil || !fields[assignment[1]] {
+			return fail(Unsupportedf("a constructor statement that is not a field assignment: %s", py.Head(statement, 60)))
+		}
+		if _, isParam := renamed[assignment[1]]; !strings.HasPrefix(statement, "this.") && isParam {
+			return fail(Unsupportedf("a constructor statement that is not a field assignment: %s", py.Head(statement, 60)))
+		}
+		value, err := argument(assignment[2])
+		if err != nil {
+			return fail(err)
+		}
+		body = append(body, "this."+names[assignment[1]]+" = "+value+";")
+	}
+	suffix := ""
+	if baseOverloads != nil {
+		if len(list) == 0 || !callRe.MatchString(list[0]) {
+			args, err := SuperArguments(nil, baseOverloads)
+			if err != nil {
+				return fail(err)
+			}
+			body = append([]string{"super(" + strings.Join(args, ", ") + ");"}, body...)
+		}
+		parameters = append(parameters, "string file = __FILE__", "size_t line = __LINE__")
+		suffix = " pure nothrow"
+	}
+	var b strings.Builder
+	b.WriteString(deprecated + visibility + " this(" + strings.Join(parameters, ", ") + ")" + suffix + "\n{\n")
+	for _, s := range body {
+		b.WriteString("    " + s + "\n")
+	}
+	b.WriteString("}")
+	sig := make([]string, len(ctor.Parameters))
+	for i, p := range ctor.Parameters {
+		sig[i] = EraseType(p.TypeText())
+	}
+	sorted := rules.Sorted()
+	status := "ported"
+	if len(sorted) > 0 {
+		status = "adapted"
+	}
+	return b.String(), status, sorted, "<init>(" + strings.Join(sig, ",") + ")", nil
+}
+
+// BeanWithImports is bean_types.with_imports: the text behind the rulebook-type imports `module` lacks.
+func BeanWithImports(text, module string) string {
+	var lines []string
+	for _, entry := range beanImports {
+		symbol, home := entry[0], entry[1]
+		if !py.ContainsWord(text, symbol) {
+			continue
+		}
+		if importsName(module, symbol) || importsModuleRe(home).MatchString(module) {
+			continue
+		}
+		lines = append(lines, "import "+home+" : "+symbol+";\n")
+	}
+	return strings.Join(lines, "") + text
+}
+
+// importsName is re.search(rf'^(?:public\s+|private\s+|static\s+)*import\s[^;]*\b{name}\b', module, re.M).
+func importsName(module, name string) bool {
+	return cachedRe(`(?m)^(?:public\s+|private\s+|static\s+)*import\s(?:[^;]*[^;\w])?` + regexp.QuoteMeta(name) +
+		py.After).MatchString(module)
+}
+
+func importsModuleRe(home string) *regexp.Regexp {
+	return cachedRe(`(?m)^(?:public\s+|private\s+|static\s+)*import\s+` + regexp.QuoteMeta(home) + `\s*;`)
+}
+
+// ---- beans.doc_text ----
+
+var (
+	docLeadRe   = py.Re(`^\s*\*( |$)?`)
+	docInlineRe = py.Re(`\{@(code|literal|link|linkplain|value)\s+([^}]*)\}`)
+	docTagRe    = regexp.MustCompile(`</?(p|em|strong|code)>`)
+	docSpaceRe  = py.Re(`\s+`)
+)
+
+// DocText is beans.doc_text: the Javadoc's main description as one line, inline tags in Markdown code spans; ""
+// for None.
+func DocText(javadoc *string) string {
+	if javadoc == nil || *javadoc == "" {
+		return ""
+	}
+	j := *javadoc
+	body := sliceFrom(j, 3)
+	if n := py.Len(body); n >= 2 {
+		body = py.Head(body, n-2)
+	} else {
+		body = ""
+	}
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		line = py.Strip(docLeadRe.ReplaceAllString(line, ""))
+		if strings.HasPrefix(line, "@") {
+			break
+		}
+		lines = append(lines, line)
+	}
+	var parts []string
+	for _, l := range lines {
+		if l != "" {
+			parts = append(parts, l)
+		}
+	}
+	text := strings.Join(parts, " ")
+	text = docInlineRe.ReplaceAllStringFunc(text, func(match string) string {
+		m := docInlineRe.FindStringSubmatch(match)
+		tag, value := m[1], py.Strip(m[2])
+		if tag == "link" || tag == "linkplain" {
+			target, label, _ := strings.Cut(value, " ")
+			value = py.Strip(label)
+			if value == "" {
+				value = strings.TrimLeft(strings.ReplaceAll(target, "#", "."), ".")
+			}
+		}
+		return "`" + value + "`"
+	})
+	text = docTagRe.ReplaceAllString(text, "")
+	return py.Strip(docSpaceRe.ReplaceAllString(text, " "))
+}
