@@ -1,5 +1,8 @@
 {
   "source": "closure/generated/flint.javax.net.ssl.sslexception.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.io",
+    "flint.java.lang"
+  ],
   "data": []
 }

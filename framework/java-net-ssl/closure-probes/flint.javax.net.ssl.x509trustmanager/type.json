@@ -1,5 +1,8 @@
 {
   "source": "closure/generated/flint.javax.net.ssl.x509trustmanager.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang",
+    "flint.javax.net.ssl.trustmanager"
+  ],
   "data": []
 }

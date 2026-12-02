@@ -1,5 +1,8 @@
 {
   "source": "closure/generated/flint.javax.net.ssl.handshakecompletedlistener.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.util.eventlistener"
+  ],
   "data": []
 }

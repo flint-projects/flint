@@ -1,5 +1,8 @@
 {
   "source": "closure/generated/flint.javax.net.ssl.x509keymanager.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang",
+    "flint.javax.net.ssl.keymanager"
+  ],
   "data": []
 }

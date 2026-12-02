@@ -1,5 +1,10 @@
 {
   "source": "closure/generated/flint.javax.crypto.aeadbadtagexception.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.lang.runtimeexception",
+    "flint.java.security.generalsecurityexception",
+    "flint.javax.crypto.badpaddingexception"
+  ],
   "data": []
 }

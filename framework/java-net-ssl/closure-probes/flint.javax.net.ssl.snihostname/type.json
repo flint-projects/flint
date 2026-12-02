@@ -1,5 +1,8 @@
 {
   "source": "closure/generated/flint.javax.net.ssl.snihostname.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang",
+    "flint.javax.net.ssl.sniservername"
+  ],
   "data": []
 }
