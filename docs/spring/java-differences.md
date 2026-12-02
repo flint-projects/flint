@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 2,932 | 1,337 | 5 | 1,963 | 12,189 |
+| framework | openjdk@21.0.13 | 3,082 | 1,339 | 157 | 1,963 | 12,037 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 559 | 33 | 0 | 88 | 11,733 |
@@ -3861,6 +3861,13 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.zip.ZipError#<init>(String)` | `flint.java.util.zip.ziperror.ZipError.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.zip.ZipException` | `flint.java.util.zip.zipexception.ZipException` | [R26](api-mapping.md#r26-null-arrays) | An explicitly empty Java detail message is reported as absent. |
 | `java.util.zip.ZipException#<init>(String)` | `flint.java.util.zip.zipexception.ZipException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+
+#### javax.net.ssl
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `javax.net.ssl.SSLSession#getValue(String)` | `flint.javax.net.ssl.sslsession.SSLSession.getValue` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `javax.net.ssl.SSLSession#putValue(String,Object)` | `flint.javax.net.ssl.sslsession.SSLSession.putValue` | [R23](api-mapping.md#r23-object-typed-values) |  |
 
 #### org.aopalliance.aop
 
@@ -11983,11 +11990,11 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.spi | 0 | 43 |
 | java.util.stream | 219 | 0 |
 | java.util.zip | 139 | 0 |
-| javax.crypto | 279 | 0 |
-| javax.crypto.interfaces | 0 | 13 |
-| javax.crypto.spec | 101 | 0 |
+| javax.crypto | 231 | 0 |
+| javax.crypto.interfaces | 0 | 12 |
+| javax.crypto.spec | 99 | 0 |
 | javax.net | 0 | 15 |
-| javax.net.ssl | 0 | 362 |
+| javax.net.ssl | 0 | 261 |
 | javax.security.auth | 0 | 49 |
 | javax.security.auth.callback | 0 | 71 |
 | javax.security.auth.login | 0 | 64 |
