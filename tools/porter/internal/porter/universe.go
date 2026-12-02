@@ -169,6 +169,7 @@ type Universe struct {
 	indexMu      sync.Mutex
 	index        map[string]*sourceIndex
 	matrix       map[string]map[string]any
+	templates    templateIndex // R27: hand-ported D templates' parameters
 }
 
 type sourceIndex struct {

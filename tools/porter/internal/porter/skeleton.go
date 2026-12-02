@@ -238,8 +238,9 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	if err := CheckAnnotations(method.Annotations, "method"); err != nil {
 		return memberText{}, err
 	}
-	if str(method.TypeParameters) != "" {
-		return memberText{}, Unsupportedf("a generic method")
+	scope, templateParams, err := genericMethod(method, ctx, plan) // R27
+	if err != nil {
+		return memberText{}, err
 	}
 	_, isObject := javaObject[sig]
 	if acc, ok := ctx.accessors[method]; ok && !isObject && sig != "toString()" {
@@ -295,16 +296,16 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 		if str(method.Type) != "void" {
 			var err error
 			returns, err = DType(str(method.Type)+str(method.Dimensions), nullableDecl(method.Annotations,
-				str(method.Type)), ctx.scope, rules, false, true)
+				str(method.Type)), scope, rules, false, true)
 			if err != nil {
 				return memberText{}, err
 			}
 		}
-		params, err := parametersOf(method, ctx.scope, rules, false)
+		params, err := parametersOf(method, scope, rules, false)
 		if err != nil {
 			return memberText{}, err
 		}
-		head = returns + " " + name + "(" + strings.Join(params, ", ") + ")"
+		head = returns + " " + name + templateParameterList(templateParams) + "(" + strings.Join(params, ", ") + ")"
 	}
 	var extra []string
 	if plan.Methods != nil {
@@ -482,6 +483,9 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 					}
 					return nil
 				}
+				if err := templatedStorage(str(f.Type)+str(d.Dimensions), ctx.scope); err != nil {
+					return err // R27: storage stays erased (jdk-port.md rule 3)
+				}
 				rules := Rules{}
 				dtype, err := DType(str(f.Type)+str(d.Dimensions), nullableDecl(f.Annotations, str(f.Type)), ctx.scope,
 					rules, false, true)
@@ -549,7 +553,8 @@ func (c *context) defaultsOf(bases []string) ([]string, error) {
 	for i, name := range java {
 		dName := bases[offset+i]
 		stripped, _ := StripAnnotations(name)
-		full, err := c.scope.Resolve(stripped)
+		stripped, _, _ = strings.Cut(stripped, "<") // R27: a generic base's defaults are its template's
+		full, err := c.scope.Resolve(py.Strip(stripped))
 		if err != nil {
 			return nil, err
 		}
@@ -589,6 +594,10 @@ type Derived struct {
 	Imports      *Used
 	// Inputs is what base_facts gave the derivation (kept for --compare).
 	Inputs [3]any
+	// TypeParams are the D template parameters of a generic type (R27), and probes the member templates the
+	// compile check instantiates.
+	TypeParams []string
+	probes     []probeMember
 }
 
 func (d *Derived) setRow(element string, row RowStatus) {
@@ -653,23 +662,28 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if !plan.erased() {
 		return nil, Unsupportedf("templated storage")
 	}
-	if str(decl.TypeParameters) != "" {
-		return nil, Unsupportedf("a generic type")
-	}
+	typeParams := TypeParameterNames(str(decl.TypeParameters)) // R27: a D template
 	if err := CheckAnnotations(decl.Annotations, "type"); err != nil {
 		return nil, err
 	}
 	scope.Used = newUsed()
+	typeRules := Rules{}
+	baseName := func(java string) (string, error) {
+		if stripped, _ := StripAnnotations(java); strings.Contains(stripped, "<") {
+			return GenericBaseName(stripped, scope, typeRules)
+		}
+		return BaseName(java, scope)
+	}
 	var bases []string
 	if str(decl.Superclass) != "" {
-		b, err := BaseName(*decl.Superclass, scope)
+		b, err := baseName(*decl.Superclass)
 		if err != nil {
 			return nil, err
 		}
 		bases = append(bases, b)
 	}
 	for _, i := range SplitArguments(str(decl.Interfaces)) {
-		b, err := BaseName(i, scope)
+		b, err := baseName(i)
 		if err != nil {
 			return nil, err
 		}
@@ -707,7 +721,8 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 	}
 	d := &Derived{Rows: map[string]RowStatus{}, Pending: map[string]string{}}
-	d.setRow(typeID, RowStatus{"ported", []string{}})
+	d.setRow(typeID, status(typeRules))
+	d.TypeParams = typeParams
 	names := FieldNames(decl)
 	for _, f := range decl.Fields {
 		if (has(f.Modifiers, "public") || has(f.Modifiers, "protected")) && has(f.Modifiers, "final") &&
@@ -794,6 +809,11 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 	}
 	hasJavaObject := false
+	declaredObject := map[string]bool{}
+	overloads := map[string]int{}
+	for _, method := range decl.Methods {
+		overloads[DName(method.Name)]++
+	}
 	for _, method := range decl.Methods {
 		element := typeID + "#" + Signature(method)
 		m, err := deriveMethod(method, ctx, plan)
@@ -807,11 +827,15 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 		if _, ok := javaObject[Signature(method)]; ok {
 			hasJavaObject = true
+			declaredObject[Signature(method)] = true
 		}
 		d.setRow(element, m.row)
 		members = append(members, lined{method.Line, m.text})
 		if m.pending {
 			d.Bodies = append(d.Bodies, element)
+		}
+		if n := memberTemplateArity(method, scope); n > 0 && overloads[DName(method.Name)] == 1 {
+			d.probes = append(d.probes, probeMember{DName(method.Name), n})
 		}
 	}
 	var modifiers []string
@@ -828,14 +852,18 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if iface {
 		kindWord = "interface"
 	}
-	headParts := append(append(deprecation(decl.Annotations), modifiers...), kindWord, name)
+	headParts := append(append(deprecation(decl.Annotations), modifiers...), kindWord,
+		name+templateParameterList(typeParams))
 	head := strings.Join(headParts, " ")
 	if len(bases) > 0 {
 		head += " : " + strings.Join(bases, ", ")
 	}
 	var blocks []string
 	blocks = append(blocks, mixins...)
-	if hasJavaObject {
+	// R11's mixin calls both equals and hashCode: with --strip-pending, a type that declares only one (the other
+	// stripped) mixes it in only when a base declares the other.
+	if hasJavaObject && (!strip || (declaredObject["equals(Object)"] || ctx.baseMembers["equals"]) &&
+		(declaredObject["hashCode()"] || ctx.baseMembers["hashCode"])) {
 		blocks = append(blocks, "mixin JavaObject;")
 	}
 	if len(fields) > 0 {

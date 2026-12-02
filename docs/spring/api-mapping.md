@@ -334,6 +334,20 @@ D can't tell a `null` array from an empty one: `[]`, `new byte[0]` and an absent
 
 Mapping: the element is `adapted` with rule `R26` where the `null` behaviour differs, and keeps its other classification where it doesn't.
 
+### R27: Generic types and generic methods
+
+A Java generic type or method becomes a D template, declared the way the JDK hand ports already declare them (`Iterator(T)`, `Future(V)`, `Comparator.comparing`). Coordinator, 2026-12-02, from the porter's generics workstream (W4); the porter applies it mechanically (`tools/porter/internal/porter/generics.go`):
+- **Generic types.** A generic class or interface is a class or interface template. It keeps Java's type parameter names and drops their bounds, as the hand ports do: `abstract class AbstractQueue(E) : AbstractCollection!E, Queue!E`.
+- **References.** A use of a mapped generic type is its template instance, spelled as the hand ports spell it: `Iterator!E` for one single-token argument, `Map!(K, V)` and `Iterator!(MapEntry!(K, V))` otherwise. The argument count must fit the D template's declared parameters. A raw use of a generic type has no D form, so the member stays pending.
+- **Unbounded wildcards.** `X<?>` uses the bound of `X`'s type parameter, or D's `Object` when it has none. So `ChronoZonedDateTime<?>` becomes `ChronoZonedDateTime!ChronoLocalDate`, and `Future<?>` becomes `Future!Object`, as `ExecutorService.submit(Runnable)` already returns. D has no variance, so this is a real shape change. `? extends T` and `? super T` keep becoming `T`.
+- **Storage stays erased** (jdk-port.md rule 3). An instance field whose type uses a type parameter isn't declared. A private one refuses the whole type, which then needs its hand-written erased engine (`TreeMap`, `ConcurrentHashMap`, `Reference`). Any other is left pending. Fields Java already erases (`Object[] elementData`) follow R23.
+- **Generic methods that Java can't override** (static, private or final, or in a final class) become member templates: `final R apply(R)(Consumer!E action, R result)`.
+  - A static method's type parameter that has the same name as one of its type's parameters binds to it, as `List.of` and `Comparator.comparing` do in the hand ports: `static Comparator!T comparing(U)(Function!(T, U) keyExtractor)`.
+  - Other parameters stay the method's own. One that appears only in the return type is given explicitly by the caller (`Collections.emptyList!T()`).
+- **Generic methods Java dispatches virtually** (abstract, interface default, or overridable or overriding) stay pending, because D templates are not virtual. A hand port gives them an erased virtual primitive under a template façade (D-CORE-2) or a deviation, as `Function.andThen`'s deferred row records. Generic constructors stay pending too.
+
+Mapping: a generic type and the members that keep Java's shape are `ported`, like `Iterator` and `Comparator.comparing`. An element whose unbounded wildcard became a bound or `Object` is `adapted` with rule `R27`, and `d` names the template, never an instance.
+
 ## Namespaces
 
 Each D namespace has one owner, so a Spring package never collides with Flint's own code:

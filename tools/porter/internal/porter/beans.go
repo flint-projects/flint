@@ -31,7 +31,7 @@ var (
 func BaseName(java string, scope *Scope) (string, error) {
 	java, _ = StripAnnotations(java)
 	if strings.Contains(java, "<") {
-		return "", Unsupportedf("generic base %s", java)
+		return GenericBaseName(java, scope, Rules{}) // R27
 	}
 	full, err := scope.Resolve(java)
 	if err != nil {
@@ -40,9 +40,12 @@ func BaseName(java string, scope *Scope) (string, error) {
 	if d, ok := dThrowables[full]; ok {
 		return d, nil
 	}
-	row := MappedRow(scope.U, full)
+	row := scopeRow(scope, full)
 	if row == nil {
 		return "", Unsupportedf("base %s is not mapped to a D symbol", full)
+	}
+	if err := rawGeneric(scope.U, full, row); err != nil {
+		return "", err
 	}
 	scope.Used.Set(lastPart(row.DName()), row.DName())
 	return lastPart(row.DName()), nil

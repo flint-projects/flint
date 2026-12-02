@@ -121,6 +121,11 @@ type Scope struct {
 	Nested        map[string]string
 	Used          *Used
 	TypeVariables map[string]bool
+	// Params are the type parameters a signature may use (R27): the type's own, and a generic method's.
+	Params map[string]bool
+	// Self is the scope's type id, and SelfRow the row a batch gives it (R27: a type may always name itself).
+	Self    string
+	SelfRow *Row
 }
 
 // ChainLink is one (type id, declaration) from the top-level type to the scope's type.
@@ -132,7 +137,7 @@ type ChainLink struct {
 // NewScope is accessors.Scope.
 func NewScope(u *Universe, tree *Tree, chain []ChainLink) *Scope {
 	s := &Scope{U: u, Package: tree.Package, Imports: map[string]string{}, Nested: map[string]string{},
-		Used: newUsed(), TypeVariables: map[string]bool{}}
+		Used: newUsed(), TypeVariables: map[string]bool{}, Params: map[string]bool{}, Self: chain[len(chain)-1].ID}
 	for _, i := range tree.ReferenceImports {
 		if i.Static {
 			continue
@@ -148,17 +153,17 @@ func NewScope(u *Universe, tree *Tree, chain []ChainLink) *Scope {
 			s.Nested[inner.Name] = link.ID + "." + inner.Name
 		}
 	}
-	// Python iterates the typeParameters *text* (`for parameter in decl.get('typeParameters') or ()`), so every
-	// character of it is a "type variable": kept as is for identical output.
-	for _, link := range chain {
+	// R27: the type's own type parameters are its D template parameters; an enclosing type's stay refused (a nested
+	// type is hoisted under R13, outside the enclosing template).
+	for i, link := range chain {
 		if link.Decl.TypeParameters == nil {
 			continue
 		}
-		for _, r := range *link.Decl.TypeParameters {
-			if py.IsSpace(r) {
-				s.TypeVariables[""] = true
+		for _, name := range TypeParameterNames(*link.Decl.TypeParameters) {
+			if i == len(chain)-1 {
+				s.Params[name] = true
 			} else {
-				s.TypeVariables[string(r)] = true
+				s.TypeVariables[name] = true
 			}
 		}
 	}
@@ -293,6 +298,9 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 	if generic && arguments != "" {
 		args = SplitArguments(arguments[:len(arguments)-lastRuneLen(arguments)])
 	}
+	if scope.Params[base] {
+		return typeParameterType(base, args)
+	}
 	if scope.TypeVariables[base] {
 		return "", Unsupportedf("type variable %s", base)
 	}
@@ -360,9 +368,9 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 		return "", Unsupportedf("Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)")
 	}
 	if len(args) > 0 {
-		return "", Unsupportedf("generic type %s<...>", base)
+		return genericReference(full, base, args, nullable, element, scope, rules, throwables)
 	}
-	row := MappedRow(scope.U, full)
+	row := scopeRow(scope, full)
 	if row == nil {
 		if category := scope.U.Exclusion(full); category != "" {
 			return "", &Unsupported{Msg: "type " + full + " is excluded (" + category + ")", Kind: KindExcluded}
@@ -372,6 +380,9 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 	plan := scope.U.Plans[full]
 	if !plan.erased() {
 		return "", Unsupportedf("type %s has templated storage", full)
+	}
+	if err := rawGeneric(scope.U, full, row); err != nil {
+		return "", err
 	}
 	target := lastPart(row.DName())
 	scope.Used.Set(target, row.DName())

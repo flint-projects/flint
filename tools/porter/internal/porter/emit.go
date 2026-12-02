@@ -755,6 +755,7 @@ func (p *Porter) BatchItems(typeIDs []string, index Index) (map[string]*Item, []
 			}
 			item.DefaultPlan = DefaultPlan(item)
 			item.Module, item.Symbol, item.Place, item.Package = module, row.DName(), place, pkg
+			item.Scope.SelfRow = &Row{Status: "predicted", D: &item.Symbol, Predicted: true} // R27
 			_, item.JDK = leaves[typeID]
 			return item, nil
 		}()
@@ -840,7 +841,7 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 		for _, item := range g.items {
 			if parent := ParentOf(p.U, item.Type); parent != "" {
 				if row := MappedRow(p.U, parent); row != nil {
-					pl.bases[item.Type] = row.DName()
+					pl.bases[item.Type] = describedSymbol(p.U, parent, row) // R27: a template base as an instance
 				}
 			}
 		}
@@ -852,7 +853,7 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 					continue
 				}
 				if row := MappedRow(p.U, full); row != nil {
-					pl.implemented[row.DName()] = true
+					pl.implemented[describedSymbol(p.U, full, row)] = true
 				}
 			}
 		}
@@ -878,7 +879,7 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 		})
 		for i, j := range jobs {
 			for k, v := range results[i] {
-				plans[j.group].described[k] = v
+				plans[j.group].described[k] = normalizeDescription(k, v)
 			}
 		}
 	}
@@ -908,13 +909,14 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 		for s := range pl.implemented {
 			if text, ok := pl.described[s]; ok && defaultsLineRe.MatchString(text) {
 				dDefaults[s] = true
+				dDefaults[plainSymbol(s)] = true
 			}
 		}
 		for _, item := range groups[gi].items {
 			f := Facts{DDefaults: dDefaults}
 			if symbol, ok := pl.bases[item.Type]; ok {
 				if text, ok := pl.described[symbol]; ok {
-					f.Overloads = ConstructorParameters(text, lastPart(symbol))
+					f.Overloads = ConstructorParameters(text, lastPart(plainSymbol(symbol)))
 					chain := []string{symbol}
 					for _, line := range py.SplitLines(text, false) {
 						fl := py.Fields(line)
@@ -1182,6 +1184,10 @@ func (p *Porter) CompileCheck(result *EmitResult, scratch string) []Problem {
 			args = append(args, "-I"+r)
 		}
 		args = append(args, source)
+		probe, probeTypes := instantiationProbe(result, jobs[i].module, scratch, i) // R27: instantiate the templates
+		if probe != "" {
+			args = append(args, probe)
+		}
 		cmd := exec.Command(jobs[i].compiler, args...)
 		cmd.Dir, cmd.Env = scratch, CompilerEnv()
 		var stderr bytes.Buffer
@@ -1214,6 +1220,21 @@ func (p *Porter) CompileCheck(result *EmitResult, scratch string) []Problem {
 					seen[s.typeID] = true
 					problem.Culprits = append(problem.Culprits, [2]string{s.typeID, py.Strip(m[2])})
 				}
+			}
+		}
+		regionAt := func(n int) string {
+			for _, s := range spans {
+				if s.start < n && n <= s.end {
+					return s.typeID
+				}
+			}
+			return ""
+		}
+		for _, c := range append(probeCulprits(diagnostics, probe, probeTypes),
+			indirectCulprits(diagnostics, source, regionAt)...) {
+			if !seen[c[0]] {
+				seen[c[0]] = true
+				problem.Culprits = append(problem.Culprits, c)
 			}
 		}
 		results[i] = problem

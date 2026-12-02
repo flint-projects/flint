@@ -312,7 +312,7 @@ func TestSkeletonPendingMembers(t *testing.T) {
 	f := newSkeletonFixture(t)
 	d := f.derive(t, "Counter", Facts{}, nil, false)
 	for element, reason := range map[string]string{
-		"org.springframework.example.Counter#convert(Class)": "a generic method",
+		"org.springframework.example.Counter#convert(Class)": "a generic virtual method (R27: D templates are not virtual)",
 		"org.springframework.example.Counter#log(String)":    "varargs (R7)",
 		"org.springframework.example.Counter.Snapshot":       "a nested class (R13)",
 	} {
@@ -358,11 +358,10 @@ func TestSkeletonThrowablesFollowR8AndR26(t *testing.T) {
 
 func TestSkeletonUnsupportedTypesAreRejected(t *testing.T) {
 	f := newSkeletonFixture(t)
-	item := *f.items["Counter"]
-	decl := *item.Class
-	decl.TypeParameters = sp("<T>")
-	item.Class = &decl
-	if _, err := Derive(&item, f.u, Facts{}, nil, false); err == nil || err.Error() != "a generic type" {
+	plan := f.u.Plans["org.springframework.example.Counter"]
+	plan.Storage = sp("templated")
+	defer func() { plan.Storage = nil }()
+	if _, err := Derive(f.items["Counter"], f.u, Facts{}, nil, false); err == nil || err.Error() != "templated storage" {
 		t.Fatal(err)
 	}
 }
