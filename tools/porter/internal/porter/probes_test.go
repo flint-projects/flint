@@ -61,6 +61,8 @@ func TestSettleProbesAddsLeavesOnlyToThePortersProbes(t *testing.T) {
 	write(report, strings.Join([]string{
 		`"new violation: link|java-x|flint.java.x.a|type|O3|undeclared leaf flint.java.lang.error",`,
 		`"new violation: link|java-x|flint.java.x.a|type|Oz|undeclared module records flint.java.sql",`,
+		// The probe declares flint.java.lang.error once settled: its module records need no baseline row.
+		`"new violation: link|java-x|flint.java.x.a|type|O3|undeclared module records flint.java.lang.error",`,
 		`"new violation: link|java-x|flint.java.x.b|type|O3|undeclared leaf flint.java.lang.error",`,
 		`"new violation: link|java-y|flint.java.y.c|type|O3|undeclared leaf flint.java.lang.error",`,
 	}, "\n"))

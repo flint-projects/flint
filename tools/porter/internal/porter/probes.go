@@ -211,6 +211,7 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 	defer file.Close()
 	add := map[string]map[string]bool{}
 	records := map[string]bool{}
+	rowModule := map[string][2]string{} // module-record row -> (probe leaf, retained module)
 	var rows []string
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 1<<20), 1<<24)
@@ -234,6 +235,7 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 			if !records[m[1]] {
 				records[m[1]] = true
 				rows = append(rows, m[1])
+				rowModule[m[1]] = [2]string{leaf, m[6]}
 			}
 		}
 	}
@@ -241,6 +243,7 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 		return nil, 0, err
 	}
 	changed := 0
+	declared := map[string]map[string]bool{} // probe leaf -> its leaves after settling
 	for leaf, extra := range add {
 		path := filepath.Join(dir, probeDirectory, leaf, probeName+".json")
 		var record ProbeRecord
@@ -258,10 +261,12 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 		for _, l := range record.Leaves {
 			have[l] = true
 		}
+		declared[leaf] = have
 		grew := false
 		for l := range extra {
 			if !have[l] && l != leaf {
 				record.Leaves = append(record.Leaves, l)
+				have[l] = true
 				grew = true
 			}
 		}
@@ -272,6 +277,14 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 			}
 		}
 	}
+	// A module the probe now declares as a leaf retains its records lawfully: no baseline row for it.
+	kept := rows[:0]
+	for _, row := range rows {
+		if lm := rowModule[row]; !declared[lm[0]][lm[1]] {
+			kept = append(kept, row)
+		}
+	}
+	rows = kept
 	sort.Strings(rows)
 	return rows, changed, nil
 }
