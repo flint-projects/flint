@@ -2263,70 +2263,6 @@
         "link|java-jar-entry|flint.java.util.jar.jarentry|jarentry|Oz|undeclared module records flint.java.util.date"
       ]
     },
-    "java-nio-channels-spi-module-records": {
-      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
-      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. AbstractInterruptibleChannel is a new separate package (churn-cut split) whose probe otherwise reports flint.java.character/sql/text.simpledateformat/time(.format)/util(.calendar/.date/.timezone) as undeclared; none of those are real imports (only flint.java.io, flint.java.lang and the java.nio.channels leaves are). Drop this whole group when the first-object/compile-scope model stops carrying module records.",
-      "violations": [
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.character",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.sql",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.time",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.time.format",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util.date",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.character",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.sql",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.time",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.time.format",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util",
-        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util.date"
-      ]
-    },
-    "java-zip-entry-module-records": {
-      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
-      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. ZipEntry is a new separate package whose probe declares its real imports flint.java.lang, flint.java.nio.file.attribute.filetime, flint.java.time and flint.java.util.concurrent; the listed modules are not real imports. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
-      "violations": [
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.character",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.sql",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.time.format",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util.date",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.character",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.sql",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.time.format",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util",
-        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util.date"
-      ]
-    },
-    "jdk-double-float-core": {
-      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
-      "reason": "New flint.java.lang.double_ and flint.java.lang.float_ core probes inherit the known flint.java.lang module metadata debt; each declares flint.java.lang in its leaves (decision 523bd5bd).",
-      "violations": [
-        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.character",
-        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.sql",
-        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.time",
-        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.time.format",
-        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.util",
-        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.util.date",
-        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.character",
-        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.sql",
-        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.time",
-        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.time.format",
-        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.util",
-        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.util.date",
-        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.character",
-        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.sql",
-        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.time",
-        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.time.format",
-        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.util",
-        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.util.date",
-        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.character",
-        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.sql",
-        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.time",
-        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.time.format",
-        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util",
-        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util.date"
-      ]
-    },
     "java-lang-stringbuffer-module-records": {
       "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
       "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. StringBuffer is a new leaf in flint:java whose probe declares only its real internal engine; the listed modules are not real imports but arrive with the RTInfo instance the linker places in flint.java.character. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
@@ -2347,6 +2283,42 @@
         "link|java|flint.java.lang.stringbuffer|text|Oz|undeclared module records flint.java.time.format",
         "link|java|flint.java.lang.stringbuffer|text|Oz|undeclared module records flint.java.util",
         "link|java|flint.java.lang.stringbuffer|text|Oz|undeclared module records flint.java.util.date"
+      ]
+    },
+    "java-nio-channels-spi-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. AbstractInterruptibleChannel is a new separate package (churn-cut split) whose probe otherwise reports flint.java.character/sql/text.simpledateformat/time(.format)/util(.calendar/.date/.timezone) as undeclared; none of those are real imports (only flint.java.io, flint.java.lang and the java.nio.channels leaves are). Drop this whole group when the first-object/compile-scope model stops carrying module records.",
+      "violations": [
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.character",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.sql",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.time",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.time.format",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|O3|undeclared module records flint.java.util.date",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.character",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.sql",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.time",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.time.format",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util",
+        "link|java-nio-channels-spi|flint.java.nio.channels.spi.abstractinterruptiblechannel|probe|Oz|undeclared module records flint.java.util.date"
+      ]
+    },
+    "java-util-random-bounds-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Random's bounded draws throw IllegalArgumentException from the flint.java.lang.runtimeexception leaf, and the seeded probe links them through Random's vtable. That leaf inherits the known flint.java.lang module metadata debt (decision 523bd5bd; decisions.md 2026-11-28 sol-jpa runtimeexception entry): its shared core.internal.array concatenation instance lands in flint.java.character and drags these module records. The probe declares flint.java.lang and its exception leaves; the listed modules are not real imports. Drop this group when the exception leaves stop carrying that metadata or a per-source compile scope lands.",
+      "violations": [
+        "link|java-util|flint.java.util.random.random|seeded|O3|undeclared module records flint.java.character",
+        "link|java-util|flint.java.util.random.random|seeded|O3|undeclared module records flint.java.sql",
+        "link|java-util|flint.java.util.random.random|seeded|O3|undeclared module records flint.java.time",
+        "link|java-util|flint.java.util.random.random|seeded|O3|undeclared module records flint.java.time.format",
+        "link|java-util|flint.java.util.random.random|seeded|O3|undeclared module records flint.java.util",
+        "link|java-util|flint.java.util.random.random|seeded|O3|undeclared module records flint.java.util.date",
+        "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.character",
+        "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.sql",
+        "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.time",
+        "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.time.format",
+        "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.util",
+        "link|java-util|flint.java.util.random.random|seeded|Oz|undeclared module records flint.java.util.date"
       ]
     },
     "java-zip-compression": {
@@ -2379,6 +2351,22 @@
         "link|java-zip-compression|flint.java.util.zip.inflater|wrapped-data|Oz|undeclared module records flint.java.util.date"
       ]
     },
+    "java-zip-entry-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. ZipEntry is a new separate package whose probe declares its real imports flint.java.lang, flint.java.nio.file.attribute.filetime, flint.java.time and flint.java.util.concurrent; the listed modules are not real imports. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
+      "violations": [
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.character",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.sql",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.time.format",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|O3|undeclared module records flint.java.util.date",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.character",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.sql",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.time.format",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util",
+        "link|java-zip-entry|flint.java.util.zip.zipentry|zipentry|Oz|undeclared module records flint.java.util.date"
+      ]
+    },
     "java-zip-error-module-records": {
       "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
       "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. ZipError is a new separate package whose probe declares its real imports flint.java.lang, flint.java.lang.error, flint.java.lang.runtimeexception and flint.java.lang.virtualmachineerror; the listed modules are not real imports. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
@@ -2395,6 +2383,36 @@
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.time.format",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.util",
         "link|java-zip-error|flint.java.util.zip.ziperror|ziperror|Oz|undeclared module records flint.java.util.date"
+      ]
+    },
+    "jdk-double-float-core": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "New flint.java.lang.double_ and flint.java.lang.float_ core probes inherit the known flint.java.lang module metadata debt; each declares flint.java.lang in its leaves (decision 523bd5bd).",
+      "violations": [
+        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.character",
+        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.sql",
+        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.time",
+        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.time.format",
+        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.util",
+        "link|java|flint.java.lang.double_|core|O3|undeclared module records flint.java.util.date",
+        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.character",
+        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.sql",
+        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.time",
+        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.time.format",
+        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.util",
+        "link|java|flint.java.lang.double_|core|Oz|undeclared module records flint.java.util.date",
+        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.character",
+        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.sql",
+        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.time",
+        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.time.format",
+        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.util",
+        "link|java|flint.java.lang.float_|core|O3|undeclared module records flint.java.util.date",
+        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.character",
+        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.sql",
+        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.time",
+        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.time.format",
+        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util",
+        "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util.date"
       ]
     }
   }

@@ -54,7 +54,7 @@ class Random
     /// Return the next value in `[0, bound)` following Java's rejection algorithm.
     int nextInt(int bound)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (bound <= 0)
             throw new IllegalArgumentException("bound must be positive");
@@ -76,7 +76,7 @@ class Random
     /// Return the next value in `[origin, bound)` using one `nextInt` draw per attempt.
     int nextInt(int origin, int bound)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (origin >= bound)
             throw new IllegalArgumentException("bound must be greater than origin");
@@ -111,7 +111,7 @@ class Random
     /// Return the next value in `[0, bound)` from full-width draws.
     long nextLong(long bound)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (bound <= 0)
             throw new IllegalArgumentException("bound must be positive");
@@ -133,7 +133,7 @@ class Random
     /// Return the next value in `[origin, bound)` from full-width draws.
     long nextLong(long origin, long bound)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (origin >= bound)
             throw new IllegalArgumentException("bound must be greater than origin");
@@ -180,7 +180,7 @@ class Random
     /// Return the next double in `[0.0, bound)`.
     double nextDouble(double bound)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (!(0.0 < bound && bound < double.infinity))
             throw new IllegalArgumentException("bound must be positive and finite");
@@ -193,7 +193,7 @@ class Random
     /// Return the next double in `[origin, bound)`.
     double nextDouble(double origin, double bound)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (!(-double.infinity < origin && origin < bound && bound < double.infinity))
             throw new IllegalArgumentException("bound must be greater than origin");
