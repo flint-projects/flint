@@ -10,12 +10,12 @@
     "control": "framework/java-concurrent-exec/closure/completionexception_provider.d"
   },
   "flint.java.util.concurrent.executionexception": {
-    "incremental_linked_bytes": 7480,
+    "incremental_linked_bytes": 7944,
     "template_instances": 494
   },
   "flint.java.util.concurrent.future": {
     "incremental_linked_bytes": 933,
-    "template_instances": 270,
+    "template_instances": 272,
     "control": "framework/java-concurrent-exec/closure/future_provider.d"
   },
   "flint.java.util.concurrent.futuretask": {

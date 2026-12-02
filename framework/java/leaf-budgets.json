@@ -31,7 +31,7 @@
   },
   "flint.java.io.closeable": {
     "incremental_linked_bytes": 2152,
-    "template_instances": 245
+    "template_instances": 246
   },
   "flint.java.io.flushable": {
     "incremental_linked_bytes": 792,
@@ -76,7 +76,7 @@
   },
   "flint.java.lang.threadlocal": {
     "incremental_linked_bytes": 18582,
-    "template_instances": 330
+    "template_instances": 331
   },
   "flint.java.object": {
     "incremental_linked_bytes": 1244,
@@ -282,15 +282,15 @@
   },
   "flint.java.net.urisyntaxexception": {
     "incremental_linked_bytes": 10134,
-    "template_instances": 267
+    "template_instances": 269
   },
   "flint.java.util.inputmismatchexception": {
     "incremental_linked_bytes": 7124,
-    "template_instances": 246
+    "template_instances": 248
   },
   "flint.java.util.eventobject": {
     "incremental_linked_bytes": 6895,
-    "template_instances": 261
+    "template_instances": 263
   },
   "flint.java.util.eventlistener": {
     "incremental_linked_bytes": 1062,
@@ -302,19 +302,19 @@
   },
   "flint.java.util.enumeration": {
     "incremental_linked_bytes": 8576,
-    "template_instances": 262
+    "template_instances": 264
   },
   "flint.java.util.stringtokenizer": {
     "incremental_linked_bytes": 12721,
-    "template_instances": 268
+    "template_instances": 270
   },
   "flint.java.lang.double_": {
     "incremental_linked_bytes": 32714,
-    "template_instances": 259
+    "template_instances": 262
   },
   "flint.java.lang.float_": {
     "incremental_linked_bytes": 33964,
-    "template_instances": 267
+    "template_instances": 269
   },
   "flint.java.lang.charsequence": {
     "incremental_linked_bytes": 1549,

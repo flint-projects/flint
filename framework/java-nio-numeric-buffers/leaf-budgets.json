@@ -7,25 +7,25 @@
   },
   "flint.java.nio.floatbuffer": {
     "incremental_linked_bytes": 28851,
-    "template_instances": 583,
+    "template_instances": 584,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   },
   "flint.java.nio.intbuffer": {
     "incremental_linked_bytes": 28605,
-    "template_instances": 567,
+    "template_instances": 569,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   },
   "flint.java.nio.longbuffer": {
     "incremental_linked_bytes": 28895,
-    "template_instances": 580,
+    "template_instances": 581,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   },
   "flint.java.nio.shortbuffer": {
     "incremental_linked_bytes": 27866,
-    "template_instances": 580,
+    "template_instances": 581,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   }
