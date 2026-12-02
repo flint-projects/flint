@@ -1,10 +1,10 @@
 {
   "flint.java.nio.file.files": {
-    "incremental_linked_bytes": 1,
-    "template_instances": 1
+    "incremental_linked_bytes": 8532,
+    "template_instances": 289
   },
   "flint.java.nio.file.linkoption": {
-    "incremental_linked_bytes": 1,
-    "template_instances": 1
+    "incremental_linked_bytes": 0,
+    "template_instances": 0
   }
 }
