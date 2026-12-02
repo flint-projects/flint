@@ -500,220 +500,220 @@ class AuthenticationTrustResolverImpl : AuthenticationTrustResolver
 /// Thrown for invalid credentials.
 class BadCredentialsException : AuthenticationException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// The base of failures caused by the account's status.
 abstract class AccountStatusException : AuthenticationException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown for a disabled account.
 class DisabledException : AccountStatusException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown for a locked account.
 class LockedException : AccountStatusException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown for an expired account.
 class AccountExpiredException : AccountStatusException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown for expired credentials.
 class CredentialsExpiredException : AccountStatusException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown when no provider supports the token.
 class ProviderNotFoundException : AuthenticationException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown when the authentication is not trusted enough.
 class InsufficientAuthenticationException : AuthenticationException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown when no authentication is present.
 class AuthenticationCredentialsNotFoundException : AuthenticationException
 {
-    /// A failure with `message`.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg`.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 
 /// Thrown when a system problem prevents authentication.
 class AuthenticationServiceException : AuthenticationException
 {
-    /// A failure with `message` and an unset cause.
-    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// A failure with `msg` and an unset cause.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, file, line);
+        super(msg, file, line);
     }
 
     /// A failure with an initialized cause.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, cause, file, line);
     }
 
     /// Select the cause overload for a null literal.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        this(message, cast(Throwable) null, file, line);
+        this(msg, cast(Throwable) null, file, line);
     }
 }
 

@@ -198,7 +198,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | openjdk@21.0.13 | 3,082 | 1,339 | 157 | 1,963 | 12,037 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
-| security | spring-security@7.2.0 | 559 | 33 | 0 | 88 | 11,733 |
+| security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
 
 ## Known gaps
 
@@ -6417,6 +6417,9 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
 | `org.springframework.security.authentication.AuthenticationProvider#supports(Class)` | `flint.security.authentication.AuthenticationProvider.supports` | [R4](api-mapping.md#r4-classt-parameters) |  |
+| `org.springframework.security.authentication.AuthenticationServiceException#<init>(String,Throwable)` | `flint.security.authentication.AuthenticationServiceException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.security.authentication.BadCredentialsException#<init>(String)` | `flint.security.authentication.BadCredentialsException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.security.authentication.BadCredentialsException#<init>(String,Throwable)` | `flint.security.authentication.BadCredentialsException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 
 #### org.springframework.security.authentication.dao
 
@@ -6430,6 +6433,13 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `org.springframework.security.authentication.dao.DaoAuthenticationProvider#createSuccessAuthentication(Object,Authentication,UserDetails)` | `flint.security.authentication.dao.DaoAuthenticationProvider.createSuccessAuthentication` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `org.springframework.security.authentication.dao.DaoAuthenticationProvider#setCompromisedPasswordChecker(CompromisedPasswordChecker)` | `flint.security.authentication.dao.DaoAuthenticationProvider.setCompromisedPasswordChecker` | [R9](api-mapping.md#r9-functional-interfaces) |  |
 | `org.springframework.security.authentication.dao.DaoAuthenticationProvider#setUserDetailsPasswordService(UserDetailsPasswordService)` | `flint.security.authentication.dao.DaoAuthenticationProvider.setUserDetailsPasswordService` | [R9](api-mapping.md#r9-functional-interfaces) |  |
+
+#### org.springframework.security.core
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `org.springframework.security.core.AuthenticationException#<init>(String)` | `flint.security.core.AuthenticationException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.security.core.AuthenticationException#<init>(String,Throwable)` | `flint.security.core.AuthenticationException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 
 #### org.springframework.security.core.authority
 
