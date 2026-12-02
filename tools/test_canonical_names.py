@@ -82,6 +82,34 @@ class CanonicalNamesTest(unittest.TestCase):
                                 '["flint.demo.internal.leaf.Moved", "flint.demo.Moved"],',
                                 '["flint.demo.internal.leaf.Moved.Inner", "flint.demo.Moved.Inner"],'])
 
+    def test_a_pair_over_the_line_limit_takes_one_line_per_name_outside_dfmt(self):
+        long_leaf = ('''module flint.demo.internal.averyveryverylongleafmodulename;
+
+import flint.engine.aot.name : CanonicalName;
+
+@safe:
+
+/// Moved.
+@CanonicalName("flint.demo.AnExceptionalClassNameThatIsLong")
+final class AnExceptionalClassNameThatIsLong
+{
+}
+''')
+        package(self.root, 'demo', 'flint.demo', {'flint/demo/internal/averyveryverylongleafmodulename.d': long_leaf})
+        files, problems = canonical_names.expected(self.root)
+        self.assertEqual(problems, [])
+        (_, text), = files.items()
+        lines = text.splitlines()
+        self.assertTrue(all(len(line) <= canonical_names.LINE_LIMIT for line in lines))
+        start, end = lines.index('// dfmt off'), lines.index('// dfmt on')
+        self.assertEqual(lines[start + 1:end], [
+            'static immutable string[2][] canonicalNames = [',
+            '    [',
+            '        "flint.demo.internal.averyveryverylongleafmodulename.AnExceptionalClassNameThatIsLong",',
+            '        "flint.demo.AnExceptionalClassNameThatIsLong"',
+            '    ],',
+            '];'])
+
     def test_write_then_check_is_clean_and_drift_fails(self):
         package(self.root, 'demo', 'flint.demo', {'flint/demo/internal/leaf.d': LEAF})
         self.assertEqual(canonical_names.problems(self.root)[0].split(':')[0], 'FLINT-E0537')

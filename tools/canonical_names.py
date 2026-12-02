@@ -28,6 +28,8 @@ ATTRIBUTES = {'final', 'abstract', 'public', 'private', 'protected', 'package', 
               'synchronized', 'shared', 'immutable', 'const', 'scope', 'deprecated', '__gshared'}
 # The generator's search depth below each import path (driver.d findCanonicalNameLists).
 MAX_DEPTH = 6
+# D-Scanner's long-line limit (dscanner.ini max_line_length), which a generated list must meet too.
+LINE_LIMIT = 120
 ESCAPES = {'"': '"', '\\': '\\', 'n': '\n', 't': '\t'}
 # Words that may follow a function's parameter list before its body.
 FUNCTION_ATTRIBUTES = {'nothrow', 'pure', 'const', 'immutable', 'inout', 'shared', 'scope', 'return', 'ref', '@',
@@ -186,10 +188,14 @@ def render(package, module, entries):
              'sorted by D name.',
              f'module {module}.internal.canonical_names;', '', '@safe:', '',
              '/// [D name, canonical name] pairs.',
+             '// dfmt off',
              'static immutable string[2][] canonicalNames = [']
     for real, canonical in entries:
-        lines.append(f'    ["{real}", "{canonical}"],')
-    lines += ['];', '']
+        row = f'    ["{real}", "{canonical}"],'
+        # The quality gate's 120-column limit: a longer pair takes one line per name. dfmt would reflow the nested
+        # literals unevenly (it joins and splits pairs by their neighbours), so the list is excluded from it.
+        lines += [row] if len(row) <= LINE_LIMIT else ['    [', f'        "{real}",', f'        "{canonical}"', '    ],']
+    lines += ['];', '// dfmt on', '']
     return '\n'.join(lines)
 
 
