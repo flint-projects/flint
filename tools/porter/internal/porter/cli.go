@@ -279,7 +279,7 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 				batch = append(batch, t)
 			}
 		}
-		result, err = p.Emit(batch, scratch, nil, opts.StripPending, 8)
+		result, err = p.Emit(batch, scratch, nil, opts.StripPending, 16)
 		if err != nil {
 			panic(err)
 		}

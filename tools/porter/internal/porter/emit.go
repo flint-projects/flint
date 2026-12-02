@@ -1020,6 +1020,8 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 	var files Files
 	derived, reasons := map[string]*Derived{}, map[string]string{}
 	overlayContent := ""
+	var seen []map[string]bool
+	shrinking := false
 	for number := 0; number < passes; number++ {
 		derived, reasons = map[string]*Derived{}, map[string]string{}
 		ov, key := "", ""
@@ -1065,19 +1067,37 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 		if p.Log != nil {
 			p.Log(fmt.Sprintf("pass %d: %d skeletons in %d modules", number+1, len(derived), len(rendered)))
 		}
-		changed := len(p.U.Batch) != len(derived)
-		if !changed {
-			for t := range derived {
-				if !p.U.Batch[t] {
-					changed = true
-					break
+		// A type the batch can't generate gets no predicted row, so its users wait too; one that derives once its
+		// base is overlaid gets it back. Two types that each need the other's row (AsynchronousChannelGroup and
+		// AsynchronousChannelProvider) can trade places forever, so once a derived set repeats, the batch restarts
+		// from the union of the repeating sets and from then on only shrinks: it settles in finitely many passes
+		// (skeletons.py's emit, the same rule).
+		current := map[string]bool{}
+		for t := range derived {
+			current[t] = true
+		}
+		batch := map[string]bool{}
+		if shrinking {
+			for t := range p.U.Batch {
+				if current[t] {
+					batch[t] = true
 				}
 			}
+		} else if at := indexOfSet(seen, current); at >= 0 {
+			for _, state := range seen[at:] {
+				for t := range state {
+					batch[t] = true
+				}
+			}
+			shrinking = true
+		} else {
+			for t := range current {
+				batch[t] = true
+			}
 		}
-		p.U.Batch = map[string]bool{}
-		for t := range derived {
-			p.U.Batch[t] = true
-		}
+		seen = append(seen, current)
+		changed := !sameSet(p.U.Batch, batch)
+		p.U.Batch = batch
 		if rendered.equal(files) && !changed {
 			break
 		}
@@ -1258,4 +1278,27 @@ func (p *Porter) RowsOf(result *EmitResult) map[string]*py.Dict {
 		}
 	}
 	return out
+}
+
+// sameSet reports whether two string sets hold the same members.
+func sameSet(a, b map[string]bool) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for t := range a {
+		if !b[t] {
+			return false
+		}
+	}
+	return true
+}
+
+// indexOfSet is the index of the first set in `sets` equal to `set`, or -1.
+func indexOfSet(sets []map[string]bool, set map[string]bool) int {
+	for i, s := range sets {
+		if sameSet(s, set) {
+			return i
+		}
+	}
+	return -1
 }
