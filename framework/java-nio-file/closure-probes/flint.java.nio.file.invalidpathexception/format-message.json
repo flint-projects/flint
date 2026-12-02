@@ -1,7 +1,10 @@
 {
   "source": "closure/invalid_path_message.d",
   "leaves": [
-    "flint.java.lang"
+    "flint.java.lang",
+    "flint.java.internal.integers",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

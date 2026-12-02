@@ -4,7 +4,8 @@
       "character-ascii-lower": {
         "data": [],
         "leaves": [
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/character-ascii-lower.d"
       },
@@ -13,7 +14,8 @@
           "flint.java.character.letterRanges"
         ],
         "leaves": [
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/character-category.d"
       },
@@ -22,7 +24,8 @@
           "flint.java.character.lowerRuns"
         ],
         "leaves": [
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/character-lower.d"
       }
@@ -43,7 +46,8 @@
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
           "flint.java.lang.system",
-          "flint.java.nio.charset"
+          "flint.java.nio.charset",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/bytearray-input.d"
       }
@@ -62,7 +66,8 @@
         "leaves": [
           "flint.java.internal.integers",
           "flint.java.lang.character.decimaldigits",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/integer.d"
       },
@@ -71,7 +76,8 @@
         "leaves": [
           "flint.java.internal.integers",
           "flint.java.lang.character.decimaldigits",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/long.d"
       },
@@ -98,14 +104,16 @@
           "flint.java.util.internal.formatter_string",
           "flint.java.util.internal.formatter_support",
           "flint.java.util.internal.formatter_unicode",
-          "flint.java.util.internal.gregorian"
+          "flint.java.util.internal.gregorian",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/string-format.d"
       },
       "string-hash": {
         "data": [],
         "leaves": [
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/string-hash.d"
       },
@@ -123,7 +131,9 @@
       "array-index": {
         "data": [],
         "leaves": [
-          "flint.java.lang"
+          "flint.java.lang",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.runtimeexception"
         ],
         "source": "closure/array-index.d"
       }
@@ -140,7 +150,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/error_leaf.d"
       }
@@ -150,7 +161,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/illegalmonitorstateexception_leaf.d"
       }
@@ -160,7 +172,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/interruptedexception_leaf.d"
       }
@@ -179,7 +192,8 @@
       "runtime-exception-leaf": {
         "data": [],
         "leaves": [
-          "flint.java.lang"
+          "flint.java.lang",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/runtimeexception_leaf.d"
       }
@@ -190,7 +204,8 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.error",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/virtualmachineerror_leaf.d"
       }
@@ -201,7 +216,8 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
-          "flint.java.net.urisyntaxexception"
+          "flint.java.net.urisyntaxexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/uri.d"
       }
@@ -211,7 +227,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/charset.d"
       }
@@ -228,7 +245,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/sql-exception.d"
       }
@@ -239,7 +257,8 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
-          "flint.java.time.format"
+          "flint.java.time.format",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/localdate.d"
       }
@@ -250,7 +269,8 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
-          "flint.java.time"
+          "flint.java.time",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/time-format.d"
       }
@@ -260,7 +280,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/arraylist.d"
       },
@@ -268,7 +289,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang",
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/hashmap.d"
       },
@@ -291,7 +313,8 @@
           "flint.java.time",
           "flint.java.util.date",
           "flint.java.util.internal.gregorian",
-          "flint.java.util.timezone"
+          "flint.java.util.timezone",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/calendar.d"
       }
@@ -300,7 +323,8 @@
       "time-unit": {
         "data": [],
         "leaves": [
-          "flint.java.lang.runtimeexception"
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/time-unit.d"
       }
@@ -332,7 +356,8 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
-          "flint.java.time"
+          "flint.java.time",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/date.d"
       }
@@ -342,7 +367,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang.runtimeexception",
-          "flint.java.util"
+          "flint.java.util",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/descriptors.d"
       }
@@ -371,7 +397,8 @@
           "flint.java.util.internal.formatter_string",
           "flint.java.util.internal.formatter_support",
           "flint.java.util.internal.formatter_unicode",
-          "flint.java.util.internal.gregorian"
+          "flint.java.util.internal.gregorian",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/formatter.d"
       }
@@ -402,7 +429,8 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.lang.runtimeexception",
-          "flint.java.time"
+          "flint.java.time",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/timezone.d"
       }
@@ -412,7 +440,8 @@
         "data": [],
         "leaves": [
           "flint.java.lang.runtimeexception",
-          "flint.java.sql"
+          "flint.java.sql",
+          "flint.java.lang.nullpointerexception"
         ],
         "source": "closure/datasource.d"
       }

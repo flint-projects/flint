@@ -3,7 +3,9 @@
   "leaves": [
     "flint.java.lang",
     "flint.java.util",
-    "flint.java.util.queue"
+    "flint.java.util.queue",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

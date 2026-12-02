@@ -6,7 +6,9 @@
     "flint.java.time",
     "flint.java.util.concurrent",
     "flint.java.util.jar",
-    "flint.java.util.zip.zipentry"
+    "flint.java.util.zip.zipentry",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

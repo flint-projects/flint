@@ -7,7 +7,9 @@
     "flint.java.lang",
     "flint.java.lang.system",
     "flint.java.nio.channels.closedchannelexception",
-    "flint.java.nio.charset"
+    "flint.java.nio.charset",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

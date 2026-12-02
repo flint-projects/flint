@@ -16,7 +16,9 @@
     "flint.java.util.calendar",
     "flint.java.util.date",
     "flint.java.util.timezone",
-    "flint.java.util.zip.zipexception"
+    "flint.java.util.zip.zipexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

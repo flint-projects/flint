@@ -1,7 +1,9 @@
 {
   "source": "closure/not_yet_connected_exception.d",
   "leaves": [
-    "flint.java.lang"
+    "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

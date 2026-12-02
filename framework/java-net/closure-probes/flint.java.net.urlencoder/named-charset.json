@@ -10,7 +10,9 @@
     "flint.java.net.internal.formcharset",
     "flint.java.net.internal.formcharsetname",
     "flint.java.net.internal.formencode",
-    "flint.java.nio.charset"
+    "flint.java.nio.charset",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

@@ -11,7 +11,9 @@
     "flint.java.net.inetaddress",
     "flint.java.net.internal.ipaddressutil",
     "flint.java.net.unknownhostexception",
-    "flint.java.nio.charset"
+    "flint.java.nio.charset",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": [
     "flint.java.character.letterRanges",

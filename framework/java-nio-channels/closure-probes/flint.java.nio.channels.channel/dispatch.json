@@ -1,5 +1,5 @@
 {
   "source": "closure/channel.d",
-  "leaves": ["flint.java.io.closeable", "flint.java.lang"],
+  "leaves": ["flint.java.io.closeable", "flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception"],
   "data": []
 }

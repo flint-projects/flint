@@ -20,7 +20,9 @@
     "flint.java.util.concurrent.internal.periodictask",
     "flint.java.util.concurrent.rejectedexecutionexception",
     "flint.java.util.concurrent.scheduledfuture",
-    "flint.java.util.concurrent.timeoutexception"
+    "flint.java.util.concurrent.timeoutexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

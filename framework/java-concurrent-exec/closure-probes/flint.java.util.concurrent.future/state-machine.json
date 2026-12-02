@@ -4,7 +4,9 @@
     "flint.java.lang",
     "flint.java.lang.runnable",
     "flint.java.util.concurrent",
-    "flint.java.util.concurrent.executionexception"
+    "flint.java.util.concurrent.executionexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

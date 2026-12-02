@@ -1,5 +1,5 @@
 {
   "source": "closure/stringbuffer.d",
-  "leaves": ["flint.java.lang.internal.abstractstringbuilder"],
+  "leaves": ["flint.java.lang.internal.abstractstringbuilder", "flint.java.lang.nullpointerexception"],
   "data": []
 }

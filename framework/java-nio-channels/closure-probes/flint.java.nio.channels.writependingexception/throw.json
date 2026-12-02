@@ -1,7 +1,9 @@
 {
   "source": "closure/write_pending_exception.d",
   "leaves": [
-    "flint.java.lang"
+    "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

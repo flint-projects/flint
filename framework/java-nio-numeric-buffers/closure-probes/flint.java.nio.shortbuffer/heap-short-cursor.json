@@ -8,7 +8,9 @@
     "flint.java.nio.byteorder",
     "flint.java.nio.internal.buffercursor",
     "flint.java.nio.invalidmarkexception",
-    "flint.java.nio.readonlybufferexception"
+    "flint.java.nio.readonlybufferexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

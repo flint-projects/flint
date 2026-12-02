@@ -6,7 +6,9 @@
         "leaves": [
           "flint.java.lang",
           "flint.java.text.simpledateformat",
-          "flint.java.util"
+          "flint.java.util",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.runtimeexception"
         ],
         "source": "closure/message-format.d"
       }
@@ -21,7 +23,9 @@
           "flint.java.util.calendar",
           "flint.java.util.date",
           "flint.java.util.internal.gregorian",
-          "flint.java.util.timezone"
+          "flint.java.util.timezone",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.runtimeexception"
         ],
         "source": "closure/date-format.d"
       }

@@ -11,7 +11,9 @@
     "flint.java.net.internal.ipv6literal",
     "flint.java.net.malformedurlexception",
     "flint.java.net.urisyntaxexception",
-    "flint.java.nio.charset"
+    "flint.java.nio.charset",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

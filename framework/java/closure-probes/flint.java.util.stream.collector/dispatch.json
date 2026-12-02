@@ -6,7 +6,9 @@
     "flint.java.util.function_",
     "flint.java.util.function_.function_",
     "flint.java.util.function_.supplier",
-    "flint.java.util.internal.enumbitset"
+    "flint.java.util.internal.enumbitset",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "source": "closure/collector.d"
 }
