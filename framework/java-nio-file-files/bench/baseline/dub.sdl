@@ -1,0 +1,6 @@
+name "probe-java-nio-file-files-baseline"
+targetType "executable"
+targetPath "build"
+dflags "-preview=dip1000"
+dependency "flint:java-nio-file" path="../../../.."
+dependency "flint:os" path="../../../.."

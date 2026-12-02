@@ -1513,9 +1513,7 @@
    "directory": "framework/java-nio-file",
    "module": "flint.java.nio.file",
    "java_types": [
-    "java.nio.file.Files",
     "java.nio.file.InvalidPathException",
-    "java.nio.file.LinkOption",
     "java.nio.file.Path"
    ],
    "repo": "framework",
@@ -1523,9 +1521,7 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "engine-aot",
-    "java",
-    "java-filetime",
-    "os"
+    "java"
    ],
    "bench": {
     "fixture": "framework/java-nio-file/bench",
@@ -1540,6 +1536,47 @@
     "incremental_linked_bytes": 18028,
     "compiler_peak_rss_bytes": 536870912,
     "template_instances": 556
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
+  "java-nio-file-files": {
+   "directory": "framework/java-nio-file-files",
+   "module": "flint.java.nio.file.files",
+   "also": [
+    "flint.java.nio.file.linkoption"
+   ],
+   "java_types": [
+    "java.nio.file.Files",
+    "java.nio.file.LinkOption"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "dependencies": [
+    "java",
+    "java-filetime",
+    "java-nio-file",
+    "os"
+   ],
+   "bench": {
+    "fixture": "framework/java-nio-file-files/bench",
+    "baseline": "framework/java-nio-file-files/bench/baseline",
+    "edit_source": "framework/java-nio-file-files/source/flint/java/nio/file/files.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 1,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 1
    },
    "provisional": [
     "dmd_cold_seconds",

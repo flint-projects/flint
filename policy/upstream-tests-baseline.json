@@ -6874,6 +6874,13 @@
       "java/nio/Buffer/StringCharBufferSliceTest.java"
     ],
     "java-nio-file": [
+      "java/nio/file/Path/MacPathTest.java",
+      "java/nio/file/Path/MacToRealPathWithSM.java",
+      "java/nio/file/Path/PathOps.java",
+      "java/nio/file/Path/ToRealPath.java",
+      "java/nio/file/Path/UriImportExport.java"
+    ],
+    "java-nio-file-files": [
       "java/nio/file/Files/BytesAndLines.java",
       "java/nio/file/Files/CallWithInterruptSet.java",
       "java/nio/file/Files/CheckPermissions.java",
@@ -6910,12 +6917,7 @@
       "java/nio/file/Files/walkFileTree/SkipSiblings.java",
       "java/nio/file/Files/walkFileTree/SkipSubtree.java",
       "java/nio/file/Files/walkFileTree/TerminateWalk.java",
-      "java/nio/file/Files/walkFileTree/WalkWithSecurity.java",
-      "java/nio/file/Path/MacPathTest.java",
-      "java/nio/file/Path/MacToRealPathWithSM.java",
-      "java/nio/file/Path/PathOps.java",
-      "java/nio/file/Path/ToRealPath.java",
-      "java/nio/file/Path/UriImportExport.java"
+      "java/nio/file/Files/walkFileTree/WalkWithSecurity.java"
     ],
     "java-regex": [
       "java/util/regex/ImmutableMatchResultTest.java",

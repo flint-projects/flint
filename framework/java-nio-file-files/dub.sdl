@@ -1,0 +1,20 @@
+name "java-nio-file-files"
+description "Java SE Files on the default file system"
+license "GPL-2.0-only WITH Classpath-exception-2.0"
+targetType "library"
+sourcePaths "source"
+importPaths "source"
+dflags "-preview=dip1000"
+dependency "flint:java" version="*"
+dependency "flint:java-filetime" version="*"
+dependency "flint:java-nio-file" version="*"
+dependency "flint:os" version="*"
+
+configuration "library" {
+    targetType "library"
+}
+configuration "unittest" {
+    targetType "library"
+    sourcePaths "source" "tests"
+    importPaths "source" "tests"
+}

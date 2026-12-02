@@ -18,7 +18,7 @@ Overall: types 411/1269 (32%), members 3827/15183 (25%); 0 of the done elements 
 | `java.nio.channels.spi` | sol-jackson | 1 / 6 | 6 / 47 | 13% |  |  | 1 |
 | `java.nio.charset` | sol-jackson | 12 / 12 | 94 / 103 | 91% |  |  | 8 |
 | `java.nio.charset.spi` | sol-jackson | 1 / 1 | 3 / 3 | 100% |  |  | 1 |
-| `java.nio.file` | sol-data | 4 / 47 | 27 / 238 | 11% |  |  |  |
+| `java.nio.file` | sol-data | 4 / 47 | 27 / 238 | 11% |  |  | 2 |
 | `java.nio.file.attribute` | sol-data | 1 / 25 | 10 / 112 | 9% |  |  | 1 |
 | `java.nio.file.spi` | sol-data | 0 / 2 | 0 / 33 | 0% |  |  |  |
 | `java.security` | sol-security | 7 / 83 | 29 / 580 | 5% |  |  |  |
@@ -160,6 +160,8 @@ Each is adapted R1 with a note naming its leaf module until the JDK aggregate re
 - `java.nio.charset.MalformedInputException`: declared in `flint.java.nio.charset.malformedinputexception`
 - `java.nio.charset.UnmappableCharacterException`: declared in `flint.java.nio.charset.unmappablecharacterexception`
 - `java.nio.charset.spi.CharsetProvider`: declared in `flint.java.nio.charset.spi.charsetprovider`
+- `java.nio.file.Files`: declared in `flint.java.nio.file.files`
+- `java.nio.file.LinkOption`: declared in `flint.java.nio.file.linkoption`
 - `java.nio.file.attribute.FileTime`: declared in `flint.java.nio.file.attribute.filetime`
 - `java.text.DecimalFormat`: declared in `flint.java.text.decimalformat`
 - `java.text.DecimalFormatSymbols`: declared in `flint.java.text.decimalformatsymbols`

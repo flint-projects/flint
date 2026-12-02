@@ -3,7 +3,9 @@ module flint.java.nio.file.files_test;
 
 import flint.java.io : IOException;
 import flint.java.lang : NullPointerException;
-import flint.java.nio.file : Files, LinkOption, Path;
+import flint.java.nio.file.files : Files;
+import flint.java.nio.file.linkoption : LinkOption;
+import flint.java.nio.file.path : Path;
 import std.exception : collectException;
 
 @safe:

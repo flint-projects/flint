@@ -2636,6 +2636,24 @@
         "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util",
         "link|java|flint.java.lang.float_|core|Oz|undeclared module records flint.java.util.date"
       ]
+    },
+    "java-nio-file-files-module-records": {
+      "decision": "523bd5bd92ef255ad83efdaa4253b42197271e8a",
+      "reason": "Decision 523bd5bd (2026-11-28): a brand-new JDK leaf inherits the RTInfo/first-object module metadata records of the batch it lands in. Files is a new separate package (decision of 2026-12-02 04:00Z, item 5) whose probe declares its real imports flint.java.io, flint.java.lang, the java.lang leaves, flint.java.nio.file.attribute.filetime and flint.java.util.concurrent with what they retain; the listed modules are not real imports. Drop this whole group when the first-object/compile-scope model stops carrying module records.",
+      "violations": [
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.character",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.sql",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.time",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.time.format",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.util",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|O3|undeclared module records flint.java.util.date",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.character",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.sql",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.time",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.time.format",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.util",
+        "link|java-nio-file-files|flint.java.nio.file.files|exists|Oz|undeclared module records flint.java.util.date"
+      ]
     }
   }
 }

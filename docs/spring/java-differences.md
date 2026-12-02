@@ -289,9 +289,9 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.math.MathContext` | `flint.java.math.mathcontext.MathContext` | A null context string counts as empty text under R26. Java throws NullPointerException. |
 | framework | `java.math.RoundingMode` | `flint.java.math.roundingmode.RoundingMode` | A null name counts as empty text under R26. Java throws NullPointerException. |
 | framework | `java.nio.ByteBuffer#asCharBuffer()` | `flint.java.nio.bytebuffer.ByteBuffer.asCharBuffer` | Final in Flint because construction is package-internal in both Java and Flint. |
-| framework | `java.nio.file.Files` | `flint.java.nio.file.Files` | The metadata and access predicates the Spring resource loaders use; other operations remain deferred under java.nio.file.**. Windows metadata is deferred to the native GetFileAttributesExW slice. |
+| framework | `java.nio.file.Files` | `flint.java.nio.file.files.Files` | The metadata and access predicates the Spring resource loaders use; other operations remain deferred under java.nio.file.**. Windows metadata is deferred to the native GetFileAttributesExW slice. |
 | framework | `java.nio.file.InvalidPathException` | `flint.java.nio.file.InvalidPathException` | Null input and reason strings count as empty under R26. |
-| framework | `java.nio.file.LinkOption` | `flint.java.nio.file.LinkOption` | A plain D enum. The OpenOption and CopyOption marker interfaces are deferred until those types are ported. |
+| framework | `java.nio.file.LinkOption` | `flint.java.nio.file.linkoption.LinkOption` | A plain D enum. The OpenOption and CopyOption marker interfaces are deferred until those types are ported. |
 | framework | `java.nio.file.Path` | `flint.java.nio.file.Path` | Lexical path and provider-specific value contract. Iterable<Path> and Watchable inheritance and their operations remain deferred. Null strings and an array of additional parts that is null count as empty under R26. |
 | framework | `java.time.zone.ZoneOffsetTransitionRule.TimeDefinition` | `flint.java.time.zone.zoneoffsettransitionrule.ZoneOffsetTransitionRule.TimeDefinition` | A null name counts as empty (R26). Java throws NullPointerException. |
 | framework | `java.util.ArrayDeque#peek()` | `flint.java.util.arraydeque.ArrayDeque.peek` | An empty deque yields T.init. |
@@ -3070,11 +3070,11 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
-| `java.nio.file.Files#exists(Path,LinkOption...)` | `flint.java.nio.file.Files.exists` | [R7](api-mapping.md#r7-overloads) |  |
-| `java.nio.file.Files#getLastModifiedTime(Path,LinkOption...)` | `flint.java.nio.file.Files.getLastModifiedTime` | [R7](api-mapping.md#r7-overloads) |  |
-| `java.nio.file.Files#isDirectory(Path,LinkOption...)` | `flint.java.nio.file.Files.isDirectory` | [R7](api-mapping.md#r7-overloads) |  |
-| `java.nio.file.Files#isRegularFile(Path,LinkOption...)` | `flint.java.nio.file.Files.isRegularFile` | [R7](api-mapping.md#r7-overloads) |  |
-| `java.nio.file.Files#notExists(Path,LinkOption...)` | `flint.java.nio.file.Files.notExists` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#exists(Path,LinkOption...)` | `flint.java.nio.file.files.Files.exists` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#getLastModifiedTime(Path,LinkOption...)` | `flint.java.nio.file.files.Files.getLastModifiedTime` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#isDirectory(Path,LinkOption...)` | `flint.java.nio.file.files.Files.isDirectory` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#isRegularFile(Path,LinkOption...)` | `flint.java.nio.file.files.Files.isRegularFile` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.nio.file.Files#notExists(Path,LinkOption...)` | `flint.java.nio.file.files.Files.notExists` | [R7](api-mapping.md#r7-overloads) |  |
 | `java.nio.file.InvalidPathException#<init>(String,String)` | `flint.java.nio.file.InvalidPathException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.nio.file.InvalidPathException#<init>(String,String,int)` | `flint.java.nio.file.InvalidPathException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.nio.file.InvalidPathException#getMessage()` | `flint.java.nio.file.InvalidPathException.getMessage` | [D-JDK-3](api-mapping.md#deviations) |  |

@@ -100,6 +100,8 @@
   "java.nio.charset.MalformedInputException": "flint.java.nio.charset.malformedinputexception",
   "java.nio.charset.UnmappableCharacterException": "flint.java.nio.charset.unmappablecharacterexception",
   "java.nio.charset.spi.CharsetProvider": "flint.java.nio.charset.spi.charsetprovider",
+  "java.nio.file.Files": "flint.java.nio.file.files",
+  "java.nio.file.LinkOption": "flint.java.nio.file.linkoption",
   "java.nio.file.attribute.FileTime": "flint.java.nio.file.attribute.filetime",
   "java.text.DecimalFormat": "flint.java.text.decimalformat",
   "java.text.DecimalFormatSymbols": "flint.java.text.decimalformatsymbols",
