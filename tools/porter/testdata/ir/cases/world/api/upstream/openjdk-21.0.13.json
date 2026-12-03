@@ -1,0 +1,17 @@
+{
+ "schema": "flint.api-manifest/1",
+ "project": "openjdk",
+ "version": "21.0.13",
+ "types": [
+  {"id": "java.lang.System", "kind": "class", "visibility": "public", "members": [
+   {"kind": "field", "name": "out", "signature": "out", "visibility": "public"}
+  ]},
+  {"id": "java.util.Map", "kind": "interface", "visibility": "public", "typeParameters": ["K", "V"], "members": [
+   {"kind": "method", "name": "entrySet", "signature": "entrySet()", "visibility": "public"}
+  ]},
+  {"id": "java.util.Map.Entry", "kind": "interface", "visibility": "public", "typeParameters": ["K", "V"], "members": [
+   {"kind": "method", "name": "getKey", "signature": "getKey()", "visibility": "public"},
+   {"kind": "method", "name": "setValue", "signature": "setValue(V)", "visibility": "public"}
+  ]}
+ ]
+}

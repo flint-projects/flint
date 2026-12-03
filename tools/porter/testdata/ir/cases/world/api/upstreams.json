@@ -1,0 +1,6 @@
+{
+ "upstreams": [
+  {"project": "w", "version": "1", "repo": "wrepo"},
+  {"project": "openjdk", "version": "21.0.13", "repo": "wrepo"}
+ ]
+}

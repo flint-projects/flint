@@ -30,6 +30,8 @@ analysis. The Go porter reads these files (`tools/porter/internal/jtree`) beside
 - **Types** are written in Java source notation with fully qualified names: `java.util.List<java.lang.String>`,
   `int[]`, `? extends T`, `A&B` (intersection), `A|B` (union).
   - Member types of a parameterized type: `java.util.Map<K,V>.Entry<K,V>`.
+  - A canonical name doesn't say where the package ends, so the unit's `binaries` maps every member type it names
+    to its binary name (below).
   - Local and anonymous classes use their binary name: `sample.Sample$1`.
   - Type variables use their simple name.
   - A captured wildcard is `capture`, `capture extends B` or `capture super B`. Its own recursive bound is cut at
@@ -46,7 +48,9 @@ analysis. The Go porter reads these files (`tools/porter/internal/jtree`) beside
     matches tree-sitter nodes to jtree nodes through this offset.
 - **`implicit: true`** marks a node javac made up, which has no end position: an implicit `super()`, a default
   constructor, enum members.
-- **Constants** (`const`) are always strings.
+- **Constants** (`const`) are always strings. The file is ASCII, so a Java string's UTF-16 units are `\u` escapes,
+  and a lone surrogate is a lone `\ud800`-style escape. Go's JSON decoder would replace it with U+FFFD, so the Go
+  reader decodes `const` itself (`jtree.Str`, `UTF16`).
   - Integral and floating values use Java's `toString`.
   - A `char` is its UTF-16 code as a decimal number. A `boolean` is `true` or `false`. A `String` is the string.
   - Only compile-time constant expressions (JLS 15.29) of primitive or String type carry one. Fields take theirs
@@ -63,6 +67,7 @@ analysis. The Go porter reads these files (`tools/porter/internal/jtree`) beside
 | `incomplete` | javac stopped before analyzing every top-level class |
 | `errors`, `diagnostics` | javac's errors against this unit: `line`, `col`, `code`, `message` |
 | `errorTypes` | erroneous types met while writing the trees |
+| `binaries` | canonical name → binary name (`java.util.Map.Entry` → `java/util/Map$Entry`) of every member type the unit names, corpus or not, where the two differ; sorted |
 | `types` | the top-level type declarations |
 
 A unit is **clean** when `errors` and `errorTypes` are 0 and it is complete. The porter cross-checks clean units only.
@@ -76,12 +81,19 @@ A unit is **clean** when `errors` and `errorTypes` are 0 and it is complete. The
   - `members` in source order;
   - local and anonymous classes add `captures` and `capturesThis` (below).
 - **`method` / `ctor`:**
-  - `name` (`<init>` for constructors), `line`, `p`, `implicit`, `flags`, `default`, `varargs`;
+  - `name` (`<init>` for constructors), `line`, `p`, `implicit`, `origin`, `flags`, `default`, `varargs`;
+  - `origin` is `mandated` (or `synthetic`) when javax.lang.model's `Elements.getOrigin` says the member isn't
+    explicit: a default constructor, a record's canonical constructor;
   - `desc` is the JVM descriptor of the declaration's erasure. It never has synthetic outer-instance parameters;
   - `sig` is the generic signature: `<T extends java.lang.Comparable<? super T>>(T[])void`;
   - `typeParams`, `params` (`var` nodes), `ret`, `throws`, `defaultValue` (annotation elements);
   - `body`, a `block`.
-- **`field` / `enum_constant`:** `name`, `line`, `p`, `flags`, `t`, `const`, and `init`, the initializer expression.
+- **Members javac declares with no tree in the class body** follow the source's members, in javac's order: an
+  enum's `values()` and `valueOf(String)` (JLS 8.9.3), and a record's accessors, `equals`, `hashCode` and
+  `toString` (JLS 8.10.3). Each is a `method` with `implicit`, `origin: "mandated"`, the class's `line`, no `p` and
+  no body; its `params` are `var` nodes with `implicit`, `name`, `flags` and `t`.
+- **`field` / `enum_constant`:** `name`, `line`, `p`, `flags`, `t`, `desc` (the JVM descriptor of the field's
+  erasure), `const`, and `init`, the initializer expression.
 - **`initializer`:** `static`, `line`, `p`, `body`.
 
 ## Statements
@@ -140,8 +152,8 @@ The contexts:
 | `lambda` | `fn`, `params`, `bodyKind` (`expression`/`statement`), `body`, `captures`, `capturesThis` |
 | `mref` | `name`, `fn`, `kind`, `target`, `recv` (bound and super) or `qualifier` (the type), `typeArgs` |
 | `assign` | `lhs`, `rhs` |
-| `compound` | `op`, `opClass`, `opType`, `lhs`, `rhs`, `conv` |
-| `binary` | `op`, `opClass` (`numeric`, `boolean`, `shift`, `string`, `reference`), `opType`, `l`, `r` |
+| `compound` | `op`, `opClass`, `opType` (`java.lang.String` for a String `+=`), `lhs`, `rhs`, `conv` |
+| `binary` | `op`, `opClass` (`numeric`, `boolean`, `shift`, `string`, `reference`), `opType` (`java.lang.String` for concatenation, `java.lang.Object` for reference `==`/`!=`: javac's operator compares two Objects), `l`, `r` |
 | `unary` | `op` (`-`, `+`, `~`, `!`, `++`, `--`, `post++`, `post--`), `x` |
 | `cond` | `c`, `a`, `b` |
 | `instanceof` | `x`, `type` or `pattern` (`binding` with `var`, `record_pattern` with `type` and `nested`) |
@@ -161,7 +173,8 @@ The contexts:
 **`sym`** is the symbol a name resolves to:
 - `kind`: `field`, `enum_constant`, `local_variable`, `parameter`, `exception_parameter`, `resource_variable`,
   `binding_variable`, `class`, `interface`, `enum`, `record`, `package`, `method`, and others;
-- fields: `owner` (the **declaring** class, so an inherited field names its superclass), `name`, `t`, `static`,
+- fields: `owner` (the **declaring** class, so an inherited field names its superclass), `name`, `t`, `desc` (the
+  JVM descriptor of the field's erasure: a field typed by a bounded type variable erases to the bound), `static`,
   `final`;
 - locals: `name`, `t`, and `decl`, the declaration's start offset;
 - methods: `ref`.

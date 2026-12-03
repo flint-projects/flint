@@ -34,6 +34,7 @@ type Sym struct {
 	Owner  string     `json:"owner"`
 	Name   string     `json:"name"`
 	T      string     `json:"t"`
+	Desc   string     `json:"desc"` // a field's JVM descriptor (its erasure's)
 	Static bool       `json:"static"`
 	Final  bool       `json:"final"`
 	Decl   *int       `json:"decl"`
@@ -91,11 +92,11 @@ type Node struct {
 	Implicit bool   `json:"implicit"`
 	T        string `json:"t"`
 	Conv     []string
-	Const    *string `json:"const"`
-	Name     string  `json:"name"`
-	N        *int    `json:"n"` // the name token's offset
-	Sym      *Sym    `json:"sym"`
-	Via      string  `json:"via"`
+	Const    *Str   `json:"const"`
+	Name     string `json:"name"`
+	N        *int   `json:"n"` // the name token's offset
+	Sym      *Sym   `json:"sym"`
+	Via      string `json:"via"`
 
 	// expressions
 	X, L, R, Lhs, Rhs, C, A, B *Node
@@ -164,8 +165,9 @@ type Node struct {
 	Params       []*Node
 	Ret          string `json:"ret"`
 	Throws       []string
-	Desc         string `json:"desc"`
+	Desc         string `json:"desc"` // a method's JVM descriptor, or a field's
 	Sig          string `json:"sig"`
+	Origin       string `json:"origin"` // mandated: javac declared the member (an implicit constructor, enum values)
 	Default      bool   `json:"default"`
 	DefaultValue *Node  `json:"defaultValue"`
 	Static       bool   `json:"static"`
@@ -250,7 +252,10 @@ type Unit struct {
 	Errors       int          `json:"errors"`
 	ErrorTypes   int          `json:"errorTypes"`
 	Diagnostics  []Diagnostic `json:"diagnostics"`
-	Types        []*Node      `json:"types"`
+	// Binaries maps the canonical name of each member type the unit names to its binary name, where they differ
+	// (java.util.Map.Entry -> java/util/Map$Entry): a canonical name doesn't say where the package ends.
+	Binaries map[string]string `json:"binaries"`
+	Types    []*Node           `json:"types"`
 }
 
 // Parse reads a unit file's bytes.

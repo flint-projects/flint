@@ -32,6 +32,8 @@ var languageTables = map[string]string{
 	"jtree/jtree.go:classKinds":      "the javac tree's class-declaration kinds",
 	"jtree/jtree.go:primitive":       "Java's primitive type keywords",
 	"ir/types.go:primSig":            "the JVM's primitive descriptor letters (JVMS 4.3.2)",
+	"ir/world.go:WorldPass":          "the world pass's declaration (its inputs and outputs)",
+	"ir/world.go:descPrims":          "the JVM's primitive and void descriptor letters (JVMS 4.3.2)",
 	// The FIR's own grammar (compiler-ir.md section 1); testdata/ir/schema/kinds.json is its language-neutral copy.
 	"ir/canon.go:lineArrays":    "flint.fir/1's canonical layout: arrays written one element per line",
 	"ir/kinds.go:commonFields":  "flint.fir/1: the fields every node kind allows",

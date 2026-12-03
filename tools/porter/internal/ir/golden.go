@@ -20,6 +20,7 @@ import (
 //	<root>/cases/<case>/case.json     flint.fir-case/1: the pass list
 //	<root>/cases/<case>/java/...      the Java sources, for people (the runner doesn't read them)
 //	<root>/cases/<case>/jtree/...     the javac plugin's flint.jtree/1 files, checked in so no JDK is needed
+//	<root>/cases/<case>/api/...       the API data the world pass reads (upstreams.json, upstream/, <repo>/mapping.json)
 //	<root>/cases/<case>/ir/NN-<pass>/ corpus.json, world.json and <unit>.json after each pass
 //
 // Each case runs its passes with the invariant checker on and a dump after every pass, and the dumps must equal the
@@ -143,6 +144,9 @@ func runCase(dir string, r *Registry, update bool) (GoldenResult, error) {
 	}
 	defer os.RemoveAll(out)
 	st := &State{JTree: inputs}
+	if fi, err := os.Stat(filepath.Join(dir, "api")); err == nil && fi.IsDir() {
+		st.API = filepath.Join(dir, "api")
+	}
 	if _, err := r.Run(st, Options{Passes: c.Passes, Initial: []string{"jtree"}, Dump: []string{DumpAll},
 		DumpDir: out, Verify: true}); err != nil {
 		return res, err

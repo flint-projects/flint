@@ -6,6 +6,7 @@
  "endPositions": true,
  "errors": 0,
  "errorTypes": 0,
+ "binaries": {"sample.Sample.Inner": "sample/Sample$Inner"},
  "types": [
   {
    "k": "class",
@@ -28,6 +29,7 @@
      "p": [413, 445],
      "flags": ["static", "final"],
      "t": "int",
+     "desc": "I",
      "const": "16",
      "init": {
       "k": "binary",
@@ -48,24 +50,27 @@
      "p": [450, 495],
      "flags": ["static", "final"],
      "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
      "const": "s16c",
      "init": {
       "k": "binary",
       "p": [477, 494],
       "op": "+",
       "opClass": "string",
+      "opType": "java.lang.String",
       "l": {
        "k": "binary",
        "p": [477, 488],
        "op": "+",
        "opClass": "string",
+       "opType": "java.lang.String",
        "l": {"k": "literal", "p": [477, 480], "lit": "string", "t": "java.lang.String", "const": "s"},
        "r": {
         "k": "ident",
         "p": [483, 488],
         "name": "SHIFT",
         "n": 483,
-        "sym": {"kind": "field", "owner": "sample.Sample", "name": "SHIFT", "t": "int", "static": true, "final": true},
+        "sym": {"kind": "field", "owner": "sample.Sample", "name": "SHIFT", "t": "int", "desc": "I", "static": true, "final": true},
         "via": "static",
         "t": "int",
         "const": "16",
@@ -86,6 +91,7 @@
      "p": [500, 547],
      "flags": ["static", "final"],
      "t": "long",
+     "desc": "J",
      "const": "2147483648",
      "init": {
       "k": "binary",
@@ -106,7 +112,7 @@
         "sym": {"kind": "class", "name": "java.lang.Integer"},
         "t": "java.lang.Integer"
        },
-       "sym": {"kind": "field", "owner": "java.lang.Integer", "name": "MAX_VALUE", "t": "int", "static": true, "final": true},
+       "sym": {"kind": "field", "owner": "java.lang.Integer", "name": "MAX_VALUE", "t": "int", "desc": "I", "static": true, "final": true},
        "t": "int",
        "const": "2147483647",
        "conv": ["widen:long"]
@@ -123,6 +129,7 @@
      "p": [552, 590],
      "flags": ["static", "final"],
      "t": "byte",
+     "desc": "B",
      "const": "44",
      "init": {
       "k": "cast",
@@ -142,6 +149,7 @@
      "p": [595, 643],
      "flags": ["private", "final"],
      "t": "java.util.List<E>",
+     "desc": "Ljava/util/List;",
      "init": {
       "k": "new",
       "p": [625, 642],
@@ -152,7 +160,7 @@
       "t": "java.util.ArrayList<E>"
      }
     },
-    {"k": "field", "name": "count", "line": 17, "p": [648, 658], "t": "int"},
+    {"k": "field", "name": "count", "line": 17, "p": [648, 658], "t": "int", "desc": "I"},
     {
      "k": "ctor",
      "name": "<init>",
@@ -224,7 +232,7 @@
           "p": [726, 731],
           "name": "count",
           "n": 726,
-          "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int"},
+          "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int", "desc": "I"},
           "via": "this",
           "t": "int"
          },
@@ -280,7 +288,7 @@
              "p": [824, 829],
              "name": "count",
              "n": 824,
-             "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int"},
+             "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int", "desc": "I"},
              "via": "this",
              "t": "int"
             },
@@ -797,11 +805,13 @@
          "p": [1680, 1696],
          "op": "+",
          "opClass": "string",
+         "opType": "java.lang.String",
          "l": {
           "k": "binary",
           "p": [1680, 1688],
           "op": "+",
           "opClass": "string",
+          "opType": "java.lang.String",
           "l": {"k": "literal", "p": [1680, 1684], "lit": "string", "t": "java.lang.String", "const": "n="},
           "r": {
            "k": "ident",
@@ -890,7 +900,7 @@
           "p": [1890, 1899],
           "name": "inherited",
           "n": 1890,
-          "sym": {"kind": "field", "owner": "sample.Base", "name": "inherited", "t": "int"},
+          "sym": {"kind": "field", "owner": "sample.Base", "name": "inherited", "t": "int", "desc": "I"},
           "via": "this",
           "t": "int"
          },
@@ -1266,6 +1276,7 @@
             "line": 79,
             "p": [2344, -1],
             "implicit": true,
+            "origin": "mandated",
             "desc": "()V",
             "sig": "()void",
             "body": {
@@ -1319,7 +1330,7 @@
                  "p": [2416, 2421],
                  "name": "count",
                  "n": 2416,
-                 "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int"},
+                 "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int", "desc": "I"},
                  "via": "outer:sample.Sample",
                  "t": "int"
                 },
@@ -1772,6 +1783,7 @@
        "line": 115,
        "p": [3098, -1],
        "implicit": true,
+       "origin": "mandated",
        "desc": "()V",
        "sig": "()void",
        "body": {
@@ -1825,7 +1837,7 @@
             "p": [3152, 3157],
             "name": "count",
             "n": 3152,
-            "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int"},
+            "sym": {"kind": "field", "owner": "sample.Sample", "name": "count", "t": "int", "desc": "I"},
             "via": "outer:sample.Sample",
             "t": "int"
            },
@@ -1834,7 +1846,7 @@
             "p": [3160, 3169],
             "name": "inherited",
             "n": 3160,
-            "sym": {"kind": "field", "owner": "sample.Base", "name": "inherited", "t": "int"},
+            "sym": {"kind": "field", "owner": "sample.Base", "name": "inherited", "t": "int", "desc": "I"},
             "via": "outer:sample.Sample",
             "t": "int"
            },
@@ -1863,6 +1875,7 @@
      "line": 122,
      "p": [3190, -1],
      "implicit": true,
+     "origin": "mandated",
      "desc": "()V",
      "sig": "()void",
      "body": {
@@ -1890,7 +1903,7 @@
       ]
      }
     },
-    {"k": "field", "name": "inherited", "line": 123, "p": [3207, 3231], "flags": ["protected"], "t": "int"},
+    {"k": "field", "name": "inherited", "line": 123, "p": [3207, 3231], "flags": ["protected"], "t": "int", "desc": "I"},
     {
      "k": "method",
      "name": "hook",

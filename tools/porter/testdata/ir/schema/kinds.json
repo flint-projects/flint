@@ -28,6 +28,7 @@
 {"category":"stmt","kind":"Switch","optional":["cases"],"required":["x","kind"],"stages":"JLO"},
 {"category":"other","kind":"Case","optional":["labels","guard","arrow","stmts","body"],"stages":"JLO"},
 {"category":"other","kind":"Default","stages":"JLO"},
+{"category":"other","kind":"TypePattern","required":["var"],"stages":"J"},
 {"category":"stmt","kind":"Yield","required":["x"],"stages":"JLO"},
 {"category":"stmt","kind":"Synchronized","required":["lock","body"],"stages":"J"},
 {"category":"stmt","kind":"Assert","optional":["detail"],"required":["cond"],"stages":"J"},
@@ -77,4 +78,4 @@
 {"category":"expr","kind":"Delegate","optional":["c"],"required":["t","x"],"stages":"LO"},
 {"category":"expr","kind":"Access","optional":["c","recv","args","callee"],"required":["t","sym"],"stages":"LO"},
 {"category":"expr","kind":"DSym","optional":["c"],"required":["t","callee"],"stages":"LO"}
-],"minor":1,"schema":"flint.fir/1"}
+],"minor":2,"schema":"flint.fir/1"}

@@ -5,6 +5,7 @@ package jtree
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -71,7 +72,7 @@ func TestGoldenUnit(t *testing.T) {
 		t.Fatalf("type parameters: %+v", got)
 	}
 	for name, want := range map[string]string{"SHIFT": "16", "NAME": "s16c", "BIG": "2147483648", "NARROW": "44"} {
-		if c := member(t, u, name).Const; c == nil || *c != want {
+		if c := member(t, u, name).Const; c == nil || string(*c) != want {
 			t.Errorf("%s constant = %v, want %s", name, c, want)
 		}
 	}
@@ -251,5 +252,31 @@ func TestDeclaredNames(t *testing.T) {
 		{K: "field", Name: "y", T: "java.security.cert.Certificate"}}}}})
 	if q, ok := amb["Certificate"]; !ok || q != "" {
 		t.Errorf("ambiguous Certificate = %q, %v", q, ok)
+	}
+}
+
+func TestStrKeepsLoneSurrogates(t *testing.T) {
+	for in, want := range map[string][]uint16{
+		`"aé"`:                   {'a', 0xe9},
+		`"😀"`:                    {0xd83d, 0xde00},
+		`"\ud800"`:               {0xd800},
+		`"x\udc00y"`:             {'x', 0xdc00, 'y'},
+		`"\ud800A"`:              {0xd800, 'A'},
+		`"\udfff\ud800\ud800\""`: {0xdfff, 0xd800, 0xd800, '"'},
+		`"\\\/\n"`:               {'\\', '/', '\n'},
+	} {
+		var s Str
+		if err := json.Unmarshal([]byte(in), &s); err != nil {
+			t.Fatalf("%s: %v", in, err)
+		}
+		if got := s.UTF16(); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: units %x, want %x", in, got, want)
+		}
+	}
+	var s Str
+	for _, bad := range []string{`"\u12"`, `"\q"`, `12`} {
+		if err := json.Unmarshal([]byte(bad), &s); err == nil {
+			t.Errorf("%s: no error", bad)
+		}
 	}
 }

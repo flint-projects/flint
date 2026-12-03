@@ -54,7 +54,7 @@ func Load(inputs []JTreeInput) (*Corpus, error) {
 	inputs = append([]JTreeInput(nil), inputs...)
 	sort.Slice(inputs, func(i, j int) bool { return inputs[i].Path < inputs[j].Path })
 	l := &loader{binary: map[string]string{}, corpus: map[string]bool{}, fields: map[string]string{}, kinds: map[string]string{},
-		world: map[string]*Symbol{}}
+		world: map[string]*Symbol{}, members: map[string]string{}}
 	c := NewCorpus()
 	for _, in := range inputs {
 		if !in.Unit.Clean() {
@@ -62,11 +62,17 @@ func Load(inputs []JTreeInput) (*Corpus, error) {
 		}
 		sum := sha256.Sum256(in.Data)
 		c.Header.Inputs = append(c.Header.Inputs, Input{Path: in.Path, SHA256: hex.EncodeToString(sum[:])})
+		for canonical, binary := range in.Unit.Binaries {
+			l.members[canonical] = strings.ReplaceAll(binary, "/", ".")
+		}
+	}
+	for _, in := range inputs {
 		for _, t := range in.Unit.Types {
 			l.declare(t, nil)
 		}
 	}
 	for _, in := range inputs {
+		l.path = in.Path
 		for _, t := range in.Unit.Types {
 			l.chain = nil
 			decl := l.typeDecl(t, nil)
@@ -76,8 +82,12 @@ func Load(inputs []JTreeInput) (*Corpus, error) {
 				Package: in.Unit.Package, Module: in.Unit.Module, Decls: []*Node{decl}})
 		}
 	}
-	if len(l.errs) > 0 {
-		return nil, fmt.Errorf("load: %s", strings.Join(l.errs, "; "))
+	if l.failures > 0 {
+		more := ""
+		if l.failures > len(l.errs) {
+			more = fmt.Sprintf("; and %d more", l.failures-len(l.errs))
+		}
+		return nil, fmt.Errorf("load: %d failures: %s%s", l.failures, strings.Join(l.errs, "; "), more)
 	}
 	sort.Slice(c.Units, func(i, j int) bool { return c.Units[i].Name < c.Units[j].Name })
 	for _, u := range c.Units {
@@ -108,20 +118,24 @@ type typeCtx struct {
 }
 
 type loader struct {
-	binary map[string]string // canonical name -> binary name, corpus types
-	corpus map[string]bool   // binary names of corpus types
-	kinds  map[string]string // canonical name -> jtree kind, corpus types
-	fields map[string]string // owner canonical name + "." + field name -> F: symbol, corpus fields
-	world  map[string]*Symbol
-	errs   []string
+	binary   map[string]string // canonical name -> binary name, corpus types
+	members  map[string]string // canonical name -> binary name, the member types jtree lists (Unit.Binaries)
+	corpus   map[string]bool   // binary names of corpus types
+	kinds    map[string]string // canonical name -> jtree kind, corpus types
+	fields   map[string]string // owner canonical name + "." + field name -> F: symbol, corpus fields
+	world    map[string]*Symbol
+	errs     []string // the first 20 failures
+	failures int      // every failure
+	path     string   // the jtree file being loaded
 
 	chain []*typeCtx
 	scope *scope
 }
 
 func (l *loader) fail(n *jtree.Node, format string, args ...any) {
+	l.failures++
 	if len(l.errs) < 20 {
-		l.errs = append(l.errs, fmt.Sprintf("offset %d: ", n.Start())+fmt.Sprintf(format, args...))
+		l.errs = append(l.errs, fmt.Sprintf("%s: offset %d: ", l.path, n.Start())+fmt.Sprintf(format, args...))
 	}
 }
 
@@ -141,7 +155,11 @@ func (l *loader) declare(t *jtree.Node, outer []*jtree.Node) {
 		for _, m := range t.Members {
 			switch {
 			case m.K == "field" || m.K == "enum_constant":
-				l.fields[t.Name+"."+m.Name] = l.fieldSym(t.Name, m.Name, m.T, jtree.Bounds(nil, chain))
+				if m.Desc != "" {
+					l.fields[t.Name+"."+m.Name] = "F:" + l.bin(t.Name) + "." + m.Name + ":" + m.Desc
+				} else {
+					l.fields[t.Name+"."+m.Name] = l.fieldSym(t.Name, m.Name, m.T, jtree.Bounds(nil, chain))
+				}
 			case m.IsClass():
 				walk(m, chain)
 			}
@@ -165,6 +183,9 @@ func (l *loader) declare(t *jtree.Node, outer []*jtree.Node) {
 
 func (l *loader) bin(canonical string) string {
 	if b, ok := l.binary[canonical]; ok {
+		return b
+	}
+	if b, ok := l.members[canonical]; ok {
 		return b
 	}
 	return canonical
@@ -263,8 +284,8 @@ func (l *loader) methodRef(m *jtree.MethodRef) string {
 	return sym
 }
 
-// fieldRef is a referenced field's symbol: the corpus declaration's, or one recorded in the world. jtree gives an
-// external field's type, not its descriptor, so a type variable erases to Object there (B1: record descriptors).
+// fieldRef is a referenced field's symbol: the corpus declaration's, or one recorded in the world with javac's
+// descriptor (a field typed by a bounded type variable erases to its bound).
 func (l *loader) fieldRef(n *jtree.Node, s *jtree.Sym) string {
 	if sym, ok := l.fields[s.Owner+"."+s.Name]; ok {
 		return sym
@@ -273,6 +294,9 @@ func (l *loader) fieldRef(n *jtree.Node, s *jtree.Sym) string {
 		l.fail(n, "field %s.%s has no declaration in the corpus", s.Owner, s.Name)
 	}
 	sym := l.fieldSym(s.Owner, s.Name, s.T, nil)
+	if s.Desc != "" {
+		sym = "F:" + l.bin(s.Owner) + "." + s.Name + ":" + s.Desc
+	}
 	var mods []string
 	if s.Static {
 		mods = append(mods, "static")
@@ -443,7 +467,8 @@ func (l *loader) method(m *jtree.Node, owner *jtree.Node, instance bool) *Node {
 	if m.Default && !contains(mods, "default") {
 		mods = append(append([]string(nil), mods...), "default")
 	}
-	d := at(m, &Node{K: "Method", Sym: sym, Name: m.Name, Role: role, Mods: mods, Line: m.Line, Varargs: m.Varargs})
+	d := at(m, &Node{K: "Method", Sym: sym, Name: m.Name, Role: role, Mods: mods, Line: m.Line, Varargs: m.Varargs,
+		Origin: m.Origin})
 	d.TypeParams = l.typeParams(m, sym, m.TypeParams)
 	l.scope = newScope(instance)
 	for i, p := range m.Params {
@@ -480,7 +505,8 @@ func (l *loader) param(p *jtree.Node, varargs bool) *Node {
 // constant is a jtree constant in FIR's text (the oracle's body.Value convention): integral and char values in
 // decimal, booleans as true or false, float and double as f:/d: and the decimal Float.floatToIntBits /
 // Double.doubleToLongBits, strings as s: and their UTF-16 units in lower-case hex joined by spaces.
-func (l *loader) constant(n *jtree.Node, value, javaType string) string {
+func (l *loader) constant(n *jtree.Node, js jtree.Str, javaType string) string {
+	value := string(js)
 	switch javaType {
 	case "byte", "short", "char", "int", "long", "boolean":
 		return value
@@ -505,15 +531,17 @@ func (l *loader) constant(n *jtree.Node, value, javaType string) string {
 		}
 		return "d:" + strconv.FormatInt(int64(bits), 10)
 	case "java.lang.String":
-		return StringConst(value)
+		return unitsConst(js.UTF16())
 	}
 	l.fail(n, "constant of type %s", javaType)
 	return ""
 }
 
 // StringConst is a string constant's FIR text: "s:" and its UTF-16 units in lower-case hex, joined by spaces.
-func StringConst(s string) string {
-	units := utf16.Encode([]rune(s))
+func StringConst(s string) string { return unitsConst(utf16.Encode([]rune(s))) }
+
+// unitsConst is the FIR text of a string constant's UTF-16 units, lone surrogates included.
+func unitsConst(units []uint16) string {
 	parts := make([]string, len(units))
 	for i, u := range units {
 		parts[i] = strconv.FormatUint(uint64(u), 16)
