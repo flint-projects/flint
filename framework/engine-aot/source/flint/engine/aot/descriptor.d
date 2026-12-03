@@ -14,7 +14,7 @@ module flint.engine.aot.descriptor;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.expression : ExpressionSpec;
-import flint.engine.aot.name : typeNameOf;
+import flint.engine.aot.name : CanonicalName, typeNameOf;
 import flint.engine.aot.sys.inline : isInlineable;
 
 @safe:
@@ -450,7 +450,7 @@ Descriptor descriptorOf(T)()
     addBuilders!U(d);
     static if (is(U == struct) || is(U == class) || is(U == interface) || is(U == enum))
     {
-        d.annotations = mergedAnnotations!(__traits(getAttributes, U))((is(U == interface)
+        d.annotations = mergedAnnotations!(TypeAttributes!U)((is(U == interface)
                 ? "interface " : "class ") ~ typeNameOf!U);
         static if (is(U == class) || is(U == interface))
             d.annotations ~= supertypeAnnotations!U();
@@ -756,6 +756,28 @@ private enum aliasForName = "flint.core.annotation.AliasFor";
 private enum isAnnotation(U) = is(U == struct) && typeNameOf!U != aliasForName;
 
 /++
+A type's UDAs without engine-aot's `@CanonicalName`, which names the type and is no annotation. Every distinct UDA
+tuple instantiates `mergedAnnotations` once (about 1.9 KB at Oz), so a moved type without it shares the instance of
+its remaining UDAs, `mergedAnnotations!()` for most, instead of costing one instance per canonical name.
++/
+private template TypeAttributes(T)
+{
+    alias TypeAttributes = WithoutCanonicalName!(__traits(getAttributes, T));
+}
+
+private template WithoutCanonicalName(Attributes...)
+{
+    import std.meta : AliasSeq;
+
+    static if (Attributes.length == 0)
+        alias WithoutCanonicalName = AliasSeq!();
+    else static if (is(typeof(Attributes[0]) == CanonicalName))
+        alias WithoutCanonicalName = WithoutCanonicalName!(Attributes[1 .. $]);
+    else
+        alias WithoutCanonicalName = AliasSeq!(Attributes[0], WithoutCanonicalName!(Attributes[1 .. $]));
+}
+
+/++
 The merged annotation list for the UDAs `attributes` of one element, as flint-aot's generator merges (contract
 section 2.1, `merge.d`), so dub tests and generated tables agree:
 
@@ -834,7 +856,7 @@ private struct Hierarchy
         if (aggregate == ubyte.max)
             return;
         aggregate++;
-        foreach (merged; mergedAnnotations!(__traits(getAttributes, B))())
+        foreach (merged; mergedAnnotations!(TypeAttributes!B)())
         {
             merged.aggregateIndex = aggregate;
             result ~= merged;
