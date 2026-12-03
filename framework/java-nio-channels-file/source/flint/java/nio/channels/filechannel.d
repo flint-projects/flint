@@ -41,7 +41,6 @@ import flint.java.nio.channels.writablebytechannel : WritableByteChannel;
 import flint.java.nio.file.linkoption : LinkOption;
 import flint.java.nio.file.path : Path;
 import flint.java.nio.file.standardopenoption : StandardOpenOption;
-import flint.java.nio.mappedbytebuffer : MappedByteBuffer;
 
 @safe:
 
@@ -110,7 +109,7 @@ abstract class FileChannel : AbstractInterruptibleChannel, SeekableByteChannel,
     +/
     static FileChannel open(Options...)(Path path, Options options) if (allOpenOptions!Options)
     {
-        import flint.java.nio.channels.internal.filechannelimpl : openFileChannel;
+        import flint.java.nio.channels.internal.fileopen : openFileChannel;
 
         StandardOpenOption[Options.length] standard;
         size_t count;
@@ -201,8 +200,21 @@ abstract class FileChannel : AbstractInterruptibleChannel, SeekableByteChannel,
     (`NonReadableChannelException`). A file shorter than `position + size` is extended, which needs a writable
     channel. The mapping outlives the channel. Throws `IllegalArgumentException` for a negative position or size,
     an overflowing sum or a size above `int.max`, and `NullPointerException` ("Mode is null") for `MapMode.init`.
+
+    Adapted from Java: a `()` template (never virtual) rather than an abstract method, so only programs that map files link the
+    mapping engine (as `ByteBuffer`'s numeric views); `FileChannelImpl`, the only subclass, needs no override.
     +/
-    abstract MappedByteBuffer map(MapMode mode, long position, long size);
+    imported!"flint.java.nio.mappedbytebuffer".MappedByteBuffer map()(MapMode mode, long position, long size)
+    {
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+        import flint.java.nio.channels.internal.filechannelimpl : FileChannelImpl;
+        import flint.java.nio.channels.internal.filemapping : mapChannel;
+
+        auto channel = cast(FileChannelImpl) this;
+        if (channel is null)
+            throw new UnsupportedOperationException("map");
+        return mapChannel(channel, mode, position, size);
+    }
 }
 
 /// Java's `FileInputStream.getChannel` (UFCS): the stream's read-only channel, made on the first call.
