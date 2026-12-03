@@ -501,14 +501,14 @@
     "sun.util.locale.provider.CalendarDataUtility#findRegionOverride(Locale)": {
       "d": "flint.java.util.internal.locale.provider.findRegionOverride",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "$0",
+      "args": "$1",
       "throws": {},
       "note": "The locale with the region of a well-formed rg type (two letters and zzzz, upper-cased), as Locale.Builder.setRegion makes it; otherwise the locale itself. A template over java.util.Locale (flint.java.util.locale), checked against Temurin. Engine lookups that only need the region take regionOverride(rg, buffer) into a LocaleId instead."
     },
     "sun.util.locale.provider.DateFormatProviderImpl#getInstance(int,int,Locale)": {
       "d": "flint.java.util.internal.locale.patterns.dateTimePattern",
       "module": "flint.java.util.internal.locale.patterns",
-      "args": "$1, $0, $2",
+      "args": "$2, $1, $3",
       "throws": {
         "unsupported": "UnsupportedOperationException: the locale's date bundles are not kept (D-JDK-11, root and English first), or its rg region override changes the adapter DateFormat picked",
         "illegal": "IllegalArgumentException: both styles are -1 (\"No date or time style specified\")"
@@ -518,7 +518,7 @@
     "sun.util.locale.provider.LocaleProviderAdapter#getAdapter(Class,Locale)": {
       "d": "flint.java.util.internal.locale.provider.formatAdapterIsCompat",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "LocaleId.of($1)",
+      "args": "LocaleId.of($2)",
       "throws": {},
       "note": "For the java.text format providers (DecimalFormatSymbols, NumberFormat, DateFormatSymbols, DateFormat), which Temurin always resolves to the same adapter: the call's value is a bool, true for COMPAT (JRE) and false for CLDR, so a body that keeps the adapter object does not translate. FALLBACK is never chosen (root is CLDR-supported). The numberStrings and formatDateBundle functions already apply it."
     },
@@ -573,7 +573,7 @@
     "sun.util.resources.LocaleData#getDateFormatData(Locale)": {
       "d": "flint.java.util.internal.locale.provider.formatDateBundle",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "LocaleId.of($0)",
+      "args": "LocaleId.of($1)",
       "throws": {
         "missing": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)",
         "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
@@ -583,7 +583,7 @@
     "sun.util.resources.LocaleData#getNumberFormatData(Locale)": {
       "d": "flint.java.util.internal.locale.provider.numberBundle",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "LocaleId.of($0)",
+      "args": "LocaleId.of($1)",
       "throws": {
         "missing": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)"
       },
