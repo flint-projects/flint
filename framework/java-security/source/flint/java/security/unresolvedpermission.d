@@ -36,7 +36,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.UnresolvedPermission sha256:a7bb507514e793ea73073b09fda3b5e9b77f14d1c81c016ffea117bdbd7fd3dd
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.UnresolvedPermission sha256:7357d9eaf799eb1458fc3178a222baf5fc737bc7062b5261da78c772c929ca38
 /// The `UnresolvedPermission` class is used to hold Permissions that were "unresolved" when the Policy was initialized.
 /// An unresolved permission is one whose actual Permission class does not yet exist at the time the Policy is
 /// initialized (see below). The policy for a Java runtime (specifying which permissions are available for code from
@@ -249,5 +249,23 @@ final class UnresolvedPermission : Permission
     // port:pending java.security.UnresolvedPermission#readObject(java.io.ObjectInputStream): type java.io.ObjectInputStream is excluded (jvm-platform)
 
     // port:pending java.security.UnresolvedPermission#writeObject(java.io.ObjectOutputStream): type java.io.ObjectOutputStream is excluded (jvm-platform)
+}
+
+@("port:oracle java.security.UnresolvedPermission#getActions()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, UnresolvedPermission)];
+    storage[] = __traits(initSymbol, UnresolvedPermission)[];
+    auto self = cast(UnresolvedPermission) storage.ptr; // no constructor: the body never reads it
+    assert(self.UnresolvedPermission.getActions() == "");
+}
+
+@("port:oracle java.security.UnresolvedPermission#implies(Permission)")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, UnresolvedPermission)];
+    storage[] = __traits(initSymbol, UnresolvedPermission)[];
+    auto self = cast(UnresolvedPermission) storage.ptr; // no constructor: the body never reads it
+    assert(!self.UnresolvedPermission.implies(cast(Permission) null));
 }
 // port:end
