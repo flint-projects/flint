@@ -251,6 +251,126 @@ emitted.
 **For people.** `--dump-ir … --format text` prints an S-expression view for review. It is derived, not normative,
 and not golden-tested.
 
+### 1.6 As built in B0 (`tools/porter/internal/ir`)
+
+B0 fixed the node set and the serialized form. Where it differs from 1.2 and 1.5, this section is normative.
+
+**Package and command.**
+- The package is `tools/porter/internal/ir`, not `internal/fir`.
+- It runs beside the existing pipeline. Nothing in `internal/porter` reads it, and the porter's output is unchanged.
+- The command is `flint-porter ir --jtree DIR [--passes P,...] [--stop-after P] [--disable-pass P]... [--verify-ir]
+  [--dump-ir P|all]... [--output DIR]`, plus `flint-porter ir --golden [DIR] [--update]`.
+
+**Node set.** The kinds, their stages and their required and optional fields are the table in `kinds.go`. Its
+language-neutral copy is `tools/porter/testdata/ir/schema/kinds.json`, and the golden runner keeps the two equal.
+It changes 1.2 in these ways:
+- **Names in one namespace.** Every kind has one name, and every field has one meaning across kinds:
+  - the local-declaration statement is `Var`; `Local` is only the expression;
+  - field reads are `GetField` and `GetStatic`, because `Field` is the declaration;
+  - the common fields are `k`, `by`, `rules`, `line`, `p`, `implicit` and `facts`. `r` and `x` (1.2's rule IDs and
+    pass facts) are free for operands;
+  - `If`, `While`, `DoWhile`, `For` and `Cond` use `cond`, `then` and `else`, because `c` is an expression's
+    constant;
+  - operands are `x`, `i`, `l`, `r`, `lhs`, `rhs`, `recv` and `outer`.
+- **Provenance.** `by` names the pass that produced a node. When it is absent, the node takes its parent's value. A
+  unit's declaration always has one, and the checker requires every `by` to name a pass that ran. Rule IDs go in
+  `rules`.
+- **Positions.** `p` is `[start, end]` in UTF-16 offsets, as jtree gives them, with -1 for an unknown end. Every
+  node has `p` unless it, or an ancestor, is `implicit`. Declarations also have `line`.
+- **Members.** A `Type`'s `members` hold every member in source order: types, fields, enum constants (`EnumConstant`),
+  methods, and static and instance initializers (`Init`). Class-initialization order is therefore kept (1.3). 1.2's
+  separate `constants[]` and `inits[]` lists are not used.
+- **Variables.** `ForEach`, `Catch` and a pattern `InstanceOf` declare their variable as a `var` field, a `Var`
+  without `init`. `Catch` also lists its `types`. A multi-catch variable's type is a union, `|A|B`.
+- **Captures.** A lambda shares its method's locals, so its `captures` are `L<n>`. A local or anonymous class lists
+  the enclosing locals it captures in `captures`, and its bodies refer to the n-th one as `K<n>`.
+- **Constructor calls.** `this(...)` and `super(...)` are `CtorCall` statements: `kind` is this or super, and
+  `outer` is set for `outer.super(...)`.
+- **Inferred type arguments.** `inferred` holds `NAME=signature` entries, sorted by name. Explicit ones go in
+  `typeArgs`, in order.
+- **Compound assignment.** `CompoundAssign.conv` lists javac's conversions as `kind:signature`, for example
+  `widen:I narrow:C`. That replaces 1.2's `narrow` flag.
+- **Types.** JVM signatures, plus `N` (null), `&A&B`, `|A|B`, and `!*`, `!+X`, `!-X` for javac's captured
+  wildcards.
+- **Constants.** `c` is a string in the oracle's `body.Value` text:
+  - integral and `char` values in decimal;
+  - `true` or `false`;
+  - `f:`/`d:` with the decimal `floatToIntBits`/`doubleToLongBits`;
+  - `s:` with UTF-16 units in hex.
+
+**Files.** A dump is `NN-<pass>/` holding:
+- `corpus.json`: `schema`, `minor`, `stage`, `passes` (name and version), `inputs` (path and sha256 of each jtree
+  file) and `units`;
+- `world.json`: the external symbols with `kind` (type, field, method) and sorted `mods`;
+- one `<binary name>.json` per top-level type: `schema`, `unit`, `source`, `package`, `module` and `decls`.
+
+**Canonical bytes.**
+- Keys are sorted by code point. A field equal to its default is omitted.
+- An array named `decls`, `members`, `symbols` or `kinds` is written as `[` + `\n` + elements joined by `,\n` + `\n` +
+  `]`. Nothing else has whitespace.
+- Strings escape `"`, `\` and U+0000–U+001F (as `\u00xx`, lower-case hex), and nothing else.
+- Numbers are decimal integers.
+- Each file ends with `\n`.
+- The reader rejects any file whose bytes differ from what the writer writes for the same content.
+
+**Invariants checked** (`--verify-ir`, `ir.Verify`):
+- **schema:** known kinds, allowed fields, required fields, and one `Type` per unit;
+- **pos:** positions, as above;
+- **I1:** expressions typed; calls, field accesses and method references resolved to M:/F: symbols;
+- **I3:** no dangling symbol:
+  - every T:/F:/M: symbol, and every class a signature names, is declared in the corpus or the world;
+  - every local is declared in its method, and every `K<n>` is a capture of its class;
+- **I4:** stage purity, including 1.2's conditional J-only forms (box, unbox and string `Conv`; resource `Try`;
+  string, enum and pattern switches; narrowing `CompoundAssign`);
+- **I6:** provenance;
+- **I9:** sorted, unique units and world symbols, and no symbol declared twice.
+
+The checks still missing:
+- I2 needs the context types (B4);
+- I5 needs effect summaries (B5);
+- I7's policy comes with B8;
+- I8 with B3's hand blocks;
+- I10 in Phase C;
+- I11 with B3.
+
+**Passes.**
+- A `Pass` declares its `Needs` and `Gives` artifacts (`jtree`, `fir`, and later facts such as `world`), the
+  passes it must run `After`, its `Stage`, and a version stamped into `corpus.json`.
+- The manager checks the pipeline before running anything:
+  - every pass is known and listed once;
+  - `After` constraints hold;
+  - every need is given by an earlier enabled pass.
+- It stops after `--stop-after`, skips `--disable-pass` passes, runs the checker after each pass with
+  `--verify-ir`, and dumps after the passes named by `--dump-ir`.
+
+**Load (L0) as built.** The pass is called `load`. It loads only units that javac attributed cleanly.
+- A form it has no node for becomes `Refused`: record patterns, a static member read through an expression, and
+  unknown jtree kinds.
+- It drops `parens`. It writes javac's `conv` as `Conv` nodes, which are `implicit`.
+- It flattens a left-nested string `+` into one `Concat`. A folded chain stays a `Lit`.
+- It records every external symbol in the world.
+
+It needs these from jtree, for B1:
+- **binary names** of external owners and types. A nested type outside the corpus is spelled as if it were top-level
+  until then;
+- **external fields' descriptors.** A field typed by a bounded type variable erases to Object;
+- **javac-synthesized members:** enum `values`/`valueOf`, and record accessors, `equals`, `hashCode` and `toString`.
+  A call to one is reported as dangling (I3);
+- **lone surrogates:** Go's JSON decoding of jtree strings loses them;
+- element IDs, `overrides`, annotations, Javadoc and `bodyDigest` (1.3).
+
+**Golden data.** It lives in `tools/porter/testdata/ir/`, not `api/compiler/golden/`:
+- `schema/kinds.json`;
+- `cases/<case>/case.json`, schema `flint.fir-case/1`, which lists the passes;
+- `cases/<case>/java/` and `cases/<case>/jtree/`;
+- `cases/<case>/ir/NN-<pass>/`.
+
+There are two seed cases:
+- `sample` is Phase A's golden `Sample.java`;
+- `forms` adds enums, records, an interface default method, try/multi-catch/finally, labelled loops, string and
+  enum switches, and float, double, char and non-ASCII constants. Its jtree was recorded with the Phase A plugin on
+  Temurin 21.0.13.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order
@@ -817,6 +937,8 @@ never run by the gate.
   `corpus/*.digests.json` is regenerated by `--pipeline` and compared by the porter gate's determinism check (a).
 - **Existing data is reused.** `body/testdata/Sample.java` and its trees, and `porter/testdata`, become the first
   cases.
+- **B0's location.** B0 keeps the per-pass IR goldens in `tools/porter/testdata/ir/` (1.6). The cases that add D
+  output, rows and oracle goldens may move to `api/compiler/golden/` when B8 and B9 need them.
 
 ## 6. The Go→Flint port
 
