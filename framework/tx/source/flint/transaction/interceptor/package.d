@@ -278,9 +278,13 @@ class RollbackRuleAttribute
         {
             // Java matches getName(): a moved class (a JDK leaf) by its canonical name too.
             const canonical = canonicalClassName(type);
-            const found = exceptionType !is null ? type is exceptionType : exactTypeName !is null
-                ? type.name == exactTypeName || canonical == exactTypeName
-                : contains(type.name, exceptionPattern) || contains(canonical, exceptionPattern);
+            bool found;
+            if (exceptionType !is null)
+                found = type is exceptionType;
+            else if (exactTypeName !is null)
+                found = type.name == exactTypeName || canonical == exactTypeName;
+            else
+                found = contains(type.name, exceptionPattern) || contains(canonical, exceptionPattern);
             if (found)
                 return depth; // Found it!
             // If we've gone as far as we can go and haven't found it...
