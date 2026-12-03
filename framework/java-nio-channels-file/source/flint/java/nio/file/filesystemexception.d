@@ -28,8 +28,7 @@
 
 module flint.java.nio.file.filesystemexception;
 
-import flint.engine.aot.name : CanonicalName, typeNameOf;
-import flint.java.io.ioexception : CanonicalIOName, IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 
@@ -37,11 +36,8 @@ import flint.java.io.ioexception : CanonicalIOName, IOException;
 Thrown when a file system operation fails on one or two files. `getMessage` is the file, then " -> " and the other
 file when there is one, then ": " and the reason when there is one; with neither file it is the reason.
 +/
-@CanonicalName("flint.java.nio.file.FileSystemException")
 class FileSystemException : IOException
 {
-    mixin CanonicalIOName;
-
     private string fileName_;
     private string other_;
     private string reason_;

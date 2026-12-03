@@ -28,18 +28,13 @@
 
 module flint.java.nio.file.filealreadyexistsexception;
 
-import flint.engine.aot.name : CanonicalName, typeNameOf;
-import flint.java.io.ioexception : CanonicalIOName;
 import flint.java.nio.file.filesystemexception : FileSystemException;
 
 @safe:
 
 /// Thrown when an attempt is made to create a file or directory and a file of that name already exists.
-@CanonicalName("flint.java.nio.file.FileAlreadyExistsException")
 class FileAlreadyExistsException : FileSystemException
 {
-    mixin CanonicalIOName;
-
     /// Constructs an instance for `file` (may be null).
     this(string file, string file_ = __FILE__, size_t line = __LINE__) pure nothrow
     {

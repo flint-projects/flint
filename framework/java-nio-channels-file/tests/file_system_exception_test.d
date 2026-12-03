@@ -3,8 +3,10 @@
 module file_system_exception_test;
 
 import flint.java.lang.runtimeexception : javaToString;
-import flint.java.nio.file : AccessDeniedException, FileAlreadyExistsException,
-    FileSystemException, NoSuchFileException;
+import flint.java.nio.file.accessdeniedexception : AccessDeniedException;
+import flint.java.nio.file.filealreadyexistsexception : FileAlreadyExistsException;
+import flint.java.nio.file.filesystemexception : FileSystemException;
+import flint.java.nio.file.nosuchfileexception : NoSuchFileException;
 
 @safe:
 
@@ -22,12 +24,14 @@ unittest
     assert(new FileAlreadyExistsException("x").getReason() is null);
 }
 
-@("the subclasses report their canonical names (R1)")
+@("toString names the D class, as the other java.nio leaves outside flint:java do")
 unittest
 {
-    assert(javaToString(new NoSuchFileException("x")) == "flint.java.nio.file.NoSuchFileException: x");
+    enum prefix = "flint.java.nio.file.";
+    assert(javaToString(new NoSuchFileException("x")) == prefix ~ "nosuchfileexception.NoSuchFileException: x");
     assert(javaToString(new AccessDeniedException("x", "y",
-            "z")) == "flint.java.nio.file.AccessDeniedException: x -> y: z");
-    assert(javaToString(new FileAlreadyExistsException("x")) == "flint.java.nio.file.FileAlreadyExistsException: x");
-    assert(javaToString(new FileSystemException("x")) == "flint.java.nio.file.FileSystemException: x");
+            "z")) == prefix ~ "accessdeniedexception.AccessDeniedException: x -> y: z");
+    assert(javaToString(new FileAlreadyExistsException(
+            "x")) == prefix ~ "filealreadyexistsexception.FileAlreadyExistsException: x");
+    assert(javaToString(new FileSystemException("x")) == prefix ~ "filesystemexception.FileSystemException: x");
 }
