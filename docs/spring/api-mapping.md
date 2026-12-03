@@ -349,6 +349,15 @@ A Java generic type or method becomes a D template, declared the way the JDK han
 
 Mapping: a generic type and the members that keep Java's shape are `ported`, like `Iterator` and `Comparator.comparing`. An element whose unbounded wildcard became a bound or `Object` is `adapted` with rule `R27`, and `d` names the template, never an instance.
 
+### R28: `protected` members used within their package
+
+Java's `protected` includes package access; D's doesn't. A D `protected` member is visible to subclasses and to its own module, and JDK ports put each type in its own leaf module (jdk-port.md rule 1), so a same-package class can't call it. Coordinator workstream P2, 2026-12-03, following the hand ports (`Mac` reaches `MacSpi`'s engine methods through `SpiAccess`; the framework tests expose Spring's protected methods through local subclasses):
+- **The member stays `protected`**, so subclasses override and call it exactly as in Java, and the element keeps its own classification. D `package` visibility isn't used: a `package` function isn't virtual, so it couldn't be overridden.
+- **A same-package caller** that isn't a subclass declares, in its own module, a private abstract subclass of the owner with `@disable this();` and one static forwarder per member it calls: `private abstract class MacSpiAccess : MacSpi { static void engineReset(MacSpi target) { target.engineReset(); } }`. It calls `MacSpiAccess.engineReset(spi)` where Java calls `spi.engineReset()`. A final owner has no such subclass.
+- **The porter applies this** to the calls its body translator writes (`tools/porter/internal/porter/access.go`): the forwarders go after the caller's type in its generated region. Hand-written bodies follow the same convention.
+
+Mapping: R28 changes no element's shape, so rows don't cite it.
+
 ## Body forms (porter M5)
 
 The porter's body translator (`tools/porter/internal/body`, `flint-porter --translate-bodies`) writes a method or constructor body in D only when every statement and expression form in it has one of the rules below. A body with any other form stays a `port:body` region (stripped under `--strip-pending`), never a guess. A translated body starts with `// port:translated <element>: <rule IDs>`, so a rule change finds every body that cites it. Mapping rows don't cite B rules: a translated body keeps its member's row, plus R26 where the body carries R26's difference. These rules add forms without changing R1–R26, so the rulebook version stays 2. Coordinator workstream W5, 2026-12-02.

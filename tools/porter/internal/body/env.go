@@ -46,6 +46,9 @@ type Callee struct {
 	Element string
 	// Inherited marks a supertype's method called unqualified (B30).
 	Inherited bool
+	// Access, when set, is the static function that reaches a Java protected member from a same-package class that
+	// D's protected doesn't admit (R28): `Access(receiver, args)`, or `Access(args)` for a static member.
+	Access string
 }
 
 // Env is what the porter tells the translator about the body's class and the mapped API around it. Every method
