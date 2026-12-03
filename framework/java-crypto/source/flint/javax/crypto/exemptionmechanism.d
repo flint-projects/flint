@@ -37,10 +37,11 @@ import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.java.security.key : Key;
 import flint.java.security.provider : Provider;
 import flint.java.internal.nullcheck : throwNullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanism sha256:75f5b01d98c57d970a65df9251883e096a7ca101e9faf548da31c442a106ab29
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanism sha256:d72f80c88a0fcde4d8a2484770a216d5c4c0dd9d3e5d19c140539e9e4dc07f70
 /// This class provides the functionality of an exemption mechanism, examples of which are key recovery, key weakening,
 /// and key escrow. Applications or applets that use an exemption mechanism may be granted stronger encryption
 /// capabilities than those which don't.
@@ -91,6 +92,54 @@ class ExemptionMechanism
         if (exmechSpi is null)
             throwNullPointerException();
         return ExemptionMechanismSpiAccess.engineGetOutputSize(exmechSpi, inputLen);
+    }
+
+    /// Initializes this exemption mechanism with a key. If this exemption mechanism requires any algorithm parameters
+    /// that cannot be derived from the given `key`, the underlying exemption mechanism implementation is supposed to
+    /// generate the required parameters itself (using provider-specific default values); in the case that algorithm
+    /// parameters must be specified by the caller, an `InvalidKeyException` is raised.
+    final void init(Key key)
+    {
+        // port:translated javax.crypto.ExemptionMechanism#init(Key): B2 B3 B9 B12 B22
+        done = false;
+        initialized = false;
+        keyStored = key;
+        if (exmechSpi is null)
+            throwNullPointerException();
+        ExemptionMechanismSpiAccess.engineInit(exmechSpi, key);
+        initialized = true;
+    }
+
+    /// Initializes this exemption mechanism with a key and a set of algorithm parameters. If this exemption mechanism
+    /// requires any algorithm parameters and `params` is `null`, the underlying exemption mechanism implementation is
+    /// supposed to generate the required parameters itself (using provider-specific default values); in the case that
+    /// algorithm parameters must be specified by the caller, an `InvalidAlgorithmParameterException` is raised.
+    final void init(Key key, AlgorithmParameterSpec params)
+    {
+        // port:translated javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameterSpec): B2 B3 B9 B12 B22
+        done = false;
+        initialized = false;
+        keyStored = key;
+        if (exmechSpi is null)
+            throwNullPointerException();
+        ExemptionMechanismSpiAccess.engineInit(exmechSpi, key, params);
+        initialized = true;
+    }
+
+    /// Initializes this exemption mechanism with a key and a set of algorithm parameters. If this exemption mechanism
+    /// requires any algorithm parameters and `params` is `null`, the underlying exemption mechanism implementation is
+    /// supposed to generate the required parameters itself (using provider-specific default values); in the case that
+    /// algorithm parameters must be specified by the caller, an `InvalidAlgorithmParameterException` is raised.
+    final void init(Key key, AlgorithmParameters params)
+    {
+        // port:translated javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameters): B2 B3 B9 B12 B22
+        done = false;
+        initialized = false;
+        keyStored = key;
+        if (exmechSpi is null)
+            throwNullPointerException();
+        ExemptionMechanismSpiAccess.engineInit(exmechSpi, key, params);
+        initialized = true;
     }
 
     /// Generates the exemption mechanism key blob.
@@ -149,12 +198,6 @@ class ExemptionMechanism
 
     // port:pending javax.crypto.ExemptionMechanism#getInstance(String,String): the body is not written yet (--strip-pending)
 
-    // port:pending javax.crypto.ExemptionMechanism#init(Key): the body is not written yet (--strip-pending)
-
-    // port:pending javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameterSpec): the body is not written yet (--strip-pending)
-
-    // port:pending javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameters): the body is not written yet (--strip-pending)
-
     // port:pending javax.crypto.ExemptionMechanism#isCryptoAllowed(Key): the body is not written yet (--strip-pending)
 }
 
@@ -176,6 +219,21 @@ private abstract class ExemptionMechanismSpiAccess : ExemptionMechanismSpi
     static int engineGetOutputSize(ExemptionMechanismSpi target, int a0)
     {
         return target.engineGetOutputSize(a0);
+    }
+
+    static void engineInit(ExemptionMechanismSpi target, Key a0)
+    {
+        target.engineInit(a0);
+    }
+
+    static void engineInit(ExemptionMechanismSpi target, Key a0, AlgorithmParameterSpec a1)
+    {
+        target.engineInit(a0, a1);
+    }
+
+    static void engineInit(ExemptionMechanismSpi target, Key a0, AlgorithmParameters a1)
+    {
+        target.engineInit(a0, a1);
     }
 }
 
@@ -428,6 +486,252 @@ unittest
         auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
                 cast(Provider) null, "Input size must be equal to ").getOutputSize(305_419_896));
         assert(threw!IllegalStateException(thrown));
+    }
+}
+
+@("port:oracle javax.crypto.ExemptionMechanism#init(Key)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "a").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "abc").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "ABC").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "a-b").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "rwx").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "0").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "123").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "-1").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, " ").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(Key) null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameterSpec)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "a").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "abc").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "ABC").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "a-b").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "rwx").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "0").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "123").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "-1").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, " ").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(Key) null, cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameters)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "a").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "abc").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "ABC").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "a-b").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "rwx").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "0").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "123").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "-1").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, " ").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(Key) null, cast(AlgorithmParameters) null));
+        assert(threw!NullPointerException(thrown));
     }
 }
 // port:end

@@ -41,10 +41,12 @@ import flint.java.util.collection : Collection;
 import flint.java.security.cert.certificateexception : CertificateException;
 import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:651fb52035c79f0d2eb496a10682588c56dbfe6d807c3bd9e096a1f046ff8e1d
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:55dada279dfef4bd6ddcbae9534d2cafbcd7fd88271df9a87274d62955bad82c
 /// This class defines the functionality of a certificate factory, which is used to generate certificate, certification
 /// path (`CertPath`) and certificate revocation list (CRL) objects from their encodings. For encodings consisting of
 /// multiple certificates, use `generateCertificates` when you want to parse a collection of possibly unrelated
@@ -177,13 +179,47 @@ class CertificateFactory
         return this.type;
     }
 
-    // port:pending java.security.cert.CertificateFactory#generateCRL(InputStream): the body is not written yet (--strip-pending)
+    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
+    /// assumed to be in the default encoding. The name of the default encoding is the first element of the `Iterator`
+    /// returned by the `getCertPathEncodings` method.
+    final CertPath generateCertPath(InputStream inStream)
+    {
+        // port:translated java.security.cert.CertificateFactory#generateCertPath(InputStream): B1 B3 B12 B22
+        if (certFacSpi is null)
+            throwNullPointerException();
+        return certFacSpi.engineGenerateCertPath(inStream);
+    }
+
+    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
+    /// assumed to be in the specified encoding. See the CertPath Encodings section in the <a href=
+    /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
+    /// Specification</a> for information about standard encoding names and their formats.
+    final CertPath generateCertPath(InputStream inStream, string encoding)
+    {
+        // port:translated java.security.cert.CertificateFactory#generateCertPath(InputStream,String): B1 B3 B12 B22
+        if (certFacSpi is null)
+            throwNullPointerException();
+        return certFacSpi.engineGenerateCertPath(inStream, encoding);
+    }
+
+    /// Generates a certificate revocation list (CRL) object and initializes it with the data read from the input stream
+    /// `inStream`. In order to take advantage of the specialized CRL format supported by this certificate factory, the
+    /// returned CRL object can be typecast to the corresponding CRL class. For example, if this certificate factory
+    /// implements X.509 CRLs, the returned CRL object can be typecast to the `X509CRL` class. Note that if the given
+    /// input stream does not support `mark` and `reset`, this method will consume the entire input stream. Otherwise,
+    /// each call to this method consumes one CRL and the read position of the input stream is positioned to the next
+    /// available byte after the inherent end-of-CRL marker. If the data in the input stream does not contain an
+    /// inherent end-of-CRL marker (other than EOF) and there is trailing data after the CRL is parsed, a `CRLException`
+    /// is thrown.
+    final CRL generateCRL(InputStream inStream)
+    {
+        // port:translated java.security.cert.CertificateFactory#generateCRL(InputStream): B1 B3 B12 B22
+        if (certFacSpi is null)
+            throwNullPointerException();
+        return certFacSpi.engineGenerateCRL(inStream);
+    }
 
     // port:pending java.security.cert.CertificateFactory#generateCRLs(InputStream): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.cert.CertificateFactory#generateCertPath(InputStream): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.cert.CertificateFactory#generateCertPath(InputStream,String): the body is not written yet (--strip-pending)
 
     // port:pending java.security.cert.CertificateFactory#generateCertPath(List): the body is not written yet (--strip-pending)
 
@@ -192,6 +228,422 @@ class CertificateFactory
     // port:pending java.security.cert.CertificateFactory#generateCertificates(InputStream): the body is not written yet (--strip-pending)
 
     // port:pending java.security.cert.CertificateFactory#getCertPathEncodings(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.cert.CertificateFactory#generateCRL(InputStream)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "abc").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "ABC").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a-b").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rwx").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "0").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "123").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "-1").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, " ").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\uFFFD").generateCRL(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.security.cert.CertificateFactory#generateCertPath(InputStream)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "abc").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "ABC").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a-b").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rwx").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "0").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "123").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "-1").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, " ").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\uFFFD").generateCertPath(cast(InputStream) null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.security.cert.CertificateFactory#generateCertPath(InputStream,String)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "").generateCertPath(cast(InputStream) null, ""));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a").generateCertPath(cast(InputStream) null, "a"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "abc").generateCertPath(cast(InputStream) null, "abc"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "ABC").generateCertPath(cast(InputStream) null, "ABC"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a-b").generateCertPath(cast(InputStream) null, "a-b"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rwx").generateCertPath(cast(InputStream) null, "rwx"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").generateCertPath(cast(InputStream) null, "rw-r--r--"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "0").generateCertPath(cast(InputStream) null, "0"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "123").generateCertPath(cast(InputStream) null, "123"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "-1").generateCertPath(cast(InputStream) null, "-1"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, " ").generateCertPath(cast(InputStream) null, " "));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null, "\u00E9t\u00E9"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateCertPath(cast(InputStream) null, "\U0001F600"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\uFFFD").generateCertPath(cast(InputStream) null, "\uFFFD"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateCertPath(cast(InputStream) null, "\u00E9t\u00E9"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null, " "));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "0").generateCertPath(cast(InputStream) null, "ABC"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "ABC").generateCertPath(cast(InputStream) null, "\u00E9t\u00E9"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "abc").generateCertPath(cast(InputStream) null, "0"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "123").generateCertPath(cast(InputStream) null, "rwx"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rwx").generateCertPath(cast(InputStream) null, " "));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\uFFFD").generateCertPath(cast(InputStream) null, "abc"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null, "\uFFFD"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null, "abc"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a-b").generateCertPath(cast(InputStream) null, "\U0001F600"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "0").generateCertPath(cast(InputStream) null, "0"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "-1").generateCertPath(cast(InputStream) null, "0"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "-1").generateCertPath(cast(InputStream) null, "rw-r--r--"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rwx").generateCertPath(cast(InputStream) null, "rw-r--r--"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, " ").generateCertPath(cast(InputStream) null, "a"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null, "a"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\uFFFD").generateCertPath(cast(InputStream) null, " "));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, " ").generateCertPath(cast(InputStream) null, "\u00E9t\u00E9"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateCertPath(cast(InputStream) null, "a-b"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "ABC").generateCertPath(cast(InputStream) null, "\U0001F600"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "ABC").generateCertPath(cast(InputStream) null, "a"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "0").generateCertPath(cast(InputStream) null, "0"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateCertPath(cast(InputStream) null, "0"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateCertPath(cast(InputStream) null, "a"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "0").generateCertPath(cast(InputStream) null, "\uFFFD"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "123").generateCertPath(cast(InputStream) null, "abc"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null, "rw-r--r--"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "123").generateCertPath(cast(InputStream) null, " "));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "rwx").generateCertPath(cast(InputStream) null, "rw-r--r--"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateCertPath(cast(InputStream) null, "a-b"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a-b").generateCertPath(cast(InputStream) null, ""));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "a").generateCertPath(cast(InputStream) null, "\u00E9t\u00E9"));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertificateFactory(cast(CertificateFactorySpi) null,
+                cast(Provider) null, "123").generateCertPath(cast(InputStream) null, "abc"));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.cert.CertificateFactory#getInstance(String)")
