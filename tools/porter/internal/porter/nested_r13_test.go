@@ -38,6 +38,10 @@ public class Outer {
 
     private static class Hidden { }
 
+    protected static class Rep {
+        protected Object readResolve() { return null; }
+    }
+
     public enum Rich { ONE; int value() { return 1; } }
 
     public interface Entry {
@@ -84,6 +88,7 @@ func r13Fixture(t *testing.T) (*Porter, *Item, *Item) {
 		ex + ".Outer.Entry":           nested(ex+".Outer.Entry", "interface"),
 		ex + ".Outer.Entry.Attribute": nested(ex+".Outer.Entry.Attribute", "interface"),
 		ex + ".Outer.Plain":           nested(ex+".Outer.Plain", "class"),
+		ex + ".Outer.Rep":             nested(ex+".Outer.Rep", "class"),
 		ex + ".Box":                   nested(ex+".Box", "class"),
 		ex + ".Box.Entry":             nested(ex+".Box.Entry", "class"),
 		ex + ".Box.Handle":            nested(ex+".Box.Handle", "class"),
@@ -137,6 +142,7 @@ func TestR13NestedTypesAreEmittedWithTheirOuterType(t *testing.T) {
 	lacks(t, d.Text, "static class Cursor")
 	contains(t, d.Text, "    enum Mode\n    {\n        FAST,\n        SAFE,\n    }")
 	contains(t, d.Text, "// port:pending org.example.Outer.Hidden: a nested class (R13)")
+	contains(t, d.Text, "// port:pending org.example.Outer.Rep: a nested class (R13)\n") // a serialization proxy
 	contains(t, d.Text, "// port:pending org.example.Outer.Rich: a nested enum (R13)")
 	// a nested type ported by hand (hoisted, with its own rows) is left to its hand port
 	p.U.Rows["org.example.Outer.Listener"] = row("flint.example.outer.OuterListener")
@@ -148,6 +154,13 @@ func TestR13NestedTypesAreEmittedWithTheirOuterType(t *testing.T) {
 		lacks(t, again.Text, "interface Listener")
 	}
 	delete(p.U.Rows, "org.example.Outer.Listener")
+	// a plan may keep them all pending (a leaf whose cap they would raise past the porter's rule)
+	p.U.Plans["org.example.Outer"] = &Plan{Kind: sp("class"), Nested: "pending"}
+	p.NestItems(outer)
+	if len(outer.Nested) != 0 {
+		t.Error("the plan's nested: pending emits", len(outer.Nested))
+	}
+	delete(p.U.Plans, "org.example.Outer")
 	p.NestItems(outer)
 	// JLS 8.5: Plain inherits Entry's member type Attribute, spelled through the outer types
 	contains(t, d.Text, "    static final class Plain : Outer.Entry\n")
