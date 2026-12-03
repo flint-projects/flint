@@ -29,6 +29,7 @@
  */
 module flint.java.util.hashmap;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
 import flint.java.lang : IllegalArgumentException, UnsupportedOperationException, javaEquals, javaHashCode, valueOf;
@@ -43,6 +44,7 @@ import flint.java.util.map : Map;
 
 @safe:
 
+@CanonicalName("flint.java.util.HashMap")
 class HashMap(K, V) : Map!(K, V)
 {
     /// Descriptor hook: storage is private, not JSON properties.

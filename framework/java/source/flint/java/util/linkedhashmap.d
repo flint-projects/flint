@@ -29,11 +29,13 @@
  */
 module flint.java.util.linkedhashmap;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.util.map : Map;
 import flint.java.util.hashmap : HashMap;
 
 @safe:
 
+@CanonicalName("flint.java.util.LinkedHashMap")
 class LinkedHashMap(K, V) : HashMap!(K, V)
 {
     /// An empty map.
@@ -53,4 +55,3 @@ class LinkedHashMap(K, V) : HashMap!(K, V)
         super(m);
     }
 }
-

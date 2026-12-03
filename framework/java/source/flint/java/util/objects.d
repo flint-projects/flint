@@ -29,6 +29,7 @@
  */
 module flint.java.util.objects;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : NullPointerException, javaEquals, javaHashCode, valueOf;
 
 @safe:
@@ -37,6 +38,7 @@ import flint.java.lang : NullPointerException, javaEquals, javaHashCode, valueOf
 // Objects
 
 /// Java's `Objects`: null-safe helpers.
+@CanonicalName("flint.java.util.Objects")
 struct Objects
 {
     /// Whether `a` and `b` are both null or equal.

@@ -1,5 +1,6 @@
 module flint.java.util.mapentry;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : javaEquals, javaHashCode, valueOf;
 import flint.java.util.map : Map;
 
@@ -9,6 +10,7 @@ import flint.java.util.map : Map;
 // Map (R10, R13: Map.Entry is hoisted as MapEntry and aliased back)
 
 /// Java's `Map.Entry`, hoisted out of `Map` (R13).
+@CanonicalName("flint.java.util.MapEntry")
 class MapEntry(K, V)
 {
     private K key_;

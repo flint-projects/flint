@@ -29,6 +29,7 @@
  */
 module flint.java.util.arrays;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.util.comparator : Comparator, compareNatural, stableSort;
 import flint.java.util.list : List;
 import flint.java.util.abstractlist : AbstractList;
@@ -36,6 +37,7 @@ import flint.java.util.arraylist : ImmutableList, checkIndex;
 
 @safe:
 
+@CanonicalName("flint.java.util.Arrays")
 struct Arrays
 {
     /// A fixed-size list of `elements`: `set` writes through; adding or removing throws.
@@ -89,4 +91,3 @@ private final class FixedList(T) : AbstractList!T
             stableSort(items, &c.compare);
     }
 }
-

@@ -1,5 +1,6 @@
 module flint.java.util.rawcollection;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 
 @safe:
@@ -8,6 +9,7 @@ import flint.engine.aot.any : Any;
 // Erased views (ADR-030 section 5)
 
 /// The erased view every collection offers, for descriptor-driven engines.
+@CanonicalName("flint.java.util.RawCollection")
 interface RawCollection
 {
     /// How many elements.

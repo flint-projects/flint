@@ -1,9 +1,11 @@
 module flint.java.util.rawmap;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 
 @safe:
 
+@CanonicalName("flint.java.util.RawMap")
 interface RawMap
 {
     /// How many entries.
@@ -23,4 +25,3 @@ interface RawMap
     /// The value type's canonical name.
     string valueTypeName();
 }
-

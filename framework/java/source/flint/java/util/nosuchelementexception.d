@@ -31,7 +31,8 @@
  */
 module flint.java.util.nosuchelementexception;
 
-import flint.java.lang : RuntimeException;
+import flint.engine.aot.name : CanonicalName, typeNameOf;
+import flint.java.lang.runtimeexception : CanonicalRuntimeName, RuntimeException;
 
 @safe:
 
@@ -41,8 +42,11 @@ Thrown when an element is requested and there is none: `Optional.get`, `Iterator
 A message-only construction leaves the cause open for one `initCause`; the cause constructor initializes it,
 even to null (R8).
 +/
+@CanonicalName("flint.java.util.NoSuchElementException")
 class NoSuchElementException : RuntimeException
 {
+    mixin CanonicalRuntimeName;
+
     /// The detail message, with a cause that can still be initialized.
     this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {

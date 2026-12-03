@@ -29,13 +29,17 @@
  */
 module flint.java.util.concurrentmodificationexception;
 
-import flint.java.lang : RuntimeException;
+import flint.engine.aot.name : CanonicalName, typeNameOf;
+import flint.java.lang.runtimeexception : CanonicalRuntimeName, RuntimeException;
 
 @safe:
 
 /// Thrown when a collection changes while it is being iterated.
+@CanonicalName("flint.java.util.ConcurrentModificationException")
 class ConcurrentModificationException : RuntimeException
 {
+    mixin CanonicalRuntimeName;
+
     /// The detail message, with a cause that can still be initialized.
     this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
@@ -54,4 +58,3 @@ class ConcurrentModificationException : RuntimeException
         this(message, cast(Throwable) null, file, line);
     }
 }
-

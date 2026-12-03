@@ -29,6 +29,7 @@
  */
 module flint.java.util.optional;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : NullPointerException, javaEquals, javaHashCode, valueOf;
 import flint.java.util.stream : Stream;
 import flint.java.util.nosuchelementexception : NoSuchElementException;
@@ -40,6 +41,7 @@ import flint.java.util.objects : Objects;
 // Optional (R5)
 
 /// Java's `Optional`: a value that may be absent.
+@CanonicalName("flint.java.util.Optional")
 struct Optional(T)
 {
     /// Descriptor hooks: an optional of `T` (flint.engine.aot.descriptor).

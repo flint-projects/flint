@@ -29,6 +29,7 @@
  */
 module flint.java.util.list;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.util.comparator : Comparator;
 import flint.java.util.collection : Collection;
 import flint.java.util.arraylist : ArrayList, ImmutableList, isListInterface;
@@ -36,6 +37,7 @@ import flint.java.util.collections : Collections;
 
 @safe:
 
+@CanonicalName("flint.java.util.List")
 interface List(T) : Collection!T
 {
     /// The element at `index`. Throws `IndexOutOfBoundsException`.

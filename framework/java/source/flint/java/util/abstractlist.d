@@ -29,6 +29,7 @@
  */
 module flint.java.util.abstractlist;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : IllegalStateException, IndexOutOfBoundsException, UnsupportedOperationException, javaEquals, javaHashCode, valueOf;
 import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.iterator : Iterator;
@@ -39,6 +40,7 @@ import flint.java.util.arraylist : ArrayList;
 
 @safe:
 
+@CanonicalName("flint.java.util.AbstractList")
 abstract class AbstractList(T) : AbstractCollection!T, List!T
 {
     /// Java's `get`.
