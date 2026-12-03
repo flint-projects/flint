@@ -32,6 +32,8 @@ var languageTables = map[string]string{
 	"jtree/jtree.go:classKinds":      "the javac tree's class-declaration kinds",
 	"jtree/jtree.go:primitive":       "Java's primitive type keywords",
 	"ir/types.go:primSig":            "the JVM's primitive descriptor letters (JVMS 4.3.2)",
+	"ir/nulls.go:NullsPass":          "the nulls pass's declaration (its inputs and outputs)",
+	"ir/order.go:OrderPass":          "the order pass's declaration (its inputs and outputs)",
 	"ir/lower.go:jprims":             "the JVM's primitive descriptor letters and their Java keywords (JVMS 4.3.2)",
 	"ir/lower.go:boxes":              "JLS 5.1.7's boxing conversions, by descriptor",
 	"ir/convert.go:ConvertPass":      "the convert pass's declaration (its inputs and outputs)",

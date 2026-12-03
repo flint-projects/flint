@@ -91,6 +91,9 @@ func (o *operators) expr(n *Node) *Node {
 // translator reads that as B4's unary minus over a B2 literal, except for int.min and long.min (B2 alone).
 func (o *operators) literal(n *Node) *Node {
 	tag(n, "B2")
+	if n.T == sigString && folded(n) {
+		tag(n, "B19") // javac's parser joined `"a" + "b"` into one literal; the translator concatenates them
+	}
 	if (n.T == "I" || n.T == "J") && strings.HasPrefix(n.C, "-") && n.C != "-2147483648" &&
 		n.C != "-9223372036854775808" {
 		text := n.C
@@ -104,6 +107,28 @@ func (o *operators) literal(n *Node) *Node {
 	return n
 }
 
+// folded reports whether a string literal's source is longer than the literal itself can be written: javac's parser
+// folds a concatenation of string literals into one literal with the concatenation's span. Each UTF-16 unit is
+// counted at its shortest Java spelling (an escape for a quote, a backslash or a control character); a literal
+// spelled with longer escapes than needed reads as folded too.
+func folded(n *Node) bool {
+	units, ok := StringUnits(n.C)
+	s := span(n)
+	if !ok || s < 0 {
+		return false
+	}
+	least := 2
+	for _, u := range units {
+		switch {
+		case u == '"' || u == '\\' || u < 0x20:
+			least += 2
+		default:
+			least++
+		}
+	}
+	return s > least
+}
+
 func (o *operators) unary(n *Node) *Node {
 	x := n.X
 	switch n.Op {
@@ -112,24 +137,7 @@ func (o *operators) unary(n *Node) *Node {
 		if x.T != "Z" {
 			return o.refuse(n, Refuse("!", "on %s", x.T))
 		}
-		// the translator writes !(x !is null) of a variable as x is null
-		if x.Parens > 0 {
-			var subject *Node
-			switch {
-			case x.K == "SliceIsNull" && x.Neg:
-				subject = x.X
-			case x.K == "Is" && x.Neg && x.R.K == "Lit" && x.R.T == sigNull && x.R.Parens == 0:
-				subject = x.L
-			}
-			if subject != nil && simpleText(subject) {
-				x.Neg = false
-				x.Parens = n.Parens
-				x.Rules = append(x.Rules, n.Rules...)
-				sortRules(x.Rules)
-				return x
-			}
-		}
-		return n
+		return notNull(n)
 	case "-", "+":
 		tag(n, "B4")
 		if !isNumeric(x.T) {
@@ -148,6 +156,28 @@ func (o *operators) unary(n *Node) *Node {
 		return n
 	}
 	return o.refuse(n, Refuse("unary "+n.Op, ""))
+}
+
+// notNull is `!(x !is null)` of a variable, which the translator writes as `x is null`.
+func notNull(n *Node) *Node {
+	x := n.X
+	if x.Parens > 0 {
+		var subject *Node
+		switch {
+		case x.K == "SliceIsNull" && x.Neg:
+			subject = x.X
+		case x.K == "Is" && x.Neg && x.R.K == "Lit" && x.R.T == sigNull && x.R.Parens == 0:
+			subject = x.L
+		}
+		if subject != nil && simpleText(subject) {
+			x.Neg = false
+			x.Parens = n.Parens
+			x.Rules = append(x.Rules, n.Rules...)
+			sortRules(x.Rules)
+			return x
+		}
+	}
+	return n
 }
 
 // simpleText reports whether an operand prints without a space: a variable the translator writes as one word.

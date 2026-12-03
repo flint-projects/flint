@@ -410,7 +410,11 @@ func (e *typeEnv) Bound(receiver, name string) ([]*body.Callee, error) {
 	if len(e.u.Bindings) == 0 {
 		return nil, nil
 	}
-	owner := e.bindingOwner(receiver)
+	return e.boundOwner(e.bindingOwner(receiver), name)
+}
+
+// boundOwner are the engine bindings of owner's methods named name.
+func (e *typeEnv) boundOwner(owner, name string) ([]*body.Callee, error) {
 	prefix := owner + "#" + name + "("
 	var out []*body.Callee
 	for key, b := range e.u.Bindings {

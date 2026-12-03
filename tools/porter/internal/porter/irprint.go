@@ -863,11 +863,16 @@ func (p *Printer) bareExpr(n *ir.Node, scope *locals) dexpr {
 		}
 		return dexpr{head + "(" + p.args(n.Args, scope) + ")", true}
 	case "DCall":
+		if n.Text != "" {
+			return dexpr{p.template(n, scope), true}
+		}
 		head := n.Callee
 		if n.Recv != nil {
 			head = parenOf(x(n.Recv)) + "." + head
 		}
 		return dexpr{head + "(" + p.args(n.Args, scope) + ")", true}
+	case "DMember":
+		return dexpr{parenOf(x(n.X)) + "." + n.DName, true}
 	case "Access":
 		callee := n.Callee
 		if callee == "" {
@@ -967,6 +972,27 @@ func (p *Printer) bareExpr(n *ir.Node, scope *locals) dexpr {
 	}
 	printFail(n, "no D expression form")
 	return dexpr{}
+}
+
+// template is an engine binding's call (B12): its template with $N the N-th argument (parenthesized unless it is an
+// atom or already starts with one) and $0 the receiver.
+func (p *Printer) template(n *ir.Node, scope *locals) string {
+	text := n.Text
+	for i := len(n.Args) - 1; i >= 0; i-- { // $10 before $1
+		a := p.expr(n.Args[i], scope)
+		arg := a.text
+		if !a.atom && !strings.HasPrefix(arg, "(") {
+			arg = "(" + arg + ")"
+		}
+		text = strings.ReplaceAll(text, "$"+strconv.Itoa(i+1), arg)
+	}
+	if strings.Contains(text, "$0") {
+		if n.Recv == nil {
+			printFail(n, "a binding naming its receiver ($0) without one")
+		}
+		text = strings.ReplaceAll(text, "$0", parenOf(p.expr(n.Recv, scope)))
+	}
+	return text
 }
 
 // dTypeOf is a type-naming node's D spelling.

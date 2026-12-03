@@ -3,15 +3,33 @@
 
 package ir
 
+import (
+	"strconv"
+	"strings"
+
+	"flint/tools/porter/internal/tables"
+)
+
 // CallsName is the calls pass's name.
 const CallsName = "calls"
 
-// CallsPass is L10 (compiler-ir.md 2.1). B4 builds its B3 part: names and fields spelled in D. A local or parameter
-// reads by its D name (the control pass names it); a field of the class names its D storage (R24's name_), bare
-// unless a local of that D name hides it; a static of another type is spelled through its row; an array variable's
-// length is `cast(int) a.length` (R26: a null D array is empty). Calls, object creation and the other reference
-// forms are B5's: until then they are refused with the rule that will take them.
-var CallsPass = &Pass{Name: CallsName, Version: 1, Stage: StageJL, Needs: []string{"fir", "operators"},
+// CallsPass is L10 (compiler-ir.md 2.1, 1.10). B4 built its B3 part: a local or parameter reads by its D name (the
+// control pass names it); a field of the class names its D storage (R24's name_), bare unless a local of that D name
+// hides it; a static of another type is spelled through its row; an array variable's length is `cast(int) a.length`
+// (R26: a null D array is empty).
+//
+// B5 adds the calls. javac's resolved method (the call's sym) is mapped to its D target through the declaration facts
+// (Decls.Callee): a method of the class, a mapped member of another type through its row, or an engine binding;
+// javac's symbol owner says whether it is inherited (B30), so no supertype is walked and no overload is chosen again
+// (B12, B34). A call through a class reference is B22 (nulls places its check), on a call's result B29 (order gives
+// the receiver a temporary), on a String variable B21 or B24, on an array clone() B31's dup; `super.m()` is B34;
+// `new` (B12) and `throw new` (B11) take the constructor javac chose; a constructor's this(...) or super(...) is B23,
+// with R8's file and line for a Throwable; `Objects.requireNonNull` as a statement, and a String or array guard
+// `if (x == null) throw new NullPointerException(...)`, are B18; a field of another object of the class is B26; a
+// field of a supertype named without its type is B30, and a static of another type named so is B34; `instanceof`
+// gets its D type (B25; nulls lowers it). The arguments are checked in the invocation context (JLS 5.3, I2) as the D
+// parameters take them.
+var CallsPass = &Pass{Name: CallsName, Version: 2, Stage: StageJL, Needs: []string{"fir", "operators"},
 	Gives: []string{"calls"}, After: []string{OperatorsName}, Run: func(s *State) error {
 		decls := s.decls()
 		eachCode(s.Corpus, func(cd code) { callsCode(cd, decls) })
@@ -19,14 +37,73 @@ var CallsPass = &Pass{Name: CallsName, Version: 1, Stage: StageJL, Needs: []stri
 	}}
 
 func callsCode(cd code, decls Decls) {
+	c := &calls{cd: cd, decls: decls, thrown: map[*Node]bool{}, statementForm: map[*Node]bool{}}
+	for _, root := range codeRoots(cd.member) {
+		Walk(*root, "", func(_ string, n *Node) bool {
+			switch n.K {
+			case "Throw":
+				if n.X != nil && n.X.K == "New" {
+					c.thrown[n.X] = true // `throw new X(...)` is B11's form, not B12's object creation
+				}
+			case "ExprStmt":
+				if requireNonNull(n.X) {
+					c.statementForm[n.X] = true
+				} else if n.X.K == "Assign" && requireNonNull(n.X.Rhs) {
+					c.statementForm[n.X.Rhs] = true
+				}
+			}
+			return n.K != "Refused"
+		})
+	}
 	names := &scopes{decls: decls, cd: cd}
-	names.walk(func(n *Node, sc *scopes) *Node { return callsExpr(cd, decls, n, sc) })
+	names.walk(func(n *Node, sc *scopes) *Node { return c.expr(n, sc) })
+	if m := cd.member; (m.K == "Method" || m.K == "Init") && m.Body != nil {
+		c.statements(m.Body)
+	}
+}
+
+type calls struct {
+	cd    code
+	decls Decls
+	// thrown are the objects `throw new` creates; statementForm are the Objects.requireNonNull calls B18 lowers as
+	// statements (calls's statement walk takes them after the expressions).
+	thrown        map[*Node]bool
+	statementForm map[*Node]bool
 }
 
 func callsRefuse(n *Node, r *Refusal) *Node { return refused(n, r, CallsName) }
 
-// callsExpr lowers one expression, children first, with the locals visible where it stands.
-func callsExpr(cd code, decls Decls, n *Node, sc *scopes) *Node {
+// localClass reports whether a member symbol's owner is a local or anonymous class (javac's binary name Outer$1Name).
+func localClass(sym string) bool {
+	owner := symOwner(sym)
+	for i := 0; i+1 < len(owner); i++ {
+		if owner[i] == '$' && owner[i+1] >= '0' && owner[i+1] <= '9' {
+			return true
+		}
+	}
+	return false
+}
+
+// refusedBelow reports whether a node's operands hold a refusal at any depth.
+func refusedBelow(n *Node) bool {
+	for _, ch := range n.Children() {
+		if holdsRefusal(ch.Node) {
+			return true
+		}
+	}
+	return false
+}
+
+// keep is a refusal of a form B5's passes keep (no rule takes it yet), as Refuse is B4's.
+func keep(form, format string, args ...any) *Refusal {
+	r := Refuse(form, format, args...)
+	r.Slice = "B5"
+	return r
+}
+
+// expr lowers one expression, children first, with the locals visible where it stands.
+func (c *calls) expr(n *Node, sc *scopes) *Node {
+	cd, decls := c.cd, c.decls
 	target := sc.targets[n]
 	switch n.K {
 	case "Local":
@@ -35,7 +112,7 @@ func callsExpr(cd code, decls Decls, n *Node, sc *scopes) *Node {
 		}
 	case "This":
 		if n.Depth > 0 {
-			return callsRefuse(n, Defer("B5", "B30", "outer instance", "this of an enclosing class (R13)"))
+			return callsRefuse(n, Defer("B6", "R13", "outer instance", "this of an enclosing class (R13)"))
 		}
 		if cd.member.K == "Method" && contains(cd.member.Mods, "static") {
 			return callsRefuse(n, Refuse("this in a static member", ""))
@@ -51,23 +128,30 @@ func callsExpr(cd code, decls Decls, n *Node, sc *scopes) *Node {
 			return n
 		}
 		if !(x.K == "Local" || (x.K == "GetField" && x.Recv != nil && x.Recv.K == "This" && x.Recv.Depth == 0) ||
-			(x.K == "GetStatic" && own(cd.owner, x.Sym))) {
+			(x.K == "GetField" && contains(x.Rules, "B26")) || (x.K == "GetStatic" && own(cd.owner, x.Sym))) {
 			return callsRefuse(n, Refuse("field access", "length of a %s", x.K))
 		}
 		tag(n, "B3")
 		addAdapted(cd, "R26") // a null array's length is 0 in D, NullPointerException in Java
+	case "Call", "New", "InstanceOf":
+		if n.K == "New" && localClass(n.Sym) {
+			// a local class's: control refuses its declaration (B6), so nothing may still name its constructor
+			return callsRefuse(n, Defer("B6", "R13", "local class", "new %s", n.T))
+		}
+		if refusedBelow(n) {
+			return n // an operand's operand is refused: the first refusal is that one
+		}
+	}
+	switch n.K {
 	case "Call":
-		if n.Dispatch == "super" {
-			return callsRefuse(n, Defer("B5", "B34", "call on super", "%s", n.Sym))
+		if c.statementForm[n] {
+			return n // Objects.requireNonNull as a statement: the statement walk lowers it (B18)
 		}
-		return callsRefuse(n, Defer("B5", "B12", "call", "%s", n.Sym))
+		return c.call(n)
 	case "New":
-		if n.Decl != nil {
-			return callsRefuse(n, Defer("B6", "R13", "anonymous class", "%s", n.T))
-		}
-		return callsRefuse(n, Defer("B5", "B12", "new", "%s", n.T))
+		return c.newObject(n)
 	case "InstanceOf":
-		return callsRefuse(n, Defer("B5", "B25", "instanceof", "%s", n.Type))
+		return c.instanceOf(n)
 	case "ArrayGet":
 		return callsRefuse(n, Defer("B6", "B31", "array access", ""))
 	case "NewArray":
@@ -77,12 +161,13 @@ func callsExpr(cd code, decls Decls, n *Node, sc *scopes) *Node {
 	case "SwitchExpr":
 		return callsRefuse(n, Defer("B6", "B15", "switch expression", ""))
 	case "ClassLit":
-		return callsRefuse(n, Defer("B5", "R4", "class literal", "%s", n.Type))
+		return callsRefuse(n, Defer("B3", "R4", "class literal", "%s", n.Type))
 	}
 	return n
 }
 
-// field is B3's read or write of a field of this object.
+// field is B3's read or write of a field of this object, B30's read of a supertype's, and B26's read of a field of
+// another object of the class.
 func field(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
 	recv := n.Recv
 	if recv.K == "Refused" {
@@ -92,16 +177,14 @@ func field(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
 		recv.Rules = without(recv.Rules, "B3") // the field's read is the B3 form, not its receiver
 	}
 	if recv.K != "This" {
-		if recv.K == "Local" && own(cd.owner, n.Sym) {
-			return callsRefuse(n, Defer("B5", "B26", "field of another object", "%s", symName(n.Sym)))
-		}
-		return callsRefuse(n, Defer("B5", "B22", "field of a reference", "%s", symName(n.Sym)))
+		return otherField(cd, decls, n, target)
 	}
 	if recv.Depth > 0 {
-		return callsRefuse(n, Defer("B5", "B30", "inherited or outer field", "%s of an enclosing class", symName(n.Sym)))
+		return callsRefuse(n, Defer("B6", "R13", "inherited or outer field", "%s of an enclosing class",
+			symName(n.Sym)))
 	}
 	if !own(cd.owner, n.Sym) {
-		return callsRefuse(n, Defer("B5", "B30", "inherited or outer field", "%s", symName(n.Sym)))
+		return inheritedField(cd, decls, n, sc, target)
 	}
 	f, r := decls.Field(cd.owner, n.Sym)
 	if r != nil {
@@ -120,21 +203,112 @@ func field(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
 		tag(n, "B3")
 	}
 	n.DName = f.DName
-	// `this.key = key`: a local of the field's D name hides it, so the field keeps `this.`; otherwise it is bare
-	recv.Implicit = !sc.visible(f.DName)
-	if !recv.Implicit && len(recv.P) != 2 {
-		recv.P = append([]int(nil), n.P...)
-	}
+	hideThis(n, recv, sc, f.DName)
 	return n
 }
 
-// static is B3's read of a static field: the class's own by its D name, another type's through its row. A static
-// of another type named without its type (a static import, an inherited or outer constant) is B30's or B34's.
-func static(cd code, decls Decls, n *Node, target bool) *Node {
-	if !own(cd.owner, n.Sym) && span(n) == len(symName(n.Sym)) {
-		return callsRefuse(n, Defer("B5", "B30", "inherited or outer field", "%s", symName(n.Sym)))
+// typeSig is a Type's own class type as a signature.
+func typeSig(t *Node) string {
+	return "L" + strings.ReplaceAll(strings.TrimPrefix(t.Sym, "T:"), ".", "/") + ";"
+}
+
+// hideThis: `this.key = key`: a local of the field's D name hides it, so the field keeps `this.`; otherwise it is
+// bare.
+func hideThis(n, recv *Node, sc *scopes, d string) {
+	recv.Implicit = !sc.visible(d)
+	if !recv.Implicit && len(recv.P) != 2 {
+		recv.P = append([]int(nil), n.P...)
+	}
+}
+
+// inheritedField is B30: a supertype's field the class names without its type (javac's owner is the supertype), read
+// through its mapped D member; Java may write it, the D port of the supertype may not let it (R24).
+func inheritedField(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
+	if target {
+		return callsRefuse(n, keep("inherited field write", "%s", symName(n.Sym)))
+	}
+	f, r := decls.Inherited(cd.owner, n.Sym)
+	if r != nil {
+		return callsRefuse(n, r)
+	}
+	for _, imp := range f.Imports {
+		addImportEntry(cd.owner, imp)
+	}
+	if !n.Implicit {
+		tag(n, "B3", "B30")
+	}
+	n.DName = f.DName
+	hideThis(n, n.Recv, sc, f.DName)
+	return n
+}
+
+// otherField is B26: a field of another object of the class (`other.x` in equals), read through its D storage. nulls
+// decides its check (Java throws NullPointerException for a null object).
+func otherField(cd code, decls Decls, n *Node, target bool) *Node {
+	recv := n.Recv
+	if target {
+		return callsRefuse(n, keep("assignment target", "a field of another object"))
+	}
+	if !variable(recv) && !(recv.K == "GetField" && contains(recv.Rules, "B26")) {
+		return callsRefuse(n, keep("field access", "of a %s", recv.K))
+	}
+	if recv.Parens > 0 || recv.T != typeSig(cd.owner) || !own(cd.owner, n.Sym) {
+		// a field of another class's object: its D storage is that class's fact (B3)
+		return callsRefuse(n, Defer("B3", "B22", "field of a reference", "%s", symName(n.Sym)))
 	}
 	f, r := decls.Field(cd.owner, n.Sym)
+	if r != nil {
+		return callsRefuse(n, r)
+	}
+	if f.Static {
+		return callsRefuse(n, keep("static field through a reference", "%s", symName(n.Sym)))
+	}
+	for _, imp := range f.Imports {
+		addImportEntry(cd.owner, imp)
+	}
+	tag(n, "B3", "B26")
+	n.DName = f.DName
+	return n
+}
+
+// static is B3's read of a static field: the class's own by its D name, another type's through its row. A static of
+// another type named without its type is B30's when a supertype declares it, else B34's (a static import, an outer
+// or interface constant javac resolved), spelled through its row.
+func static(cd code, decls Decls, n *Node, target bool) *Node {
+	var f *FieldFact
+	var r *Refusal
+	rules := []string{"B3"}
+	if !own(cd.owner, n.Sym) && span(n) == len(symName(n.Sym)) {
+		if target {
+			return callsRefuse(n, keep("inherited field write", "%s", symName(n.Sym)))
+		}
+		f, r = decls.Inherited(cd.owner, n.Sym)
+		switch {
+		case r == nil:
+			rules = append(rules, "B30")
+			n.DName = f.DName
+		case r.Form == "inherited or outer field":
+			f, r = decls.Field(cd.owner, n.Sym)
+			rules = append(rules, "B34")
+		}
+		if r != nil {
+			return callsRefuse(n, r)
+		}
+		for _, imp := range f.Imports {
+			addImportEntry(cd.owner, imp)
+		}
+		if !n.Implicit {
+			tag(n, rules...)
+		}
+		if n.DName == "" {
+			n.Callee = f.Callee
+			if n.Callee == "" {
+				n.DName = f.DName
+			}
+		}
+		return n
+	}
+	f, r = decls.Field(cd.owner, n.Sym)
 	if r != nil {
 		return callsRefuse(n, r)
 	}
@@ -150,7 +324,7 @@ func static(cd code, decls Decls, n *Node, target bool) *Node {
 		addImportEntry(cd.owner, imp)
 	}
 	if !target && !n.Implicit {
-		tag(n, "B3")
+		tag(n, rules...)
 	}
 	if f.Callee != "" {
 		n.Callee = f.Callee
@@ -158,6 +332,639 @@ func static(cd code, decls Decls, n *Node, target bool) *Node {
 		n.DName = f.DName
 	}
 	return n
+}
+
+// ---- calls ----
+
+// unqualified reports whether a static call is written without its type (a sibling's, a static import's, an outer
+// type's): its source text starts with the method's name. javac's tree keeps the qualifier only as a span.
+func unqualified(n *Node) bool {
+	name := symName(n.Sym)
+	if len(n.P) != 2 || n.P[0] < 0 {
+		return false
+	}
+	if len(n.Args) == 0 {
+		return n.P[1]-n.P[0] == len(name)+2
+	}
+	a := n.Args[0]
+	return len(a.P) == 2 && a.P[0]-n.P[0] == len(name)+1
+}
+
+// receiverVariable reports whether a call's receiver is a variable the translator reads as one (B22, B21): a local
+// or parameter, a field of this object or a supertype's, a field of another object of the class, or a static of
+// the class named without its type; written without parentheses.
+func receiverVariable(cd code, r *Node) bool {
+	if r.Parens > 0 {
+		return false
+	}
+	switch r.K {
+	case "Local":
+		return true
+	case "GetField":
+		return (r.Recv != nil && r.Recv.K == "This" && r.Recv.Depth == 0) || contains(r.Rules, "B26")
+	case "GetStatic":
+		return own(cd.owner, r.Sym) && span(r) == len(symName(r.Sym))
+	}
+	return false
+}
+
+// call lowers a Call javac resolved (B12): the shape follows its receiver.
+func (c *calls) call(n *Node) *Node {
+	if len(n.TypeArgs) > 0 {
+		return callsRefuse(n, Defer("B7", "R27", "explicit type arguments", "%s", n.Sym))
+	}
+	if strings.HasPrefix(n.Sym, "M:java.util.Objects.requireNonNull(") && n.Recv == nil && !unqualified(n) {
+		return callsRefuse(n, keep("Objects.requireNonNull as an expression", ""))
+	}
+	if n.Dispatch == "super" {
+		return c.superCall(n)
+	}
+	recv := n.Recv
+	switch {
+	case recv == nil, recv.K == "This" && recv.Depth == 0:
+		return c.ownOrStatic(n)
+	case recv.K == "This":
+		return callsRefuse(n, Defer("B6", "R13", "outer instance", "a method of an enclosing instance (R13)"))
+	case recv.K == "DCall" && recv.Sym != "", recv.K == "Access":
+		return c.chained(n)
+	case receiverVariable(c.cd, recv):
+		return c.referenceCall(n, false)
+	case recv.K == "GetStatic":
+		return c.referenceCall(n, true) // B34: javac reads Type.FIELD.m() as a call on another type's static
+	}
+	what := recv.K
+	if recv.Parens > 0 {
+		what = "parenthesized expression"
+	}
+	return callsRefuse(n, keep("call on "+what, "%s", symName(n.Sym)))
+}
+
+// callee asks the facts for a call's D target; an engine binding is lowered here when the receiver's shape admits
+// one (the receiver is the class, a type, or a variable).
+func (c *calls) callee(n *Node, recvType string) (*CalleeFact, *Node) {
+	f, r := c.decls.Callee(c.cd.owner, n.Sym, recvType)
+	if r != nil {
+		return nil, callsRefuse(n, r)
+	}
+	if f.Varargs || n.Varargs {
+		return nil, callsRefuse(n, Defer("B3", "R7", "varargs call", "%s (R7's variadic facade)", symName(n.Sym)))
+	}
+	for _, imp := range f.Imports {
+		addImportEntry(c.cd.owner, imp)
+	}
+	return f, nil
+}
+
+// ownOrStatic is a call of the class's own method or a supertype's (unqualified or through this: B12, B30), a
+// static method of another type (B12; B34 when named without its type), or an engine binding.
+func (c *calls) ownOrStatic(n *Node) *Node {
+	recv := "" // a static named with its type
+	if n.Recv != nil || unqualified(n) {
+		recv = "this" // named without a type, or through this: the class's own or a supertype's (B30)
+	}
+	f, refusal := c.callee(n, recv)
+	if refusal != nil {
+		return refusal
+	}
+	if f.Template != "" {
+		return c.bound(n, f)
+	}
+	if !f.Static && c.cd.member.K == "Method" && contains(c.cd.member.Mods, "static") {
+		return callsRefuse(n, keep("instance method from a static member", "%s", symName(n.Sym)))
+	}
+	args, b34, r := c.arguments(n, f)
+	if r != nil {
+		return r
+	}
+	rules := []string{"B12"}
+	switch {
+	case f.Inherited:
+		rules = append(rules, "B30")
+	case n.Recv == nil && !own(c.cd.owner, n.Sym) && unqualified(n):
+		rules = append(rules, "B34") // javac's static import or outer type's static, named without its type
+	}
+	if b34 {
+		rules = append(rules, "B34")
+	}
+	var out *Node
+	if f.Access != "" {
+		out = &Node{K: "Access", Sym: n.Sym, Callee: f.Access, Args: args}
+	} else {
+		out = &Node{K: "DCall", Sym: n.Sym, Callee: f.D, Args: args}
+	}
+	return lowered(n, out, rules...)
+}
+
+// lowered gives a call's replacement the call's type, position and parentheses.
+func lowered(n, out *Node, rules ...string) *Node {
+	out.T, out.P, out.Implicit = n.T, n.P, n.Implicit
+	tag(out, rules...)
+	return keepParens(n, out)
+}
+
+// referenceCall is a call through a class reference held in a variable (B22; nulls places Java's
+// NullPointerException check), a String variable's isEmpty, equals and length (B21, B24), an array's clone (B31),
+// or an engine binding keyed by the receiver's type.
+func (c *calls) referenceCall(n *Node, typedStatic bool) *Node {
+	recv := n.Recv
+	name := symName(n.Sym)
+	if recv.K == "GetField" && recv.T == sigObject && !contains(recv.Rules, "B26") && isAny(c.cd, c.decls, recv) {
+		return callsRefuse(n, keep("call on an R23 Any", "%s", name))
+	}
+	switch {
+	case isArray(recv.T):
+		if name == "clone" && len(n.Args) == 0 && !typedStatic {
+			// B31: a copy of the elements; a null D slice copies to null where Java throws (R26)
+			addAdapted(c.cd, "R26")
+			return lowered(n, &Node{K: "Dup", X: recv}, "B12", "B31")
+		}
+		return callsRefuse(n, keep("array method", "%s", name))
+	case recv.T == sigString:
+		if !typedStatic {
+			if out := c.stringCall(n); out != nil {
+				return out
+			}
+		}
+		return callsRefuse(n, keep("instance call on a reference", "%s of String", name))
+	case !classType(recv.T):
+		return callsRefuse(n, keep("instance call on a reference", "%s of %s", name, recv.T))
+	}
+	f, refusal := c.callee(n, recv.T)
+	if refusal != nil {
+		return refusal
+	}
+	if f.Template != "" {
+		return c.bound(n, f)
+	}
+	if f.Static {
+		return callsRefuse(n, keep("static method through a reference", "%s", name))
+	}
+	args, b34, r := c.arguments(n, f)
+	if r != nil {
+		return r
+	}
+	rules := []string{"B12", "B22"}
+	if typedStatic || b34 {
+		rules = append(rules, "B34")
+	}
+	var out *Node
+	if f.Access != "" {
+		out = &Node{K: "Access", Sym: n.Sym, Callee: f.Access, Recv: recv, Args: args}
+	} else {
+		out = &Node{K: "DCall", Sym: n.Sym, Callee: f.D, Recv: recv, Args: args}
+	}
+	return lowered(n, out, rules...)
+}
+
+// stringCall is B21 (isEmpty, equals of a String) and B24 (length, in UTF-16 units) on a String variable. A D string
+// can't be null apart from empty, so Java's NullPointerException for a null receiver is R26's difference.
+func (c *calls) stringCall(n *Node) *Node {
+	recv := n.Recv
+	switch {
+	case n.Sym == "M:java.lang.String.length()I":
+		addAdapted(c.cd, "R26")
+		addImport(c.cd.owner, "javaLength", "flint.java.internal.integers")
+		call := &Node{K: "DCall", Callee: "javaLength", Args: []*Node{recv}, T: "I", Implicit: true}
+		return lowered(n, &Node{K: "Cast", Kind: "narrow", Type: "I", DType: "int", X: call}, "B12", "B24")
+	case n.Sym == "M:java.lang.String.isEmpty()Z":
+		addAdapted(c.cd, "R26")
+		length := &Node{K: "DMember", X: recv, DName: "length", T: "I", Implicit: true}
+		zero := &Node{K: "Lit", T: "I", C: "0", Implicit: true}
+		return lowered(n, &Node{K: "Binary", Op: "==", OpType: "I", L: length, R: zero}, "B12", "B21")
+	case n.Sym == "M:java.lang.String.equals(Ljava/lang/Object;)Z" && len(n.Args) == 1 && n.Args[0].T == sigString:
+		addAdapted(c.cd, "R26")
+		return lowered(n, &Node{K: "Binary", Op: "==", OpType: sigString, L: recv, R: n.Args[0]}, "B12", "B21")
+	}
+	return nil
+}
+
+// chained is B29: a call on a call's result. order moves the receiver call in front of the statement into a
+// temporary (it must be the statement's first effect), and nulls checks the temporary.
+func (c *calls) chained(n *Node) *Node {
+	recv := n.Recv
+	if !classType(recv.T) {
+		return callsRefuse(n, keep("chained call", "on %s", recv.T))
+	}
+	f, refusal := c.callee(n, recv.T)
+	if refusal != nil {
+		return refusal
+	}
+	if f.Template != "" {
+		return callsRefuse(n, keep("engine binding", "%s on a call's result", symName(n.Sym)))
+	}
+	if f.Static {
+		return callsRefuse(n, keep("unknown method", "%s is static", symName(n.Sym)))
+	}
+	args, b34, r := c.arguments(n, f)
+	if r != nil {
+		return r
+	}
+	rules := []string{"B12", "B29"}
+	if b34 {
+		rules = append(rules, "B34")
+	}
+	var out *Node
+	if f.Access != "" {
+		out = &Node{K: "Access", Sym: n.Sym, Callee: f.Access, Recv: recv, Args: args}
+	} else {
+		out = &Node{K: "DCall", Sym: n.Sym, Callee: f.D, Recv: recv, Args: args}
+	}
+	return lowered(n, out, rules...)
+}
+
+// superCall is B34: `super.m(args)` calls the superclass method javac resolved without dynamic dispatch, D's
+// `super.m(args)`. A default method of an interface (`I.super.m()`), a static method, an R28 forwarder or a binding
+// is refused.
+func (c *calls) superCall(n *Node) *Node {
+	if n.Recv == nil || n.Recv.K != "This" || n.Recv.T != c.cd.owner.Super {
+		return callsRefuse(n, keep("call on super", "%s", symName(n.Sym)))
+	}
+	if c.cd.member.K == "Method" && contains(c.cd.member.Mods, "static") {
+		return callsRefuse(n, Refuse("this in a static member", ""))
+	}
+	f, refusal := c.callee(n, n.Recv.T)
+	if refusal != nil {
+		return refusal
+	}
+	if f.Static || f.Access != "" || f.Template != "" {
+		return callsRefuse(n, keep("call on super", "%s", symName(n.Sym)))
+	}
+	args, _, r := c.arguments(n, f) // a reference widened is B34's, as the call is
+	if r != nil {
+		return r
+	}
+	super := &Node{K: "DSym", Callee: "super", T: n.Recv.T, Implicit: true}
+	return lowered(n, &Node{K: "DCall", Sym: n.Sym, Callee: f.D, Recv: super, Args: args}, "B12", "B34")
+}
+
+// bound is B12 through an engine binding (docs/spring/phase2/jdk-engines.md): the binding's template takes the
+// arguments as $1..$N; the Java receiver is evaluated only when the template names it as $0.
+func (c *calls) bound(n *Node, f *CalleeFact) *Node {
+	args, _, r := c.arguments(n, f)
+	if r != nil {
+		return r
+	}
+	out := &Node{K: "DCall", Sym: n.Sym, Callee: f.D, Text: f.Template, Args: args}
+	if strings.Contains(f.Template, "$0") {
+		switch recv := n.Recv; {
+		case recv == nil || recv.K == "This":
+			if c.cd.member.K == "Method" && contains(c.cd.member.Mods, "static") {
+				return callsRefuse(n, keep("engine binding", "%s names the receiver ($0) in a static member",
+					symName(n.Sym)))
+			}
+			out.Recv = &Node{K: "DSym", Callee: "this", T: typeSig(c.cd.owner),
+				Implicit: true}
+		case recv.K == "Local":
+			out.Recv = copyNode(recv) // the translator names a local receiver by its D name, as no read
+			out.Recv.Rules = nil
+		default:
+			if !classType(recv.T) || isAny(c.cd, c.decls, recv) {
+				return callsRefuse(n, keep("engine binding", "%s names the receiver ($0) of a %s",
+					symName(n.Sym), recv.T))
+			}
+			out.Recv = recv
+		}
+	}
+	return lowered(n, out, "B12")
+}
+
+// newObject is a `new X(args)` of the constructor javac chose (B12; B11 when thrown).
+func (c *calls) newObject(n *Node) *Node {
+	switch {
+	case n.Decl != nil:
+		return callsRefuse(n, Defer("B6", "R13", "anonymous class", "%s", n.T))
+	case n.Outer != nil:
+		return callsRefuse(n, Defer("B6", "R13", "inner class creation", "%s", n.T))
+	case strings.Contains(n.T, "<"):
+		return callsRefuse(n, Defer("B7", "R27", "generic type", "new %s", n.T))
+	}
+	f, refusal := c.callee(n, "")
+	if refusal != nil {
+		return refusal
+	}
+	args, b34, r := c.arguments(n, f)
+	if r != nil {
+		return r
+	}
+	n.Args, n.DType = args, f.D
+	if !c.thrown[n] {
+		tag(n, "B12")
+	}
+	if b34 {
+		tag(n, "B34")
+	}
+	return n
+}
+
+// instanceOf is B25's D type: `x instanceof T` on a class reference variable; nulls lowers it to D's dynamic cast.
+func (c *calls) instanceOf(n *Node) *Node {
+	x := n.X
+	if !receiverVariable(c.cd, x) || !classType(x.T) || isAny(c.cd, c.decls, x) {
+		return callsRefuse(n, keep("instanceof", "of a %s %s", x.K, x.T))
+	}
+	if !classType(n.Type) {
+		return callsRefuse(n, keep("instanceof", "a %s", n.Type))
+	}
+	if strings.Contains(n.Type, "<") {
+		return callsRefuse(n, Defer("B7", "R27", "generic type", "instanceof %s", n.Type))
+	}
+	d, imports, r := c.decls.TypeD(c.cd.owner, n.Type)
+	if r != nil {
+		return callsRefuse(n, r)
+	}
+	for _, imp := range imports {
+		addImportEntry(c.cd.owner, imp)
+	}
+	n.DType = d
+	if n.Var != nil {
+		n.Var.DType = d
+	}
+	tag(n, "B25")
+	return n
+}
+
+// ---- the invocation context (JLS 5.3, I2) ----
+
+// arguments checks each argument against the D parameter it passes to, as the D callee takes it: identity,
+// primitive widening, null to a class reference (R26: never to a String), an array to its supertypes; a class
+// reference widened to a supertype (no conversion javac wrote) is B34's (javac's choice where the source can't tell).
+func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
+	if len(f.Params) != len(n.Args) {
+		return nil, false, callsRefuse(n, keep("unresolved call", "%s with %d arguments for %d parameters",
+			symName(n.Sym), len(n.Args), len(f.Params)))
+	}
+	b34 := false
+	unknown := false
+	for _, p := range f.Params {
+		unknown = unknown || p == "?"
+	}
+	for i, a := range n.Args {
+		p := f.Params[i]
+		at := unconv(a).T
+		switch {
+		case strings.ReplaceAll(at, "$", "/") == strings.ReplaceAll(p, "$", "/"): // a nested class by either name
+		case p == "?":
+			if isPrim(at) || isAny(c.cd, c.decls, unconv(a)) {
+				return nil, false, callsRefuse(a, keep("conversion", "%s to an unresolved parameter", at))
+			}
+		case at == sigNull:
+			if p == sigString {
+				return nil, false, callsRefuse(a, keep("null String", "R26: a null String argument"))
+			}
+			if isPrim(p) {
+				return nil, false, callsRefuse(a, keep("conversion", "null to %s", p))
+			}
+		case isNumeric(at) && isNumeric(p) && widens(at, p):
+		case isArray(at) && arrayWidens(at, p):
+		case classType(at) && classType(p) && !isAny(c.cd, c.decls, unconv(a)) && !unknown && boxes[at] == "":
+			b34 = true // the argument passes as the subtype it is; D converts a derived class reference implicitly
+		default:
+			return nil, false, callsRefuse(a, keep("conversion", "%s to %s in argument", at, p))
+		}
+	}
+	return n.Args, b34, nil
+}
+
+// widens is JLS 5.1.2's primitive widening.
+func widens(from, to string) bool {
+	order := map[string]int{"B": 1, "S": 2, "I": 3, "J": 4, "F": 5, "D": 6}
+	switch {
+	case from == to:
+		return true
+	case from == "C":
+		return to == "I" || to == "J" || to == "F" || to == "D"
+	case to == "C" || from == "Z" || to == "Z":
+		return false
+	case from == "S" && to == "B":
+		return false
+	}
+	return order[from] < order[to]
+}
+
+// arraySupertype reports whether every array type widens to a reference type (JLS 4.10.3, 5.1.5;
+// api/compiler/java-object.json's arraySupertypes).
+func arraySupertype(sig string) bool {
+	return strings.HasPrefix(sig, "L") && strings.HasSuffix(sig, ";") &&
+		tables.ArraySupertype(strings.ReplaceAll(sig[1:len(sig)-1], "/", "."))
+}
+
+// arrayWidens is JLS 5.1.5's widening reference conversion from an array type: to Object, Cloneable and
+// Serializable, and from SC[] to TC[] when SC widens to TC as a reference type (a primitive element only to itself).
+func arrayWidens(a, p string) bool {
+	switch {
+	case arraySupertype(p):
+		return true
+	case !isArray(p):
+		return false
+	}
+	ae, pe := a[1:], p[1:]
+	if isPrim(ae) || isPrim(pe) {
+		return ae == pe
+	}
+	return ae == pe || (isArray(ae) && arrayWidens(ae, pe)) || pe == sigObject
+}
+
+// ---- statements: B18's forms and B23 ----
+
+// requireNonNull reports whether an expression is `Objects.requireNonNull(x)` or `(x, message)` of a local or
+// parameter, written with its type: B18's statement form.
+func requireNonNull(n *Node) bool {
+	if n == nil || n.K != "Call" || n.Recv != nil || !strings.HasPrefix(n.Sym, "M:java.util.Objects.requireNonNull(") ||
+		unqualified(n) || len(n.Args) < 1 || len(n.Args) > 2 {
+		return false
+	}
+	return n.Args[0].K == "Local" && n.Args[0].Parens == 0
+}
+
+// statements lowers B18's and B23's statements in a block, in place.
+func (c *calls) statements(b *Node) {
+	switch b.K {
+	case "Block":
+		var out []*Node
+		for _, s := range b.Stmts {
+			out = append(out, c.statement(s)...)
+		}
+		b.Stmts = out
+	default:
+		for _, ch := range b.Children() {
+			if spec := Spec(ch.Node.K); spec != nil && spec.Category == Stmt {
+				b.setChild(ch, c.nested(ch.Node))
+			}
+		}
+	}
+}
+
+// nested is an if's, loop's or else's body: one statement, or a block when it became several.
+func (c *calls) nested(s *Node) *Node {
+	if s.K == "Block" {
+		c.statements(s)
+		return s
+	}
+	list := c.statement(s)
+	if len(list) == 1 {
+		return list[0]
+	}
+	return &Node{K: "Block", Stmts: list, Implicit: true, By: CallsName}
+}
+
+func (c *calls) statement(s *Node) []*Node {
+	switch s.K {
+	case "ExprStmt":
+		if c.statementForm[s.X] {
+			return c.requireNonNullStmt(s, s.X, nil)
+		}
+		if s.X.K == "Assign" && c.statementForm[s.X.Rhs] {
+			return c.requireNonNullStmt(s, s.X.Rhs, s.X)
+		}
+	case "If":
+		if c.nullGuard(s) {
+			return []*Node{gone(s)}
+		}
+	case "CtorCall":
+		return []*Node{c.delegation(s)}
+	case "Block":
+		c.statements(s)
+		return []*Node{s}
+	}
+	c.statements(s)
+	return []*Node{s}
+}
+
+// requireNonNullStmt is B18's statement form: `Objects.requireNonNull(x[, "message"])`, alone or assigned. A class
+// reference is checked and NullPointerException thrown as Java does (R8); a D string or array cannot be null apart
+// from empty, so the check goes and the row cites R26.
+func (c *calls) requireNonNullStmt(s, call, assign *Node) []*Node {
+	x := call.Args[0]
+	var message []*Node
+	if len(call.Args) == 2 {
+		m := call.Args[1]
+		if m.K != "Lit" || m.T != sigString || contains(m.Rules, "B19") {
+			return []*Node{refused(s, keep("requireNonNull message", "not a string literal"), CallsName)}
+		}
+		message = []*Node{m}
+	}
+	var out []*Node
+	switch {
+	case x.T == sigString || isArray(x.T):
+		addAdapted(c.cd, "R26")
+		if assign == nil {
+			return []*Node{gone(s)}
+		}
+	case classType(x.T):
+		sym := "M:java.lang.NullPointerException.<init>()V"
+		if len(message) == 1 {
+			sym = "M:java.lang.NullPointerException.<init>(Ljava/lang/String;)V"
+		}
+		f, r := c.decls.Callee(c.cd.owner, sym, "")
+		if r != nil {
+			return []*Node{refused(s, r, CallsName)}
+		}
+		for _, imp := range f.Imports {
+			addImportEntry(c.cd.owner, imp)
+		}
+		null := &Node{K: "Lit", T: sigNull, Implicit: true}
+		// R8's NullPointerException family is pure: what the translator writes, `throw new NullPointerException(...)`
+		npe := &Node{K: "DNew", Callee: f.D, Args: message, T: "Ljava/lang/NullPointerException;", Implicit: true}
+		throw := &Node{K: "Throw", X: npe, Implicit: true, By: CallsName}
+		check := &Node{K: "If", Cond: &Node{K: "Is", L: copyNode(x), R: null, T: "Z", Implicit: true}, Then: throw,
+			P: s.P, Implicit: s.Implicit, By: CallsName}
+		tag(check, "B18")
+		out = append(out, check)
+	default:
+		return []*Node{refused(s, keep("null check", "of %s", x.T), CallsName)}
+	}
+	if assign != nil {
+		assign.Rhs = keepParens(call, x)
+		tag(assign, "B18")
+		out = append(out, s)
+	}
+	return out
+}
+
+// gone is what stands for a statement B18 drops: nothing, carrying the rule.
+func gone(s *Node) *Node {
+	e := &Node{K: "Empty", P: s.P, Implicit: s.Implicit, By: CallsName}
+	tag(e, "B18")
+	return e
+}
+
+// nullGuard is B18's if form: `if (x == null) throw new NullPointerException("...");` of a String or array local
+// or parameter, which R26 drops (a null D slice is empty).
+func (c *calls) nullGuard(s *Node) bool {
+	cond := s.Cond
+	if s.Else != nil || cond.K != "SliceIsNull" || cond.Neg || cond.X.K != "Local" || cond.X.Parens > 0 ||
+		len(cond.P) != 2 || len(cond.X.P) != 2 || cond.X.P[0] != cond.P[0] {
+		return false // `x == null`, x first
+	}
+	body := s.Then
+	if body.K == "Block" && len(body.Stmts) == 1 {
+		body = body.Stmts[0]
+	}
+	if body.K != "Throw" || body.X == nil || body.X.K != "New" ||
+		!strings.HasPrefix(body.X.Sym, "M:java.lang.NullPointerException.<init>(") {
+		return false
+	}
+	for _, a := range body.X.Args {
+		if a.K != "Lit" || a.T != sigString || contains(a.Rules, "B19") {
+			return false
+		}
+	}
+	addAdapted(c.cd, "R26")
+	return true
+}
+
+// delegation is B23: a constructor's this(...) or super(...) of the constructor javac chose. A Throwable's base
+// takes R8's file and line among Java's arguments, javac's implicit super() included (`super(file, line)`); any
+// other implicit super() is control's.
+func (c *calls) delegation(s *Node) *Node {
+	if s.Implicit && !(s.Kind == "super" && len(s.Args) == 0 && c.decls.Throwable(c.cd.owner)) {
+		return s // javac's implicit super(): D's implicit one (control drops it)
+	}
+	// a Throwable's implicit super() is its base's R8 constructor: super(file, line)
+	if refusedChild(s) {
+		return s
+	}
+	if c.cd.member.K != "Method" || c.cd.member.Role != "ctor" || s.Outer != nil {
+		return refused(s, keep("explicit constructor invocation", "%s", s.Kind), CallsName)
+	}
+	f, r := c.decls.Delegation(c.cd.owner, s.Sym, s.Kind == "this", len(s.Args))
+	if r != nil {
+		return refused(s, r, CallsName)
+	}
+	if f.Varargs {
+		return refused(s, Defer("B3", "R7", "varargs call", "%s (R7's variadic facade)", s.Kind), CallsName)
+	}
+	for _, imp := range f.Imports {
+		addImportEntry(c.cd.owner, imp)
+	}
+	probe := &Node{K: "Call", Sym: s.Sym, Args: s.Args}
+	args, b34, refusal := c.arguments(probe, f)
+	if refusal != nil {
+		return refusal
+	}
+	if b34 {
+		tag(s, "B34")
+	}
+	if len(f.Complete) > 0 {
+		var out []*Node
+		for _, item := range f.Complete {
+			if i, err := strconv.Atoi(strings.TrimPrefix(item, "$")); err == nil && strings.HasPrefix(item, "$") &&
+				i >= 1 && i <= len(args) {
+				out = append(out, args[i-1])
+				continue
+			}
+			t := map[string]string{"file": sigString, "line": "I"}[item]
+			if t == "" {
+				t = sigNull
+			}
+			out = append(out, &Node{K: "DSym", Callee: item, T: t, Implicit: true})
+		}
+		args = out
+	}
+	s.Args = args
+	s.By = CallsName
+	tag(s, "B23")
+	return s
 }
 
 // addImportEntry records a NAME=symbol import on a type.
