@@ -187,7 +187,8 @@ func newModuleRule(measured int) int {
 
 // settleFromAudit applies one audit report to a package's porter probes and new budgets. `owned` holds the leaves
 // whose budget rows this run created. It returns whether anything changed and the module-record rows still listed.
-func (r *Repo) settleFromAudit(pkg, dir string, report *auditReport, owned map[string]bool) (bool, []string, error) {
+func (r *Repo) settleFromAudit(pkg, dir string, report *auditReport, owned map[string]bool,
+	porterLeaf func(string) bool) (bool, []string, error) {
 	budgets, err := loadBudgets(dir)
 	if err != nil {
 		return false, nil, err
@@ -200,6 +201,47 @@ func (r *Repo) settleFromAudit(pkg, dir string, report *auditReport, owned map[s
 	}
 	sort.Strings(leaves)
 	for _, leaf := range leaves {
+		// a lane's probes (any other name, or a "type" probe the lane wrote) only gain the porter-written leaves
+		// they now link; their budget rows are the lane's, except a porter-written leaf's missing row
+		names := make([]string, 0, len(report.Probes[leaf]))
+		for name := range report.Probes[leaf] {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			path := filepath.Join(dir, probeDirectory, leaf, name+".json")
+			if !isFile(path) || (name == probeName && generatedProbe(path)) {
+				continue
+			}
+			var undeclared []string
+			for _, profile := range []string{"O3", "Oz"} {
+				var p probeProfile
+				if raw, ok := report.Probes[leaf][name][profile]; ok && json.Unmarshal(raw, &p) == nil {
+					for violation := range p.Violations {
+						if l, ok := strings.CutPrefix(violation, "undeclared leaf "); ok {
+							undeclared = append(undeclared, l)
+						}
+					}
+				}
+			}
+			sort.Strings(undeclared)
+			grew, err := settleHandProbe(path, undeclared, porterLeaf)
+			if err != nil {
+				return false, nil, err
+			}
+			changed = changed || grew
+			if _, exists := budgets.rows[leaf]; !exists && porterLeaf(leaf) {
+				if measured, ok := report.Budgets[leaf][name]; ok && len(measured.Profiles) > 0 {
+					delta := 0
+					for _, profile := range measured.Profiles {
+						delta = max(delta, profile.IncrementalLinkedBytes)
+					}
+					owned[leaf] = true
+					budgets.set(leaf, newModuleRule(delta), newModuleRule(measured.TemplateInstances), true, "")
+					changed = true
+				}
+			}
+		}
 		probe, ok := report.Probes[leaf][probeName]
 		path := filepath.Join(dir, probeDirectory, leaf, probeName+".json")
 		if !ok || !isFile(path) {
@@ -349,6 +391,7 @@ func (p *Porter) Pipeline(opts PipelineOptions, stdout, stderr io.Writer) int {
 	if jobs <= 0 {
 		jobs = 4
 	}
+	porterLeaf := p.Repo.porterLeaves()
 	reports := make([]*PackageReport, len(names))
 	var wait sync.WaitGroup
 	gate := make(chan struct{}, jobs)
@@ -373,7 +416,7 @@ func (p *Porter) Pipeline(opts PipelineOptions, stdout, stderr io.Writer) int {
 					rep.Problems = append(rep.Problems, err.Error())
 					return
 				}
-				changed, records, err := p.Repo.settleFromAudit(name, dir, report, owned)
+				changed, records, err := p.Repo.settleFromAudit(name, dir, report, owned, porterLeaf)
 				if err != nil {
 					rep.Problems = append(rep.Problems, err.Error())
 					return
