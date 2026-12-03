@@ -2533,7 +2533,8 @@
    ],
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-locale"
    ],
    "bench": {
     "fixture": "framework/java-text/bench",

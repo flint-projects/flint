@@ -2,7 +2,22 @@
   "probes": {
     "flint.java.text": {
       "message-format": {
-        "data": [],
+        "data": [
+          "flint.java.util.internal.locale.data.base.available",
+          "flint.java.util.internal.locale.data.base.currencynames",
+          "flint.java.util.internal.locale.data.base.currencysymbols",
+          "flint.java.util.internal.locale.data.base.dates",
+          "flint.java.util.internal.locale.data.base.index",
+          "flint.java.util.internal.locale.data.base.jrecurrencynames",
+          "flint.java.util.internal.locale.data.base.jrecurrencysymbols",
+          "flint.java.util.internal.locale.data.base.jredates",
+          "flint.java.util.internal.locale.data.base.jrelocalenames",
+          "flint.java.util.internal.locale.data.base.jrenumbers",
+          "flint.java.util.internal.locale.data.base.localenames",
+          "flint.java.util.internal.locale.data.base.numbers",
+          "flint.java.util.internal.locale.data.currencies",
+          "flint.java.util.internal.locale.data.layout"
+        ],
         "leaves": [
           "flint.java.lang",
           "flint.java.text.simpledateformat",
@@ -13,14 +28,30 @@
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
           "flint.java.lang.autocloseable",
-          "flint.java.util.locale"
+          "flint.java.util.locale",
+          "flint.java.util.internal.locale.provider"
         ],
         "source": "closure/message-format.d"
       }
     },
     "flint.java.text.simpledateformat": {
       "date-format": {
-        "data": [],
+        "data": [
+          "flint.java.util.internal.locale.data.base.available",
+          "flint.java.util.internal.locale.data.base.currencynames",
+          "flint.java.util.internal.locale.data.base.currencysymbols",
+          "flint.java.util.internal.locale.data.base.dates",
+          "flint.java.util.internal.locale.data.base.index",
+          "flint.java.util.internal.locale.data.base.jrecurrencynames",
+          "flint.java.util.internal.locale.data.base.jrecurrencysymbols",
+          "flint.java.util.internal.locale.data.base.jredates",
+          "flint.java.util.internal.locale.data.base.jrelocalenames",
+          "flint.java.util.internal.locale.data.base.jrenumbers",
+          "flint.java.util.internal.locale.data.base.localenames",
+          "flint.java.util.internal.locale.data.base.numbers",
+          "flint.java.util.internal.locale.data.currencies",
+          "flint.java.util.internal.locale.data.layout"
+        ],
         "leaves": [
           "flint.java.lang",
           "flint.java.text",
@@ -36,7 +67,9 @@
           "flint.java.lang.unsupportedoperationexception",
           "flint.java.lang.autocloseable",
           "flint.java.lang.comparable",
-          "flint.java.util.locale"
+          "flint.java.util.locale",
+          "flint.java.util.internal.locale.provider",
+          "flint.java.util.internal.locale.patterns"
         ],
         "source": "closure/date-format.d"
       }
