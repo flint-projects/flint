@@ -1,38 +1,38 @@
 {
   "flint.java.time.period": {
-    "incremental_linked_bytes": 14991,
+    "incremental_linked_bytes": 15164,
     "template_instances": 1000
   },
   "flint.java.time.temporal.valuerange": {
-    "incremental_linked_bytes": 7604,
+    "incremental_linked_bytes": 9196,
     "template_instances": 968
   },
   "flint.java.time.temporal.chronofield": {
-    "incremental_linked_bytes": 3437,
+    "incremental_linked_bytes": 4524,
     "template_instances": 975
   },
   "flint.java.time.temporal.chronounit": {
-    "incremental_linked_bytes": 2548,
+    "incremental_linked_bytes": 3716,
     "template_instances": 960
   },
   "flint.java.time.yearmonth": {
-    "incremental_linked_bytes": 14309,
+    "incremental_linked_bytes": 15672,
     "template_instances": 487
   },
   "flint.java.time.monthday": {
-    "incremental_linked_bytes": 14366,
+    "incremental_linked_bytes": 14508,
     "template_instances": 484
   },
   "flint.java.time.year": {
-    "incremental_linked_bytes": 13249,
+    "incremental_linked_bytes": 14812,
     "template_instances": 489
   },
   "flint.java.time.zone.zoneoffsettransition": {
-    "incremental_linked_bytes": 17174,
+    "incremental_linked_bytes": 18900,
     "template_instances": 560
   },
   "flint.java.time.zone.zoneoffsettransitionrule": {
-    "incremental_linked_bytes": 17138,
+    "incremental_linked_bytes": 17748,
     "template_instances": 637
   },
   "flint.java.time.zone.zonerules": {

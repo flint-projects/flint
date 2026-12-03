@@ -1,6 +1,6 @@
 {
   "flint.java.nio.charset.charactercodingexception": {
-    "incremental_linked_bytes": 3806,
+    "incremental_linked_bytes": 5548,
     "template_instances": 490,
     "template_compile": "separate"
   },
@@ -15,7 +15,7 @@
     "template_compile": "separate"
   },
   "flint.java.nio.charset.codermalfunctionerror": {
-    "incremental_linked_bytes": 8294,
+    "incremental_linked_bytes": 9052,
     "template_instances": 498,
     "control": "tools/jdk-closure-controls/d-exception.d",
     "template_compile": "separate"
@@ -27,17 +27,17 @@
     "template_compile": "separate"
   },
   "flint.java.nio.charset.malformedinputexception": {
-    "incremental_linked_bytes": 6710,
+    "incremental_linked_bytes": 8060,
     "template_instances": 497,
     "template_compile": "separate"
   },
   "flint.java.nio.charset.spi.charsetprovider": {
-    "incremental_linked_bytes": 12246,
+    "incremental_linked_bytes": 13524,
     "template_instances": 524,
     "template_compile": "separate"
   },
   "flint.java.nio.charset.unmappablecharacterexception": {
-    "incremental_linked_bytes": 6746,
+    "incremental_linked_bytes": 8172,
     "template_instances": 497,
     "template_compile": "separate"
   }

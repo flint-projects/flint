@@ -24,7 +24,7 @@
     "template_compile": "separate"
   },
   "flint.java.nio.shortbuffer": {
-    "incremental_linked_bytes": 27866,
+    "incremental_linked_bytes": 27876,
     "template_instances": 581,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"

@@ -22,7 +22,7 @@
     "template_instances": 246
   },
   "flint.java.nio.channels.asynchronouscloseexception": {
-    "incremental_linked_bytes": 4581,
+    "incremental_linked_bytes": 6332,
     "template_instances": 247
   },
   "flint.java.nio.channels.bytechannel": {
@@ -40,11 +40,11 @@
     "template_instances": 246
   },
   "flint.java.nio.channels.closedbyinterruptexception": {
-    "incremental_linked_bytes": 5276,
+    "incremental_linked_bytes": 7052,
     "template_instances": 247
   },
   "flint.java.nio.channels.closedchannelexception": {
-    "incremental_linked_bytes": 3868,
+    "incremental_linked_bytes": 5612,
     "template_instances": 247
   },
   "flint.java.nio.channels.closedselectorexception": {
@@ -64,7 +64,7 @@
     "template_compile": "separate"
   },
   "flint.java.nio.channels.filelockinterruptionexception": {
-    "incremental_linked_bytes": 3903,
+    "incremental_linked_bytes": 5644,
     "template_instances": 247
   },
   "flint.java.nio.channels.gatheringbytechannel": {
@@ -90,7 +90,7 @@
     "template_compile": "separate"
   },
   "flint.java.nio.channels.interruptedbytimeoutexception": {
-    "incremental_linked_bytes": 3903,
+    "incremental_linked_bytes": 5644,
     "template_instances": 247
   },
   "flint.java.nio.channels.interruptiblechannel": {

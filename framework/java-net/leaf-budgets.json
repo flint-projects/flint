@@ -12,11 +12,11 @@
     "template_instances": 14
   },
   "flint.java.net.urldecoder": {
-    "incremental_linked_bytes": 18793,
+    "incremental_linked_bytes": 20512,
     "template_instances": 509
   },
   "flint.java.net.urlencoder": {
-    "incremental_linked_bytes": 16367,
+    "incremental_linked_bytes": 18232,
     "template_instances": 490
   }
 }
