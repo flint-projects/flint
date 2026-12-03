@@ -629,3 +629,13 @@ func TestValueTypesAreSampledWithoutNull(t *testing.T) {
 		t.Error("a null value type is replayed")
 	}
 }
+
+// TestJavaStringsEscapeWhatJavacUnescapesFirst: javac replaces \u escapes before it reads a literal, so a quote,
+// backslash, LF or CR sample is written with its ordinary escape (a recorded "LDAP\"" once ended the driver's
+// string early and the JVM refused the whole driver).
+func TestJavaStringsEscapeWhatJavacUnescapesFirst(t *testing.T) {
+	v := StringValue([]uint16{'a', '"', '\\', '\n', '\r', 0xe9})
+	if j, u := JavaValue(v, TString), `\u`; j != `"`+u+`0061\"\\\n\r`+u+`00e9"` {
+		t.Error(j)
+	}
+}

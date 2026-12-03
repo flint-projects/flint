@@ -190,3 +190,25 @@ func TestValueSamplesRunOnTemurin(t *testing.T) {
 		}
 	}
 }
+
+// TestDriverCompilesStringsWithQuotesAndLineBreaks records Integer.parseInt over samples holding a quote, a
+// backslash and line breaks on the pinned Temurin: the driver compiles and each case throws NumberFormatException.
+func TestDriverCompilesStringsWithQuotesAndLineBreaks(t *testing.T) {
+	cache := os.Getenv("FLINT_API_CACHE")
+	if cache == "" {
+		home, _ := os.UserHomeDir()
+		cache = filepath.Join(home, ".flint", "cache", "api")
+	}
+	if _, err := os.Stat(filepath.Join(cache, OracleJava, "bin", "java")); err != nil {
+		t.Skip("no pinned Temurin under " + cache)
+	}
+	p := &Porter{U: &Universe{Cache: cache, Types: map[string]*TypeEntry{}}}
+	parse := &oracleInfo{element: "java.lang.Integer#parseInt(String)", typeID: "java.lang.Integer",
+		name: "parseInt", static: true, params: []body.JType{body.TString}, returns: body.TInt}
+	parse.extra = [][]body.Value{{body.StringValue([]uint16{'1', '"'})}, {body.StringValue([]uint16{'\\', '\n', '\r'})}}
+	out, why := p.runJava([]*oracleInfo{parse}, t.TempDir(), func(string) {})
+	cases := out[parse.element]
+	if len(cases) < 2 || cases[len(cases)-1].Throws != "java.lang.NumberFormatException" {
+		t.Fatal(cases, why)
+	}
+}
