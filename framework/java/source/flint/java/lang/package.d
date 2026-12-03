@@ -37,6 +37,7 @@ public import flint.java.lang.numberformatexception : NumberFormatException;
 public import flint.java.lang.javaobject : JavaObject;
 public import flint.java.lang.objectmethods : equals, hashCode, javaEquals, javaHashCode;
 public import flint.java.lang.runnable : Runnable;
+public import flint.java.lang.runtime : Runtime;
 public import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
     JavaExceptionConstructors, RuntimeException, javaToString;
 public import flint.java.lang.string : String, decimal, doubleToString, floatToString, stringHashCode, valueOf;

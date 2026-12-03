@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,168 | 1,382 | 169 | 1,963 | 11,908 |
+| framework | openjdk@21.0.13 | 3,177 | 1,383 | 169 | 1,965 | 11,896 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -286,6 +286,15 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.io.StringWriter#flush()` | `flint.java.io.stringwriter.StringWriter.flush` | Inherits the no-op flush, preserving the stored text. |
 | framework | `java.lang.IllegalArgumentException#<init>(Throwable)` | `flint.java.lang.runtimeexception.IllegalArgumentException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.IllegalStateException#<init>(Throwable)` | `flint.java.lang.runtimeexception.IllegalStateException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
+| framework | `java.lang.Runtime#availableProcessors()` | `flint.java.lang.Runtime.availableProcessors` | The affinity mask's CPU count, at least 1; a container CPU quota is not applied (HotSpot applies cgroup limits). |
+| framework | `java.lang.Runtime#exit(int)` | `flint.java.lang.Runtime.exit` | C exit, so atexit handlers run; there are no shutdown hooks to run until addShutdownHook is ported. |
+| framework | `java.lang.Runtime#freeMemory()` | `flint.java.lang.Runtime.freeMemory` | GC.stats().freeSize. |
+| framework | `java.lang.Runtime#gc()` | `flint.java.lang.Runtime.gc` | GC.collect(), which also finalizes and clears what is unreachable. |
+| framework | `java.lang.Runtime#getRuntime()` | `flint.java.lang.Runtime.getRuntime` | A new stateless object per call (no module-level mutable state); every Runtime answers alike. |
+| framework | `java.lang.Runtime#halt(int)` | `flint.java.lang.Runtime.halt` | _exit: no handlers, no flushing. |
+| framework | `java.lang.Runtime#maxMemory()` | `flint.java.lang.Runtime.maxMemory` | long.max, as Java reports an unlimited heap: D's collector has no limit. |
+| framework | `java.lang.Runtime#runFinalization()` | `flint.java.lang.Runtime.runFinalization` | Nothing to run: D's collector finalizes during each collection. |
+| framework | `java.lang.Runtime#totalMemory()` | `flint.java.lang.Runtime.totalMemory` | GC.stats() used plus free bytes. |
 | framework | `java.lang.RuntimeException#<init>(Throwable)` | `flint.java.lang.runtimeexception.RuntimeException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.UnsupportedOperationException#<init>(Throwable)` | `flint.java.lang.unsupportedoperationexception.UnsupportedOperationException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.ref.Reference#get()` | `flint.java.lang.ref_.Reference.get` | Waits out a collection in progress (GC lock), so it must not run in a destructor. |
@@ -2677,6 +2686,7 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.NullPointerException#<init>(String)` | `flint.java.lang.nullpointerexception.NullPointerException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.lang.NumberFormatException` | `flint.java.lang.numberformatexception.NumberFormatException` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
 | `java.lang.NumberFormatException#<init>(String)` | `flint.java.lang.numberformatexception.NumberFormatException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.lang.Runtime` | `flint.java.lang.Runtime` | [R1](api-mapping.md#r1-packages-and-names) | Leaf flint.java.lang.runtime, re-exported by flint.java.lang. A hand port: the porter leaves its natives pending (a native method). The natives call flint.os.runtime (affinity processor count, exit, halt) and druntime's collector; checked by framework/java/tests/runtime_test.d (machine-dependent, so no golden). |
 | `java.lang.RuntimeException` | `flint.java.lang.runtimeexception.RuntimeException` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
 | `java.lang.RuntimeException#<init>(String)` | `flint.java.lang.runtimeexception.RuntimeException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.lang.RuntimeException#<init>(String,Throwable)` | `flint.java.lang.runtimeexception.RuntimeException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
@@ -8490,6 +8500,8 @@ These Java elements have no Flint counterpart, for the reason the category gives
 | `java.lang.Package` | `runtime-reflection` |  |
 | `java.lang.Package#**` (21 elements) | `runtime-reflection` |  |
 | `java.lang.Package.**` (0 elements) | `runtime-reflection` |  |
+| `java.lang.Runtime#load(String)` | `jvm-runtime` | JNI library loading has no Flint equivalent; native code links at build time. |
+| `java.lang.Runtime#loadLibrary(String)` | `jvm-runtime` | JNI library loading has no Flint equivalent; native code links at build time. |
 | `java.lang.SecurityManager` | `jvm-platform` |  |
 | `java.lang.SecurityManager#**` (31 elements) | `jvm-platform` |  |
 | `java.lang.SecurityManager.**` (0 elements) | `jvm-platform` |  |
@@ -12055,7 +12067,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 374 | 0 |
-| java.lang | 1,460 | 0 |
+| java.lang | 1,448 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 7 | 0 |
 | java.math | 91 | 0 |
@@ -13008,6 +13020,15 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.lang.ReflectiveOperationException#<init>(String)` | 2 | Requires the checked ReflectiveOperationException base and a cause that can be initialized later. |
 | framework | `java.lang.ReflectiveOperationException#<init>(String,Throwable)` | 2 | Requires the checked ReflectiveOperationException base and a cause initialized even when null. |
 | framework | `java.lang.ReflectiveOperationException#<init>(Throwable)` | 2 | Requires the checked ReflectiveOperationException base with a detail derived from the cause and the cause already initialized. |
+| framework | `java.lang.Runtime#addShutdownHook(Thread)` | 2 | Shutdown hooks need java.lang.Thread mapped (E3) and a process-wide hook registry run before exit, which the no-module-level-mutable-state rule leaves to a flint:os exit-hook engine not written yet. |
+| framework | `java.lang.Runtime#exec(String)` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
+| framework | `java.lang.Runtime#exec(String,String[])` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
+| framework | `java.lang.Runtime#exec(String,String[],File)` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
+| framework | `java.lang.Runtime#exec(String[])` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
+| framework | `java.lang.Runtime#exec(String[],String[])` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
+| framework | `java.lang.Runtime#exec(String[],String[],File)` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
+| framework | `java.lang.Runtime#removeShutdownHook(Thread)` | 2 | Shutdown hooks need java.lang.Thread mapped (E3) and a process-wide hook registry run before exit, which the no-module-level-mutable-state rule leaves to a flint:os exit-hook engine not written yet. |
+| framework | `java.lang.Runtime#version()` | 2 | Runtime.Version (a nested class with its own parser) is not ported yet. |
 | framework | `java.lang.String#format(String,Object...)` | 2 | The erased renderer supports %h and %H through the boxed scalar hash and the R11 virtual toHash rule. Boxed Long supports all Java date/time suffixes in Locale.ROOT and the default UTC zone. Alternative locales and zones, Date, Calendar, temporal inputs, and Formattable remain deferred. |
 | framework | `java.lang.StringBuffer#append(char[],int,int)` | 2 | Waits on the canonical IndexOutOfBoundsException leaf (#3) so the checked range throws Java's exception without importing the java.lang aggregate. |
 | framework | `java.lang.annotation.Annotation` | 2 | Runtime annotation interface waits on the RuntimeClassRef annotationType() and R22 runtime sibling contract. |
