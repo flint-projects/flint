@@ -189,6 +189,26 @@ Re-emitting after each landing maps more bases, so the yield grows with every ro
 - **`--oracle`** (which implies `--translate-bodies`) keeps a translated body only when its behaviour oracle passes. Goldens are recorded on the pinned Temurin and kept in `api/port-oracle/<upstream>-<tag>/<type>.json`. Each body gets a `@("port:oracle <element>") unittest` beside its type, and a runner executes exactly those unittests on DMD and LDC. A body without an oracle stays pending. That covers constructors, bodies that read their own object, and parameters or results the oracle can't sample or compare.
 - **`--body-yield [--json F]`** derives every deferred type of a project (`openjdk` by default) and reports translated and refused bodies by rule and by form. `F` lists each body as a tab-separated line: element, `translated`/`refused`, the rules or the refusal, and the body's shape.
 
+### The JDK lane procedure (porter-plan M5)
+
+Lanes write the bodies the translator can't, one whole type at a time, in `--unlock`'s order. Every hand-written body is checked against the pinned Temurin on DMD and LDC before it lands, exactly as translated bodies are. Run everything on venus under the measurement hold (`FLINT_MEASURE_LOCK=… python3 tools/measure_queue.py hold -- <command>`). `H` is the C helper built from this directory (`cmake -S tools/port-spring -B .flint/port-spring && cmake --build .flint/port-spring`, which gives `--bodies`), and `C` is the API cache (`~/.flint/cache/api`).
+
+1. **Choose the types.** Run `flint-porter --helper H --cache C --body-yield --unlock --json .flint/unlock.tsv`. `.flint/unlock.unlock.json` then ranks whole types under `"types"`, by how many generated bodies finishing them unlocks, with the members each lacks. `"ranking"` ranks single callees.
+2. **Emit a draft.** Run `flint-porter --helper H --cache C --emit <java.package> --translate-bodies --in-place`. The modules get every signature, every translated body, and a `// port:body <element>` region holding `assert(0, …)` for each body left to write. A draft writes no mapping rows.
+3. **Write the bodies** between `// port:body <element>` and `// port:end-body`, and nowhere else: gate (d) fails on edits outside those regions. Write the bodies of the type's whole closure, so the unlocked generated bodies translate on the next emit.
+4. **Optionally, add oracle inputs** for branches that sampling can't reach. List them under the body's `"extra"` in `api/port-oracle/openjdk-21.0.13/<type>.json`, for example `"extra": [["1024", "160", "160"]]`. A body that reads its object lists the receiver constructor's arguments first. The next run records them on Temurin and replays them. Sampling already includes every literal in the Java body, with its neighbours.
+5. **Run one command:** `flint-porter --helper H --cache C --pipeline --emit <java.package> --oracle --commit "<message>"`. It does the following:
+   - emits in place with `--strip-pending`, so unfinished bodies and their members drop out and their rows stay deferred;
+   - translates what it can;
+   - records the goldens of every translated and hand-written body on Temurin, keyed by the Java body's digest;
+   - writes a `port:oracle` unittest per body and runs those unittests on DMD and LDC;
+   - writes the rows, the closure probes and the leaf budgets;
+   - commits, then runs the package's definition of done and the structural and api gates.
+
+   A hand-written body that disagrees with Temurin stops the run with exit status 1. The modules are written without that body's replay, no mapping rows are written, and the summary's `translatedBodies.handWritten` names each body's outcome: `verified`, `no oracle: …`, or `oracle: <compiler>: <failure>`.
+
+   A body the oracle can't sample is reported `no oracle: …` and doesn't stop the run. That covers types it can't sample or compare, abstract classes whose bodies read their object, and constructors without declared observers. Such a body still needs the lane's own unittest. Without `--commit`, the command stops after the audits, so the lane can look first.
+
 `tools/port_plan.py --seed` writes `api/port-plan/<project>-<version>.json` from the mapped type rows and the hand ports' D kinds, keeping entries a lane already edited; `--check` validates the plans against the manifests and mapping rows.
 
 ## Verification

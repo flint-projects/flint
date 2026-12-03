@@ -77,9 +77,13 @@ type BodyTranslator struct {
 	// the bodies whose replay passed on DMD and LDC
 	info    map[string]*oracleInfo
 	classes map[string]*classInfo
-	replay  map[string]*replayText
-	passed  map[string]bool
-	verify  bool
+	hand    map[string]*oracleInfo // bodies lanes wrote in port:body regions
+	// HandReport is each hand-written body's outcome: "verified", "no oracle: ...", or "oracle: <failure>".
+	HandReport map[string]string
+	handDone   map[string]bool
+	replay     map[string]*replayText
+	passed     map[string]bool
+	verify     bool
 	// Outcome is every body's result in the last derivation of its type: "" when translated, else the refusal.
 	outcomeMu sync.Mutex
 	Outcome   map[string]string
@@ -105,7 +109,8 @@ type bodyFile struct {
 // NewBodyTranslator wraps a helper binary that has the --bodies mode.
 func NewBodyTranslator(helper string) *BodyTranslator {
 	return &BodyTranslator{Helper: helper, files: map[string]*bodyFile{}, refused: map[string]string{},
-		info: map[string]*oracleInfo{}, classes: map[string]*classInfo{}, kinds: map[string]bool{}, batch: map[string]*Row{}, replay: map[string]*replayText{}, passed: map[string]bool{},
+		info: map[string]*oracleInfo{}, classes: map[string]*classInfo{}, hand: map[string]*oracleInfo{},
+		HandReport: map[string]string{}, handDone: map[string]bool{}, kinds: map[string]bool{}, batch: map[string]*Row{}, replay: map[string]*replayText{}, passed: map[string]bool{},
 		Outcome: map[string]string{}, Shape: map[string]string{},
 		Forms: map[string][]string{}}
 }
@@ -840,7 +845,7 @@ func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]strin
 	probe.strip, probe.defaults, probe.generated = false, nil, nil
 	saved := ctx.scope.Used.clone()
 	declared := map[string]bool{}
-	var candidates []*sibling
+	var candidates, hand []*sibling
 	env := &typeEnv{u: ctx.u, ctx: ctx}
 	plain := func(text string, nullable bool) error {
 		rules := Rules{}
@@ -893,6 +898,11 @@ func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]strin
 		}
 		if !text.pending {
 			declared[element] = true
+			if _, filled := ctx.filled[element]; filled {
+				s := &sibling{method: m, element: element, static: has(m.Modifiers, "static")}
+				typed(s, m, str(m.Type)+str(m.Dimensions))
+				hand = append(hand, s)
+			}
 			continue
 		}
 		if plan.Methods != nil && len(plan.Methods[Signature(m)]) > 0 {
@@ -909,6 +919,11 @@ func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]strin
 		}
 		if !text.pending {
 			declared[element] = true
+			if _, filled := ctx.filled[element]; filled {
+				s := &sibling{method: c, ctor: true, element: element, returns: body.TVoid}
+				typed(s, c, "")
+				hand = append(hand, s)
+			}
 			continue
 		}
 		if computed {
@@ -919,6 +934,7 @@ func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]strin
 		candidates = append(candidates, s)
 	}
 	b.noteClass(ctx, env)
+	b.rememberHand(ctx, hand)
 	ctx.scope.Used = saved
 	if len(candidates) == 0 {
 		return nil
@@ -1220,4 +1236,73 @@ func (b *BodyTranslator) batchRow(element string) *Row {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.batch[element]
+}
+
+// rememberHand records the oracle's view of the bodies a lane wrote by hand in `port:body` regions, so --oracle
+// records and replays them as it does translated bodies (porter-plan's JDK lane procedure).
+func (b *BodyTranslator) rememberHand(ctx *context, hand []*sibling) {
+	if len(hand) == 0 {
+		return
+	}
+	path, _, err := ctx.u.Source(ctx.item.Project, ctx.item.Tag, ctx.item.Type)
+	if err != nil {
+		return
+	}
+	file, err := b.file(path)
+	if err != nil {
+		return
+	}
+	for _, s := range hand {
+		ast := file.Find(s.line(), s.name())
+		if ast == nil || s.err != nil {
+			b.mu.Lock()
+			b.hand[s.element] = &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project,
+				tag: ctx.item.Tag, hand: true, noOracle: "the signature has types the oracle can't sample"}
+			b.mu.Unlock()
+			continue
+		}
+		info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
+			name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
+			receiver: readsReceiver(ctx, ast), ctor: s.ctor, params: s.params, returns: s.returns,
+			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast)}
+		b.mu.Lock()
+		b.info[s.element] = info
+		b.hand[s.element] = info
+		b.mu.Unlock()
+	}
+}
+
+// readsReceiver is a conservative scan of a Java body: whether it may read its object (this, super, an instance
+// field of the class, or an unqualified call that isn't to a static method of the class).
+func readsReceiver(ctx *context, ast *body.Node) bool {
+	fields, statics := map[string]bool{}, map[string]bool{}
+	for _, f := range ctx.decl.Fields {
+		if !has(f.Modifiers, "static") && !ctx.javaInterface {
+			for _, d := range f.Declarators {
+				fields[d.Name] = true
+			}
+		}
+	}
+	for _, m := range ctx.decl.Methods {
+		if has(m.Modifiers, "static") {
+			statics[m.Name] = true
+		}
+	}
+	reads := false
+	ast.Walk(func(n *body.Node) bool {
+		switch n.K {
+		case "this", "super":
+			reads = true
+		case "identifier":
+			if fields[n.Text()] {
+				reads = true
+			}
+		case "method_invocation":
+			if n.Field("object") == nil && !statics[n.Field("name").Text()] {
+				reads = true
+			}
+		}
+		return !reads
+	})
+	return reads
 }

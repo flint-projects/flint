@@ -20,7 +20,7 @@ import (
 // porter writes beside the type. A body lands only if its replay passes.
 
 // OracleVersion names the sampling rules; goldens recorded under another version are recorded again.
-const OracleVersion = "flint.port-oracle/1"
+const OracleVersion = "flint.port-oracle/2"
 
 // MaxCases bounds the inputs of one body.
 const MaxCases = 48
@@ -49,7 +49,27 @@ type Golden struct {
 	// zero-argument methods a constructor body's cases call on the new object.
 	Ctor      string   `json:"ctor,omitempty"`
 	Observers []string `json:"observers,omitempty"`
-	Cases     []Case   `json:"cases"`
+	// Extra are inputs a lane adds by hand (receiver constructor arguments first, as in Case.Ctor then Case.Args):
+	// they are recorded on Temurin and replayed with the sampled ones, for branches sampling can't reach.
+	Extra [][]Value `json:"extra,omitempty"`
+	Cases []Case    `json:"cases"`
+}
+
+// HasExtra reports whether every Extra input has a recorded case.
+func (g *Golden) HasExtra() bool {
+	for _, in := range g.Extra {
+		found := false
+		for _, c := range g.Cases {
+			if strings.Join(append(append([]Value{}, c.Ctor...), c.Args...), ",") == strings.Join(in, ",") {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
 }
 
 // GoldenFile is api/port-oracle/<upstream>/<type>.json.
@@ -63,7 +83,13 @@ type GoldenFile struct {
 // Marshal writes a golden file deterministically, one case per line.
 func (g *GoldenFile) Marshal() []byte {
 	var b strings.Builder
-	q := func(s string) string { out, _ := json.Marshal(s); return string(out) }
+	q := func(s string) string {
+		var buf strings.Builder
+		e := json.NewEncoder(&buf)
+		e.SetEscapeHTML(false)
+		_ = e.Encode(s)
+		return strings.TrimSuffix(buf.String(), "\n")
+	}
 	fmt.Fprintf(&b, "{\n\"schema\":%s,\n\"java\":%s,\n\"type\":%s,\n\"bodies\":{", q(g.Schema), q(g.Java), q(g.Type))
 	keys := make([]string, 0, len(g.Bodies))
 	for k := range g.Bodies {
@@ -83,13 +109,20 @@ func (g *GoldenFile) Marshal() []byte {
 			obs, _ := json.Marshal(body.Observers)
 			fmt.Fprintf(&b, "\"observers\":%s,", obs)
 		}
+		if len(body.Extra) > 0 {
+			extra, _ := json.Marshal(body.Extra)
+			fmt.Fprintf(&b, "\"extra\":%s,", extra)
+		}
 		b.WriteString("\"cases\":[")
 		for j, c := range body.Cases {
 			if j > 0 {
 				b.WriteString(",")
 			}
-			line, _ := json.Marshal(c)
-			b.WriteString("\n" + string(line))
+			var line strings.Builder
+			e := json.NewEncoder(&line)
+			e.SetEscapeHTML(false)
+			_ = e.Encode(c)
+			b.WriteString("\n" + strings.TrimSuffix(line.String(), "\n"))
 		}
 		b.WriteString("\n]}")
 	}
@@ -195,11 +228,14 @@ func Samples(t JType) []Value {
 
 // Inputs are a body's sampled argument lists: every combination when there are few, else a deterministic sample
 // seeded by the element (each value of each parameter still appears).
-func Inputs(element string, params []JType) [][]Value {
+func Inputs(element string, params []JType, literals ...map[string][]Value) [][]Value {
 	pools := make([][]Value, len(params))
 	total := 1
 	for i, p := range params {
 		pools[i] = Samples(p)
+		for _, l := range literals {
+			pools[i] = merge(pools[i], l[poolKey(p)])
+		}
 		if len(pools[i]) == 0 {
 			return nil
 		}
@@ -765,4 +801,76 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	}
 	b.WriteString("}")
 	return b.String(), nil
+}
+
+func poolKey(t JType) string {
+	if t.Kind == Str {
+		return "String"
+	}
+	return t.Name
+}
+
+func merge(pool, extra []Value) []Value {
+	seen := map[Value]bool{}
+	for _, v := range pool {
+		seen[v] = true
+	}
+	for _, v := range extra {
+		if !seen[v] {
+			seen[v] = true
+			pool = append(pool, v)
+		}
+	}
+	return pool
+}
+
+// Literals are a Java body's own constants as samples, so the cases reach its branches (`case 1024:`, `x == '-'`):
+// each integral literal with its neighbours, as int and long; each char and String literal.
+func Literals(ast *Node) map[string][]Value {
+	out := map[string][]Value{}
+	if ast == nil {
+		return out
+	}
+	add := func(kind string, v Value) {
+		for _, x := range out[kind] {
+			if x == v {
+				return
+			}
+		}
+		out[kind] = append(out[kind], v)
+	}
+	ast.Walk(func(n *Node) bool {
+		switch n.K {
+		case "decimal_integer_literal", "hex_integer_literal", "octal_integer_literal", "binary_integer_literal":
+			v, long, err := integral(n.Text())
+			if err != nil {
+				return true
+			}
+			for _, x := range []int64{v - 1, v, v + 1} {
+				if !long && x >= math.MinInt32 && x <= math.MaxInt32 {
+					add("int", strconv.FormatInt(x, 10))
+					if x >= -32768 && x <= 32767 {
+						add("short", strconv.FormatInt(x, 10))
+					}
+					if x >= -128 && x <= 127 {
+						add("byte", strconv.FormatInt(x, 10))
+					}
+				}
+				add("long", strconv.FormatInt(x, 10))
+			}
+		case "character_literal":
+			if u, err := charValue(n.Text()); err == nil {
+				add("char", strconv.Itoa(int(u)))
+			}
+		case "string_literal":
+			text := n.Text()
+			if !strings.HasPrefix(text, `"""`) && len(text) <= 42 {
+				if units, err := javaString(text[1 : len(text)-1]); err == nil {
+					add("String", StringValue(units))
+				}
+			}
+		}
+		return true
+	})
+	return out
 }

@@ -377,6 +377,14 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error: the skeletons do not compile; nothing written")
 		return 1
 	}
+	status := 0
+	if opts.Oracle {
+		if failed := p.U.Bodies.HandFailures(); len(failed) > 0 {
+			// the modules are still written, without the failing replays, so the lane can fix the bodies
+			fmt.Fprintln(stderr, "error: hand-written bodies disagree with Temurin: "+strings.Join(failed, ", "))
+			status = 1
+		}
+	}
 	if opts.InPlace {
 		var refused []string
 		for place, text := range result.Files {
@@ -387,7 +395,9 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 				panic(err)
 			}
 		}
-		if !opts.StripPending {
+		if status != 0 {
+			fmt.Fprintln(stderr, "note: no mapping rows are written until every hand-written body passes its oracle")
+		} else if !opts.StripPending {
 			fmt.Fprintln(stderr, "note: a draft writes no mapping rows; emit with --strip-pending once the bodies are "+
 				"written (only that output lands)")
 		} else {
@@ -403,7 +413,7 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 		if len(refused) > 0 {
 			fmt.Fprintln(stderr, "warning: hand rows left alone: "+strings.Join(refused, ", "))
 		}
-		return 0
+		return status
 	}
 	for place, text := range result.Files {
 		rel, err := filepath.Rel(p.U.Root, place.Path)
@@ -428,7 +438,7 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 			panic(err)
 		}
 	}
-	return 0
+	return status
 }
 
 func sortedStringKeys(m map[string]string) []string {
@@ -730,7 +740,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			}
 		}
 		if pipeline {
-			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs,
+			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs, Oracle: oracle,
 				Commit: commitMessage}, stdout, stderr)
 		}
 		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
