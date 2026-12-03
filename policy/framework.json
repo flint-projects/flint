@@ -1195,6 +1195,9 @@
   "java-nio-buffers": {
    "directory": "framework/java-nio-buffers",
    "module": "flint.java.nio.bytebuffer",
+   "also": [
+    "flint.java.nio.mappedbytebuffer"
+   ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
@@ -1211,7 +1214,8 @@
     "edit_source": "framework/java-nio-buffers/source/flint/java/nio/bytebuffer.d"
    },
    "java_types": [
-    "java.nio.ByteBuffer"
+    "java.nio.ByteBuffer",
+    "java.nio.MappedByteBuffer"
    ],
    "provisional": [
     "dmd_cold_seconds",
