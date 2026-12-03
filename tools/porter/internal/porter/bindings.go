@@ -4,6 +4,7 @@
 package porter
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -20,27 +21,42 @@ import (
 // translator resolves such a call like a mapped callee (B12), importing the bound D module, so a body that only
 // lacked the binding translates and the oracle checks it like any other.
 //
-// Schema flint.engine-bindings/1: {"bindings": {"<internal Java method id>": {"d", "module", "args", "throws",
-// "note"}}}.
+// Schema flint.engine-bindings/2 (docs/spring/phase2/compiler-ir.md section 3, schema
+// api/compiler/schema/engine-bindings-2.json): {"bindings": {"<internal Java method id>": {"d", "module", "args",
+// "result", "throws", "receiver", "status", "prose", "note"}}}.
 //   - "module" is one D module of the tree; "d" is a function it declares, by its name or fully qualified
 //     (`flint.os.file.closeFile`), or a member of a type it declares (`WeakHandle.refersTo`), or a literal the call
 //     becomes (`true`, `null`).
-//   - "args" is the D argument list: `$N` is the N-th Java argument, counted from 1, and `$0` is the Java receiver
-//     (`this` for an unqualified call), with literals, `cast(T) item`, and names or calls of what the module declares
-//     (`LocaleId.of($1)`). "" passes nothing. A receiver the template doesn't name is never evaluated: bindings fit
-//     JDK-internal singletons such as Unsafe's U, static helpers, and per-object engines through $0
-//     (`java.lang.Object#wait()` -> `monitorWait($0)`).
-//   - "throws" lists what the engine function throws; a binding that throws makes the body not nothrow.
-// A row whose module or function the tree lacks, or whose "args" is prose rather than a template, is refused with
-// that reason, so a body never calls a function that doesn't exist.
+//   - "args" is the D argument list, one item each: "$N" is the N-th Java argument, counted from 1, and "$0" the Java
+//     receiver (`this` for an unqualified call); a literal (true, false, null, a number, {"long": N}, a string);
+//     {"cast": T, "of": item}; {"call": name, "args": [...]} or {"name": name} of what the module declares
+//     (`LocaleId.of($1)`); {"field": name}, a field of the receiver. A receiver the arguments don't name is never
+//     evaluated: bindings fit JDK-internal singletons such as Unsafe's U, static helpers, and per-object engines
+//     through $0 (`java.lang.Object#wait()` -> `monitorWait($0)`).
+//   - "throws" lists what the engine function throws ({"when", "java", "message", "before", "text"}); a binding
+//     that throws makes the body not nothrow. "result" says how the engine's value becomes Java's.
+//   - "status": "doc" marks a row v2 can't express: it documents the engine call ("prose" keeps v1's words), and
+//     nothing translates through it.
+// The porter translates through the forms v1's templates had ($N, literals, casts, names and calls); a row with a
+// field argument or a "result" waits for the calls pass (Phase B, B5). A row whose module or function the tree lacks
+// is refused with that reason, so a body never calls a function that doesn't exist.
 
 // Binding is one engine binding row.
 type Binding struct {
-	D      string            `json:"d"`
-	Module string            `json:"module"`
-	Args   string            `json:"args"`
-	Throws map[string]string `json:"throws"`
-	Note   string            `json:"note"`
+	D        string            `json:"d"`
+	Module   string            `json:"module"`
+	Items    []json.RawMessage `json:"args"`
+	Result   json.RawMessage   `json:"result"`
+	Throws   []json.RawMessage `json:"throws"`
+	Receiver string            `json:"receiver"`
+	Status   string            `json:"status"`
+	Prose    string            `json:"prose"`
+	V1Args   string            `json:"v1Args"`
+	Note     string            `json:"note"`
+	// Args is the row's argument list as D text over $N ("" passes nothing), and Waits why the porter doesn't
+	// translate through the row yet ("" when it does); LoadBindings sets both.
+	Args  string `json:"-"`
+	Waits string `json:"-"`
 }
 
 // LoadBindings reads the binding table; a missing file is an empty table.
@@ -53,13 +69,120 @@ func LoadBindings(path string) map[string]*Binding {
 		Schema   string              `json:"schema"`
 		Bindings map[string]*Binding `json:"bindings"`
 	}
-	if err := json.Unmarshal(raw, &file); err != nil {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&file); err != nil {
 		panic(fmt.Sprintf("%s: %v", path, err))
 	}
-	if file.Schema != "flint.engine-bindings/1" {
-		panic(fmt.Sprintf("%s: schema %q, want flint.engine-bindings/1", path, file.Schema))
+	if file.Schema != "flint.engine-bindings/2" {
+		panic(fmt.Sprintf("%s: schema %q, want flint.engine-bindings/2", path, file.Schema))
+	}
+	for key, b := range file.Bindings {
+		if err := b.compile(); err != nil {
+			panic(fmt.Sprintf("%s: %s: %v", path, key, err))
+		}
 	}
 	return file.Bindings
+}
+
+// compile writes a row's argument items as D text and says what the porter doesn't translate yet.
+func (b *Binding) compile() error {
+	switch b.Status {
+	case "":
+	case "doc":
+		b.Waits = "it documents the engine call only (status doc): " + b.Prose
+		return nil
+	default:
+		return fmt.Errorf("status %q is not doc", b.Status)
+	}
+	if len(b.Result) > 0 {
+		b.Waits = "its result rule waits for the calls pass (B5)"
+	}
+	if b.Receiver != "" {
+		b.Waits = "its receiver rule waits for the calls pass (B5)"
+	}
+	items := make([]string, len(b.Items))
+	for i, raw := range b.Items {
+		text, waits, err := bindingItem(raw)
+		if err != nil {
+			return err
+		}
+		if waits != "" {
+			b.Waits = waits
+		}
+		items[i] = text
+	}
+	b.Args = strings.Join(items, ", ")
+	return nil
+}
+
+// bindingItem is one argument item as D text; waits is set for a form the porter doesn't translate yet.
+func bindingItem(raw json.RawMessage) (text, waits string, err error) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
+		return "", "", err
+	}
+	switch x := v.(type) {
+	case nil:
+		return "null", "", nil
+	case bool:
+		return strconv.FormatBool(x), "", nil
+	case json.Number:
+		if _, err := strconv.ParseInt(string(x), 10, 64); err != nil {
+			return "", "", fmt.Errorf("argument %s is not an integer", x)
+		}
+		return string(x), "", nil
+	case string:
+		if bindingPlaceholderRe.MatchString(x) {
+			return x, "", nil
+		}
+		return strconv.Quote(x), "", nil
+	case map[string]any:
+		var item struct {
+			Long  *json.Number      `json:"long"`
+			Cast  string            `json:"cast"`
+			Of    json.RawMessage   `json:"of"`
+			Call  string            `json:"call"`
+			Args  []json.RawMessage `json:"args"`
+			Name  string            `json:"name"`
+			Field string            `json:"field"`
+		}
+		d := json.NewDecoder(bytes.NewReader(raw))
+		d.DisallowUnknownFields()
+		d.UseNumber()
+		if err := d.Decode(&item); err != nil {
+			return "", "", fmt.Errorf("argument %s: %v", raw, err)
+		}
+		switch {
+		case item.Long != nil:
+			return string(*item.Long) + "L", "", nil
+		case item.Cast != "":
+			inner, waits, err := bindingItem(item.Of)
+			return "cast(" + item.Cast + ") " + inner, waits, err
+		case item.Call != "":
+			var parts []string
+			waits := ""
+			for _, a := range item.Args {
+				t, w, err := bindingItem(a)
+				if err != nil {
+					return "", "", err
+				}
+				if w != "" {
+					waits = w
+				}
+				parts = append(parts, t)
+			}
+			return item.Call + "(" + strings.Join(parts, ", ") + ")", waits, nil
+		case item.Name != "":
+			return item.Name, "", nil
+		case item.Field != "":
+			return item.Field, "its argument {\"field\": \"" + item.Field + "\"} reads the receiver's field, which " +
+				"the calls pass (B5) translates", nil
+		}
+	}
+	return "", "", fmt.Errorf("argument %s is not an argument item", raw)
 }
 
 var (
@@ -119,6 +242,9 @@ func javaOfD(d string) body.JType {
 // builds its call template. javaType spells a Java type name of a cast in D (with its import).
 func resolveBinding(key string, b *Binding, source func(string) string, javaType func(string) (string, error)) (
 	*resolvedBinding, error) {
+	if b.Waits != "" {
+		return nil, fmt.Errorf("engine binding %s: %s", key, b.Waits)
+	}
 	if !bindingModuleRe.MatchString(b.Module) {
 		return nil, fmt.Errorf("engine binding %s: module %q is not one D module", key, b.Module)
 	}
