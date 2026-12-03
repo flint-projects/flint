@@ -1,5 +1,9 @@
 {
   "source": "closure/file_already_exists.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.io.ioexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.nio.file.filesystemexception"
+  ],
   "data": []
 }

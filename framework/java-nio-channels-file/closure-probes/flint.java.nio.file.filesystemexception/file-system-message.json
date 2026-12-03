@@ -1,5 +1,8 @@
 {
   "source": "closure/file_system_message.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.io.ioexception",
+    "flint.java.lang.runtimeexception"
+  ],
   "data": []
 }

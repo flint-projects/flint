@@ -4,5 +4,9 @@
     "template_instances": 630,
     "control": "framework/java-nio-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
+  },
+  "flint.java.nio.mappedbytebuffer": {
+    "incremental_linked_bytes": 33902,
+    "template_instances": 109
   }
 }
