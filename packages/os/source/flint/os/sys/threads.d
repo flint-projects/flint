@@ -92,14 +92,19 @@ private struct LaunchBlock
 
 /// Register the calling low-level thread with druntime and run its module thread-local constructors, so callbacks
 /// may use the GC and thread-local state as on any D thread. Once only: druntime cannot attach a thread again after
-/// `detachAfterCallbacks`.
+/// `detachAfterCallbacks`. Collections stay off while it registers: thread_attachThis allocates the thread's druntime
+/// object before the thread is in druntime's list, so a concurrent collection could free it.
 // SAFETY: The calling thread is a running low-level thread not yet known to druntime; thread_attachThis registers it.
 @trusted package(flint.os) void attachForCallbacks() nothrow
 {
+    import core.memory : GC;
     import core.thread.osthread : thread_attachThis;
 
     try
     {
+        GC.disable();
+        scope (exit)
+            GC.enable();
         thread_attachThis();
         rt_moduleTlsCtor();
     }

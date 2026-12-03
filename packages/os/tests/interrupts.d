@@ -287,4 +287,51 @@ version (Posix)
         assert(active.sa_handler == &foreignAction);
         assert(ignoring(SIGINT));
     }
+
+    private shared uint attached;
+    private shared bool stopAllocating;
+
+    // One low-level thread's life as the interrupt coordinator lives it: register with druntime, then leave.
+    private void attachAndLeave(int, ulong) @safe nothrow
+    {
+        import flint.os.sys.threads : attachForCallbacks, detachAfterCallbacks;
+
+        attachForCallbacks();
+        atomicOp!"+="(attached, 1U);
+        detachAfterCallbacks();
+    }
+
+    // The interrupt coordinator registers with druntime from its own unregistered thread (`attachForCallbacks`).
+    // Before the guard, thread_attachThis allocated the thread's druntime object while a collection another thread's
+    // allocations started could free it before the thread was in druntime's list (a crash in thread_attachThis).
+    @("the interrupt coordinator's thread registers with druntime safely while another thread allocates")
+    unittest
+    {
+        import flint.os.sys.threads : CoordinatorLaunch, joinLowLevel, startLowLevel;
+        import std.conv : to;
+        import std.process : environment;
+
+        const rounds = environment.get("FLINT_OS_ATTACH_ROUNDS", "500").to!uint;
+        atomicStore(stopAllocating, false);
+        auto allocator = new Thread(() {
+            ubyte[][16] live;
+            size_t next;
+            while (!atomicLoad(stopAllocating))
+                live[next++ % live.length] = new ubyte[64 * 1024];
+        });
+        allocator.start();
+        scope (exit)
+        {
+            atomicStore(stopAllocating, true);
+            allocator.join();
+        }
+        const before = atomicLoad(attached);
+        foreach (round; 0 .. rounds)
+        {
+            auto started = startLowLevel(CoordinatorLaunch(-1, round, &attachAndLeave));
+            assert(started.ok, started.error.message);
+            joinLowLevel(started.value);
+        }
+        assert(atomicLoad(attached) == before + rounds);
+    }
 }
