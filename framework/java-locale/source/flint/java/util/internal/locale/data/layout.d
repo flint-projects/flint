@@ -2,11 +2,13 @@
 /++
 The layout of the generated locale tables (tools/GenLocaleData.java), and `LocaleTables`, one data set's tables.
 
-Two sets exist. The java.base set (`flint.java.util.internal.locale.data.base`) holds what a Java runtime without
-the jdk.localedata module has: the CLDR root and English bundles and the COMPAT root and English ones. The engine
-uses it unless the application registers the complete set at composition, by calling
-`flint.java.locale.all.registerAllLocales()` in its composition root (locale data is opt-in at composition,
-D-JDK-12).
+The java.base set (`flint.java.util.internal.locale.data.base`) holds what a Java runtime without the jdk.localedata
+module has: the CLDR root and English bundles and the COMPAT root and English ones. The engine uses it unless the
+application registers more at composition (locale data is opt-in at composition, D-JDK-12):
+- the complete set (`flint.java.locale.all.registerAllLocales()`), every bundle of every language;
+- language partitions (`flint.java.locale.languages`, `data.lang.<language>`), each the complete set's bundles of
+  one language family, which answer for the locales of that family. A partition holds no root bundle: its stores'
+  chains end at the shared root bundle of each category (`data.lang.root`), through `BundleStore.root`.
 +/
 module flint.java.util.internal.locale.data.layout;
 
@@ -28,7 +30,8 @@ struct BundleStore
 {
     bool plainCandidates; /// A COMPAT (JRE) store: no CLDR aliases or irregular parents in its chains.
     immutable(ushort)[] bundleLocales; /// Sorted indexes into the set's `BundleIndex`.
-    immutable(ushort)[] bundleParents; /// The parent bundle Java links each bundle to, or 0xFFFF.
+    /// The parent bundle Java links each bundle to, `rootBundle` for the shared root bundle, or 0xFFFF.
+    immutable(ushort)[] bundleParents;
     immutable(uint)[] bundleStarts; /// Entry range of each bundle, plus the end.
     immutable(ushort)[] omittedLocales; /// Sorted indexes of bundles Java has and the store omits.
     string keyPool; ///
@@ -39,7 +42,14 @@ struct BundleStore
     immutable(uint)[] valueRefs; ///
     immutable(uint)[] selfStarts; /// Range of each bundle's keys whose value is the key itself, or empty.
     immutable(ushort)[] selfKeys; /// Per bundle, sorted key indexes whose value is the key.
+    /// A language partition's store: the store whose one bundle is Java's root bundle of the category, which ends
+    /// this store's chains in place of a root bundle of its own; null when the store has its own root bundle or no
+    /// chain of the partition's locales reaches root.
+    immutable(BundleStore)* root;
 }
+
+/// A `BundleStore.bundleParents` entry and chain element for the shared root bundle (`BundleStore.root`).
+enum ushort rootBundle = 0xFFFE;
 
 /// A set's bundle locales (`language_Script_REGION_variant`, sorted), CLDR's language aliases (language tag to
 /// bundle key) and irregular parents (bundle key to bundle key), as string references into their pools.
@@ -78,4 +88,7 @@ struct LocaleTables
     immutable(TagSet)* compatFormatTags; ///
     immutable(TagSet)* compatCurrencyTags; ///
     immutable(TagSet)* compatLocaleNameTags; ///
+    /// A language partition: the languages (`Locale.getLanguage()`) whose locales it answers for, sorted; null for a
+    /// set that answers for every locale.
+    immutable(string)[] languages;
 }
