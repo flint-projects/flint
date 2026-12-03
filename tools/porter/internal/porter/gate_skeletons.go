@@ -615,9 +615,13 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 		p.indexOnce.Do(func() { p.index = shared })
 		// Pipeline output (--translate-bodies, --oracle) regenerates with the body translator: the bodies the
 		// committed regions carry as translated, and the replays of those with a port:oracle unittest, written from
-		// their committed goldens.
+		// their committed goldens. JDK regions always do, as the JDK lane procedure emits them (B33 constants).
 		translated, replayed := committedBodies(entries)
-		if len(translated) > 0 || len(replayed) > 0 {
+		jdk := false
+		for _, e := range entries {
+			jdk = jdk || strings.HasPrefix(e.Upstream, "openjdk@")
+		}
+		if len(translated) > 0 || len(replayed) > 0 || jdk {
 			p.U.Bodies = NewBodyTranslator(g.P.Helper.Path)
 			p.U.Bodies.DeclaredKind = func(module string) string {
 				places := p.Index()[module]
@@ -656,8 +660,10 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 			}
 			if e.Version != Generator || DigestText(rest) != DigestText(e.Body) {
 				failures[i] = append(failures[i], RegenFailure{e.Type, fmt.Sprintf("%s:%d: regenerating %s with %s "+
-					"differs from the committed region; regenerate it (flint-porter --emit --in-place) in the same "+
-					"commit as the porter or plan change", rel, e.Line, e.Type, Generator)})
+					"differs from the committed region (%s); regenerate it (flint-porter --emit --in-place) in the "+
+					"same commit as the porter or plan change", rel, e.Line, e.Type, Generator,
+					strings.Replace(strings.Replace(FirstDifference(DigestText(e.Body), DigestText(rest)), "hand ",
+						"committed ", 1), "generated ", "regenerated ", 1))})
 			}
 		}
 	})
