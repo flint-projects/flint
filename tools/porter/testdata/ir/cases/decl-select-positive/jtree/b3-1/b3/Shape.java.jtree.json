@@ -1,0 +1,23 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Shape.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "b3.Shape",
+   "binary": "b3/Shape",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 133],
+   "flags": ["public", "abstract"],
+   "members": [
+    {"k": "method", "name": "area", "line": 6, "p": [117, 131], "flags": ["public", "abstract"], "desc": "()D", "sig": "()double", "ret": "double"}
+   ]
+  }
+ ]
+}

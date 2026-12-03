@@ -1,0 +1,49 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b3.Box": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b3.Box",
+   "params": [
+    {
+     "name": "T"
+    }
+   ],
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Box.Lid": {
+   "d": "flint.b3.BoxLid",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Crate": {
+   "d": "flint.b3.Crate",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Crate.Nail": {
+   "d": "flint.b3.Crate.Nail",
+   "plan": {
+    "kind": "interface"
+   },
+   "predicted": true
+  },
+  "b3.Crate.Slat": {
+   "d": "flint.b3.Crate.Slat",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

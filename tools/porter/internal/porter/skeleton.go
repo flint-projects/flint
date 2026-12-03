@@ -245,6 +245,8 @@ func joinLines(parts ...[]string) string {
 type memberText struct {
 	text    string
 	row     RowStatus
+	head    string    // the declaration, without documentation or body (B3's superset check)
+	declRow RowStatus // the row from declaration facts alone
 	pending bool
 	// inherited: the signature takes the D base's own types (baseSignature), which the body translator's Java
 	// types don't describe
@@ -271,8 +273,9 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 			BaseMembers: ctx.baseMembers}
 		d, err := DeriveAccessor(item, ctx.u, plan)
 		if err == nil {
-			return memberText{joinLines(ddoc(method.Javadoc, 4), []string{unpublic(d.Text)}),
-				RowStatus{d.Status, d.Rules}, false, false}, nil
+			head, _, _ := strings.Cut(unpublic(d.Text), "\n")
+			return memberText{text: joinLines(ddoc(method.Javadoc, 4), []string{unpublic(d.Text)}),
+				row: RowStatus{d.Status, d.Rules}, head: head, declRow: RowStatus{d.Status, d.Rules}}, nil
 		}
 		if !strings.Contains(err.Error(), "package-private or private") {
 			return memberText{}, err
@@ -359,6 +362,14 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	if plan.Methods != nil {
 		extra = plan.Methods[sig]
 	}
+	declText := strings.Join(append(prefix, head), " ")
+	if len(extra) > 0 {
+		declText += " " + strings.Join(extra, " ")
+	}
+	if isDefault {
+		rules["R3"] = true
+	}
+	declRow := status(rules)
 	if g, ok := ctx.generated[element]; ok {
 		extra = withAttrs(extra, g.Attrs)
 	}
@@ -375,12 +386,9 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	if ctx.u.Bodies.adaptedByOracle(element) {
 		rules["R26"] = true // Temurin threw NullPointerException for a null String the D body takes as ""
 	}
-	if isDefault {
-		rules["R3"] = true
-	}
 	if body == "" {
-		return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), status(rules), false,
-			inherited}, nil
+		return memberText{text: joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), row: status(rules),
+			inherited: inherited, head: declText, declRow: declRow}, nil
 	}
 	_, written := ctx.filled[element]
 	written = written || ctx.generated[element] != nil
@@ -391,15 +399,15 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 			return memberText{}, err
 		}
 		ctx.defaults = append(ctx.defaults, joinLines(ddoc(method.Javadoc, 8), []string{text + "\n{\n" + region + "}"}))
-		return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), status(rules), !written,
-			inherited}, nil
+		return memberText{text: joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), row: status(rules),
+			pending: !written, inherited: inherited, head: declText, declRow: declRow}, nil
 	}
 	region, err := ctx.body(element, "    ")
 	if err != nil {
 		return memberText{}, err
 	}
-	return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + "\n{\n" + region + "}"}), status(rules),
-		!written, inherited}, nil
+	return memberText{text: joinLines(ddoc(method.Javadoc, 4), []string{text + "\n{\n" + region + "}"}),
+		row: status(rules), pending: !written, inherited: inherited, head: declText, declRow: declRow}, nil
 }
 
 var (
@@ -458,8 +466,9 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 			err = Unsupportedf("no constructor taking these arguments in the D base")
 		}
 		if err == nil {
-			return memberText{joinLines(ddoc(ctor.Javadoc, 4), []string{unpublic(text)}), RowStatus{rowStatus, rules},
-				false, false}, element, nil
+			head, _, _ := strings.Cut(unpublic(text), "\n")
+			return memberText{text: joinLines(ddoc(ctor.Javadoc, 4), []string{unpublic(text)}),
+				row: RowStatus{rowStatus, rules}, head: head, declRow: RowStatus{rowStatus, rules}}, element, nil
 		}
 		if !ctorFallbackRe.MatchString(err.Error()) {
 			return memberText{}, "", err
@@ -479,6 +488,9 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 	if v := visibilityOf(ctor.Modifiers, false); v != "public" {
 		parts = append(parts, v)
 	}
+	declHead := strings.Join(append(append([]string(nil), parts...), "this("+strings.Join(params, ", ")+")"+suffix),
+		" ")
+	declRow := status(rules)
 	if g, ok := ctx.generated[element]; ok {
 		if a := g.Attrs.AttrText(); a != "" && suffix == "" {
 			suffix = " " + a
@@ -497,14 +509,15 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 	}
 	_, written := ctx.filled[element]
 	written = written || ctx.generated[element] != nil
-	return memberText{joinLines(ddoc(ctor.Javadoc, 4), []string{strings.Join(parts, " ") + "\n{\n" + region + "}"}),
-		status(rules), !written, false}, element, nil
+	return memberText{text: joinLines(ddoc(ctor.Javadoc, 4), []string{strings.Join(parts, " ") + "\n{\n" + region +
+		"}"}), row: status(rules), pending: !written, head: declHead, declRow: declRow}, element, nil
 }
 
 type fieldMember struct {
 	text    string // "" is None
 	element string
 	row     RowStatus
+	head    string // the declaration lines (B3's superset check)
 }
 
 type pendingEntry struct{ element, reason string }
@@ -553,7 +566,7 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 					parts = append(parts, "enum "+dtype+" "+DName(d.Name)+" = "+value+";")
 					lines = append(append(lines, ddoc(f.Javadoc, 4)...), strings.Join(parts, " "))
 					if visibility != "private" {
-						members = append(members, fieldMember{"", element, status(rules)})
+						members = append(members, fieldMember{"", element, status(rules), strings.Join(parts, " ")})
 					}
 					return nil
 				}
@@ -592,7 +605,7 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 					}
 					parts = append(parts, "final "+dtype+" "+name[:len(name)-1]+"() => "+name+";")
 					members = append(members, fieldMember{joinLines(ddoc(f.Javadoc, 4), []string{strings.Join(parts, " ")}),
-						element, status(rules)})
+						element, status(rules), "private " + dtype + " " + name + value + ";\n" + strings.Join(parts, " ")})
 				} else {
 					if visibility != "private" {
 						lines = append(lines, ddoc(f.Javadoc, 4)...)
@@ -604,7 +617,7 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 					parts = append(parts, dtype+" "+name+value+";")
 					lines = append(lines, strings.Join(parts, " "))
 					if visibility != "private" {
-						members = append(members, fieldMember{"", element, status(rules)})
+						members = append(members, fieldMember{"", element, status(rules), strings.Join(parts, " ")})
 					}
 				}
 				return nil
@@ -711,6 +724,20 @@ type Derived struct {
 	// compile check instantiates.
 	TypeParams []string
 	probes     []probeMember
+	// Heads and DeclRows are each element's D declaration (doc comments and bodies left out) and its row from
+	// declaration facts alone (the rules a translated body or the oracle adds left out): what B3's superset check
+	// compares with the IR's declaration passes (irdecls.go). BaseFacts are the D facts the derivation read.
+	Heads     map[string]string
+	DeclRows  map[string]RowStatus
+	BaseFacts Facts
+}
+
+// setHead records an element's declaration and its declaration-only row.
+func (d *Derived) setHead(element, head string, row RowStatus) {
+	if d.Heads == nil {
+		d.Heads, d.DeclRows = map[string]string{}, map[string]RowStatus{}
+	}
+	d.Heads[element], d.DeclRows[element] = head, row
 }
 
 func (d *Derived) setRow(element string, row RowStatus) {
@@ -885,6 +912,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	var members []lined
 	for _, m := range fieldMembers {
 		d.setRow(m.element, m.row)
+		d.setHead(m.element, m.head, m.row)
 		if m.text != "" {
 			members = append(members, lined{-1, m.text})
 		}
@@ -901,6 +929,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 			has(ctor.Modifiers, "public") && !ctx.throwable {
 			if b := py.JoinFields(str(ctor.Body)); b == "{ }" || b == "{}" || b == "{ super(); }" {
 				d.setRow(typeID+"#<init>()", RowStatus{"ported", []string{}}) // D's implicit default constructor
+				d.setHead(typeID+"#<init>()", "", RowStatus{"ported", []string{}})
 				continue
 			}
 		}
@@ -919,6 +948,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 		constructors++
 		d.setRow(element, text.row)
+		d.setHead(element, text.head, text.declRow)
 		members = append(members, lined{ctor.Line, text.text})
 		ctorTexts[ctor] = text.text
 		if text.pending {
@@ -983,6 +1013,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 			declaredObject[Signature(method)] = true
 		}
 		d.setRow(element, m.row)
+		d.setHead(element, m.head, m.declRow)
 		members = append(members, lined{method.Line, m.text})
 		if params, ok := declaredParams(m.text, DName(method.Name)); ok {
 			// the bases are described instantiated over Object (describedSymbol), so the type's own parameters are
@@ -1025,6 +1056,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if len(bases) > 0 {
 		head += " : " + strings.Join(bases, ", ")
 	}
+	d.setHead(typeID, head, d.Rows[typeID])
 	var blocks []string
 	blocks = append(blocks, mixins...)
 	// R11's mixin calls both equals and hashCode: with --strip-pending, a type that declares only one (the other

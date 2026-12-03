@@ -1,0 +1,5 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"interface","dName":"Shape","element":"b3.Shape","javaKind":"interface","k":"Type","line":5,"members":[
+{"dName":"area","element":"b3.Shape#area()","k":"Method","line":6,"mods":["public","abstract"],"name":"area","p":[117,131],"returns":"D","role":"method","sym":"M:b3.Shape.area()D"}
+],"mods":["public","abstract"],"name":"b3.Shape","nesting":"top","p":[88,133],"sym":"T:b3.Shape"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Shape.java","unit":"b3.Shape"}

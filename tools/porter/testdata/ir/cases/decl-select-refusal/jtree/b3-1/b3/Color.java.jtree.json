@@ -1,0 +1,111 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Color.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "enum",
+   "name": "b3.Color",
+   "binary": "b3/Color",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [115, 151],
+   "flags": ["public", "final"],
+   "super": "java.lang.Enum<b3.Color>",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [122, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["private"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [122, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [122, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [122, -1],
+         "implicit": true,
+         "n": 122,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Enum", "name": "<init>", "desc": "(Ljava/lang/String;I)V", "params": ["java.lang.String", "int"]},
+         "dispatch": "special",
+         "itype": "(java.lang.String,int)void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "enum_constant",
+     "name": "RED",
+     "line": 7,
+     "p": [139, 142],
+     "flags": ["public", "static", "final"],
+     "t": "b3.Color",
+     "desc": "Lb3/Color;",
+     "init": {
+      "k": "new",
+      "p": [139, -1],
+      "implicit": true,
+      "n": 139,
+      "class": "b3.Color",
+      "callee": {"owner": "b3.Color", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "b3.Color"
+     }
+    },
+    {
+     "k": "enum_constant",
+     "name": "GREEN",
+     "line": 7,
+     "p": [144, 149],
+     "flags": ["public", "static", "final"],
+     "t": "b3.Color",
+     "desc": "Lb3/Color;",
+     "init": {
+      "k": "new",
+      "p": [144, -1],
+      "implicit": true,
+      "n": 144,
+      "class": "b3.Color",
+      "callee": {"owner": "b3.Color", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "b3.Color"
+     }
+    },
+    {"k": "method", "name": "values", "line": 6, "implicit": true, "origin": "mandated", "flags": ["public", "static"], "desc": "()[Lb3/Color;", "sig": "()b3.Color[]", "ret": "b3.Color[]"},
+    {
+     "k": "method",
+     "name": "valueOf",
+     "line": 6,
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public", "static"],
+     "desc": "(Ljava/lang/String;)Lb3/Color;",
+     "sig": "(java.lang.String)b3.Color",
+     "params": [
+      {"k": "var", "name": "name", "implicit": true, "t": "java.lang.String"}
+     ],
+     "ret": "b3.Color"
+    }
+   ]
+  }
+ ]
+}

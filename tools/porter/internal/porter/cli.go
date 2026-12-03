@@ -13,7 +13,9 @@ import (
 	"runtime/debug"
 	"sort"
 	"strings"
+	"time"
 
+	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/py"
 
 	"flint/tools/porter/internal/tables"
@@ -351,6 +353,7 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 	for k, v := range dropped {
 		result.Rejected[k] = v
 	}
+	p.LastEmit = result
 	var kept []string
 	for t := range result.Rejected {
 		place, ok := places[t]
@@ -604,7 +607,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
 	var listSources, typed, irAdopt bool
-	var jtreeDir, jtreeReport, irBodies, irJtree string
+	var jtreeDir, jtreeReport, irBodies, irJtree, irDecls string
 	modes := 0
 	fail := func(msg string) int {
 		fmt.Fprint(stderr, usage)
@@ -617,7 +620,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		takes := map[string]*string{"--helper": &helper, "--cache": &cache, "--render": &render,
 			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
 			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage,
-			"--jtree": &jtreeDir, "--jtree-report": &jtreeReport, "--ir-bodies": &irBodies, "--ir-jtree": &irJtree}
+			"--jtree": &jtreeDir, "--jtree-report": &jtreeReport, "--ir-bodies": &irBodies, "--ir-jtree": &irJtree,
+			"--ir-decls": &irDecls}
 		multi := name == "--emit" || name == "--only" || name == "--probes" || name == "--new-packages" ||
 			name == "--sync-packages" || name == "--package" || name == "--adopt"
 		if ptr, ok := takes[name]; ok || multi {
@@ -795,11 +799,44 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs, Oracle: oracle,
 				Commit: commitMessage}, stdout, stderr)
 		}
+		if irJtree == "" {
+			irJtree = jtreeDir
+		}
+		var declsDone func(*ir.State) // the body comparison's second lowering, with the IR's declaration facts
+		if irDecls != "" {
+			// B3's superset check: the IR's declaration passes over the emit's final batch, compared with its
+			// derivations
+			if irJtree == "" {
+				return fail("--ir-decls needs --ir-jtree DIR (or --jtree DIR)")
+			}
+			defer func() {
+				rep, st, err := p.WriteDeclsCheck(irJtree, irDecls)
+				if err != nil {
+					fmt.Fprintf(stderr, "error: %v\n", err)
+					return
+				}
+				fmt.Fprintf(stderr, "ir-decls: %d types (%d declared by the IR), heads %d/%d same (%d differ, %d "+
+					"missing, %d decision 4), rows %d/%d same (%d differ, %d missing), %d added\n", rep.Types,
+					rep.IRDeclared, rep.HeadsSame, rep.Heads, rep.HeadsDiffer, rep.HeadsMissing, rep.Expected,
+					rep.RowsSame, rep.Rows, rep.RowsDiffer, rep.RowsMissing, rep.IRAdded)
+				if declsDone != nil {
+					declsDone(st)
+				}
+				// the body passes over the declared corpus, with the IR's invariants checked after each
+				start := time.Now()
+				_, err = ir.Default().Run(st, ir.Options{Passes: []string{ir.ConvertName, ir.OperatorsName,
+					ir.CallsName, ir.ControlName, ir.PendingName, ir.AttrsName}, Initial: []string{"jtree", "fir",
+					"world", "decls"}, Verify: true})
+				if err != nil {
+					fmt.Fprintf(stderr, "ir-pipeline: %v\n", err)
+					return
+				}
+				fmt.Fprintf(stderr, "ir-pipeline: declarations and bodies lowered, invariants hold (%.1f s)\n",
+					time.Since(start).Seconds())
+			}()
+		}
 		if irBodies != "" {
 			// B4's comparison: every body the translator considers is also lowered through the FIR body passes
-			if irJtree == "" {
-				irJtree = jtreeDir
-			}
 			if irJtree == "" || u.Bodies == nil {
 				return fail("--ir-bodies needs --translate-bodies and --ir-jtree DIR (or --jtree DIR)")
 			}
@@ -809,6 +846,12 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				return 1
 			}
 			cmp.Adopt = irAdopt
+			if irDecls != "" {
+				// B3 + B5: each candidate is lowered again with the IR's declaration facts, the pass's batch declared
+				cmp.Declare = func() (ir.DeclInputs, int) {
+					return NewPorterInputs(p, p.EmitState), p.EmitSerial
+				}
+			}
 			u.Bodies.IR = cmp
 			status := p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
 				Oracle: oracle}, stdout, stderr)
@@ -818,6 +861,15 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 					fmt.Fprintf(stderr, "error: %v\n", err)
 					return 1
 				}
+			}
+			if irDecls != "" {
+				// written once the declaration passes ran (WriteDeclsCheck, deferred above)
+				declsDone = func(st *ir.State) {
+					if err := cmp.Write(irBodies, emitted); err != nil {
+						fmt.Fprintf(stderr, "error: %v\n", err)
+					}
+				}
+				return status
 			}
 			if err := cmp.Write(irBodies, emitted); err != nil {
 				fmt.Fprintf(stderr, "error: %v\n", err)

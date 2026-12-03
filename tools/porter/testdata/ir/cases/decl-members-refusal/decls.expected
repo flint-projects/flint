@@ -1,0 +1,15 @@
+refused b3.Base: the type has no port plan entry
+refused b3.Stateful: type java.util.Scanner is not mapped to a D symbol
+module b3.Calls: flint.b3
+module b3.Stateful: flint.b3
+row b3.Calls: ported
+    class Calls : Base
+row b3.Calls#<init>(): ported
+    this()
+pending b3.Calls#<init>(X): a generic constructor
+pending b3.Calls#all(int...): varargs (R7)
+pending b3.Calls#counter: mutable static state
+pending b3.Calls#first(List): a generic virtual method (R27: D templates are not virtual)
+pending b3.Calls#hidden(): overrides hidden, which the D base chain does not declare
+pending b3.Calls#now(): a native method
+pending b3.Calls#odd(): method annotation @Deprecated(forRemoval = true)

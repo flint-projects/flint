@@ -1,0 +1,6 @@
+{"dModule":"flint.b3","decls":[
+{"by":"members","dKind":"class","dName":"Other","element":"b3.Other","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[124,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[124,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Other#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[124,-1],"role":"ctor","sym":"M:b3.Other.<init>()V"},
+{"c":"10","dMods":["enum"],"dName":"LIMIT","dType":"int","element":"b3.Other#LIMIT","init":{"c":"10","k":"Lit","p":[174,176],"t":"I"},"k":"Field","line":7,"mods":["public","static","final"],"name":"LIMIT","p":[142,177],"storage":"constant","sym":"F:b3.Other.LIMIT:I","type":"I"}
+],"mods":["public"],"name":"b3.Other","nesting":"top","p":[117,179],"super":"Ljava/lang/Object;","sym":"T:b3.Other"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Other.java","unit":"b3.Other"}

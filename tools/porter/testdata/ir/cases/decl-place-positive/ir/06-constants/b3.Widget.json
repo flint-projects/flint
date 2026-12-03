@@ -1,0 +1,9 @@
+{"dModule":"flint.b3.widget","decls":[
+{"by":"members","dKind":"class","dName":"Widget","element":"b3.Widget","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[122,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[122,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Widget#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[122,-1],"role":"ctor","sym":"M:b3.Widget.<init>()V"},
+{"dName":"scope_","dType":"int","element":"b3.Widget#scope","k":"Field","line":7,"mods":["public"],"name":"scope","p":[141,158],"storage":"plain","sym":"F:b3.Widget.scope:I","type":"I"},
+{"dName":"a_b","dType":"int","element":"b3.Widget#a$b","k":"Field","line":8,"mods":["public"],"name":"a$b","p":[163,178],"storage":"plain","sym":"F:b3.Widget.a$b:I","type":"I"},
+{"body":{"k":"Block","p":[210,217]},"by":"members","dName":"alias_","dType":"void","element":"b3.Widget#alias(int)","k":"Method","line":9,"mods":["public"],"name":"alias","p":[183,217],"params":[{"dName":"ref_","dType":"int","k":"Param","local":"L1","name":"ref","p":[201,208],"type":"I"}],"returns":"V","role":"method","rules":["R19"],"sym":"M:b3.Widget.alias(I)V"},
+{"body":{"k":"Block","p":[242,267],"stmts":[{"k":"Return","p":[252,261],"x":{"c":"0","k":"Lit","p":[259,260],"t":"I"}}]},"by":"members","dName":"module_","dType":"int","element":"b3.Widget#module()","k":"Method","line":11,"mods":["public"],"name":"module","p":[222,267],"returns":"I","role":"method","rules":["R19"],"sym":"M:b3.Widget.module()I"}
+],"mods":["public"],"name":"b3.Widget","nesting":"top","p":[115,269],"super":"Ljava/lang/Object;","sym":"T:b3.Widget"}
+],"leaf":true,"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Widget.java","unit":"b3.Widget"}

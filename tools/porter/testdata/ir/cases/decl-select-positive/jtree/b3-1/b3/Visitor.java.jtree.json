@@ -1,0 +1,35 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Visitor.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "b3.Visitor",
+   "binary": "b3/Visitor",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 141],
+   "flags": ["public", "abstract"],
+   "members": [
+    {
+     "k": "method",
+     "name": "visit",
+     "line": 6,
+     "p": [119, 139],
+     "flags": ["public", "abstract"],
+     "desc": "(Lb3/Shape;)V",
+     "sig": "(b3.Shape)void",
+     "params": [
+      {"k": "var", "p": [130, 137], "name": "s", "t": "b3.Shape"}
+     ],
+     "ret": "void"
+    }
+   ]
+  }
+ ]
+}

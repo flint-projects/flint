@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","interfaces":["Lb3/Base;"],"javaKind":"interface","k":"Type","line":5,"members":[
+{"k":"Method","line":6,"mods":["public","abstract"],"name":"stop","p":[129,141],"returns":"V","role":"method","sym":"M:b3.Both.stop()V"}
+],"mods":["public","abstract"],"name":"b3.Both","nesting":"top","p":[88,143],"sym":"T:b3.Both"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Both.java","unit":"b3.Both"}

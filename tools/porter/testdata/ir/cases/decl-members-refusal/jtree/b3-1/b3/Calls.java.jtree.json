@@ -1,0 +1,179 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Calls.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Calls",
+   "binary": "b3/Calls",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 458],
+   "flags": ["public"],
+   "super": "b3.Base",
+   "members": [
+    {"k": "field", "name": "counter", "line": 6, "p": [126, 145], "flags": ["static"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [150, 172],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [165, 172],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [165, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [165, -1],
+         "implicit": true,
+         "n": 165,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "b3.Base", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [177, 206],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)V",
+     "sig": "<X>(X)void",
+     "typeParams": [
+      {"name": "X", "bounds": ["java.lang.Object"]}
+     ],
+     "params": [
+      {"k": "var", "p": [194, 197], "name": "x", "t": "X"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [199, 206],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [199, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [199, -1],
+         "implicit": true,
+         "n": 199,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "b3.Base", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "all",
+     "line": 11,
+     "p": [211, 245],
+     "flags": ["public"],
+     "varargs": true,
+     "desc": "([I)V",
+     "sig": "(int[])void",
+     "params": [
+      {"k": "var", "p": [227, 236], "name": "xs", "t": "int[]"}
+     ],
+     "ret": "void",
+     "body": {"k": "block", "p": [238, 245], "stmts": []}
+    },
+    {"k": "method", "name": "now", "line": 13, "p": [250, 275], "flags": ["public", "native"], "desc": "()J", "sig": "()long", "ret": "long"},
+    {
+     "k": "method",
+     "name": "first",
+     "line": 14,
+     "p": [280, 358],
+     "flags": ["public"],
+     "desc": "(Ljava/util/List;)Ljava/lang/Object;",
+     "sig": "<E>(java.util.List<E>)E",
+     "typeParams": [
+      {"name": "E", "bounds": ["java.lang.Object"]}
+     ],
+     "params": [
+      {"k": "var", "p": [299, 321], "name": "list", "t": "java.util.List<E>"}
+     ],
+     "ret": "E",
+     "body": {
+      "k": "block",
+      "p": [323, 358],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [333, 352],
+        "x": {
+         "k": "call",
+         "p": [340, 351],
+         "n": 345,
+         "recv": {
+          "k": "ident",
+          "p": [340, 344],
+          "name": "list",
+          "n": 340,
+          "sym": {"kind": "parameter", "name": "list", "t": "java.util.List<E>", "decl": 299},
+          "t": "java.util.List<E>"
+         },
+         "name": "get",
+         "callee": {"owner": "java.util.List", "name": "get", "desc": "(I)Ljava/lang/Object;", "params": ["int"], "interface": true},
+         "dispatch": "interface",
+         "itype": "(int)E",
+         "args": [
+          {"k": "literal", "p": [349, 350], "lit": "int", "t": "int", "const": "0"}
+         ],
+         "t": "E"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "odd",
+     "line": 17,
+     "p": [363, 423],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {"k": "block", "p": [416, 423], "stmts": []}
+    },
+    {
+     "k": "method",
+     "name": "hidden",
+     "line": 20,
+     "p": [428, 456],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {"k": "block", "p": [449, 456], "stmts": []}
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+module b3.Widget: flint.b3.widget (leaf)
+row b3.Widget: ported
+    class Widget
+row b3.Widget#a$b: ported
+    int a_b;
+row b3.Widget#alias(int): adapted R19
+    void alias_(int ref_)
+row b3.Widget#module(): adapted R19
+    int module_()
+row b3.Widget#scope: ported
+    int scope_;

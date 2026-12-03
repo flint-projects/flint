@@ -1,0 +1,24 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Both.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "b3.Both",
+   "binary": "b3/Both",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 143],
+   "flags": ["public", "abstract"],
+   "interfaces": ["b3.Base"],
+   "members": [
+    {"k": "method", "name": "stop", "line": 6, "p": [129, 141], "flags": ["public", "abstract"], "desc": "()V", "sig": "()void", "ret": "void"}
+   ]
+  }
+ ]
+}

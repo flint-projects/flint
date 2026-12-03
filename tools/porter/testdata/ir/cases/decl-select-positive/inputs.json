@@ -1,0 +1,33 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b3.Circle": {
+   "d": "flint.b3.Circle",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Shape": {
+   "d": "flint.b3.Shape",
+   "plan": {
+    "kind": "interface"
+   },
+   "predicted": true
+  },
+  "b3.Square": {
+   "d": "flint.b3.Square",
+   "plan": {
+    "kind": "final class"
+   },
+   "predicted": true
+  },
+  "b3.Visitor": {
+   "d": "flint.b3.Visitor",
+   "plan": {
+    "kind": "abstract class"
+   },
+   "predicted": true
+  }
+ }
+}

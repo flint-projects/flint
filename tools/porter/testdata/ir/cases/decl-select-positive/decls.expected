@@ -1,0 +1,20 @@
+module b3.Circle: flint.b3
+module b3.Shape: flint.b3
+module b3.Square: flint.b3
+module b3.Visitor: flint.b3
+row b3.Circle: ported
+    class Circle : Shape
+row b3.Circle#area(): ported
+    double area()
+row b3.Shape: ported
+    interface Shape
+row b3.Shape#area(): ported
+    double area()
+row b3.Square: ported
+    final class Square : Shape
+row b3.Square#area(): ported
+    double area()
+row b3.Visitor: ported
+    abstract class Visitor
+row b3.Visitor#visit(Shape): ported
+    abstract void visit(Shape s)

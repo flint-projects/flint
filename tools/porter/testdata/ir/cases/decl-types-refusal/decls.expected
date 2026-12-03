@@ -1,0 +1,12 @@
+module b3.Bad: flint.b3
+row b3.Bad: ported
+    class Bad
+pending b3.Bad#applet: type java.applet.Applet is excluded (jvm-platform)
+row b3.Bad#fine: ported
+    int fine;
+pending b3.Bad#future: unbounded wildcard
+pending b3.Bad#kind: Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
+pending b3.Bad#letter: no rule maps Java char
+pending b3.Bad#raw: raw List
+pending b3.Bad#rawOptional: raw Optional
+pending b3.Bad#scanner: type java.util.Scanner is not mapped to a D symbol

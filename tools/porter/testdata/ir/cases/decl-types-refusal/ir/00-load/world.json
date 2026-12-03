@@ -1,0 +1,10 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"method","sym":"M:java.lang.Object.<init>()V"},
+{"kind":"type","sym":"T:java.applet.Applet"},
+{"kind":"type","sym":"T:java.lang.Class"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.util.List"},
+{"kind":"type","sym":"T:java.util.Optional"},
+{"kind":"type","sym":"T:java.util.Scanner"},
+{"kind":"type","sym":"T:java.util.concurrent.Future"}
+]}

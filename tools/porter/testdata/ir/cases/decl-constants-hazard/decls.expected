@@ -1,0 +1,15 @@
+module b3.Other: flint.b3
+module b3.Ratios: flint.b3
+row b3.Other: ported
+    class Other
+row b3.Other#LIMIT: ported
+    enum int LIMIT = 10;
+row b3.Ratios: ported
+    class Ratios
+row b3.Ratios#BELOW: ported
+    enum int BELOW = Other.LIMIT - 1;
+row b3.Ratios#THIRD: ported
+    enum float THIRD = 0.33333334f;
+row b3.Ratios#TWO_PI: ported
+    enum double TWO_PI = 0x1.921fb54442d18p+02;
+pending b3.Ratios#X: no rule maps Java char

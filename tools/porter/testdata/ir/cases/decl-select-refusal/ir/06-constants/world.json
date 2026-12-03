@@ -1,0 +1,10 @@
+{"schema":"flint.fir/1","symbols":[
+{"element":"java.lang.Enum#<init>(String,int)","kind":"method","status":"unmapped","sym":"M:java.lang.Enum.<init>(Ljava/lang/String;I)V"},
+{"element":"java.lang.Object#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Object.<init>()V"},
+{"element":"java.lang.Record#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Record.<init>()V"},
+{"element":"java.lang.Enum","kind":"type","status":"unmapped","sym":"T:java.lang.Enum"},
+{"element":"java.lang.Object","kind":"type","status":"unmapped","sym":"T:java.lang.Object"},
+{"element":"java.lang.Record","kind":"type","status":"unmapped","sym":"T:java.lang.Record"},
+{"element":"java.lang.String","kind":"type","status":"unmapped","sym":"T:java.lang.String"},
+{"element":"java.lang.annotation.Annotation","kind":"type","status":"unmapped","sym":"T:java.lang.annotation.Annotation"}
+]}

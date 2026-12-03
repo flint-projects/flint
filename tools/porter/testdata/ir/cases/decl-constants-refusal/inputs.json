@@ -1,0 +1,12 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b3.Holder": {
+   "d": "flint.b3.Holder",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

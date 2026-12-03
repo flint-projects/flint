@@ -1,0 +1,3 @@
+{"decls":[
+{"by":"load","interfaces":["Ljava/lang/annotation/Annotation;"],"javaKind":"annotation","k":"Type","line":5,"mods":["public","abstract"],"name":"b3.Nullable","nesting":"top","p":[88,194],"sym":"T:b3.Nullable"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Nullable.java","unit":"b3.Nullable"}

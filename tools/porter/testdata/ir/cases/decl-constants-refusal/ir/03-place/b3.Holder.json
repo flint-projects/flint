@@ -1,0 +1,10 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"class","dName":"Holder","element":"b3.Holder","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[125,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[125,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Holder#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[125,-1],"role":"ctor","sym":"M:b3.Holder.<init>()V"},
+{"dName":"LOCK","element":"b3.Holder#LOCK","init":{"k":"New","p":[178,190],"sym":"M:java.lang.Object.<init>()V","t":"Ljava/lang/Object;"},"k":"Field","line":7,"mods":["public","static","final"],"name":"LOCK","p":[144,191],"sym":"F:b3.Holder.LOCK:Ljava/lang/Object;","type":"Ljava/lang/Object;"},
+{"dName":"COMPUTED","element":"b3.Holder#COMPUTED","init":{"dispatch":"static","k":"Call","p":[231,240],"sym":"M:b3.Holder.compute()I","t":"I"},"k":"Field","line":8,"mods":["public","static","final"],"name":"COMPUTED","p":[196,241],"sym":"F:b3.Holder.COMPUTED:I","type":"I"},
+{"dName":"counter","element":"b3.Holder#counter","k":"Field","line":9,"mods":["public","static"],"name":"counter","p":[246,272],"sym":"F:b3.Holder.counter:I","type":"I"},
+{"dName":"TEXT","element":"b3.Holder#TEXT","init":{"args":[{"c":"1","k":"Lit","p":[326,327],"t":"I"}],"dispatch":"static","k":"Call","p":[311,328],"sym":"M:java.lang.String.valueOf(I)Ljava/lang/String;","t":"Ljava/lang/String;"},"k":"Field","line":10,"mods":["public","static","final"],"name":"TEXT","p":[277,329],"sym":"F:b3.Holder.TEXT:Ljava/lang/String;","type":"Ljava/lang/String;"},
+{"body":{"k":"Block","p":[355,380],"stmts":[{"k":"Return","p":[365,374],"x":{"c":"4","k":"Lit","p":[372,373],"t":"I"}}]},"dName":"compute","element":"b3.Holder#compute()","k":"Method","line":11,"mods":["static"],"name":"compute","p":[334,380],"returns":"I","role":"method","sym":"M:b3.Holder.compute()I"}
+],"mods":["public"],"name":"b3.Holder","nesting":"top","p":[118,382],"super":"Ljava/lang/Object;","sym":"T:b3.Holder"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Holder.java","unit":"b3.Holder"}

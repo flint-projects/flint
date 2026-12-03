@@ -1,0 +1,22 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Counter#id": {
+   "literal": "7L"
+  }
+ },
+ "types": {
+  "b3.Counter": {
+   "d": "flint.b3.Counter",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Unplaced": {
+   "plan": {
+    "kind": "class"
+   }
+  }
+ }
+}

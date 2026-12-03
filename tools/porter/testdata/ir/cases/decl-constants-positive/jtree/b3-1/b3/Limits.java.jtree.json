@@ -1,0 +1,164 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Limits.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Limits",
+   "binary": "b3/Limits",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [119, 446],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [126, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [126, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [126, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [126, -1],
+         "implicit": true,
+         "n": 126,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "MAX",
+     "line": 7,
+     "p": [145, 183],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "1000000",
+     "init": {"k": "literal", "p": [175, 182], "lit": "int", "t": "int", "const": "1000000"}
+    },
+    {
+     "k": "field",
+     "name": "BIG",
+     "line": 8,
+     "p": [188, 232],
+     "flags": ["public", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "const": "12345678901",
+     "init": {"k": "literal", "p": [219, 231], "lit": "long", "t": "long", "const": "12345678901"}
+    },
+    {
+     "k": "field",
+     "name": "NAME",
+     "line": 9,
+     "p": [237, 278],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "const": "a\tb",
+     "init": {"k": "literal", "p": [271, 277], "lit": "string", "t": "java.lang.String", "const": "a\tb"}
+    },
+    {
+     "k": "field",
+     "name": "ON",
+     "line": 10,
+     "p": [283, 321],
+     "flags": ["public", "static", "final"],
+     "t": "boolean",
+     "desc": "Z",
+     "const": "true",
+     "init": {"k": "literal", "p": [316, 320], "lit": "boolean", "t": "boolean", "const": "true"}
+    },
+    {
+     "k": "field",
+     "name": "SHIFTED",
+     "line": 11,
+     "p": [326, 367],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "16",
+     "init": {
+      "k": "binary",
+      "p": [360, 366],
+      "op": "<<",
+      "opClass": "shift",
+      "opType": "int",
+      "l": {"k": "literal", "p": [360, 361], "lit": "int", "t": "int", "const": "1"},
+      "r": {"k": "literal", "p": [365, 366], "lit": "int", "t": "int", "const": "4"},
+      "t": "int",
+      "const": "16"
+     }
+    },
+    {
+     "k": "field",
+     "name": "NEXT",
+     "line": 12,
+     "p": [372, 411],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "1000001",
+     "init": {
+      "k": "binary",
+      "p": [403, 410],
+      "op": "+",
+      "opClass": "numeric",
+      "opType": "int",
+      "l": {
+       "k": "ident",
+       "p": [403, 406],
+       "name": "MAX",
+       "n": 403,
+       "sym": {"kind": "field", "owner": "b3.Limits", "name": "MAX", "t": "int", "desc": "I", "static": true, "final": true},
+       "via": "static",
+       "t": "int",
+       "const": "1000000"
+      },
+      "r": {"k": "literal", "p": [409, 410], "lit": "int", "t": "int", "const": "1"},
+      "t": "int",
+      "const": "1000001"
+     }
+    },
+    {
+     "k": "field",
+     "name": "HIDDEN",
+     "line": 13,
+     "p": [416, 444],
+     "flags": ["static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "3",
+     "init": {"k": "literal", "p": [442, 443], "lit": "int", "t": "int", "const": "3"}
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Mismatch.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {"k": "interface", "name": "b3.Mismatch", "binary": "b3/Mismatch", "nesting": "top_level", "line": 5, "p": [88, 117], "flags": ["public", "abstract"], "members": []}
+ ]
+}

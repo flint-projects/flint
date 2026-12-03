@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"select","dKind":"class","element":"b3.Unplaced","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Unplaced#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Unplaced.<init>()V"}
+],"mods":["public"],"name":"b3.Unplaced","nesting":"top","p":[88,113],"super":"Ljava/lang/Object;","sym":"T:b3.Unplaced"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Unplaced.java","unit":"b3.Unplaced"}

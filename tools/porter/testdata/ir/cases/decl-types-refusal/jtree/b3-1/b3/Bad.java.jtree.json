@@ -1,0 +1,66 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Bad.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Bad",
+   "binary": "b3/Bad",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [138, 487],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [145, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [145, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [145, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [145, -1],
+         "implicit": true,
+         "n": 145,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "kind", "line": 9, "p": [161, 182], "flags": ["public"], "t": "java.lang.Class<?>", "desc": "Ljava/lang/Class;"},
+    {"k": "field", "name": "scanner", "line": 10, "p": [187, 220], "flags": ["public"], "t": "java.util.Scanner", "desc": "Ljava/util/Scanner;"},
+    {"k": "field", "name": "applet", "line": 11, "p": [225, 258], "flags": ["public"], "t": "java.applet.Applet", "desc": "Ljava/applet/Applet;"},
+    {"k": "field", "name": "raw", "line": 12, "p": [263, 313], "flags": ["public"], "t": "java.util.List", "desc": "Ljava/util/List;"},
+    {"k": "field", "name": "rawOptional", "line": 14, "p": [318, 390], "flags": ["public"], "t": "java.util.Optional", "desc": "Ljava/util/Optional;"},
+    {"k": "field", "name": "future", "line": 16, "p": [395, 440], "flags": ["public"], "t": "java.util.concurrent.Future<?>", "desc": "Ljava/util/concurrent/Future;"},
+    {"k": "field", "name": "letter", "line": 17, "p": [445, 464], "flags": ["public"], "t": "char", "desc": "C"},
+    {"k": "field", "name": "fine", "line": 18, "p": [469, 485], "flags": ["public"], "t": "int", "desc": "I"}
+   ]
+  }
+ ]
+}

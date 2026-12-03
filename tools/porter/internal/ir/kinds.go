@@ -38,7 +38,7 @@ var kindRows = [][5]string{
 	// Declarations.
 	{"Type", "decl", "JLO", "sym javaKind nesting", "name mods typeParams super interfaces members captures capturesThis annotations element dName dKind dMods bases mixins doc imports"},
 	{"Method", "decl", "JLO", "sym role", "name mods typeParams params returns throws varargs body annotations element dName dType dMods attrs doc origin"},
-	{"Field", "decl", "JLO", "sym type", "name mods c init annotations element dName dType dMods doc"},
+	{"Field", "decl", "JLO", "sym type", "name mods c init annotations element dName dType dMods doc storage"},
 	{"EnumConstant", "decl", "JLO", "sym", "name init element dName doc"},
 	{"Init", "decl", "JLO", "body", "static"},
 	{"Param", "decl", "JLO", "local name type", "mods varargs annotations dName dType dMods init"},

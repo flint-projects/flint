@@ -1,0 +1,13 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"class","dName":"Bad","element":"b3.Bad","javaKind":"class","k":"Type","line":8,"members":[
+{"body":{"implicit":true,"k":"Block","p":[145,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[145,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Bad#<init>()","implicit":true,"k":"Method","line":8,"mods":["public"],"name":"<init>","origin":"mandated","p":[145,-1],"role":"ctor","sym":"M:b3.Bad.<init>()V"},
+{"dName":"kind","element":"b3.Bad#kind","k":"Field","line":9,"mods":["public"],"name":"kind","p":[161,182],"sym":"F:b3.Bad.kind:Ljava/lang/Class;","type":"Ljava/lang/Class<*>;"},
+{"dName":"scanner","element":"b3.Bad#scanner","k":"Field","line":10,"mods":["public"],"name":"scanner","p":[187,220],"sym":"F:b3.Bad.scanner:Ljava/util/Scanner;","type":"Ljava/util/Scanner;"},
+{"dName":"applet","element":"b3.Bad#applet","k":"Field","line":11,"mods":["public"],"name":"applet","p":[225,258],"sym":"F:b3.Bad.applet:Ljava/applet/Applet;","type":"Ljava/applet/Applet;"},
+{"dName":"raw","element":"b3.Bad#raw","k":"Field","line":12,"mods":["public"],"name":"raw","p":[263,313],"sym":"F:b3.Bad.raw:Ljava/util/List;","type":"Ljava/util/List;"},
+{"dName":"rawOptional","element":"b3.Bad#rawOptional","k":"Field","line":14,"mods":["public"],"name":"rawOptional","p":[318,390],"sym":"F:b3.Bad.rawOptional:Ljava/util/Optional;","type":"Ljava/util/Optional;"},
+{"dName":"future","element":"b3.Bad#future","k":"Field","line":16,"mods":["public"],"name":"future","p":[395,440],"sym":"F:b3.Bad.future:Ljava/util/concurrent/Future;","type":"Ljava/util/concurrent/Future<*>;"},
+{"dName":"letter","element":"b3.Bad#letter","k":"Field","line":17,"mods":["public"],"name":"letter","p":[445,464],"sym":"F:b3.Bad.letter:C","type":"C"},
+{"dName":"fine","dType":"int","element":"b3.Bad#fine","k":"Field","line":18,"mods":["public"],"name":"fine","p":[469,485],"sym":"F:b3.Bad.fine:I","type":"I"}
+],"mods":["public"],"name":"b3.Bad","nesting":"top","p":[138,487],"super":"Ljava/lang/Object;","sym":"T:b3.Bad"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Bad.java","unit":"b3.Bad"}

@@ -1,0 +1,75 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Holder.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"java.util.Map.Entry": "java/util/Map$Entry"},
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Holder",
+   "binary": "b3/Holder",
+   "nesting": "top_level",
+   "line": 9,
+   "p": [161, 524],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "T", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [168, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [168, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [168, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [168, -1],
+         "implicit": true,
+         "n": 168,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "i", "line": 10, "p": [190, 203], "flags": ["public"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "j", "line": 11, "p": [208, 222], "flags": ["public"], "t": "long", "desc": "J"},
+    {"k": "field", "name": "z", "line": 12, "p": [227, 244], "flags": ["public"], "t": "boolean", "desc": "Z"},
+    {"k": "field", "name": "d", "line": 13, "p": [249, 265], "flags": ["public"], "t": "double", "desc": "D"},
+    {"k": "field", "name": "s", "line": 14, "p": [270, 286], "flags": ["public"], "t": "java.lang.String", "desc": "Ljava/lang/String;"},
+    {"k": "field", "name": "boxed", "line": 15, "p": [291, 312], "flags": ["public"], "t": "java.lang.Integer", "desc": "Ljava/lang/Integer;"},
+    {"k": "field", "name": "any", "line": 16, "p": [317, 335], "flags": ["public"], "t": "java.lang.Object", "desc": "Ljava/lang/Object;"},
+    {"k": "field", "name": "names", "line": 17, "p": [340, 366], "flags": ["public"], "t": "java.util.List<java.lang.String>", "desc": "Ljava/util/List;"},
+    {"k": "field", "name": "counts", "line": 18, "p": [371, 406], "flags": ["public"], "t": "java.util.Map<java.lang.String,java.lang.Integer>", "desc": "Ljava/util/Map;"},
+    {"k": "field", "name": "grid", "line": 19, "p": [411, 431], "flags": ["public"], "t": "int[][]", "desc": "[[I"},
+    {"k": "field", "name": "when", "line": 20, "p": [436, 463], "flags": ["public"], "t": "java.util.Date", "desc": "Ljava/util/Date;"},
+    {"k": "field", "name": "entry", "line": 21, "p": [468, 502], "flags": ["public"], "t": "java.util.Map.Entry<java.lang.String,T>", "desc": "Ljava/util/Map$Entry;"},
+    {"k": "field", "name": "value", "line": 22, "p": [507, 522], "flags": ["public"], "t": "T", "desc": "Ljava/lang/Object;"}
+   ]
+  }
+ ]
+}

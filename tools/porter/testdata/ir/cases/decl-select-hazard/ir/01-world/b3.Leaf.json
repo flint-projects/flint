@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","element":"b3.Leaf","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[101,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[101,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Leaf#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[101,-1],"role":"ctor","sym":"M:b3.Leaf.<init>()V"},
+{"body":{"k":"Block","p":[136,161],"stmts":[{"k":"Return","p":[146,155],"x":{"c":"0","k":"Lit","p":[153,154],"t":"I"}}]},"element":"b3.Leaf#size()","k":"Method","line":6,"mods":["public"],"name":"size","p":[118,161],"returns":"I","role":"method","sym":"M:b3.Leaf.size()I"}
+],"mods":["public","final"],"name":"b3.Leaf","nesting":"top","p":[88,163],"super":"Ljava/lang/Object;","sym":"T:b3.Leaf"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Leaf.java","unit":"b3.Leaf"}

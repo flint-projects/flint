@@ -1,0 +1,27 @@
+module b3.Holder: flint.b3
+row b3.Holder: ported
+    class Holder(T)
+row b3.Holder#any: adapted R23
+    Any any;
+row b3.Holder#boxed: adapted R5
+    Nullable!int boxed;
+row b3.Holder#counts: ported
+    Map!(string, int) counts;
+row b3.Holder#d: ported
+    double d = 0.0;
+pending b3.Holder#entry: templated storage (jdk-port rule 3): a field over T
+row b3.Holder#grid: ported
+    int[][] grid;
+row b3.Holder#i: ported
+    int i;
+row b3.Holder#j: ported
+    long j;
+row b3.Holder#names: ported
+    List!(string) names;
+row b3.Holder#s: ported
+    string s;
+pending b3.Holder#value: templated storage (jdk-port rule 3): a field over T
+row b3.Holder#when: ported
+    Date when;
+row b3.Holder#z: ported
+    bool z;

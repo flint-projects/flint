@@ -1,0 +1,12 @@
+{"decls":[
+{"by":"select","dKind":"class","element":"b3.Limits","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[126,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[126,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Limits#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[126,-1],"role":"ctor","sym":"M:b3.Limits.<init>()V"},
+{"c":"1000000","element":"b3.Limits#MAX","init":{"c":"1000000","k":"Lit","p":[175,182],"t":"I"},"k":"Field","line":7,"mods":["public","static","final"],"name":"MAX","p":[145,183],"sym":"F:b3.Limits.MAX:I","type":"I"},
+{"c":"12345678901","element":"b3.Limits#BIG","init":{"c":"12345678901","k":"Lit","p":[219,231],"t":"J"},"k":"Field","line":8,"mods":["public","static","final"],"name":"BIG","p":[188,232],"sym":"F:b3.Limits.BIG:J","type":"J"},
+{"c":"s:61 9 62","element":"b3.Limits#NAME","init":{"c":"s:61 9 62","k":"Lit","p":[271,277],"t":"Ljava/lang/String;"},"k":"Field","line":9,"mods":["public","static","final"],"name":"NAME","p":[237,278],"sym":"F:b3.Limits.NAME:Ljava/lang/String;","type":"Ljava/lang/String;"},
+{"c":"true","element":"b3.Limits#ON","init":{"c":"true","k":"Lit","p":[316,320],"t":"Z"},"k":"Field","line":10,"mods":["public","static","final"],"name":"ON","p":[283,321],"sym":"F:b3.Limits.ON:Z","type":"Z"},
+{"c":"16","element":"b3.Limits#SHIFTED","init":{"c":"16","k":"Binary","l":{"c":"1","k":"Lit","p":[360,361],"t":"I"},"op":"<<","opType":"I","p":[360,366],"r":{"c":"4","k":"Lit","p":[365,366],"t":"I"},"t":"I"},"k":"Field","line":11,"mods":["public","static","final"],"name":"SHIFTED","p":[326,367],"sym":"F:b3.Limits.SHIFTED:I","type":"I"},
+{"c":"1000001","element":"b3.Limits#NEXT","init":{"c":"1000001","k":"Binary","l":{"c":"1000000","k":"GetStatic","p":[403,406],"sym":"F:b3.Limits.MAX:I","t":"I"},"op":"+","opType":"I","p":[403,410],"r":{"c":"1","k":"Lit","p":[409,410],"t":"I"},"t":"I"},"k":"Field","line":12,"mods":["public","static","final"],"name":"NEXT","p":[372,411],"sym":"F:b3.Limits.NEXT:I","type":"I"},
+{"c":"3","element":"b3.Limits#HIDDEN","init":{"c":"3","k":"Lit","p":[442,443],"t":"I"},"k":"Field","line":13,"mods":["static","final"],"name":"HIDDEN","p":[416,444],"sym":"F:b3.Limits.HIDDEN:I","type":"I"}
+],"mods":["public"],"name":"b3.Limits","nesting":"top","p":[119,446],"super":"Ljava/lang/Object;","sym":"T:b3.Limits"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Limits.java","unit":"b3.Limits"}
