@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "jakarta-servlet-6.1.0",
 "types": {
 "jakarta.servlet.DispatcherType": {

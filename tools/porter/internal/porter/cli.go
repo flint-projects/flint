@@ -15,6 +15,8 @@ import (
 	"strings"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The skeletons.py command line: --yield, --render and --emit.
@@ -253,7 +255,7 @@ func emitCandidates(u *Universe) map[string]bool {
 	// java.lang.Object is D's own Object (druntime, R11/R23): never a generated class, which D rejects by name
 	delete(deferred, "java.lang.Object")
 	// the marker interfaces a D port leaves out of every base list (Serializable, Cloneable) get no D declaration
-	for marker := range markerInterfaces {
+	for _, marker := range tables.DroppedBases() {
 		delete(deferred, marker)
 	}
 	return deferred

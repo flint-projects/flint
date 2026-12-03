@@ -20,7 +20,7 @@ func (fakeEnv) Field(name string) (*Var, error) {
 	case "LIMIT":
 		return &Var{D: "LIMIT", Type: TInt, Final: true, Static: true, Member: "p.Sample#LIMIT"}, nil
 	case "value":
-		return &Var{D: "value", Type: JType{Kind: Ref, Name: AnyName}, Member: "p.Sample#value"}, nil
+		return &Var{D: "value", Type: JType{Kind: Ref, Name: AnyName()}, Member: "p.Sample#value"}, nil
 	}
 	return nil, Refuse("inherited or outer field", "%s", name)
 }
@@ -57,7 +57,7 @@ func (fakeEnv) Type(text string) (JType, error) {
 func (fakeEnv) D(t JType) (string, error) {
 	switch t.Kind {
 	case Prim:
-		return PrimD[t.Name], nil
+		return PrimD(t.Name), nil
 	case Str:
 		return "string", nil
 	case Ref:
@@ -314,7 +314,7 @@ func TestLiterals(t *testing.T) {
 func TestOracleInputsAreDeterministicAndCoverEveryValue(t *testing.T) {
 	a := Inputs("p.Sample#bits(int,long,int)", []JType{TInt, TLong, TInt})
 	b := Inputs("p.Sample#bits(int,long,int)", []JType{TInt, TLong, TInt})
-	if len(a) != MaxCases || strings.Join(a[MaxCases-1], ",") != strings.Join(b[MaxCases-1], ",") {
+	if len(a) != MaxCases() || strings.Join(a[MaxCases()-1], ",") != strings.Join(b[MaxCases()-1], ",") {
 		t.Fatalf("inputs differ or miscount: %d", len(a))
 	}
 	seen := map[string]bool{}
@@ -529,7 +529,7 @@ func TestOracleNullReferencesAreTyped(t *testing.T) {
 		t.Error(got)
 	}
 	// R23: an Object parameter is Any, whose null is Any.init (a bare null does not convert to the struct)
-	if got, _ := DValue("null", JType{Kind: Ref, Name: AnyName}); got != "Any.init" {
+	if got, _ := DValue("null", JType{Kind: Ref, Name: AnyName()}); got != "Any.init" {
 		t.Error(got)
 	}
 	object := JType{Kind: Ref, Name: "java.lang.Object"}

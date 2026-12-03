@@ -14,6 +14,8 @@ import (
 	"sync"
 
 	"flint/tools/porter/internal/body"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The body translator's hook into Derive (porter-plan M5): every method or constructor body the rules of
@@ -252,7 +254,7 @@ func (e *typeEnv) Field(name string) (*body.Var, error) {
 		return nil, err
 	}
 	if jt.Kind == body.Ref && jt.Name == "java.lang.Object" {
-		jt = body.JType{Kind: body.Ref, Name: body.AnyName} // R23: the field is declared Any
+		jt = body.JType{Kind: body.Ref, Name: body.AnyName()} // R23: the field is declared Any
 	}
 	static := e.ctx.javaInterface || has(f.Modifiers, "static")
 	if static {
@@ -423,7 +425,7 @@ func (e *typeEnv) manifestType(text, from string) (string, bool) {
 func (e *typeEnv) D(t body.JType) (string, error) {
 	switch t.Kind {
 	case body.Prim:
-		return body.PrimD[t.Name], nil
+		return body.PrimD(t.Name), nil
 	case body.Str:
 		return "string", nil
 	case body.Array:
@@ -590,7 +592,7 @@ func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool)
 
 func (e *typeEnv) ValueType(typeID string) bool {
 	plan := e.u.Plans[typeID]
-	if plan != nil && structured[plan.kind()] {
+	if plan != nil && tables.ValueKind(plan.kind()) {
 		return true
 	}
 	row := MappedRow(e.u, typeID)
@@ -648,7 +650,8 @@ func (b *BodyTranslator) declaredKind(source func(module string) string, symbol 
 }
 
 func (e *typeEnv) NullCheck() (string, string) {
-	return "flint.java.internal.nullcheck", "throwNullPointerException"
+	h := tables.HelperOf("throwNullPointerException")
+	return h.Module, h.Function
 }
 
 func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
@@ -698,7 +701,7 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 		if row != nil {
 			c.D, _, _ = NestedRef(e.u, typeID, row)
 		}
-		if Throwable(e.u, typeID) || dThrowables[typeID] != "" {
+		if Throwable(e.u, typeID) || tables.Druntime(typeID) != "" {
 			// R8's message constructors are `pure nothrow` in every Flint exception family
 			stringsOnly := true
 			for _, p := range c.Params {

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"flint/tools/porter/internal/body"
+	"flint/tools/porter/internal/tables"
 )
 
 // The body lowering of B4 (compiler-ir.md 1.9): the passes convert (L8), operators (L9), calls (L10, its B3 part),
@@ -98,11 +99,8 @@ func RefusalOf(n *Node) *Refusal {
 // ---- helpers: the flint:java leaves translated bodies call (compiler-ir.md 3's helpers.json; until B2's tables
 // load, the body translator's own constants) ----
 
-// helperModules are the D modules of the helper functions the body passes call.
-var helperModules = map[string]string{"idiv": "flint.java.internal.division", "irem": "flint.java.internal.division",
-	"ldiv": "flint.java.internal.division", "lrem": "flint.java.internal.division",
-	"d2i": "flint.java.internal.primitives", "d2l": "flint.java.internal.primitives",
-	"throwNullPointerException": "flint.java.internal.nullcheck"}
+// helperModule is the D module of a helper function the body passes call (api/compiler/helpers.json).
+func helperModule(id string) string { return tables.HelperOf(id).Module }
 
 // ---- Java types: the primitive and string shapes the operators test ----
 
@@ -128,7 +126,7 @@ func isFloating(t string) bool { return t == "F" || t == "D" }
 func isArray(t string) bool    { return strings.HasPrefix(t, "[") }
 
 // primD is a primitive's D spelling (R14: char is wchar).
-func primD(t string) string { return body.PrimD[jprims[t]] }
+func primD(t string) string { return body.PrimD(jprims[t]) }
 
 // promote is binary numeric promotion (JLS 5.6.2) over descriptors.
 func promote(a, b string) string {

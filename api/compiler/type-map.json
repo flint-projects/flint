@@ -1,0 +1,49 @@
+{
+ "schema": "flint.compiler.type-map/1",
+ "description": "The Java types the rulebook spells itself, rather than through a mapping row (accessors.go DType, body/types.go). `d` is the spelling; `element` the spelling as a collection element or array component, `nullable` the spelling of a @Nullable declaration (both default to `d`). `$1`..`$N` are the D spellings of the type arguments of an `arity` N type, which is refused raw with `raw`, where {written} is the name as written. `scope` limits a type to Java packages with these prefixes, and `outside` is the refusal elsewhere. `spelled: simple` applies a row only when the source names the type by its simple name. `druntime` is D's own class where R8 spells Java's (throwables). `refuse` makes the type a plan choice. `base: drop` leaves a marker interface out of every D base list. `throwableRoot` ends bean_types' superclass walk for R8. `rules` are the rule IDs a spelling adds to the declaration's row; `rule` only names the rule the row belongs to.",
+ "types": [
+  {"java": "boolean", "primitive": true, "d": "bool"},
+  {"java": "byte", "primitive": true, "d": "byte"},
+  {"java": "short", "primitive": true, "d": "short"},
+  {"java": "char", "primitive": true, "d": "wchar", "rules": ["R14"], "scope": ["java.", "javax."], "outside": "no rule maps Java char"},
+  {"java": "int", "primitive": true, "d": "int"},
+  {"java": "long", "primitive": true, "d": "long"},
+  {"java": "float", "primitive": true, "d": "float"},
+  {"java": "double", "primitive": true, "d": "double"},
+  {"java": "java.lang.String", "d": "string", "nullable": {"d": "Nullable!string", "rules": ["R5"]}},
+  {"java": "java.lang.Boolean", "spelled": "simple", "d": "Nullable!bool", "rules": ["R5"], "element": {"d": "bool"}},
+  {"java": "java.lang.Byte", "spelled": "simple", "d": "Nullable!byte", "rules": ["R5"], "element": {"d": "byte"}},
+  {"java": "java.lang.Short", "spelled": "simple", "d": "Nullable!short", "rules": ["R5"], "element": {"d": "short"}},
+  {"java": "java.lang.Integer", "spelled": "simple", "d": "Nullable!int", "rules": ["R5"], "element": {"d": "int"}},
+  {"java": "java.lang.Long", "spelled": "simple", "d": "Nullable!long", "rules": ["R5"], "element": {"d": "long"}},
+  {"java": "java.lang.Float", "spelled": "simple", "d": "Nullable!float", "rules": ["R5"], "element": {"d": "float"}},
+  {"java": "java.lang.Double", "spelled": "simple", "d": "Nullable!double", "rules": ["R5"], "element": {"d": "double"}},
+  {"java": "java.lang.Object", "d": "Any", "rules": ["R23"], "symbol": "flint.engine.aot.Any", "import": ["Any", "flint.engine.aot.any"]},
+  {"java": "java.util.List", "arity": 1, "d": "List!($1)", "rule": "R10", "raw": "raw {written}"},
+  {"java": "java.util.Set", "arity": 1, "d": "Set!($1)", "rule": "R10", "raw": "raw {written}"},
+  {"java": "java.util.Collection", "arity": 1, "d": "Collection!($1)", "rule": "R10", "raw": "raw {written}"},
+  {"java": "java.util.Map", "arity": 2, "d": "Map!($1, $2)", "rule": "R10", "raw": "raw Map"},
+  {"java": "java.util.Optional", "arity": 1, "d": "Optional!($1)", "rules": ["R5"], "raw": "raw Optional"},
+  {"java": "java.lang.Throwable", "druntime": "Throwable", "rule": "R8", "throwableRoot": true},
+  {"java": "java.lang.Exception", "druntime": "Exception", "rule": "R8", "throwableRoot": true},
+  {"java": "java.lang.RuntimeException", "rule": "R8", "throwableRoot": true},
+  {"java": "java.lang.Class", "rule": "R4", "plan": ["ClassRef", "RuntimeClassRef"], "refuse": "Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)"},
+  {"java": "java.io.Serializable", "base": "drop", "reason": "Java serialization is out of scope (jvm-platform); the type keeps its row"},
+  {"java": "java.lang.Cloneable", "base": "drop", "reason": "Cloneable declares nothing; each class that supports clone() declares it (Date, ArrayDeque, BitSet)"}
+ ],
+ "valueKinds": {
+  "kinds": ["struct", "enum", "uda"],
+  "nullable": "Nullable!($1)",
+  "rules": ["R5"],
+  "reason": "a plan kind whose D type has no null: a @Nullable declaration of it is Nullable"
+ },
+ "imports": [
+  ["Nullable", "std.typecons"],
+  ["Optional", "flint.java.util"],
+  ["List", "flint.java.util"],
+  ["Set", "flint.java.util"],
+  ["Collection", "flint.java.util"],
+  ["Map", "flint.java.util"],
+  ["Any", "flint.engine.aot.any"]
+ ]
+}

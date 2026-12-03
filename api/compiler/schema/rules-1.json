@@ -1,0 +1,87 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.rules/1",
+ "title": "Rules",
+ "description": "api/compiler/rules.json: every R, B and O rule -> rulebook anchor, passes, tables, goldens.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.rules/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[RBO][0-9]+$"
+     },
+     "kind": {
+      "enum": [
+       "declaration",
+       "body",
+       "optimizer"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "anchor": {
+      "type": "string",
+      "pattern": "^docs/.+\\.md#[a-z0-9-]+$"
+     },
+     "passes": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "tables": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "type-map",
+        "annotations",
+        "identifiers",
+        "areas",
+        "helpers",
+        "java-object",
+        "oracle",
+        "control-flow-exceptions",
+        "engine-bindings",
+        "port-plan"
+       ]
+      }
+     },
+     "goldens": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "anchor",
+     "passes",
+     "tables",
+     "goldens"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "rules"
+ ]
+}

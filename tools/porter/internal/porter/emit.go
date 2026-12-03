@@ -15,6 +15,8 @@ import (
 	"sync"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // Emit mode (skeletons.py --emit): the D modules for a batch of Java packages or types, generated together.
@@ -508,7 +510,7 @@ func WithImports(text, module string, used *Used) string {
 		for _, name := range names {
 			symbol := used.M[name]
 			home := headPart(symbol)
-			if dObject[name] {
+			if tables.DruntimeClass(name) {
 				continue // druntime's own, visible everywhere
 			}
 			if (own != nil && own[1] == home) || importsName(module, name) ||
@@ -1195,11 +1197,11 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 				for name, s := range d.Imports.M {
 					// druntime's Throwable, Exception, Error and Object need no import, nor does a nested type's
 					// own module (its outer types, R13)
-					if !dObject[name] && !strings.HasPrefix(s, own+".") {
+					if !tables.DruntimeClass(name) && !strings.HasPrefix(s, own+".") {
 						modules[headPart(s)] = true
 					}
 				}
-				for _, entry := range beanImports { // rulebook types the module imports when it renders
+				for _, entry := range tables.RulebookImports() { // rulebook types the module imports when it renders
 					if !strings.HasPrefix(entry[1], "std.") && py.ContainsWord(d.Text, entry[0]) {
 						modules[entry[1]] = true
 					}

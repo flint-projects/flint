@@ -1,0 +1,75 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.helpers/1",
+ "title": "Body helpers",
+ "description": "api/compiler/helpers.json: helper ID -> D module, function, attributes, rule.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.helpers/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "helpers": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "module": {
+      "type": "string",
+      "pattern": "^flint(\\.[a-z_]+)+$"
+     },
+     "function": {
+      "type": "string",
+      "pattern": "^[A-Za-z_]\\w*$"
+     },
+     "attrs": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "pure",
+        "nothrow",
+        "@nogc",
+        "@safe"
+       ]
+      }
+     },
+     "rule": {
+      "type": "string",
+      "pattern": "^[RBO][0-9]+$"
+     },
+     "operator": {
+      "enum": [
+       "/",
+       "%"
+      ]
+     },
+     "type": {
+      "enum": [
+       "int",
+       "long"
+      ]
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "module",
+     "function",
+     "attrs",
+     "rule",
+     "reason"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "helpers"
+ ]
+}

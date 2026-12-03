@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.oracle/1",
+ "title": "Oracle limits",
+ "description": "api/compiler/oracle.json: case limits, the call timeout, VM-limit throwables and blocking calls.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.oracle/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "maxCases": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "callTimeoutMillis": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "vmLimits": {
+   "type": "object",
+   "properties": {
+    "throwables": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "throwables",
+    "reason"
+   ]
+  },
+  "blocking": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "java": {
+      "type": "string",
+      "minLength": 1
+     },
+     "methods": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 1
+     },
+     "receivers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "maxArgs": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "java",
+     "methods",
+     "receivers",
+     "why"
+    ]
+   }
+  },
+  "fileCreators": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  },
+  "blockingNote": {
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "maxCases",
+  "callTimeoutMillis",
+  "vmLimits",
+  "blocking"
+ ]
+}

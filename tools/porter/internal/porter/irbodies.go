@@ -15,6 +15,7 @@ import (
 
 	"flint/tools/porter/internal/body"
 	"flint/tools/porter/internal/ir"
+	"flint/tools/porter/internal/tables"
 )
 
 // The body comparison bridge (ADR-037 Phase B, B4). Every body the body translator considers is also lowered
@@ -437,12 +438,20 @@ func jtype(sig string) (body.JType, *ir.Refusal) {
 }
 
 // boxedD are R5's D spellings of the boxed classes (B35's locals hold Nullable).
-var boxedD = map[string]string{"Ljava/lang/Boolean;": "Nullable!bool", "Ljava/lang/Byte;": "Nullable!byte",
-	"Ljava/lang/Short;": "Nullable!short", "Ljava/lang/Integer;": "Nullable!int", "Ljava/lang/Long;": "Nullable!long",
-	"Ljava/lang/Float;": "Nullable!float", "Ljava/lang/Double;": "Nullable!double"}
+// boxedD is R5's D spelling of a boxed primitive's descriptor (api/compiler/type-map.json).
+func boxedD(sig string) (string, bool) {
+	if !strings.HasPrefix(sig, "Ljava/lang/") || !strings.HasSuffix(sig, ";") {
+		return "", false
+	}
+	r := tables.Type(strings.ReplaceAll(sig[1:len(sig)-1], "/", "."))
+	if r == nil || r.Element == nil || !strings.HasPrefix(r.D, "Nullable!") {
+		return "", false
+	}
+	return r.D, true
+}
 
 func (d *envDecls) TypeD(_ *ir.Node, sig string) (string, []string, *ir.Refusal) {
-	if boxed, ok := boxedD[sig]; ok {
+	if boxed, ok := boxedD(sig); ok {
 		return boxed, []string{"Nullable=std.typecons.Nullable"}, nil
 	}
 	jt, r := jtype(sig)

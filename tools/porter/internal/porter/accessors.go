@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The R6 accessor shape (tools/port-spring/accessors.py): trivial Java getters and setters as D member functions.
@@ -19,36 +21,8 @@ var (
 	setterRe = py.Full(`\{\s*this\.(\w+)\s*=\s*(\w+)\s*;\s*\}`)
 )
 
-var primitives = map[string]string{"boolean": "bool", "byte": "byte", "short": "short", "int": "int",
-	"long": "long", "float": "float", "double": "double"}
-
-var boxed = map[string]string{"Boolean": "bool", "Byte": "byte", "Short": "short", "Integer": "int",
-	"Long": "long", "Float": "float", "Double": "double"}
-
-var collections = map[string]string{"java.util.List": "List", "java.util.Set": "Set",
-	"java.util.Collection": "Collection"}
-
-// dKeywords are the identifiers D reserves (R19): its keywords, plus names Java allows and D rejects.
-var dKeywords = func() map[string]bool {
-	m := map[string]bool{}
-	for _, w := range strings.Fields(`abstract alias align asm assert auto body bool break byte case cast catch cdouble
-cent cfloat char class const continue creal dchar debug default delegate delete deprecated do double else enum export
-extern false final finally float for foreach foreach_reverse function goto idouble if ifloat immutable import in inout
-int interface invariant ireal is lazy long macro mixin module new nothrow null out override package pragma private
-protected public pure real ref return scope shared short static struct super switch synchronized template this throw
-true try typeid typeof ubyte ucent uint ulong union unittest ushort version void wchar while with`) {
-		m[w] = true
-	}
-	return m
-}()
-
-var structured = map[string]bool{"struct": true, "enum": true, "uda": true}
-
-// dThrowables is R8: Java's Throwable and Exception are D's own classes.
-var dThrowables = map[string]string{"java.lang.Throwable": "Throwable", "java.lang.Exception": "Exception"}
-
-// jdkGetter is what every JDK hand port's plan records for a trivial getter (jdk-port.md rule 6).
-var jdkGetter = []string{"const", "pure", "nothrow", "@nogc"}
+// The Java types the rulebook spells itself (primitives, String, the boxes, Object, the collections, Optional, R8's
+// throwables, Class) are api/compiler/type-map.json's rows; D's reserved words are identifiers.json's (R19).
 
 // constReturnable reports whether a const method can return a field of D type dtype unchanged: a value type, a string
 // or a Nullable of one. A class, interface or mutable array field would come back const and no longer convert.
@@ -75,14 +49,8 @@ func dropConst(attributes []string) []string {
 	return out
 }
 
-// DName is accessors.d_name: `$` becomes `_` and a D keyword takes R19's underscore.
-func DName(name string) string {
-	name = strings.ReplaceAll(name, "$", "_")
-	if dKeywords[name] {
-		return name + "_"
-	}
-	return name
-}
+// DName is accessors.d_name: `$` becomes `_` and a D keyword takes R19's underscore (api/compiler/identifiers.json).
+func DName(name string) string { return tables.DName(name) }
 
 // IsJDK reports whether a pinned type is ported from the JDK (the openjdk licence-matrix entry).
 func IsJDK(u *Universe, typeID string) bool {
@@ -401,15 +369,12 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 		}
 		return inner + "[]", nil
 	}
-	if d, ok := primitives[java]; ok {
-		return d, nil
-	}
-	if java == "char" {
-		if !strings.HasPrefix(scope.Package, "java.") && !strings.HasPrefix(scope.Package, "javax.") {
-			return "", Unsupportedf("no rule maps Java char")
+	if row := tables.Primitive(java); row != nil {
+		if !row.InScope(scope.Package) {
+			return "", Unsupportedf("%s", row.Outside)
 		}
-		rules["R14"] = true
-		return "wchar", nil
+		rules.add(row.Rules)
+		return row.D, nil
 	}
 	base, arguments, generic := strings.Cut(java, "<")
 	var args []string
@@ -426,64 +391,10 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 	if err != nil {
 		return "", err
 	}
-	if full == "java.lang.String" {
-		if nullable && !element {
-			rules["R5"] = true
-			return "Nullable!string", nil
+	if row := tables.Type(full); row != nil {
+		if d, ok, err := typeMapped(row, base, args, nullable, element, scope, rules, throwables); ok || err != nil {
+			return d, err
 		}
-		return "string", nil
-	}
-	if d, ok := boxed[base]; ok && strings.HasPrefix(full, "java.lang.") {
-		if element {
-			return d, nil
-		}
-		rules["R5"] = true
-		return "Nullable!" + d, nil
-	}
-	if full == "java.lang.Object" {
-		rules["R23"] = true
-		return "Any", nil
-	}
-	if c, ok := collections[full]; ok {
-		if len(args) != 1 {
-			return "", Unsupportedf("raw %s", base)
-		}
-		inner, err := DType(args[0], false, scope, rules, true, throwables)
-		if err != nil {
-			return "", err
-		}
-		return c + "!(" + inner + ")", nil
-	}
-	if full == "java.util.Map" {
-		if len(args) != 2 {
-			return "", Unsupportedf("raw Map")
-		}
-		key, err := DType(args[0], false, scope, rules, true, throwables)
-		if err != nil {
-			return "", err
-		}
-		value, err := DType(args[1], false, scope, rules, true, throwables)
-		if err != nil {
-			return "", err
-		}
-		return "Map!(" + key + ", " + value + ")", nil
-	}
-	if full == "java.util.Optional" {
-		if len(args) != 1 {
-			return "", Unsupportedf("raw Optional")
-		}
-		rules["R5"] = true
-		inner, err := DType(args[0], false, scope, rules, true, throwables)
-		if err != nil {
-			return "", err
-		}
-		return "Optional!(" + inner + ")", nil
-	}
-	if d, ok := dThrowables[full]; ok && throwables {
-		return d, nil
-	}
-	if full == "java.lang.Class" {
-		return "", Unsupportedf("Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)")
 	}
 	if len(args) > 0 {
 		return genericReference(full, base, args, nullable, element, scope, rules, throwables)
@@ -504,11 +415,57 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 	}
 	target, name, imported := NestedRef(scope.U, full, row)
 	scope.Used.Set(name, imported)
-	if nullable && !element && structured[plan.kind()] {
-		rules["R5"] = true
-		return "Nullable!(" + target + ")", nil
+	if nullable && !element && tables.ValueKind(plan.kind()) {
+		d, added := tables.NullableValue(target)
+		rules.add(added)
+		return d, nil
 	}
 	return target, nil
+}
+
+// typeMapped spells a Java type the type map lists (api/compiler/type-map.json); ok is false when the row leaves
+// the type to its mapping row (a box written qualified, a druntime throwable outside R8, a marker interface).
+func typeMapped(row *tables.TypeRow, base string, args []string, nullable, element bool, scope *Scope, rules Rules,
+	throwables bool) (string, bool, error) {
+	switch {
+	case row.Spelled == "simple" && base != lastPart(row.Java):
+		return "", false, nil
+	case row.Druntime != "":
+		return row.Druntime, throwables, nil
+	case row.Refuse != "":
+		return "", true, Unsupportedf("%s", row.Refuse)
+	case row.Arity > 0:
+		if len(args) != row.Arity {
+			return "", true, Unsupportedf("%s", row.RawError(base))
+		}
+		rules.add(row.Rules)
+		inner := make([]string, len(args))
+		for i, a := range args {
+			d, err := DType(a, false, scope, rules, true, throwables)
+			if err != nil {
+				return "", true, err
+			}
+			inner[i] = d
+		}
+		return row.Instantiate(inner), true, nil
+	case row.D == "":
+		return "", false, nil
+	case element && row.Element != nil:
+		rules.add(row.Element.Rules)
+		return row.Element.D, true, nil
+	case nullable && !element && row.Nullable != nil:
+		rules.add(row.Nullable.Rules)
+		return row.Nullable.D, true, nil
+	}
+	rules.add(row.Rules)
+	return row.D, true, nil
+}
+
+// add adds rule ids.
+func (r Rules) add(ids []string) {
+	for _, id := range ids {
+		r[id] = true
+	}
 }
 
 func lastRuneLen(s string) int {
@@ -704,7 +661,7 @@ func ThrowableChainDeclares(u *Universe, typeID, sig string) (declared, known bo
 	seen := map[string]bool{}
 	for parent := ParentOf(u, typeID); parent != "" && !seen[parent]; parent = ParentOf(u, parent) {
 		seen[parent] = true
-		if _, druntime := dThrowables[parent]; druntime {
+		if tables.Druntime(parent) != "" {
 			return false, true
 		}
 		if row := u.Rows[parent]; row != nil && (row.Status == "ported" || row.Status == "adapted") {
@@ -787,7 +744,7 @@ func DeriveAccessor(item *AccessorItem, u *Universe, defaultPlan *Plan) (*Derive
 	}
 	prefix := []string{visibility}
 	javaOverride := annotated(method.Annotations, "Override")
-	if !structured[plan.kind()] && (Overrides(u, item.TypeID, Signature(method)) ||
+	if !tables.ValueKind(plan.kind()) && (Overrides(u, item.TypeID, Signature(method)) ||
 		(javaOverride && item.BaseMembers[name])) {
 		prefix = append(prefix, "override")
 	}
@@ -798,9 +755,11 @@ func DeriveAccessor(item *AccessorItem, u *Universe, defaultPlan *Plan) (*Derive
 	if plan.Accessors != nil {
 		attributes = append(attributes, (*plan.Accessors)[item.Kind]...)
 	}
-	jdkDefault := plan.Accessors == nil && item.Kind == "getter" && !structured[plan.kind()] && IsJDK(u, item.TypeID)
+	defaults := u.planDefaults(item.TypeID)
+	jdkDefault := plan.Accessors == nil && item.Kind == "getter" && !tables.ValueKind(plan.kind()) && defaults != nil &&
+		defaults[item.Kind] != nil
 	if jdkDefault {
-		attributes = append([]string(nil), jdkGetter...)
+		attributes = append([]string(nil), defaults[item.Kind]...)
 	}
 	field := DName(item.Declarator.Name)
 	for _, m := range item.Class.Methods {

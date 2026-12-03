@@ -17,6 +17,8 @@ import (
 	"strings"
 
 	"flint/tools/porter/internal/body"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The body oracle's run (porter-plan gate (c)): goldens recorded on the pinned Temurin under
@@ -99,7 +101,7 @@ func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
 			has(m.Modifiers, "native") {
 			continue
 		}
-		if _, isObject := javaObject[Signature(m)]; isObject {
+		if _, isObject := tables.R11Head(Signature(m)); isObject {
 			continue
 		}
 		t, err := env.Type(str(m.Type) + str(m.Dimensions))
@@ -387,7 +389,7 @@ func (p *Porter) buildable(typeID string) (body.NewValue, bool) {
 			}
 			t := body.TString
 			if fields[0] != "String" {
-				if _, prim := body.PrimD[fields[0]]; !prim {
+				if body.PrimD(fields[0]) == "" {
 					keeps = false
 					break
 				}
@@ -938,9 +940,8 @@ func (p *Porter) javaOnce(calls []body.OracleBody, opens []string, dir string) (
 
 // parseJava reads the driver's lines into out (complete bodies only) and why; it returns the bodies whose run
 // finished, with or without cases.
-// vmLimits are the Throwables Temurin raises from its own limits (heap, stack) rather than from Java semantics: a
-// case that ends in one is not a behaviour to replay.
-var vmLimits = map[string]bool{"java.lang.OutOfMemoryError": true, "java.lang.StackOverflowError": true}
+// The Throwables Temurin raises from its own limits (heap, stack) rather than from Java semantics are
+// api/compiler/oracle.json's vmLimits: a case that ends in one is not a behaviour to replay.
 
 func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]body.Case, why map[string]string,
 	log func(string)) map[string]bool {
@@ -967,7 +968,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			bad[el] = true
 			continue
 		}
-		if parts[2] == "S" || (parts[2] == "E" && vmLimits[parts[3]]) {
+		if parts[2] == "S" || (parts[2] == "E" && tables.VMLimit(parts[3])) {
 			// a sampled object could not be built on Temurin, or the outcome is the JVM's own limit (an
 			// OutOfMemoryError for `new int[Integer.MAX_VALUE]`, which D may allocate or abort on): the case is
 			// left out
@@ -977,7 +978,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 		if parts[2] == "T" {
 			if why[el] == "" {
 				why[el] = fmt.Sprintf("a call does not return within %d ms on Temurin (it blocks)",
-					body.CallTimeoutMillis)
+					body.CallTimeoutMillis())
 			}
 			bad[el] = true
 			continue

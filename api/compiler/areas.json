@@ -1,0 +1,19 @@
+{
+ "schema": "flint.compiler.areas/1",
+ "description": "Which DUB package (area) receives a Java package's generated types (R1, jdk-port.md rules 1 and 2). The longest listed prefix wins; any other package takes the default.",
+ "areas": [
+  {"prefix": "javax.crypto", "package": "java-crypto"},
+  {"prefix": "javax.net", "package": "java-net-ssl"},
+  {"prefix": "javax.security.auth", "package": "java-security-auth"},
+  {"prefix": "javax.security.cert", "package": "java-security-cert"}
+ ],
+ "default": {
+  "components": 2,
+  "package": "java-{last}",
+  "reason": "the area is the Java package's first two components (one for a one-component package), and its DUB package is java- plus the last of them: java.util.zip -> java.util, java-util"
+ },
+ "licenceSibling": {
+  "package": "framework/java-security",
+  "reason": "the package whose LICENSE (GPL-2.0 with the Classpath exception) a new area copies"
+ }
+}
