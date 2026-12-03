@@ -1,10 +1,10 @@
 {
   "flint.java.text": {
-    "incremental_linked_bytes": 14316,
+    "incremental_linked_bytes": 15780,
     "template_instances": 384
   },
   "flint.java.text.simpledateformat": {
-    "incremental_linked_bytes": 52360,
-    "template_instances": 341
+    "incremental_linked_bytes": 58312,
+    "template_instances": 377
   }
 }
