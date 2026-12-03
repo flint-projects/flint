@@ -5,5 +5,66 @@
   "test_packages": [
     ":java-nio-buffers"
   ],
-  "classes": {}
+  "classes": {
+    "java/nio/MappedByteBuffer/Basic.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; mapping in each mode, reads, writes, views and force are replayed against Temurin",
+      "covered_by": [
+        "framework/java-nio-channels-file/tests/file_channel_open_map_test.d",
+        "framework/java-nio-buffers/tests/mapped_byte_buffer_test.d"
+      ]
+    },
+    "java/nio/MappedByteBuffer/Force.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; force() and force(int,int), their range check and views are replayed against Temurin",
+      "covered_by": [
+        "framework/java-nio-channels-file/tests/file_channel_open_map_test.d",
+        "framework/java-nio-buffers/tests/mapped_byte_buffer_test.d"
+      ]
+    },
+    "java/nio/MappedByteBuffer/ForceException.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; force on read-only and private mappings returns without throwing, replayed against Temurin",
+      "covered_by": [
+        "framework/java-nio-channels-file/tests/file_channel_open_map_test.d",
+        "framework/java-nio-buffers/tests/mapped_byte_buffer_test.d"
+      ]
+    },
+    "java/nio/MappedByteBuffer/ForceViews.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; force on compact, duplicate and slice views is replayed against Temurin",
+      "covered_by": [
+        "framework/java-nio-channels-file/tests/file_channel_open_map_test.d",
+        "framework/java-nio-buffers/tests/mapped_byte_buffer_test.d"
+      ]
+    },
+    "java/nio/MappedByteBuffer/MapSyncFail.java": {
+      "status": "excluded",
+      "reason": "not ported: MAP_SYNC mapping needs jdk.nio.mapmode.ExtendedMapMode, outside java.base's public API"
+    },
+    "java/nio/MappedByteBuffer/PmemTest.java": {
+      "status": "excluded",
+      "reason": "not ported: NVRAM (MAP_SYNC) mappings need jdk.nio.mapmode.ExtendedMapMode, outside java.base's public API"
+    },
+    "java/nio/MappedByteBuffer/SubclassCastUOE.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; slice, duplicate and asReadOnlyBuffer of a mapped buffer stay MappedByteBuffers",
+      "covered_by": [
+        "framework/java-nio-channels-file/tests/file_channel_open_map_test.d",
+        "framework/java-nio-buffers/tests/mapped_byte_buffer_test.d"
+      ]
+    },
+    "java/nio/MappedByteBuffer/Truncate.java": {
+      "status": "excluded",
+      "reason": "not ported: an access past the end of a file truncated after mapping raises SIGBUS, which Flint does not turn into Java's InternalError"
+    },
+    "java/nio/MappedByteBuffer/ZeroMap.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; force, load and isLoaded of a zero-length mapping are replayed against Temurin",
+      "covered_by": [
+        "framework/java-nio-channels-file/tests/file_channel_open_map_test.d",
+        "framework/java-nio-buffers/tests/mapped_byte_buffer_test.d"
+      ]
+    }
+  }
 }
