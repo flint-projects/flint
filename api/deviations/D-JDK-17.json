@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-17",
+ "deviation": "Java's wildcard types `ForkJoinTask<?>`, `CountedCompleter<?>` and `CompletableFuture<?>` are the non-template bases `ErasedForkJoinTask`, `ErasedCountedCompleter` (an interface) and `ErasedCompletableFuture`, to which every `ForkJoinTask!V`, `CountedCompleter!T` and `CompletableFuture!T` converts, and `Void` results are `Object` (always null). The generic methods Java dispatches virtually (`CompletionStage`'s `thenApply` family, `CompletableFuture.newIncompleteFuture`, `ForkJoinPool.submit` and `newTaskFor`) are final templates that a subclass cannot override. `join`, `invoke` and `get` rethrow a task's failure as the same exception object; Java builds a copy of the exception's class through reflection when the waiter is another thread.",
+ "reason": "D templates are not virtual and D has no variance, so R27's `X!Object` for `X<?>` would reject a `ForkJoinTask!int`; the erased bases hold the non-template engine once (jdk-port.md rule 3). Reflective construction is out of scope (`runtime-reflection`)."
+}
