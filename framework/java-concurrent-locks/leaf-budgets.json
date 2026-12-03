@@ -1,6 +1,6 @@
 {
   "flint.java.util.concurrent.locks.reentrantlock": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 42019,
+    "template_instances": 185
   }
 }

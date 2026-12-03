@@ -708,6 +708,43 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-concurrent-locks": {
+   "directory": "framework/java-concurrent-locks",
+   "module": "flint.java.util.concurrent.locks.reentrantlock",
+   "java_types": [
+    "java.util.concurrent.locks.ReentrantLock"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "dependencies": [
+    "conc",
+    "engine-aot",
+    "java",
+    "java-concurrent-sync"
+   ],
+   "bench": {
+    "fixture": "framework/java-concurrent-locks/bench",
+    "baseline": "framework/java-concurrent-locks/bench/baseline",
+    "edit_source": "framework/java-concurrent-locks/source/flint/java/util/concurrent/locks/reentrantlock.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 1000000,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 100000
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
   "java-concurrent-exec": {
    "directory": "framework/java-concurrent-exec",
    "module": "flint.java.util.concurrent.executionexception",
@@ -941,7 +978,6 @@
     "java.util.concurrent.locks.Lock",
     "java.util.concurrent.locks.LockSupport",
     "java.util.concurrent.locks.ReadWriteLock",
-    "java.util.concurrent.locks.ReentrantLock",
     "java.util.concurrent.locks.ReentrantReadWriteLock",
     "java.util.concurrent.locks.StampedLock"
    ],
