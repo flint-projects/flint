@@ -169,6 +169,15 @@
 "d": "Runnable",
 "status": "ported"
 },
+"java.lang.Runtime": {
+"kind": "final class",
+"module": "flint.java.lang",
+"d": "Runtime",
+"status": "adapted",
+"rules": [
+"R1"
+]
+},
 "java.lang.RuntimeException": {
 "kind": "class",
 "module": "flint.java.lang",
@@ -859,6 +868,16 @@
 "@nogc"
 ]
 }
+},
+"java.time.Clock": {
+"kind": "abstract class",
+"module": "flint.java.time",
+"d": "Clock",
+"status": "adapted",
+"rules": [
+"R1"
+],
+"interfaces": []
 },
 "java.time.DateTimeException": {
 "kind": "class",
