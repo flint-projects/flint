@@ -331,46 +331,102 @@ interface ConfigurableTransactionManager : TransactionManager
 // ---------------------------------------------------------------------------------------------------------------
 // Exceptions (R8)
 
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.TransactionException sha256:7d83fc1417076ba6d3ef5879401558de1b74d844e48c4d8df23e9147f1ed925b
 /// Superclass for all transaction exceptions.
 abstract class TransactionException : NestedRuntimeException
 {
-    /// Construct a `TransactionException` with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for TransactionException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for TransactionException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.CannotCreateTransactionException sha256:3611d287f7687e5680ffa75a07d1d238df512a6d70c1573e08e714e5b60c49f6
 /// Exception thrown when a transaction can't be created using an underlying transaction API such as JTA.
 class CannotCreateTransactionException : TransactionException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for CannotCreateTransactionException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for CannotCreateTransactionException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.TransactionUsageException sha256:344cbcacab7687befe36f4693eb6fc2c0c98df21f1e105473ae08f15567029d7
 /// Superclass for exceptions caused by inappropriate usage of a Spring transaction API.
 class TransactionUsageException : TransactionException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for TransactionUsageException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for TransactionUsageException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/// Exception thrown when the existence or non-existence of a transaction amounts to an illegal state according
-/// to the transaction propagation behavior that applies.
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.IllegalTransactionStateException sha256:eefb9e88b8dc0317f7bc55d6e563fcb483a7c24ec03581dfebf402a75d3466cd
+/// Exception thrown when the existence or non-existence of a transaction amounts to an illegal state according to the
+/// transaction propagation behavior that applies.
 class IllegalTransactionStateException : TransactionUsageException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for IllegalTransactionStateException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for IllegalTransactionStateException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /// Exception that gets thrown when an invalid isolation level is specified, for example an unknown isolation
 /// level.
@@ -379,7 +435,7 @@ class InvalidIsolationLevelException : TransactionUsageException
     /// Construct with the specified message.
     this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(msg, null, file, line);
+        super(msg, file, line); // Java: super(msg), the cause left open (R8)
     }
 }
 
@@ -392,7 +448,7 @@ class InvalidTimeoutException : TransactionUsageException
     /// Construct with the specified message and the invalid timeout value.
     this(string msg, int timeout, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(msg, null, file, line);
+        super(msg, file, line); // Java: super(msg), the cause left open (R8)
         this.timeout = timeout;
     }
 
@@ -403,38 +459,80 @@ class InvalidTimeoutException : TransactionUsageException
     }
 }
 
-/// Exception thrown when attempting to work with a nested transaction but nested transactions are not supported
-/// by the underlying backend.
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.NestedTransactionNotSupportedException sha256:0b1bf4f20a006a9585fece75bae57921b21244420df00884e16e7dd5b0c788dd
+/// Exception thrown when attempting to work with a nested transaction but nested transactions are not supported by the
+/// underlying backend.
 class NestedTransactionNotSupportedException : CannotCreateTransactionException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for NestedTransactionNotSupportedException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for NestedTransactionNotSupportedException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/// Exception thrown when an operation is attempted that relies on an existing transaction (such as setting
-/// rollback status) and there is no existing transaction. This represents an illegal usage of the transaction API.
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.NoTransactionException sha256:079ae33ce7a812427793bd8646a07bcbfcb11dde2d9f9ae61915cb04958e1df6
+/// Exception thrown when an operation is attempted that relies on an existing transaction (such as setting rollback
+/// status) and there is no existing transaction. This represents an illegal usage of the transaction API.
 class NoTransactionException : TransactionUsageException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for NoTransactionException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for NoTransactionException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/// Exception thrown when attempting to suspend an existing transaction but transaction suspension is not
-/// supported by the underlying backend.
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.TransactionSuspensionNotSupportedException sha256:113ddba1176c97c2c3d8a5293e4061b74b352f00ced78f3d4c8811ef28e71a86
+/// Exception thrown when attempting to suspend an existing transaction but transaction suspension is not supported by
+/// the underlying backend.
 class TransactionSuspensionNotSupportedException : CannotCreateTransactionException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for TransactionSuspensionNotSupportedException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for TransactionSuspensionNotSupportedException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /// Exception thrown when a general transaction system error is encountered, like on commit or rollback.
 class TransactionSystemException : TransactionException
@@ -488,25 +586,61 @@ class TransactionSystemException : TransactionException
     }
 }
 
-/// Exception to be thrown when a transaction has timed out.
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.TransactionTimedOutException sha256:5e31eaece0694157d276cbe7c21af60833e2aeb1946aa717dcf6b3a6526c6e81
+/// Exception to be thrown when a transaction has timed out. Thrown by Spring's local transaction strategies if the
+/// deadline for a transaction has been reached when an operation is attempted, according to the timeout specified for
+/// the given transaction. Beyond such checks before each transactional operation, Spring's local transaction strategies
+/// will also pass appropriate timeout values to resource operations (for example to JDBC Statements, letting the JDBC
+/// driver respect the timeout). Such operations will usually throw native resource exceptions (for example, JDBC
+/// SQLExceptions) if their operation timeout has been exceeded, to be converted to Spring's DataAccessException in the
+/// respective DAO (which might use Spring's JdbcTemplate, for example). In a JTA environment, it is up to the JTA
+/// transaction coordinator to apply transaction timeouts. Usually, the corresponding JTA-aware connection pool will
+/// perform timeout checks and throw corresponding native resource exceptions (for example, JDBC SQLExceptions).
 class TransactionTimedOutException : TransactionException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for TransactionTimedOutException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for TransactionTimedOutException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.transaction.UnexpectedRollbackException sha256:82b5349edb8209885998e226a8dbd1cc0f25a460b0fa7d1fe4e801695e5625a7
 /// Thrown when an attempt to commit a transaction resulted in an unexpected rollback.
 class UnexpectedRollbackException : TransactionException
 {
-    /// Construct with the specified message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for UnexpectedRollbackException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for UnexpectedRollbackException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /// Exception that represents a transaction failure caused by a heuristic decision on the side of the transaction
 /// coordinator.

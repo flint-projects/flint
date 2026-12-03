@@ -17,132 +17,241 @@ import flint.core : NestedRuntimeException;
 
 @safe:
 
-/++
-Root of the hierarchy of data access exceptions discussed in Expert One-On-One J2EE Design and Development.
-Please see Chapter 9 of this book for detailed discussion of the motivation for this package. This exception
-hierarchy aims to let user code find and handle the kind of error encountered without knowing the details of the
-particular data access API in use (for example, JDBC). Thus, it is possible to react to an optimistic locking
-failure without knowing that JDBC is being used. As this class is a runtime exception, there is no need for user
-code to catch it or subclasses if any error is to be considered fatal (the usual case).
-+/
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.DataAccessException sha256:11e03094724b7ccfb0cf211e2753981870d53d7f48d54e227019fd1a579d5638
+/// Root of the hierarchy of data access exceptions discussed in <a
+/// href="https://www.amazon.com/exec/obidos/tg/detail/-/0764543857/">Expert One-On-One J2EE Design and Development</a>.
+/// Please see Chapter 9 of this book for detailed discussion of the motivation for this package. This exception
+/// hierarchy aims to let user code find and handle the kind of error encountered without knowing the details of the
+/// particular data access API in use (for example, JDBC). Thus, it is possible to react to an optimistic locking
+/// failure without knowing that JDBC is being used. As this class is a runtime exception, there is no need for user
+/// code to catch it or subclasses if any error is to be considered fatal (the usual case).
 abstract class DataAccessException : NestedRuntimeException
 {
-    /// Construct a `DataAccessException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for DataAccessException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for DataAccessException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Root of the hierarchy of data access exceptions that are considered non-transient - where a retry of the same
-operation would fail unless the cause of the Exception is corrected.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.NonTransientDataAccessException sha256:154a1e9bffae6eb980a7a514319dcb29708c7308b08c6280acaa69e605a27159
+/// Root of the hierarchy of data access exceptions that are considered non-transient - where a retry of the same
+/// operation would fail unless the cause of the Exception is corrected.
 abstract class NonTransientDataAccessException : DataAccessException
 {
-    /// Construct a `NonTransientDataAccessException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for NonTransientDataAccessException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for NonTransientDataAccessException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Root of the hierarchy of data access exceptions that are considered transient - where a previously failed operation
-might be able to succeed when the operation is retried without any intervention by application-level functionality.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.TransientDataAccessException sha256:1dfae2b6b2a803e771874936ba77c710230bc0e29aacc932f690780da2f27bce
+/// Root of the hierarchy of data access exceptions that are considered transient - where a previously failed operation
+/// might be able to succeed when the operation is retried without any intervention by application-level functionality.
 abstract class TransientDataAccessException : DataAccessException
 {
-    /// Construct a `TransientDataAccessException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for TransientDataAccessException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for TransientDataAccessException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Data access exception thrown when a previously failed operation might be able to succeed if the application performs
-some recovery steps and retries the entire transaction or in the case of a distributed transaction, the transaction
-branch. At a minimum, the recovery operation must include closing the current connection and getting a new
-connection.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.RecoverableDataAccessException sha256:7894df1202c895012a5efc1e18a6550f88fe45d3d3f79dc7161f90d970537e36
+/// Data access exception thrown when a previously failed operation might be able to succeed if the application performs
+/// some recovery steps and retries the entire transaction or in the case of a distributed transaction, the transaction
+/// branch. At a minimum, the recovery operation must include closing the current connection and getting a new
+/// connection.
 class RecoverableDataAccessException : DataAccessException
 {
-    /// Construct a `RecoverableDataAccessException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for RecoverableDataAccessException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for RecoverableDataAccessException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Data access exception thrown when a resource fails completely and the failure is permanent.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.NonTransientDataAccessResourceException sha256:52a74d0b5b08e0bae3c67514fd2aec23499b2392b24ef79a6ffe1998bd3b888b
+/// Data access exception thrown when a resource fails completely and the failure is permanent.
 class NonTransientDataAccessResourceException : NonTransientDataAccessException
 {
-    /// Construct a `NonTransientDataAccessResourceException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for NonTransientDataAccessResourceException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for NonTransientDataAccessResourceException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Data access exception thrown when a resource fails completely: for example, if we can't connect to a database using
-JDBC.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.DataAccessResourceFailureException sha256:abfbca4d730c7447fc0f03d40d7fce11da46ecc0eb1913ecccfe858d1281ba3b
+/// Data access exception thrown when a resource fails completely: for example, if we can't connect to a database using
+/// JDBC.
 class DataAccessResourceFailureException : NonTransientDataAccessResourceException
 {
-    /// Construct a `DataAccessResourceFailureException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for DataAccessResourceFailureException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for DataAccessResourceFailureException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Exception thrown when an attempt to execute an SQL statement fails to map the given data, typically but no limited
-to an insert or update data results in violation of an integrity constraint. Note that this is not purely a
-relational concept; integrity constraints such as unique primary keys are required by most database types. Serves as
-a superclass for more specific exceptions, for example, `DuplicateKeyException`. However, it is generally
-recommended to handle `DataIntegrityViolationException` itself instead of relying on specific exception subclasses.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.DataIntegrityViolationException sha256:42d93b4f55b00838cf4e8c536ede81a189cb65ebf2ca4273436383c6da825119
+/// Exception thrown when an attempt to execute an SQL statement fails to map the given data, typically but no limited
+/// to an insert or update data results in violation of an integrity constraint. Note that this is not purely a
+/// relational concept; integrity constraints such as unique primary keys are required by most database types. Serves as
+/// a superclass for more specific exceptions, for example, `DuplicateKeyException`. However, it is generally
+/// recommended to handle `DataIntegrityViolationException` itself instead of relying on specific exception subclasses.
 class DataIntegrityViolationException : NonTransientDataAccessException
 {
-    /// Construct a `DataIntegrityViolationException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for DataIntegrityViolationException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for DataIntegrityViolationException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Exception thrown when an attempt to insert or update data results in violation of a primary key or unique
-constraint. Note that this is not necessarily a purely relational concept; unique primary keys are required by most
-database types. Consider handling the general `DataIntegrityViolationException` instead, semantically including a
-wider range of constraint violations.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.DuplicateKeyException sha256:5dabc98876d5c669a32783beafe779e3feab9121a13251ec0de5892ccab5fd1d
+/// Exception thrown when an attempt to insert or update data results in violation of a primary key or unique
+/// constraint. Note that this is not necessarily a purely relational concept; unique primary keys are required by most
+/// database types. Consider handling the general `DataIntegrityViolationException` instead, semantically including a
+/// wider range of constraint violations.
 class DuplicateKeyException : DataIntegrityViolationException
 {
-    /// Construct a `DuplicateKeyException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for DuplicateKeyException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for DuplicateKeyException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Exception thrown if certain expected data could not be retrieved, for example, when looking up specific data via a
-known identifier. This exception will be thrown either by O/R mapping tools or by DAO implementations.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.DataRetrievalFailureException sha256:ea64046f4853042292b9c3b762881e92dccf2da3e44d066abf71faa70bc73dde
+/// Exception thrown if certain expected data could not be retrieved, for example, when looking up specific data via a
+/// known identifier. This exception will be thrown either by O/R mapping tools or by DAO implementations.
 class DataRetrievalFailureException : NonTransientDataAccessException
 {
-    /// Construct a `DataRetrievalFailureException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for DataRetrievalFailureException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for DataRetrievalFailureException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /++
 Data access exception thrown when a result was not of the expected size, for example when expecting a single row but
@@ -213,32 +322,56 @@ class EmptyResultDataAccessException : IncorrectResultSizeDataAccessException
     }
 }
 
-/++
-Exception thrown on incorrect usage of the API, such as failing to "compile" a query object that needed compilation
-before execution. This represents a problem in our Java data access framework, not the underlying data access
-infrastructure.
-+/
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.InvalidDataAccessApiUsageException sha256:0b1ec29d055edd314f19e809c95499bae3451e8b52dc1ef24c89e77e55bd9357
+/// Exception thrown on incorrect usage of the API, such as failing to "compile" a query object that needed compilation
+/// before execution. This represents a problem in our Java data access framework, not the underlying data access
+/// infrastructure.
 class InvalidDataAccessApiUsageException : NonTransientDataAccessException
 {
-    /// Construct a `InvalidDataAccessApiUsageException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for InvalidDataAccessApiUsageException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for InvalidDataAccessApiUsageException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Root for exceptions thrown when we use a data access resource incorrectly. Thrown for example on specifying bad SQL
-when using a RDBMS. Resource-specific subclasses are supplied by concrete data access packages.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.InvalidDataAccessResourceUsageException sha256:482c82a7d27faacadba8545293062ac9f5055df4a62a0c2de0139e07e1159ed9
+/// Root for exceptions thrown when we use a data access resource incorrectly. Thrown for example on specifying bad SQL
+/// when using a RDBMS. Resource-specific subclasses are supplied by concrete data access packages.
 class InvalidDataAccessResourceUsageException : NonTransientDataAccessException
 {
-    /// Construct a `InvalidDataAccessResourceUsageException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for InvalidDataAccessResourceUsageException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for InvalidDataAccessResourceUsageException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /++
 Data access exception thrown when something unintended appears to have happened with an update, but the transaction
@@ -261,18 +394,30 @@ class IncorrectUpdateSemanticsDataAccessException : InvalidDataAccessResourceUsa
     }
 }
 
-/++
-Exception thrown on mismatch between Java type and database type: for example on an attempt to set an object of the
-wrong type in an RDBMS column.
-+/
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.TypeMismatchDataAccessException sha256:d771fe4cb8d8fef076f16e45ca4da00928cb71d7518223cd2a66fff19ae0a6e9
+/// Exception thrown on mismatch between Java type and database type: for example on an attempt to set an object of the
+/// wrong type in an RDBMS column.
 class TypeMismatchDataAccessException : InvalidDataAccessResourceUsageException
 {
-    /// Construct a `TypeMismatchDataAccessException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for TypeMismatchDataAccessException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for TypeMismatchDataAccessException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /++
 Exception thrown when the underlying resource denied a permission to access a specific element, such as a specific
@@ -317,76 +462,134 @@ deprecated("since Spring 6.0.3") class CleanupFailureDataAccessException : NonTr
     }
 }
 
-/++
-Exception thrown on various data access concurrency failures. This exception provides subclasses for specific types
-of failure, in particular optimistic locking versus pessimistic locking.
-+/
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.ConcurrencyFailureException sha256:197da2cad4caabaf6c78cbb2d54da4c93c26352b8736470fb8cc42942a66d5c4
+/// Exception thrown on various data access concurrency failures. This exception provides subclasses for specific types
+/// of failure, in particular optimistic locking versus pessimistic locking.
 class ConcurrencyFailureException : TransientDataAccessException
 {
-    /// Construct a `ConcurrencyFailureException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for ConcurrencyFailureException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for ConcurrencyFailureException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Exception thrown on an optimistic locking violation. This exception will be thrown either by O/R mapping tools or by
-custom DAO implementations. Optimistic locking failure is typically not detected by the database itself.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.OptimisticLockingFailureException sha256:7de3afa9734871ed5ba87daaa99e0199f1e2e8a73cf2a37081f0d536599c764a
+/// Exception thrown on an optimistic locking violation. This exception will be thrown either by O/R mapping tools or by
+/// custom DAO implementations. Optimistic locking failure is typically not detected by the database itself.
 class OptimisticLockingFailureException : ConcurrencyFailureException
 {
-    /// Construct a `OptimisticLockingFailureException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for OptimisticLockingFailureException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for OptimisticLockingFailureException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Exception thrown on a pessimistic locking violation. Thrown by Spring's SQLException translation mechanism if a
-corresponding database error is encountered. Serves as a superclass for more specific exceptions, for example,
-`CannotAcquireLockException`. However, it is generally recommended to handle `PessimisticLockingFailureException`
-itself instead of relying on specific exception subclasses.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.PessimisticLockingFailureException sha256:8b2b9d8a0450fa783a563198e4deba4953029776ddcf0b2245308b23f531d84d
+/// Exception thrown on a pessimistic locking violation. Thrown by Spring's SQLException translation mechanism if a
+/// corresponding database error is encountered. Serves as a superclass for more specific exceptions, for example,
+/// `CannotAcquireLockException`. However, it is generally recommended to handle `PessimisticLockingFailureException`
+/// itself instead of relying on specific exception subclasses.
 class PessimisticLockingFailureException : ConcurrencyFailureException
 {
-    /// Construct a `PessimisticLockingFailureException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for PessimisticLockingFailureException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for PessimisticLockingFailureException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Exception thrown on failure to acquire a lock during an update, for example during a "select for update" statement.
-Consider handling the general `PessimisticLockingFailureException` instead, semantically including a wider range of
-locking-related failures.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.CannotAcquireLockException sha256:17294d55c19f4b9f70748207978d70d67a913ba41264ed8e1adb0891f0639b27
+/// Exception thrown on failure to acquire a lock during an update, for example during a "select for update" statement.
+/// Consider handling the general `PessimisticLockingFailureException` instead, semantically including a wider range of
+/// locking-related failures.
 class CannotAcquireLockException : PessimisticLockingFailureException
 {
-    /// Construct a `CannotAcquireLockException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for CannotAcquireLockException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for CannotAcquireLockException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
-/++
-Exception thrown on failure to complete a transaction in serialized mode due to update conflicts. Consider handling
-the general `PessimisticLockingFailureException` instead, semantically including a wider range of locking-related
-failures.
-
-Deprecated since Spring 6.0.3: in favor of PessimisticLockingFailureException/CannotAcquireLockException.
-+/
-deprecated("since Spring 6.0.3") class CannotSerializeTransactionException : PessimisticLockingFailureException
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.CannotSerializeTransactionException sha256:4e1ab3af736b78c7905536491041cad027349504d136f896a7f64d34db0e60e4
+/// Exception thrown on failure to complete a transaction in serialized mode due to update conflicts. Consider handling
+/// the general `PessimisticLockingFailureException` instead, semantically including a wider range of locking-related
+/// failures.
+deprecated("since 6.0.3") class CannotSerializeTransactionException : PessimisticLockingFailureException
 {
-    /// Construct a `CannotSerializeTransactionException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for CannotSerializeTransactionException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for CannotSerializeTransactionException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /++
 Generic exception thrown when the current process was a deadlock loser, and its transaction rolled back. Consider
@@ -404,31 +607,55 @@ deprecated("since Spring 6.0.3") class DeadlockLoserDataAccessException : Pessim
     }
 }
 
-/++
-Exception to be thrown on a query timeout. This could have different causes depending on the database API in use but
-most likely thrown after the database interrupts or stops the processing of a query before it has completed. This
-exception can be thrown by user code trapping the native database exception or by exception translation.
-+/
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.QueryTimeoutException sha256:6f9692d718ebe286f711fe6b52f9d37bdf351344a26169b512365c0ec757a0f0
+/// Exception to be thrown on a query timeout. This could have different causes depending on the database API in use but
+/// most likely thrown after the database interrupts or stops the processing of a query before it has completed. This
+/// exception can be thrown by user code trapping the native database exception or by exception translation.
 class QueryTimeoutException : TransientDataAccessException
 {
-    /// Construct a `QueryTimeoutException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for QueryTimeoutException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for QueryTimeoutException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
-}
 
-/++
-Data access exception thrown when a resource fails temporarily and the operation can be retried.
-+/
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.dao.TransientDataAccessResourceException sha256:71497a47edb97bd21abf29e99dc3736dafe7ccad2e47585a4b5bbcddb1754b2d
+/// Data access exception thrown when a resource fails temporarily and the operation can be retried.
 class TransientDataAccessResourceException : TransientDataAccessException
 {
-    /// Construct a `TransientDataAccessResourceException` with the specified detail message and, optionally, the root cause.
-    this(string msg, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructor for TransientDataAccessResourceException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, file, line);
+    }
+
+    /// Constructor for TransientDataAccessResourceException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(msg, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /// Decimal text of `value`, for exception messages built in `pure nothrow` constructors.
 private string decimal(long value) pure nothrow

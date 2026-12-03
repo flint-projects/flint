@@ -30,15 +30,29 @@ import flint.slf4j : Logger, LoggerFactory;
 // ---------------------------------------------------------------------------------------------------------------
 // Exceptions
 
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.jdbc.datasource.init.ScriptException sha256:1d49d1d12b670dc634c067e83d05c1e26f36a0a31fe86b8f47d6598a4b3d1816
 /// Root of the hierarchy of data access exceptions that are related to processing of SQL scripts.
 abstract class ScriptException : DataAccessException
 {
-    /// Create a new `ScriptException` with the given message and an optional root cause.
-    this(string message, Throwable cause = null, string file = __FILE__, size_t line = __LINE__)
+    /// Create a new `ScriptException`.
+    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(message, file, line);
+    }
+
+    /// Create a new `ScriptException`.
+    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 /// Thrown by `ScriptUtils` if an SQL script cannot be properly parsed.
 class ScriptParseException : ScriptException
@@ -80,16 +94,30 @@ class CannotReadScriptException : ScriptException
     }
 }
 
-/// Thrown when we cannot determine anything more specific than "something went wrong while processing an SQL
-/// script": for example, an `SQLException` from JDBC that we cannot pinpoint more precisely.
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.jdbc.datasource.init.UncategorizedScriptException sha256:593dc92fefd8fe16732d11ea184fb260ef01167202b5f708bdf64ccc6be3ed4f
+/// Thrown when we cannot determine anything more specific than "something went wrong while processing an SQL script":
+/// for example, a `java.sql.SQLException` from JDBC that we cannot pinpoint more precisely.
 class UncategorizedScriptException : ScriptException
 {
-    /// Create a new `UncategorizedScriptException` with an optional root cause.
-    this(string message, Throwable cause = null, string file = __FILE__, size_t line = __LINE__)
+    /// Create a new `UncategorizedScriptException`.
+    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(message, file, line);
+    }
+
+    /// Create a new `UncategorizedScriptException`.
+    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
     }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
+    }
 }
+// port:end
 
 // ---------------------------------------------------------------------------------------------------------------
 // ScriptUtils

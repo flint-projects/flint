@@ -182,7 +182,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | ai | spring-ai@v2.1.0 | 258 | 397 | 0 | 0 | 15,141 |
 | boot | spring-boot@v4.2.0 | 50 | 108 | 0 | 2,133 | 13,312 |
 | data-commons | spring-data-commons@4.2.0 | 298 | 301 | 0 | 0 | 3,383 |
-| framework | spring-framework@v7.1.0 | 3,796 | 1,558 | 140 | 4,870 | 29,610 |
+| framework | spring-framework@v7.1.0 | 3,764 | 1,590 | 236 | 4,870 | 29,610 |
 | framework | jakarta-annotation@3.0.0 | 22 | 1 | 0 | 21 | 8 |
 | framework | jakarta-validation@3.1.1 | 148 | 62 | 0 | 0 | 332 |
 | framework | jakarta-persistence@3.2.0 | 112 | 414 | 0 | 1 | 897 |
@@ -4661,6 +4661,43 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | --- | --- | --- | --- |
 | `org.springframework.core.io.support.LocalizedResourceHelper#findLocalizedResource(String,String,Locale)` | `flint.core.io.support.LocalizedResourceHelper.findLocalizedResource` | [R5](api-mapping.md#r5-optional-and-nullable-values) |  |
 | `org.springframework.core.io.support.LocalizedResourceHelper#setSeparator(String)` | `flint.core.io.support.LocalizedResourceHelper.setSeparator` | [R5](api-mapping.md#r5-optional-and-nullable-values) |  |
+
+#### org.springframework.dao
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `org.springframework.dao.CannotAcquireLockException#<init>(String)` | `flint.dao.CannotAcquireLockException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.CannotAcquireLockException#<init>(String,Throwable)` | `flint.dao.CannotAcquireLockException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.ConcurrencyFailureException#<init>(String)` | `flint.dao.ConcurrencyFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.ConcurrencyFailureException#<init>(String,Throwable)` | `flint.dao.ConcurrencyFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataAccessException#<init>(String)` | `flint.dao.DataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataAccessException#<init>(String,Throwable)` | `flint.dao.DataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataAccessResourceFailureException#<init>(String)` | `flint.dao.DataAccessResourceFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataAccessResourceFailureException#<init>(String,Throwable)` | `flint.dao.DataAccessResourceFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataIntegrityViolationException#<init>(String)` | `flint.dao.DataIntegrityViolationException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataIntegrityViolationException#<init>(String,Throwable)` | `flint.dao.DataIntegrityViolationException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataRetrievalFailureException#<init>(String)` | `flint.dao.DataRetrievalFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DataRetrievalFailureException#<init>(String,Throwable)` | `flint.dao.DataRetrievalFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DuplicateKeyException#<init>(String)` | `flint.dao.DuplicateKeyException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.DuplicateKeyException#<init>(String,Throwable)` | `flint.dao.DuplicateKeyException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.InvalidDataAccessApiUsageException#<init>(String)` | `flint.dao.InvalidDataAccessApiUsageException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.InvalidDataAccessApiUsageException#<init>(String,Throwable)` | `flint.dao.InvalidDataAccessApiUsageException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.InvalidDataAccessResourceUsageException#<init>(String)` | `flint.dao.InvalidDataAccessResourceUsageException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.InvalidDataAccessResourceUsageException#<init>(String,Throwable)` | `flint.dao.InvalidDataAccessResourceUsageException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.NonTransientDataAccessException#<init>(String)` | `flint.dao.NonTransientDataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.NonTransientDataAccessException#<init>(String,Throwable)` | `flint.dao.NonTransientDataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.NonTransientDataAccessResourceException#<init>(String)` | `flint.dao.NonTransientDataAccessResourceException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.NonTransientDataAccessResourceException#<init>(String,Throwable)` | `flint.dao.NonTransientDataAccessResourceException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.OptimisticLockingFailureException#<init>(String)` | `flint.dao.OptimisticLockingFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.OptimisticLockingFailureException#<init>(String,Throwable)` | `flint.dao.OptimisticLockingFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.PessimisticLockingFailureException#<init>(String)` | `flint.dao.PessimisticLockingFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.PessimisticLockingFailureException#<init>(String,Throwable)` | `flint.dao.PessimisticLockingFailureException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.QueryTimeoutException#<init>(String)` | `flint.dao.QueryTimeoutException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.QueryTimeoutException#<init>(String,Throwable)` | `flint.dao.QueryTimeoutException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.TransientDataAccessException#<init>(String)` | `flint.dao.TransientDataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.TransientDataAccessException#<init>(String,Throwable)` | `flint.dao.TransientDataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.TypeMismatchDataAccessException#<init>(String)` | `flint.dao.TypeMismatchDataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `org.springframework.dao.TypeMismatchDataAccessException#<init>(String,Throwable)` | `flint.dao.TypeMismatchDataAccessException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 
 #### org.springframework.dao.support
 
