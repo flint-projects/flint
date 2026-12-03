@@ -108,14 +108,91 @@ func Normalise(message string) string {
 	return py.Head(normaliseTail.ReplaceAllString(message, ""), 120)
 }
 
+// secondEnv is the second run's environment: another locale and time zone.
+func secondEnv() []string {
+	return append(os.Environ(), "TZ=Pacific/Chatham", "LANG=tr_TR.UTF-8", "LC_ALL=tr_TR.UTF-8")
+}
+
 // SecondRun is gate (a)'s second port-spring run: the corpus in reverse order under another locale and time zone.
 func (g *Gate) SecondRun(jobs []GateJob) map[string][]byte {
-	env := append(os.Environ(), "TZ=Pacific/Chatham", "LANG=tr_TR.UTF-8", "LC_ALL=tr_TR.UTF-8")
 	reversed := make([]GateJob, len(jobs))
 	for i, j := range jobs {
 		reversed[len(jobs)-1-i] = j
 	}
-	return g.PortAll(reversed, env)
+	return g.PortAll(reversed, secondEnv())
+}
+
+// PortTwice is the first run (PortAll) and the second (SecondRun), each port its own `flint port-spring` process,
+// on one pool of 2*Jobs slots, the 2*Jobs runs at a time the two runs had side by side. The first run's ports are
+// started first, so it finishes early; then(first) runs as soon as it has, while the second run goes on. A panic
+// is re-raised once every port and then have stopped; then is skipped when a first-run port panicked.
+func (g *Gate) PortTwice(jobs []GateJob, then func(first map[string][]byte)) (first, second map[string][]byte) {
+	n := len(jobs)
+	env := secondEnv()
+	out := make([][]byte, 2*n)
+	tasks := make(chan int)
+	var mu sync.Mutex
+	var panicked any
+	catch := func() {
+		if r := recover(); r != nil {
+			mu.Lock()
+			if panicked == nil {
+				panicked = r
+			}
+			mu.Unlock()
+		}
+	}
+	var firstDone, all sync.WaitGroup
+	firstDone.Add(n)
+	workers := 2 * g.Jobs
+	if workers < 1 {
+		workers = 1
+	}
+	for w := 0; w < workers; w++ {
+		all.Add(1)
+		go func() {
+			defer all.Done()
+			for i := range tasks {
+				func() {
+					defer catch()
+					if i < n {
+						defer firstDone.Done()
+						out[i] = g.Port(jobs[i], nil, false)
+						return
+					}
+					out[i] = g.Port(jobs[2*n-1-i], env, false) // the corpus in reverse order
+				}()
+			}
+		}()
+	}
+	go func() {
+		for i := 0; i < 2*n; i++ {
+			tasks <- i
+		}
+		close(tasks)
+	}()
+	firstDone.Wait()
+	first, second = map[string][]byte{}, map[string][]byte{}
+	for i, j := range jobs {
+		first[j.Type] = out[i]
+	}
+	mu.Lock()
+	failed := panicked != nil
+	mu.Unlock()
+	if !failed {
+		func() {
+			defer catch()
+			then(first)
+		}()
+	}
+	all.Wait()
+	if panicked != nil {
+		panic(panicked)
+	}
+	for k := 0; k < n; k++ {
+		second[jobs[n-1-k].Type] = out[n+k]
+	}
+	return first, second
 }
 
 // Determinism is gate (a) for port-spring: the two runs' outputs must be byte-identical.

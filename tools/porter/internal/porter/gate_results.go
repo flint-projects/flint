@@ -193,6 +193,7 @@ var locateRe = regexp.MustCompile(`PORTER-LOCATE (` + py.NS + `+) (` + py.NS + `
 type Locator struct {
 	Repo    *Repo
 	Scratch string
+	Cache   *ResultCache // see Describer.Cache
 	mu      sync.Mutex
 	n       int
 }
@@ -226,21 +227,15 @@ func (l *Locator) probe(roots, batch []string) (bool, map[string]string) {
 		args = append(args, "-I"+r)
 	}
 	args = append(args, "-I"+filepath.Join(l.Repo.Root, "tools", "port-spring", "gate"), path)
-	cmd := exec.Command("dmd", args...)
-	cmd.Dir, cmd.Env = dir, CompilerEnv()
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	err := cmd.Run()
+	run, err := l.Cache.Probe("dmd", args, dir, CompilerEnv(), dir)
 	if err != nil {
-		if _, ok := err.(*exec.ExitError); !ok {
-			panic(&EnvironmentProblem{fmt.Sprintf("cannot run dmd: %v", err)})
-		}
+		panic(&EnvironmentProblem{fmt.Sprintf("cannot run dmd: %v", err)})
 	}
 	found := map[string]string{}
-	for _, m := range locateRe.FindAllStringSubmatch(py.Universal(stderr.String()+stdout.String()), -1) {
+	for _, m := range locateRe.FindAllStringSubmatch(py.Universal(string(run.Stderr)+string(run.Stdout)), -1) {
 		found[m[1]] = m[2]
 	}
-	return err == nil, found
+	return !run.Failed, found
 }
 
 // Locate is porter_gate.locate: {symbol: declaring module}; one probe, then one per symbol when that fails.
@@ -315,6 +310,12 @@ func (g *Gate) HardlinkTree(destination string) {
 // RunPackageTests is porter_gate.run_package_tests: `dub test :<package>` in a tree, and the log's last 1500
 // characters.
 func RunPackageTests(tree, pkg, compiler string) (bool, string) {
+	ok, log := runPackageTestsRaw(tree, pkg, compiler)
+	return ok, py.Tail(py.Universal(log), 1500)
+}
+
+// runPackageTestsRaw is RunPackageTests with the whole log.
+func runPackageTestsRaw(tree, pkg, compiler string) (bool, string) {
 	env := append(CompilerEnv(), "DUB_HOME="+filepath.Join(tree, ".dub-home", compiler))
 	cmd := exec.Command("dub", "test", ":"+pkg, "--compiler="+compiler, "--build=unittest", "--force")
 	cmd.Dir, cmd.Env = tree, env
@@ -326,7 +327,7 @@ func RunPackageTests(tree, pkg, compiler string) (bool, string) {
 			panic(&EnvironmentProblem{fmt.Sprintf("cannot run dub: %v", err)})
 		}
 	}
-	return err == nil, py.Tail(py.Universal(stdout.String()+stderr.String()), 1500)
+	return err == nil, stdout.String() + stderr.String()
 }
 
 // SplicedFile is one hand module with its splices, and the keys of the results its splices count for.
@@ -342,9 +343,66 @@ type testRun struct {
 	log           string
 }
 
+// testMemo is one test run shared within a gate run: the same tree, package and compiler run once.
+type testMemo struct {
+	once sync.Once
+	ok   bool
+	log  string // the whole log
+	tree string // the tree the log was written in
+}
+
+// packageTest is RunPackageTests in the tree build makes at dir, unless a run with the same inputs (the cache key
+// of the checkout, the spliced files, the package, the compiler and the tools) already passed, in this gate run or
+// in an earlier one, or ran in this gate run. The tree is made only when the test runs.
+func (g *Gate) packageTest(dir string, spliced map[string]string, pkg, compiler string, build func(string)) (bool, string) {
+	key := ""
+	if g.Results != nil {
+		if k, err := g.Results.TestKey(g.Repo.Root, g.trackedFiles(), spliced, pkg, compiler, CompilerEnv()); err == nil {
+			key = k
+		}
+	}
+	if key == "" {
+		build(dir)
+		return RunPackageTests(dir, pkg, compiler)
+	}
+	g.testMemoMu.Lock()
+	if g.testMemo == nil {
+		g.testMemo = map[string]*testMemo{}
+	}
+	m := g.testMemo[key]
+	if m == nil {
+		m = &testMemo{}
+		g.testMemo[key] = m
+	}
+	g.testMemoMu.Unlock()
+	m.once.Do(func() {
+		rel := newRelocator(dir)
+		if s, ok := g.Results.load("tests", key); ok && s.Code == 0 {
+			g.Results.TestHits.Add(1)
+			m.ok, m.log, m.tree = true, rel.in(string(s.Stdout)), dir
+			return
+		}
+		g.Results.TestRuns.Add(1)
+		build(dir)
+		m.ok, m.log = runPackageTestsRaw(dir, pkg, compiler)
+		m.tree = dir
+		if relocated := rel.out(m.log); m.ok && (g.Results.Volatile == "" || !strings.Contains(relocated, g.Results.Volatile)) {
+			g.Results.store("tests", key, &storedRun{Code: 0, Stdout: []byte(relocated)})
+		}
+	})
+	log := m.log
+	if m.tree != dir {
+		log = strings.ReplaceAll(log, m.tree, dir)
+	}
+	return m.ok, py.Tail(py.Universal(log), 1500)
+}
+
 // RunTests is porter_gate.run_tests: each owning package's unit tests against the spliced tree, on both compilers;
 // a failure counts only when the unspliced tree passes. Every (package, compiler) runs in its own hard-linked tree,
-// concurrently. Blocked packages are recorded in g.Blocked.
+// concurrently. A package whose unspliced tree fails on the first compiler is blocked there and not judged on the
+// others (Python breaks out of the compiler loop), so their unspliced runs wait for that verdict and are made only
+// when it is read; a package the baseline lists as blocked runs the other compilers only after the first one's
+// verdict too. Blocked packages are recorded in g.Blocked.
 func (g *Gate) RunTests(files []SplicedFile, results *Results, scratch string) {
 	defer g.timed("package tests in "+filepath.Base(filepath.Dir(scratch)), time.Now())
 	packages := map[string][]string{}
@@ -361,6 +419,7 @@ func (g *Gate) RunTests(files []SplicedFile, results *Results, scratch string) {
 	sort.Strings(order)
 	type job struct{ pkg, compiler string }
 	var jobs []job
+	var pkgs []string
 	for _, pkg := range order {
 		if pkg == "" {
 			for _, k := range packages[pkg] {
@@ -368,14 +427,17 @@ func (g *Gate) RunTests(files []SplicedFile, results *Results, scratch string) {
 			}
 			continue
 		}
+		pkgs = append(pkgs, pkg)
 		for _, c := range Compilers {
 			jobs = append(jobs, job{pkg, c})
 		}
 	}
-	tree := func(name string, spliced bool) string {
-		dir := filepath.Join(scratch, name)
-		g.HardlinkTree(dir)
-		if spliced {
+	build := func(spliced bool) func(string) {
+		return func(dir string) {
+			g.HardlinkTree(dir)
+			if !spliced {
+				return
+			}
 			for path, text := range texts {
 				rel, err := filepath.Rel(g.Repo.Root, path)
 				if err != nil {
@@ -391,34 +453,67 @@ func (g *Gate) RunTests(files []SplicedFile, results *Results, scratch string) {
 				}
 			}
 		}
-		return dir
 	}
-	spliced := make([]testRun, len(jobs))
-	g.testParallel(len(jobs), func(i int) {
-		j := jobs[i]
-		ok, log := RunPackageTests(tree(fmt.Sprintf("spliced-%s-%s", j.pkg, j.compiler), true), j.pkg, j.compiler)
-		spliced[i] = testRun{j.pkg, j.compiler, ok, log}
-	})
-	// The unspliced tree, only where a spliced run failed.
+	slots := g.TestJobs
+	if slots < 1 {
+		slots = 1
+	}
+	sem := make(chan struct{}, slots)
+	var mu sync.Mutex
+	spliced := map[job]*testRun{}
 	pristine := map[job]*testRun{}
-	var failed []job
-	for _, r := range spliced {
-		if !r.ok {
-			failed = append(failed, job{r.pkg, r.compiler})
+	run := func(j job, isSpliced bool) *testRun {
+		sem <- struct{}{}
+		defer func() { <-sem }()
+		name, files := "pristine", map[string]string(nil)
+		if isSpliced {
+			name, files = "spliced", texts
 		}
+		dir := filepath.Join(scratch, fmt.Sprintf("%s-%s-%s", name, j.pkg, j.compiler))
+		ok, log := g.packageTest(dir, files, j.pkg, j.compiler, build(isSpliced))
+		r := &testRun{j.pkg, j.compiler, ok, log}
+		mu.Lock()
+		if isSpliced {
+			spliced[j] = r
+		} else {
+			pristine[j] = r
+		}
+		mu.Unlock()
+		return r
 	}
-	base := make([]testRun, len(failed))
-	g.testParallel(len(failed), func(i int) {
-		j := failed[i]
-		ok, log := RunPackageTests(tree(fmt.Sprintf("pristine-%s-%s", j.pkg, j.compiler), false), j.pkg, j.compiler)
-		base[i] = testRun{j.pkg, j.compiler, ok, log}
+	blockedOnFirst := func(pkg string) bool {
+		mu.Lock()
+		defer mu.Unlock()
+		b := pristine[job{pkg, Compilers[0]}]
+		return b != nil && !b.ok
+	}
+	listed := g.listedBlocked()
+	g.limited(len(pkgs), len(pkgs), func(i int) {
+		pkg := pkgs[i]
+		firstDone := make(chan struct{})
+		g.limited(len(Compilers), len(Compilers), func(ci int) {
+			c := Compilers[ci]
+			if ci == 0 {
+				defer close(firstDone)
+			} else if listed[":"+pkg+"/"+Compilers[0]] {
+				// Listed as blocked on the first compiler: wait for its verdict before running the others.
+				if <-firstDone; blockedOnFirst(pkg) {
+					return
+				}
+			}
+			if r := run(job{pkg, c}, true); !r.ok {
+				if ci > 0 {
+					if <-firstDone; blockedOnFirst(pkg) {
+						return // blocked on the first compiler: this one is not judged
+					}
+				}
+				run(job{pkg, c}, false) // the unspliced tree, only where a spliced run failed
+			}
+		})
 	})
-	for i := range failed {
-		pristine[failed[i]] = &base[i]
-	}
-	for i, j := range jobs {
-		r := spliced[i]
-		if r.ok {
+	for _, j := range jobs {
+		r := spliced[j]
+		if r == nil || r.ok {
 			continue
 		}
 		// A package blocked on DMD is not judged on LDC (Python breaks out of the compiler loop).
@@ -449,6 +544,20 @@ func (g *Gate) RunTests(files []SplicedFile, results *Results, scratch string) {
 			results.Diverge(k, "tests", fmt.Sprintf(":%s unit tests fail on %s: %s", j.pkg, j.compiler, py.Tail(r.log, 300)))
 		}
 	}
+}
+
+// listedBlocked are api/porter-baseline.json's "blocked" keys (":<package>/<compiler>"). They only order the
+// test runs: a package listed as blocked on the first compiler runs the other compilers after it.
+func (g *Gate) listedBlocked() map[string]bool {
+	out := map[string]bool{}
+	if b, err := LoadOrdered(filepath.Join(g.Repo.Root, "api", "porter-baseline.json")); err == nil {
+		if known := dictOf(b, "blocked"); known != nil {
+			for _, k := range known.Keys() {
+				out[k] = true
+			}
+		}
+	}
+	return out
 }
 
 // testParallel runs package tests at most TestJobs at a time.

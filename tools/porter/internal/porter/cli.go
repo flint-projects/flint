@@ -612,6 +612,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	if len(args) > 0 && args[0] == "gate" {
 		return GateMain(args[1:], root, stdout, stderr)
 	}
+	if len(args) > 0 && args[0] == "gate-cache" {
+		return GateCacheMain(args[1:], root, stdout, stderr)
+	}
 	if len(args) > 0 && args[0] == "tv" {
 		return TVMain(args[1:], root, stdout, stderr)
 	}

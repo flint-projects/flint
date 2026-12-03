@@ -42,6 +42,13 @@ lists, per type, how many of its elements diverge, and neither a new type nor a 
 
 Missing inputs (flint, the native helper, a pinned source cache, a compiler) are errors, never passes. Run it under
 tools/measure_queue.py hold on venus: it compiles.
+
+The Go gate keeps a result cache in .flint/cache/porter-gate (tools/porter/internal/porter/gate_cache.go): a describe
+or locate probe, or a package's passing unit-test run, is reused only when every input it reads has the same content
+(the compiler, its configuration and runtime, each import root as a whole tree, the probe, the environment; for a
+test the whole tree, dub and the C toolchain). Both port-spring runs of (a) always run. `--no-result-cache` runs
+everything, `--result-cache DIR` and `--cache-max-mb N` (512) move and bound it; `flint-porter gate-cache prune`
+prunes it by hand.
 """
 import argparse
 import collections

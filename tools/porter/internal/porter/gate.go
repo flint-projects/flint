@@ -333,6 +333,8 @@ func isFile(path string) bool {
 type Describer struct {
 	Repo    *Repo
 	Scratch string
+	// Cache, when set, reuses a probe whose every input is unchanged (gate_cache.go).
+	Cache   *ResultCache
 	mu      sync.Mutex
 	cache   map[string]*describeResult
 	counter int
@@ -405,16 +407,12 @@ func (d *Describer) run(compiler, overlay string, roots, symbols []string, n int
 		args = append(args, "-I"+r)
 	}
 	args = append(args, "-I"+filepath.Join(d.Repo.Root, "tools", "port-spring", "gate"), probe)
-	cmd := exec.Command(compiler, args...)
-	cmd.Dir, cmd.Env = dir, CompilerEnv()
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	err := cmd.Run()
-	out, errText := py.Universal(stdout.String()), py.Universal(stderr.String())
+	run, err := d.Cache.Probe(compiler, args, dir, CompilerEnv(), dir, overlay)
 	if err != nil {
-		if _, ok := err.(*exec.ExitError); !ok {
-			panic(fmt.Sprintf("cannot run %s: %v", compiler, err))
-		}
+		panic(fmt.Sprintf("cannot run %s: %v", compiler, err))
+	}
+	out, errText := py.Universal(string(run.Stdout)), py.Universal(string(run.Stderr))
+	if run.Failed {
 		return nil, errText
 	}
 	found := map[string]string{}

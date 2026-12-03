@@ -34,7 +34,8 @@ import (
 //	    regions, and no body region still holds its placeholder.
 //
 // It is tools/porter_gate.py in Go, with the same results; the port-spring runs, probes, package tests and shapes
-// run concurrently.
+// run concurrently. Probes and passing package tests whose inputs are all unchanged are reused from the result
+// cache (gate_cache.go); both port-spring runs always run.
 
 // Gate is one gate run's inputs and shared state.
 type Gate struct {
@@ -51,6 +52,10 @@ type Gate struct {
 	Blocked     map[string]string
 	trackedOnce sync.Once
 	tracked     []string
+	// Results reuses probes and passing test runs whose inputs are unchanged (gate_cache.go); nil runs everything.
+	Results    *ResultCache
+	testMemoMu sync.Mutex
+	testMemo   map[string]*testMemo
 }
 
 // GateOptions are `flint-porter gate`'s options (porter_gate.py's).
@@ -60,6 +65,10 @@ type GateOptions struct {
 	NoTests, DigestsOnly, WriteBaseline bool
 	Seed                                bool
 	Only                                []string
+	// ResultCache is the probe and test cache's directory (gate_cache.go); NoResultCache runs every probe and test.
+	ResultCache   string
+	NoResultCache bool
+	CacheMaxMB    int
 }
 
 func (r *Result) dict() *py.Dict {
@@ -744,8 +753,6 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 			}
 		}
 	}
-	g.Repo.PrefetchImportPaths(sortedKeys(pkgSet))
-	g.timed("corpus and import paths", start)
 
 	var mu sync.Mutex
 	// Each step's failures, appended in porter_gate.py's order once all have run.
@@ -756,23 +763,6 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 	shapeReports := map[string]*py.Dict{}
 	cpReport, cpSummary := py.NewDict(), py.NewDict().Set("shapes", py.NewDict())
 	steps := []func(){
-		func() { // (a) and (b) for port-spring's shapes
-			t := time.Now()
-			// The second, reversed run under another locale starts at once; reproduction needs only the first.
-			var second map[string][]byte
-			var first map[string][]byte
-			parallel(2, func(i int) {
-				if i == 0 {
-					second = g.SecondRun(jobs)
-					return
-				}
-				first = g.PortAll(jobs, nil)
-				g.timed("port-spring runs", t)
-				results = g.Reproduce(jobs, first, filepath.Join(scratch, "typerow"))
-			})
-			det = g.Determinism(jobs, first, second)
-			g.timed("port-spring determinism and reproduction", t)
-		},
 		func() { // (a) committed regions regenerated
 			t := time.Now()
 			modules := map[string]string{}
@@ -834,7 +824,33 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 			g.timed("skeleton shape", t)
 		},
 	}
-	parallel(len(steps), func(i int) { steps[i]() })
+	// (a) and (b) for port-spring's shapes. The ports need no import paths, so they start before `dub describe`;
+	// the second, reversed run under another locale shares their slots, and reproduction needs only the first.
+	portsDone := make(chan any, 1)
+	go func() {
+		defer func() { portsDone <- recover() }()
+		t := time.Now()
+		first, second := g.PortTwice(jobs, func(first map[string][]byte) {
+			g.timed("port-spring runs", t)
+			results = g.Reproduce(jobs, first, filepath.Join(scratch, "typerow"))
+		})
+		det = g.Determinism(jobs, first, second)
+		g.timed("port-spring determinism and reproduction", t)
+	}()
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				<-portsDone // the ports stop before the problem ends the run
+				panic(r)
+			}
+		}()
+		g.Repo.PrefetchImportPaths(sortedKeys(pkgSet))
+		g.timed("corpus and import paths", start)
+		parallel(len(steps), func(i int) { steps[i]() })
+	}()
+	if r := <-portsDone; r != nil {
+		panic(r)
+	}
 	baselinePath := filepath.Join(g.Repo.Root, "api", "porter-baseline.json")
 	var baseline *py.Dict
 	if isFile(baselinePath) {
@@ -943,23 +959,26 @@ func onlyFailures(only map[string]bool, lists ...[]string) []string {
 // GateMain runs `flint-porter gate` and returns the exit status: 0 green, 1 failures, 2 a missing input.
 func GateMain(args []string, root string, stdout, stderr io.Writer) (status int) {
 	opts := GateOptions{
-		Flint:  filepath.Join(root, ".flint", "bin", "flint"),
-		Helper: filepath.Join(root, ".flint", "port-spring", "flint-port-spring"),
-		Cache:  filepath.Join(root, ".flint", "cache", "api"),
-		Report: filepath.Join(root, "artifacts", "porter", "report.json"),
-		Jobs:   8,
+		Flint:       filepath.Join(root, ".flint", "bin", "flint"),
+		Helper:      filepath.Join(root, ".flint", "port-spring", "flint-port-spring"),
+		Cache:       filepath.Join(root, ".flint", "cache", "api"),
+		Report:      filepath.Join(root, "artifacts", "porter", "report.json"),
+		Jobs:        8,
+		ResultCache: filepath.Join(root, ".flint", "cache", "porter-gate"),
+		CacheMaxMB:  512,
 	}
 	usage := func(msg string) int {
 		fmt.Fprintln(stderr, "usage: flint-porter gate [--flint F] [--helper H] [--cache C] [--jobs N] [--test-jobs N] "+
-			"[--no-tests] [--only TYPE]... [--digests-only] [--write-baseline [--seed]] [--keep DIR] [--report JSON]")
+			"[--no-tests] [--only TYPE]... [--digests-only] [--write-baseline [--seed]] [--keep DIR] [--report JSON] "+
+			"[--result-cache DIR | --no-result-cache] [--cache-max-mb N]")
 		fmt.Fprintln(stderr, "flint-porter gate: error: "+msg)
 		return 2
 	}
 	for i := 0; i < len(args); i++ {
 		name, value, inline := strings.Cut(args[i], "=")
 		takes := map[string]*string{"--flint": &opts.Flint, "--helper": &opts.Helper, "--cache": &opts.Cache,
-			"--keep": &opts.Keep, "--report": &opts.Report}
-		ints := map[string]*int{"--jobs": &opts.Jobs, "--test-jobs": &opts.TestJobs}
+			"--keep": &opts.Keep, "--report": &opts.Report, "--result-cache": &opts.ResultCache}
+		ints := map[string]*int{"--jobs": &opts.Jobs, "--test-jobs": &opts.TestJobs, "--cache-max-mb": &opts.CacheMaxMB}
 		if ptr, ok := takes[name]; ok || ints[name] != nil || name == "--only" {
 			if !inline {
 				if i+1 >= len(args) {
@@ -991,6 +1010,8 @@ func GateMain(args []string, root string, stdout, stderr io.Writer) (status int)
 			opts.WriteBaseline = true
 		case "--seed":
 			opts.Seed = true
+		case "--no-result-cache":
+			opts.NoResultCache = true
 		default:
 			return usage("unrecognized arguments: " + args[i])
 		}
@@ -1029,12 +1050,29 @@ func GateMain(args []string, root string, stdout, stderr io.Writer) (status int)
 	if !opts.DigestsOnly {
 		u = NewUniverse(root, opts.Cache)
 	}
+	var cache *ResultCache
+	if !opts.NoResultCache {
+		cache = NewResultCache(abs(opts.ResultCache), scratch)
+		cache.MaxBytes = int64(opts.CacheMaxMB) << 20
+	}
 	p := &Porter{U: u, Helper: NewHelper(opts.Helper), Repo: repo}
 	p.Describer = NewDescriber(repo, filepath.Join(scratch, "describe"))
+	p.Describer.Cache = cache
 	g := &Gate{Flint: opts.Flint, Helper: opts.Helper, Cache: opts.Cache, Jobs: opts.Jobs, TestJobs: opts.TestJobs,
-		Tests: !opts.NoTests, Repo: repo, U: u, P: p, Locator: &Locator{Repo: repo, Scratch: filepath.Join(scratch, "locate")},
-		Blocked: map[string]string{}, Log: func(m string) { fmt.Fprintln(stderr, m) }}
+		Tests: !opts.NoTests, Repo: repo, U: u, P: p,
+		Locator: &Locator{Repo: repo, Scratch: filepath.Join(scratch, "locate"), Cache: cache},
+		Blocked: map[string]string{}, Log: func(m string) { fmt.Fprintln(stderr, m) }, Results: cache}
 	report, failures := g.Run(opts, scratch)
+	if cache != nil && !opts.DigestsOnly {
+		kept, err := cache.Prune()
+		msg := fmt.Sprintf("porter gate: result cache %s: %d probes reused, %d run, %d recorded; %d test runs reused, "+
+			"%d run; %.1f MiB kept", cache.Dir, cache.Hits.Load(), cache.Misses.Load(), cache.Stores.Load(),
+			cache.TestHits.Load(), cache.TestRuns.Load(), float64(kept)/(1<<20))
+		if err != nil {
+			msg += " (pruning: " + err.Error() + ")"
+		}
+		g.Log(msg)
+	}
 	if opts.Keep != "" {
 		if err := exec.Command("cp", "-a", scratch+"/.", opts.Keep).Run(); err != nil {
 			os.MkdirAll(opts.Keep, 0o755)
