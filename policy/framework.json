@@ -2526,6 +2526,7 @@
    ],
    "dependencies": [
     "java",
+    "java-locale",
     "java-text"
    ],
    "bench": {

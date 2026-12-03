@@ -1,10 +1,11 @@
-/// The public DecimalFormatSymbols over the pinned symbol data. The internal fixtures live in
+/// The public DecimalFormatSymbols over the locale provider engine, against Temurin 21.0.13+9. The internal fixtures live in
 /// decimalformatsymbols_test.
 module flint.java.text.decimal_formatsymbols_public_test;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang : NullPointerException;
 import flint.java.text.decimalformatsymbols : DecimalFormatSymbols;
 import flint.java.util : Locale;
+import flint.java.util.currency : Currency;
 
 @safe:
 
@@ -39,14 +40,130 @@ import flint.java.util : Locale;
     assert(root.getInternationalCurrencySymbol() == "XXX");
 }
 
-@("An unsupported locale is rejected by name") unittest
+@("Every CLDR locale and the synthetic corpus give Temurin's symbols, with and without the complete set") unittest
 {
+    import flint.java.locale.all : registerAllLocales;
+    import flint.java.util.internal.locale.provider : registerLocaleTables;
+
+    // java-locale/tests/golden/numbers.tsv: Temurin 21.0.13+9's DecimalFormatSymbols for 1,106 locales.
+    registerAllLocales();
+    scope (exit)
+        registerLocaleTables(null);
+    assert(checkSymbols!"numbers.tsv"() > 1100);
+    // base/numbers.tsv: the same Temurin with --limit-modules java.base, which has root and English data only.
+    registerLocaleTables(null);
+    assert(checkSymbols!"base/numbers.tsv"() > 200);
+}
+
+private size_t checkSymbols(string golden)()
+{
+    size_t checked;
+    foreach (line; lines(import(golden)))
+    {
+        const fields = split(line, '\t');
+        const symbols = DecimalFormatSymbols.getInstance(corpusLocale(fields[0]));
+        const chars = split(fields[3], ' ');
+        const wchar[11] expected = [
+            hex(chars[0]), hex(chars[1]), hex(chars[2]), hex(chars[3]), hex(chars[4]),
+            hex(chars[5]), hex(chars[6]), hex(chars[7]), hex(chars[8]), hex(chars[9]), hex(chars[10])
+        ];
+        const wchar[11] actual = [
+            symbols.getZeroDigit(), symbols.getDecimalSeparator(), symbols.getGroupingSeparator(),
+            symbols.getPatternSeparator(), symbols.getPercent(), symbols.getPerMill(),
+            symbols.getMinusSign(), symbols.getDigit(), 'E',
+            symbols.getMonetaryDecimalSeparator(), symbols.getMonetaryGroupingSeparator()
+        ];
+        assert(actual == expected, fields[0]);
+        assert(symbols.getInfinity() == fields[4], fields[0]);
+        assert(symbols.getNaN() == fields[5], fields[0]);
+        assert(symbols.getExponentSeparator() == fields[6], fields[0]);
+        assert(symbols.getCurrencySymbol() == fields[7], fields[0] ~ ": " ~ symbols.getCurrencySymbol());
+        assert(symbols.getInternationalCurrencySymbol() == fields[8], fields[0]);
+        ++checked;
+    }
+    return checked;
+}
+
+@("Setters update the texts and the currency as Java does") unittest
+{
+    auto symbols = DecimalFormatSymbols.getInstance(Locale.US);
+    assert(symbols.getLocale() == Locale.US);
+    assert(symbols.getCurrency().get.getCurrencyCode() == "USD");
+    symbols.setPercent('\u066A');
+    assert(symbols.getPercentText() == "\u066A");
+    symbols.setCurrency(Currency.getInstance("EUR"));
+    assert(symbols.getCurrencySymbol() == "\u20AC" && symbols.getInternationalCurrencySymbol() == "EUR");
+    symbols.setInternationalCurrencySymbol("NOPE");
+    assert(symbols.getCurrency().isNull && symbols.getInternationalCurrencySymbol() == "NOPE");
+    assert(symbols.getCurrencySymbol() == "\u20AC");
+    auto root = DecimalFormatSymbols.getInstance(Locale.ROOT);
+    assert(root.getCurrency().get.getCurrencyCode() == "XXX");
+    assert(root.getCurrencySymbol() == "\u00A4");
+    import flint.java.locale.all : registerAllLocales;
+    import flint.java.util.internal.locale.provider : registerLocaleTables;
+
+    registerAllLocales();
+    scope (exit)
+        registerLocaleTables(null);
+    auto arabic = DecimalFormatSymbols.getInstance(Locale.forLanguageTag("ar-EG"));
+    assert(arabic.getMinusSignText() == "\u061C-" && arabic.getMinusSign() == '-');
+    assert(DecimalFormatSymbols.getInstance(Locale.US) == DecimalFormatSymbols.getInstance(Locale.US));
+    assert(DecimalFormatSymbols.getInstance(Locale.US)
+            .hashCode() == DecimalFormatSymbols.getInstance(Locale.US).hashCode());
+    assert(DecimalFormatSymbols.getInstance(Locale.US) != DecimalFormatSymbols.getInstance(Locale.UK));
     bool threw;
     try
-        DecimalFormatSymbols.getInstance(Locale.FRENCH);
-    catch (IllegalArgumentException)
+        symbols.setExponentSeparator(null);
+    catch (NullPointerException)
         threw = true;
     assert(threw);
+}
+
+private string[] lines(string text)
+{
+    string[] result;
+    foreach (line; split(text, '\n'))
+        if (line.length && line[0] != '#')
+            result ~= line;
+    return result;
+}
+
+private string[] split(string text, char separator)
+{
+    string[] result;
+    size_t from;
+    foreach (i, c; text)
+        if (c == separator)
+        {
+            result ~= text[from .. i];
+            from = i + 1;
+        }
+    result ~= text[from .. $];
+    return result;
+}
+
+private wchar hex(string digits)
+{
+    uint value;
+    foreach (c; digits)
+        value = value * 16 + (c <= '9' ? c - '0' : c - 'a' + 10);
+    return cast(wchar) value;
+}
+
+private Locale corpusLocale(string tag)
+{
+    if (tag.length && tag[0] == '@')
+    {
+        string[3] parts;
+        size_t part;
+        foreach (c; tag[1 .. $])
+            if (c == '_' && part < 2)
+                ++part;
+            else
+                parts[part] ~= c;
+        return Locale.of(parts[0], parts[1], parts[2]);
+    }
+    return Locale.forLanguageTag(tag.length ? tag : "und");
 }
 
 @("A copy is independent of the original") unittest
