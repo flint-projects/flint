@@ -58,3 +58,33 @@ func TestLayOutKeepsBodiesAndWrapsAsDfmt(t *testing.T) {
 		t.Fatalf("changed\n%s", got)
 	}
 }
+
+// TestDeclarationsDfmtLeavesLongAreFenced: dfmt lays RSAPrivateCrtKeySpec's nine-parameter constructor out with a
+// 121-column line; the porter wraps it by the comma rule inside `// dfmt off`/`// dfmt on`, which dfmt keeps.
+func TestDeclarationsDfmtLeavesLongAreFenced(t *testing.T) {
+	root, err := filepath.Abs("../../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".tools", "bin", "dfmt")); err != nil {
+		t.Skip("no pinned dfmt under .tools/bin")
+	}
+	text := strings.Join([]string{
+		"class RSAPrivateCrtKeySpec",
+		"{",
+		"    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent, BigInteger primeP, " +
+			"BigInteger primeQ, BigInteger primeExponentP, BigInteger primeExponentQ, BigInteger crtCoefficient, " +
+			"AlgorithmParameterSpec keyParams)",
+		"    {",
+		"    }",
+		"}",
+	}, "\n")
+	got := LayOut(root, text)
+	if hasLongCodeLine(got) || !strings.Contains(got, "    // dfmt off\n") || !strings.Contains(got, "    // dfmt on\n") {
+		t.Fatalf("got\n%s", got)
+	}
+	again, err := formatTop(root, got)
+	if err != nil || again != got {
+		t.Fatalf("dfmt changes the fenced layout (%v):\n%s", err, again)
+	}
+}
