@@ -13,7 +13,7 @@
     "template_instances": 486
   },
   "flint.java.util.concurrent.scheduledthreadpoolexecutor": {
-    "incremental_linked_bytes": 184625,
+    "incremental_linked_bytes": 184624,
     "template_instances": 1003
   },
   "flint.java.util.concurrent.threadfactory": {
