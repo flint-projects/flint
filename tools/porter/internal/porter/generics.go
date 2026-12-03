@@ -196,8 +196,8 @@ func genericReference(full, base string, args []string, nullable, element bool, 
 		}
 		dargs[i] = d
 	}
-	target := lastPart(row.DName())
-	useSymbol(scope, target, row.DName())
+	target, name, symbol := NestedRef(u, full, row) // R13: a nested type through its outer type
+	useSymbol(scope, name, symbol)
 	text := target + templateArguments(dargs)
 	if nullable && !element && structured[plan.kind()] {
 		rules["R5"] = true
@@ -240,8 +240,8 @@ func wildcardBound(u *Universe, generic string, params []TypeParameter, i int, s
 		return "", Unsupportedf("type %s has templated storage", full)
 	}
 	rules["R27"] = true
-	target := lastPart(row.DName())
-	useSymbol(scope, target, row.DName())
+	target, name, symbol := NestedRef(u, full, row)
+	useSymbol(scope, name, symbol)
 	return target, nil
 }
 

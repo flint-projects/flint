@@ -622,7 +622,7 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 			// Each file gets its own universe and porter: Emit sets the universe's batch (as Python's regenerate
 			// does on its own Universe), which must not leak into the comparison shapes or another file.
 			p := &Porter{U: NewUniverse(g.Repo.Root, g.Cache), Helper: g.P.Helper, Repo: g.Repo,
-				Describer: g.P.Describer}
+				Describer: g.P.Describer, NestedDropped: CommittedNestedDrops(text)}
 			shared := g.P.Index()
 			p.indexOnce.Do(func() { p.index = shared })
 			if translate {
