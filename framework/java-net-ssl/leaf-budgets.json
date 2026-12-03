@@ -1,6 +1,6 @@
 {
   "flint.javax.net.ssl.extendedsslsession": {
-    "incremental_linked_bytes": 977,
+    "incremental_linked_bytes": 4548,
     "template_instances": 247
   },
   "flint.javax.net.ssl.handshakecompletedlistener": {
@@ -17,50 +17,50 @@
   },
   "flint.javax.net.ssl.keymanagerfactoryspi": {
     "incremental_linked_bytes": 476,
-    "template_instances": 2
+    "template_instances": 152
   },
   "flint.javax.net.ssl.managerfactoryparameters": {
     "incremental_linked_bytes": 441,
     "template_instances": 0
   },
   "flint.javax.net.ssl.snihostname": {
-    "incremental_linked_bytes": 960,
-    "template_instances": 3
+    "incremental_linked_bytes": 4756,
+    "template_instances": 47
   },
   "flint.javax.net.ssl.snimatcher": {
-    "incremental_linked_bytes": 441,
-    "template_instances": 2
+    "incremental_linked_bytes": 3740,
+    "template_instances": 31
   },
   "flint.javax.net.ssl.sniservername": {
-    "incremental_linked_bytes": 520,
-    "template_instances": 3
+    "incremental_linked_bytes": 4132,
+    "template_instances": 61
   },
   "flint.javax.net.ssl.sslcontextspi": {
     "incremental_linked_bytes": 458,
     "template_instances": 269
   },
   "flint.javax.net.ssl.sslengine": {
-    "incremental_linked_bytes": 766,
+    "incremental_linked_bytes": 4444,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslexception": {
-    "incremental_linked_bytes": 5084,
+    "incremental_linked_bytes": 5460,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslhandshakeexception": {
-    "incremental_linked_bytes": 5668,
+    "incremental_linked_bytes": 6052,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslkeyexception": {
-    "incremental_linked_bytes": 5652,
+    "incremental_linked_bytes": 6036,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslpeerunverifiedexception": {
-    "incremental_linked_bytes": 5684,
+    "incremental_linked_bytes": 6068,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslprotocolexception": {
-    "incremental_linked_bytes": 5668,
+    "incremental_linked_bytes": 6052,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslsession": {
@@ -85,7 +85,7 @@
   },
   "flint.javax.net.ssl.trustmanagerfactoryspi": {
     "incremental_linked_bytes": 476,
-    "template_instances": 2
+    "template_instances": 152
   },
   "flint.javax.net.ssl.x509extendedkeymanager": {
     "incremental_linked_bytes": 1259,
