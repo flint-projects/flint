@@ -30,7 +30,9 @@ struct String
     }
 }
 
-/// Java's `String.valueOf`: `"null"` for null, decimal numbers, `true`/`false`, and `toString()` otherwise.
+/// Java's `String.valueOf`: `"null"` for null, decimal numbers, `true`/`false`, and `toString()` otherwise. A struct
+/// without `toString` prints as Java's record (`Greeting[id=1, content=Hello]`), a `wchar[]` as its text, and any other
+/// array as `Arrays.deepToString` prints it, since a D array has no identity hash for Java's `[I@1b6d3586`.
 string valueOf(T)(T value)
 {
     static if (is(T == class) || is(T == interface))
@@ -56,7 +58,8 @@ string valueOf(T)(T value)
         return scalarValueOf(value);
 }
 
-// `valueOf` for the remaining scalars, through flint.engine.aot.text rather than std.conv (ADR-030 section 5).
+// `valueOf` for the remaining scalars, arrays, records and enums, through flint.engine.aot.text rather than std.conv
+// (ADR-030 section 5, rule 5).
 private string scalarValueOf(T)(T value)
 {
     import flint.engine.aot.text : decimal, enumName, utf8;
@@ -77,14 +80,96 @@ private string scalarValueOf(T)(T value)
         return decimal(cast(ulong) value);
     else static if (__traits(isIntegral, T))
         return decimal(cast(long) value);
+    else static if (is(T Base == enum))
+        return enumText(value);
+    else static if (is(T : const(wchar)[]) || is(T : const(dchar)[]))
+        return unitsText(value);
+    else static if (is(T == E[], E) || is(T == E[n], E, size_t n))
+        return arrayText(value);
+    else static if (is(T == struct) && !__traits(hasMember, T, "toString"))
+        return recordText(value);
     else
-    {
-        // The few types no Flint path formats (pointers, non-string arrays, non-integral enums) still go through
-        // std.conv, which stays in the package module, the one place the closure baseline admits it. Only these
-        // instances import it, so no other user of this leaf links the aggregate.
-        static import flint.java.lang;
+        static assert(false, "String.valueOf has no Java text for " ~ T.stringof ~ " (flint.java.lang.string)");
+}
 
-        return flint.java.lang.conventionalText(value);
+/+
+The shapes Java gives no deterministic text, each in Flint's fixed layout (rule 5: no std.conv, whose struct and array
+paths instantiate all of std.format). Java prints an array as `[I@1b6d3586`, a type tag and an identity hash no D
+slice has, so an array reads as `Arrays.deepToString` reads it: `[` and each element's `valueOf`, joined by `, `, and
+`]`. A `string[]` keeps its D display (`valueOf` above); nested inside an array it reads as `deepToString` prints a
+`String[]`. D's `[]` literal is a null slice, so a null array reads `[]`, as Java's empty array does.
++/
+private string arrayText(T)(T values)
+{
+    string text = "[";
+    foreach (index, element; values)
+    {
+        if (index)
+            text ~= ", ";
+        text ~= elementText(element);
+    }
+    return text ~ "]";
+}
+
+// An array inside an array or a record reads as `deepToString` reads it, its strings bare; anything else as `valueOf`.
+private string elementText(T)(T value)
+{
+    enum text = is(T : const(char)[]) || is(T : const(wchar)[]) || is(T : const(dchar)[]);
+    static if (!text && (is(T == E[], E) || is(T == E[n], E, size_t n)))
+        return arrayText(value);
+    else
+        return valueOf(value);
+}
+
+// Java's `String.valueOf(char[])`: the characters as text. A surrogate pair is one code point; an unpaired half, like
+// a lone `wchar` or `dchar` surrogate, reads U+FFFD.
+private string unitsText(T)(T units)
+{
+    import flint.engine.aot.text : utf8;
+
+    string text;
+    for (size_t i; i < units.length; ++i)
+    {
+        dchar c = units[i];
+        static if (is(T : const(wchar)[]))
+            if (c >= 0xD800 && c <= 0xDBFF && i + 1 < units.length && units[i + 1] >= 0xDC00 && units[i + 1] <= 0xDFFF)
+                c = 0x10000 + ((c - 0xD800) << 10) + (units[++i] - 0xDC00);
+        const encoded = utf8(c);
+        text ~= encoded is null ? "\uFFFD" : encoded;
+    }
+    return text;
+}
+
+// A struct without `toString` is a Java record (R11): `Name[first=..., second=...]`, each component's `valueOf`, as
+// `java.lang.Record`'s generated `toString` prints it.
+private string recordText(T)(T value)
+{
+    static assert(!is(T == union), "String.valueOf has no Java text for the union " ~ T.stringof);
+    string text = __traits(identifier, T) ~ "[";
+    // A nested struct's frame pointer, `this`, comes last and is not a component.
+    static foreach (i, field; T.tupleof)
+    {
+        static if (__traits(identifier, field) != "this")
+        {
+            static if (i)
+                text ~= ", ";
+            text ~= __traits(identifier, field) ~ "=";
+            text ~= elementText(value.tupleof[i]);
+        }
+    }
+    return text ~ "]";
+}
+
+// An enum of a non-integral, non-text base: its constant's name, as Java's `Enum.toString`, or `cast(E)` and the
+// base value's text for a value that names no constant.
+private string enumText(E)(E value)
+{
+    static if (is(E Base == enum))
+    {
+        foreach (member; __traits(allMembers, E))
+            if (value == __traits(getMember, E, member))
+                return member;
+        return "cast(" ~ E.stringof ~ ")" ~ valueOf(cast(Base) value);
     }
 }
 

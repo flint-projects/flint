@@ -48,6 +48,8 @@ The 32 probes cover 22 source-backed modules. The ratchet starts with 551 link v
 `std.conv` source import in `flint.java.lang`. The executable for the ASCII-constrained Character
 probe retains no Unicode table. The Unicode case and category probes retain their declared tables.
 The D array fallback in `valueOf` retains symbols from all 13 forbidden Phobos families.
+`valueOf` now prints arrays, records and `char[]` itself in `flint.java.lang.string`, so `std.conv` left
+`flint:java` and its baseline row is retired.
 
 The scalar split uses independent probes for [AtomicBoolean](atomicboolean.d),
 [AtomicInteger](atomicinteger.d) and [AtomicLong](atomiclong.d). The AtomicInteger probe retains

@@ -52,15 +52,3 @@ public import flint.java.classref : ClassRef, classOf; // a leaf, so annotation-
 
 @safe:
 package(flint) import flint.java.lang.character.decimaldigits : javaDecimalDigit;
-
-/++
-`std.conv`'s text for a value no Flint path formats (`flint.java.lang.string.valueOf`'s last resort: pointers,
-non-string arrays, non-integral enums). It stays here because the closure baseline admits `std.conv` in this module
-only (rule 5 debt); `valueOf` reaches it through a static import in that branch alone.
-+/
-package(flint.java.lang) string conventionalText(T)(T value)
-{
-    import std.conv : to;
-
-    return value.to!string;
-}

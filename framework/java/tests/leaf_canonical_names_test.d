@@ -64,7 +64,7 @@ unittest
     assert(javaToString(new LocalFailure) == typeid(LocalFailure).name ~ ": local");
 }
 
-@("String.valueOf's std.conv fallback for unformatted types still answers as before")
+@("String.valueOf's former std.conv shapes (arrays, text enums) still answer as before")
 unittest
 {
     enum Kind : string
