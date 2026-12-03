@@ -811,6 +811,80 @@ const(char)[] regionOverride(scope const(char)[] rg, return ref char[2] buffer) 
     return buffer[];
 }
 
+/++
+`CalendarDataUtility.findRegionOverride(locale)` itself, for callers that hold a `java.util.Locale` (`L`): `locale`
+with the region of a well-formed `rg` type, as `new Locale.Builder().setLocale(locale).setRegion(region).build()`
+makes it, else `locale`. The engine's own lookups take `regionOverride` into a `LocaleId` instead, without a new
+`Locale`.
++/
+L findRegionOverride(L)(const L locale)
+{
+    const rg = locale.getUnicodeLocaleType("rg");
+    char[2] buffer;
+    const region = rg.isNull ? null : regionOverride(rg.get, buffer);
+    if (region is null)
+        return locale;
+    return L.forLanguageTag(withRegion(locale.toLanguageTag(), region));
+}
+
+/// The language tag `tag` with `region` as its region subtag, replaced or inserted after the language, extended
+/// languages and script.
+private string withRegion(string tag, scope const(char)[] region) pure nothrow
+{
+    static size_t subtagEnd(string text, size_t start) pure nothrow @nogc
+    {
+        while (start < text.length && text[start] != '-')
+            ++start;
+        return start;
+    }
+
+    static bool all(string text, bool digits) pure nothrow @nogc
+    {
+        foreach (c; text)
+            if (digits ? (c < '0' || c > '9') : ((c | 0x20) < 'a' || (c | 0x20) > 'z'))
+                return false;
+        return true;
+    }
+
+    size_t at = subtagEnd(tag, 0);
+    while (at < tag.length)
+    {
+        const next = subtagEnd(tag, at + 1);
+        const subtag = tag[at + 1 .. next];
+        if ((subtag.length == 3 || subtag.length == 4) && all(subtag, false))
+        {
+            at = next; // an extended language or the script
+            continue;
+        }
+        if ((subtag.length == 2 && all(subtag, false)) || (subtag.length == 3 && all(subtag, true)))
+            return tag[0 .. at] ~ "-" ~ region ~ tag[next .. $];
+        break;
+    }
+    return tag[0 .. at] ~ "-" ~ region ~ tag[at .. $];
+}
+
+unittest
+{
+    import flint.java.util.locale : Locale;
+
+    // Temurin 21.0.13+9's CalendarDataUtility.findRegionOverride, as Locale.toString().
+    static immutable string[2][] cases = [
+        ["en-US-u-rg-gbzzzz", "en_GB_#u-rg-gbzzzz"], ["und-u-rg-gbzzzz", "_GB_#u-rg-gbzzzz"],
+        ["zh-Hant-TW-u-rg-cnzzzz", "zh_CN_#Hant_u-rg-cnzzzz"], ["en-u-rg-zzzz",
+            "en__#u-rg-zzzz"],
+        ["en-US-POSIX-u-ca-gregory-rg-dezzzz", "en_DE_POSIX_#u-ca-gregory-rg-dezzzz"],
+        ["en-u-rg-GBZZZZ", "en_GB_#u-rg-gbzzzz"], ["en-u-rg-g1zzzz", "en__#u-rg-g1zzzz"], [
+            "en", "en"
+        ], ["en-US-u-rg-uszzzz-x-private", "en_US_#u-rg-uszzzz-x-private"],
+        ["sr-Latn-u-rg-bazzzz", "sr_BA_#Latn_u-rg-bazzzz"],
+        ["en-US-u-rg-gbzzzz-x-lvariant-POSIX", "en_GB_POSIX_#u-rg-gbzzzz"],
+    ];
+    foreach (c; cases)
+        assert(findRegionOverride(Locale.forLanguageTag(c[0])).toString() == c[1], c[0]);
+    // A locale without a usable rg type is returned as it is.
+    assert(findRegionOverride(Locale.US) == Locale.US);
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Root and English fast paths (jdk-port.md rule 4): the default locales' number data and dollar sign without the
 // tables. The tests check them against the tables.
