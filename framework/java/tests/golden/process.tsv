@@ -1,0 +1,51 @@
+PIPE	PIPE PIPE null
+INHERIT	INHERIT INHERIT null
+DISCARD	WRITE WRITE /dev/null
+from	redirect to read from file "/a/b" READ
+to	redirect to write to file "/a/b" WRITE
+appendTo	redirect to append to file "/a/b" /a/b
+from null	!NullPointerException: null
+equals to	true
+equals to/append	false
+equals PIPE	true
+equals DISCARD/to null	true
+command	[echo, a]
+directory	null
+redirects	PIPE PIPE PIPE
+redirectErrorStream	false
+redirectInput to	!IllegalArgumentException: Redirect invalid for reading: redirect to write to file "<dir>/out.txt"
+redirectInput append	!IllegalArgumentException: Redirect invalid for reading: redirect to append to file "<dir>/out.txt"
+redirectInput DISCARD	!IllegalArgumentException: Redirect invalid for reading: WRITE
+redirectOutput from	!IllegalArgumentException: Redirect invalid for writing: redirect to read from file "<dir>/in.txt"
+redirectError from	!IllegalArgumentException: Redirect invalid for writing: redirect to read from file "<dir>/in.txt"
+inheritIO	INHERIT INHERIT INHERIT
+command list	[x, y]
+command(String...)	[p, q]
+command null list	!NullPointerException: null
+start empty	!ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0
+start missing	!IOException: Cannot run program "/nonexistent/flint-no-such-program": Exec failed, error: 2 (No such file or directory) 
+start missing dir	!IOException: Cannot run program "true" (in directory "/nonexistent/flint-dir"): Exec failed, error: 2 (No such file or directory) 
+start NUL	!IOException: invalid null character in command
+start missing input	!IOException: Cannot run program "cat": <dir>/missing/x.txt (No such file or directory)
+start missing output	!IOException: Cannot run program "echo": <dir>/missing/x.txt (No such file or directory)
+echo	hello world\n 0 0 false
+exit 3	3
+stderr	out\n|err\n|0
+merged	out\nerr\n||0
+stdin	piped\n 0
+file in, file out	0 from file\n -1 0
+append	0 from file\nmore\n
+discard	0 -1
+null output stream	!IOException: Stream closed
+directory	/\n 0
+environment	x:\n 0
+environment cleared	[]\n 0
+exitValue running	!IllegalThreadStateException: process hasn't exited
+timed wait	false 143 false
+destroyForcibly	true 137
+timed wait done	true true
+supportsNormalTermination	true
+pid	true
+toString	Process[pid=N, exitValue=7]
+toString running	Process[pid=N, exitValue="not exited"]
+stream after destroy	!IOException: Stream closed
