@@ -1,6 +1,7 @@
 {
   "source": "closure/generated/flint.javax.crypto.nullcipher.d",
   "leaves": [
+    "flint.java.internal.integers",
     "flint.java.lang",
     "flint.javax.crypto.cipher"
   ],

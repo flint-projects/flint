@@ -1,0 +1,32 @@
+{
+  "source": "closure/parameters.d",
+  "leaves": [
+    "flint.java.internal.integers",
+    "flint.java.internal.nullcheck",
+    "flint.java.io.eofexception",
+    "flint.java.io.ioexception",
+    "flint.java.lang.arrayindexoutofboundsexception",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.integer",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.security.algorithmparameters",
+    "flint.java.security.algorithmparametersspi",
+    "flint.java.security.generalsecurityexception",
+    "flint.java.security.internal.algorithmdata",
+    "flint.java.security.internal.algorithms",
+    "flint.java.security.internal.der",
+    "flint.java.security.internal.getinstance",
+    "flint.java.security.internal.parameters",
+    "flint.java.security.invalidalgorithmparameterexception",
+    "flint.java.security.nosuchalgorithmexception",
+    "flint.java.security.provider",
+    "flint.java.security.spec.algorithmparameterspec",
+    "flint.java.security.spec.invalidparameterspecexception",
+    "flint.javax.crypto.internal.parameters",
+    "flint.javax.crypto.spec.gcmparameterspec",
+    "flint.javax.crypto.spec.ivparameterspec"
+  ],
+  "data": []
+}
