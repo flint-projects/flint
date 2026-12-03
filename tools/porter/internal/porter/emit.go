@@ -183,6 +183,22 @@ func (p *Porter) CheckDestination(entry map[string]any, path string) error {
 
 type leaf struct{ module, name string }
 
+// ownLeaves are the leaves a package module of DUB package `owner` re-exports: those `leafPackage` places in the
+// same package (or in an unknown one). A leaf in another package, such as an optional package that depends on the
+// owner, stays out, or the package module would import its own dependent.
+func ownLeaves(leaves []leaf, leafPackage map[string]string, owner string) []leaf {
+	if owner == "" {
+		return leaves
+	}
+	var own []leaf
+	for _, l := range leaves {
+		if pkg := leafPackage[l.module]; pkg == "" || pkg == owner {
+			own = append(own, l)
+		}
+	}
+	return own
+}
+
 // PackageModuleText is skeletons.package_module_text.
 func PackageModuleText(existing *string, module, javaPackage string, leaves []leaf) string {
 	sorted := append([]leaf(nil), leaves...)
@@ -638,10 +654,12 @@ func (p *Porter) Render(items []*Item, derived map[string]*Derived) (Files, erro
 	}
 	// JDK package modules re-export their leaves (rule 1).
 	byModule := map[string][]leaf{}
+	leafPackage := map[string]string{}
 	for _, item := range items {
 		if _, ok := derived[item.Type]; ok && item.JDK {
 			pm := headPart(item.Module)
 			byModule[pm] = append(byModule[pm], leaf{item.Module, lastPart(item.Symbol)})
+			leafPackage[item.Module] = item.Package
 		}
 	}
 	var modules []string
@@ -658,6 +676,11 @@ func (p *Porter) Render(items []*Item, derived map[string]*Derived) (Files, erro
 		place, exists, err := PlaceOf(module, p.Index(), planned)
 		if err != nil {
 			return nil, err
+		}
+		// a package module re-exports only the leaves of its own DUB package: a leaf another package holds (an
+		// optional package that depends on this one) would make the package module import its dependent
+		if leaves = ownLeaves(leaves, leafPackage, p.Repo.PackageOf(place.Path)); len(leaves) == 0 {
+			continue
 		}
 		javaPackage := ""
 		for _, i := range items {
