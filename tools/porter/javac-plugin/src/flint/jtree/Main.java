@@ -95,9 +95,14 @@ public final class Main {
             for (int i = 0; i < job.files().size(); i++) {
                 Path p = Path.of(job.files().get(i));
                 paths.add(p);
-                if (job.names().get(i) != null) {
-                    recorded.put(p.toAbsolutePath().normalize().toUri(), job.names().get(i));
+                // a file without a recorded name records its real path relative to --root
+                String name = job.names().get(i);
+                if (name == null) {
+                    Path real = p.toRealPath();
+                    name = root != null && real.startsWith(root) ? root.relativize(real).toString()
+                            : real.toString().replaceFirst("^/+", "");
                 }
+                recorded.put(p.toAbsolutePath().normalize().toUri(), name);
             }
             Iterable<? extends JavaFileObject> units = fm.getJavaFileObjectsFromPaths(paths);
             List<String> options = new ArrayList<>(job.options());
@@ -129,6 +134,11 @@ public final class Main {
                 summary.put("crash", ex.toString());
             }
             collector.flush();
+            String said = sink.toString().strip();
+            if (!said.isEmpty()) {
+                // javac's own output: an abnormal end ("An exception has occurred in the compiler") stops the task
+                summary.put("javacOutput", said.length() > 4000 ? said.substring(0, 4000) : said);
+            }
             List<Object> written = Json.list();
             written.addAll(collector.written());
             written.sort(null);

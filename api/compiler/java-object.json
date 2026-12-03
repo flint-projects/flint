@@ -14,8 +14,8 @@
   "reason": "druntime's own classes: never generated and never imported"
  },
  "objectMembers": {
-  "names": ["equals", "hashCode", "toString", "opEquals", "toHash", "opCmp"],
-  "reason": "Object's members, Java's and D's: no overload alias is written for them (overloads.go)"
+  "names": ["toString", "opEquals", "toHash", "opCmp"],
+  "reason": "D's own Object members: no overload alias is written for them (overloads.go); Java's equals and hashCode are no D Object member, so a hand base's equals(Object) is aliased back beside a generated equals(Timestamp)"
  },
  "finalMethods": {
   "names": ["wait", "notify", "notifyAll"],
