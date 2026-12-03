@@ -178,6 +178,12 @@ class AlgorithmParameterGenerator
             }
         }
 
+        if (paramGenSpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(paramGenSpi, size, random);
         // port:end-body
     }
@@ -208,6 +214,12 @@ class AlgorithmParameterGenerator
             }
         }
 
+        if (paramGenSpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(paramGenSpi, genParamSpec, random);
         // port:end-body
     }
@@ -226,6 +238,12 @@ class AlgorithmParameterGenerator
             }
         }
 
+        if (paramGenSpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(paramGenSpi);
         // port:end-body
     }

@@ -223,6 +223,12 @@ class KeyGenerator
             }
         }
 
+        if (spi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(spi, random);
         // port:end-body
     }
@@ -250,6 +256,12 @@ class KeyGenerator
             }
         }
 
+        if (spi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(spi, params, random);
         // port:end-body
     }
@@ -277,6 +289,12 @@ class KeyGenerator
             }
         }
 
+        if (spi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(spi, keysize, random);
         // port:end-body
     }
@@ -293,6 +311,12 @@ class KeyGenerator
             }
         }
 
+        if (spi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(spi);
         // port:end-body
     }

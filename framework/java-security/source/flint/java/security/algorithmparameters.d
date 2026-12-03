@@ -160,6 +160,12 @@ class AlgorithmParameters
 
         if (this.initialized)
             throw new InvalidParameterSpecException("already initialized");
+        if (paramSpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(paramSpi, paramSpec);
         this.initialized = true;
         // port:end-body
@@ -209,6 +215,12 @@ class AlgorithmParameters
 
         if (!this.initialized)
             throw new IOException("not initialized");
+        if (paramSpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(paramSpi);
         // port:end-body
     }
@@ -230,6 +242,12 @@ class AlgorithmParameters
 
         if (!this.initialized)
             throw new IOException("not initialized");
+        if (paramSpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(paramSpi, format);
         // port:end-body
     }
@@ -250,6 +268,12 @@ class AlgorithmParameters
 
         if (!this.initialized)
             return null;
+        if (paramSpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(paramSpi);
         // port:end-body
     }

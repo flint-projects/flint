@@ -181,6 +181,12 @@ class SecretKeyFactory
             }
         }
 
+        if (spi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(spi, keySpec);
         // port:end-body
     }
@@ -198,6 +204,12 @@ class SecretKeyFactory
             }
         }
 
+        if (spi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(spi, key);
         // port:end-body
     }

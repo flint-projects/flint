@@ -158,6 +158,12 @@ class KeyManagerFactory
             }
         }
 
+        if (factorySpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(factorySpi, ks, password);
         // port:end-body
     }
@@ -180,6 +186,12 @@ class KeyManagerFactory
             }
         }
 
+        if (factorySpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         Access.call(factorySpi, spec);
         // port:end-body
     }
@@ -198,6 +210,12 @@ class KeyManagerFactory
             }
         }
 
+        if (factorySpi is null)
+        {
+            import flint.java.internal.nullcheck : throwNullPointerException;
+
+            throwNullPointerException();
+        }
         return Access.call(factorySpi);
         // port:end-body
     }
