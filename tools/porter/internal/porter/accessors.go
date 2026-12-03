@@ -173,6 +173,10 @@ type Scope struct {
 	// Unreachable names the DUB package that declares a D module the scope's package cannot reach (neither a
 	// direct nor a transitive dependency), or "" when it can or the module is unknown. Nil checks nothing.
 	Unreachable func(module string) string
+	// Chain is the declarations from the top-level type down to the scope's type, whose supertypes' member types a
+	// simple name also finds (JLS 8.5: member types are inherited).
+	Chain      []ChainLink
+	inheriting bool
 }
 
 // reachGuard refuses a signature type whose D module the owning package cannot reach, so the member naming it stays
@@ -199,7 +203,8 @@ type ChainLink struct {
 // NewScope is accessors.Scope.
 func NewScope(u *Universe, tree *Tree, chain []ChainLink) *Scope {
 	s := &Scope{U: u, Package: tree.Package, Imports: map[string]string{}, Nested: map[string]string{},
-		Used: newUsed(), TypeVariables: map[string]bool{}, Params: map[string]bool{}, Self: chain[len(chain)-1].ID}
+		Used: newUsed(), TypeVariables: map[string]bool{}, Params: map[string]bool{}, Self: chain[len(chain)-1].ID,
+		Chain: chain}
 	for _, i := range tree.ReferenceImports {
 		if i.Static {
 			continue
@@ -259,7 +264,65 @@ func (s *Scope) Resolve(name string) (string, error) {
 			return full, nil
 		}
 	}
+	if full := s.inherited(head); full != "" {
+		if dotted && rest != "" {
+			full += "." + rest
+		}
+		if _, ok := s.U.Types[full]; ok {
+			return full, nil
+		}
+	}
 	return "", Unsupportedf("type %s does not resolve to a pinned type", name)
+}
+
+// inherited finds a member type a type of the chain inherits from its supertypes (JLS 8.5), innermost type first:
+// `Attribute` inside KeyStore.PrivateKeyEntry, which implements KeyStore.Entry, is KeyStore.Entry.Attribute.
+func (s *Scope) inherited(head string) string {
+	if s.inheriting || s.U == nil {
+		return ""
+	}
+	s.inheriting = true
+	defer func() { s.inheriting = false }()
+	for i := len(s.Chain) - 1; i >= 0; i-- {
+		decl := s.Chain[i].Decl
+		var supers []string
+		for _, name := range append([]string{str(decl.Superclass)}, SplitArguments(str(decl.Interfaces))...) {
+			stripped, _ := StripAnnotations(name)
+			stripped, _, _ = strings.Cut(stripped, "<")
+			if stripped = py.Strip(stripped); stripped == "" {
+				continue
+			}
+			if full, err := s.Resolve(stripped); err == nil {
+				supers = append(supers, full)
+			}
+		}
+		seen := map[string]bool{}
+		for len(supers) > 0 {
+			super := supers[0]
+			supers = supers[1:]
+			if seen[super] {
+				continue
+			}
+			seen[super] = true
+			if _, ok := s.U.Types[super+"."+head]; ok {
+				return super + "." + head
+			}
+			entry, ok := s.U.Types[super]
+			if !ok {
+				continue
+			}
+			for _, e := range entry.T.Extends {
+				e = genericTailRe.ReplaceAllString(e, "")
+				for _, c := range []string{e, entry.T.PackageOr(headPart(super)) + "." + e, headPart(super) + "." + e} {
+					if _, ok := s.U.Types[c]; ok {
+						supers = append(supers, c)
+						break
+					}
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // MappedRow is accessors.mapped_row: the exact mapped row of a type, or its predicted R1 row; nil otherwise.
