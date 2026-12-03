@@ -1,0 +1,212 @@
+type b6.Refusals
+  import checkIndex=flint.java.internal.arrays.checkIndex
+  pending b6.Refusals#statik(): static synchronized method [B6: D's equivalent locks typeid(C)]
+  pending b6.Refusals#onAny(): synchronized [B6: on R23's Any (lock)]
+  pending b6.Refusals#jumpInFinally(int): a jump in finally [B6: D forbids leaving a finally block]
+  pending b6.Refusals#catchThrowable(int): catch [B6: of Ljava/lang/Throwable;]
+  pending b6.Refusals#groupLocal(int): switch-group local [B6: a local declared in a switch group]
+  pending b6.Refusals#chars(int): array creation [B6: of char (D's default element differs from Java's)]
+  pending b6.Refusals#nested(): nested array initializer [B6: [[I]
+  pending b6.Refusals#storeEffect(int[],int[]): array store [B6: of a value with an effect]
+  pending b6.Refusals#labeledBlock(int): labeled statement [B6: block on a Block]
+  pending b6.Refusals#iterable(List): for-each [B6: over an Iterable]
+  pending b6.Refusals#widened(int[]): for-each [B6: of I as J (a conversion per element)]
+  pending b6.Refusals#lambda(): lambda or method reference [B6: Ljava/lang/Runnable;] R9
+  pending b6.Refusals#anonymous(): anonymous class [B6: Lb6/Refusals$1;] R13
+  pending b6.Refusals#local(): local class [B6] R13
+  pending b6.Refusals#switchExpression(int): switch expression [B6] B15
+  pending b6.Refusals#resources(AutoCloseable): try-with-resources [B6] B28
+type b6.Statements
+  import IllegalArgumentException=flint.java.lang.illegalargumentexception.IllegalArgumentException
+  import IllegalStateException=flint.java.lang.illegalstateexception.IllegalStateException
+  import checkIndex=flint.java.internal.arrays.checkIndex
+  import checkSize=flint.java.internal.arrays.checkSize
+  import enterSynchronized=flint.java.util.concurrent.locks.internal.monitor.enterSynchronized
+  import exitSynchronized=flint.java.util.concurrent.locks.internal.monitor.exitSynchronized
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  b6.Statements#locked()
+    // port:translated b6.Statements#locked(): B1 B3 B27
+    enterSynchronized(this);
+    scope (exit)
+        exitSynchronized(this);
+    return count;
+  b6.Statements#lockThis(int)
+    // port:translated b6.Statements#lockThis(int): B1 B3 B4 B9 B27
+    {
+        enterSynchronized(this);
+        scope (exit)
+            exitSynchronized(this);
+        count += n;
+        return count;
+    }
+  b6.Statements#lockPeer()
+    // port:translated b6.Statements#lockPeer(): B1 B2 B3 B4 B8 B27
+    if (peer is null)
+        throwNullPointerException();
+    {
+        auto monitor = peer;
+        enterSynchronized(monitor);
+        scope (exit)
+            exitSynchronized(monitor);
+        int monitor_ = 1;
+        return monitor_ + count;
+    }
+  b6.Statements#risky(int) pure
+    // port:translated b6.Statements#risky(int): B1 B2 B3 B5 B7 B11
+    if (v < 0)
+    {
+        throw new IllegalStateException();
+    }
+    return v;
+  b6.Statements#caught(int) pure
+    // port:translated b6.Statements#caught(int): B1 B2 B3 B4 B8 B9 B12 B28
+    int r = 0;
+    try
+    {
+        r = risky(v);
+    }
+    catch (IllegalStateException e)
+    {
+        r = -1;
+    }
+    finally
+    {
+        r++;
+    }
+    return r;
+  b6.Statements#multi(int) pure
+    // port:translated b6.Statements#multi(int): B1 B2 B3 B8 B12 B28 B39
+    try
+    {
+        return risky(v);
+    }
+    catch (IllegalStateException e)
+    {
+        int fallback = 0;
+        return fallback;
+    }
+    catch (IllegalArgumentException e)
+    {
+        int fallback = 0;
+        return fallback;
+    }
+  b6.Statements#fallThrough(int) pure nothrow @nogc
+    // port:translated b6.Statements#fallThrough(int): B1 B3 B9 B10 B15
+    switch (k)
+    {
+    case 1:
+    case 2:
+        k++;
+        goto case;
+    case 3:
+        return k;
+    default:
+        k--;
+        goto case;
+    case -4:
+        break;
+    }
+    return k;
+  b6.Statements#chars(char) pure nothrow @nogc
+    // port:translated b6.Statements#chars(char): B1 B2 B3 B15
+    switch (cast(int) c)
+    {
+    case 97:
+        return 1;
+    default:
+        return 0;
+    }
+  b6.Statements#text(String) pure nothrow @nogc (row: R26)
+    // port:translated b6.Statements#text(String): B1 B2 B3 B15 B40
+    switch (s)
+    {
+    case "a":
+        return 1;
+    case "b":
+        return 2;
+    default:
+        break;
+    }
+    return 0;
+  b6.Statements#arrows(int) pure
+    // port:translated b6.Statements#arrows(int): B1 B2 B3 B8 B9 B10 B11 B15 B41
+    int r = 0;
+    switch (k)
+    {
+    case 1:
+        r = 10;
+        break;
+    case 2:
+        {
+            r = 20;
+        }
+        break;
+    default:
+        throw new IllegalStateException();
+    }
+    return r;
+  b6.Statements#labels(int) pure nothrow @nogc
+    // port:translated b6.Statements#labels(int): B1 B2 B3 B4 B5 B7 B8 B9 B10 B38
+    int found = 0;
+    outer: for (int i = 0; i < n; i++)
+    {
+        for (int j = 0; j < n; j++)
+        {
+            if (j == i)
+            {
+                continue outer;
+            }
+            if ((i + j) > 5)
+            {
+                break outer;
+            }
+            found++;
+        }
+    }
+    return found;
+  b6.Statements#sum(int[]) pure nothrow @nogc (row: R26)
+    // port:translated b6.Statements#sum(int[]): B1 B2 B3 B4 B8 B9 B10 B37
+    int s = 0;
+    foreach (int v; a)
+    {
+        s += v;
+    }
+    return s;
+  b6.Statements#checked(int) pure nothrow @nogc
+    // port:translated b6.Statements#checked(int): B16
+  b6.Statements#arrays(int) pure (row: R26)
+    // port:translated b6.Statements#arrays(int): B1 B2 B3 B4 B8 B9 B17 B31
+    int[] local = [1, 2, 3];
+    int[] none = null;
+    int[] fresh = new int[](checkSize(i));
+    cells[checkIndex(i, cells.length)] = i;
+    cells[checkIndex(i, cells.length)] |= 4;
+    cells[checkIndex(i, cells.length)]++;
+    return ((cast(int) fresh.length) + (cast(int) none.length)) + local[checkIndex(i, local.length)];
+  b6.Statements#either(boolean,Statements)
+    // port:translated b6.Statements#either(boolean,Statements): B1 B2 B3 B5 B12 B22 B36
+    return b && (((o is null) ? throwNullPointerException() : o).locked() > 0);
+  b6.Statements#spin(Statements)
+    // port:translated b6.Statements#spin(Statements): B1 B2 B3 B5 B8 B9 B10 B12 B22 B36
+    int n = 0;
+    while ((((o is null) ? throwNullPointerException() : o).locked() < 3) && (n < 10))
+    {
+        n++;
+    }
+    return n;
+  b6.Statements#same(Object) pure nothrow @nogc
+    // port:translated b6.Statements#same(Object): B1 B3 B5 B25 B26
+    Statements s = cast(Statements) o;
+    return (s !is null) && (s.count == count);
+  b6.Statements#unbraced(boolean,Statements)
+    // port:translated b6.Statements#unbraced(boolean,Statements): B1 B2 B3 B7 B8 B9 B12 B22
+    int n = 0;
+    if (b)
+        n = 1;
+    else
+    {
+        if (o is null)
+            throwNullPointerException();
+        n = o.locked();
+    }
+    return n;

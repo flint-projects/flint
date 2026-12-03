@@ -41,6 +41,7 @@
 {"category":"stmt","kind":"GotoCase","optional":["x"],"stages":"LO"},
 {"category":"stmt","kind":"GotoDefault","stages":"LO"},
 {"category":"stmt","kind":"DSynchronized","required":["lock","body"],"stages":"LO"},
+{"category":"stmt","kind":"DForeach","required":["var","x","body"],"stages":"LO"},
 {"category":"expr","kind":"Lit","optional":["c","parens"],"required":["t"],"stages":"JLO"},
 {"category":"expr","kind":"Local","optional":["c","parens"],"required":["t","local"],"stages":"JLO"},
 {"category":"expr","kind":"This","optional":["c","parens","depth"],"required":["t"],"stages":"JLO"},
@@ -79,4 +80,4 @@
 {"category":"expr","kind":"Access","optional":["c","parens","recv","args","callee"],"required":["t","sym"],"stages":"LO"},
 {"category":"expr","kind":"DSym","optional":["c","parens"],"required":["t","callee"],"stages":"LO"},
 {"category":"expr","kind":"DMember","optional":["c","parens"],"required":["t","x","dName"],"stages":"LO"}
-],"minor":4,"schema":"flint.fir/1"}
+],"minor":5,"schema":"flint.fir/1"}

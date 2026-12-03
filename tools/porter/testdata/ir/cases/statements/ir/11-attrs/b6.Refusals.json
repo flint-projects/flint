@@ -1,0 +1,22 @@
+{"decls":[
+{"by":"load","element":"b6.Refusals","imports":["checkIndex=flint.java.internal.arrays.checkIndex"],"javaKind":"class","k":"Type","line":8,"members":[
+{"body":{"implicit":true,"k":"Block","p":[219,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[219,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b6.Refusals#<init>()","implicit":true,"k":"Method","line":8,"mods":["public"],"name":"<init>","origin":"mandated","p":[219,-1],"role":"ctor","sym":"M:b6.Refusals.<init>()V"},
+{"element":"b6.Refusals#lock","init":{"dType":"Object","k":"New","p":[268,280],"rules":["B12"],"sym":"M:java.lang.Object.<init>()V","t":"Ljava/lang/Object;"},"k":"Field","line":9,"mods":["private","final"],"name":"lock","p":[240,281],"sym":"F:b6.Refusals.lock:Ljava/lang/Object;","type":"Ljava/lang/Object;"},
+{"by":"pending","element":"b6.Refusals#statik()","form":"static synchronized method","k":"Refused","line":11,"p":[287,328],"sym":"M:b6.Refusals.statik()V","why":"B6: D's equivalent locks typeid(C)"},
+{"by":"pending","element":"b6.Refusals#onAny()","form":"synchronized","k":"Refused","line":14,"p":[334,394],"sym":"M:b6.Refusals.onAny()V","why":"B6: on R23's Any (lock)"},
+{"by":"pending","element":"b6.Refusals#jumpInFinally(int)","form":"a jump in finally","k":"Refused","line":19,"p":[400,555],"sym":"M:b6.Refusals.jumpInFinally(I)I","why":"B6: D forbids leaving a finally block"},
+{"by":"pending","element":"b6.Refusals#catchThrowable(int)","form":"catch","k":"Refused","line":28,"p":[561,711],"sym":"M:b6.Refusals.catchThrowable(I)I","why":"B6: of Ljava/lang/Throwable;"},
+{"by":"pending","element":"b6.Refusals#groupLocal(int)","form":"switch-group local","k":"Refused","line":37,"p":[717,904],"sym":"M:b6.Refusals.groupLocal(I)I","why":"B6: a local declared in a switch group"},
+{"by":"pending","element":"b6.Refusals#chars(int)","form":"array creation","k":"Refused","line":47,"p":[910,972],"sym":"M:b6.Refusals.chars(I)[C","why":"B6: of char (D's default element differs from Java's)"},
+{"by":"pending","element":"b6.Refusals#nested()","form":"nested array initializer","k":"Refused","line":51,"p":[978,1043],"sym":"M:b6.Refusals.nested()[[I","why":"B6: [[I"},
+{"by":"pending","element":"b6.Refusals#storeEffect(int[],int[])","form":"array store","k":"Refused","line":55,"p":[1049,1119],"sym":"M:b6.Refusals.storeEffect([I[I)V","why":"B6: of a value with an effect"},
+{"by":"pending","element":"b6.Refusals#labeledBlock(int)","form":"labeled statement","k":"Refused","line":59,"p":[1125,1295],"sym":"M:b6.Refusals.labeledBlock(I)I","why":"B6: block on a Block"},
+{"by":"pending","element":"b6.Refusals#iterable(List)","form":"for-each","k":"Refused","line":69,"p":[1301,1437],"sym":"M:b6.Refusals.iterable(Ljava/util/List;)I","why":"B6: over an Iterable"},
+{"by":"pending","element":"b6.Refusals#widened(int[])","form":"for-each","k":"Refused","line":77,"p":[1443,1574],"sym":"M:b6.Refusals.widened([I)J","why":"B6: of I as J (a conversion per element)"},
+{"by":"pending","element":"b6.Refusals#lambda()","form":"lambda or method reference","k":"Refused","line":85,"p":[1580,1646],"rule":"R9","sym":"M:b6.Refusals.lambda()Ljava/lang/Runnable;","why":"B6: Ljava/lang/Runnable;"},
+{"by":"pending","element":"b6.Refusals#anonymous()","form":"anonymous class","k":"Refused","line":90,"p":[1652,1726],"rule":"R13","sym":"M:b6.Refusals.anonymous()Ljava/lang/Object;","why":"B6: Lb6/Refusals$1;"},
+{"by":"pending","element":"b6.Refusals#local()","form":"local class","k":"Refused","line":95,"p":[1732,1884],"rule":"R13","sym":"M:b6.Refusals.local()I","why":"B6"},
+{"by":"pending","element":"b6.Refusals#switchExpression(int)","form":"switch expression","k":"Refused","line":104,"p":[1890,2023],"rule":"B15","sym":"M:b6.Refusals.switchExpression(I)I","why":"B6"},
+{"by":"pending","element":"b6.Refusals#resources(AutoCloseable)","form":"try-with-resources","k":"Refused","line":111,"p":[2029,2141],"rule":"B28","sym":"M:b6.Refusals.resources(Ljava/lang/AutoCloseable;)I","why":"B6"}
+],"mods":["public"],"name":"b6.Refusals","nesting":"top","p":[212,2143],"super":"Ljava/lang/Object;","sym":"T:b6.Refusals"}
+],"package":"b6","schema":"flint.fir/1","source":"b6-1/b6/Refusals.java","unit":"b6.Refusals"}

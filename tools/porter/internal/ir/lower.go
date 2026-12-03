@@ -438,16 +438,18 @@ func lowerExprs(cd code, pass string, f func(cd code, n *Node) *Node) {
 	}
 }
 
-// LowerMember runs the body passes over one member of a type, as the pipeline runs them over a corpus: convert,
-// operators, calls, nulls, control and order. It returns the member's first refusal (pending's verdict), or nil when its code
-// is lowered. Imports the lowering needs go on owner. The porter's measurement bridge lowers one body at a time
+// LowerMember runs the body passes over one member of a type, as the pipeline runs them over a corpus: desugar,
+// convert, operators, calls, nulls, arrays, control and order. It returns the member's first refusal (pending's
+// verdict), or nil when its code is lowered. Imports the lowering needs go on owner. The porter's measurement bridge lowers one body at a time
 // with it.
 func LowerMember(owner, member *Node, decls Decls) *Node {
 	cd := code{owner: owner, member: member}
+	desugarCode(cd, decls)
 	convertCode(cd, decls)
 	operatorsCode(cd, decls)
 	callsCode(cd, decls)
 	nullsCode(cd, decls)
+	arraysCode(cd, decls)
 	controlCode(cd, decls)
 	orderCode(cd, decls)
 	return FirstRefusal(member)

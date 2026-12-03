@@ -43,4 +43,13 @@ const (
 	// B35 is boxing and unboxing as R5's Nullable!T (unboxing null throws NullPointerException). Only the FIR body
 	// passes apply it (ADR-037 Phase B, B4: tools/porter/internal/ir/convert.go); this translator refuses the forms.
 	B35 = "B35"
+	// B36-B42 are B6's statement forms (ADR-037 Phase B: tools/porter/internal/ir desugar.go, statements.go,
+	// order.go). Only the FIR body passes apply them; this translator refuses the forms.
+	B36 = "B36" // a null check point that can't be hoisted, made in place: ((x is null) ? throwNullPointerException() : x)
+	B37 = "B37" // for-each over an array: foreach (T x; a); a null array iterates no times (R26)
+	B38 = "B38" // a label on a loop or switch, with labelled break and continue
+	B39 = "B39" // multi-catch: one catch clause per alternative, each with a copy of the block
+	B40 = "B40" // switch on a String: D's string switch, String literal labels (R26 for a null selector)
+	B41 = "B41" // a switch statement's arrow cases: case groups that never fall through
+	B42 = "B42" // switch on an enum whose D type is a D enum
 )

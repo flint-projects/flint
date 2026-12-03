@@ -82,6 +82,23 @@ func localClass(sym string) bool {
 	return false
 }
 
+// supertypesD refuses a local or anonymous class (R13) whose superclass or interfaces have no D declaration yet (B3's
+// facts, B7's for a generic one): R13 lowers the class only over declared bases.
+func supertypesD(cd code, decls Decls, t *Node) *Refusal {
+	if t == nil {
+		return nil
+	}
+	for _, s := range append([]string{t.Super}, t.Interfaces...) {
+		if s == "" || s == sigObject {
+			continue
+		}
+		if _, _, r := decls.TypeD(cd.owner, s); r != nil {
+			return r
+		}
+	}
+	return nil
+}
+
 // refusedBelow reports whether a node's operands hold a refusal at any depth.
 func refusedBelow(n *Node) bool {
 	for _, ch := range n.Children() {
@@ -132,9 +149,10 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		tag(n, "B3")
 		addAdapted(cd, "R26") // a null array's length is 0 in D, NullPointerException in Java
 	case "Call", "New", "InstanceOf":
-		if n.K == "New" && localClass(n.Sym) {
-			// a local class's: control refuses its declaration (B6), so nothing may still name its constructor
-			return callsRefuse(n, Defer("B6", "R13", "local class", "new %s", n.T))
+		if (n.K == "New" || n.K == "Call") && localClass(n.Sym) {
+			// a local class's: control refuses its declaration (B6), so nothing may still name its constructor or
+			// its methods
+			return callsRefuse(n, Defer("B6", "R13", "local class", "%s", symName(n.Sym)))
 		}
 		if refusedBelow(n) {
 			return n // an operand's operand is refused: the first refusal is that one
@@ -150,11 +168,12 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		return c.newObject(n)
 	case "InstanceOf":
 		return c.instanceOf(n)
-	case "ArrayGet":
-		return callsRefuse(n, Defer("B6", "B31", "array access", ""))
-	case "NewArray":
-		return callsRefuse(n, Defer("B6", "B31", "array creation", "%s", n.T))
 	case "Lambda", "MethodRef":
+		// R9 lowers to a D delegate where the callee takes one, else to an anonymous class implementing the
+		// interface; both need the interface's D declaration first (B3's facts, B7's for a generic one)
+		if _, _, r := decls.TypeD(cd.owner, n.Iface); r != nil {
+			return callsRefuse(n, r)
+		}
 		return callsRefuse(n, Defer("B6", "R9", "lambda or method reference", "%s", n.Iface))
 	case "SwitchExpr":
 		return callsRefuse(n, Defer("B6", "B15", "switch expression", ""))
@@ -630,6 +649,9 @@ func (c *calls) bound(n *Node, f *CalleeFact) *Node {
 func (c *calls) newObject(n *Node) *Node {
 	switch {
 	case n.Decl != nil:
+		if r := supertypesD(c.cd, c.decls, n.Decl); r != nil {
+			return callsRefuse(n, r)
+		}
 		return callsRefuse(n, Defer("B6", "R13", "anonymous class", "%s", n.T))
 	case n.Outer != nil:
 		return callsRefuse(n, Defer("B6", "R13", "inner class creation", "%s", n.T))

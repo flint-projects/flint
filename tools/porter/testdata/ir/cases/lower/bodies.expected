@@ -104,6 +104,7 @@ type b4.Ops
     // port:translated b4.Ops#length(): B1 B3
     return cast(int) cells.length;
 type b4.Refused
+  import checkIndex=flint.java.internal.arrays.checkIndex
   import idiv=flint.java.internal.division.idiv
   import javaLength=flint.java.internal.integers.javaLength
   pending b4.Refused#names: generic type [B7: new Ljava/util/ArrayList<Ljava/lang/String;>;] R27
@@ -111,14 +112,35 @@ type b4.Refused
     // port:translated b4.Refused#call(String): B1 B3 B12 B24
     return cast(int) javaLength(s);
   pending b4.Refused#thrown(int): declaration facts [B3: the D target of M:java.lang.IllegalArgumentException.<init>(Ljava/lang/String;)V]
-  pending b4.Refused#array(int[],int): array access [B6] B31
-  pending b4.Refused#switched(int): switch [B6: int] B15
-  pending b4.Refused#locked(): synchronized method [B6] B27
+  b4.Refused#array(int[],int) pure (row: R26)
+    // port:translated b4.Refused#array(int[],int): B1 B3 B31
+    return a[checkIndex(i, a.length)];
+  b4.Refused#switched(int) pure nothrow @nogc
+    // port:translated b4.Refused#switched(int): B1 B2 B3 B15
+    switch (v)
+    {
+    case 1:
+        return 10;
+    default:
+        return 0;
+    }
+  b4.Refused#locked() @nogc
+    // port:translated b4.Refused#locked(): B9 B27
+    synchronized (this)
+    {
+        x++;
+    }
   pending b4.Refused#generic(): generic type [B7: List<String>]
   pending b4.Refused#nested(int): assignment inside an expression [B5] B9
   pending b4.Refused#unboxCall(List): unboxing [B5: of a Call, which order must evaluate once] B35
   pending b4.Refused#nullString(): null String [B4: R26: a null String in an assignment or return]
-  pending b4.Refused#labeled(int): labeled statement [B6: outer] B10
+  b4.Refused#labeled(int) pure nothrow @nogc
+    // port:translated b4.Refused#labeled(int): B1 B2 B3 B5 B8 B9 B10 B38
+    outer: for (int i = 0; i < n; i++)
+    {
+        break outer;
+    }
+    return n;
   b4.Refused#virtual(int)
     // port:translated b4.Refused#virtual(int): B1 B3 B4 B20
     return idiv(a, x);

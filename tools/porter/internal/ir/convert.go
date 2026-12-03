@@ -13,7 +13,7 @@ const ConvertName = "convert"
 // casts are B14 (floating to integral through flint.java.internal.primitives); an upcast javac proves is B34's
 // unchanged operand. String conversion stays for operators (B19's Cat).
 var ConvertPass = &Pass{Name: ConvertName, Version: 1, Stage: StageJL, Needs: []string{"fir", "world"},
-	Gives: []string{"convert"}, After: []string{WorldName}, Run: func(s *State) error {
+	Gives: []string{"convert"}, After: []string{WorldName, DesugarName}, Run: func(s *State) error {
 		decls := s.decls()
 		eachCode(s.Corpus, func(cd code) { convertCode(cd, decls) })
 		return nil

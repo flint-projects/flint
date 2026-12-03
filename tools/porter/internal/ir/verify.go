@@ -298,8 +298,8 @@ func (v *verifier) stageForms(n *Node, path string) {
 		bad = "a " + n.Kind + " Conv"
 	case n.K == "Try" && len(n.Resources) > 0:
 		bad = "a Try with resources"
-	case (n.K == "Switch" || n.K == "SwitchExpr") && (n.Kind == "string" || n.Kind == "enum" || n.Kind == "pattern"):
-		bad = "a " + n.Kind + " " + n.K
+	case (n.K == "Switch" || n.K == "SwitchExpr") && stageOnlyJ(n):
+		bad = "a " + n.Kind + " " + n.K // a String or D enum switch control lowered (B40, B42) is stage L's
 	case n.K == "CompoundAssign":
 		for _, c := range n.Conv {
 			if strings.HasPrefix(c, "narrow:") {

@@ -1,0 +1,1 @@
+{"inputs":[{"path":"b6-1/b6/Refusals.java.jtree.json","sha256":"d29ed188fe43f98f947116528ca5ac011ab821657c41693cc4d738926f48b7f2"},{"path":"b6-1/b6/Statements.java.jtree.json","sha256":"5e6a7bf7c55a16c850fb7fede6bddd98836c9b5315c3dc89a9e46c9670f3fed8"}],"minor":5,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b6.Refusals","b6.Statements"]}

@@ -98,6 +98,15 @@ Every JDK module must satisfy all eight rules.
    `NullPointerException` through `flint.java.internal.nullcheck`, never `Nullable.get`'s assertion. Identity of
    boxed values (`==` on two `Integer`s) has no D counterpart and stays refused. ADR-037 Phase B, B4.
 
+   **Statements in translated bodies (rulebook B36–B42, api-mapping.md "Body forms").** The compiler's statement
+   forms keep Java's order and exceptions: a null check Java makes in a conditionally evaluated operand or a loop
+   condition is made there (B36), not hoisted; a for-each over an array evaluates the array once (B37); labelled
+   `break` and `continue` leave the same loop or switch (B38); a multi-catch is one clause per class (B39); String and
+   enum switches and arrow cases keep Java's fall-through rules (B40–B42). Where D can't express Java's behaviour (a
+   `char`, `float` or `double` array's default element, a jump out of `finally`, a lock held as R23's `Any`, a static
+   `synchronized` method) the body stays refused. A null String selector or array differs as R26 documents.
+   ADR-037 Phase B, B6.
+
 ## The link-closure gate (built first)
 
 Rules 1, 4 and 5 are enforced by a check, not by review. `sol-jdk-core` builds it as its first deliverable, with m7 reviewing the tool and framework-core reviewing the `flint:java` side.

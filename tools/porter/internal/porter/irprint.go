@@ -750,6 +750,12 @@ func (s *stmtPrinter) stmt(n *ir.Node) {
 	case "DSynchronized":
 		s.emit("synchronized (" + s.x(n.Lock) + ")")
 		s.block(n.Body)
+	case "DForeach":
+		if n.Var == nil || n.Var.DType == "" {
+			printFail(n, "a foreach without its D variable")
+		}
+		s.emit("foreach (" + n.Var.DType + " " + dNameOf(n.Var) + "; " + s.x(n.X) + ")")
+		s.nested(n.Body)
 	case "Yield":
 		printFail(n, "no D form (lowering turns a switch expression into statements)")
 	case "Refused":

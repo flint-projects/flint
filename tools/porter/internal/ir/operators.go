@@ -513,9 +513,6 @@ func (o *operators) cond(n *Node) *Node {
 func (o *operators) compound(n *Node) *Node {
 	tag(n, "B9")
 	lhs, r := n.Lhs, n.Rhs
-	if lhs.K == "ArrayGet" {
-		return o.refuse(n, Defer("B6", "B31", "compound array store", ""))
-	}
 	n.Conv = nil
 	switch n.Op {
 	case "+":

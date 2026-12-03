@@ -84,7 +84,8 @@ func stageOnlyJ(n *Node) bool {
 	case n.K == "Try" && len(n.Resources) > 0:
 		return true
 	case (n.K == "Switch" || n.K == "SwitchExpr") && (n.Kind == "string" || n.Kind == "enum" || n.Kind == "pattern"):
-		return true
+		// B6's control lowers a statement switch on a String (B40) or a D enum (B42) to D's own
+		return !(n.K == "Switch" && (contains(n.Rules, "B40") || contains(n.Rules, "B42")))
 	case n.K == "CompoundAssign":
 		for _, c := range n.Conv {
 			if len(c) > 7 && c[:7] == "narrow:" {
