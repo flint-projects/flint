@@ -589,6 +589,20 @@
 "R1"
 ]
 },
+"java.nio.charset.Charset": {
+"kind": "struct",
+"module": "flint.java.nio.charset",
+"d": "Charset",
+"status": "adapted",
+"rules": [
+"R11"
+],
+"oracleSamples": [
+"forName(\"UTF-8\")",
+"forName(\"ISO-8859-1\")",
+"forName(\"UTF-16\")"
+]
+},
 "java.nio.charset.CoderResult": {
 "kind": "struct",
 "module": "flint.java.nio.charset.coderresult",

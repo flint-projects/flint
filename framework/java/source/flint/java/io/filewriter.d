@@ -39,7 +39,7 @@ import flint.java.nio.charset : Charset;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.io.FileWriter sha256:87830eba510e6a9a950e43cc7adb7ec9b2fc90f3dea31431eaae149e631f0fac
+// port:generated port-skeleton/1 openjdk@21.0.13 java.io.FileWriter sha256:5cd252d320f68a34f234d9c6c0f27705b61f92b4a237d3a80ec404685836704a
 /// Writes text to character files using a default buffer size. Encoding from characters to bytes uses either a
 /// specified `charset` or the `default charset`. Whether or not a file is available or may be created depends upon the
 /// underlying platform. Some platforms, in particular, allow a file to be opened for writing by only one `FileWriter`
@@ -114,5 +114,324 @@ class FileWriter : OutputStreamWriter
         // port:translated java.io.FileWriter#<init>(File,Charset,boolean): B3 B12 B23 B34
         super(new FileOutputStream(file, append), charset);
     }
+}
+
+@("port:oracle java.io.FileWriter#<init>(File)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null))));
+}
+
+@("port:oracle java.io.FileWriter#<init>(File,Charset)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null, Charset.forName("UTF-8")))));
+    {
+        auto thrown = collectException(new FileWriter(cast(File) null, Charset.forName("ISO-8859-1")));
+        assert(threw!NullPointerException(thrown));
+    }
+    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null, Charset.forName("UTF-16")))));
+}
+
+@("port:oracle java.io.FileWriter#<init>(File,Charset,boolean)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    {
+        auto thrown = collectException(new FileWriter(cast(File) null, Charset.forName("UTF-8"), true));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new FileWriter(cast(File) null, Charset.forName("UTF-8"), false));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new FileWriter(cast(File) null, Charset.forName("ISO-8859-1"), true));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new FileWriter(cast(File) null, Charset.forName("ISO-8859-1"), false));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new FileWriter(cast(File) null, Charset.forName("UTF-16"), true));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new FileWriter(cast(File) null, Charset.forName("UTF-16"), false));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.io.FileWriter#<init>(File,boolean)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null, true))));
+    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null, false))));
+}
+
+@("port:oracle java.io.FileWriter#<init>(FileDescriptor)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!NullPointerException(collectException(new FileWriter(cast(FileDescriptor) null))));
+}
+
+@("port:oracle java.io.FileWriter#<init>(String)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!FileNotFoundException(collectException(new FileWriter(""))));
+    new FileWriter("a");
+    new FileWriter("abc");
+    new FileWriter("ABC");
+    new FileWriter("a-b");
+    new FileWriter("rwx");
+    new FileWriter("rw-r--r--");
+    new FileWriter("0");
+    new FileWriter("123");
+    new FileWriter("-1");
+    new FileWriter(" ");
+    new FileWriter("\u00E9t\u00E9");
+    new FileWriter("\U0001F600");
+    new FileWriter("\uFFFD");
+}
+
+@("port:oracle java.io.FileWriter#<init>(String,Charset)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", Charset.forName("UTF-8")))));
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", Charset.forName("ISO-8859-1")))));
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", Charset.forName("UTF-16")))));
+    new FileWriter("a", Charset.forName("UTF-8"));
+    new FileWriter("a", Charset.forName("ISO-8859-1"));
+    new FileWriter("a", Charset.forName("UTF-16"));
+    new FileWriter("abc", Charset.forName("UTF-8"));
+    new FileWriter("abc", Charset.forName("ISO-8859-1"));
+    new FileWriter("abc", Charset.forName("UTF-16"));
+    new FileWriter("ABC", Charset.forName("UTF-8"));
+    new FileWriter("ABC", Charset.forName("ISO-8859-1"));
+    new FileWriter("ABC", Charset.forName("UTF-16"));
+    new FileWriter("a-b", Charset.forName("UTF-8"));
+    new FileWriter("a-b", Charset.forName("ISO-8859-1"));
+    new FileWriter("a-b", Charset.forName("UTF-16"));
+    new FileWriter("rwx", Charset.forName("UTF-8"));
+    new FileWriter("rwx", Charset.forName("ISO-8859-1"));
+    new FileWriter("rwx", Charset.forName("UTF-16"));
+    new FileWriter("rw-r--r--", Charset.forName("UTF-8"));
+    new FileWriter("rw-r--r--", Charset.forName("ISO-8859-1"));
+    new FileWriter("rw-r--r--", Charset.forName("UTF-16"));
+    new FileWriter("0", Charset.forName("UTF-8"));
+    new FileWriter("0", Charset.forName("ISO-8859-1"));
+    new FileWriter("0", Charset.forName("UTF-16"));
+    new FileWriter("123", Charset.forName("UTF-8"));
+    new FileWriter("123", Charset.forName("ISO-8859-1"));
+    new FileWriter("123", Charset.forName("UTF-16"));
+    new FileWriter("-1", Charset.forName("UTF-8"));
+    new FileWriter("-1", Charset.forName("ISO-8859-1"));
+    new FileWriter("-1", Charset.forName("UTF-16"));
+    new FileWriter(" ", Charset.forName("UTF-8"));
+    new FileWriter(" ", Charset.forName("ISO-8859-1"));
+    new FileWriter(" ", Charset.forName("UTF-16"));
+    new FileWriter("\u00E9t\u00E9", Charset.forName("UTF-8"));
+    new FileWriter("\u00E9t\u00E9", Charset.forName("ISO-8859-1"));
+    new FileWriter("\u00E9t\u00E9", Charset.forName("UTF-16"));
+    new FileWriter("\U0001F600", Charset.forName("UTF-8"));
+    new FileWriter("\U0001F600", Charset.forName("ISO-8859-1"));
+    new FileWriter("\U0001F600", Charset.forName("UTF-16"));
+    new FileWriter("\uFFFD", Charset.forName("UTF-8"));
+    new FileWriter("\uFFFD", Charset.forName("ISO-8859-1"));
+    new FileWriter("\uFFFD", Charset.forName("UTF-16"));
+}
+
+@("port:oracle java.io.FileWriter#<init>(String,Charset,boolean)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", Charset.forName("UTF-8"), true))));
+    new FileWriter("a", Charset.forName("ISO-8859-1"), false);
+    new FileWriter("abc", Charset.forName("UTF-16"), true);
+    new FileWriter("ABC", Charset.forName("UTF-8"), false);
+    new FileWriter("a-b", Charset.forName("ISO-8859-1"), true);
+    new FileWriter("rwx", Charset.forName("UTF-16"), false);
+    new FileWriter("rw-r--r--", Charset.forName("UTF-8"), true);
+    new FileWriter("0", Charset.forName("ISO-8859-1"), false);
+    new FileWriter("123", Charset.forName("UTF-16"), true);
+    new FileWriter("-1", Charset.forName("UTF-8"), false);
+    new FileWriter(" ", Charset.forName("ISO-8859-1"), true);
+    new FileWriter("\u00E9t\u00E9", Charset.forName("UTF-16"), false);
+    new FileWriter("\U0001F600", Charset.forName("UTF-8"), true);
+    new FileWriter("\uFFFD", Charset.forName("ISO-8859-1"), false);
+    new FileWriter(" ", Charset.forName("UTF-8"), true);
+    new FileWriter("a-b", Charset.forName("UTF-8"), true);
+    new FileWriter("\uFFFD", Charset.forName("UTF-8"), false);
+    new FileWriter("0", Charset.forName("UTF-8"), true);
+    new FileWriter("rwx", Charset.forName("UTF-16"), false);
+    new FileWriter("ABC", Charset.forName("UTF-8"), true);
+    new FileWriter("0", Charset.forName("UTF-16"), true);
+    new FileWriter("ABC", Charset.forName("ISO-8859-1"), false);
+    new FileWriter("\U0001F600", Charset.forName("UTF-16"), true);
+    new FileWriter("\U0001F600", Charset.forName("ISO-8859-1"), false);
+    new FileWriter("rw-r--r--", Charset.forName("UTF-16"), true);
+    new FileWriter("a", Charset.forName("ISO-8859-1"), true);
+    new FileWriter("\U0001F600", Charset.forName("UTF-8"), false);
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", Charset.forName("UTF-8"), true))));
+    new FileWriter("rwx", Charset.forName("ISO-8859-1"), false);
+    new FileWriter(" ", Charset.forName("ISO-8859-1"), true);
+    new FileWriter("rwx", Charset.forName("ISO-8859-1"), true);
+    new FileWriter("rw-r--r--", Charset.forName("UTF-16"), false);
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", Charset.forName("UTF-8"), true))));
+    new FileWriter("ABC", Charset.forName("UTF-8"), false);
+    new FileWriter("\U0001F600", Charset.forName("UTF-8"), true);
+    new FileWriter("rw-r--r--", Charset.forName("UTF-8"), false);
+    new FileWriter("a", Charset.forName("UTF-16"), false);
+    new FileWriter("rwx", Charset.forName("UTF-8"), false);
+    new FileWriter(" ", Charset.forName("UTF-8"), true);
+    new FileWriter("-1", Charset.forName("UTF-8"), false);
+    new FileWriter("\U0001F600", Charset.forName("UTF-16"), false);
+    new FileWriter(" ", Charset.forName("UTF-16"), false);
+    new FileWriter("a", Charset.forName("ISO-8859-1"), true);
+    new FileWriter(" ", Charset.forName("UTF-8"), true);
+    new FileWriter("\U0001F600", Charset.forName("UTF-8"), true);
+    new FileWriter("123", Charset.forName("ISO-8859-1"), true);
+    new FileWriter("rw-r--r--", Charset.forName("ISO-8859-1"), true);
+    new FileWriter("rw-r--r--", Charset.forName("ISO-8859-1"), false);
+}
+
+@("port:oracle java.io.FileWriter#<init>(String,boolean)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import flint.java.internal.oraclesandbox : OracleSandbox;
+
+    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory
+    scope (exit)
+        sandbox.leave();
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", true))));
+    assert(threw!FileNotFoundException(collectException(new FileWriter("", false))));
+    new FileWriter("a", true);
+    new FileWriter("a", false);
+    new FileWriter("abc", true);
+    new FileWriter("abc", false);
+    new FileWriter("ABC", true);
+    new FileWriter("ABC", false);
+    new FileWriter("a-b", true);
+    new FileWriter("a-b", false);
+    new FileWriter("rwx", true);
+    new FileWriter("rwx", false);
+    new FileWriter("rw-r--r--", true);
+    new FileWriter("rw-r--r--", false);
+    new FileWriter("0", true);
+    new FileWriter("0", false);
+    new FileWriter("123", true);
+    new FileWriter("123", false);
+    new FileWriter("-1", true);
+    new FileWriter("-1", false);
+    new FileWriter(" ", true);
+    new FileWriter(" ", false);
+    new FileWriter("\u00E9t\u00E9", true);
+    new FileWriter("\u00E9t\u00E9", false);
+    new FileWriter("\U0001F600", true);
+    new FileWriter("\U0001F600", false);
+    new FileWriter("\uFFFD", true);
+    new FileWriter("\uFFFD", false);
 }
 // port:end

@@ -6,6 +6,7 @@ package porter
 import (
 	"bytes"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -259,5 +260,82 @@ func TestValueSamplesReadMemberRowsFromTheMapping(t *testing.T) {
 			"java.util.Locale#US": {Status: "adapted", D: sp("flint.java.util.locale.Locale.US"), Rules: []string{"R11"}}})
 	if got := (&Porter{U: u}).valueSamples("java.util.Locale"); len(got) != 1 || got[0] != "static:java.util.Locale#US" {
 		t.Error(got)
+	}
+}
+
+// strays lists the files under dir whose names a sampled String gives ("abc", "a-b", "a", ...).
+func strays(t *testing.T, dir string) []string {
+	t.Helper()
+	var out []string
+	filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			switch d.Name() {
+			case "abc", "a", "a-b", "ABC", "123", "0", "-1", "rwx":
+				out = append(out, path)
+			}
+		}
+		return nil
+	})
+	return out
+}
+
+// TestSandboxedOracleLeavesNoFiles records FileWriter(String) on the pinned Temurin and replays a file-creating
+// body on DMD: both run in private directories (body.Sandboxed, flint.java.internal.oraclesandbox), so neither the
+// scratch tree nor the directory the replay runs from keeps a file the cases created.
+func TestSandboxedOracleLeavesNoFiles(t *testing.T) {
+	cache := os.Getenv("FLINT_API_CACHE")
+	if cache == "" {
+		home, _ := os.UserHomeDir()
+		cache = filepath.Join(home, ".flint", "cache", "api")
+	}
+	if _, err := os.Stat(filepath.Join(cache, OracleJava, "bin", "java")); err != nil {
+		t.Skip("no pinned Temurin under " + cache)
+	}
+	dmd, err := exec.LookPath("dmd")
+	if err != nil {
+		t.Skip("no dmd on PATH")
+	}
+	here, _ := os.Getwd()
+	before := strays(t, here)
+	// Temurin
+	p := &Porter{U: &Universe{Cache: cache, Types: map[string]*TypeEntry{}}}
+	fw := &oracleInfo{element: "java.io.FileWriter#<init>(String)", typeID: "java.io.FileWriter", name: "<init>",
+		ctor: true, params: []body.JType{body.TString}, returns: body.TVoid, sandbox: "it opens a file"}
+	scratch := t.TempDir()
+	out, why := p.runJava([]*oracleInfo{fw}, scratch, func(string) {})
+	if len(out[fw.element]) == 0 {
+		t.Fatalf("FileWriter(String) recorded nothing: %v", why)
+	}
+	if s := strays(t, scratch); len(s) > 0 {
+		t.Fatalf("Temurin's cases left files: %v", s)
+	}
+	// DMD
+	root := repoRoot(t)
+	two := "2"
+	replay, err := body.DReplay("p.W#open(int)", body.ReplayTarget{Call: "W.open", Sandbox: true},
+		[]body.JType{body.TInt}, body.TInt, []body.Case{{Args: []string{"1"}, Result: &two}},
+		func(string) (string, error) { return "", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	work := t.TempDir()
+	source := "module w;\n\nstruct W\n{\n    // SAFETY: a literal path and a checked handle\n" +
+		"    static int open(int n) @trusted\n    {\n        import core.stdc.stdio : fclose, fopen;\n\n" +
+		"        auto f = fopen(\"abc\", \"w\");\n        assert(f !is null);\n        fclose(f);\n" +
+		"        return n + 1;\n    }\n}\n\n" + replay
+	if err := os.WriteFile(filepath.Join(work, "w.d"), []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(dmd, "-preview=dip1000", "-unittest", "-main", "-i",
+		"-I"+filepath.Join(root, "framework", "java", "source"), "-run", "w.d")
+	cmd.Dir = work
+	if text, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("the replay failed: %v\n%s", err, text)
+	}
+	if s := strays(t, work); len(s) > 0 {
+		t.Fatalf("the replay left files where it ran: %v", s)
+	}
+	if after := strays(t, here); len(after) != len(before) {
+		t.Fatalf("the checkout gained files: %v", after)
 	}
 }

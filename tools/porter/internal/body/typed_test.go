@@ -103,13 +103,36 @@ func (choiceTypes) Call(n *Node) *TypedCall {
 		ArgConv: [][]string{nil}}
 }
 
-// A body that creates a file is never replayed: its committed replay would create the sampled names wherever the
-// package tests run (FileWriter's `super(new FileOutputStream(fileName))`).
-func TestFileCreatingBodiesHaveNoOracle(t *testing.T) {
-	n := ast(t, `{"k":"constructor_body","c":[{"k":"explicit_constructor_invocation","c":[{"k":"super","f":"constructor","x":"super"},
+// A body that opens a file records and replays in a private directory: FileWriter's
+// `super(new FileOutputStream(fileName))` and File's createNewFile, never Math.abs.
+func TestSandboxedBodies(t *testing.T) {
+	stream := ast(t, `{"k":"constructor_body","c":[{"k":"explicit_constructor_invocation","c":[{"k":"super","f":"constructor","x":"super"},
 {"k":"argument_list","f":"arguments","c":[{"k":"object_creation_expression","c":[{"k":"new"},
 {"k":"type_identifier","f":"type","x":"FileOutputStream"},{"k":"argument_list","f":"arguments","c":[{"k":"identifier","x":"fileName"}]}]}]}]}]}`)
-	if why := Blocking(n); !strings.Contains(why, "new FileOutputStream") {
-		t.Fatalf("Blocking = %q", why)
+	if why := Sandboxed(stream); !strings.Contains(why, "new FileOutputStream") || Blocking(stream) != "" {
+		t.Fatalf("Sandboxed = %q, Blocking = %q", why, Blocking(stream))
+	}
+	create := ast(t, `{"k":"method_invocation","c":[{"k":"identifier","f":"object","x":"f"},{"k":"identifier","f":"name","x":"createNewFile"}]}`)
+	if why := Sandboxed(create); !strings.Contains(why, "createNewFile") {
+		t.Fatalf("Sandboxed = %q", why)
+	}
+	abs := ast(t, `{"k":"method_invocation","c":[{"k":"identifier","f":"object","x":"Math"},{"k":"identifier","f":"name","x":"abs"}]}`)
+	if why := Sandboxed(abs); why != "" {
+		t.Fatalf("Sandboxed(Math.abs) = %q", why)
+	}
+}
+
+// A sandboxed replay enters flint.java.internal.oraclesandbox's private directory before its first case.
+func TestSandboxedReplayEntersTheSandbox(t *testing.T) {
+	g := "2"
+	text, err := DReplay("p.W#open(int)", ReplayTarget{Call: "W.open", Sandbox: true}, []JType{TInt}, TInt,
+		[]Case{{Args: []string{"1"}, Result: &g}}, func(string) (string, error) { return "", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	enter := strings.Index(text, "OracleSandbox.enter()")
+	if enter < 0 || !strings.Contains(text, "scope (exit)\n        sandbox.leave();") ||
+		enter > strings.Index(text, "W.open(1)") {
+		t.Fatal(text)
 	}
 }

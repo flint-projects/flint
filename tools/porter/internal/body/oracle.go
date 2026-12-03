@@ -850,6 +850,8 @@ type ReplayTarget struct {
 	// Spread writes each case that doesn't fit one line with every argument and expected value in a local of its
 	// own (long strings built piece by piece), for a replay whose compact form dfmt leaves over 120 columns.
 	Spread bool
+	// Sandbox runs the replay in a fresh private directory (Sandboxed): its cases create files.
+	Sandbox bool
 }
 
 // NullStrings counts the cases that pass a null String (as a receiver constructor's or the body's argument): R26
@@ -1050,6 +1052,11 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		// runner on typeid(null) (Signature.isSpi(null), which Java rejects with NullPointerException)
 		b.WriteString("    import std.exception : collectException;\n\n" +
 			"    static bool threw(E)(Exception e)\n    {\n        return e !is null && typeid(e) is typeid(E);\n    }\n\n")
+	}
+	if target.Sandbox {
+		b.WriteString("    import flint.java.internal.oraclesandbox : OracleSandbox;\n\n" +
+			"    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory\n" +
+			"    scope (exit)\n        sandbox.leave();\n")
 	}
 	b.WriteString(target.Setup)
 	if n, _ := NullStrings(cases, params, target.CtorParams); n > 0 {
@@ -1330,8 +1337,38 @@ func Literals(ast *Node) map[string][]Value {
 	return out
 }
 
-// fileCreators are the java.io classes whose constructors create or truncate a file.
-var fileCreators = map[string]bool{"FileOutputStream": true, "FileWriter": true, "RandomAccessFile": true}
+// fileStreams are the java.io classes whose constructors open, create or truncate a file by name.
+var fileStreams = map[string]bool{"FileOutputStream": true, "FileWriter": true, "RandomAccessFile": true,
+	"FileInputStream": true, "FileReader": true, "PrintWriter": true, "PrintStream": true}
+
+// fileOperations are java.io.File's methods that change the file system.
+var fileOperations = map[string]bool{"createNewFile": true, "mkdir": true, "mkdirs": true, "delete": true,
+	"deleteOnExit": true, "renameTo": true, "createTempFile": true, "setLastModified": true, "setReadOnly": true,
+	"setWritable": true, "setReadable": true, "setExecutable": true}
+
+// Sandboxed is why a body's oracle runs in a fresh private directory per body ("" when it needn't): it constructs a
+// file stream or calls a File operation that changes the file system, so the names it samples ("abc", "a-b") are
+// files. Temurin records it in a fresh working directory of its own, and its replay enters
+// flint.java.internal.oraclesandbox's directory, removed afterwards: neither leaves a file where it runs.
+func Sandboxed(ast *Node) string {
+	why := ""
+	if ast == nil {
+		return why
+	}
+	ast.Walk(func(n *Node) bool {
+		switch {
+		case why != "":
+		case n.K == "object_creation_expression":
+			if t := n.Field("type"); t != nil && fileStreams[lastDotted(t.Text())] {
+				why = "it opens a file (new " + lastDotted(t.Text()) + ")"
+			}
+		case n.K == "method_invocation" && fileOperations[n.Field("name").Text()]:
+			why = "it changes the file system (" + n.Field("name").Text() + ")"
+		}
+		return why == ""
+	})
+	return why
+}
 
 func lastDotted(s string) string {
 	if i := strings.LastIndexByte(s, '.'); i >= 0 {
@@ -1348,20 +1385,13 @@ var parkReceivers = map[string]bool{"LockSupport": true, "java.util.concurrent.l
 // crashes the JVM when the oracle's sampled object makes it (a deterministic list). LockSupport.park, parkNanos and
 // parkUntil wait for a permit nobody gives; LockSupport.setBlocker writes through Unsafe at a field offset of a
 // Thread the oracle may have made without a constructor; Object.wait waits for a notify nobody sends. Such bodies
-// are verified by their unittests instead. A body that creates or truncates a file (new FileOutputStream, FileWriter,
-// RandomAccessFile) is never replayed either: its committed replay would create the sampled names ("abc", "a-b")
-// in whatever directory the package tests run from.
+// are verified by their unittests instead.
 func Blocking(ast *Node) string {
 	why := ""
 	if ast == nil {
 		return why
 	}
 	ast.Walk(func(n *Node) bool {
-		if why == "" && n.K == "object_creation_expression" {
-			if t := n.Field("type"); t != nil && fileCreators[lastDotted(t.Text())] {
-				why = "it creates or truncates a file (new " + lastDotted(t.Text()) + ")"
-			}
-		}
 		if why != "" || n.K != "method_invocation" {
 			return why == ""
 		}
