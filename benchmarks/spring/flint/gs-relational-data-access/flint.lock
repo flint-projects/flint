@@ -155,6 +155,13 @@ scope = "build"
 dependencies = []
 
 [[package]]
+name = "flint:java-locale"
+kind = "core"
+source = "workspace"
+scope = "build"
+dependencies = ["flint:conc", "flint:engine-aot", "flint:java"]
+
+[[package]]
 name = "flint:java-sys"
 kind = "core"
 source = "workspace"
@@ -166,7 +173,7 @@ name = "flint:java-text"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:engine-aot", "flint:java"]
+dependencies = ["flint:engine-aot", "flint:java", "flint:java-locale"]
 
 [[package]]
 name = "flint:jdbc"
