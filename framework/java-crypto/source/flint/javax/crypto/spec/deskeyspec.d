@@ -130,10 +130,18 @@ class DESKeySpec : KeySpec
             throw new InvalidKeyException("Wrong key size");
         if (offset < 0)
             throw ArrayIndexOutOfBoundsException.forArrayIndex(offset, cast(int) key.length);
-        const candidate = cast(const(ubyte)[]) key[offset .. offset + DES_KEY_LEN];
         foreach (ref weak; weakKeys)
-            if (weak[] == candidate)
+        {
+            bool same = true;
+            foreach (j, b; weak)
+                if (b != cast(ubyte) key[offset + j])
+                {
+                    same = false;
+                    break;
+                }
+            if (same)
                 return true;
+        }
         return false;
         // port:end-body
     }

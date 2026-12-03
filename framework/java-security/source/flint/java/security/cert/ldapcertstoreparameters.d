@@ -91,7 +91,9 @@ class LDAPCertStoreParameters : CertStoreParameters
     {
         // port:body java.security.cert.LDAPCertStoreParameters#clone()
         // CertStoreParameters is Cloneable, so Object.clone succeeds: a shallow copy of the server name and port.
-        return Any.of(new LDAPCertStoreParameters(serverName, port));
+        // Any.ofObject with the class's D name, as Any.of would record it, without instantiating Any.of for this class.
+        return Any.ofObject(new LDAPCertStoreParameters(serverName, port),
+                "flint.java.security.cert.ldapcertstoreparameters.LDAPCertStoreParameters");
         // port:end-body
     }
 

@@ -2,6 +2,7 @@
   "source": "closure/generated/flint.java.security.cert.ldapcertstoreparameters.d",
   "leaves": [
     "flint.java.lang",
+    "flint.java.lang.string",
     "flint.java.security.cert.certstoreparameters"
   ],
   "data": []

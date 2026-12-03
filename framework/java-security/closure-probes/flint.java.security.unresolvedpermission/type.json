@@ -2,6 +2,7 @@
   "source": "closure/generated/flint.java.security.unresolvedpermission.d",
   "leaves": [
     "flint.java.lang",
+    "flint.java.lang.string",
     "flint.java.security.guard",
     "flint.java.security.permission"
   ],
