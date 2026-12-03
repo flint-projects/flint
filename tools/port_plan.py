@@ -163,6 +163,8 @@ def check():
     mappings = {p.parent.name: Classifier(porter_gate.load_json(p)['elements']) for p in (ROOT / 'api').glob('*/mapping.json')}
     for path in sorted(PLANS.glob('*.json')):
         plan = porter_gate.load_json(path)
+        if plan.get('schema') == 'flint.engine-bindings/1':
+            continue  # engine-bindings.json: the porter's engine binding table (docs/spring/phase2/jdk-engines.md)
         if plan.get('schema') != SCHEMA or plan.get('upstream') != path.stem:
             failures.append(f'{path.name}: needs schema {SCHEMA} and upstream {path.stem}')
             continue
