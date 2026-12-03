@@ -25,6 +25,7 @@ struct LocaleId { static LocaleId of(Locale l) { return LocaleId.init; } }
 bool formatAdapterIsCompat(LocaleId id) pure nothrow { return false; }
 `,
 	"flint.java.security.internal.getinstance": "module flint.java.security.internal.getinstance;\nService getService(ServiceType t, string a) { }\n",
+	"flint.conc.parklock":                      "module flint.conc.parklock;\nvoid monitorWait(Object o, long ms) @safe { }\n",
 }
 
 func resolveRow(key string, b *Binding) (*resolvedBinding, error) {
@@ -44,17 +45,19 @@ func TestEngineBindingRowsResolveOrSayWhyNot(t *testing.T) {
 		want string
 	}{
 		"jdk.internal.misc.Unsafe#park(boolean,long)": {Binding{D: parking + ".parkCurrent", Module: parking,
-			Args: "$0, $1"}, "parkCurrent($0, $1)"},
+			Args: "$1, $2"}, "parkCurrent($1, $2)"},
 		"java.lang.VirtualThreads#park()": {Binding{D: parking + ".parkCurrent", Module: parking,
 			Args: "false, 0L"}, "parkCurrent(false, 0L)"},
 		"jdk.internal.misc.Unsafe#unpark(Object)": {Binding{D: parking + ".unparkThread", Module: parking,
-			Args: "cast(Thread) $0"}, "unparkThread(cast(Thread) $0)"},
+			Args: "cast(Thread) $1"}, "unparkThread(cast(Thread) $1)"},
+		"java.lang.Object#wait(long)": {Binding{D: "flint.conc.parklock.monitorWait", Module: "flint.conc.parklock",
+			Args: "$0, $1"}, "monitorWait($0, $1)"},
 		"java.lang.System#currentTimeMillis()": {Binding{D: "flint.engine.aot.clock.currentTimeMillis",
 			Module: "flint.engine.aot.clock"}, "currentTimeMillis()"},
 		"sun.util.locale.provider.LocaleProviderAdapter#getAdapter(Class,Locale)": {Binding{
-			D: "flint.java.util.internal.locale.provider.formatAdapterIsCompat",
-			Module: "flint.java.util.internal.locale.provider", Args: "LocaleId.of($1)"},
-			"formatAdapterIsCompat(LocaleId.of($1))"},
+			D:      "flint.java.util.internal.locale.provider.formatAdapterIsCompat",
+			Module: "flint.java.util.internal.locale.provider", Args: "LocaleId.of($2)"},
+			"formatAdapterIsCompat(LocaleId.of($2))"},
 		"javax.crypto.JceSecurity#canUseProvider(Provider)": {Binding{D: "true",
 			Module: "flint.java.security.internal.getinstance"}, "true"},
 	} {
@@ -64,7 +67,7 @@ func TestEngineBindingRowsResolveOrSayWhyNot(t *testing.T) {
 		}
 	}
 	r, _ := resolveRow("jdk.internal.misc.Unsafe#park(boolean,long)", &Binding{D: parking + ".parkCurrent",
-		Module: parking, Args: "$0, $1"})
+		Module: parking, Args: "$1, $2"})
 	if r.returns != body.TVoid || len(r.imports) != 1 || r.imports[0] != [2]string{"parkCurrent", parking + ".parkCurrent"} {
 		t.Error(r)
 	}
