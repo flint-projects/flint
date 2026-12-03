@@ -343,7 +343,11 @@ func (g *Gate) compareSkeletonPackage(pkg string, group []*SkeletonItem, derived
 	}
 	texts, order, err := g.spliceAll(live, places, derived)
 	if err != nil {
-		panic(err)
+		var names []string
+		for _, item := range live {
+			names = append(names, item.Type)
+		}
+		panic(fmt.Errorf("splicing %s together: %w", strings.Join(names, ", "), err))
 	}
 	writePlaces(overlay, texts, order)
 	set = map[string]bool{}

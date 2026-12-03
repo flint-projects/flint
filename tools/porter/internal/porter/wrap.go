@@ -59,7 +59,10 @@ func fenceLongLines(text string) string {
 	lines := strings.Split(text, "\n")
 	indentOf := func(l string) int { return len(l) - len(strings.TrimLeft(l, " ")) }
 	var out []string
+	start := make([]int, len(lines)) // where each line begins in out
+	fenced := -1                     // the last line a fence took
 	for i := 0; i < len(lines); i++ {
+		start[i] = len(out)
 		long := py.Len(lines[i]) > hardLineLimit && !strings.HasPrefix(py.Strip(lines[i]), "//")
 		if !long {
 			out = append(out, lines[i])
@@ -67,12 +70,12 @@ func fenceLongLines(text string) string {
 		}
 		// the declaration's first line, then its continuation lines (deeper than the first)
 		head := i
-		for head > 0 && indentOf(lines[head]) > indentOf(lines[head-1]) && len(out) > 0 &&
+		for head > fenced+1 && indentOf(lines[head]) > indentOf(lines[head-1]) &&
 			!strings.HasSuffix(strings.TrimSpace(lines[head-1]), "{") &&
 			!strings.HasSuffix(strings.TrimSpace(lines[head-1]), ";") {
 			head--
-			out = out[:len(out)-1]
 		}
+		out = out[:start[head]]
 		end := i + 1
 		for end < len(lines) && strings.TrimSpace(lines[end]) != "" && indentOf(lines[end]) > indentOf(lines[head]) {
 			end++
@@ -97,6 +100,7 @@ func fenceLongLines(text string) string {
 			}
 		}
 		out = append(out, indent+"// dfmt on")
+		fenced = end - 1
 		i = end - 1
 	}
 	return strings.Join(out, "\n")
