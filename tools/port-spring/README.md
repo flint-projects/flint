@@ -235,6 +235,20 @@ Re-emitting after each landing maps more bases, so the yield grows with every ro
   A row whose module or function the tree lacks, whose module names several modules, or whose `"args"` is prose (`fd; clamp value to 0 .. Integer.MAX_VALUE`) is refused with that reason, so a body never calls a function that doesn't exist; such a row documents the engine call for the lane.
 - **`--body-yield [--json F]`** derives every deferred type of a project (`openjdk` by default) and reports translated and refused bodies by rule and by form. `F` lists each body as a tab-separated line: element, `translated`/`refused`, the rules or the refusal, and the body's shape.
 
+### Typed front end (ADR-037 Phase A)
+
+The pinned Temurin javac types every body through a plugin (`tools/porter/javac-plugin`). The plugin writes `flint.jtree/1`, one file per compilation unit, described in [jtree-schema.md](../../docs/spring/phase2/jtree-schema.md).
+
+1. **Build the plugin and run the corpus.**
+   ```sh
+   FLINT_MEASURE_LOCK=… python3 tools/measure_queue.py hold -- python3 tools/porter/jtree_corpus.py --out .flint/jtree --project openjdk
+   ```
+   This builds the plugin, runs `flint-porter --list-sources` and compiles each OpenJDK package as part of its module.
+2. **Cross-check the porter.** Add `--jtree .flint/jtree --jtree-report F` to any `--emit` run. The output doesn't change. `F` (`flint.jtree-check/1`) lists:
+   - every overload, name and expression type the translator decided that javac decided differently;
+   - the units and tokens it couldn't match;
+   - every body's outcome.
+
 ### The JDK lane procedure (porter-plan M5)
 
 Lanes write the bodies the translator can't, one whole type at a time, in `--unlock`'s order. Every hand-written body is checked against the pinned Temurin on DMD and LDC before it lands, exactly as translated bodies are. Run everything on venus under the measurement hold (`FLINT_MEASURE_LOCK=… python3 tools/measure_queue.py hold -- <command>`). `H` is the C helper built from this directory (`cmake -S tools/port-spring -B .flint/port-spring && cmake --build .flint/port-spring`, which gives `--bodies`), and `C` is the API cache (`~/.flint/cache/api`).

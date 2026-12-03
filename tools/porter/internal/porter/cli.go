@@ -213,23 +213,7 @@ func (p *Porter) RenderEach(path string, stdout io.Writer) int {
 // EmitTypes is skeletons.emit_types: the public top-level classes and interfaces a list of Java packages or type
 // ids names that are deferred or already carry a skeleton.
 func EmitTypes(u *Universe, selectors []string) []string {
-	deferred := map[string]bool{}
-	for _, j := range DeferredTypes(u) {
-		deferred[j.Type] = true
-	}
-	for _, t := range u.RowOrder {
-		if g, ok := u.Rows[t].Generated.(string); ok && strings.HasPrefix(g, "port-skeleton/") {
-			deferred[t] = true
-		} else if !ok && u.Rows[t].Generated != nil && strings.HasPrefix(pyStr(u.Rows[t].Generated), "port-skeleton/") {
-			deferred[t] = true
-		}
-	}
-	// java.lang.Object is D's own Object (druntime, R11/R23): never a generated class, which D rejects by name
-	delete(deferred, "java.lang.Object")
-	// the marker interfaces a D port leaves out of every base list (Serializable, Cloneable) get no D declaration
-	for marker := range markerInterfaces {
-		delete(deferred, marker)
-	}
+	deferred := emitCandidates(u)
 	found := map[string]bool{}
 	for _, selector := range selectors {
 		if _, ok := u.Types[selector]; ok {
@@ -251,6 +235,28 @@ func EmitTypes(u *Universe, selectors []string) []string {
 		}
 	}
 	return sortedKeys(found)
+}
+
+// emitCandidates are the types a package selector offers: the deferred types and those with generated rows.
+func emitCandidates(u *Universe) map[string]bool {
+	deferred := map[string]bool{}
+	for _, j := range DeferredTypes(u) {
+		deferred[j.Type] = true
+	}
+	for _, t := range u.RowOrder {
+		if g, ok := u.Rows[t].Generated.(string); ok && strings.HasPrefix(g, "port-skeleton/") {
+			deferred[t] = true
+		} else if !ok && u.Rows[t].Generated != nil && strings.HasPrefix(pyStr(u.Rows[t].Generated), "port-skeleton/") {
+			deferred[t] = true
+		}
+	}
+	// java.lang.Object is D's own Object (druntime, R11/R23): never a generated class, which D rejects by name
+	delete(deferred, "java.lang.Object")
+	// the marker interfaces a D port leaves out of every base list (Serializable, Cloneable) get no D declaration
+	for marker := range markerInterfaces {
+		delete(deferred, marker)
+	}
+	return deferred
 }
 
 // EmitOptions are the --emit command's options.
@@ -595,6 +601,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
+	var listSources bool
+	var jtreeDir, jtreeReport string
 	modes := 0
 	fail := func(msg string) int {
 		fmt.Fprint(stderr, usage)
@@ -606,7 +614,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		name, value, inline := strings.Cut(a, "=")
 		takes := map[string]*string{"--helper": &helper, "--cache": &cache, "--render": &render,
 			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
-			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage}
+			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage,
+			"--jtree": &jtreeDir, "--jtree-report": &jtreeReport}
 		multi := name == "--emit" || name == "--only" || name == "--probes" || name == "--new-packages" ||
 			name == "--sync-packages" || name == "--package" || name == "--adopt"
 		if ptr, ok := takes[name]; ok || multi {
@@ -662,6 +671,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			oracle, translateBodies = true, true
 		case "--unlock":
 			unlock = true
+		case "--list-sources":
+			listSources = true
 		default:
 			return fail("unrecognized arguments: " + a)
 		}
@@ -697,7 +708,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		return 0
 	}
 	for _, on := range []bool{compare, render != "", yield, len(emit) > 0 || (pipeline && len(pipelinePackages) > 0),
-		renderEach != "", len(newPackages) > 0, bodyYield, len(adopt) > 0} {
+		renderEach != "", len(newPackages) > 0, bodyYield, len(adopt) > 0, listSources} {
 		if on {
 			modes++
 		}
@@ -726,6 +737,17 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	u.Project = project
 	p := &Porter{U: u, Helper: NewHelper(helper), Repo: NewRepo(root)}
 	p.Repo.UseLeafImports()
+	if listSources {
+		return ListSources(u, stdout)
+	}
+	if jtreeDir != "" {
+		abs, err := filepath.Abs(jtreeDir)
+		if err != nil {
+			panic(err)
+		}
+		u.Jtree = NewJtreeStore(abs, cacheAbs)
+		defer func() { u.Jtree.Log.WriteReport(jtreeReport, stderr, u.Bodies) }()
+	}
 	if len(newPackages) > 0 {
 		return NewPackagesMain(u, p.Helper, root, NewPackagesOptions{Prefixes: newPackages, DryRun: dryRun}, stdout,
 			stderr)

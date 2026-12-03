@@ -186,6 +186,8 @@ type Universe struct {
 	Bodies *BodyTranslator
 	// Bindings are api/port-plan/engine-bindings.json's rows, by internal Java method id (bindings.go).
 	Bindings map[string]*Binding
+	// Jtree, when set, holds the typed javac trees the body translator is cross-checked against (jtree.go).
+	Jtree *JtreeStore
 
 	packagesOnce sync.Once
 	packages     map[string]string

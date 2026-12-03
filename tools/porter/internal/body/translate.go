@@ -26,6 +26,8 @@ type Member struct {
 	Synchronized bool
 	// Assume translates on through unmapped callees, recording them in Result.Missing (--unlock).
 	Assume bool
+	// Check, when set, observes the type decisions (it never changes the translation).
+	Check Checker
 }
 
 // Result is a translated body.
@@ -554,7 +556,7 @@ func (t *translator) nullCheck(x expr, message []*Node) {
 	for _, m := range message {
 		args = append(args, t.expr(m))
 	}
-	c := t.choose("new NullPointerException", callees, args)
+	c := t.choose(nil, "new NullPointerException", callees, args)
 	t.mapped(c, "unmapped constructor")
 	texts := make([]string, len(args))
 	for i, a := range args {
@@ -808,7 +810,7 @@ func (t *translator) delegation(n *Node) {
 	callees, complete, err := t.env.Delegations(self)
 	must(err)
 	args := t.args(n)
-	c := t.choose(n.Field("constructor").K, callees, args)
+	c := t.choose(n, n.Field("constructor").K, callees, args)
 	t.mapped(c, "unmapped constructor")
 	t.use(B23)
 	if c.Member != "" {
