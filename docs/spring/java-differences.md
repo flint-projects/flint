@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,281 | 1,600 | 1,057 | 2,000 | 10,540 |
+| framework | openjdk@21.0.13 | 4,300 | 1,600 | 1,076 | 2,000 | 10,521 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -12358,7 +12358,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.metadata | 67 | 0 |
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
-| java.io | 348 | 0 |
+| java.io | 338 | 0 |
 | java.lang | 1,420 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 7 | 0 |
@@ -12376,7 +12376,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.security.cert | 0 | 297 |
 | java.security.interfaces | 0 | 2 |
 | java.security.spec | 0 | 52 |
-| java.sql | 1,005 | 0 |
+| java.sql | 996 | 0 |
 | java.text | 344 | 0 |
 | java.text.spi | 0 | 27 |
 | java.time | 443 | 0 |

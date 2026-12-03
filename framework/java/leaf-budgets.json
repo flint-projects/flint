@@ -711,5 +711,20 @@
     "control": "framework/java/closure/generated/controls/flint.java.lang.clonenotsupportedexception.d",
     "incremental_linked_bytes": 4229,
     "template_instances": 3
+  },
+  "flint.java.io.filewriter": {
+    "control": "framework/java/closure/generated/controls/flint.java.io.filewriter.d",
+    "incremental_linked_bytes": 1100,
+    "template_instances": 43
+  },
+  "flint.java.sql.time": {
+    "control": "framework/java/closure/generated/controls/flint.java.sql.time.d",
+    "incremental_linked_bytes": 555,
+    "template_instances": 164
+  },
+  "flint.java.sql.timestamp": {
+    "control": "framework/java/closure/generated/controls/flint.java.sql.timestamp.d",
+    "incremental_linked_bytes": 6609,
+    "template_instances": 167
   }
 }

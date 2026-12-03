@@ -42,5 +42,6 @@ public import flint.java.io.syncfailedexception : SyncFailedException;
 public import flint.java.io.uncheckedioexception : UncheckedIOException;
 public import flint.java.io.utfdataformatexception : UTFDataFormatException;
 public import flint.java.io.writer : Writer;
+public import flint.java.io.filewriter : FileWriter;
 
 @safe:
