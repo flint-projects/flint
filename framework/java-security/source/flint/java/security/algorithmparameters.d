@@ -87,14 +87,18 @@ class AlgorithmParameters
         import flint.java.lang.nullpointerexception : NullPointerException;
         import flint.java.security.internal.algorithms : ServiceType;
         import flint.java.security.internal.getinstance : getService;
+        import flint.java.security.internal.parameters : newParametersSpi;
         import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 
         if (algorithm is null)
             throw new NullPointerException("null algorithm name");
-        // The pinned OpenSSL backs no AlgorithmParameters service yet: the build-time table lists none, so this throws Java's
-        // NoSuchAlgorithmException (or NoSuchProviderException) before an implementation would be constructed.
-        getService(ServiceType.algorithmParameters, algorithm);
-        throw new NoSuchAlgorithmException(algorithm ~ " AlgorithmParameters not available");
+        // The table's rows are SunJCE's cipher parameters, which flint:java-crypto implements and a composition
+        // root registers (D-JDK-17); unregistered, none exists, as for a missing row.
+        auto service = getService(ServiceType.algorithmParameters, algorithm);
+        auto spi = newParametersSpi(service.entry);
+        if (spi is null)
+            throw new NoSuchAlgorithmException(algorithm ~ " AlgorithmParameters not available");
+        return new AlgorithmParameters(spi, service.provider, algorithm);
         // port:end-body
     }
 
@@ -109,14 +113,18 @@ class AlgorithmParameters
         import flint.java.lang.nullpointerexception : NullPointerException;
         import flint.java.security.internal.algorithms : ServiceType;
         import flint.java.security.internal.getinstance : getService;
+        import flint.java.security.internal.parameters : newParametersSpi;
         import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 
         if (algorithm is null)
             throw new NullPointerException("null algorithm name");
-        // The pinned OpenSSL backs no AlgorithmParameters service yet: the build-time table lists none, so this throws Java's
-        // NoSuchAlgorithmException (or NoSuchProviderException) before an implementation would be constructed.
-        getService(ServiceType.algorithmParameters, algorithm, provider);
-        throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider);
+        // The table's rows are SunJCE's cipher parameters, which flint:java-crypto implements and a composition
+        // root registers (D-JDK-17); unregistered, none exists, as for a missing row.
+        auto service = getService(ServiceType.algorithmParameters, algorithm, provider);
+        auto spi = newParametersSpi(service.entry);
+        if (spi is null)
+            throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider);
+        return new AlgorithmParameters(spi, service.provider, algorithm);
         // port:end-body
     }
 
@@ -130,14 +138,19 @@ class AlgorithmParameters
         import flint.java.lang.nullpointerexception : NullPointerException;
         import flint.java.security.internal.algorithms : ServiceType;
         import flint.java.security.internal.getinstance : getService;
+        import flint.java.security.internal.parameters : newParametersSpi;
         import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 
         if (algorithm is null)
             throw new NullPointerException("null algorithm name");
-        // The pinned OpenSSL backs no AlgorithmParameters service yet: the build-time table lists none, so this throws Java's
-        // NoSuchAlgorithmException (or NoSuchProviderException) before an implementation would be constructed.
-        getService(ServiceType.algorithmParameters, algorithm, provider);
-        throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider.getName());
+        // The table's rows are SunJCE's cipher parameters, which flint:java-crypto implements and a composition
+        // root registers (D-JDK-17); unregistered, none exists, as for a missing row.
+        auto service = getService(ServiceType.algorithmParameters, algorithm, provider);
+        auto spi = newParametersSpi(service.entry);
+        const name = provider.getName();
+        if (spi is null)
+            throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ name);
+        return new AlgorithmParameters(spi, service.provider, algorithm);
         // port:end-body
     }
 

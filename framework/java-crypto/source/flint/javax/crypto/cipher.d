@@ -49,8 +49,9 @@ RSA with the transformation names of Temurin's SunJCE, computed by the pinned Op
 
 A transformation resolves as Java's does: "algorithm/mode/padding", then "algorithm/mode", "algorithm//padding" and
 "algorithm", each checked against the service's SupportedModes and SupportedPaddings. Flint's services come from a
-build-time table, so there is no provider failover. `getParameters()` returns null until AlgorithmParameters has an
-engine; `getIV()` reports the IV. The JCE crypto-policy permission checks have no Flint counterpart.
+build-time table, so there is no provider failover. `getParameters()` gives SunJCE's AES, GCM and ChaCha20-Poly1305
+parameters; an OAEP cipher's are null (no OAEP parameters engine yet). The JCE crypto-policy permission checks have no
+Flint counterpart.
 +/
 class Cipher
 {
@@ -187,7 +188,7 @@ class Cipher
         return SpiAccess.iv(spi);
     }
 
-    /// The parameters this cipher uses; null, as AlgorithmParameters has no engine yet.
+    /// The parameters this cipher uses, as SunJCE's: null for ECB, ChaCha20 and RSA (OAEP included, for now).
     final AlgorithmParameters getParameters()
     {
         return SpiAccess.parameters(spi);

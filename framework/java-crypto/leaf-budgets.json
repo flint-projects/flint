@@ -29,7 +29,7 @@
   },
   "flint.javax.crypto.interfaces.dhkey": {
     "incremental_linked_bytes": 388,
-    "template_instances": 1
+    "template_instances": 32
   },
   "flint.javax.crypto.kemspi": {
     "incremental_linked_bytes": 370,
@@ -201,5 +201,9 @@
   "flint.javax.crypto.spec.psourcepspecified": {
     "incremental_linked_bytes": 13756,
     "template_instances": 69
+  },
+  "flint.javax.crypto.parameters": {
+    "incremental_linked_bytes": 83311,
+    "template_instances": 32
   }
 }

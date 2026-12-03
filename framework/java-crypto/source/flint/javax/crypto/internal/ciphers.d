@@ -9,8 +9,10 @@ of Temurin's SunJCE:
 - RSA with PKCS1Padding, NoPadding and the OAEP paddings.
 
 AEAD decryption buffers the ciphertext and releases plaintext only from `doFinal`, after the tag verifies, as SunJCE
-does. AlgorithmParameters (`getParameters`, `init(..., AlgorithmParameters, ...)`) have no engine yet. Generated IVs
-and nonces come from the caller's `SecureRandom`, or the pinned OpenSSL's DRBG.
+does. `getParameters` and `init(..., AlgorithmParameters, ...)` use SunJCE's AES, GCM and ChaCha20-Poly1305
+parameters once the composition root registers them (D-JDK-17, `flint.javax.crypto.parameters`); OAEP parameters
+have no engine yet. Generated IVs and nonces
+come from the caller's `SecureRandom`, or the pinned OpenSSL's DRBG.
 +/
 module flint.javax.crypto.internal.ciphers;
 
@@ -215,9 +217,29 @@ final class EngineCipherSpi : CipherSpi
         return iv is null ? null : iv.dup;
     }
 
+    /// SunJCE's parameters: "AES" with the IV for every mode but ECB, "GCM" with the IV and tag length,
+    /// "ChaCha20-Poly1305" with the nonce; null for ECB, ChaCha20 and RSA (OAEP parameters have no engine yet), and
+    /// null for every cipher until the composition root registers the parameters engine (D-JDK-17). Before an IV
+    /// exists, as SunJCE does, a random one is made for the result and not kept.
     protected override AlgorithmParameters engineGetParameters()
     {
-        return null; // AlgorithmParameters has no engine yet; getIV() reports the IV
+        import flint.java.security.internal.parameters : parametersEngine;
+
+        auto engine = parametersEngine();
+        if (engine is null)
+            return null;
+        switch (entry.kind) with (Kind)
+        {
+        case aes:
+            return mode == "ECB" ? null : engine.parametersOf(ivParameters, iv !is null ? iv.dup
+                    : randomBytes(16, null), 0);
+        case aesGcm:
+            return engine.parametersOf(gcmParameters, iv !is null ? iv.dup : randomBytes(12, null), tagLength * 8);
+        case chacha20Poly1305:
+            return engine.parametersOf(chacha20Poly1305Parameters, iv !is null ? iv.dup : randomBytes(12, null), 0);
+        default:
+            return null;
+        }
     }
 
     protected override void engineInit(int opmode, Key key, SecureRandom random)
@@ -228,11 +250,35 @@ final class EngineCipherSpi : CipherSpi
             throw new InvalidKeyException(e.msg, e);
     }
 
+    /// SunJCE's `init(..., AlgorithmParameters, ...)`: the parameter spec the cipher takes, read from `params`.
     protected override void engineInit(int opmode, Key key, AlgorithmParameters params, SecureRandom random)
     {
-        if (params !is null)
-            throw new InvalidAlgorithmParameterException("AlgorithmParameters are not supported; use a parameter spec");
-        engineInit(opmode, key, cast(AlgorithmParameterSpec) null, random);
+        if (params is null)
+            return engineInit(opmode, key, cast(AlgorithmParameterSpec) null, random);
+        engineInit(opmode, key, specOf(params), random);
+    }
+
+    // The spec `params.getParameterSpec(...)` gives the cipher, or Java's InvalidAlgorithmParameterException. The
+    // AES, GCM and ChaCha20-Poly1305 parameters exist only once their engine is registered (D-JDK-17), which reads
+    // them; other parameters fail as SunJCE's ciphers fail them.
+    private AlgorithmParameterSpec specOf(AlgorithmParameters params)
+    {
+        import flint.java.security.internal.parameters : parametersEngine;
+        import flint.java.security.spec.invalidparameterspecexception : InvalidParameterSpecException;
+
+        if (entry.kind == Kind.chacha20)
+            throw new InvalidAlgorithmParameterException("AlgorithmParameters not supported");
+        if (entry.kind == Kind.rsaCipher)
+            throw new InvalidAlgorithmParameterException("Wrong parameter",
+                    new InvalidParameterSpecException("Inappropriate parameter specification"));
+        if (entry.kind == Kind.chacha20Poly1305 && !equalsIgnoreCase(params.getAlgorithm(), "ChaCha20-Poly1305"))
+            throw new InvalidAlgorithmParameterException("Invalid parameter type: " ~ params.getAlgorithm());
+        if (auto engine = parametersEngine())
+            return engine.specOf(entry.kind, params);
+        if (entry.kind == Kind.aesGcm)
+            throw new InvalidAlgorithmParameterException(
+                    new InvalidParameterSpecException("Inappropriate parameter specification"));
+        throw new InvalidAlgorithmParameterException("Wrong parameter type: IV expected");
     }
 
     protected override void engineInit(int opmode, Key key, AlgorithmParameterSpec params, SecureRandom random)

@@ -2700,6 +2700,7 @@
    "upstream": "openjdk@21.0.13",
    "unsafe": ["flint.java.security.ffi.crypto", "flint.java.security.ffi.digest", "flint.java.security.ffi.random"],
    "dependencies": [
+    "conc",
     "engine-aot",
     "java",
     "java-math",
