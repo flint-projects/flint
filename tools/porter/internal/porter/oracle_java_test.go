@@ -103,3 +103,90 @@ func TestJVMLimitsAndUnbuiltSamplesLeaveCasesOut(t *testing.T) {
 		t.Fatal(out, why)
 	}
 }
+
+// TestValueTypeParametersSampleConstantsAndPlanCalls: a parameter whose D type is a struct (the port plan's kind) is
+// sampled with the constants its D port maps under their own names and with the plan's literal factory calls, never
+// with null; one with neither has no oracle, with the reason.
+func TestValueTypeParametersSampleConstantsAndPlanCalls(t *testing.T) {
+	static := []string{"static", "final"}
+	locale := manifestType("java.util.Locale", "class", "java.util", nil,
+		Member{Kind: "field", Name: "US", Visibility: sp("public"), Modifiers: static, Type: sp("Locale")},
+		Member{Kind: "field", Name: "UK", Visibility: sp("public"), Modifiers: static, Type: sp("Locale")},
+		Member{Kind: "field", Name: "HIDDEN", Visibility: sp("private"), Modifiers: static, Type: sp("Locale")},
+		Member{Kind: "field", Name: "COUNT", Visibility: sp("public"), Modifiers: static, Type: sp("int")})
+	currency := manifestType("java.util.Currency", "class", "java.util", nil,
+		Member{Kind: "method", Name: "getInstance", Signature: sp("getInstance(String)"), Modifiers: []string{"static"}})
+	clock := manifestType("java.time.Clock", "class", "java.time", nil)
+	rows := map[string]*Row{"java.util.Locale": row("flint.java.util.locale.Locale"),
+		"java.util.Locale#US":                    row("flint.java.util.locale.Locale.US"),
+		"java.util.Locale#UK":                    row("flint.java.util.locale.Locale.UNITED_KINGDOM"), // renamed: left out
+		"java.util.Locale#HIDDEN":                row("flint.java.util.locale.Locale.HIDDEN"),
+		"java.util.Currency":                     row("flint.java.util.currency.Currency"),
+		"java.util.Currency#getInstance(String)": row("flint.java.util.currency.Currency.getInstance"),
+		"java.time.Clock":                        row("flint.java.time.clock.Clock")}
+	plans := map[string]*Plan{"java.util.Locale": kindPlan("struct"), "java.time.Clock": kindPlan("struct"),
+		"java.util.Currency": {Kind: sp("struct"), OracleSamples: []string{`getInstance("USD")`, `getInstance(code)`,
+			`getAvailableCurrencies()`}}}
+	u := newFakeUniverse(map[string]*TypeEntry{"java.util.Locale": {T: locale}, "java.util.Currency": {T: currency},
+		"java.time.Clock": {T: clock}}, rows, plans)
+	p := &Porter{U: u}
+	lt := body.JType{Kind: body.Ref, Name: "java.util.Locale"}
+	ct := body.JType{Kind: body.Ref, Name: "java.util.Currency"}
+	info := &oracleInfo{element: "p.C#f(Locale,Currency)", params: []body.JType{lt, ct},
+		names: map[string]string{lt.Name: "Locale", ct.Name: "Currency"}}
+	if why := p.objectSamples(info, info.params); why != "" {
+		t.Fatal(why)
+	}
+	if got := strings.Join(info.literals[lt.Name], " "); got != "static:java.util.Locale#US" {
+		t.Error("Locale samples:", got)
+	}
+	if got := strings.Join(info.literals[ct.Name], " "); got != `call:java.util.Currency#getInstance("USD")` {
+		t.Error("Currency samples:", got)
+	}
+	if !info.values[lt.Name] || !info.values[ct.Name] {
+		t.Error("value types are not marked", info.values)
+	}
+	for _, c := range body.InputsOf(info.element, info.params, info.values, info.literals) {
+		if c[0] == "null" || c[1] == "null" {
+			t.Fatal("a value type is sampled with null", c)
+		}
+	}
+	none := &oracleInfo{element: "p.C#g(Clock)", params: []body.JType{{Kind: body.Ref, Name: "java.time.Clock"}},
+		names: map[string]string{"java.time.Clock": "Clock"}}
+	if why := p.objectSamples(none, none.params); !strings.Contains(why, "java.time.Clock") {
+		t.Error("a value type without samples:", why)
+	}
+	g := &body.Golden{Cases: []body.Case{{Args: []body.Value{"null", `call:java.util.Currency#getInstance("USD")`}}}}
+	if !nullValue(g, info) {
+		t.Error("a golden that passes null for a value type is not recorded again")
+	}
+}
+
+// TestValueSamplesRunOnTemurin records a body over Locale on the pinned Temurin (Locale.setDefault(Locale), which
+// throws NullPointerException for null): the constants are read by reflection and every case returns.
+func TestValueSamplesRunOnTemurin(t *testing.T) {
+	cache := os.Getenv("FLINT_API_CACHE")
+	if cache == "" {
+		home, _ := os.UserHomeDir()
+		cache = filepath.Join(home, ".flint", "cache", "api")
+	}
+	if _, err := os.Stat(filepath.Join(cache, OracleJava, "bin", "java")); err != nil {
+		t.Skip("no pinned Temurin under " + cache)
+	}
+	p := &Porter{U: &Universe{Cache: cache, Types: map[string]*TypeEntry{}}}
+	lt := body.JType{Kind: body.Ref, Name: "java.util.Locale"}
+	lang := &oracleInfo{element: "java.util.Locale#setDefault(Locale)", typeID: "java.util.Locale",
+		name: "setDefault", static: true, params: []body.JType{lt}, returns: body.TVoid,
+		values: map[string]bool{lt.Name: true}, literals: map[string][]body.Value{lt.Name: {
+			body.StaticValue(lt.Name, "US"), body.StaticValue(lt.Name, "FRENCH")}}}
+	out, why := p.runJava([]*oracleInfo{lang}, t.TempDir(), func(string) {})
+	cases := out[lang.element]
+	if len(cases) != 2 {
+		t.Fatal(cases, why)
+	}
+	for _, c := range cases {
+		if c.Throws != "" || c.Result == nil || *c.Result != "void" {
+			t.Error("a constant sample did not run:", c)
+		}
+	}
+}
