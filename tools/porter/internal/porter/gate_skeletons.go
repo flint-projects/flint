@@ -612,50 +612,51 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			panic(err)
 		}
-		// Each file gets its own universe and porter: Emit sets the universe's batch (as Python's regenerate
-		// does on its own Universe), which must not leak into the comparison shapes or another file.
-		p := &Porter{U: NewUniverse(g.Repo.Root, g.Cache), Helper: g.P.Helper, Repo: g.Repo, Describer: g.P.Describer}
-		shared := g.P.Index()
-		p.indexOnce.Do(func() { p.index = shared })
-		// Pipeline output (--translate-bodies, --oracle) regenerates with the body translator: the bodies the
-		// committed regions carry as translated, and the replays of those with a port:oracle unittest, written from
-		// their committed goldens. JDK regions always do, as the JDK lane procedure emits them (B33 constants).
 		translated, replayed := committedBodies(entries)
 		jdk := false
 		for _, e := range entries {
 			jdk = jdk || strings.HasPrefix(e.Upstream, "openjdk@")
 		}
-		if len(translated) > 0 || len(replayed) > 0 || jdk {
-			p.U.Bodies = NewBodyTranslator(g.P.Helper.Path)
-			p.U.Bodies.DeclaredKind = func(module string) string {
-				places := p.Index()[module]
-				if len(places) == 0 {
-					return ""
+		// regenerate is one emit of the file's types, with or without the body translator.
+		regenerate := func(translate bool) *EmitResult {
+			// Each file gets its own universe and porter: Emit sets the universe's batch (as Python's regenerate
+			// does on its own Universe), which must not leak into the comparison shapes or another file.
+			p := &Porter{U: NewUniverse(g.Repo.Root, g.Cache), Helper: g.P.Helper, Repo: g.Repo,
+				Describer: g.P.Describer}
+			shared := g.P.Index()
+			p.indexOnce.Do(func() { p.index = shared })
+			if translate {
+				p.U.Bodies = NewBodyTranslator(g.P.Helper.Path)
+				p.U.Bodies.DeclaredKind = func(module string) string {
+					places := p.Index()[module]
+					if len(places) == 0 {
+						return ""
+					}
+					return p.Repo.Text(places[0].Path)
 				}
-				return p.Repo.Text(places[0].Path)
+				p.U.Bodies.Only = translated
 			}
-			p.U.Bodies.Only = translated
-		}
-		result, err := p.Emit(typeIDs, dir, filled, len(open) == 0, 1)
-		if err != nil {
-			panic(err)
-		}
-		if len(replayed) > 0 {
-			p.ReplayGoldens(result, replayed)
-			if result, err = p.Emit(typeIDs, dir, filled, len(open) == 0, 1); err != nil {
+			result, err := p.Emit(typeIDs, dir, filled, len(open) == 0, 1)
+			if err != nil {
 				panic(err)
 			}
+			if translate && len(replayed) > 0 {
+				p.ReplayGoldens(result, replayed)
+				if result, err = p.Emit(typeIDs, dir, filled, len(open) == 0, 1); err != nil {
+					panic(err)
+				}
+			}
+			return result
 		}
-		for _, e := range entries {
+		// differs is "" when a region regenerates as committed, else the failure.
+		differs := func(result *EmitResult, e FoundRegion) string {
 			d, ok := result.Derived[e.Type]
 			if !ok {
 				reason, ok := result.Rejected[e.Type]
 				if !ok {
 					reason = "unknown"
 				}
-				failures[i] = append(failures[i], RegenFailure{e.Type, fmt.Sprintf("%s:%d: %s no longer gets a "+
-					"skeleton: %s", rel, e.Line, e.Type, reason)})
-				continue
+				return fmt.Sprintf("%s:%d: %s no longer gets a skeleton: %s", rel, e.Line, e.Type, reason)
 			}
 			again := RegionOf(result.Items[e.Type], d)
 			_, rest, _ := strings.Cut(again, "\n")
@@ -663,11 +664,32 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 				rest = rest[:k]
 			}
 			if e.Version != Generator || DigestText(rest) != DigestText(e.Body) {
-				failures[i] = append(failures[i], RegenFailure{e.Type, fmt.Sprintf("%s:%d: regenerating %s with %s "+
-					"differs from the committed region (%s); regenerate it (flint-porter --emit --in-place) in the "+
-					"same commit as the porter or plan change", rel, e.Line, e.Type, Generator,
-					strings.Replace(strings.Replace(FirstDifference(DigestText(e.Body), DigestText(rest)), "hand ",
-						"committed ", 1), "generated ", "regenerated ", 1))})
+				return fmt.Sprintf("%s:%d: regenerating %s with %s differs from the committed region (%s); "+
+					"regenerate it (flint-porter --emit --in-place) in the same commit as the porter or plan change",
+					rel, e.Line, e.Type, Generator, strings.Replace(strings.Replace(FirstDifference(DigestText(e.Body),
+						DigestText(rest)), "hand ", "committed ", 1), "generated ", "regenerated ", 1))
+			}
+			return ""
+		}
+		// Pipeline output (--translate-bodies, --oracle) regenerates with the body translator: the bodies the
+		// committed regions carry as translated, and the replays of those with a port:oracle unittest, written from
+		// their committed goldens. A JDK region without either may come from a plain emit or from one with the
+		// translator (its B33 constants), so it regenerates as committed by either.
+		translate := len(translated) > 0 || len(replayed) > 0
+		result := regenerate(translate)
+		var other *EmitResult
+		for _, e := range entries {
+			failure := differs(result, e)
+			if failure != "" && jdk && !translate {
+				if other == nil {
+					other = regenerate(true)
+				}
+				if differs(other, e) == "" {
+					failure = ""
+				}
+			}
+			if failure != "" {
+				failures[i] = append(failures[i], RegenFailure{e.Type, failure})
 			}
 		}
 	})
