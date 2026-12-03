@@ -22,6 +22,8 @@ var tablePackages = []string{"body", "ir", "jtree", "porter", "tables"}
 // languageTables are the package-level string tables that stay Go: the rules of Java and D themselves, or the
 // porter's own mechanics, not policy a rule table describes. Each entry is "<package>/<file>:<name>" with its reason.
 var languageTables = map[string]string{
+	// The porter's own mechanics: the gate's result cache keys a test run on the system libraries it can load.
+	"porter/gate_cache.go:systemLibraries": "the porter gate's result-cache key (system C runtime libraries a D test links), not a translation rule",
 	// Java's language and the tree-sitter grammar the body translator reads.
 	"body/constant.go:constantKinds": "JLS 15.29: the syntax a constant expression may use (tree-sitter node kinds)",
 	"body/expr.go:compound":          "Java's compound assignment operators and their binary operator (JLS 15.26.2)",
