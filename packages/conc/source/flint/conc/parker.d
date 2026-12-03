@@ -99,6 +99,10 @@ final class Parker
     // Set while the owner sleeps natively, so `unpark` makes the wake system call only when it can matter.
     private shared uint sleeping;
     private WakeTarget target;
+    // `flint.conc.parklock`'s intrusive queue link and wait state: a logical thread waits in at most one queue at a
+    // time, so its parker is the queue node and a wait allocates nothing. Guarded by the monitor's lock.
+    package(flint.conc) Parker next;
+    package(flint.conc) uint waitState;
     // The owner's note about the current wait (Java's `parkBlocker`), guarded like `target`.
     private Object attachment_;
     private string attachmentType_;

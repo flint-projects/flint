@@ -1,0 +1,16 @@
+{
+  "source": "closure/reentrant_lock.d",
+  "leaves": [
+    "flint.java.lang.illegalmonitorstateexception",
+    "flint.java.lang.internal.threadcontrol",
+    "flint.java.lang.interruptedexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.thread",
+    "flint.java.nativethreadidentity",
+    "flint.java.util.concurrent",
+    "flint.java.util.concurrent.locks.contracts",
+    "flint.java.util.concurrent.locks.internal.parking"
+  ],
+  "data": []
+}

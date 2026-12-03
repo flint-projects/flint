@@ -11,6 +11,7 @@ platform and virtual thread branches are one call here.
 module flint.java.util.concurrent.locks.internal.parking;
 
 import flint.conc.parker : asParker, newParker, Parker;
+import flint.conc.parklock : Abandon, Waited;
 import flint.engine.aot.any : Any;
 import flint.java.lang.thread : InterruptSink, Thread;
 
@@ -92,4 +93,34 @@ package(flint.java) void setBlockerOf(Thread thread, Any blocker) nothrow
     if (!blocker.tryGet!Object(value))
         value = null;
     parkerOf(thread).attach(value, value is null ? null : blocker.typeName());
+}
+
+/// The calling logical thread's park permit, which also identifies it to `flint.conc.parklock`.
+package(flint.java) Parker currentParker()
+{
+    return parkerOf(Thread.currentThread());
+}
+
+/++
+Run one `flint.conc.parklock` wait of the calling logical thread under Java's interrupt protocol: the thread's
+interrupt wake unparks it, and the wait's abandon callback reads the interrupt flag when `interruptible`. Returns
+the wait's outcome; `Waited.abandoned` means the thread was interrupted (the flag is still set).
++/
+package(flint.java) Waited waitInterruptibly(bool interruptible, scope Waited delegate(Parker self,
+        scope Abandon abandon) @safe nothrow @nogc wait)
+{
+    auto thread = Thread.currentThread();
+    auto self = parkerOf(thread);
+    auto state = thread.state();
+    if (!interruptible)
+        return wait(self, null);
+    const token = state.install(InterruptSink(&self.unpark));
+    scope (exit)
+        state.retire(token);
+    bool interrupted() nothrow @nogc
+    {
+        return state.isInterrupted();
+    }
+
+    return wait(self, &interrupted);
 }
