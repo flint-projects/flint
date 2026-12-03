@@ -1,0 +1,31 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.spec.EllipticCurve",
+"bodies":{
+"java.security.spec.EllipticCurve#checkValidity(ECField,BigInteger,String)":{"source":"67bc8fe72701f97a804b6913d1a5cd613402c01738b4fe3bf630dc0d2caaa5cb","cases":[
+{"args":["null","null","s:"],"result":"void"},
+{"args":["null","null","s:61"],"result":"void"},
+{"args":["null","null","s:61 62 63"],"result":"void"},
+{"args":["null","null","s:41 42 43"],"result":"void"},
+{"args":["null","null","s:61 2d 62"],"result":"void"},
+{"args":["null","null","s:72 77 78"],"result":"void"},
+{"args":["null","null","s:72 77 2d 72 2d 2d 72 2d 2d"],"result":"void"},
+{"args":["null","null","s:30"],"result":"void"},
+{"args":["null","null","s:31 32 33"],"result":"void"},
+{"args":["null","null","s:2d 31"],"result":"void"},
+{"args":["null","null","s:20"],"result":"void"},
+{"args":["null","null","s:e9 74 e9"],"result":"void"},
+{"args":["null","null","s:d83d de00"],"result":"void"},
+{"args":["null","null","s:d800"],"result":"void"},
+{"args":["null","null","s:20 69 73 20 74 6f 6f 20 6c 61 72 67 65"],"result":"void"},
+{"args":["null","null","s:20 69 73 20 6e 65 67 61 74 69 76 65"],"result":"void"}
+]},
+"java.security.spec.EllipticCurve#equals(Object)":{"source":"6db737dd3160102c2f42ddea17986427d5321e80e1d6f0c52e29aeab64373e2f","ctor":"java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger)","cases":[
+{"ctor":["null","null","null"],"args":["null"],"throws":"java.lang.NullPointerException"}
+]},
+"java.security.spec.EllipticCurve#hashCode()":{"source":"f1967db40e5e40d433ab8ac40410a59a0dd6a0fcb00246b43402bdc1f5455ed4","ctor":"java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger)","cases":[
+{"ctor":["null","null","null"],"args":[],"throws":"java.lang.NullPointerException"}
+]}
+}
+}

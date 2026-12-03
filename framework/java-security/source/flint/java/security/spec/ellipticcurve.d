@@ -36,7 +36,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EllipticCurve sha256:b5251e2d8670ed9b8b890eccb54a6dd67155297359a2c7d4476b8ec32d36fd7f
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EllipticCurve sha256:98f7c45c500cc053e493da09fe14d62317ded80e61dd7f61a2e56403dc60b7bb
 /// This immutable class holds the necessary values needed to represent an elliptic curve.
 class EllipticCurve
 {
@@ -50,7 +50,9 @@ class EllipticCurve
     private static void checkValidity(ECField field, BigInteger c, string cName)
     {
         // port:body java.security.spec.EllipticCurve#checkValidity(ECField,BigInteger,String)
-        assert(0, "port:body java.security.spec.EllipticCurve#checkValidity(ECField,BigInteger,String)");
+        // Java checks a coefficient against an ECFieldFp's prime or an ECFieldF2m's degree and nothing for any other field.
+        // Flint ports neither class, so no field is one of them and no coefficient is checked.
+        return;
         // port:end-body
     }
 
@@ -65,7 +67,18 @@ class EllipticCurve
     this(ECField field, BigInteger a, BigInteger b, byte[] seed)
     {
         // port:body java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger,byte[])
-        assert(0, "port:body java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger,byte[])");
+        if (field is null)
+            throw new NullPointerException("field is null");
+        if (a is null)
+            throw new NullPointerException("first coefficient is null");
+        if (b is null)
+            throw new NullPointerException("second coefficient is null");
+        checkValidity(field, a, "first coefficient");
+        checkValidity(field, b, "second coefficient");
+        this.field = field;
+        this.a = a;
+        this.b = b;
+        this.seed = seed is null ? null : seed.dup;
         // port:end-body
     }
 
@@ -101,7 +114,13 @@ class EllipticCurve
     bool equals(Object other)
     {
         // port:body java.security.spec.EllipticCurve#equals(Object)
-        assert(0, "port:body java.security.spec.EllipticCurve#equals(Object)");
+        import flint.engine.aot.objects : objectEquals;
+
+        if (this is other)
+            return true;
+        auto that = cast(EllipticCurve) other;
+        return that !is null && objectEquals(cast(Object) field, cast(Object) that.field)
+            && a.equals(that.a) && b.equals(that.b);
         // port:end-body
     }
 
@@ -109,8 +128,68 @@ class EllipticCurve
     int hashCode()
     {
         // port:body java.security.spec.EllipticCurve#hashCode()
-        assert(0, "port:body java.security.spec.EllipticCurve#hashCode()");
+        import flint.engine.aot.objects : objectToHash;
+
+        // Java's `field.hashCode() << 6 + (a.hashCode() << 4) + (b.hashCode() << 2)`: + binds tighter than <<, so the sum is
+        // the shift distance, of which Java uses the low five bits.
+        const distance = 6 + (a.hashCode() << 4) + (b.hashCode() << 2);
+        return cast(int) objectToHash(cast(Object) field) << (distance & 31);
         // port:end-body
+    }
+}
+
+@("port:oracle java.security.spec.EllipticCurve#checkValidity(ECField,BigInteger,String)")
+unittest
+{
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "a");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "abc");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "ABC");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "a-b");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "rwx");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "rw-r--r--");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "0");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "123");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "-1");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, " ");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "\u00E9t\u00E9");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "\U0001F600");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, "\uFFFD");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, " is too large");
+    EllipticCurve.checkValidity(cast(ECField) null, cast(BigInteger) null, " is negative");
+}
+
+@("port:oracle java.security.spec.EllipticCurve#equals(Object)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new EllipticCurve(cast(ECField) null, cast(BigInteger) null,
+                cast(BigInteger) null).equals(null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.security.spec.EllipticCurve#hashCode()")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new EllipticCurve(cast(ECField) null, cast(BigInteger) null,
+                cast(BigInteger) null).hashCode());
+        assert(threw!NullPointerException(thrown));
     }
 }
 // port:end

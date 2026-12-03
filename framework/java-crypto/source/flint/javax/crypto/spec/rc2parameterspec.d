@@ -37,7 +37,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC2ParameterSpec sha256:d9c039da3f460758e38481adf8ced816161086b182f6de48d14d88c7276349f2
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC2ParameterSpec sha256:f5b590f6cf68d685da97e16ec396c175976f9d49d994407e042f38570d901e6f
 /// This class specifies the parameters used with the <a href="http://www.ietf.org/rfc/rfc2268.txt">RC2</a> algorithm.
 /// The parameters consist of an effective key size and optionally an 8-byte initialization vector (IV) (only in
 /// feedback mode). This class can be used to initialize a `Cipher` object that implements the RC2 algorithm.
@@ -67,7 +67,20 @@ class RC2ParameterSpec : AlgorithmParameterSpec
     this(int effectiveKeyBits, byte[] iv, int offset)
     {
         // port:body javax.crypto.spec.RC2ParameterSpec#<init>(int,byte[],int)
-        assert(0, "port:body javax.crypto.spec.RC2ParameterSpec#<init>(int,byte[],int)");
+        import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+        import flint.java.lang.string : decimal;
+
+        enum int blockSize = 8;
+        this.effectiveKeyBits = effectiveKeyBits;
+        if (iv is null)
+            throw new IllegalArgumentException("IV missing");
+        // Java's int arithmetic: a length minus a large negative offset wraps, and the IV is then too short.
+        if (cast(int) iv.length - offset < blockSize)
+            throw new IllegalArgumentException("IV too short");
+        if (offset < 0)
+            throw new ArrayIndexOutOfBoundsException("arraycopy: source index " ~ decimal(
+                    offset) ~ " out of bounds for byte[" ~ decimal(iv.length) ~ "]");
+        this.iv = iv[offset .. offset + blockSize].dup;
         // port:end-body
     }
 
@@ -81,7 +94,7 @@ class RC2ParameterSpec : AlgorithmParameterSpec
     byte[] getIV()
     {
         // port:body javax.crypto.spec.RC2ParameterSpec#getIV()
-        assert(0, "port:body javax.crypto.spec.RC2ParameterSpec#getIV()");
+        return iv is null ? null : iv.dup;
         // port:end-body
     }
 
@@ -91,7 +104,12 @@ class RC2ParameterSpec : AlgorithmParameterSpec
     bool equals(Object other)
     {
         // port:body javax.crypto.spec.RC2ParameterSpec#equals(Object)
-        assert(0, "port:body javax.crypto.spec.RC2ParameterSpec#equals(Object)");
+        if (other is this)
+            return true;
+        auto that = cast(RC2ParameterSpec) other;
+        // Arrays.equals: both IVs absent, or both present with the same bytes.
+        return that !is null && effectiveKeyBits == that.effectiveKeyBits && (iv is null) == (that.iv is null)
+            && iv == that.iv;
         // port:end-body
     }
 
@@ -109,5 +127,63 @@ class RC2ParameterSpec : AlgorithmParameterSpec
         }
         return retval + effectiveKeyBits;
     }
+}
+
+@("port:oracle javax.crypto.spec.RC2ParameterSpec#equals(Object)")
+unittest
+{
+    assert(!new RC2ParameterSpec(0).equals(null));
+    assert(!new RC2ParameterSpec(1).equals(null));
+    assert(!new RC2ParameterSpec((-1)).equals(null));
+    assert(!new RC2ParameterSpec(2).equals(null));
+    assert(!new RC2ParameterSpec(3).equals(null));
+    assert(!new RC2ParameterSpec(7).equals(null));
+    assert(!new RC2ParameterSpec(10).equals(null));
+    assert(!new RC2ParameterSpec(31).equals(null));
+    assert(!new RC2ParameterSpec(32).equals(null));
+    assert(!new RC2ParameterSpec(63).equals(null));
+    assert(!new RC2ParameterSpec(64).equals(null));
+    assert(!new RC2ParameterSpec(100).equals(null));
+    assert(!new RC2ParameterSpec((-100)).equals(null));
+    assert(!new RC2ParameterSpec(255).equals(null));
+    assert(!new RC2ParameterSpec(256).equals(null));
+    assert(!new RC2ParameterSpec(1000).equals(null));
+    assert(!new RC2ParameterSpec(65_535).equals(null));
+    assert(!new RC2ParameterSpec(65_536).equals(null));
+    assert(!new RC2ParameterSpec(2_147_483_647).equals(null));
+    assert(!new RC2ParameterSpec(int.min).equals(null));
+    assert(!new RC2ParameterSpec(2_147_483_646).equals(null));
+    assert(!new RC2ParameterSpec((-2_147_483_647)).equals(null));
+    assert(!new RC2ParameterSpec(305_419_896).equals(null));
+    assert(!new RC2ParameterSpec((-305_419_896)).equals(null));
+}
+
+@("port:oracle javax.crypto.spec.RC2ParameterSpec#hashCode()")
+unittest
+{
+    assert(new RC2ParameterSpec(0).hashCode() == 0);
+    assert(new RC2ParameterSpec(1).hashCode() == 1);
+    assert(new RC2ParameterSpec((-1)).hashCode() == (-1));
+    assert(new RC2ParameterSpec(2).hashCode() == 2);
+    assert(new RC2ParameterSpec(3).hashCode() == 3);
+    assert(new RC2ParameterSpec(7).hashCode() == 7);
+    assert(new RC2ParameterSpec(10).hashCode() == 10);
+    assert(new RC2ParameterSpec(31).hashCode() == 31);
+    assert(new RC2ParameterSpec(32).hashCode() == 32);
+    assert(new RC2ParameterSpec(63).hashCode() == 63);
+    assert(new RC2ParameterSpec(64).hashCode() == 64);
+    assert(new RC2ParameterSpec(100).hashCode() == 100);
+    assert(new RC2ParameterSpec((-100)).hashCode() == (-100));
+    assert(new RC2ParameterSpec(255).hashCode() == 255);
+    assert(new RC2ParameterSpec(256).hashCode() == 256);
+    assert(new RC2ParameterSpec(1000).hashCode() == 1000);
+    assert(new RC2ParameterSpec(65_535).hashCode() == 65_535);
+    assert(new RC2ParameterSpec(65_536).hashCode() == 65_536);
+    assert(new RC2ParameterSpec(2_147_483_647).hashCode() == 2_147_483_647);
+    assert(new RC2ParameterSpec(int.min).hashCode() == int.min);
+    assert(new RC2ParameterSpec(2_147_483_646).hashCode() == 2_147_483_646);
+    assert(new RC2ParameterSpec((-2_147_483_647)).hashCode() == (-2_147_483_647));
+    assert(new RC2ParameterSpec(305_419_896).hashCode() == 305_419_896);
+    assert(new RC2ParameterSpec((-305_419_896)).hashCode() == (-305_419_896));
 }
 // port:end

@@ -95,7 +95,30 @@ final class UnresolvedPermission : Permission
     package Permission resolve(Permission p, Certificate[] certs)
     {
         // port:body java.security.UnresolvedPermission#resolve(Permission,java.security.cert.Certificate[])
-        assert(0, "port:body java.security.UnresolvedPermission#resolve(Permission,java.security.cert.Certificate[])");
+        import flint.engine.aot.objects : objectEquals;
+
+        if (this.certs !is null)
+        {
+            if (certs is null)
+                return null;
+            // Every certificate this permission was signed with must be among the given ones.
+            foreach (mine; this.certs)
+            {
+                bool match;
+                foreach (theirs; certs)
+                    if (objectEquals(mine, theirs))
+                    {
+                        match = true;
+                        break;
+                    }
+                if (!match)
+                    return null;
+            }
+        }
+        // Java then builds the resolved permission reflectively, through the (), (String) or (String, String) constructor of
+        // p's class. Flint constructs no class reflectively (AGENTS.md), which is Java's outcome when that constructor is
+        // missing: null.
+        return null;
         // port:end-body
     }
 
@@ -114,7 +137,34 @@ final class UnresolvedPermission : Permission
     override bool equals(Object other)
     {
         // port:body java.security.UnresolvedPermission#equals(Object)
-        assert(0, "port:body java.security.UnresolvedPermission#equals(Object)");
+        import flint.engine.aot.objects : objectEquals;
+
+        static bool covers(Certificate[] left, Certificate[] right)
+        {
+            foreach (l; left)
+            {
+                bool match;
+                foreach (r; right)
+                    if (objectEquals(l, r))
+                    {
+                        match = true;
+                        break;
+                    }
+                if (!match)
+                    return false;
+            }
+            return true;
+        }
+
+        if (other is this)
+            return true;
+        auto that = cast(UnresolvedPermission) other;
+        // R26: a null name or actions string is empty, so the strings compare by value.
+        if (that is null || type != that.type || name != that.name || actions != that.actions)
+            return false;
+        if ((certs is null) != (that.certs is null) || (certs !is null && certs.length != that.certs.length))
+            return false;
+        return covers(certs, that.certs) && covers(that.certs, certs);
         // port:end-body
     }
 
@@ -122,7 +172,10 @@ final class UnresolvedPermission : Permission
     override int hashCode()
     {
         // port:body java.security.UnresolvedPermission#hashCode()
-        assert(0, "port:body java.security.UnresolvedPermission#hashCode()");
+        import flint.java.lang.string : stringHashCode;
+
+        // R26: a null name or actions string is empty, whose hash (0) leaves the XOR unchanged, as Java's null check does.
+        return stringHashCode(type) ^ stringHashCode(name) ^ stringHashCode(actions);
         // port:end-body
     }
 
@@ -159,7 +212,11 @@ final class UnresolvedPermission : Permission
     Certificate[] getUnresolvedCerts()
     {
         // port:body java.security.UnresolvedPermission#getUnresolvedCerts()
-        assert(0, "port:body java.security.UnresolvedPermission#getUnresolvedCerts()");
+        if (certs is null)
+            return null;
+        auto copy = new Certificate[certs.length];
+        copy[] = certs[];
+        return copy;
         // port:end-body
     }
 
@@ -175,7 +232,9 @@ final class UnresolvedPermission : Permission
     override PermissionCollection newPermissionCollection()
     {
         // port:body java.security.UnresolvedPermission#newPermissionCollection()
-        assert(0, "port:body java.security.UnresolvedPermission#newPermissionCollection()");
+        // Java returns a package-private UnresolvedPermissionCollection, which Flint has not ported; null is Permission's
+        // default ("no specific collection"), so callers keep these permissions in a general collection.
+        return null;
         // port:end-body
     }
 

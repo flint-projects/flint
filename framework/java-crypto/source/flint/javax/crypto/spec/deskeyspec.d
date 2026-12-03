@@ -55,7 +55,19 @@ class DESKeySpec : KeySpec
     this(byte[] key, int offset)
     {
         // port:body javax.crypto.spec.DESKeySpec#<init>(byte[],int)
-        assert(0, "port:body javax.crypto.spec.DESKeySpec#<init>(byte[],int)");
+        import flint.java.internal.nullcheck : throwNullPointerException;
+        import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+        import flint.java.lang.string : decimal;
+
+        if (key is null)
+            throwNullPointerException();
+        // Java's int arithmetic: a length minus a large negative offset wraps, and the key is then too short.
+        if (cast(int) key.length - offset < DES_KEY_LEN)
+            throw new InvalidKeyException("Wrong key size");
+        if (offset < 0)
+            throw new ArrayIndexOutOfBoundsException("arraycopy: source index " ~ decimal(
+                    offset) ~ " out of bounds for byte[" ~ decimal(key.length) ~ "]");
+        this.key = key[offset .. offset + DES_KEY_LEN].dup;
         // port:end-body
     }
 
@@ -70,7 +82,20 @@ class DESKeySpec : KeySpec
     static bool isParityAdjusted(byte[] key, int offset)
     {
         // port:body javax.crypto.spec.DESKeySpec#isParityAdjusted(byte[],int)
-        assert(0, "port:body javax.crypto.spec.DESKeySpec#isParityAdjusted(byte[],int)");
+        import core.bitop : popcnt;
+        import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+
+        if (key is null)
+            throw new InvalidKeyException("null key");
+        if (cast(int) key.length - offset < DES_KEY_LEN)
+            throw new InvalidKeyException("Wrong key size");
+        if (offset < 0)
+            throw ArrayIndexOutOfBoundsException.forArrayIndex(offset, cast(int) key.length);
+        // Each byte of a parity-adjusted DES key has an odd number of set bits.
+        foreach (b; key[offset .. offset + DES_KEY_LEN])
+            if ((popcnt(cast(ubyte) b) & 1) == 0)
+                return false;
+        return true;
         // port:end-body
     }
 
@@ -78,7 +103,38 @@ class DESKeySpec : KeySpec
     static bool isWeak(byte[] key, int offset)
     {
         // port:body javax.crypto.spec.DESKeySpec#isWeak(byte[],int)
-        assert(0, "port:body javax.crypto.spec.DESKeySpec#isWeak(byte[],int)");
+        import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+
+        // The 4 weak and 12 semi-weak DES keys (DESKeySpec.WEAK_KEYS).
+        static immutable ubyte[DES_KEY_LEN][16] weakKeys = [
+            [0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01],
+            [0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE],
+            [0x1F, 0x1F, 0x1F, 0x1F, 0x0E, 0x0E, 0x0E, 0x0E],
+            [0xE0, 0xE0, 0xE0, 0xE0, 0xF1, 0xF1, 0xF1, 0xF1],
+            [0x01, 0xFE, 0x01, 0xFE, 0x01, 0xFE, 0x01, 0xFE],
+            [0x1F, 0xE0, 0x1F, 0xE0, 0x0E, 0xF1, 0x0E, 0xF1],
+            [0x01, 0xE0, 0x01, 0xE0, 0x01, 0xF1, 0x01, 0xF1],
+            [0x1F, 0xFE, 0x1F, 0xFE, 0x0E, 0xFE, 0x0E, 0xFE],
+            [0x01, 0x1F, 0x01, 0x1F, 0x01, 0x0E, 0x01, 0x0E],
+            [0xE0, 0xFE, 0xE0, 0xFE, 0xF1, 0xFE, 0xF1, 0xFE],
+            [0xFE, 0x01, 0xFE, 0x01, 0xFE, 0x01, 0xFE, 0x01],
+            [0xE0, 0x1F, 0xE0, 0x1F, 0xF1, 0x0E, 0xF1, 0x0E],
+            [0xE0, 0x01, 0xE0, 0x01, 0xF1, 0x01, 0xF1, 0x01],
+            [0xFE, 0x1F, 0xFE, 0x1F, 0xFE, 0x0E, 0xFE, 0x0E],
+            [0x1F, 0x01, 0x1F, 0x01, 0x0E, 0x01, 0x0E, 0x01],
+            [0xFE, 0xE0, 0xFE, 0xE0, 0xFE, 0xF1, 0xFE, 0xF1],
+        ];
+        if (key is null)
+            throw new InvalidKeyException("null key");
+        if (cast(int) key.length - offset < DES_KEY_LEN)
+            throw new InvalidKeyException("Wrong key size");
+        if (offset < 0)
+            throw ArrayIndexOutOfBoundsException.forArrayIndex(offset, cast(int) key.length);
+        const candidate = cast(const(ubyte)[]) key[offset .. offset + DES_KEY_LEN];
+        foreach (ref weak; weakKeys)
+            if (weak[] == candidate)
+                return true;
+        return false;
         // port:end-body
     }
 

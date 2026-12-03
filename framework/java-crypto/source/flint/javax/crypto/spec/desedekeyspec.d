@@ -55,7 +55,19 @@ class DESedeKeySpec : KeySpec
     this(byte[] key, int offset)
     {
         // port:body javax.crypto.spec.DESedeKeySpec#<init>(byte[],int)
-        assert(0, "port:body javax.crypto.spec.DESedeKeySpec#<init>(byte[],int)");
+        import flint.java.internal.nullcheck : throwNullPointerException;
+        import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+        import flint.java.lang.string : decimal;
+
+        if (key is null)
+            throwNullPointerException();
+        // Java's int arithmetic: a length minus a large negative offset wraps, and the key is then too short.
+        if (cast(int) key.length - offset < DES_EDE_KEY_LEN)
+            throw new InvalidKeyException("Wrong key size");
+        if (offset < 0)
+            throw new ArrayIndexOutOfBoundsException("arraycopy: source index " ~ decimal(
+                    offset) ~ " out of bounds for byte[" ~ decimal(key.length) ~ "]");
+        this.key = key[offset .. offset + DES_EDE_KEY_LEN].dup;
         // port:end-body
     }
 
@@ -70,7 +82,15 @@ class DESedeKeySpec : KeySpec
     static bool isParityAdjusted(byte[] key, int offset)
     {
         // port:body javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte[],int)
-        assert(0, "port:body javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte[],int)");
+        import flint.java.internal.nullcheck : throwNullPointerException;
+        import flint.javax.crypto.spec.deskeyspec : DESKeySpec;
+
+        if (key is null)
+            throwNullPointerException();
+        if (cast(int) key.length - offset < DES_EDE_KEY_LEN)
+            throw new InvalidKeyException("Wrong key size");
+        return DESKeySpec.isParityAdjusted(key, offset) && DESKeySpec.isParityAdjusted(key,
+                offset + 8) && DESKeySpec.isParityAdjusted(key, offset + 16);
         // port:end-body
     }
 }

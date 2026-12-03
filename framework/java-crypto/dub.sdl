@@ -17,4 +17,6 @@ configuration "library" {
 }
 configuration "unittest" {
     targetType "library"
+    sourcePaths "source" "tests"
+    importPaths "source" "tests"
 }

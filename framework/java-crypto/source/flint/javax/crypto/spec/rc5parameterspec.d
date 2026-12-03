@@ -38,7 +38,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC5ParameterSpec sha256:d42250f867d09222448bf10fd0c3dcfa1790ec63083010e16c45773450d9e1a9
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC5ParameterSpec sha256:e605d0206c60584dd0728ebf7c7e08ca285bca5bdbd1ce1ec0c65cce9a195569
 /// This class specifies the parameters used with the <a href="https://tools.ietf.org/html/rfc2040">RC5</a> algorithm.
 /// The parameters consist of a version number, a rounds count, a word size, and optionally an initialization vector
 /// (IV) (only in feedback mode). This class can be used to initialize a `Cipher` object that implements the RC5
@@ -76,7 +76,19 @@ class RC5ParameterSpec : AlgorithmParameterSpec
     this(int version_, int rounds, int wordSize, byte[] iv, int offset)
     {
         // port:body javax.crypto.spec.RC5ParameterSpec#<init>(int,int,int,byte[],int)
-        assert(0, "port:body javax.crypto.spec.RC5ParameterSpec#<init>(int,int,int,byte[],int)");
+        this.version_ = version_;
+        this.rounds = rounds;
+        this.wordSize = wordSize;
+        if (iv is null)
+            throw new IllegalArgumentException("IV missing");
+        if (offset < 0)
+            throw new ArrayIndexOutOfBoundsException("offset is negative");
+        const int blockSize = (wordSize / 8) * 2;
+        // Java's int arithmetic: a length minus a large negative offset wraps, and the IV is then too short.
+        if (cast(int) iv.length - offset < blockSize)
+            throw new IllegalArgumentException("IV too short");
+        this.iv = new byte[checkSize(blockSize)];
+        this.iv[] = iv[offset .. offset + blockSize];
         // port:end-body
     }
 
@@ -102,7 +114,7 @@ class RC5ParameterSpec : AlgorithmParameterSpec
     byte[] getIV()
     {
         // port:body javax.crypto.spec.RC5ParameterSpec#getIV()
-        assert(0, "port:body javax.crypto.spec.RC5ParameterSpec#getIV()");
+        return iv is null ? null : iv.dup;
         // port:end-body
     }
 
@@ -112,7 +124,12 @@ class RC5ParameterSpec : AlgorithmParameterSpec
     bool equals(Object other)
     {
         // port:body javax.crypto.spec.RC5ParameterSpec#equals(Object)
-        assert(0, "port:body javax.crypto.spec.RC5ParameterSpec#equals(Object)");
+        if (other is this)
+            return true;
+        auto that = cast(RC5ParameterSpec) other;
+        // Arrays.equals: both IVs absent, or both present with the same bytes.
+        return that !is null && version_ == that.version_ && rounds == that.rounds
+            && wordSize == that.wordSize && (iv is null) == (that.iv is null) && iv == that.iv;
         // port:end-body
     }
 
@@ -131,5 +148,111 @@ class RC5ParameterSpec : AlgorithmParameterSpec
         retval += ((version_ + rounds) + wordSize);
         return retval;
     }
+}
+
+@("port:oracle javax.crypto.spec.RC5ParameterSpec#equals(Object)")
+unittest
+{
+    assert(!new RC5ParameterSpec(0, 0, 0).equals(null));
+    assert(!new RC5ParameterSpec(1, 1, 1).equals(null));
+    assert(!new RC5ParameterSpec((-1), (-1), (-1)).equals(null));
+    assert(!new RC5ParameterSpec(2, 2, 2).equals(null));
+    assert(!new RC5ParameterSpec(3, 3, 3).equals(null));
+    assert(!new RC5ParameterSpec(7, 7, 7).equals(null));
+    assert(!new RC5ParameterSpec(10, 10, 10).equals(null));
+    assert(!new RC5ParameterSpec(31, 31, 31).equals(null));
+    assert(!new RC5ParameterSpec(32, 32, 32).equals(null));
+    assert(!new RC5ParameterSpec(63, 63, 63).equals(null));
+    assert(!new RC5ParameterSpec(64, 64, 64).equals(null));
+    assert(!new RC5ParameterSpec(100, 100, 100).equals(null));
+    assert(!new RC5ParameterSpec((-100), (-100), (-100)).equals(null));
+    assert(!new RC5ParameterSpec(255, 255, 255).equals(null));
+    assert(!new RC5ParameterSpec(256, 256, 256).equals(null));
+    assert(!new RC5ParameterSpec(1000, 1000, 1000).equals(null));
+    assert(!new RC5ParameterSpec(65_535, 65_535, 65_535).equals(null));
+    assert(!new RC5ParameterSpec(65_536, 65_536, 65_536).equals(null));
+    assert(!new RC5ParameterSpec(2_147_483_647, 2_147_483_647, 2_147_483_647).equals(null));
+    assert(!new RC5ParameterSpec(int.min, int.min, int.min).equals(null));
+    assert(!new RC5ParameterSpec(2_147_483_646, 2_147_483_646, 2_147_483_646).equals(null));
+    assert(!new RC5ParameterSpec((-2_147_483_647), (-2_147_483_647), (-2_147_483_647)).equals(null));
+    assert(!new RC5ParameterSpec(305_419_896, 305_419_896, 305_419_896).equals(null));
+    assert(!new RC5ParameterSpec((-305_419_896), (-305_419_896), (-305_419_896)).equals(null));
+    assert(!new RC5ParameterSpec(2_147_483_647, (-305_419_896), 64).equals(null));
+    assert(!new RC5ParameterSpec((-2_147_483_647), 64, 3).equals(null));
+    assert(!new RC5ParameterSpec(64, 63, 7).equals(null));
+    assert(!new RC5ParameterSpec(65_536, (-2_147_483_647), (-305_419_896)).equals(null));
+    assert(!new RC5ParameterSpec((-100), 1, 0).equals(null));
+    assert(!new RC5ParameterSpec(64, 65_535, 305_419_896).equals(null));
+    assert(!new RC5ParameterSpec(1, 0, 100).equals(null));
+    assert(!new RC5ParameterSpec(int.min, (-1), int.min).equals(null));
+    assert(!new RC5ParameterSpec((-305_419_896), 305_419_896, (-305_419_896)).equals(null));
+    assert(!new RC5ParameterSpec(63, (-305_419_896), 1).equals(null));
+    assert(!new RC5ParameterSpec(2_147_483_646, 305_419_896, (-1)).equals(null));
+    assert(!new RC5ParameterSpec(2_147_483_646, 100, 32).equals(null));
+    assert(!new RC5ParameterSpec(256, 2, (-2_147_483_647)).equals(null));
+    assert(!new RC5ParameterSpec(1000, 3, int.min).equals(null));
+    assert(!new RC5ParameterSpec(65_536, 63, int.min).equals(null));
+    assert(!new RC5ParameterSpec(65_536, 256, 1000).equals(null));
+    assert(!new RC5ParameterSpec(32, 2, 2_147_483_647).equals(null));
+    assert(!new RC5ParameterSpec(65_536, (-1), 31).equals(null));
+    assert(!new RC5ParameterSpec(63, 0, 32).equals(null));
+    assert(!new RC5ParameterSpec(2_147_483_647, 2, 64).equals(null));
+    assert(!new RC5ParameterSpec(256, (-2_147_483_647), 3).equals(null));
+    assert(!new RC5ParameterSpec(2_147_483_647, 65_536, 0).equals(null));
+    assert(!new RC5ParameterSpec(int.min, 31, (-2_147_483_647)).equals(null));
+    assert(!new RC5ParameterSpec(3, 100, (-2_147_483_647)).equals(null));
+}
+
+@("port:oracle javax.crypto.spec.RC5ParameterSpec#hashCode()")
+unittest
+{
+    assert(new RC5ParameterSpec(0, 0, 0).hashCode() == 0);
+    assert(new RC5ParameterSpec(1, 1, 1).hashCode() == 3);
+    assert(new RC5ParameterSpec((-1), (-1), (-1)).hashCode() == (-3));
+    assert(new RC5ParameterSpec(2, 2, 2).hashCode() == 6);
+    assert(new RC5ParameterSpec(3, 3, 3).hashCode() == 9);
+    assert(new RC5ParameterSpec(7, 7, 7).hashCode() == 21);
+    assert(new RC5ParameterSpec(10, 10, 10).hashCode() == 30);
+    assert(new RC5ParameterSpec(31, 31, 31).hashCode() == 93);
+    assert(new RC5ParameterSpec(32, 32, 32).hashCode() == 96);
+    assert(new RC5ParameterSpec(63, 63, 63).hashCode() == 189);
+    assert(new RC5ParameterSpec(64, 64, 64).hashCode() == 192);
+    assert(new RC5ParameterSpec(100, 100, 100).hashCode() == 300);
+    assert(new RC5ParameterSpec((-100), (-100), (-100)).hashCode() == (-300));
+    assert(new RC5ParameterSpec(255, 255, 255).hashCode() == 765);
+    assert(new RC5ParameterSpec(256, 256, 256).hashCode() == 768);
+    assert(new RC5ParameterSpec(1000, 1000, 1000).hashCode() == 3000);
+    assert(new RC5ParameterSpec(65_535, 65_535, 65_535).hashCode() == 196_605);
+    assert(new RC5ParameterSpec(65_536, 65_536, 65_536).hashCode() == 196_608);
+    assert(new RC5ParameterSpec(2_147_483_647, 2_147_483_647, 2_147_483_647).hashCode() == 2_147_483_645);
+    assert(new RC5ParameterSpec(int.min, int.min, int.min).hashCode() == int.min);
+    assert(new RC5ParameterSpec(2_147_483_646, 2_147_483_646, 2_147_483_646).hashCode() == 2_147_483_642);
+    assert(new RC5ParameterSpec((-2_147_483_647), (-2_147_483_647), (-2_147_483_647)).hashCode() == (-2_147_483_645));
+    assert(new RC5ParameterSpec(305_419_896, 305_419_896, 305_419_896).hashCode() == 916_259_688);
+    assert(new RC5ParameterSpec((-305_419_896), (-305_419_896), (-305_419_896)).hashCode() == (-916_259_688));
+    assert(new RC5ParameterSpec(3, 10, 65_536).hashCode() == 65_549);
+    assert(new RC5ParameterSpec(100, 64, 65_536).hashCode() == 65_700);
+    assert(new RC5ParameterSpec(3, 2_147_483_647, 63).hashCode() == (-2_147_483_583));
+    assert(new RC5ParameterSpec(2, 32, 64).hashCode() == 98);
+    assert(new RC5ParameterSpec(100, 65_536, 2_147_483_647).hashCode() == (-2_147_418_013));
+    assert(new RC5ParameterSpec(255, 2_147_483_647, 65_535).hashCode() == (-2_147_417_859));
+    assert(new RC5ParameterSpec(65_535, (-1), 2_147_483_647).hashCode() == (-2_147_418_115));
+    assert(new RC5ParameterSpec(int.min, 1000, 1000).hashCode() == (-2_147_481_648));
+    assert(new RC5ParameterSpec(0, 0, 10).hashCode() == 10);
+    assert(new RC5ParameterSpec(1000, 256, 1000).hashCode() == 2256);
+    assert(new RC5ParameterSpec(31, (-2_147_483_647), 10).hashCode() == (-2_147_483_606));
+    assert(new RC5ParameterSpec(255, 2, 65_535).hashCode() == 65_792);
+    assert(new RC5ParameterSpec(int.min, 255, 64).hashCode() == (-2_147_483_329));
+    assert(new RC5ParameterSpec(65_535, (-2_147_483_647), 32).hashCode() == (-2_147_418_080));
+    assert(new RC5ParameterSpec(2, 32, 2).hashCode() == 36);
+    assert(new RC5ParameterSpec(1000, 65_536, 63).hashCode() == 66_599);
+    assert(new RC5ParameterSpec((-100), 2, (-305_419_896)).hashCode() == (-305_419_994));
+    assert(new RC5ParameterSpec(32, (-1), 2_147_483_646).hashCode() == (-2_147_483_619));
+    assert(new RC5ParameterSpec((-100), 100, 2_147_483_647).hashCode() == 2_147_483_647);
+    assert(new RC5ParameterSpec(2_147_483_646, 2_147_483_647, 0).hashCode() == (-3));
+    assert(new RC5ParameterSpec(65_536, 2_147_483_647, 3).hashCode() == (-2_147_418_110));
+    assert(new RC5ParameterSpec(10, 64, 32).hashCode() == 106);
+    assert(new RC5ParameterSpec(0, 1000, (-100)).hashCode() == 900);
+    assert(new RC5ParameterSpec(int.min, 2, 10).hashCode() == (-2_147_483_636));
 }
 // port:end

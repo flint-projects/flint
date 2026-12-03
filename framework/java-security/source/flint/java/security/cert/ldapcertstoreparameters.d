@@ -90,7 +90,8 @@ class LDAPCertStoreParameters : CertStoreParameters
     Any clone()
     {
         // port:body java.security.cert.LDAPCertStoreParameters#clone()
-        assert(0, "port:body java.security.cert.LDAPCertStoreParameters#clone()");
+        // CertStoreParameters is Cloneable, so Object.clone succeeds: a shallow copy of the server name and port.
+        return Any.of(new LDAPCertStoreParameters(serverName, port));
         // port:end-body
     }
 
@@ -98,7 +99,9 @@ class LDAPCertStoreParameters : CertStoreParameters
     override string toString()
     {
         // port:body java.security.cert.LDAPCertStoreParameters#toString()
-        assert(0, "port:body java.security.cert.LDAPCertStoreParameters#toString()");
+        import flint.java.lang.string : decimal;
+
+        return "LDAPCertStoreParameters: [\n  serverName: " ~ serverName ~ "\n  port: " ~ decimal(port) ~ "\n]";
         // port:end-body
     }
 }
