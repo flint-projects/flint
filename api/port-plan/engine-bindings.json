@@ -491,12 +491,110 @@
       "throws": {},
       "note": "Providers.getProviderList().getProvider(name): the receiver (the singleton list) is not evaluated."
     },
+    "sun.security.util.DerInputStream#<init>(byte[])": {
+      "d": "derInputOf",
+      "module": "flint.java.security.internal.der",
+      "args": "$1",
+      "throws": {},
+      "note": "A DerInput stream over the bytes, BER allowed. DerValue.data is DerValue.data() on the engine struct."
+    },
+    "sun.security.util.DerInputStream#available()": {
+      "d": "derAvailable",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {},
+      "note": "The unread bytes."
+    },
+    "sun.security.util.DerInputStream#getDerValue()": {
+      "d": "nextDerValue",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {
+        "IOException": "DerValue's message for a malformed or short encoding",
+        "EOFException": "not enough content"
+      },
+      "note": "The next value; the stream moves past it."
+    },
+    "sun.security.util.DerInputStream#getOctetString()": {
+      "d": "derInputOctetString",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {
+        "IOException": "DER input not an octet string, or the read's message"
+      },
+      "note": "The next value, which must be a primitive OCTET STRING."
+    },
+    "sun.security.util.DerInputStream#toByteArray()": {
+      "d": "derRest",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {},
+      "note": "A copy of the unread bytes."
+    },
+    "sun.security.util.DerValue#<init>(byte[])": {
+      "d": "derValueOf",
+      "module": "flint.java.security.internal.der",
+      "args": "$1",
+      "throws": {
+        "IOException": "DerValue's message for a malformed or short encoding",
+        "EOFException": "not enough content"
+      },
+      "note": "The one value the encoding holds, BER allowed (indefinite lengths included), nothing after it. Returns the engine's DerValue struct (tag, content, offset, length); a null slice reads as empty, so callers check Java's null first (R8)."
+    },
+    "sun.security.util.DerValue#getInteger()": {
+      "d": "derInt",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {
+        "IOException": "not expected <tag>, zero length, or outside Java's int"
+      },
+      "note": "An INTEGER within Java's int range."
+    },
+    "sun.security.util.DerValue#getOID()": {
+      "d": "derOid",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {
+        "IOException": "DerValue.getOID, not an OID <tag>, or ObjectIdentifier's encoding checks"
+      },
+      "note": "An ObjectId struct holding the checked contents octets (ObjectIdentifier's size, end and leading-0x80 checks)."
+    },
+    "sun.security.util.DerValue#getOctetString()": {
+      "d": "derOctetString",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {
+        "IOException": "DerValue.getOctetString, not an Octet String: <tag>"
+      },
+      "note": "A primitive OCTET STRING's contents, or a constructed (BER) one's concatenated, at most 30 levels deep."
+    },
+    "sun.security.util.HexDumpEncoder#encode(byte[])": {
+      "d": "hexDump",
+      "module": "flint.java.security.internal.der",
+      "args": "$1",
+      "throws": {},
+      "note": "As encodeBuffer, without the last partial line's text column and separator. The receiver is not evaluated."
+    },
+    "sun.security.util.HexDumpEncoder#encodeBuffer(byte[])": {
+      "d": "hexDumpBuffer",
+      "module": "flint.java.security.internal.der",
+      "args": "$1",
+      "throws": {},
+      "note": "new HexDumpEncoder().encodeBuffer(bytes): 16 bytes a line with offset, hex pairs and text, each line ended by the line separator. The receiver (a fresh encoder) is not evaluated."
+    },
     "sun.security.util.KeyUtil#isSupportedKeyAgreementOutputAlgorithm(String)": {
       "d": "isSupportedKeyAgreementOutputAlgorithm",
       "module": "flint.javax.crypto.internal.keyagreements",
       "args": "$1",
       "throws": {},
       "note": "TlsPremasterSecret or Generic, ignoring case."
+    },
+    "sun.security.util.ObjectIdentifier#toString()": {
+      "d": "oidToString",
+      "module": "flint.java.security.internal.der",
+      "args": "$0",
+      "throws": {},
+      "note": "The dotted form, arcs of any size, the first two packed as X.690 has them."
     },
     "sun.util.locale.provider.CalendarDataUtility#findRegionOverride(Locale)": {
       "d": "flint.java.util.internal.locale.provider.findRegionOverride",
