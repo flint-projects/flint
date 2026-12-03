@@ -7,6 +7,8 @@ module flint.java.internal.canonical_names;
 /// [D name, canonical name] pairs.
 // dfmt off
 static immutable string[2][] canonicalNames = [
+    ["flint.java.lang.arithmeticexception.ArithmeticException", "flint.java.lang.ArithmeticException"],
+    ["flint.java.lang.classcastexception.ClassCastException", "flint.java.lang.ClassCastException"],
     ["flint.java.lang.error.AssertionError", "flint.java.lang.AssertionError"],
     ["flint.java.lang.error.Error_", "flint.java.lang.Error_"],
     [
@@ -17,8 +19,10 @@ static immutable string[2][] canonicalNames = [
         "flint.java.lang.indexoutofboundsexception.IndexOutOfBoundsException",
         "flint.java.lang.IndexOutOfBoundsException"
     ],
+    ["flint.java.lang.instantiationexception.InstantiationException", "flint.java.lang.InstantiationException"],
     ["flint.java.lang.interruptedexception.InterruptedException", "flint.java.lang.InterruptedException"],
     ["flint.java.lang.nullpointerexception.NullPointerException", "flint.java.lang.NullPointerException"],
+    ["flint.java.lang.numberformatexception.NumberFormatException", "flint.java.lang.NumberFormatException"],
     ["flint.java.lang.runtimeexception.IllegalArgumentException", "flint.java.lang.IllegalArgumentException"],
     ["flint.java.lang.runtimeexception.IllegalStateException", "flint.java.lang.IllegalStateException"],
     ["flint.java.lang.runtimeexception.RuntimeException", "flint.java.lang.RuntimeException"],
@@ -42,6 +46,8 @@ static immutable string[2][] canonicalNames = [
 /// [D name, canonical name] pairs of the moved templates, each followed by `!`: Flint AOT and `typeNameOf`
 /// spell their instances by the canonical name.
 static immutable string[2][] canonicalTemplates = [
+    ["flint.java.lang.comparable.Comparable!", "flint.java.lang.Comparable!"],
+    ["flint.java.lang.iterable.Iterable!", "flint.java.lang.Iterable!"],
     ["flint.java.util.abstractcollection.AbstractCollection!", "flint.java.util.AbstractCollection!"],
     ["flint.java.util.abstractlist.AbstractList!", "flint.java.util.AbstractList!"],
     ["flint.java.util.arraylist.ArrayList!", "flint.java.util.ArrayList!"],

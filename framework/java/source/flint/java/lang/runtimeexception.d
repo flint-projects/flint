@@ -214,6 +214,18 @@ Throwable collateralNext(Throwable t) pure nothrow @nogc
     return next;
 }
 
+/++
+A Java throwable outside `RuntimeException`'s hierarchy that reports its class name to `javaToString` the way
+`RuntimeException.runtimeName` does: its `@CanonicalName` when the runtime type declares one, else the raw `typeid`
+name. `flint.java.io.IOException` implements it, so the checked I/O exceptions that moved into leaf modules keep
+their Java-facing names (`flint.java.io.IOException: ...`).
++/
+interface CanonicalThrowable
+{
+    /// The class name `javaToString` reports.
+    string runtimeName() const pure nothrow @nogc;
+}
+
 /// Java's `Throwable.toString()` for any throwable: its class name, then `: message` when there is one.
 string javaToString(const Throwable t) pure nothrow
 {
@@ -224,6 +236,8 @@ string javaToString(const Throwable t) pure nothrow
         message = runtime.getLocalizedMessage();
         name = runtime.runtimeName();
     }
+    else if (auto named = cast(const CanonicalThrowable) t)
+        name = named.runtimeName();
     else
         name = typeid(t).name;
     return message is null ? name : name ~ ": " ~ message;
