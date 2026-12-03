@@ -1,10 +1,10 @@
 {
   "flint.java.text.decimalformat": {
-    "incremental_linked_bytes": 101356,
+    "incremental_linked_bytes": 101620,
     "template_instances": 291
   },
   "flint.java.text.decimalformatsymbols": {
-    "incremental_linked_bytes": 56308,
+    "incremental_linked_bytes": 56572,
     "template_instances": 394
   }
 }
