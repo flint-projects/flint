@@ -10,11 +10,12 @@
 //	flint-porter --helper H --cache C --new-packages JAVA_PACKAGE_PREFIX|all... [--dry-run]
 //	flint-porter --sync-packages DUB_PACKAGE... [--audit DEFINITION_OF_DONE_REPORT]
 //	flint-porter --helper H --cache C --emit PKG... (--output DIR | --in-place) [--strip-pending]
-//	             [--translate-bodies | --oracle]
-//	flint-porter --helper H --cache C --pipeline --emit PKG... [--oracle] [--jobs N] [--commit MESSAGE]
+//	             [--translate-bodies | --oracle [--tv]]
+//	flint-porter --helper H --cache C --pipeline --emit PKG... [--oracle [--tv]] [--jobs N] [--commit MESSAGE]
 //	flint-porter --helper H --cache C --body-yield [--unlock] [--project P] [--json F]
 //	flint-porter ir --jtree DIR [--passes P,...] [--stop-after P] [--dump-ir P|all --output DIR] [--verify-ir]
 //	flint-porter ir --golden [DIR] [--update]
+//	flint-porter tv [--opt none|all|PASS,...] [--only FILE]... [--audit-inputs] [--keep DIR]
 //
 // The repository is the checkout that holds the binary (.flint/bin/flint-porter), or FLINT_ROOT when set.
 package main

@@ -1018,6 +1018,60 @@ never run by the gate.
 - **B0's location.** B0 keeps the per-pass IR goldens in `tools/porter/testdata/ir/` (1.6). The cases that add D
   output, rows and oracle goldens may move to `api/compiler/golden/` when B8 and B9 need them.
 
+### 5.5 As built in B9 (`tools/porter/internal/porter/tv*.go`, `irsample.go`, `body/record.go`)
+
+Where this differs from 5.1, this section is normative.
+
+**Sampling from FIR types** (`IRBodies`, `irsample.go`). The oracle reads what it samples off a FIR declaration in
+any stage:
+- the element: a stage-L declaration's `element`, else spelled from its symbol (simple erased parameter names);
+- the parameter and result types from their JVM signatures (`body.TypeOfSignature`): a type variable, a capture, an
+  intersection, a union and the null type are a reference of unknown type;
+- the receiver: a body reads its object when it holds a `This`;
+- the constants: its `Lit` nodes' values, in source order, with body.Literals' neighbour rule (`IRLiterals`). They
+  are javac's constants, so a concatenation of literals is one folded string.
+
+On the round-4 goldens (`TestIRSamplingOnTheRound4Goldens`, with Phase A's jtree corpus) all 156 bodies are found
+with the golden's arity, and 152 sample exactly the recorded inputs. Three sample others because javac folds
+`"..." + "..."` into one string over 40 units, which the source-token rule counted as two short ones; one golden
+predates the R26 rule (a null String).
+
+**Record mode** (`body.DRecord`, `body.RecordModuleText`). A `@("port:record <element>") unittest`, written only into
+a scratch tree, calls the body as its replay does, over the golden's inputs (or, without a golden, the inputs sampled
+from its types), and prints `RECORD <element> <case> <observed>` through the scratch module `flint_port_record`. The
+observed text is the canonical `body.Value` where D has one (Java's NaN bits included), `void`, `ref:<class>` for a
+non-null object, `[...]` for an array, or `!<class>:<message>`. Each observer of a constructor body is its own
+record, `<case>.<observer>`. A record writes the replay's own prologue (`recordPrologue`), which is where the
+oracle's sandbox from compiler Phase A round 2 enters its private directory.
+
+**`--tv`** (`RunTV`). A tree is the batch's module text by path, written before the checkout on the import path.
+- Both trees run one runner per compiler over every module's `port:oracle` and `port:record` unittests; a runner that
+  doesn't build or run falls back to one runner per module.
+- A body passes when its replay passes in both trees on DMD and LDC, and its records are equal between the trees,
+  case by case.
+- A body that fails in the base tree is reported as such; no pass is blamed.
+- Bisection probes pass-list prefixes, each built once and shared by every broken body: at most ⌈log₂ passes⌉ trees.
+
+Trees come from two builders:
+- **FIR** (`FIRTV`): the stage-L corpus printed (B8's printer) as it is, and after the optimizer passes
+  (`OptimizerPasses`, stage O; none are registered until Phase C). Goldens are `flint.port-oracle/2` files keyed by
+  `FIRDigest` (the oracle version and the method's canonical FIR bytes), recorded on Temurin from the FIR types.
+- **The emitter's output**, which has no FIR yet, so only `--opt=none`:
+  - `flint-porter tv [--opt …] [--only FILE]... [--audit-inputs]` regenerates every committed module with replays
+    exactly as the porter gate does, and validates the round-4 corpus;
+  - `--emit/--pipeline … --oracle --tv` validates an emit's replayed bodies after the oracle.
+
+**Golden case** `tools/porter/testdata/ir/tv/jdk-ints/`: `fir/` (a stage-L corpus of eight OpenJDK bodies:
+Integer.compare, signum and reverseBytes, Long.hashCode and signum, Math.max, Boolean.compare and
+Character.isHighSurrogate, in one fixture type) and `oracle/` (their goldens, recorded on Temurin from the FIR types;
+`FLINT_IR_UPDATE=1` records them again). `TestTVSeededBrokenPassIsCaughtAndBisected` runs it: green with
+`--opt=none` and with meaning-preserving seeded passes; a seeded pass that turns `<` into `<=` fails two bodies'
+replays and records, and bisection names it in two rebuilds.
+
+**String constants.** B8's printer read a `Lit`'s string constant as four hex digits per unit; the loader writes
+`body.Value`'s form (1.6: units in hex, joined by spaces). Both now read it through `ir.StringUnits`, and the B8
+print fixtures are in the loader's form.
+
 ## 6. The Go→Flint port
 
 ### 6.1 Trigger

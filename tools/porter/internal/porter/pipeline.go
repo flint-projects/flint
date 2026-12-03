@@ -38,6 +38,8 @@ type PipelineOptions struct {
 	Commit    string // a commit message: commit the result and run the checks; "" stops after the audits
 	// Oracle records and replays the Temurin oracle for every translated and hand-written body (--oracle).
 	Oracle bool
+	// TV runs translation validation after the oracle (--tv).
+	TV bool
 }
 
 // PackageReport is one DUB package's outcome.
@@ -348,7 +350,7 @@ func (p *Porter) Pipeline(opts PipelineOptions, stdout, stderr io.Writer) int {
 	started := time.Now()
 	if len(opts.Selectors) > 0 {
 		if status := p.EmitMain(EmitOptions{Selectors: opts.Selectors, InPlace: true, StripPending: true,
-			Oracle: opts.Oracle},
+			Oracle: opts.Oracle, TV: opts.TV},
 			io.Discard, stderr); status != 0 {
 			return status
 		}

@@ -1008,17 +1008,9 @@ func literal(n *ir.Node) dexpr {
 		}
 		return dexpr{body.SpellFloat(math.Float64frombits(uint64(bits)), false), true}
 	case "Ljava/lang/String;":
-		hex, ok := strings.CutPrefix(c, "s:")
-		if !ok || len(hex)%4 != 0 {
+		units, ok := ir.StringUnits(c)
+		if !ok {
 			printFail(n, "string constant %q", c)
-		}
-		units := make([]uint16, len(hex)/4)
-		for i := range units {
-			u, err := strconv.ParseUint(hex[4*i:4*i+4], 16, 16)
-			if err != nil {
-				printFail(n, "string constant %q", c)
-			}
-			units[i] = uint16(u)
 		}
 		return dexpr{body.SpellString(units), true}
 	}

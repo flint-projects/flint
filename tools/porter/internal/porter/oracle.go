@@ -657,9 +657,9 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 	return changed
 }
 
-// replayOf is a body's port:oracle unittest from its golden, laid out by dfmt: what --oracle writes beside the type
-// and what the gate regenerates (porter-plan gate (d)).
-func (p *Porter) replayOf(info *oracleInfo, g *body.Golden) (*replayText, error) {
+// replayTarget is how a body's replay (and its translation-validation record) reaches it, and how it spells the
+// reference types its cases sample.
+func (p *Porter) replayTarget(info *oracleInfo) body.ReplayTarget {
 	b := p.U.Bodies
 	names := map[string]string{}
 	b.mu.Lock()
@@ -690,6 +690,14 @@ func (p *Porter) replayOf(info *oracleInfo, g *body.Golden) (*replayText, error)
 			"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
 	}
 	target.Names, target.Values = names, info.values
+	return target
+}
+
+// replayOf is a body's port:oracle unittest from its golden, laid out by dfmt: what --oracle writes beside the type
+// and what the gate regenerates (porter-plan gate (d)).
+func (p *Porter) replayOf(info *oracleInfo, g *body.Golden) (*replayText, error) {
+	b := p.U.Bodies
+	target := p.replayTarget(info)
 	var imports [][2]string
 	exception := func(java string) (string, error) {
 		row := MappedRow(p.U, java)

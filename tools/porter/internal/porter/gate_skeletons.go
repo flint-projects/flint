@@ -614,7 +614,6 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 		if err != nil {
 			panic(err)
 		}
-		filled, open := WrittenBodies(text)
 		var typeIDs []string
 		for _, e := range entries {
 			typeIDs = append(typeIDs, e.Type)
@@ -630,33 +629,7 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 		}
 		// regenerate is one emit of the file's types, with or without the body translator.
 		regenerate := func(translate bool) *EmitResult {
-			// Each file gets its own universe and porter: Emit sets the universe's batch (as Python's regenerate
-			// does on its own Universe), which must not leak into the comparison shapes or another file.
-			p := &Porter{U: NewUniverse(g.Repo.Root, g.Cache), Helper: g.P.Helper, Repo: g.Repo,
-				Describer: g.P.Describer, NestedDropped: CommittedNestedDrops(text)}
-			shared := g.P.Index()
-			p.indexOnce.Do(func() { p.index = shared })
-			if translate {
-				p.U.Bodies = NewBodyTranslator(g.P.Helper.Path)
-				p.U.Bodies.DeclaredKind = func(module string) string {
-					places := p.Index()[module]
-					if len(places) == 0 {
-						return ""
-					}
-					return p.Repo.Text(places[0].Path)
-				}
-				p.U.Bodies.Only = translated
-			}
-			result, err := p.Emit(typeIDs, dir, filled, len(open) == 0, 1)
-			if err != nil {
-				panic(err)
-			}
-			if translate && len(replayed) > 0 {
-				p.ReplayGoldens(result, replayed)
-				if result, err = p.Emit(typeIDs, dir, filled, len(open) == 0, 1); err != nil {
-					panic(err)
-				}
-			}
+			result, _ := g.regenerateFile(text, typeIDs, translated, replayed, dir, translate)
 			return result
 		}
 		// differs is "" when a region regenerates as committed, else the failure.
@@ -709,6 +682,43 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 		out = append(out, f...)
 	}
 	return out
+}
+
+// regenerateFile is one emit of a committed file's types, as the gate regenerates them: with the body translator
+// (the bodies its regions carry as translated, and the replays of those with a port:oracle unittest, written from
+// their committed goldens) or without it. It returns the porter that emitted, whose oracle state the replays came
+// from.
+func (g *Gate) regenerateFile(text string, typeIDs []string, translated map[string]bool, replayed []string, dir string,
+	translate bool) (*EmitResult, *Porter) {
+	filled, open := WrittenBodies(text)
+	// Each file gets its own universe and porter: Emit sets the universe's batch (as Python's regenerate does on
+	// its own Universe), which must not leak into the comparison shapes or another file.
+	p := &Porter{U: NewUniverse(g.Repo.Root, g.Cache), Helper: g.P.Helper, Repo: g.Repo,
+		Describer: g.P.Describer, NestedDropped: CommittedNestedDrops(text)}
+	shared := g.P.Index()
+	p.indexOnce.Do(func() { p.index = shared })
+	if translate {
+		p.U.Bodies = NewBodyTranslator(g.P.Helper.Path)
+		p.U.Bodies.DeclaredKind = func(module string) string {
+			places := p.Index()[module]
+			if len(places) == 0 {
+				return ""
+			}
+			return p.Repo.Text(places[0].Path)
+		}
+		p.U.Bodies.Only = translated
+	}
+	result, err := p.Emit(typeIDs, dir, filled, len(open) == 0, 1)
+	if err != nil {
+		panic(err)
+	}
+	if translate && len(replayed) > 0 {
+		p.ReplayGoldens(result, replayed)
+		if result, err = p.Emit(typeIDs, dir, filled, len(open) == 0, 1); err != nil {
+			panic(err)
+		}
+	}
+	return result, p
 }
 
 var oracleLabelRe = regexp.MustCompile(`(?m)^@\("port:oracle ([^"]+)"`)

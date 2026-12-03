@@ -261,6 +261,8 @@ type EmitOptions struct {
 	StripPending bool
 	// Oracle lands a translated body only when its Temurin replay passes on DMD and LDC (needs --translate-bodies).
 	Oracle bool
+	// TV runs translation validation after the oracle (--tv): every replayed body, base tree against opt tree.
+	TV bool
 }
 
 // EmitMain is skeletons.emit_main.
@@ -392,6 +394,26 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 		return 1
 	}
 	status := 0
+	if opts.Oracle && opts.TV {
+		root := p.U.Root
+		if !opts.InPlace {
+			root = opts.Output
+		}
+		report, tvProblems, err := p.TVEmit(result, filepath.Join(scratch, "tv"), root, p.Log)
+		for _, pr := range tvProblems {
+			fmt.Fprintln(stderr, "tv: "+pr)
+		}
+		switch {
+		case err != nil:
+			fmt.Fprintln(stderr, "error: tv:", err)
+			status = 1
+		case !report.Green():
+			fmt.Fprint(stderr, report.String())
+			status = 1
+		default:
+			fmt.Fprint(stderr, report.String())
+		}
+	}
 	if opts.Oracle {
 		if failed := p.U.Bodies.HandFailures(); len(failed) > 0 {
 			// the modules are still written, without the failing replays, so the lane can fix the bodies
@@ -590,11 +612,14 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	if len(args) > 0 && args[0] == "gate" {
 		return GateMain(args[1:], root, stdout, stderr)
 	}
+	if len(args) > 0 && args[0] == "tv" {
+		return TVMain(args[1:], root, stdout, stderr)
+	}
 	var helper, cache, render, renderEach, project, jsonPath, output string
 	var emit, only, probes, newPackages, syncPackages, pipelinePackages, adopt []string
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
-	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
+	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock, tv bool
 	modes := 0
 	fail := func(msg string) int {
 		fmt.Fprint(stderr, usage)
@@ -662,6 +687,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			oracle, translateBodies = true, true
 		case "--unlock":
 			unlock = true
+		case "--tv":
+			tv = true
 		default:
 			return fail("unrecognized arguments: " + a)
 		}
@@ -750,6 +777,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		}
 		return p.BodyYield(project, jsonPath, stdout)
 	}
+	if tv && !oracle {
+		return fail("--tv needs --oracle")
+	}
 	if len(emit) > 0 {
 		if !pipeline && (output != "") == inPlace {
 			return fail("--emit needs exactly one of --output DIR and --in-place")
@@ -761,10 +791,10 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		}
 		if pipeline {
 			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs, Oracle: oracle,
-				Commit: commitMessage}, stdout, stderr)
+				TV: tv, Commit: commitMessage}, stdout, stderr)
 		}
 		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
-			Oracle: oracle}, stdout, stderr)
+			Oracle: oracle, TV: tv}, stdout, stderr)
 	}
 	if pipeline {
 		return p.Pipeline(PipelineOptions{Packages: pipelinePackages, Jobs: jobs, Commit: commitMessage}, stdout, stderr)

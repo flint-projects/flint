@@ -521,6 +521,23 @@ func StringConst(s string) string {
 	return "s:" + strings.Join(parts, " ")
 }
 
+// StringUnits reads a string constant's FIR text (StringConst's form) back into its UTF-16 units.
+func StringUnits(c string) ([]uint16, bool) {
+	hex, ok := strings.CutPrefix(c, "s:")
+	if !ok {
+		return nil, false
+	}
+	var units []uint16
+	for _, h := range strings.Fields(hex) {
+		u, err := strconv.ParseUint(h, 16, 16)
+		if err != nil || strconv.FormatUint(u, 16) != h {
+			return nil, false
+		}
+		units = append(units, uint16(u))
+	}
+	return units, true
+}
+
 func parseJavaFloat(s string, bits int) (float64, error) {
 	switch s {
 	case "NaN":

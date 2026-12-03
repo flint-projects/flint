@@ -1,0 +1,13 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.lang.Boolean",
+"bodies":{
+"java.lang.Boolean#compare(boolean,boolean)":{"source":"a2f4d453962a7060357652fe0f135956a32cc5e3fc7af53bc9ffc20c97e66996","cases":[
+{"args":["true","true"],"result":"0"},
+{"args":["true","false"],"result":"1"},
+{"args":["false","true"],"result":"-1"},
+{"args":["false","false"],"result":"0"}
+]}
+}
+}
