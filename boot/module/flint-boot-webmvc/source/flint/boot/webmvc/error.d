@@ -14,8 +14,9 @@ import flint.core : Ordered;
 import flint.engine.aot.any : Any;
 import flint.jakarta.servlet : RequestDispatcher, ServletException;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : collateralNext;
-import flint.java.util : Date, LinkedHashMap;
+import flint.java.lang.throwable : collateralNext;
+import flint.java.util.date : Date;
+import flint.java.util.linkedhashmap : LinkedHashMap;
 import flint.web.context.request : RequestAttributes, WebRequest;
 import flint.web.servlet : HandlerExceptionResolver, ModelAndView;
 
@@ -166,7 +167,8 @@ class DefaultErrorAttributes : ErrorAttributes, HandlerExceptionResolver, Ordere
     // BindException family), which a subclass may build on demand, and druntime's message for any other D throwable.
     private static const(char)[] messageOf(Throwable error)
     {
-        import flint.java.lang : AssertionError, RuntimeException;
+        import flint.java.lang.error : AssertionError;
+        import flint.java.lang.runtimeexception : RuntimeException;
         import flint.validation : BindException;
 
         if (auto runtime = cast(RuntimeException) error)

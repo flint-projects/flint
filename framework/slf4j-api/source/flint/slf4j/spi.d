@@ -34,7 +34,7 @@
 module flint.slf4j.spi;
 
 import flint.engine.aot.any : Any;
-import flint.java.util : Map;
+import flint.java.util.map : Map;
 import flint.slf4j : ILoggerFactory, IMarkerFactory, Logger, Marker, toArgument;
 import flint.slf4j.event : DefaultLoggingEvent, Level, LoggingEvent, toInt;
 

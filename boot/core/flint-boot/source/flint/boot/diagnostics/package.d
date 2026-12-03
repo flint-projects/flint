@@ -9,7 +9,8 @@
 /// `org.springframework.boot.diagnostics`: turning a startup failure into the "APPLICATION FAILED TO START" report.
 module flint.boot.diagnostics;
 
-import flint.java.lang : RuntimeException, collateralNext;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.throwable : collateralNext;
 
 @safe:
 

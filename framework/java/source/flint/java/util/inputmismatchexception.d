@@ -28,7 +28,7 @@
 
 module flint.java.util.inputmismatchexception;
 
-import flint.java.util : NoSuchElementException;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 
 @safe:
 

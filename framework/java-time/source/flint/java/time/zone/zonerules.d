@@ -63,12 +63,12 @@
 // Modified by the Flint authors.
 module flint.java.time.zone.zonerules;
 
-import flint.java.lang : NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.time : Duration, Instant, LocalDateTime, ZoneOffset;
 import flint.java.time.zone.internal.rulestorage : LocalMatch, RuleStorage;
 import flint.java.time.zone.zoneoffsettransition : ZoneOffsetTransition;
 import flint.java.time.zone.zoneoffsettransitionrule : ZoneOffsetTransitionRule;
-import flint.java.util : List;
+import flint.java.util.list : List;
 import std.typecons : Nullable;
 
 @safe:
@@ -146,7 +146,7 @@ struct ZoneRules
 
     auto getValidOffsets()(LocalDateTime dateTime) const
     {
-        import flint.java.util : Collections;
+        import flint.java.util.collections : Collections;
 
         const match = localMatch(dateTime);
         if (!match.transitioning)
@@ -250,7 +250,7 @@ struct ZoneRules
 
     auto getTransitions()() const
     {
-        import flint.java.util : Collections;
+        import flint.java.util.collections : Collections;
 
         if (!hasWallChanges())
             return Collections.emptyList!ZoneOffsetTransition();
@@ -262,7 +262,7 @@ struct ZoneRules
 
     auto getTransitionRules()() const
     {
-        import flint.java.util : Collections;
+        import flint.java.util.collections : Collections;
 
         if (data_ is null || !data_.annual().length)
             return Collections.emptyList!ZoneOffsetTransitionRule();

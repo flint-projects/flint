@@ -11,7 +11,7 @@
 module flint.boot.web.server;
 
 import flint.boot.diagnostics : AbstractFailureAnalyzer, FailureAnalysis;
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 

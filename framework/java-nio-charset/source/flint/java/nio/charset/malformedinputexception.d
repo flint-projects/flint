@@ -31,7 +31,7 @@
  */
 module flint.java.nio.charset.malformedinputexception;
 
-import flint.java.lang : Integer;
+import flint.java.lang.integer : Integer;
 import flint.java.nio.charset.charactercodingexception : CharacterCodingException;
 
 @safe:

@@ -20,7 +20,7 @@ import flint.engine.aot.mapping : AotHandlerMapping = HandlerMapping, ExceptionH
 import flint.http.converter : HttpMessageConverter;
 import flint.http.converter.json : JacksonJsonHttpMessageConverter;
 import flint.jakarta.servlet : Filter;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.java.nio.charset : Charset;
 import flint.test.web.servlet : MockMvc, ResultHandler, ResultMatcher, TestDispatcherServlet;
 import flint.web.servlet : HandlerInterceptor;

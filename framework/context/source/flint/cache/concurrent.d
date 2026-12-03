@@ -16,9 +16,10 @@ import flint.conc.slot : ProcessSlot;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectEquals, objectToHash;
 import flint.engine.reactor : Reactor, RemoteWaker;
-import flint.java.io : IOException;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, NullPointerException;
-import flint.java.util : Collection;
+import flint.java.io.ioexception : IOException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.util.collection : Collection;
 import flint.java.util.concurrent.callable : Callable;
 
 @safe:

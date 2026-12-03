@@ -36,8 +36,8 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.event : EventListenerSpec;
 import flint.engine.aot.expression : EvaluationContext;
 import flint.engine.aot.name : canonicalTypeName;
-import flint.java.lang : IllegalStateException;
-import flint.java.util : stableSort;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.util.comparator : stableSort;
 
 @safe:
 
@@ -268,7 +268,7 @@ class ApplicationListenerMethodAdapter : GenericApplicationListener
     /// else the result itself; null values are ignored.
     private void handleResult(Object event, Any result)
     {
-        import flint.java.util : RawCollection;
+        import flint.java.util.rawcollection : RawCollection;
 
         if (auto collection = cast(RawCollection) result.asObject())
         {

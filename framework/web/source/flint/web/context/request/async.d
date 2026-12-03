@@ -10,7 +10,7 @@ Modified by the Flint authors: translated to D under the rulebook.
 module flint.web.context.request.async;
 
 import flint.http : HttpStatus, HttpStatusCode, ProblemDetail;
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 import flint.web : ErrorResponse;
 
 @safe:

@@ -29,9 +29,9 @@
 /// The Java type `javax.net.ssl.SSLEngine`.
 module flint.javax.net.ssl.sslengine;
 
-import flint.java.lang : Runnable;
+import flint.java.lang.runnable : Runnable;
 import flint.javax.net.ssl.sslsession : SSLSession;
-import flint.java.util : Set;
+import flint.java.util.set : Set;
 import flint.engine.aot.any : Any;
 
 @safe:

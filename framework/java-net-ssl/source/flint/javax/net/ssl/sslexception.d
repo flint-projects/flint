@@ -29,7 +29,7 @@
 /// The Java type `javax.net.ssl.SSLException`.
 module flint.javax.net.ssl.sslexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

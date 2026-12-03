@@ -17,7 +17,9 @@ module flint.jdbc.core.metadata;
 import flint.dao : DataAccessResourceFailureException, InvalidDataAccessApiUsageException;
 import flint.engine.aot.any : Any;
 import flint.java.sql : Connection, DatabaseMetaData, ResultSet, SQLException, Types;
-import flint.java.util : ArrayList, List, Map;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import flint.javax.sql : DataSource;
 import flint.jdbc.core : SqlTypeValue;
 import flint.jdbc.core.namedparam : SqlParameterSource, SqlParameterSourceUtils;
@@ -553,7 +555,7 @@ class TableMetaDataContext
     private TableMetaDataProvider obtainMetaDataProvider()
     {
         if (metaDataProvider is null)
-            throw new imported!"flint.java.lang".IllegalStateException(
+            throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
                     "No TableMetaDataProvider - call processMetaData first");
         return metaDataProvider;
     }

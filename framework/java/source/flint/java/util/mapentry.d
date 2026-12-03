@@ -1,7 +1,8 @@
 module flint.java.util.mapentry;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : javaEquals, javaHashCode, valueOf;
+import flint.java.lang.objectmethods : javaEquals, javaHashCode;
+import flint.java.lang.string : valueOf;
 import flint.java.util.map : Map;
 
 @safe:

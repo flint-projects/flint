@@ -30,7 +30,9 @@
 module flint.java.util.objects;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : NullPointerException, javaEquals, javaHashCode, valueOf;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.objectmethods : javaEquals, javaHashCode;
+import flint.java.lang.string : valueOf;
 
 @safe:
 
@@ -100,4 +102,3 @@ struct Objects
         return isNull(o) ? nullDefault : valueOf(o);
     }
 }
-

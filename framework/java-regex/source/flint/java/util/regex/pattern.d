@@ -1,8 +1,9 @@
 /// Java SE 21 regular-expression compilation and whole-input matching.
 module flint.java.util.regex.pattern;
 
-import flint.java.lang : IllegalArgumentException, IllegalStateException, IndexOutOfBoundsException,
-    NullPointerException;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.util.function_ : Function, Predicate;
 import flint.java.util.regex.internal.engine : Region, Regex, RegexFlag, RegexSyntaxException, compileRegex;
 import flint.java.util.regex.matchresult : MatchResult;

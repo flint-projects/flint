@@ -30,7 +30,7 @@
 module flint.java.util.collection;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : Iterable;
+import flint.java.lang.iterable : Iterable;
 import flint.java.util.stream : Stream;
 import flint.java.util.rawcollection : RawCollection;
 

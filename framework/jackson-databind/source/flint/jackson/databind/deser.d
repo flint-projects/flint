@@ -27,7 +27,8 @@ import flint.jackson.databind.ext.javatime : JavaTimeFormat, isJavaTime, readJav
 import flint.jackson.databind.stddateformat : dateKey, isJavaUtilDate, readJavaUtilDate;
 import flint.jackson.databind.introspect : BeanDescription, BeanPropertyDefinition;
 import flint.jackson.databind.node : readTree;
-import flint.java.util : RawCollection, RawMap;
+import flint.java.util.rawcollection : RawCollection;
+import flint.java.util.rawmap : RawMap;
 
 @safe:
 
@@ -791,7 +792,7 @@ private long stringifiedIndex(string name) pure nothrow @nogc
 /// The keys of a CompactStringObjectMap built from `keys`, in its hash-area order, joined with ", ".
 string compactKeyOrder(scope const(string)[] keys) pure nothrow
 {
-    import flint.java.lang : stringHashCode;
+    import flint.java.lang.string : stringHashCode;
 
     size_t size = keys.length <= 5 ? 8 : keys.length <= 12 ? 16 : 32;
     while (keys.length > 12 && size < keys.length + (keys.length >> 2))

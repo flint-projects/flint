@@ -41,7 +41,7 @@ reverse lookup in `getHostName` are not part of this leaf.
 module flint.java.net.inetaddress;
 
 import flint.engine.aot.text : decimal;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.net.internal.ipaddressutil : checkNumericZone, INADDR16SZ, INADDR4SZ, indexOf,
     isBsdParsableV4, isIPv4MappedAddress, parseAsciiDigit, textToNumericFormatV4, textToNumericFormatV6;

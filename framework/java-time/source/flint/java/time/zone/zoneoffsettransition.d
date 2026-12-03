@@ -64,7 +64,7 @@
 // Modified by the Flint authors.
 module flint.java.time.zone.zoneoffsettransition;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.time : Duration, Instant, LocalDateTime, ZoneOffset;
 import std.typecons : Nullable;
 

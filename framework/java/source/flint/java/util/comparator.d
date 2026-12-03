@@ -31,7 +31,7 @@ module flint.java.util.comparator;
 
 import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.lang : ClassCastException;
+import flint.java.lang.classcastexception : ClassCastException;
 import flint.java.util.objects : Objects;
 
 @safe:
@@ -196,4 +196,3 @@ private void mergeSort(T)(T[] items, T[] buffer, scope int delegate(T, T) @safe 
         buffer[output++] = items[right++];
     items[] = buffer[0 .. items.length];
 }
-

@@ -406,7 +406,7 @@ UTF-16 index that `errorAtIndex` names.
 +/
 package(flint) noreturn throwIntParse()(IntParse status, string s, int radix, size_t failure = 0)
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
 
     switch (status)
     {
@@ -430,7 +430,7 @@ package(flint) noreturn throwIntParse()(IntParse status, string s, int radix, si
 // The messages of Java's parseUnsignedInt and parseUnsignedLong.
 private noreturn throwUnsignedParse()(IntParse status, string s, size_t failure)
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
 
     switch (status)
     {
@@ -461,7 +461,7 @@ package(flint) noreturn throwIntDecode()(IntParse status, string nm, DecodeSite 
 /// Throws Java's `Byte`/`Short.parseX` range failure: `Value out of range. Value:"s" Radix:N`.
 package(flint) noreturn throwParseRange()(string s, int radix)
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
 
     throw new NumberFormatException("Value out of range. Value:\"" ~ s ~ "\" Radix:" ~ javaIntText(radix));
 }
@@ -469,7 +469,7 @@ package(flint) noreturn throwParseRange()(string s, int radix)
 /// Throws Java's `Byte`/`Short.decode` range failure: `Value N out of range from input nm`.
 package(flint) noreturn throwDecodeRange()(int value, string nm)
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
 
     throw new NumberFormatException("Value " ~ javaIntText(value) ~ " out of range from input " ~ nm);
 }
@@ -501,7 +501,7 @@ package(flint) T unsignedRemainder(T)(T dividend, T divisor) pure
 
 private noreturn throwDivideByZero()() pure
 {
-    import flint.java.lang : ArithmeticException;
+    import flint.java.lang.arithmeticexception : ArithmeticException;
 
     throw new ArithmeticException("/ by zero");
 }

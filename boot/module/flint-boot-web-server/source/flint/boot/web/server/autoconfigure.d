@@ -17,8 +17,9 @@ import flint.boot.web.server.servlet.context : ServletWebServerApplicationContex
 import flint.context.annotation : Bean;
 import flint.engine.aot.name : typeNameOf;
 import flint.boot.web.server : Compression, Http2, Shutdown;
-import flint.java.util : LinkedHashMap, Map;
-import flint.java.util : Optional;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
+import flint.java.util.optional : Optional;
 
 @safe:
 
@@ -61,7 +62,7 @@ final class ServerProperties
         {
             if (maxHandlers < 0)
             {
-                import flint.java.lang : IllegalArgumentException;
+                import flint.java.lang.runtimeexception : IllegalArgumentException;
 
                 throw new IllegalArgumentException("Max handlers must not be negative");
             }

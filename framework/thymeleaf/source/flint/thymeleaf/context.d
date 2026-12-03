@@ -24,8 +24,9 @@ module flint.thymeleaf.context;
 
 import core.atomic : MemoryOrder, atomicLoad, atomicStore;
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException;
-import flint.java.util : Locale, Set;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.locale : Locale;
+import flint.java.util.set : Set;
 import flint.thymeleaf.exceptions : TemplateProcessingException;
 import std.typecons : Nullable;
 

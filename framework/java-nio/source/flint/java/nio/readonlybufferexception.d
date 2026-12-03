@@ -32,7 +32,7 @@
  */
 module flint.java.nio.readonlybufferexception;
 
-import flint.java.lang : UnsupportedOperationException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
 @safe:
 

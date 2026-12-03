@@ -10,8 +10,14 @@ import flint.cache.annotation.operations : CacheOperationKind, CacheOperationMet
 import flint.cache.interceptor : AbstractFallbackCacheOperationSource, CacheableOperation,
     CacheEvictOperation, CacheOperation, CachePutOperation;
 import flint.engine.aot.descriptor : Descriptor, MemberDescriptorRef, MethodDescriptor;
-import flint.java.lang : IllegalArgumentException, JavaObject, NullPointerException, stringHashCode;
-import flint.java.util : ArrayList, Collection, LinkedHashSet, Set;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collection : Collection;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.set : Set;
 
 @safe:
 

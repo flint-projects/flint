@@ -29,7 +29,9 @@ import flint.jackson.databind.stddateformat : dateKeyText, writeJavaUtilDate;
 import flint.jackson.databind.introspect : BeanDescription, BeanPropertyDefinition, ScalarKind,
     ValueRoute, scalarKindOf;
 import flint.jackson.databind.node : JsonNode;
-import flint.java.util : ErasedList, RawCollection, RawMap;
+import flint.java.util.arraylist : ErasedList;
+import flint.java.util.rawcollection : RawCollection;
+import flint.java.util.rawmap : RawMap;
 
 @safe:
 
@@ -340,7 +342,7 @@ private string keyText(MapperConfig config, ref Any key)
         return key.get!string();
     if (auto o = key.asObject())
     {
-        import flint.java.util : Date;
+        import flint.java.util.date : Date;
 
         if (auto date = cast(Date) o)
             return dateKeyText(config, date);

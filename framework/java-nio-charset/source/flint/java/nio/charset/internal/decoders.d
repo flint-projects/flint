@@ -34,7 +34,7 @@
 /** The decoders of the six standard charsets. Not public API. */
 module flint.java.nio.charset.internal.decoders;
 
-import flint.java.lang : NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.nio.charbuffer : CharBuffer;
 import flint.java.nio.charset : Charset, StandardCharsets;

@@ -35,7 +35,7 @@ resolve until Flint has an engine host-name resolver), `createUnresolved`, the a
 module flint.java.net.inetsocketaddress;
 
 import flint.engine.aot.text : decimal;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.net.inetaddress : Inet6Address, InetAddress;
 import flint.java.net.internal.hostcase : equalsIgnoreCase, lowerRootHashCode;

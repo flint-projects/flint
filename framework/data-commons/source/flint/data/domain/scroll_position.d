@@ -6,8 +6,13 @@ module flint.data.domain.scroll_position;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, IndexOutOfBoundsException, JavaObject, Long;
-import flint.java.util : Collections, Map, RawMap;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.long_ : Long;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.util.collections : Collections;
+import flint.java.util.map : Map;
+import flint.java.util.rawmap : RawMap;
 import flint.java.util.function_ : IntFunction;
 
 @safe:

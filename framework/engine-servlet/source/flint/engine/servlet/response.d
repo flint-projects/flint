@@ -21,9 +21,12 @@ import flint.engine.web.fiber : FiberResponse, unknownLength;
 import flint.engine.web.stream : StreamField;
 import flint.jakarta.servlet : ServletOutputStream;
 import flint.jakarta.servlet.http : Cookie, HttpServletResponse;
-import flint.java.io : byteWriteEnd, IOException, PrintWriter, Writer;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
-import flint.java.util : Locale;
+import flint.java.io.ioexception : IOException;
+import flint.java.io.outputstream : byteWriteEnd;
+import flint.java.io.printwriter : PrintWriter;
+import flint.java.io.writer : Writer;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.util.locale : Locale;
 
 @safe:
 

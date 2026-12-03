@@ -7,8 +7,14 @@ module flint.data.repository_runtime;
 
 import flint.data.domain : Page, Pageable, Sort;
 import flint.data.repository : NoRepositoryBean, Repository;
-import flint.java.lang : ClassCastException, IllegalArgumentException, Iterable, NullPointerException;
-import flint.java.util : ArrayList, Iterator, List, Optional;
+import flint.java.lang.classcastexception : ClassCastException;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.optional : Optional;
 
 @safe:
 

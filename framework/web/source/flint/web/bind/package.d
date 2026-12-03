@@ -463,7 +463,7 @@ class MethodArgumentNotValidException : BindException, ErrorResponse
 
     private string validationMessage()
     {
-        import flint.java.lang : valueOf;
+        import flint.java.lang.string : valueOf;
 
         string text = "Validation failed ";
         if (parameter !is null)

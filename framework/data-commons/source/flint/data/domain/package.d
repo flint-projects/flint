@@ -22,8 +22,16 @@ $(UL
 module flint.data.domain;
 
 import flint.data.core : PropertyOwner, PropertyValue, propertySegment, TypedPropertyPath;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, Iterable, NullPointerException;
-import flint.java.util : ArrayList, Collections, Iterator, List, Map, Objects, Optional;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collections : Collections;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
+import flint.java.util.objects : Objects;
+import flint.java.util.optional : Optional;
 
 public import flint.data.domain.aggregate_root : AbstractAggregateRoot;
 public import flint.data.domain.auditor_aware : AuditorAware;
@@ -257,7 +265,7 @@ class Sort
         return result;
     }
 
-    import flint.java.lang : JavaObject;
+    import flint.java.lang.javaobject : JavaObject;
 
     mixin JavaObject;
 
@@ -577,7 +585,7 @@ class Sort
             return result;
         }
 
-        import flint.java.lang : JavaObject;
+        import flint.java.lang.javaobject : JavaObject;
 
         mixin JavaObject;
     }
@@ -723,21 +731,21 @@ final class Unpaged : Pageable
 
     override int getPageSize()
     {
-        import flint.java.lang : UnsupportedOperationException;
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
         throw new UnsupportedOperationException();
     }
 
     override int getPageNumber()
     {
-        import flint.java.lang : UnsupportedOperationException;
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
         throw new UnsupportedOperationException();
     }
 
     override long getOffset()
     {
-        import flint.java.lang : UnsupportedOperationException;
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
         throw new UnsupportedOperationException();
     }
@@ -751,7 +759,7 @@ final class Unpaged : Pageable
     {
         if (pageNumber == 0)
             return this;
-        import flint.java.lang : UnsupportedOperationException;
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
         throw new UnsupportedOperationException();
     }
@@ -774,7 +782,7 @@ final class Unpaged : Pageable
         return "Unpaged";
     }
 
-    import flint.java.lang : JavaObject;
+    import flint.java.lang.javaobject : JavaObject;
 
     mixin JavaObject;
 }
@@ -944,7 +952,7 @@ class PageRequest : AbstractPageRequest
                 long(getPageSize())) ~ ", sort: " ~ sort.toString() ~ "]";
     }
 
-    import flint.java.lang : JavaObject;
+    import flint.java.lang.javaobject : JavaObject;
 
     mixin JavaObject;
 }
@@ -1222,7 +1230,7 @@ class SliceImpl(T) : Chunk!T
         return "Slice " ~ decimal(long(getNumber())) ~ " containing " ~ contentType ~ " instances";
     }
 
-    import flint.java.lang : JavaObject;
+    import flint.java.lang.javaobject : JavaObject;
 
     mixin JavaObject;
 }
@@ -1308,7 +1316,7 @@ class PageImpl(T) : Chunk!T, Page!T
                 long(getTotalPages())) ~ " containing " ~ contentType ~ " instances";
     }
 
-    import flint.java.lang : JavaObject;
+    import flint.java.lang.javaobject : JavaObject;
 
     mixin JavaObject;
 }

@@ -11,7 +11,10 @@ import flint.aop : ClassFilter, MethodMatcher, Pointcut;
 import flint.engine.aot.descriptor : Descriptor;
 import flint.engine.aot.objects : objectToHash, objectToString;
 import flint.java.classref : ClassRef;
-import flint.java.lang : IllegalArgumentException, JavaObject, NullPointerException, stringHashCode;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
 
 @safe:
 

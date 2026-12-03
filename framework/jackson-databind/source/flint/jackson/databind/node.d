@@ -21,7 +21,9 @@ import flint.jackson.core : JsonGenerator, JsonParser, JsonPointer, JsonToken, O
 import flint.jackson.core.json : JsonFactory;
 import flint.jackson.core.util : ByteArrayBuilder, DefaultPrettyPrinter;
 import flint.jackson.databind.exc : DatabindException;
-import flint.java.util : ArrayList, Collections, List;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collections : Collections;
+import flint.java.util.list : List;
 import flint.serde.java_number : javaDoubleString, javaFloatString;
 
 @safe:
@@ -305,7 +307,7 @@ abstract class JsonNode
 
     private JsonNode followPointer(ref JsonPointer remaining)
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         JsonNode node = this;
         while (true)
@@ -375,7 +377,7 @@ abstract class JsonNode
     pragma(inline, false) private static void reportRequiredCastFailure(JsonNode node, string target,
             string file = __FILE__, size_t line = __LINE__)
     {
-        import flint.java.lang : ClassCastException;
+        import flint.java.lang.classcastexception : ClassCastException;
 
         throw new ClassCastException("class " ~ typeid(node).name ~ " cannot be cast to class " ~ target,
                 null, file, line);
@@ -865,7 +867,7 @@ final class ObjectNode : ContainerNode
 
     private void checkFindProperty(string propertyName)
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         if (propertyName is null && keys.length != 0)
             throw new NullPointerException("Property name is null");
@@ -1193,7 +1195,7 @@ final class ArrayNode : ContainerNode
     JsonNode set(int index, JsonNode value)
     {
         import flint.engine.aot.text : decimal;
-        import flint.java.lang : IndexOutOfBoundsException;
+        import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 
         if (index < 0 || index >= elements.length)
             throw new IndexOutOfBoundsException(

@@ -29,7 +29,8 @@
  */
 module flint.java.nio.charset.coderresult;
 
-import flint.java.lang : IllegalArgumentException, UnsupportedOperationException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.bufferoverflowexception : BufferOverflowException;
 import flint.java.nio.bufferunderflowexception : BufferUnderflowException;
 import flint.java.nio.charset.malformedinputexception : MalformedInputException;

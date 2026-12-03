@@ -28,8 +28,10 @@ import flint.engine.aot.descriptor : DescriptorTable, PropertyDescriptor;
 import flint.expression : AccessException, EvaluationContext, PropertyAccessor, TypeConverter, TypedValue;
 import flint.expression.spel : SpelEvaluationException, SpelMessage;
 import flint.expression.spel.context : EvaluationContextAccess, descriptorProperty, propertyTargetType;
-import flint.java.lang : IllegalArgumentException, NullPointerException;
-import flint.java.util : ArrayList, List;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.list : List;
 import flint.java.util.function_ : Supplier;
 import std.typecons : Rebindable;
 

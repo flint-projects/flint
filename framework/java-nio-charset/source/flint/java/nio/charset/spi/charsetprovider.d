@@ -31,7 +31,7 @@
 module flint.java.nio.charset.spi.charsetprovider;
 
 import flint.java.nio.charset : Charset;
-import flint.java.util : Iterator;
+import flint.java.util.iterator : Iterator;
 
 @safe:
 

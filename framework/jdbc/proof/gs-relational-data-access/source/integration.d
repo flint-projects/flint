@@ -9,7 +9,7 @@ module integration;
 import flint.dao : EmptyResultDataAccessException;
 import flint.engine.aot.any : Any;
 import flint.engine.jdbc : FlintDataSource;
-import flint.java.util : HashMap;
+import flint.java.util.hashmap : HashMap;
 import flint.jdbc.core : BeanPropertyRowMapper, JdbcTemplate;
 import flint.jdbc.core.namedparam : BeanPropertySqlParameterSource, MapSqlParameterSource, NamedParameterJdbcTemplate;
 import flint.jdbc.core.simple : SimpleJdbcInsert;

@@ -23,7 +23,8 @@
 module flint.micrometer.core.instrument.simple;
 
 import core.atomic : atomicLoad, atomicOp, cas;
-import flint.java.lang : Iterable, NullPointerException;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.util.concurrent : TimeUnit, toNanos;
 import flint.java.util.function_.intsupplier : IntSupplier;
 import flint.java.util.function_.longsupplier : LongSupplier;
@@ -251,7 +252,8 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang : IllegalStateException, Runnable;
+    import flint.java.lang.runnable : Runnable;
+    import flint.java.lang.runtimeexception : IllegalStateException;
     import flint.micrometer.core.instrument : MockClock, Tags;
     import std.exception : assertThrown;
 
@@ -290,7 +292,7 @@ unittest
 
 version (unittest)
 {
-    import flint.java.lang : Runnable;
+    import flint.java.lang.runnable : Runnable;
     import flint.micrometer.core.instrument : MockClock;
 
     private final class AdvanceClock : Runnable
@@ -313,7 +315,7 @@ version (unittest)
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang : IllegalStateException;
+    import flint.java.lang.runtimeexception : IllegalStateException;
     import flint.java.util.function_ : DoubleSupplier;
     import flint.micrometer.core.instrument : Tags;
     import std.exception : assertThrown;
@@ -415,7 +417,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang : IllegalStateException;
+    import flint.java.lang.runtimeexception : IllegalStateException;
     import flint.java.util.concurrent.callable : Callable;
     import flint.micrometer.core.instrument : Tags;
     import std.exception : assertThrown;
@@ -458,7 +460,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang : IllegalStateException;
+    import flint.java.lang.runtimeexception : IllegalStateException;
     import flint.java.util.function_ : Supplier;
     import flint.micrometer.core.instrument : Tags;
     import std.exception : assertThrown;
@@ -503,7 +505,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang : IllegalStateException;
+    import flint.java.lang.runtimeexception : IllegalStateException;
     import flint.micrometer.core.instrument : Tags;
 
     static void delegate() @safe wrapAdvance(Timer timer, MockClock clock)
@@ -551,7 +553,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang : IllegalStateException;
+    import flint.java.lang.runtimeexception : IllegalStateException;
     import flint.java.util.concurrent.callable : Callable;
     import flint.java.util.function_ : Supplier;
     import flint.micrometer.core.instrument : Tags;

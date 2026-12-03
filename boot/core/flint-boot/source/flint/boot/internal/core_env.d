@@ -11,7 +11,7 @@
 module flint.boot.internal.core_env;
 
 import flint.core : NameMap;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

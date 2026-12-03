@@ -63,7 +63,7 @@
 // Modified by the Flint authors.
 module flint.java.time.zone.zoneoffsettransitionrule;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.time : DayOfWeek, LocalDate, LocalDateTime, LocalTime, Month, ZoneOffset;
 import std.typecons : Nullable;
 

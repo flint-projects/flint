@@ -27,7 +27,8 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/java/security/MessageDigest.java.
 module flint.java.security.messagedigest;
 
-import flint.java.lang : IllegalArgumentException, IndexOutOfBoundsException;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.security.digestexception : DigestException;
 import flint.java.security.ffi.digest : DigestAlgorithm, DigestStatus, NativeDigest;
 import flint.java.security.messagedigestspi : MessageDigestSpi;

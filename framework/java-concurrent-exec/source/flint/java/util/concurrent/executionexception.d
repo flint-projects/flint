@@ -2,7 +2,8 @@
 /// Java SE 21 ExecutionException, implemented from the public contract.
 module flint.java.util.concurrent.executionexception;
 
-import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
+    RuntimeException, javaToString;
 
 @safe:
 

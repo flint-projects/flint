@@ -429,7 +429,7 @@ class BitSet
 
     pragma(inline, false) private static void rejectNullSet() pure
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         throw new NullPointerException();
     }
@@ -453,14 +453,14 @@ class BitSet
 
     pragma(inline, false) private static void rejectIndex(int index, string label) pure
     {
-        import flint.java.lang : Integer;
+        import flint.java.lang.integer : Integer;
 
         rejectBounds(label ~ Integer.toString(index));
     }
 
     pragma(inline, false) private static void rejectRange(int fromIndex, int toIndex) pure
     {
-        import flint.java.lang : Integer;
+        import flint.java.lang.integer : Integer;
 
         if (fromIndex < 0)
             rejectIndex(fromIndex, "fromIndex < 0: ");
@@ -471,7 +471,7 @@ class BitSet
 
     pragma(inline, false) private static void rejectBounds(string message) pure
     {
-        import flint.java.lang : IndexOutOfBoundsException;
+        import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 
         throw new IndexOutOfBoundsException(message);
     }

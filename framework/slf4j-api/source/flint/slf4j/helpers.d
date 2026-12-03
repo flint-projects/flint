@@ -34,7 +34,7 @@
 module flint.slf4j.helpers;
 
 import flint.engine.aot.any : Any;
-import flint.java.util : Map;
+import flint.java.util.map : Map;
 import flint.slf4j : ILoggerFactory, IMarkerFactory, Logger, Marker;
 import flint.slf4j.event : Level;
 import flint.slf4j.spi : MDCAdapter;
@@ -223,7 +223,7 @@ struct MessageFormatter
     private static string renderObject(Object o)
     {
         import flint.engine.aot.objects : objectToString;
-        import flint.java.lang : javaToString;
+        import flint.java.lang.runtimeexception : javaToString;
 
         if (auto t = cast(Throwable) o)
             return javaToString(t);
@@ -348,7 +348,7 @@ final class NormalizedParameters
     /// A copy of the arguments without the last one.
     static Any[] trimmedCopy(scope Any[] argArray)
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         if (argArray.length == 0)
             throw new IllegalStateException("non-sensical empty or null argument array");
@@ -376,7 +376,7 @@ class BasicMarker : Marker
     /// A marker named `name`; null is rejected.
     this(string name)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (name is null)
             throw new IllegalArgumentException("A marker name cannot be null");
@@ -392,7 +392,7 @@ class BasicMarker : Marker
     /// Add a reference to another Marker.
     void add(Marker reference)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (reference is null)
             throw new IllegalArgumentException("A null value cannot be added to a Marker as reference.");
@@ -430,7 +430,7 @@ class BasicMarker : Marker
     /// Whether this marker is `other` or references it, directly or transitively.
     bool contains(Marker other)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (other is null)
             throw new IllegalArgumentException("Other cannot be null");
@@ -445,7 +445,7 @@ class BasicMarker : Marker
     /// Whether this marker, or one it references, is named `name`.
     bool contains(string name)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (name is null)
             throw new IllegalArgumentException("Other cannot be null");
@@ -499,7 +499,7 @@ class BasicMarkerFactory : IMarkerFactory
     /// Manufacture a `BasicMarker` instance by name. If the instance has been created earlier, return the previously created instance.
     Marker getMarker(string name)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (name is null)
             throw new IllegalArgumentException("Marker name cannot be null");

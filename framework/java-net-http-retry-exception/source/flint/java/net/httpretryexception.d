@@ -29,7 +29,7 @@
 /** Thrown to indicate that a HTTP request needs to be retried. */
 module flint.java.net.httpretryexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

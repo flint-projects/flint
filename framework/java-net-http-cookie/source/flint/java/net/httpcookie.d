@@ -32,9 +32,11 @@
 module flint.java.net.httpcookie;
 
 import flint.engine.aot.clock : currentTimeMillis;
-import flint.java.lang : IllegalArgumentException, stringHashCode;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.util : ArrayList, List;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.list : List;
 import std.typecons : Nullable;
 
 @safe:

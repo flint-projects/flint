@@ -1,7 +1,7 @@
 /// Clean-room Java SE 21 temporal field bounds (R1, R8 and R11).
 module flint.java.time.temporal.valuerange;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

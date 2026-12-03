@@ -27,7 +27,7 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/java/security/GeneralSecurityException.java.
 module flint.java.security.generalsecurityexception;
 
-import flint.java.lang : javaToString;
+import flint.java.lang.runtimeexception : javaToString;
 
 @safe:
 

@@ -11,7 +11,8 @@
 module flint.boot.health.contributor;
 
 import flint.engine.aot.any : Any;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 
 @safe:
 
@@ -60,7 +61,7 @@ final class Status
     /// `code` with `description`.
     this(string code, string description)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (code is null)
             throw new IllegalArgumentException("'code' must not be null");
@@ -298,7 +299,7 @@ interface CompositeHealthContributor : HealthContributor
     static CompositeHealthContributor fromMap(V)(Map!(string, V) map,
             scope HealthContributor delegate(V) @safe valueAdapter)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (map is null)
             throw new IllegalArgumentException("'map' must not be null");

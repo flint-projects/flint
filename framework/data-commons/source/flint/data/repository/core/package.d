@@ -36,7 +36,8 @@ interface EntityInformation(T, ID) : EntityMetadata!T
     {
         IdentifierType getRequiredId(EntityType entity)
         {
-            import flint.java.lang : IllegalArgumentException, valueOf;
+            import flint.java.lang.runtimeexception : IllegalArgumentException;
+            import flint.java.lang.string : valueOf;
 
             static if (is(typeof(entity is null)))
             {

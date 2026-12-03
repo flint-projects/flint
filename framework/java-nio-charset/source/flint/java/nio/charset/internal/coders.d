@@ -32,7 +32,7 @@
 /** Helpers shared by `CharsetDecoder` and `CharsetEncoder`. Not public API. */
 module flint.java.nio.charset.internal.coders;
 
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.nio.charbuffer : CharBuffer;
 import flint.java.nio.charset.coderresult : CoderResult;

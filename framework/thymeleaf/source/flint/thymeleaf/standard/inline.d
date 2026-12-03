@@ -19,7 +19,7 @@
  */
 module flint.thymeleaf.standard.inline;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

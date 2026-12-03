@@ -35,7 +35,7 @@
 module flint.slf4j;
 
 import flint.engine.aot.any : Any;
-import flint.java.util : Map;
+import flint.java.util.map : Map;
 import flint.slf4j.event : Level;
 import flint.slf4j.spi : DefaultLoggingEventBuilder, LoggingEventBuilder, MDCAdapter,
     NOPLoggingEventBuilder, SLF4JServiceProvider;
@@ -653,7 +653,7 @@ final class MDC
 
     private static void checkKey(string key)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (key is null)
             throw new IllegalArgumentException("key parameter cannot be null");

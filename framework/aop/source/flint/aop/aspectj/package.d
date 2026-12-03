@@ -15,7 +15,7 @@ import flint.aop.framework : AopConfigException;
 import flint.core : Ordered;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

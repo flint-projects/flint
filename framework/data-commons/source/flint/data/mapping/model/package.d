@@ -21,8 +21,17 @@ import flint.engine.aot.descriptor : ConstructorDescriptor, Descriptor, Descript
     MergedAnnotation, PropertyDescriptor, findMergedAnnotation = findAnnotation;
 import flint.engine.aot.objects : statelessInstance;
 import flint.java.classref : ClassRef, classOf;
-import flint.java.lang : IllegalArgumentException, Iterable, NullPointerException;
-import flint.java.util : ArrayList, Collections, Comparator, HashMap, Iterator, List, Map, Objects;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collections : Collections;
+import flint.java.util.comparator : Comparator;
+import flint.java.util.hashmap : HashMap;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
+import flint.java.util.objects : Objects;
 import flint.util : StringUtils;
 import std.typecons : Nullable;
 

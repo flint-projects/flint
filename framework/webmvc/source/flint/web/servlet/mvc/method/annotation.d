@@ -30,7 +30,7 @@ import flint.http.converter : HttpMessageConverter, HttpMessageNotReadableExcept
 import flint.http.server : ServletServerHttpRequest, ServletServerHttpResponse;
 import flint.jakarta.servlet : ServletRequest, ServletResponse;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.util : MimeTypeUtils;
 import flint.web : ErrorResponse, HttpMediaTypeNotAcceptableException, HttpMediaTypeNotSupportedException;
 import flint.web.accept : ContentNegotiationManager;

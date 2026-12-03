@@ -23,9 +23,14 @@ module flint.jdbc.core.simple;
 import flint.dao : InvalidDataAccessApiUsageException;
 import flint.dao.support : DataAccessUtils;
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.sql : ResultSet;
-import flint.java.util : ArrayList, LinkedHashSet, List, Map, Optional, Set;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
+import flint.java.util.optional : Optional;
+import flint.java.util.set : Set;
 import flint.javax.sql : DataSource;
 import flint.jdbc.core : ColumnMapRowMapper, JdbcOperations, JdbcTemplate, PreparedStatementCreator,
     PreparedStatementCreatorFactory, ResultSetExtractor, ResultSetReader,
@@ -1144,7 +1149,7 @@ abstract class AbstractJdbcInsert
         {
             import flint.dao : InvalidDataAccessResourceUsageException;
             import flint.dao.support : DataAccessUtils;
-            import flint.java.util : LinkedHashMap;
+            import flint.java.util.linkedhashmap : LinkedHashMap;
             import flint.jdbc.core : ArgumentPreparedStatementSetter;
 
             if (!tableMetaDataContext.isGetGeneratedKeysSimulated())

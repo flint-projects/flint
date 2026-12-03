@@ -5,9 +5,15 @@
 module flint.data.domain.window;
 
 import flint.data.domain.scroll_position : ScrollPosition;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, IndexOutOfBoundsException,
-    Iterable, JavaObject;
-import flint.java.util : ArrayList, Iterator, List, NoSuchElementException, Objects;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.objects : Objects;
 import flint.java.util.function_ : Function, IntFunction;
 
 @safe:

@@ -6,9 +6,9 @@ rejected by name rather than silently formatted with the wrong symbols.
 +/
 module flint.java.text.decimalformatsymbols;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.text.internal.decimalformatsymbols : DecimalSymbolData, decimalSymbolData;
-import flint.java.util : Locale;
+import flint.java.util.locale : Locale;
 
 @safe:
 

@@ -15,7 +15,7 @@ import flint.engine.aot.bean : BeanFactory;
 import flint.engine.aot.descriptor : DescriptorTable;
 import flint.engine.servlet : ServletEngine, ServletEngineOptions;
 import flint.http.converter.json : JacksonJsonHttpMessageConverter;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.web.servlet : DispatcherServlet;
 import flint.web.servlet.config.annotation : WebMvcConfigurationSupport;
 import flint.web.servlet.mvc.method.aot : exceptionHandlersOf, handlerDescriptorsOf, requestMappingsOf;

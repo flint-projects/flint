@@ -1,7 +1,7 @@
 module flint.java.util.locale;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.util.set : Set;
 import std.typecons : Nullable;
 
@@ -279,7 +279,7 @@ struct Locale
     /// Java's `hashCode` over the base fields and the canonical extension ID.
     int hashCode() const pure nothrow @nogc
     {
-        import flint.java.lang : stringHashCode;
+        import flint.java.lang.string : stringHashCode;
 
         int hash = stringHashCode(language);
         hash = 31 * hash + stringHashCode(script);

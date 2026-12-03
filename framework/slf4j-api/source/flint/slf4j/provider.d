@@ -9,7 +9,8 @@ module flint.slf4j.provider;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.aot.any : Any;
 import flint.engine.reactor.local : FiberLocal;
-import flint.java.util : HashMap, Map;
+import flint.java.util.hashmap : HashMap;
+import flint.java.util.map : Map;
 import flint.slf4j : ILoggerFactory, IMarkerFactory, Logger, Marker;
 import flint.slf4j.event : DefaultLoggingEvent, Level, LoggingEvent;
 import flint.slf4j.helpers : AbstractLogger, BasicMarkerFactory, MessageFormatter;
@@ -308,7 +309,7 @@ struct FlintLogAppender
     /// event's key-value pairs (MDC entries arrive as `mdc.<key>`) and the throwable as Java prints it.
     static void append(LoggingEvent event)
     {
-        import flint.java.lang : javaToString;
+        import flint.java.lang.runtimeexception : javaToString;
         import flint.log : Field;
         import flint.slf4j.event : toInt;
 
@@ -402,7 +403,7 @@ final class FiberMDCAdapter : MDCAdapter
 
     private static void replace(MdcContext next)
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         const error = mdcLocal.set(next);
         if (error.code)

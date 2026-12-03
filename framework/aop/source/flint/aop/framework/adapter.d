@@ -15,7 +15,7 @@ import flint.aopalliance.aop : Advice;
 import flint.aopalliance.intercept : MethodInterceptor, MethodInvocation;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectToString;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

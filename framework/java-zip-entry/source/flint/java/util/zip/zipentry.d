@@ -32,7 +32,9 @@
 
 module flint.java.util.zip.zipentry;
 
-import flint.java.lang : IllegalArgumentException, NullPointerException, stringHashCode;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
 import flint.java.nio.file.attribute.filetime : FileTime;
 import flint.java.time : DateTimeException, Instant, LocalDateTime, ZoneId, ZonedDateTime;
 import flint.java.util.concurrent : TimeUnit, toMillis;

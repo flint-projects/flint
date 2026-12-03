@@ -108,7 +108,7 @@ class JacksonJsonHttpMessageConverter : AbstractHttpMessageConverter
 
     protected override void writeInternal(Any value, HttpOutputMessage outputMessage)
     {
-        import flint.java.io : IOException;
+        import flint.java.io.ioexception : IOException;
 
         if (value.holds!ProblemDetail)
         {

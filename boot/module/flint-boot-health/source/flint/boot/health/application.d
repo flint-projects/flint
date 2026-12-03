@@ -24,7 +24,7 @@ class AvailabilityStateHealthIndicator(S) : AbstractHealthIndicator if (isAvaila
     this(ApplicationAvailability applicationAvailability, void delegate(StatusMappings) @safe mappings)
     {
         import flint.engine.aot.text : enumName;
-        import flint.java.lang : IllegalArgumentException, IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
         import std.traits : EnumMembers;
 
         if (applicationAvailability is null)
@@ -44,7 +44,7 @@ class AvailabilityStateHealthIndicator(S) : AbstractHealthIndicator if (isAvaila
     protected override void doHealthCheck(Health.Builder builder)
     {
         import flint.engine.aot.text : enumName;
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         const state = getState(applicationAvailability);
         auto status = state in statusMappings ? statusMappings[state] : defaultStatus;

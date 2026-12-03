@@ -23,8 +23,8 @@ module flint.boot.context.properties.bind;
 
 import flint.boot.context.properties.source : ConfigurationProperty, ConfigurationPropertyName,
     ConfigurationPropertySource, ConfigurationPropertySources;
-import flint.java.lang : IllegalStateException, RuntimeException;
-import flint.java.util : NoSuchElementException;
+import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.descriptors : buildElements, buildEntries, isListLike, isMapLike;
 import flint.beans.factory.config : ConfigurationPropertiesBinder;
 import flint.engine.aot.any : Any;
@@ -731,7 +731,7 @@ private:
     bool bindIntoExistingMap(ConfigurationPropertyName name, const Descriptor mapType,
             ref const PropertyDescriptor property, ref Any target, const Descriptor ownerType)
     {
-        import flint.java.util : RawMap;
+        import flint.java.util.rawmap : RawMap;
 
         if (target.isNull())
             target = create(name.getParent(), ownerType);

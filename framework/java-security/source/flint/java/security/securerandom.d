@@ -27,7 +27,7 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/java/security/SecureRandom.java.
 module flint.java.security.securerandom;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.security.ffi.random : NativeRandom, RandomStatus;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.providerexception : ProviderException;

@@ -27,9 +27,13 @@ module flint.transaction.support;
 
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
 import flint.engine.reactor.local : FiberLocal;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException,
-    javaToString, stringHashCode;
-import flint.java.util : ArrayList, Collection, Collections, List;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
+    RuntimeException, javaToString;
+import flint.java.lang.string : stringHashCode;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collection : Collection;
+import flint.java.util.collections : Collections;
+import flint.java.util.list : List;
 import flint.slf4j : Logger, LoggerFactory;
 import flint.transaction : ConfigurableTransactionManager, IllegalTransactionStateException,
     InvalidTimeoutException, NestedTransactionNotSupportedException,
@@ -1044,7 +1048,7 @@ default values (`PROPAGATION_REQUIRED`, `ISOLATION_DEFAULT`, `TIMEOUT_DEFAULT`, 
 +/
 class DefaultTransactionDefinition : TransactionDefinition
 {
-    import flint.java.lang : JavaObject;
+    import flint.java.lang.javaobject : JavaObject;
 
     /// Prefix for the propagation constant names.
     enum string PREFIX_PROPAGATION = "PROPAGATION_";

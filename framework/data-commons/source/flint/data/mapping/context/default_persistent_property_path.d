@@ -8,8 +8,13 @@ import flint.core.convert.converter : Converter;
 import flint.data.core : TypeInformation;
 import flint.data.mapping : PersistentProperty, PersistentPropertyPath;
 import flint.data.mapping.model.abstract_persistent_property : AbstractPersistentProperty;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, Iterable, JavaObject;
-import flint.java.util : ArrayList, Iterator, List, Objects;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.objects : Objects;
 import flint.util : StringUtils;
 
 @safe:

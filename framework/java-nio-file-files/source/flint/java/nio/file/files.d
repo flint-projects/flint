@@ -32,8 +32,9 @@
 
 module flint.java.nio.file.files;
 
-import flint.java.io : IOException;
-import flint.java.lang : NullPointerException, UnsupportedOperationException;
+import flint.java.io.ioexception : IOException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.file.attribute.filetime : FileTime;
 import flint.java.nio.file.linkoption : LinkOption;
 import flint.java.nio.file.path : Path;

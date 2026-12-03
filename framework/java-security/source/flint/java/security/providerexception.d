@@ -27,7 +27,7 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/java/security/ProviderException.java.
 module flint.java.security.providerexception;
 
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 

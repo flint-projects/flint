@@ -33,7 +33,7 @@
 module flint.java.math.bigdecimal;
 
 import flint.engine.aot.text : tryParseDouble, tryParseFloat;
-import flint.java.lang : NumberFormatException;
+import flint.java.lang.numberformatexception : NumberFormatException;
 import flint.java.lang.number : Number;
 import flint.java.math.biginteger : BigInteger;
 import flint.java.math.internal.decimalcoefficient : materializeCoefficient;

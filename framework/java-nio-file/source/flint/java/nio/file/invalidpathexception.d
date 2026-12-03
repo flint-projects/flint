@@ -27,7 +27,8 @@
 // Modified by the Flint authors.
 module flint.java.nio.file.invalidpathexception;
 
-import flint.java.lang : IllegalArgumentException, Integer;
+import flint.java.lang.integer : Integer;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

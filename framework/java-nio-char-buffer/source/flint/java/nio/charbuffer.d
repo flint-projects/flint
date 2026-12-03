@@ -33,8 +33,12 @@ module flint.java.nio.charbuffer;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : Comparable, IllegalArgumentException, IndexOutOfBoundsException,
-    JavaObject, NullPointerException, UnsupportedOperationException;
+import flint.java.lang.comparable : Comparable;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.buffer : Buffer, arraySize, boundMessage, checkFromToIndex, checkIndex, checkRange;
 import flint.java.nio.bufferoverflowexception : BufferOverflowException;
 import flint.java.nio.bufferunderflowexception : BufferUnderflowException;

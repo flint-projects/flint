@@ -4,7 +4,7 @@
 // Modified by the Flint authors.
 module flint.data.domain.auditor_aware;
 
-import flint.java.util : Optional;
+import flint.java.util.optional : Optional;
 
 @safe:
 

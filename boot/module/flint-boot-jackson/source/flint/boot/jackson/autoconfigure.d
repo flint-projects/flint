@@ -23,9 +23,10 @@ import flint.context : ApplicationContext;
 import flint.context.annotation : Bean, Primary, Scope;
 import flint.engine.aot.name : typeNameOf;
 import flint.jackson.databind : ConstructorDetector, JsonMapper, PropertyNamingStrategies, PropertyNamingStrategy;
-import flint.java.lang : IllegalStateException;
-import flint.java.util : Optional;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.util.optional : Optional;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 import flint.jackson.annotation : JsonAutoDetect, JsonInclude, PropertyAccessor;
 import flint.jackson.core : StreamReadFeature, StreamWriteFeature;
 import flint.jackson.core.json : JsonReadFeature, JsonWriteFeature;
@@ -469,7 +470,7 @@ final class StandardJsonMapperBuilderCustomizer : JsonMapperBuilderCustomizer
 /// digits only, ignoring case (`indent-output` and `INDENT_OUTPUT` are `INDENT_OUTPUT`).
 F featureNamed(F)(string name) if (is(F == enum))
 {
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
     import std.ascii : isAlphaNum, toLower;
 
     static string canonical(string text) pure nothrow

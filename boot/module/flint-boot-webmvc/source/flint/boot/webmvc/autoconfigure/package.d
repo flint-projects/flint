@@ -25,8 +25,9 @@ import flint.validation : Validator;
 import flint.web.servlet : DispatcherServlet, HandlerExceptionResolver, ViewResolver;
 import flint.web.servlet.config.annotation : WebMvcConfigurationSupport, WebMvcConfigurer;
 import core.time : Duration;
-import flint.java.util : Optional;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.util.optional : Optional;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 
 @safe:
 
@@ -528,7 +529,7 @@ final class WebMvcAutoConfiguration
             ViewResolver[] viewResolvers, JsonMapper[] jsonMappers, Validator[] validators,
             WebMvcEndpointHandlerMapping[] endpointMappings)
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         auto generic = cast(GenericApplicationContext) context;
         if (generic is null)
@@ -575,7 +576,7 @@ final class WebMvcAutoConfiguration
         import flint.boot.autoconfigure.web : WebProperties;
         import flint.engine.aot.any : Any;
         import flint.engine.aot.descriptor : descriptorOf;
-        import flint.java.util : LinkedHashMap;
+        import flint.java.util.linkedhashmap : LinkedHashMap;
         import flint.web.servlet.mvc.method.aot : exceptionHandlersOf, handlerDescriptorsOf, requestMappingsOf;
 
         auto names = context.getBeanFactory().getBeanNamesForTypeErased(typeNameOf!BasicErrorController);
@@ -608,7 +609,7 @@ final class WebMvcAutoConfiguration
         import flint.context : MessageSourceResolvable;
         import flint.context.support : DefaultMessageSourceResolvable;
         import flint.engine.aot.descriptor : descriptorOf;
-        import flint.java.util : ArrayList;
+        import flint.java.util.arraylist : ArrayList;
         import flint.validation : FieldError, ObjectError;
 
         descriptors.add(descriptorOf!(ArrayList!MessageSourceResolvable)());
@@ -625,7 +626,7 @@ final class WebMvcAutoConfiguration
     {
         import flint.boot.actuate.endpoint.web : Link;
         import flint.engine.aot.descriptor : descriptorOf;
-        import flint.java.util : LinkedHashMap;
+        import flint.java.util.linkedhashmap : LinkedHashMap;
 
         endpointMapping.contribute((name, handler) {
             context.getBeanFactory().registerSingleton(name, handler);

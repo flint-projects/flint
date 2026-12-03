@@ -21,7 +21,9 @@
 /// R1 implementation leaf. Applications use the canonical distribution module.
 module flint.micrometer.core.instrument.distribution.snapshots;
 
-import flint.java.lang : Double, JavaObject, Long;
+import flint.java.lang.double_ : Double;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.long_ : Long;
 import flint.java.util.concurrent : TimeUnit, toNanos;
 
 @safe:

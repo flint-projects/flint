@@ -16,7 +16,7 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.mapping : HandlerMapping;
 import flint.http : HttpStatusCode, ResponseEntity;
 import flint.jakarta.servlet.http : HttpServletRequest;
-import flint.java.util : LinkedHashMap;
+import flint.java.util.linkedhashmap : LinkedHashMap;
 import flint.web.bind.annotation : RequestMapping, ResponseBody;
 
 // The handler methods' mapping: paths, methods and media types are set per endpoint at runtime.

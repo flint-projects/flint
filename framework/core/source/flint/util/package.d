@@ -46,13 +46,32 @@ module flint.util;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectEquals, objectToString;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, IndexOutOfBoundsException,
-    NullPointerException, NumberFormatException, RuntimeException, UnsupportedOperationException,
-    javaHashCode, valueOf;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.numberformatexception : NumberFormatException;
+import flint.java.lang.objectmethods : javaHashCode;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.string : valueOf;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.charset : Charset, UnsupportedCharsetException;
-import flint.java.util : ArrayList, Arrays, Collection, Collections, Comparator, HashMap, HashSet,
-    Iterator, LinkedHashMap, LinkedHashSet, List, Map, MapEntry, NoSuchElementException, Optional,
-    RawCollection, RawMap, Set, stableSort;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.arrays : Arrays;
+import flint.java.util.collection : Collection;
+import flint.java.util.collections : Collections;
+import flint.java.util.comparator : Comparator, stableSort;
+import flint.java.util.hashmap : HashMap;
+import flint.java.util.hashset : HashSet;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
+import flint.java.util.mapentry : MapEntry;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.optional : Optional;
+import flint.java.util.rawcollection : RawCollection;
+import flint.java.util.rawmap : RawMap;
+import flint.java.util.set : Set;
 import flint.java.util.function_ : Supplier;
 public import flint.util.stream_utils : StreamUtils;
 

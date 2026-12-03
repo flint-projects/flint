@@ -13,7 +13,7 @@ import flint.engine.aot.bean : BeanFactory;
 import flint.engine.aot.descriptor : Descriptor, MergedAnnotation, MethodDescriptor, TypeKind;
 import flint.engine.aot.proxy : AdviceChain, Invocation, adviceChain;
 import flint.engine.jdbc : FlintDataSource;
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 import flint.jdbc.core : JdbcTemplate;
 import flint.jdbc.datasource : DataSourceTransactionManager;
 import flint.transaction.annotation : Transactional;

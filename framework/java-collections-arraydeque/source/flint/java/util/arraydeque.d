@@ -27,9 +27,15 @@
 // Modified by the Flint authors.
 module flint.java.util.arraydeque;
 
-import flint.java.lang : IllegalStateException, NullPointerException, javaEquals;
-import flint.java.util : AbstractCollection, Collection, ConcurrentModificationException, Iterator,
-    NoSuchElementException, Objects;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.objectmethods : javaEquals;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.util.abstractcollection : AbstractCollection;
+import flint.java.util.collection : Collection;
+import flint.java.util.concurrentmodificationexception : ConcurrentModificationException;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.objects : Objects;
 import flint.java.util.deque : Deque;
 
 @safe:

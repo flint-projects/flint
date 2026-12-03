@@ -32,7 +32,7 @@
  */
 module flint.java.nio.bufferoverflowexception;
 
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 

@@ -15,7 +15,7 @@ module flint.web.cors;
 import flint.http : HttpHeaders, HttpMethod, HttpStatus;
 import flint.http.server : ServletServerHttpRequest, ServletServerHttpResponse;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.web.util.pattern : PathPattern, PathPatternParser;
 import std.typecons : Nullable, nullable;
 

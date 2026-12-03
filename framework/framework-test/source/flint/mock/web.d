@@ -18,12 +18,16 @@ import flint.http : HttpHeaders, MediaType;
 import flint.jakarta.servlet : DispatcherType, Filter, FilterRegistration, RequestDispatcher,
     Servlet, ServletContext, ServletInputStream, ServletOutputStream, ServletRegistration;
 import flint.jakarta.servlet.http : Cookie, HttpServletRequest, HttpServletResponse;
-import flint.java.io : byteWriteEnd, PrintWriter, Writer;
+import flint.java.io.outputstream : byteWriteEnd;
+import flint.java.io.printwriter : PrintWriter;
+import flint.java.io.writer : Writer;
 import flint.java.io.unsupportedencodingexception : UnsupportedEncodingException;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, NullPointerException,
-    NumberFormatException, UnsupportedOperationException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.numberformatexception : NumberFormatException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.charset : Charset;
-import flint.java.util : Locale;
+import flint.java.util.locale : Locale;
 import flint.test.web.servlet.form : decodeText;
 import flint.util : StringUtils;
 import std.typecons : Nullable;
@@ -612,7 +616,7 @@ class MockHttpServletRequest : HttpServletRequest
     /// Replaces the preferred locales; at least one is required.
     void setPreferredLocales(Locale[] locales)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (locales.length == 0)
             throw new IllegalArgumentException("Locale list must not be empty");

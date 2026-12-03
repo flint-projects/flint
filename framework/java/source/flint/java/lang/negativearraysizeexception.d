@@ -31,7 +31,7 @@
  */
 module flint.java.lang.negativearraysizeexception;
 
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 

@@ -13,8 +13,11 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : ConstructorDescriptor;
 import flint.engine.aot.objects : statelessInstance;
 import flint.java.classref : ClassRef;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException;
-import flint.java.util : ArrayList, Collections, List, Map;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collections : Collections;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 
 @safe:
 

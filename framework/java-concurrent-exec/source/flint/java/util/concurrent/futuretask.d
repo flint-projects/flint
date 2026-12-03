@@ -4,7 +4,8 @@ module flint.java.util.concurrent.futuretask;
 
 import core.atomic : atomicLoad, atomicOp, atomicStore, cas;
 import flint.conc.park : park, wakeAll;
-import flint.java.lang : NullPointerException, RuntimeException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : RuntimeException;
 import flint.java.lang.interruptedexception : InterruptedException;
 import flint.java.lang.runnable : Runnable;
 import flint.java.lang.thread : InterruptSink, Thread, ThreadState;

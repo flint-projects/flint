@@ -23,8 +23,14 @@ module flint.boot.context.properties.source;
 
 import flint.core : NameMap;
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, IndexOutOfBoundsException, NullPointerException, RuntimeException;
-import flint.java.util : Collection, LinkedHashMap, LinkedHashSet, Map, Set;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, RuntimeException;
+import flint.java.util.collection : Collection;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.map : Map;
+import flint.java.util.set : Set;
 import flint.java.util.function_ : Consumer;
 
 @safe:
@@ -1088,7 +1094,7 @@ struct ConfigurationPropertySources
     /// Whether the source has Boot's reserved attachment name.
     static bool isAttachedConfigurationPropertySource(PropertySource source)
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         if (source is null)
             throw new NullPointerException;

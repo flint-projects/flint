@@ -17,7 +17,9 @@ parsed date. 'Y' parses as the calendar year.
 module flint.java.text.simpledateformat;
 
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : IllegalArgumentException, IndexOutOfBoundsException, NullPointerException, javaToString;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, javaToString;
 import flint.java.util.locale : Locale;
 import flint.java.util.calendar : Calendar, GregorianCalendar;
 import flint.java.util.date : Date;

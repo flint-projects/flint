@@ -24,11 +24,11 @@ import flint.beans.factory : InitializingBean;
 import flint.core : causeOf;
 import flint.engine.aot.objects : objectEquals, objectToString;
 import flint.engine.aot.text : decimal;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException,
-    UnsupportedOperationException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.sql : Connection, Driver, DriverManager, SQLException,
     SQLFeatureNotSupportedException, Savepoint, Statement;
-import flint.java.util : Properties;
+import flint.java.util.properties : Properties;
 import flint.javax.sql : DataSource;
 import flint.jdbc : CannotGetJdbcConnectionException;
 import flint.slf4j : ILoggerFactory, Logger, LoggerFactory;

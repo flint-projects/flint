@@ -26,7 +26,8 @@ import flint.engine.aot.name : simpleTypeName;
 import flint.jakarta.validation : ConstraintViolation, ElementKind, JakartaValidator = Validator,
     MessageInterpolator, ValidationException, Validation, ValidatorFactory, Configuration;
 import flint.jakarta.validation.metadata : ConstraintDescriptor;
-import flint.java.lang : IllegalStateException, valueOf;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.string : valueOf;
 import flint.java.util.function_ : Consumer;
 import flint.validation : BindingResult, Errors, FieldError, ObjectError, SmartValidator;
 
@@ -435,7 +436,8 @@ class MethodValidationInterceptor : imported!"flint.engine.aot.proxy".Advisor
     final void setValidatedAnnotationType(string validatedAnnotationType)
     {
         if (validatedAnnotationType.length == 0)
-            throw new imported!"flint.java.lang".IllegalArgumentException("'validatedAnnotationType' must not be null");
+            throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException(
+                    "'validatedAnnotationType' must not be null");
         this.validatedAnnotationType = validatedAnnotationType;
     }
 
@@ -520,7 +522,8 @@ class MethodValidationPostProcessor : imported!"flint.engine.aot.proxy".Advisor,
     void setValidatedAnnotationType(string validatedAnnotationType)
     {
         if (validatedAnnotationType.length == 0)
-            throw new imported!"flint.java.lang".IllegalArgumentException("'validatedAnnotationType' must not be null");
+            throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException(
+                    "'validatedAnnotationType' must not be null");
         this.validatedAnnotationType = validatedAnnotationType;
     }
 
@@ -547,7 +550,7 @@ class MethodValidationPostProcessor : imported!"flint.engine.aot.proxy".Advisor,
     void setAdaptConstraintViolations(bool adaptViolations)
     {
         if (adaptViolations)
-            throw new imported!"flint.java.lang".UnsupportedOperationException(
+            throw new imported!"flint.java.lang.unsupportedoperationexception".UnsupportedOperationException(
                     "MethodValidationException is not ported: violations are thrown as ConstraintViolationException");
     }
 

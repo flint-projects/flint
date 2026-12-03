@@ -21,9 +21,14 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : ConstructorDescriptor, MergedAnnotation, findAnnotation;
 import flint.engine.aot.objects : statelessInstance;
 import flint.java.classref : ClassRef, classOf;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, Iterable, JavaObject,
-    NullPointerException, RuntimeException, String;
-import flint.java.util : List, NoSuchElementException, Objects;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.string : String;
+import flint.java.util.list : List;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.objects : Objects;
 import flint.util : StringUtils;
 import std.typecons : Nullable;
 
@@ -45,7 +50,8 @@ interface IdentifierAccessor
         {
             auto identifier = getIdentifier();
             if (identifier.isNull())
-                throw new imported!"flint.java.lang".IllegalStateException("Could not obtain identifier");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
+                        "Could not obtain identifier");
             return identifier;
         }
     }
@@ -321,7 +327,7 @@ interface PersistentEntity(T, P) : PersistentEntityIdentity, Iterable!P if (is(P
         {
             auto identifier = getIdProperty();
             if (identifier is null)
-                throw new imported!"flint.java.lang".IllegalStateException(
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
                         "Required identifier property not found for " ~ getType().name);
             return identifier;
         }
@@ -330,7 +336,7 @@ interface PersistentEntity(T, P) : PersistentEntityIdentity, Iterable!P if (is(P
         {
             auto versionProperty = getVersionProperty();
             if (versionProperty is null)
-                throw new imported!"flint.java.lang".IllegalStateException(
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
                         "Required version property not found for " ~ getType().name);
             return versionProperty;
         }
@@ -339,8 +345,8 @@ interface PersistentEntity(T, P) : PersistentEntityIdentity, Iterable!P if (is(P
         {
             auto property = this.getPersistentProperty(name);
             if (property is null)
-                throw new imported!"flint.java.lang".IllegalStateException("Required property " ~ (name is null
-                        ? "null" : name) ~ " not found for " ~ getType().name);
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
+                        "Required property " ~ (name is null ? "null" : name) ~ " not found for " ~ getType().name);
             return property;
         }
 
@@ -354,7 +360,7 @@ interface PersistentEntity(T, P) : PersistentEntityIdentity, Iterable!P if (is(P
         {
             const annotation = findAnnotation(annotationType);
             if (annotation.isNull())
-                throw new imported!"flint.java.lang".IllegalStateException(
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
                         "Required annotation " ~ annotationType.name ~ " not found for " ~ getType().name);
             return annotation;
         }
@@ -362,7 +368,8 @@ interface PersistentEntity(T, P) : PersistentEntityIdentity, Iterable!P if (is(P
         void doWithAll(PropertyHandler!P handler)
         {
             if (handler is null)
-                throw new imported!"flint.java.lang".IllegalArgumentException("PropertyHandler must not be null");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException(
+                        "PropertyHandler must not be null");
             doWithAll(&handler.doWithPersistentProperty);
         }
 

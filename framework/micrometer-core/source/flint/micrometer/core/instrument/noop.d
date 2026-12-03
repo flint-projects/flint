@@ -25,7 +25,8 @@
 // Modified by the Flint authors.
 module flint.micrometer.core.instrument.noop;
 
-import flint.java.util : Collections, List;
+import flint.java.util.collections : Collections;
+import flint.java.util.list : List;
 import flint.java.util.concurrent : TimeUnit;
 import flint.micrometer.core.instrument : AbstractMeter, Counter, DistributionSummary,
     FunctionCounter, FunctionTimer, Gauge, LongTaskTimer, Measurement, Meter, TimeGauge, Timer;

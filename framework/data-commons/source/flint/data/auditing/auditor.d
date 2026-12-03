@@ -5,8 +5,10 @@
 module flint.data.auditing.auditor;
 
 import flint.engine.aot.objects : statelessInstance;
-import flint.java.lang : JavaObject, valueOf;
-import flint.java.util : Objects, Optional;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.string : valueOf;
+import flint.java.util.objects : Objects;
+import flint.java.util.optional : Optional;
 import std.typecons : Nullable;
 
 @safe:

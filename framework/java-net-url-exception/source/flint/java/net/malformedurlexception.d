@@ -28,7 +28,7 @@
 
 module flint.java.net.malformedurlexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

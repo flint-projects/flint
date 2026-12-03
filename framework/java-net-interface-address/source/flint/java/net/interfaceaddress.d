@@ -33,7 +33,7 @@ Instances are constructed package-internally (for `NetworkInterface`).
 module flint.java.net.interfaceaddress;
 
 import flint.engine.aot.text : decimal;
-import flint.java.lang : NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.net.inetaddress : Inet4Address, InetAddress;
 

@@ -40,8 +40,13 @@ module flint.java.util.jar;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.io : IOException, InputStream, OutputStream;
-import flint.java.lang : ClassCastException, IllegalArgumentException, NullPointerException, stringHashCode;
+import flint.java.io.inputstream : InputStream;
+import flint.java.io.ioexception : IOException;
+import flint.java.io.outputstream : OutputStream;
+import flint.java.lang.classcastexception : ClassCastException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
 
 @safe:
 

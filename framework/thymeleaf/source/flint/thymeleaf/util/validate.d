@@ -20,8 +20,10 @@
 module flint.thymeleaf.util.validate;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, Iterable, NullPointerException;
-import flint.java.util : Collection;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.collection : Collection;
 import flint.thymeleaf.util.nulls : isNullValue;
 import std.typecons : Nullable;
 

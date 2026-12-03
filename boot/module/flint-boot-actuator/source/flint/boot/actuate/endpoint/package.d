@@ -71,7 +71,7 @@ final class EndpointId
     /// The id `value`. Throws `IllegalArgumentException` when it is empty or has other characters.
     static EndpointId of(string value)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
         import std.ascii : isAlphaNum, isLower;
 
         if (value.length == 0)

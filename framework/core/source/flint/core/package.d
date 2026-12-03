@@ -30,8 +30,13 @@
 module flint.core;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalStateException, Integer, RuntimeException, collateralNext;
-import flint.java.util : List, Optional, RawCollection, stableSort;
+import flint.java.lang.integer : Integer;
+import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
+import flint.java.lang.throwable : collateralNext;
+import flint.java.util.comparator : stableSort;
+import flint.java.util.list : List;
+import flint.java.util.optional : Optional;
+import flint.java.util.rawcollection : RawCollection;
 import flint.util : Assert, StringValueResolver;
 
 @safe:
@@ -700,7 +705,7 @@ struct NestedExceptionUtils
 /// Java's `Throwable.getCause()` for any throwable: the Java cause of Flint exceptions, D's `next` otherwise.
 Throwable causeOf(Throwable t) pure nothrow @nogc
 {
-    import flint.java.io : IOException;
+    import flint.java.io.ioexception : IOException;
 
     if (auto runtime = cast(RuntimeException) t)
         return runtime.getCause();
@@ -828,7 +833,7 @@ final class MethodParameter
     /// `method 'owner' parameter index`, as Spring prints it.
     override string toString() const
     {
-        import flint.java.lang : valueOf;
+        import flint.java.lang.string : valueOf;
 
         return "method '" ~ owner ~ "' parameter " ~ valueOf(index);
     }

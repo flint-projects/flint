@@ -36,7 +36,7 @@ import flint.core : NestedRuntimeException;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, MergedAnnotation, TypeKind, descriptorOf, findAnnotation;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.lang : valueOf;
+import flint.java.lang.string : valueOf;
 
 @safe:
 

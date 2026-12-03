@@ -93,7 +93,7 @@ final class HexFormat
     /// Format the bytes in the range [fromIndex, toIndex).
     string formatHex(scope const(byte)[] bytes, int fromIndex, int toIndex) const pure
     {
-        import flint.java.lang : IndexOutOfBoundsException;
+        import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 
         if (fromIndex < 0 || toIndex < fromIndex || toIndex > bytes.length)
             throw new IndexOutOfBoundsException("Hexadecimal byte range is out of bounds");
@@ -147,7 +147,7 @@ final class HexFormat
     /// Combine the Java hashes of the delimiter, prefix, suffix and case flag.
     int hashCode() const pure nothrow @nogc
     {
-        import flint.java.lang : stringHashCode;
+        import flint.java.lang.string : stringHashCode;
         import flint.java.lang.boolean : Boolean;
 
         enum upperHash = Boolean.hashCode(true);
@@ -214,7 +214,7 @@ final class HexFormat
     /// Render a requested number of low hexadecimal digits.
     string toHexDigits(long value, int digits) const pure
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (cast(uint) digits > 16)
             throw new IllegalArgumentException("Hexadecimal digit count must be between 0 and 16");
@@ -230,7 +230,7 @@ final class HexFormat
     /// Return the value of one ASCII hexadecimal digit.
     static int fromHexDigit(int codePoint) pure
     {
-        import flint.java.lang : NumberFormatException;
+        import flint.java.lang.numberformatexception : NumberFormatException;
 
         const int value = digitValue(codePoint);
         if (value < 0)
@@ -374,7 +374,7 @@ pragma(inline, false) void consumeMarker(scope const(char)[] text, ref size_t at
 
 pragma(inline, false) noreturn failParse(string message) pure
 {
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(message);
 }
@@ -404,7 +404,7 @@ pragma(inline, false) TextRange textRange(scope const(char)[] text, int fromInde
 
 pragma(inline, false) noreturn failTextRange() pure
 {
-    import flint.java.lang : IndexOutOfBoundsException;
+    import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 
     throw new IndexOutOfBoundsException("Hexadecimal text range is out of bounds");
 }
@@ -422,7 +422,7 @@ pragma(inline, false)
 
 pragma(inline, false) ulong parseDigitRange(scope const(char)[] text, int fromIndex, int toIndex, uint limit) pure
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
 
     const range = textRange(text, fromIndex, toIndex);
     if (toIndex - fromIndex > limit)
@@ -434,7 +434,7 @@ pragma(inline, false) ulong parseDigitRange(scope const(char)[] text, int fromIn
 
 ulong parseDigits(scope const(char)[] text, uint limit) pure
 {
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     if (text.length > limit)
     {

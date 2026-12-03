@@ -12,8 +12,8 @@ the `Function` default-locale hook is a delegate (R6).
 module flint.web.servlet.i18n;
 
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : UnsupportedOperationException;
-import flint.java.util : Locale;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.locale : Locale;
 import flint.web.servlet : LocaleResolver;
 
 @safe:

@@ -15,7 +15,7 @@ import flint.core : MethodParameter;
 import flint.core.convert : ConversionFailedException, TypeDescriptor;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : DescriptorTable;
-import flint.java.lang : NumberFormatException;
+import flint.java.lang.numberformatexception : NumberFormatException;
 import flint.java.util.descriptors : buildElements, isListLike;
 import flint.web.context.request : NativeWebRequest;
 

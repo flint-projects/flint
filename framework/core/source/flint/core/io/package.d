@@ -41,8 +41,13 @@ module flint.core.io;
 
 import core.atomic : atomicLoad, atomicStore;
 import flint.engine.aot.objects : objectEquals, objectToHash;
-import flint.java.io : ByteArrayInputStream, File, FileInputStream, FileNotFoundException, IOException, InputStream;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.io.bytearrayinputstream : ByteArrayInputStream;
+import flint.java.io.file : File;
+import flint.java.io.fileinputstream : FileInputStream;
+import flint.java.io.filenotfoundexception : FileNotFoundException;
+import flint.java.io.inputstream : InputStream;
+import flint.java.io.ioexception : IOException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.util : Assert, StringUtils;
 
 @safe:

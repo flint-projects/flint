@@ -10,7 +10,7 @@ module flint.postgresql;
 
 import flint.engine.jdbc : FlintDriver, enablePostgres;
 import flint.java.sql : Connection, Driver_ = Driver, DriverManager;
-import flint.java.util : Properties;
+import flint.java.util.properties : Properties;
 
 @safe:
 

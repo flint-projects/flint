@@ -32,7 +32,10 @@ module flint.java.util.abstractcollection;
 import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.lang : Iterable, UnsupportedOperationException, javaEquals, valueOf;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.objectmethods : javaEquals;
+import flint.java.lang.string : valueOf;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.collection : Collection;
 

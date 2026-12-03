@@ -187,7 +187,7 @@ private size_t utf16Length(scope const(char)[] text) pure nothrow @nogc
 
 pragma(inline, false) private noreturn failNull()
 {
-    import flint.java.lang : NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
 
     throw new NullPointerException();
 }

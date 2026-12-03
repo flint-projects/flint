@@ -2,7 +2,7 @@
 module flint.java.net.internal.formcharsetname;
 
 import flint.java.io.unsupportedencodingexception : UnsupportedEncodingException;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.nio.charset : Charset;
 
 @safe:

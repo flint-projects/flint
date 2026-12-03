@@ -37,7 +37,7 @@
 // Modified by the Flint authors.
 module flint.java.util.concurrent.delayed;
 
-import flint.java.lang : Comparable;
+import flint.java.lang.comparable : Comparable;
 import flint.java.util.concurrent : TimeUnit;
 
 @safe:

@@ -28,7 +28,7 @@ import flint.engine.jdbc.pgmetadata : CatalogColumn, MetaValue, columnLabels, co
 import flint.engine.sql : Driver, EngineConnection = Connection, enabled, enablePostgresEngine = enablePostgres,
     enableSqliteEngine = enableSqlite, Pool, PoolOptions, Row, RowCell, SqlFailure, SqlValue, ValueKind;
 import flint.java.sql;
-import flint.java.util : Properties;
+import flint.java.util.properties : Properties;
 import flint.javax.sql : DataSource;
 
 @safe:
@@ -3021,7 +3021,7 @@ final class FlintDataSource : DataSource
     }
 }
 
-private alias IllegalStateExceptionShim = imported!"flint.java.lang".IllegalStateException;
+private alias IllegalStateExceptionShim = imported!"flint.java.lang.runtimeexception".IllegalStateException;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Text helpers

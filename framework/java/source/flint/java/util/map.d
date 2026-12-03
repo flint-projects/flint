@@ -30,7 +30,8 @@
 module flint.java.util.map;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : IllegalArgumentException, valueOf;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : valueOf;
 import flint.java.util.rawmap : RawMap;
 import flint.java.util.collection : Collection;
 import flint.java.util.set : Set;

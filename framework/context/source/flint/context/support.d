@@ -61,8 +61,14 @@ import flint.engine.aot.mapping : ExceptionHandlerSpec, HandlerMapping;
 import flint.engine.aot.name : canonicalTypeName, typeNameOf;
 import flint.engine.aot.query : DerivedQuery;
 import flint.engine.aot.registry : AotRegistry, RegistryPopulator, checkContractVersion, installedRegistry;
-import flint.java.lang : IllegalStateException, Runnable, valueOf;
-import flint.java.util : LinkedHashMap, Locale, Map, Properties, stableSort;
+import flint.java.lang.runnable : Runnable;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.string : valueOf;
+import flint.java.util.comparator : stableSort;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.locale : Locale;
+import flint.java.util.map : Map;
+import flint.java.util.properties : Properties;
 import flint.util : Assert, StringUtils, StringValueResolver;
 
 @safe:

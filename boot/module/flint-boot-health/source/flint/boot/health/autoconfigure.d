@@ -28,8 +28,9 @@ import flint.context : ApplicationContext;
 import flint.context.annotation : Bean;
 import flint.core.env : Environment;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.util : Optional;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.util.optional : Optional;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 
 @safe:
 
@@ -459,7 +460,7 @@ final class HealthEndpointAutoConfiguration
         import flint.context.support : GenericApplicationContext;
         import flint.engine.aot.any : Any;
         import flint.engine.aot.descriptor : descriptorOf;
-        import flint.java.util : LinkedHashMap;
+        import flint.java.util.linkedhashmap : LinkedHashMap;
 
         if (auto generic = cast(GenericApplicationContext) context)
         {

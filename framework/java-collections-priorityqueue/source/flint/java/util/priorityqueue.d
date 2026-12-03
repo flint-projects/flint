@@ -27,9 +27,16 @@
 // Modified by the Flint authors.
 module flint.java.util.priorityqueue;
 
-import flint.java.lang : IllegalArgumentException, IllegalStateException, NullPointerException, javaEquals;
-import flint.java.util : AbstractCollection, Collection, Comparator,
-    ConcurrentModificationException, Iterator, NoSuchElementException, Objects, compareNatural;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.objectmethods : javaEquals;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.util.abstractcollection : AbstractCollection;
+import flint.java.util.collection : Collection;
+import flint.java.util.comparator : Comparator, compareNatural;
+import flint.java.util.concurrentmodificationexception : ConcurrentModificationException;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.objects : Objects;
 import flint.java.util.queue : Queue;
 
 @safe:

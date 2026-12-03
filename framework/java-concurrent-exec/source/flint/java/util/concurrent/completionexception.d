@@ -2,7 +2,7 @@
 /// Java SE 21 CompletionException, implemented from the public contract.
 module flint.java.util.concurrent.completionexception;
 
-import flint.java.lang : RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : RuntimeException, javaToString;
 
 @safe:
 

@@ -34,7 +34,7 @@ it needs one shared object, and engine-aot's `constantInstance` accepts only cla
 +/
 module flint.java.net.proxy;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.net.inetsocketaddress : InetSocketAddress;
 import flint.java.net.socketaddress : SocketAddress;

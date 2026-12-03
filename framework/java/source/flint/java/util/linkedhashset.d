@@ -30,7 +30,7 @@
 module flint.java.util.linkedhashset;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.java.util.collection : Collection;
 import flint.java.util.hashset : HashSet;
 
@@ -57,5 +57,4 @@ class LinkedHashSet(T) : HashSet!T
     }
 }
 
-private import flint.java.lang : IllegalStateException;
-
+private import flint.java.lang.runtimeexception : IllegalStateException;

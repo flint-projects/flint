@@ -19,7 +19,7 @@
 module flint.core.io.support;
 
 import flint.core.io : DefaultResourceLoader, Resource, ResourceLoader;
-import flint.java.util : Locale;
+import flint.java.util.locale : Locale;
 import flint.util : Assert;
 import std.typecons : Nullable;
 

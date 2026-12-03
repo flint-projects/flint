@@ -393,7 +393,7 @@ package(flint.engine.servlet) bool visitParameter(scope const(char)[] query, sco
 private void check(E)(E result)
 {
     import flint.arena : Status;
-    import flint.java.io : IOException;
+    import flint.java.io.ioexception : IOException;
 
     if (result.code != Status.ok)
         throw new IOException("the client connection is no longer writable: " ~ result.message);

@@ -23,7 +23,7 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.mapping : ArgumentKind, ExceptionHandlerSpec;
 import flint.engine.aot.registry : canonicalClassName;
 import flint.jakarta.servlet.http : Cookie, HttpServletRequest;
-import flint.java.lang : IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
 import flint.web : skipBacktrace;
 import flint.web.bind : MissingRequestCookieException, MissingRequestHeaderException,
     MissingServletRequestParameterException, simpleJavaName;

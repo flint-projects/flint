@@ -31,7 +31,8 @@ import flint.jakarta.validation.constraints : AssertFalse, AssertTrue, DecimalMa
     Digits, Email, Future, FutureOrPresent, Max, Min, Negative, NegativeOrZero, NotBlank, NotEmpty,
     NotNull, Null, Past, PastOrPresent, Pattern, Positive, PositiveOrZero, Size;
 import flint.java.time : Instant, LocalDate, LocalDateTime, LocalTime, OffsetDateTime, ZonedDateTime;
-import flint.java.util : RawCollection, RawMap;
+import flint.java.util.rawcollection : RawCollection;
+import flint.java.util.rawmap : RawMap;
 import flint.java.util.regex.internal.engine : Regex, RegexBudgetException, RegexSyntaxException,
     RegexUnsupportedException, compileRegex;
 
@@ -303,7 +304,7 @@ bool isValid(ref const BuiltinConstraint c, ref const PreparedCheck prepared, re
 // HV000032, wrapping the IllegalArgumentException that names the attribute problem.
 private ValidationException initializationFailure(string simple, ref Any value, string problem)
 {
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     return new ValidationException("HV000032: Unable to initialize " ~ validatorClass(simple,
             value) ~ ".", new IllegalArgumentException(problem));
@@ -656,7 +657,7 @@ private bool checkDigits(ref const BuiltinConstraint c, ref const NumberRead rea
 // `new BigDecimal("NaN")` (or "Infinity") inside isValid: HV000028 wrapping the NumberFormatException.
 private ValidationException notANumber(string text)
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
 
     const at = text[0] == '-' ? text[1] : text[0];
     return new ValidationException("HV000028: Unexpected exception during isValid call.", new NumberFormatException(

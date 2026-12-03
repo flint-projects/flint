@@ -39,10 +39,13 @@ import flint.dao : DataAccessException, InvalidDataAccessApiUsageException, Type
 import flint.dao.support : DataAccessUtils;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectToString;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.sql : BatchUpdateException, Connection, PreparedStatement, ResultSet,
     ResultSetMetaData, SQLException, SQLWarning, Statement, Types;
-import flint.java.util : ArrayList, LinkedHashMap, List, Map;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import std.typecons : Nullable;
 import flint.javax.sql : DataSource;
 import flint.jdbc : IncorrectResultSetColumnCountException, SQLWarningException, UncategorizedSQLException;

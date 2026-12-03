@@ -30,7 +30,7 @@ import flint.jakarta.servlet : DispatcherType, Filter, FilterChain, FilterConfig
     FilterRegistration, RequestDispatcher, Servlet, ServletConfig,
     ServletContext, ServletException, ServletRegistration, ServletRequest, ServletRequestWrapper, ServletResponse;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 
 @safe:
 
@@ -559,7 +559,7 @@ final class ServletEngine : RequestHost
     /// context serves: an HTML page naming the status, in English.
     private static void hostErrorReport(ServletEngineResponse response, int code, string reason)
     {
-        import flint.java.util : Locale;
+        import flint.java.util.locale : Locale;
 
         response.setStatus(code);
         response.setContentType("text/html");
@@ -1243,7 +1243,8 @@ private final class EngineFilterConfig : FilterConfig
 // druntime's message for any other D throwable (as boot's DefaultErrorAttributes reads it, dad69381).
 private const(char)[] messageOf(Throwable error)
 {
-    import flint.java.lang : AssertionError, RuntimeException;
+    import flint.java.lang.error : AssertionError;
+    import flint.java.lang.runtimeexception : RuntimeException;
 
     if (auto runtime = cast(RuntimeException) error)
         return runtime.getMessage();

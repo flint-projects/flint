@@ -28,9 +28,9 @@ module flint.beans.factory.aot;
 
 import flint.beans.factory.config : ConfigurableListableBeanFactory;
 import flint.beans.factory.support : RootBeanDefinition;
-import flint.java.lang : RuntimeException;
-import flint.java.util : List;
-import flint.java.util : Set;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.util.list : List;
+import flint.java.util.set : Set;
 import flint.engine.aot.any : Any;
 
 @safe:

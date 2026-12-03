@@ -31,7 +31,8 @@
 module flint.java.time.period;
 
 import flint.engine.aot.text : parseLong;
-import flint.java.lang : ArithmeticException, NumberFormatException;
+import flint.java.lang.arithmeticexception : ArithmeticException;
+import flint.java.lang.numberformatexception : NumberFormatException;
 import flint.java.time : LocalDate, epochDayOf;
 import flint.java.time.format : DateTimeParseException;
 

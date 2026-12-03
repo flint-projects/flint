@@ -28,7 +28,7 @@
 
 module flint.java.util.enumeration;
 
-import flint.java.util : Iterator;
+import flint.java.util.iterator : Iterator;
 
 @safe:
 
@@ -75,7 +75,7 @@ private final class EnumerationIterator(E) : Iterator!E
 
     void remove()
     {
-        import flint.java.lang : UnsupportedOperationException;
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
         throw new UnsupportedOperationException("remove");
     }

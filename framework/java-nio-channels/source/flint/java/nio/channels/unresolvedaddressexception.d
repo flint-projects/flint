@@ -32,7 +32,7 @@
  */
 module flint.java.nio.channels.unresolvedaddressexception;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

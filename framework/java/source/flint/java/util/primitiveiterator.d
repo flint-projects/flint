@@ -28,7 +28,7 @@
 
 module flint.java.util.primitiveiterator;
 
-import flint.java.util : Iterator;
+import flint.java.util.iterator : Iterator;
 import flint.java.util.function_.doubleconsumer : DoubleConsumer;
 import flint.java.util.function_.intconsumer : IntConsumer;
 import flint.java.util.function_.longconsumer : LongConsumer;
@@ -167,7 +167,7 @@ interface PrimitiveIteratorOfDouble : PrimitiveIterator!(double, DoubleConsumer)
 // Objects.requireNonNull(action), kept out of line so each loop stays small (R8).
 pragma(inline, false) private noreturn nullAction()
 {
-    import flint.java.lang : NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
 
     throw new NullPointerException(cast(string) null);
 }

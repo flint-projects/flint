@@ -16,7 +16,7 @@ English-only and `en_US`-weeked whatever the default locale. `roll` and `getActu
 +/
 module flint.java.util.calendar;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.util.date : Date;
 import flint.java.util.internal.gregorian : CUTOVER_DAY, DAY, epochDayOf, fieldsOf, floorDiv,
     floorMod, gregorianYear, monthLength, dayOfWeek, januaryFirst, weekOneStart;

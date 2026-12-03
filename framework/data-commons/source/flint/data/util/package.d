@@ -5,8 +5,13 @@
 // Modified by the Flint authors.
 module flint.data.util;
 
-import flint.java.lang : IllegalArgumentException, Iterable, NullPointerException;
-import flint.java.util : Iterator, List, Objects, Set;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.objects : Objects;
+import flint.java.util.set : Set;
 import flint.java.util.function_ : Function, Predicate, Supplier;
 import flint.java.util.stream : Collectors, Stream;
 

@@ -20,7 +20,7 @@ import flint.engine.aot.any : Any;
 import flint.http : HttpHeaders, HttpMethod, InvalidMediaTypeException, MediaType;
 import flint.jakarta.servlet : DispatcherType;
 import flint.jakarta.servlet.http : HttpServletRequest;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.util : MimeTypeUtils;
 import flint.web : HttpMediaTypeNotAcceptableException, HttpMediaTypeNotSupportedException,
     HttpRequestMethodNotSupportedException;

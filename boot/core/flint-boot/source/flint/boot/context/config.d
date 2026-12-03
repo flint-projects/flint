@@ -35,7 +35,7 @@ import flint.boot.env : OriginTrackedMapPropertySource, PropertiesPropertySource
     PropertySourceLoader, YamlPropertySourceLoader;
 import flint.boot.internal.core_env : CommandLineArgs;
 import flint.engine.aot.text : stripWhite;
-import flint.java.lang : IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
 
 @safe:
 
@@ -59,7 +59,7 @@ final class FileConfigDataResourceReader : ConfigDataResourceReader
     const(ubyte)[] read(string path)
     {
         import flint.engine.aot.host : describe, FileError, fileFacts, readFile;
-        import flint.java.io : IOException;
+        import flint.java.io.ioexception : IOException;
 
         if (!fileFacts(path).regular)
             return null;
@@ -74,7 +74,7 @@ final class FileConfigDataResourceReader : ConfigDataResourceReader
     string[] subdirectories(string directory)
     {
         import flint.engine.aot.host : describe, FileError, subdirectoryPaths;
-        import flint.java.io : IOException;
+        import flint.java.io.ioexception : IOException;
 
         if (!directoryExists(directory))
             return null;

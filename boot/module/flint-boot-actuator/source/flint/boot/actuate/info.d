@@ -8,8 +8,12 @@ module flint.boot.actuate.info;
 
 import flint.boot.actuate.endpoint.annotation : Endpoint, ReadOperation;
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, JavaObject;
-import flint.java.util : Collections, LinkedHashMap, List, Map;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.collections : Collections;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 
 @safe:
 
