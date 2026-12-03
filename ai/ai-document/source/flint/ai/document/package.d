@@ -622,7 +622,7 @@ interface DocumentWriter : Consumer!DocumentList
 interface DocumentTransformer : Function!(DocumentList, DocumentList)
 {
     /// Returns the transformed documents.
-    DocumentList transform(DocumentList documents);
+    DocumentList transform(DocumentList transform);
 
     /// Supplies the transformer's default implementation (R3).
     mixin template Defaults()
@@ -630,10 +630,10 @@ interface DocumentTransformer : Function!(DocumentList, DocumentList)
         import flint.ai.document : Document, DocumentTransformer;
         import flint.java.util : List;
 
-        override List!Document transform(List!Document documents)
+        override List!Document transform(List!Document transform)
         {
             DocumentTransformer transformer = this;
-            return transformer.apply(documents);
+            return transformer.apply(transform);
         }
     }
 }
