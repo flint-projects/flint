@@ -443,6 +443,13 @@ func (t *translator) equality(op string, l, r expr) expr {
 		if l.t.Kind == Null && r.t.Kind == Null {
 			refuse("null == null", "")
 		}
+		for i, side := range []expr{l, r} {
+			other := []expr{r, l}[i]
+			if side.t.Kind == Ref && other.t.Kind == Null && t.env.ValueType(side.t.Name) {
+				// a D struct or enum (an R15/R20 enum, Locale) is never null: Java's test has no D counterpart
+				refuse("null test of a D value type", "%s", side.t.Name)
+			}
+		}
 		dop := "is"
 		if op == "!=" {
 			dop = "!is"
