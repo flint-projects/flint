@@ -12,19 +12,19 @@ import merge_train as mt  # noqa: E402
 
 class Store:
     def __init__(self, root):
-        self.root, self.events = Path(root), []
+        self.root, self.events, self.claims, self.live, self.paused = Path(root), [], [], False, False
 
     def leases(self):
-        return {}
+        return {mt.SLOT: {'agent': 'merge-train'}} if self.live else {}
 
     def lease_live(self, lease):
-        return False
+        return self.live
 
     def queue_view(self, slot):
-        return {}, None, None
+        return {'paused': self.paused}, None, None
 
     def claim(self, *args):
-        pass
+        self.claims.append(args)
 
     def release(self, *args):
         pass
@@ -81,10 +81,29 @@ class BatchedBudgetTests(unittest.TestCase):
         mt.closure_paths, mt.budget_misses = self.saved
         self.directory.cleanup()
 
-    def run_batch(self, main, changed, ab, hours):
+    def run_batch(self, main, changed, ab, hours, slot=True):
         train = Train(main, changed, ab)
-        mt.batched_budget(self.store, train, 'merge-train', lambda line: None, now=10_000_000 + hours * 3600)
+        mt.batched_budget(self.store, train, 'merge-train', lambda line: None, now=10_000_000 + hours * 3600, slot=slot)
         return train, json.loads(self.state.read_text())
+
+    def test_the_budget_thread_measures_beside_a_landing_train(self):
+        self.run_batch('a' * 40, [], (True, ''), 0)
+        self.store.live = True  # a train holds apps-landing
+        train, _ = self.run_batch('b' * 40, ['framework/java/source/x.d'], (True, ''), 4)
+        self.assertIsNone(train.verified)  # inline (slot=True): it waits for the train
+        train, state = self.run_batch('b' * 40, ['framework/java/source/x.d'], (True, ''), 4, slot=False)
+        self.assertEqual(train.verified, ('b' * 40, 'ab', 'a' * 40))  # the thread measures meanwhile
+        self.assertEqual(self.store.claims, [])  # and never claims the slot
+        self.assertEqual(state['measured'], 'b' * 40)
+
+    def test_a_paused_queue_stops_the_budget_thread_too(self):
+        self.run_batch('a' * 40, [], (True, ''), 0)
+        self.store.paused = True
+        train, _ = self.run_batch('b' * 40, ['framework/java/source/x.d'], (True, ''), 4, slot=False)
+        self.assertIsNone(train.verified)
+
+    def test_trains_stack_up_to_eight_submissions(self):
+        self.assertEqual(mt.MAX_TRAIN, 8)
 
     def test_the_batched_verifier_leaves_per_submission_verification(self):
         self.assertEqual([v.name for v in mt.load_verifiers(self.store)], ['desktop'])

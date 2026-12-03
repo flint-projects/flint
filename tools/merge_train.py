@@ -48,7 +48,7 @@ import agentctl  # noqa: E402
 SLOT = 'apps-landing'
 APPS = ('gs-rest-service', 'petclinic-rest')
 DEFAULT_WORKTREE = Path.home() / 'flint-work' / 'worktrees' / 'merge-train'
-MAX_TRAIN = 4
+MAX_TRAIN = 8  # owner, 2026-12-03: stack more submissions per verification (was 4)
 # Paths outside every package's directory whose change can alter what the apps verification sees.
 SHARED_PATHS = ('benchmarks/spring/', 'apps/flint/', 'dub.sdl', 'dub.selections.json', 'platform.lock', 'toolchain/',
                 'native/', 'tools/definition_of_done.py', 'tools/spring_bench.py', 'policy/request-allocations.json',
@@ -890,7 +890,8 @@ class Train:
         return git(['diff', '--name-only', old, new], self.worktree).stdout.split()
 
     # The run.
-    def run(self, agent, max_train=MAX_TRAIN, dry_run=False, attempts=6):
+    def run(self, agent, max_train=None, dry_run=False, attempts=6):
+        max_train = max_train or self.max_train
         lease = self.store.leases().get(SLOT)
         if not lease or lease['agent'] != agent or not self.store.lease_live(lease):
             raise SystemExit(f'merge_train: run the train while holding {SLOT}: python3 tools/agentctl.py claim {SLOT} '
@@ -1291,7 +1292,7 @@ def next_train(store, submissions):
     return not members or members[0]['agent'] in submitters
 
 
-def serve(store, train, agent='merge-train', poll=15, once=False, log=print):
+def serve(store, train, agent='merge-train', poll=15, once=False, log=print, budget_train=None):
     """The continuous scheduler: whenever next_train() holds, take the head's place in the queue, claim the slot, run a
     train, release. Runs on venus outside any lane's turn (coordinator, 2026-11-26). One instance at a time: every
     scheduler shares the agent name, so the slot's lease cannot keep two apart; an exclusive lock does."""
@@ -1305,6 +1306,8 @@ def serve(store, train, agent='merge-train', poll=15, once=False, log=print):
         guard.close()
         return
     guard.seek(0); guard.truncate(); guard.write(f'{os.getpid()}\n'); guard.flush()
+    import threading
+    budget_thread = None
     while True:
         if next_train(store, train.submissions()):
             if train.verify_commands is None and train.verifiers and isinstance(train.verifiers[0], RemoteVerifier):
@@ -1325,18 +1328,58 @@ def serve(store, train, agent='merge-train', poll=15, once=False, log=print):
                 finally:
                     store.release(SLOT, agent, 'merge train')
                     train.verifications = 0
-        daily_main_budget(store, train, agent, log)
-        batched_budget(store, train, agent, log)
+        if budget_train is None:
+            daily_main_budget(store, train, agent, log)
+            batched_budget(store, train, agent, log)
+        elif budget_thread is None or not budget_thread.is_alive():
+            # Owner, 2026-12-03: the posidon budget runs (daily absolute, batched A/B) take up to an hour and used to
+            # hold apps-landing, so submissions waited behind them. They now run in a thread, in their own worktree,
+            # without the slot; trains keep landing on the acceptance verifiers meanwhile.
+            budget_thread = threading.Thread(target=budget_runs, args=(store, budget_train, agent, log),
+                                             name='merge-train-budget', daemon=True)
+            budget_thread.start()
         if once:
             guard.close()
             return
         time.sleep(poll)
 
 
+def budget_runs(store, train, agent, log):
+    """The scheduler's budget thread: the daily absolute run and the batched A/B, neither holding apps-landing."""
+    for run in (daily_main_budget, batched_budget):
+        try:
+            run(store, train, agent, log, slot=False)
+        except Exception as exc:  # a broken budget run must not stop the scheduler
+            log(f'{agent_utc()} {run.__name__} error: {exc!r}')
+
+
 DAILY_HOURS = 24
 
 
-def daily_main_budget(store, train, agent, log, now=None):
+def slot_busy(store):
+    lease = store.leases().get(SLOT)
+    return bool(lease and store.lease_live(lease))
+
+
+def take_slot(store, agent, minutes, slot=True):
+    """Whether a budget run may start. With `slot` it claims apps-landing as a train does (inline runs); without it
+    (the scheduler's budget thread, owner 2026-12-03) it only respects a paused queue: the budget verifier is not an
+    acceptance verifier and measures fixed commits, so landings go on beside it."""
+    queue, _, _ = store.queue_view(SLOT)
+    if queue.get('paused'):
+        return False
+    if not slot:
+        return True
+    if slot_busy(store):
+        return False
+    try:
+        store.claim(SLOT, agent, 'other', None, minutes)
+    except SystemExit:
+        return False
+    return True
+
+
+def daily_main_budget(store, train, agent, log, now=None, slot=True):
     """Coordinator, 2026-11-27 09:52Z: the train judges flint budget interleaved against main, so main's own absolute
     figures are run and posted every 24 hours, to keep slow cumulative drift in main visible to the owner. Runs between
     trains while apps-landing is free and not paused (claimed like a train); the log goes to
@@ -1347,13 +1390,7 @@ def daily_main_budget(store, train, agent, log, now=None):
     verifier = train.budget_verifier() or load_batch_verifier(store)
     if now - state.get('last', 0) < DAILY_HOURS * 3600 or verifier is None:
         return None
-    lease = store.leases().get(SLOT)
-    queue, _, _ = store.queue_view(SLOT)
-    if (lease and store.lease_live(lease)) or queue.get('paused'):
-        return None
-    try:
-        store.claim(SLOT, agent, 'other', None, 120)
-    except SystemExit:
+    if not take_slot(store, agent, 120, slot):
         return None
     try:
         base = train._fetch()
@@ -1377,14 +1414,15 @@ def daily_main_budget(store, train, agent, log, now=None):
         log(f'{agent_utc()} daily main budget: {json.dumps(state)}')
         return state
     finally:
-        store.release(SLOT, agent, 'daily main budget')
+        if slot:
+            store.release(SLOT, agent, 'daily main budget')
         train.verifications = 0
 
 
 BATCH_HOURS = 3
 
 
-def batched_budget(store, train, agent, log, now=None):
+def batched_budget(store, train, agent, log, now=None, slot=True):
     """Owner, 2026-12-03: submissions land on their acceptance verifiers alone, and flint budget is judged once per
     batch of landed main. Every BATCH_HOURS, between trains, while apps-landing is free and not paused: if any path
     that can change the apps' build landed since the last measured main (build_relevant; otherwise the binaries are
@@ -1399,9 +1437,8 @@ def batched_budget(store, train, agent, log, now=None):
     now = time.time() if now is None else now
     if verifier is None or now - state.get('last', 0) < BATCH_HOURS * 3600:
         return None
-    lease = store.leases().get(SLOT)
     queue, _, _ = store.queue_view(SLOT)
-    if (lease and store.lease_live(lease)) or queue.get('paused'):
+    if queue.get('paused') or (slot and slot_busy(store)):
         return None
 
     def save(**changes):
@@ -1425,10 +1462,11 @@ def batched_budget(store, train, agent, log, now=None):
         save(measured=main, note=f'{measured[:12]}..{main[:12]}: nothing in the apps build changed, binaries identical')
         log(f'{agent_utc()} batch budget: {measured[:12]}..{main[:12]} changes nothing the apps build; no A/B')
         return state
-    try:
-        store.claim(SLOT, agent, 'other', None, 180)
-    except SystemExit:
-        return None
+    if slot:
+        try:
+            store.claim(SLOT, agent, 'other', None, 180)
+        except SystemExit:
+            return None
     try:
         train.base = measured
         ok, out = train.verify(main, verifier, mode='ab', apps=list(APPS), ab_base=measured)
@@ -1450,7 +1488,8 @@ def batched_budget(store, train, agent, log, now=None):
         log(f'{agent_utc()} batch budget: {json.dumps(state)}')
         return state
     finally:
-        store.release(SLOT, agent, 'batch budget')
+        if slot:
+            store.release(SLOT, agent, 'batch budget')
         train.verifications = 0
 
 
@@ -1498,7 +1537,10 @@ def main(argv=None):
     elif a.command == 'run':
         print(json.dumps(train.run(a.agent, a.max, a.dry_run), indent=2))
     elif a.command == 'serve':
-        serve(store, train, a.agent, a.poll, log=lambda line: print(line, flush=True))
+        # The budget thread's own worktree, so its fetches never meet a train's rebase in the train worktree.
+        budget_worktree = setup(Path(str(train.worktree) + '-budget'))
+        budget_train = Train(store, worktree=budget_worktree)
+        serve(store, train, a.agent, a.poll, log=lambda line: print(line, flush=True), budget_train=budget_train)
     return 0
 
 

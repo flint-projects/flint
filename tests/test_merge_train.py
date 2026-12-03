@@ -22,6 +22,11 @@ class TrainTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
+        # These scenarios were written for four submissions per verifier (split stacks, prefixes, bisects); the
+        # production depth (MAX_TRAIN, 8 since 2026-12-03) is checked in tools/test_merge_train_batch.py.
+        saved = merge_train.MAX_TRAIN
+        merge_train.MAX_TRAIN = 4
+        self.addCleanup(setattr, merge_train, 'MAX_TRAIN', saved)
         base = Path(self.temp.name)
         identity = {'GIT_AUTHOR_NAME': 'lane', 'GIT_AUTHOR_EMAIL': 'lane@example.invalid',
                     'GIT_COMMITTER_NAME': 'train', 'GIT_COMMITTER_EMAIL': 'train@example.invalid'}
