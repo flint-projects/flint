@@ -11,7 +11,7 @@
   "exception-r8": 1,
   "marker-interface-r3": 1,
   "r6-accessor": 413,
-  "skeleton": 1391
+  "skeleton": 1492
  },
  "blocked": {
   ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
@@ -984,11 +984,11 @@
    "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `ServletException.__ctor public pure nothrow @nogc @safe ServletException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @nogc @safe` / generated `ServletException"
   },
   "jakarta.servlet.ServletInputStream": {
-   "elements": 3,
+   "elements": 2,
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: isFinished(): dependency+mapping: :jakarta-servlet has no DUB dependency declaring flint.java.nio.bytebuffer | hand adapted ['R1', 'R10'], porter ported []"
   },
   "jakarta.servlet.ServletOutputStream": {
-   "elements": 15,
+   "elements": 14,
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: isReady(): dependency+mapping: :jakarta-servlet has no DUB dependency declaring flint.java.nio.bytebuffer | hand adapted ['R1', 'R10'], porter ported []"
   },
   "jakarta.servlet.ServletRequest": {
@@ -1140,15 +1140,15 @@
    "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: <init>(Throwable): api: dmd: hand `BatchUpdateException.__ctor public pure nothrow @safe BatchUpdateException(long[] updateCounts, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated P2 2026-12-03: 2 -> 3 elements, as element ids keep array dimensions and varargs, so more members meet their hand rows."
   },
   "java.sql.Connection": {
-   "elements": 32,
+   "elements": 4,
    "reason": "triage: java.sql.Connection#TRANSACTION_NONE: dependency: :java has no DUB dependency declaring flint.java.util.concurrent.executor P2 2026-12-03: 31 -> 32 elements, as element ids keep array dimensions and varargs, so more members meet their hand rows."
   },
   "java.sql.PreparedStatement": {
-   "elements": 21,
+   "elements": 4,
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: addBatch(): dependency: :java has no DUB dependency declaring flint.java.math.bigdecimal, flint.java.net.url P2 2026-12-03: 20 -> 21 elements, as element ids keep array dimensions and varargs, so more members meet their hand rows."
   },
   "java.sql.ResultSet": {
-   "elements": 42,
+   "elements": 2,
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: CLOSE_CURSORS_AT_COMMIT: dependency: :java has no DUB dependency declaring flint.java.math.bigdecimal, flint.java.net.url"
   },
   "java.sql.SQLDataException": {
@@ -1342,10 +1342,6 @@
   "org.slf4j.Logger": {
    "elements": 48,
    "reason": "triage: org.slf4j.Logger#atDebug(): api+mapping: dmd: hand `Logger.atDebug public @safe LoggingEventBuilder() @safe final abstract` / generated `Logger.atDebug public @safe LoggingEventBuilder() @safe virtual abstract` | hand ported [], porter adapt P2 2026-12-03: 38 -> 48 elements, as element ids keep array dimensions and varargs, so more members meet their hand rows."
-  },
-  "org.slf4j.LoggerFactory": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: getILoggerFactory(): dependency: :slf4j-api has no DUB dependency declaring flint.java.net.url"
   },
   "org.slf4j.Marker": {
    "elements": 9,
@@ -1632,7 +1628,7 @@
    "reason": "triage: org.springframework.beans.factory.config.BeanPostProcessor#postProcessAfterInitialization(Object,String): api+mapping: dmd: hand has 1 lines, generated 0 | hand ported [], porter adapted ['R3', 'R23']"
   },
   "org.springframework.beans.factory.config.ConfigurableBeanFactory": {
-   "elements": 16,
+   "elements": 2,
    "reason": "triage: org.springframework.beans.factory.config.ConfigurableBeanFactory#SCOPE_PROTOTYPE: dependency: :beans has no DUB dependency declaring flint.java.util.concurrent.executor"
   },
   "org.springframework.beans.factory.config.SingletonBeanRegistry": {
@@ -2820,11 +2816,11 @@
    "reason": "triage: tools.jackson.core.exc.StreamConstraintsException#<init>(String): api: dmd: hand `StreamConstraintsException.__ctor public pure nothrow @safe StreamConstraintsException(string msg, TokenStreamLocation loc = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) "
   },
   "tools.jackson.core.exc.StreamReadException": {
-   "elements": 5,
+   "elements": 3,
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: <init>(JsonParser,String): dependency: :jackson-core has no DUB dependency declaring flint.java.lang.throwable"
   },
   "tools.jackson.core.exc.StreamWriteException": {
-   "elements": 3,
+   "elements": 1,
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: <init>(JsonGenerator,String): dependency: :jackson-core has no DUB dependency declaring flint.java.lang.throwable"
   },
   "tools.jackson.core.exc.UnexpectedEndOfInputException": {
