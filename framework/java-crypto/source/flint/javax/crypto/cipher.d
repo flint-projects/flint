@@ -522,48 +522,48 @@ private bool equalsIgnoreCase(scope const(char)[] left, scope const(char)[] righ
 // Cipher.tokenizeTransformation: the algorithm, or the algorithm, mode and padding, with Java's messages.
 private string[] tokenize(string transformation)
 {
-    import flint.java.lang.integer : Integer;
-
+    enum notSpecified = "Invalid transformation: algorithm not specified-";
     // An algorithm with a "/" in its name ("SHA-512/224") is skipped before splitting.
-    size_t from;
-    enum truncated = "SHA-512/2";
-    foreach (index; 0 .. transformation.length >= truncated.length ? transformation.length - truncated.length + 1 : 0)
-        if (equalsIgnoreCase(transformation[index .. index + truncated.length], truncated))
-        {
-            from = index + truncated.length;
-            break;
-        }
-    ptrdiff_t first = -1;
-    foreach (index; from .. transformation.length)
-        if (transformation[index] == '/')
-        {
-            first = index;
-            break;
-        }
+    const first = slashAfter(transformation, truncatedNameEnd(transformation));
     if (first < 0)
     {
         auto algorithm = trim(transformation);
         if (algorithm.length == 0)
-            throw new NoSuchAlgorithmException("Invalid transformation: " ~ "algorithm not specified-" ~ transformation);
+            throw new NoSuchAlgorithmException(notSpecified ~ transformation);
         return [algorithm];
     }
     auto algorithm = trim(transformation[0 .. first]);
     if (algorithm.length == 0)
-        throw new NoSuchAlgorithmException("Invalid transformation: " ~ "algorithm not specified-" ~ transformation);
-    ptrdiff_t second = -1;
-    foreach (index; first + 1 .. transformation.length)
-        if (transformation[index] == '/')
-        {
-            second = index;
-            break;
-        }
+        throw new NoSuchAlgorithmException(notSpecified ~ transformation);
+    const second = slashAfter(transformation, first + 1);
     if (second < 0)
-        throw new NoSuchAlgorithmException("Invalid transformation" ~ " format:" ~ transformation);
+        throw new NoSuchAlgorithmException("Invalid transformation format:" ~ transformation);
     auto mode = trim(transformation[first + 1 .. second]);
     auto padding = trim(transformation[second + 1 .. $]);
     if (mode.length == 0 || padding.length == 0)
-        throw new NoSuchAlgorithmException("Invalid transformation: " ~ "missing mode and/or padding-" ~ transformation);
+        throw new NoSuchAlgorithmException("Invalid transformation: missing mode and/or padding-" ~ transformation);
     return [algorithm, mode, padding];
+}
+
+// The end of a "SHA-512/2" prefix in the transformation (ignoring case), or 0.
+private size_t truncatedNameEnd(string transformation) pure nothrow @nogc
+{
+    enum truncated = "SHA-512/2";
+    if (transformation.length < truncated.length)
+        return 0;
+    foreach (index; 0 .. transformation.length - truncated.length + 1)
+        if (equalsIgnoreCase(transformation[index .. index + truncated.length], truncated))
+            return index + truncated.length;
+    return 0;
+}
+
+// The index of the first '/' at or after from, or -1.
+private ptrdiff_t slashAfter(string text, size_t from) pure nothrow @nogc
+{
+    foreach (index; from .. text.length)
+        if (text[index] == '/')
+            return index;
+    return -1;
 }
 
 // String.trim: drops leading and trailing characters <= U+0020.
@@ -684,7 +684,10 @@ private abstract class SpiAccess : CipherSpi
 
         auto engine = cast(EngineCipherSpi) spi;
         if (engine is null)
-            throw new UnsupportedOperationException("The underlying Cipher implementation does not support this method");
+        {
+            enum message = "The underlying Cipher implementation does not support this method";
+            throw new UnsupportedOperationException(message);
+        }
         return engine;
     }
 }

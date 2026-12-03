@@ -177,8 +177,10 @@ class SecretKeySpec : KeySpec, SecretKey
         }
         if (!sameIgnoringCase(thatAlg, this.algorithm))
         {
-            if ((!sameIgnoringCase(thatAlg, "DESede") || !sameIgnoringCase(this.algorithm, "TripleDES"))
-                    && (!sameIgnoringCase(thatAlg, "TripleDES") || !sameIgnoringCase(this.algorithm, "DESede")))
+            // "DESede" and "TripleDES" name the same algorithm.
+            const desede = sameIgnoringCase(thatAlg, "DESede") && sameIgnoringCase(this.algorithm, "TripleDES");
+            const tripleDes = sameIgnoringCase(thatAlg, "TripleDES") && sameIgnoringCase(this.algorithm, "DESede");
+            if (!desede && !tripleDes)
                 return false;
         }
         auto thatKey = that.getEncoded();

@@ -73,8 +73,17 @@ final class UnresolvedPermission : Permission
     this(string type, string name, string actions, Certificate[] certs)
     {
         // port:body java.security.UnresolvedPermission#<init>(String,String,String,java.security.cert.Certificate[])
-        assert(0,
-                "port:body java.security.UnresolvedPermission#<init>(String,String,String,java.security.cert.Certificate[])");
+        import flint.java.lang.nullpointerexception : NullPointerException;
+
+        super(type);
+        if (type is null)
+            throw new NullPointerException("type can't be null");
+        this.type = type;
+        this.name = name;
+        this.actions = actions;
+        // Java keeps only the signer certificates of X.509 chains; Flint has no X509Certificate, so no certificate is
+        // one and, as Java does for such an array, the whole (copied) array is kept.
+        this.certs = certs is null ? null : certs.dup;
         // port:end-body
     }
 

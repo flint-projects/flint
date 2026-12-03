@@ -69,8 +69,23 @@ class RSAMultiPrimePrivateCrtKeySpec : RSAPrivateKeySpec
             RSAOtherPrimeInfo[] otherPrimeInfo, AlgorithmParameterSpec keyParams)
     {
         // port:body java.security.spec.RSAMultiPrimePrivateCrtKeySpec#<init>(BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,RSAOtherPrimeInfo[],AlgorithmParameterSpec)
-        assert(0,
-                "port:body java.security.spec.RSAMultiPrimePrivateCrtKeySpec#<init>(BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,RSAOtherPrimeInfo[],AlgorithmParameterSpec)");
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
+
+        super(modulus, privateExponent, keyParams);
+        nonNull(modulus, "modulus");
+        nonNull(privateExponent, "privateExponent");
+        this.publicExponent = nonNull(publicExponent, "publicExponent");
+        this.primeP = nonNull(primeP, "primeP");
+        this.primeQ = nonNull(primeQ, "primeQ");
+        this.primeExponentP = nonNull(primeExponentP, "primeExponentP");
+        this.primeExponentQ = nonNull(primeExponentQ, "primeExponentQ");
+        this.crtCoefficient = nonNull(crtCoefficient, "crtCoefficient");
+        if (otherPrimeInfo is null)
+            this.otherPrimeInfo = null;
+        else if (otherPrimeInfo.length == 0)
+            throw new IllegalArgumentException("the otherPrimeInfo parameter must not be empty");
+        else
+            this.otherPrimeInfo = otherPrimeInfo.dup;
         // port:end-body
     }
 
@@ -120,3 +135,13 @@ class RSAMultiPrimePrivateCrtKeySpec : RSAPrivateKeySpec
     }
 }
 // port:end
+
+// Objects.requireNonNull(value, "the <name> parameter must be non-null"), as the constructor checks each component.
+private BigInteger nonNull(BigInteger value, string name)
+{
+    import flint.java.lang.nullpointerexception : NullPointerException;
+
+    if (value is null)
+        throw new NullPointerException("the " ~ name ~ " parameter must be non-null");
+    return value;
+}

@@ -66,7 +66,7 @@ final class EngineCipherSpi : CipherSpi
     this(immutable(Algorithm)* entry) pure nothrow
     {
         this.entry = entry;
-        final switch (entry.kind) with (Kind)
+        switch (entry.kind) with (Kind)
         {
         case aes:
             // A fixed row ("AES_128/CBC/NoPadding") names its mode; the generic "AES" defaults to ECB/PKCS5Padding.
@@ -89,38 +89,19 @@ final class EngineCipherSpi : CipherSpi
             mode = "ECB";
             padded = true;
             break;
-        case digest, random, hmac, secretKey, pbkdf2, rsa, rsaPss, ec, edDsa, xdh, rsaSignature,
-                rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh, xdhAgreement:
-                assert(0, "not a cipher");
+        default:
+            assert(0, "not a cipher");
         }
     }
 
     protected override void engineSetMode(string requested)
     {
         const upper = toUpper(requested);
-        final switch (entry.kind) with (Kind)
+        switch (entry.kind) with (Kind)
         {
         case aes:
-            if (indexOf(entry.name, '/') >= 0)
-            {
-                if (upper != mode)
-                    throw new NoSuchAlgorithmException("Cipher mode: " ~ requested ~ " not found");
-                return;
-            }
-            switch (upper)
-            {
-            case "ECB", "CBC", "CTR", "CFB", "CFB8", "OFB":
-                mode = upper;
-                return;
-            case "CFB128":
-                mode = "CFB";
-                return;
-            case "OFB128":
-                mode = "OFB";
-                return;
-            default:
-                throw new NoSuchAlgorithmException("Cipher mode: " ~ requested ~ " not found");
-            }
+            setAesMode(upper, requested);
+            return;
         case aesGcm:
             if (upper != "GCM")
                 throw new NoSuchAlgorithmException("Mode must be GCM");
@@ -133,9 +114,33 @@ final class EngineCipherSpi : CipherSpi
             if (upper != "ECB" && upper != "NONE")
                 throw new NoSuchAlgorithmException("Unsupported mode " ~ requested);
             return;
-        case digest, random, hmac, secretKey, pbkdf2, rsa, rsaPss, ec, edDsa, xdh, rsaSignature,
-                rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh, xdhAgreement:
-                assert(0, "not a cipher");
+        default:
+            assert(0, "not a cipher");
+        }
+    }
+
+    // An AES cipher: a full transformation fixes its mode, a bare "AES" takes one of SunJCE's modes.
+    private void setAesMode(string upper, string requested)
+    {
+        if (indexOf(entry.name, '/') >= 0)
+        {
+            if (upper != mode)
+                throw new NoSuchAlgorithmException("Cipher mode: " ~ requested ~ " not found");
+            return;
+        }
+        switch (upper)
+        {
+        case "ECB", "CBC", "CTR", "CFB", "CFB8", "OFB":
+            mode = upper;
+            return;
+        case "CFB128":
+            mode = "CFB";
+            return;
+        case "OFB128":
+            mode = "OFB";
+            return;
+        default:
+            throw new NoSuchAlgorithmException("Cipher mode: " ~ requested ~ " not found");
         }
     }
 
@@ -144,26 +149,7 @@ final class EngineCipherSpi : CipherSpi
         const upper = toUpper(requested);
         if (entry.kind == Kind.rsaCipher)
         {
-            if (upper == "NOPADDING")
-                rsaPadding = RsaPadding.none;
-            else if (upper == "PKCS1PADDING")
-                rsaPadding = RsaPadding.pkcs1;
-            else if (upper == "OAEPPADDING")
-            {
-                rsaPadding = RsaPadding.oaep;
-                oaepDigest = "SHA1";
-            }
-            else if (upper.length > 22 && upper[0 .. 8] == "OAEPWITH" && upper[$ - 14 .. $] == "ANDMGF1PADDING")
-            {
-                auto md = lookup(ServiceType.messageDigest, requested[8 .. $ - 14]);
-                if (md is null || md.nativeName == "MD5" || md.nativeName.length > 4 && md.nativeName[0 .. 4] == "SHA3")
-                    throw new NoSuchPaddingException("Padding " ~ requested ~ " not supported");
-                rsaPadding = RsaPadding.oaep;
-                oaepDigest = md.nativeName;
-                mgf1Digest = "SHA1"; // SunJCE's OAEPWith<digest>AndMGF1Padding keeps MGF1 over SHA-1
-            }
-            else
-                throw new NoSuchPaddingException("Padding " ~ requested ~ " not supported");
+            setRsaPadding(upper, requested);
             return;
         }
         if (entry.kind == Kind.aes && indexOf(entry.name, '/') < 0)
@@ -178,6 +164,32 @@ final class EngineCipherSpi : CipherSpi
         }
         if (upper != "NOPADDING")
             throw new NoSuchPaddingException("Padding: " ~ requested ~ " not implemented");
+    }
+
+    // RSA paddings: none, PKCS#1 v1.5, and OAEP over a digest SunJCE accepts (not MD5 or SHA-3).
+    private void setRsaPadding(string upper, string requested)
+    {
+        if (upper == "NOPADDING")
+            rsaPadding = RsaPadding.none;
+        else if (upper == "PKCS1PADDING")
+            rsaPadding = RsaPadding.pkcs1;
+        else if (upper == "OAEPPADDING")
+        {
+            rsaPadding = RsaPadding.oaep;
+            oaepDigest = "SHA1";
+        }
+        else if (upper.length > 22 && upper[0 .. 8] == "OAEPWITH" && upper[$ - 14 .. $] == "ANDMGF1PADDING")
+        {
+            auto md = lookup(ServiceType.messageDigest, requested[8 .. $ - 14]);
+            const sha3 = md !is null && md.nativeName.length > 4 && md.nativeName[0 .. 4] == "SHA3";
+            if (md is null || md.nativeName == "MD5" || sha3)
+                throw new NoSuchPaddingException("Padding " ~ requested ~ " not supported");
+            rsaPadding = RsaPadding.oaep;
+            oaepDigest = md.nativeName;
+            mgf1Digest = "SHA1"; // SunJCE's OAEPWith<digest>AndMGF1Padding keeps MGF1 over SHA-1
+        }
+        else
+            throw new NoSuchPaddingException("Padding " ~ requested ~ " not supported");
     }
 
     protected override int engineGetBlockSize()
@@ -443,36 +455,7 @@ final class EngineCipherSpi : CipherSpi
         size_t written;
         const encrypting = opmode == encryptMode || opmode == wrapMode;
         if (aeadDecrypting())
-        {
-            if (pending.length < tagLength)
-            {
-                restart();
-                throw new AEADBadTagException(
-                        "Input data too short to contain an expected tag length of " ~ decimal(tagLength) ~ "bytes");
-            }
-            const 
-            body = pending.length - tagLength;
-            if (cipher.setTag(cast(const(ubyte)[]) pending[body .. $]) != CryptoStatus.ok)
-                throw new ProviderException("OpenSSL tag setup failed");
-            auto plain = new byte[body + 16];
-            size_t produced;
-            if (body != 0 && cipher.update(cast(const(ubyte)[]) pending[0 .. body],
-                    cast(ubyte[]) plain, produced) != CryptoStatus.ok)
-                throw new ProviderException("OpenSSL cipher update failed");
-            size_t last;
-            const status = cipher.finish(cast(ubyte[]) plain[produced .. $], last);
-            if (status != CryptoStatus.ok)
-            {
-                plain[] = 0;
-                restart();
-                throw new AEADBadTagException("Tag mismatch");
-            }
-            produced += last;
-            output[0 .. produced] = plain[0 .. produced];
-            plain[] = 0;
-            restart();
-            return produced;
-        }
+            return finishAeadDecryption(output);
         const status = cipher.finish(cast(ubyte[]) output, written);
         if (status != CryptoStatus.ok)
         {
@@ -502,6 +485,38 @@ final class EngineCipherSpi : CipherSpi
         }
         restart();
         return written;
+    }
+
+    // AEAD decryption: verify the buffered ciphertext's tag, then release the plaintext.
+    private size_t finishAeadDecryption(scope byte[] output)
+    {
+        if (pending.length < tagLength)
+        {
+            restart();
+            throw new AEADBadTagException(
+                    "Input data too short to contain an expected tag length of " ~ decimal(tagLength) ~ "bytes");
+        }
+        const dataLength = pending.length - tagLength;
+        if (cipher.setTag(cast(const(ubyte)[]) pending[dataLength .. $]) != CryptoStatus.ok)
+            throw new ProviderException("OpenSSL tag setup failed");
+        auto plain = new byte[dataLength + 16];
+        size_t produced;
+        if (dataLength != 0 && cipher.update(cast(const(ubyte)[]) pending[0 .. dataLength],
+                cast(ubyte[]) plain, produced) != CryptoStatus.ok)
+            throw new ProviderException("OpenSSL cipher update failed");
+        size_t last;
+        const status = cipher.finish(cast(ubyte[]) plain[produced .. $], last);
+        if (status != CryptoStatus.ok)
+        {
+            plain[] = 0;
+            restart();
+            throw new AEADBadTagException("Tag mismatch");
+        }
+        produced += last;
+        output[0 .. produced] = plain[0 .. produced];
+        plain[] = 0;
+        restart();
+        return produced;
     }
 
     private void restart()
@@ -624,9 +639,6 @@ final class EngineCipherSpi : CipherSpi
 
     private void initRsa(Key key, AlgorithmParameterSpec params)
     {
-        import flint.javax.crypto.spec.oaepparameterspec : OAEPParameterSpec;
-        import flint.java.security.spec.mgf1parameterspec : MGF1ParameterSpec;
-
         NativeKey native;
         const encrypting = opmode == encryptMode || opmode == wrapMode;
         const isPrivate = cast(PrivateKey) key !is null;
@@ -637,26 +649,32 @@ final class EngineCipherSpi : CipherSpi
             throw new InvalidKeyException("Decryption with a public key is not supported");
         oaepLabel = null;
         if (params !is null)
-        {
-            auto oaep = cast(OAEPParameterSpec) params;
-            if (oaep is null || rsaPadding != RsaPadding.oaep)
-                throw new InvalidAlgorithmParameterException("Wrong parameter type: OAEPParameterSpec expected");
-            auto md = lookup(ServiceType.messageDigest, oaep.getDigestAlgorithm());
-            auto mgf = cast(MGF1ParameterSpec) oaep.getMGFParameters();
-            auto mgfMd = mgf is null ? null : lookup(ServiceType.messageDigest, mgf.getDigestAlgorithm());
-            if (md is null || mgfMd is null)
-                throw new InvalidAlgorithmParameterException("Unsupported OAEP digest or MGF1 parameters");
-            oaepDigest = md.nativeName;
-            mgf1Digest = mgfMd.nativeName;
-            import flint.javax.crypto.spec.psourcepspecified : PSourcePSpecified;
-
-            auto source = cast(PSourcePSpecified) oaep.getPSource();
-            if (source is null)
-                throw new InvalidAlgorithmParameterException("Unsupported PSource: only PSpecified");
-            oaepLabel = source.getValue();
-        }
+            initOaepParameters(params);
         rsaKey = key;
         started = true;
+    }
+
+    // An OAEPParameterSpec: its digest, MGF1 digest and PSpecified label.
+    private void initOaepParameters(AlgorithmParameterSpec params)
+    {
+        import flint.java.security.spec.mgf1parameterspec : MGF1ParameterSpec;
+        import flint.javax.crypto.spec.oaepparameterspec : OAEPParameterSpec;
+        import flint.javax.crypto.spec.psourcepspecified : PSourcePSpecified;
+
+        auto oaep = cast(OAEPParameterSpec) params;
+        if (oaep is null || rsaPadding != RsaPadding.oaep)
+            throw new InvalidAlgorithmParameterException("Wrong parameter type: OAEPParameterSpec expected");
+        auto md = lookup(ServiceType.messageDigest, oaep.getDigestAlgorithm());
+        auto mgf = cast(MGF1ParameterSpec) oaep.getMGFParameters();
+        auto mgfMd = mgf is null ? null : lookup(ServiceType.messageDigest, mgf.getDigestAlgorithm());
+        if (md is null || mgfMd is null)
+            throw new InvalidAlgorithmParameterException("Unsupported OAEP digest or MGF1 parameters");
+        auto source = cast(PSourcePSpecified) oaep.getPSource();
+        if (source is null)
+            throw new InvalidAlgorithmParameterException("Unsupported PSource: only PSpecified");
+        oaepDigest = md.nativeName;
+        mgf1Digest = mgfMd.nativeName;
+        oaepLabel = source.getValue();
     }
 
     private int rsaSize()
