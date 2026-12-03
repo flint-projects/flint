@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -612,9 +613,30 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 		p := &Porter{U: NewUniverse(g.Repo.Root, g.Cache), Helper: g.P.Helper, Repo: g.Repo, Describer: g.P.Describer}
 		shared := g.P.Index()
 		p.indexOnce.Do(func() { p.index = shared })
+		// Pipeline output (--translate-bodies, --oracle) regenerates with the body translator: the bodies the
+		// committed regions carry as translated, and the replays of those with a port:oracle unittest, written from
+		// their committed goldens.
+		translated, replayed := committedBodies(entries)
+		if len(translated) > 0 || len(replayed) > 0 {
+			p.U.Bodies = NewBodyTranslator(g.P.Helper.Path)
+			p.U.Bodies.DeclaredKind = func(module string) string {
+				places := p.Index()[module]
+				if len(places) == 0 {
+					return ""
+				}
+				return p.Repo.Text(places[0].Path)
+			}
+			p.U.Bodies.Only = translated
+		}
 		result, err := p.Emit(typeIDs, dir, filled, len(open) == 0, 1)
 		if err != nil {
 			panic(err)
+		}
+		if len(replayed) > 0 {
+			p.ReplayGoldens(result, replayed)
+			if result, err = p.Emit(typeIDs, dir, filled, len(open) == 0, 1); err != nil {
+				panic(err)
+			}
 		}
 		for _, e := range entries {
 			d, ok := result.Derived[e.Type]
@@ -644,6 +666,25 @@ func (g *Gate) RegenerateSkeletons(found []FoundRegion, scratch string) []RegenF
 		out = append(out, f...)
 	}
 	return out
+}
+
+var oracleLabelRe = regexp.MustCompile(`(?m)^@\("port:oracle ([^"]+)"`)
+
+// committedBodies are the elements a file's committed regions carry as translated bodies, and those with a
+// port:oracle replay.
+func committedBodies(entries []FoundRegion) (map[string]bool, []string) {
+	translated := map[string]bool{}
+	var replayed []string
+	for _, e := range entries {
+		for _, s := range translatedSpans(e.Body) {
+			translated[s.element] = true
+		}
+		for _, m := range oracleLabelRe.FindAllStringSubmatch(e.Body, -1) {
+			replayed = append(replayed, m[1])
+		}
+	}
+	sort.Strings(replayed)
+	return translated, replayed
 }
 
 // ListedRegenerations is the baseline's "regenerationBlocked" check: a listed region's failure is accepted, and a

@@ -69,6 +69,9 @@ type BodyTranslator struct {
 	Helper string
 	// Verified, when set, keeps only the bodies whose element it holds (the oracle's passing set).
 	Verified map[string]bool
+	// Only, when set, translates only the bodies whose element it holds and refuses the rest, in the derivation's
+	// fixpoint as the compile check and the oracle refuse them: the gate regenerating pipeline output.
+	Only map[string]bool
 
 	mu    sync.Mutex
 	files map[string]*bodyFile
@@ -172,6 +175,9 @@ func (b *BodyTranslator) Refuse(element, reason string) {
 func (b *BodyTranslator) refusal(element string) (string, bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if b.Only != nil && !b.Only[element] {
+		return "not translated in the committed region", true
+	}
 	r, ok := b.refused[element]
 	return r, ok
 }
