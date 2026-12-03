@@ -371,6 +371,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-concurrent-pool": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-concurrent-rejection": {
       "repo": "framework",
       "version": "monorepo"
