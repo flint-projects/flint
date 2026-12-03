@@ -2390,6 +2390,7 @@
    "module": "flint.java.util.internal.locale",
    "also": [
     "flint.java.locale",
+    "flint.java.text.dateformatsymbols",
     "flint.java.util.currency",
     "flint.java.util.localedisplay"
    ],
@@ -2397,10 +2398,12 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "java_types": [
+    "java.text.DateFormatSymbols",
     "java.util.Currency"
    ],
    "dependencies": [
     "conc",
+    "engine-aot",
     "java"
    ],
    "bench": {
