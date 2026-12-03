@@ -179,6 +179,7 @@
   "java.util.concurrent.atomic.AtomicStampedReference": "flint.java.util.concurrent.atomic.atomicstampedreference",
   "java.util.concurrent.atomic.DoubleAdder": "flint.java.util.concurrent.atomic.doubleadder",
   "java.util.concurrent.atomic.LongAdder": "flint.java.util.concurrent.atomic.longadder",
+  "java.util.concurrent.locks.ReentrantLock": "flint.java.util.concurrent.locks.reentrantlock",
   "java.util.jar.JarEntry": "flint.java.util.jar.jarentry",
   "java.util.jar.JarException": "flint.java.util.jar.jarexception",
   "java.util.zip.Deflater": "flint.java.util.zip.deflater",
