@@ -1,0 +1,9 @@
+{"decls":[
+{"by":"select","dKind":"class","element":"b3.Crate","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Crate#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Crate.<init>()V"},
+{"by":"select","dKind":"class","element":"b3.Crate.Slat","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[127,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[127,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Crate.Slat#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[127,-1],"role":"ctor","sym":"M:b3.Crate$Slat.<init>()V"}
+],"mods":["public","static"],"name":"b3.Crate.Slat","nesting":"static","p":[113,145],"super":"Ljava/lang/Object;","sym":"T:b3.Crate$Slat"},
+{"by":"select","dKind":"interface","element":"b3.Crate.Nail","javaKind":"interface","k":"Type","line":8,"mods":["public","abstract","static"],"name":"b3.Crate.Nail","nesting":"static","p":[150,179],"sym":"T:b3.Crate$Nail"}
+],"mods":["public"],"name":"b3.Crate","nesting":"top","p":[88,181],"super":"Ljava/lang/Object;","sym":"T:b3.Crate"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Crate.java","unit":"b3.Crate"}

@@ -1,0 +1,67 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Wallet#cash": {
+   "annotations": [
+    "Nullable"
+   ],
+   "nullable": true
+  },
+  "b3.Wallet#label": {
+   "annotations": [
+    "Nullable"
+   ],
+   "nullable": true
+  }
+ },
+ "types": {
+  "b3.Money": {
+   "d": "flint.b3.Money",
+   "kind": "struct",
+   "value": true
+  },
+  "b3.Nullable": {
+   "d": ""
+  },
+  "b3.Ref": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b3.Ref",
+   "params": [
+    {
+     "bound": "b3.Money",
+     "name": "R"
+    }
+   ]
+  },
+  "b3.Wallet": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b3.Wallet",
+   "params": [
+    {
+     "name": "T"
+    }
+   ],
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Wallet.Inner": {
+   "d": "flint.b3.WalletInner",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "java.lang.Number": {
+   "d": "flint.java.lang.number.Number",
+   "jdk": true
+  }
+ }
+}

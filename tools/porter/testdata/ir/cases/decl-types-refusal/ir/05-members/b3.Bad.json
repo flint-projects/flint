@@ -1,0 +1,13 @@
+{"dModule":"flint.b3","decls":[
+{"by":"members","dKind":"class","dName":"Bad","element":"b3.Bad","javaKind":"class","k":"Type","line":8,"members":[
+{"body":{"implicit":true,"k":"Block","p":[145,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[145,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Bad#<init>()","implicit":true,"k":"Method","line":8,"mods":["public"],"name":"<init>","origin":"mandated","p":[145,-1],"role":"ctor","sym":"M:b3.Bad.<init>()V"},
+{"by":"members","element":"b3.Bad#kind","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Bad.kind:Ljava/lang/Class;","why":"Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)"},
+{"by":"members","element":"b3.Bad#scanner","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Bad.scanner:Ljava/util/Scanner;","why":"type java.util.Scanner is not mapped to a D symbol"},
+{"by":"members","element":"b3.Bad#applet","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Bad.applet:Ljava/applet/Applet;","why":"type java.applet.Applet is excluded (jvm-platform)"},
+{"by":"members","element":"b3.Bad#raw","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Bad.raw:Ljava/util/List;","why":"raw List"},
+{"by":"members","element":"b3.Bad#rawOptional","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Bad.rawOptional:Ljava/util/Optional;","why":"raw Optional"},
+{"by":"members","element":"b3.Bad#future","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Bad.future:Ljava/util/concurrent/Future;","why":"unbounded wildcard"},
+{"by":"members","element":"b3.Bad#letter","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Bad.letter:C","why":"no rule maps Java char"},
+{"dName":"fine","dType":"int","element":"b3.Bad#fine","k":"Field","line":18,"mods":["public"],"name":"fine","p":[469,485],"storage":"plain","sym":"F:b3.Bad.fine:I","type":"I"}
+],"mods":["public"],"name":"b3.Bad","nesting":"top","p":[138,487],"super":"Ljava/lang/Object;","sym":"T:b3.Bad"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Bad.java","unit":"b3.Bad"}

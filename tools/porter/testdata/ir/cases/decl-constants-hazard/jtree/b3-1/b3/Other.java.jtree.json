@@ -1,0 +1,69 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Other.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Other",
+   "binary": "b3/Other",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [117, 179],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [124, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [124, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [124, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [124, -1],
+         "implicit": true,
+         "n": 124,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "LIMIT",
+     "line": 7,
+     "p": [142, 177],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "10",
+     "init": {"k": "literal", "p": [174, 176], "lit": "int", "t": "int", "const": "10"}
+    }
+   ]
+  }
+ ]
+}

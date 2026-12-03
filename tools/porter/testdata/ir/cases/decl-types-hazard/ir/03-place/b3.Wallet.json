@@ -1,0 +1,14 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"class","dName":"Wallet","element":"b3.Wallet","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Wallet#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Wallet.<init>()V"},
+{"dName":"label","element":"b3.Wallet#label","k":"Field","line":6,"mods":["public"],"name":"label","p":[117,151],"sym":"F:b3.Wallet.label:Ljava/lang/String;","type":"Ljava/lang/String;"},
+{"dName":"cash","element":"b3.Wallet#cash","k":"Field","line":8,"mods":["public"],"name":"cash","p":[156,188],"sym":"F:b3.Wallet.cash:Lb3/Money;","type":"Lb3/Money;"},
+{"dName":"amounts","element":"b3.Wallet#amounts","k":"Field","line":10,"mods":["public"],"name":"amounts","p":[193,241],"sym":"F:b3.Wallet.amounts:Ljava/util/List;","type":"Ljava/util/List<+Ljava/lang/Number;>;"},
+{"dName":"ref_","element":"b3.Wallet#ref","k":"Field","line":11,"mods":["public"],"name":"ref","p":[246,264],"sym":"F:b3.Wallet.ref:Lb3/Ref;","type":"Lb3/Ref<*>;"},
+{"by":"select","dKind":"class","dName":"WalletInner","element":"b3.Wallet.Inner","javaKind":"class","k":"Type","line":12,"members":[
+{"body":{"implicit":true,"k":"Block","p":[276,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[276,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Wallet.Inner#<init>()","implicit":true,"k":"Method","line":12,"mods":["public"],"name":"<init>","origin":"mandated","p":[276,-1],"role":"ctor","sym":"M:b3.Wallet$Inner.<init>()V"},
+{"dName":"n","element":"b3.Wallet.Inner#n","k":"Field","line":13,"mods":["public"],"name":"n","p":[298,311],"sym":"F:b3.Wallet$Inner.n:I","type":"I"},
+{"body":{"k":"Block","p":[342,353]},"dName":"take","element":"b3.Wallet.Inner#take(T)","k":"Method","line":14,"mods":["public"],"name":"take","p":[320,353],"params":[{"dName":"t","k":"Param","local":"L1","name":"t","p":[337,340],"type":"TT;"}],"returns":"V","role":"method","sym":"M:b3.Wallet$Inner.take(Ljava/lang/Object;)V"}
+],"mods":["public"],"name":"b3.Wallet.Inner","nesting":"inner","p":[269,359],"super":"Ljava/lang/Object;","sym":"T:b3.Wallet$Inner"}
+],"mods":["public"],"name":"b3.Wallet","nesting":"top","p":[88,361],"super":"Ljava/lang/Object;","sym":"T:b3.Wallet","typeParams":[{"bounds":["Ljava/lang/Object;"],"k":"TypeParam","name":"T","p":[88,361],"sym":"V:T:b3.Wallet/0"}]}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Wallet.java","unit":"b3.Wallet"}

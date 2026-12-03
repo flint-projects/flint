@@ -1,0 +1,12 @@
+{"dModule":"flint.b3","decls":[
+{"bases":["Base"],"by":"members","dKind":"class","dName":"Calls","element":"b3.Calls","imports":["Base=flint.b3.Base"],"javaKind":"class","k":"Type","line":5,"members":[
+{"by":"members","element":"b3.Calls#counter","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Calls.counter:I","why":"mutable static state"},
+{"body":{"k":"Block","p":[165,172],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[165,-1],"sym":"M:b3.Base.<init>()V"}]},"by":"members","element":"b3.Calls#<init>()","k":"Method","line":7,"mods":["public"],"name":"<init>","p":[150,172],"role":"ctor","sym":"M:b3.Calls.<init>()V"},
+{"by":"members","element":"b3.Calls#<init>(X)","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.<init>(Ljava/lang/Object;)V","why":"a generic constructor"},
+{"by":"members","element":"b3.Calls#all(int...)","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.all([I)V","why":"varargs (R7)"},
+{"by":"members","element":"b3.Calls#now()","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.now()J","why":"a native method"},
+{"by":"members","element":"b3.Calls#first(List)","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.first(Ljava/util/List;)Ljava/lang/Object;","why":"a generic virtual method (R27: D templates are not virtual)"},
+{"by":"members","element":"b3.Calls#odd()","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.odd()V","why":"method annotation @Deprecated(forRemoval = true)"},
+{"by":"members","element":"b3.Calls#hidden()","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.hidden()V","why":"overrides hidden, which the D base chain does not declare"}
+],"mods":["public"],"name":"b3.Calls","nesting":"top","p":[88,458],"super":"Lb3/Base;","sym":"T:b3.Calls"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Calls.java","unit":"b3.Calls"}

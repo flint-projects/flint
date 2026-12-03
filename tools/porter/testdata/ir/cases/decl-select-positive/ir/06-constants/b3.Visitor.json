@@ -1,0 +1,5 @@
+{"dModule":"flint.b3","decls":[
+{"by":"members","dKind":"class","dMods":["abstract"],"dName":"Visitor","element":"b3.Visitor","imports":["Shape=flint.b3.Shape"],"javaKind":"interface","k":"Type","line":5,"members":[
+{"by":"members","dMods":["abstract"],"dName":"visit","dType":"void","element":"b3.Visitor#visit(Shape)","k":"Method","line":6,"mods":["public","abstract"],"name":"visit","p":[119,139],"params":[{"dName":"s","dType":"Shape","k":"Param","local":"L1","name":"s","p":[130,137],"type":"Lb3/Shape;"}],"returns":"V","role":"method","sym":"M:b3.Visitor.visit(Lb3/Shape;)V"}
+],"mods":["public","abstract"],"name":"b3.Visitor","nesting":"top","p":[88,141],"sym":"T:b3.Visitor"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Visitor.java","unit":"b3.Visitor"}

@@ -38,6 +38,13 @@ type Porter struct {
 	Log       func(string)
 	// NestedDropped are nested types (R13) the compile check pointed into, refused with the reason.
 	NestedDropped map[string]string
+	// LastEmit is EmitMain's final batch (B3's superset check reads its derivations); Derivations are every type's
+	// latest derivation and item across all its attempts and passes (B3's census declares them all).
+	LastEmit    *EmitResult
+	EmitState   *EmitResult // the current pass's batch (items, order, written bodies)
+	EmitSerial  int
+	Derivations map[string]*Derived
+	DerivedItem map[string]*Item
 
 	indexOnce sync.Once
 	index     Index
@@ -894,6 +901,8 @@ type EmitResult struct {
 	Order    []string // item type ids in batch order
 	Rejected map[string]string
 	Overlay  string
+	// Filled are the written bodies and port:hand blocks the derivations read.
+	Filled map[string][]string
 }
 
 // overlayKey names the content written to an overlay, for the describe cache.
@@ -1215,6 +1224,8 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 	var seen []map[string]bool
 	shrinking := false
 	for number := 0; number < passes; number++ {
+		p.EmitSerial++ // B3 + B5's comparison declares the batch once per pass
+		p.EmitState = &EmitResult{Items: items, Order: order, Filled: filled}
 		derived, reasons = map[string]*Derived{}, map[string]string{}
 		ov, key := "", ""
 		if number > 0 {
@@ -1263,7 +1274,12 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 					continue
 				}
 				d.Inputs = [3]any{f.Overloads, f.Members, f.DDefaults}
+				d.BaseFacts = f
 				derived[item.Type] = d
+				if p.Derivations == nil {
+					p.Derivations, p.DerivedItem = map[string]*Derived{}, map[string]*Item{}
+				}
+				p.Derivations[item.Type], p.DerivedItem[item.Type] = d, item
 			}
 		}
 		rendered, err := p.Render(all, derived)
@@ -1322,7 +1338,7 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 		files = Files{}
 	}
 	return &EmitResult{Files: files, Derived: derived, Items: items, Order: order, Rejected: rejected,
-		Overlay: overlay}, nil
+		Overlay: overlay, Filled: filled}, nil
 }
 
 // Problem is one compile failure: (module, compiler, first error, {type id: the first error in its region}).

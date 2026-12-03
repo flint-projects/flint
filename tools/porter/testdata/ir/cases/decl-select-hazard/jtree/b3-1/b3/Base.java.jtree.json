@@ -1,0 +1,23 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Base.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "b3.Base",
+   "binary": "b3/Base",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [114, 155],
+   "flags": ["public", "abstract"],
+   "members": [
+    {"k": "method", "name": "run", "line": 7, "p": [142, 153], "flags": ["public", "abstract"], "desc": "()V", "sig": "()void", "ret": "void"}
+   ]
+  }
+ ]
+}

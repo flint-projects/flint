@@ -1,0 +1,17 @@
+module b3.Limits: flint.b3
+row b3.Limits: ported
+    class Limits
+row b3.Limits#BIG: ported
+    enum long BIG = 12_345_678_901L;
+row b3.Limits#HIDDEN: ported
+    package enum int HIDDEN = 3;
+row b3.Limits#MAX: ported
+    enum int MAX = 1_000_000;
+row b3.Limits#NAME: ported
+    enum string NAME = "a\tb";
+row b3.Limits#NEXT: ported
+    enum int NEXT = MAX + 1;
+row b3.Limits#ON: ported
+    enum bool ON = true;
+row b3.Limits#SHIFTED: ported
+    enum int SHIFTED = 1 << 4;

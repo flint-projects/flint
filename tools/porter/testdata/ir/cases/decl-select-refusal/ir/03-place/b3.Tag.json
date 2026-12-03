@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","element":"b3.Tag","interfaces":["Ljava/lang/annotation/Annotation;"],"javaKind":"annotation","k":"Type","line":5,"members":[
+{"element":"b3.Tag#value","k":"Method","line":6,"mods":["public","abstract"],"name":"value","p":[116,131],"returns":"Ljava/lang/String;","role":"method","sym":"M:b3.Tag.value()Ljava/lang/String;"}
+],"mods":["public","abstract"],"name":"b3.Tag","nesting":"top","p":[88,133],"sym":"T:b3.Tag"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Tag.java","unit":"b3.Tag"}

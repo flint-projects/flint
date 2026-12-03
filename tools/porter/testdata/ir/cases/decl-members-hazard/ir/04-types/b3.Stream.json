@@ -1,0 +1,7 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"class","dName":"Stream","element":"b3.Stream","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[104,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[104,-1],"sym":"M:b3.Sink.<init>()V"}]},"element":"b3.Stream#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[104,-1],"role":"ctor","sym":"M:b3.Stream.<init>()V"},
+{"body":{"k":"Block","p":[164,171]},"dName":"write","dType":"void","element":"b3.Stream#write(byte[])","k":"Method","line":6,"mods":["public"],"name":"write","p":[136,171],"params":[{"dName":"b","dType":"byte[]","k":"Param","local":"L1","name":"b","p":[154,162],"type":"[B"}],"returns":"V","role":"method","sym":"M:b3.Stream.write([B)V"},
+{"body":{"k":"Block","p":[208,215]},"dName":"write","dType":"void","element":"b3.Stream#write(int,int)","k":"Method","line":8,"mods":["public"],"name":"write","p":[176,215],"params":[{"dName":"b","dType":"int","k":"Param","local":"L1","name":"b","p":[194,199],"type":"I"},{"dName":"c","dType":"int","k":"Param","local":"L2","name":"c","p":[201,206],"type":"I"}],"returns":"V","role":"method","sym":"M:b3.Stream.write(II)V"}
+],"mods":["public","abstract"],"name":"b3.Stream","nesting":"top","p":[88,217],"super":"Lb3/Sink;","sym":"T:b3.Stream"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Stream.java","unit":"b3.Stream"}

@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","element":"b3.Templated","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Templated#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Templated.<init>()V"}
+],"mods":["public"],"name":"b3.Templated","nesting":"top","p":[88,117],"super":"Ljava/lang/Object;","sym":"T:b3.Templated","typeParams":[{"bounds":["Ljava/lang/Object;"],"k":"TypeParam","name":"T","p":[88,117],"sym":"V:T:b3.Templated/0"}]}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Templated.java","unit":"b3.Templated"}

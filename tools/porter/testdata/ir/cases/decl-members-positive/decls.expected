@@ -1,0 +1,36 @@
+module b3.Named: flint.b3
+module b3.Part: flint.b3
+row b3.Named: ported
+    interface Named
+row b3.Named#label(): adapted R3
+    string label()
+row b3.Named#name(): ported
+    string name()
+row b3.Part: ported
+    abstract class Part : Named
+row b3.Part#<init>(int): ported
+    protected this(int weight)
+row b3.Part#check(): ported
+    protected abstract void check()
+row b3.Part#code: adapted R24
+    private string code_ = "p";
+    final string code() => code_;
+row b3.Part#count(): ported
+    package static int count()
+row b3.Part#equals(Object): adapted R11
+    bool equals(Object other)
+row b3.Part#getWeight(): ported
+    int getWeight() const pure nothrow @nogc
+row b3.Part#hashCode(): adapted R11
+    int hashCode()
+row b3.Part#name(): ported
+    string name()
+row b3.Part#reset(): ported
+    private void reset()
+row b3.Part#toString(): adapted R11
+    override string toString()
+row b3.Part#twice(int): ported
+    final int twice(int x) pure nothrow @nogc
+decl b3.Part#weight
+    private int weight;
+mixins b3.Part: Named.Defaults, JavaObject

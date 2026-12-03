@@ -1,0 +1,44 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b3.Color": {
+   "d": "flint.b3.Color",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Mismatch": {
+   "d": "flint.b3.Mismatch",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.NoPlan": {
+   "d": "flint.b3.NoPlan"
+  },
+  "b3.Point": {
+   "d": "flint.b3.Point",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Tag": {
+   "d": "flint.b3.Tag",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Templated": {
+   "d": "flint.b3.Templated",
+   "plan": {
+    "kind": "class",
+    "storage": "templated"
+   },
+   "predicted": true
+  }
+ }
+}

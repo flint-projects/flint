@@ -1,0 +1,107 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Crate.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"b3.Crate.Nail": "b3/Crate$Nail", "b3.Crate.Slat": "b3/Crate$Slat"},
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Crate",
+   "binary": "b3/Crate",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 181],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [95, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [95, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [95, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [95, -1],
+         "implicit": true,
+         "n": 95,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "class",
+     "name": "b3.Crate.Slat",
+     "binary": "b3/Crate$Slat",
+     "nesting": "member",
+     "line": 6,
+     "p": [113, 145],
+     "flags": ["public", "static"],
+     "super": "java.lang.Object",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 6,
+       "p": [127, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["public"],
+       "desc": "()V",
+       "sig": "()void",
+       "body": {
+        "k": "block",
+        "p": [127, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [127, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [127, -1],
+           "implicit": true,
+           "n": 127,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {"k": "interface", "name": "b3.Crate.Nail", "binary": "b3/Crate$Nail", "nesting": "member", "line": 8, "p": [150, 179], "flags": ["public", "abstract", "static"], "members": []}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Named.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "b3.Named",
+   "binary": "b3/Named",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [117, 220],
+   "flags": ["public", "abstract"],
+   "members": [
+    {"k": "method", "name": "name", "line": 7, "p": [146, 160], "flags": ["public", "abstract"], "desc": "()Ljava/lang/String;", "sig": "()java.lang.String", "ret": "java.lang.String"},
+    {
+     "k": "method",
+     "name": "label",
+     "line": 8,
+     "p": [165, 218],
+     "flags": ["public", "default"],
+     "default": true,
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [188, 218],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [198, 212],
+        "x": {
+         "k": "call",
+         "p": [205, 211],
+         "n": 205,
+         "via": "this",
+         "name": "name",
+         "callee": {"owner": "b3.Named", "name": "name", "desc": "()Ljava/lang/String;", "params": [], "interface": true},
+         "dispatch": "interface",
+         "itype": "()java.lang.String",
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Tag.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "annotation_type",
+   "name": "b3.Tag",
+   "binary": "b3/Tag",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 133],
+   "flags": ["public", "abstract"],
+   "interfaces": ["java.lang.annotation.Annotation"],
+   "members": [
+    {"k": "method", "name": "value", "line": 6, "p": [116, 131], "flags": ["public", "abstract"], "desc": "()Ljava/lang/String;", "sig": "()java.lang.String", "ret": "java.lang.String"}
+   ]
+  }
+ ]
+}

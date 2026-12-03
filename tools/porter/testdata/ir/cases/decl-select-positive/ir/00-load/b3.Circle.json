@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","interfaces":["Lb3/Shape;","Ljava/io/Serializable;","Ljava/lang/Cloneable;"],"javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[123,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[123,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[123,-1],"role":"ctor","sym":"M:b3.Circle.<init>()V"},
+{"body":{"k":"Block","p":[213,240],"stmts":[{"k":"Return","p":[223,234],"x":{"c":"d:4613937818241073152","k":"Lit","p":[230,233],"t":"D"}}]},"k":"Method","line":7,"mods":["public"],"name":"area","p":[192,240],"returns":"D","role":"method","sym":"M:b3.Circle.area()D"}
+],"mods":["public"],"name":"b3.Circle","nesting":"top","p":[116,242],"super":"Ljava/lang/Object;","sym":"T:b3.Circle"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Circle.java","unit":"b3.Circle"}

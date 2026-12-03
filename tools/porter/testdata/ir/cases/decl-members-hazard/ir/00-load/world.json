@@ -1,0 +1,10 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"method","sym":"M:java.lang.Object.<init>()V"},
+{"kind":"method","sym":"M:java.lang.RuntimeException.<init>(Ljava/lang/String;)V"},
+{"kind":"method","sym":"M:java.lang.RuntimeException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.lang.RuntimeException"},
+{"kind":"type","sym":"T:java.lang.String"},
+{"kind":"type","sym":"T:java.lang.Throwable"},
+{"kind":"type","sym":"T:java.lang.annotation.Annotation"}
+]}

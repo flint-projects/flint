@@ -1,0 +1,6 @@
+{"schema":"flint.fir/1","symbols":[
+{"element":"java.lang.Math#PI","kind":"field","mods":["final","static"],"status":"unmapped","sym":"F:java.lang.Math.PI:D"},
+{"element":"java.lang.Object#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Object.<init>()V"},
+{"element":"java.lang.Math","kind":"type","status":"unmapped","sym":"T:java.lang.Math"},
+{"element":"java.lang.Object","kind":"type","status":"unmapped","sym":"T:java.lang.Object"}
+]}

@@ -148,6 +148,11 @@ func runCase(dir string, r *Registry, update bool) (GoldenResult, error) {
 	if fi, err := os.Stat(filepath.Join(dir, "api")); err == nil && fi.IsDir() {
 		st.API = filepath.Join(dir, "api")
 	}
+	if _, err := os.Stat(filepath.Join(dir, "inputs.json")); err == nil {
+		if st.Inputs, err = ReadInputs(filepath.Join(dir, "inputs.json")); err != nil {
+			return res, err
+		}
+	}
 	if _, err := os.Stat(filepath.Join(dir, "decls.json")); err == nil {
 		if st.Decls, err = ReadDecls(filepath.Join(dir, "decls.json")); err != nil {
 			return res, err

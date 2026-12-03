@@ -1,0 +1,9 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"class","dName":"Box","element":"b3.Box","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[120,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[120,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Box#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[120,-1],"role":"ctor","sym":"M:b3.Box.<init>()V"},
+{"by":"select","dKind":"class","dName":"BoxLid","element":"b3.Box.Lid","javaKind":"class","k":"Type","line":7,"members":[
+{"body":{"implicit":true,"k":"Block","p":[153,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[153,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Box.Lid#<init>()","implicit":true,"k":"Method","line":7,"mods":["public"],"name":"<init>","origin":"mandated","p":[153,-1],"role":"ctor","sym":"M:b3.Box$Lid.<init>()V"},
+{"body":{"k":"Block","p":[191,224],"stmts":[{"k":"Return","p":[205,214],"x":{"c":"0","k":"Lit","p":[212,213],"t":"I"}}]},"dName":"size","element":"b3.Box.Lid#size()","k":"Method","line":8,"mods":["public"],"name":"size","p":[173,224],"returns":"I","role":"method","sym":"M:b3.Box$Lid.size()I"}
+],"mods":["public","static"],"name":"b3.Box.Lid","nesting":"static","p":[139,230],"super":"Ljava/lang/Object;","sym":"T:b3.Box$Lid"}
+],"mods":["public"],"name":"b3.Box","nesting":"top","p":[113,232],"super":"Ljava/lang/Object;","sym":"T:b3.Box","typeParams":[{"bounds":["Ljava/lang/Object;"],"k":"TypeParam","name":"T","p":[113,232],"sym":"V:T:b3.Box/0"}]}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Box.java","unit":"b3.Box"}

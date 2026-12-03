@@ -18,16 +18,27 @@ type State struct {
 
 	Elements *ElementReport // what the world pass found
 
-	// Decls are the declaration facts the body passes read (B4): B3's passes will give them; until then a golden
-	// case's decls.json or the porter's measurement bridge does. Without them every fact is refused.
+	// Decls are the declaration facts the body passes read (B4). After B3's declaration passes they are the IR's
+	// own (DeclFacts); a golden case without them reads its decls.json, the porter's comparison bridge its
+	// environment. Without any, every fact is refused.
 	Decls Decls
+
+	// Inputs are what the declaration passes read beyond the corpus and the tables (B3): rows, plans, D facts of
+	// hand-written bases, port:hand blocks and source facts. Without them every type is refused.
+	Inputs DeclInputs
+	// Declared is what the declaration passes decided beyond the corpus (the refused types).
+	Declared  *DeclReport
+	declState *declarer
 }
 
 func (s *State) decls() Decls {
-	if s.Decls == nil {
-		return NoDecls{}
+	if s.Decls != nil {
+		return s.Decls
 	}
-	return s.Decls
+	if f := s.Facts(); f != nil {
+		return f
+	}
+	return NoDecls{}
 }
 
 // Pass is one named pass (compiler-ir.md 2.1): it declares the artifacts it needs and gives ("jtree", "fir", or
@@ -62,11 +73,12 @@ func NewRegistry(passes ...*Pass) (*Registry, error) {
 	return r, nil
 }
 
-// Default is the registry of the passes: load (B0), world (B1), and the body lowering's convert, operators, calls,
-// control, pending and attrs (B4), nulls and order (B5).
+// Default is the registry of the passes: load (B0), world (B1), the declaration passes select, place, types,
+// members and constants (B3), and the body lowering's convert, operators, calls, control, pending and attrs (B4),
+// nulls and order (B5).
 func Default() *Registry {
-	r, err := NewRegistry(LoadPass, WorldPass, ConvertPass, OperatorsPass, CallsPass, NullsPass, ControlPass,
-		OrderPass, PendingPass, AttrsPass)
+	r, err := NewRegistry(LoadPass, WorldPass, SelectPass, PlacePass, TypesPass, MembersPass, ConstantsPass,
+		ConvertPass, OperatorsPass, CallsPass, NullsPass, ControlPass, OrderPass, PendingPass, AttrsPass)
 	if err != nil {
 		panic(err)
 	}

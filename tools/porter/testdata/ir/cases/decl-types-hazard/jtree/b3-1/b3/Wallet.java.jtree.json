@@ -1,0 +1,128 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Wallet.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"b3.Wallet.Inner": "b3/Wallet$Inner"},
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Wallet",
+   "binary": "b3/Wallet",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 361],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "T", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [95, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [95, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [95, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [95, -1],
+         "implicit": true,
+         "n": 95,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "label", "line": 6, "p": [117, 151], "flags": ["public"], "t": "java.lang.String", "desc": "Ljava/lang/String;"},
+    {"k": "field", "name": "cash", "line": 8, "p": [156, 188], "flags": ["public"], "t": "b3.Money", "desc": "Lb3/Money;"},
+    {"k": "field", "name": "amounts", "line": 10, "p": [193, 241], "flags": ["public"], "t": "java.util.List<? extends java.lang.Number>", "desc": "Ljava/util/List;"},
+    {"k": "field", "name": "ref", "line": 11, "p": [246, 264], "flags": ["public"], "t": "b3.Ref<?>", "desc": "Lb3/Ref;"},
+    {
+     "k": "class",
+     "name": "b3.Wallet.Inner",
+     "binary": "b3/Wallet$Inner",
+     "nesting": "member",
+     "line": 12,
+     "p": [269, 359],
+     "flags": ["public"],
+     "super": "java.lang.Object",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 12,
+       "p": [276, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["public"],
+       "desc": "()V",
+       "sig": "()void",
+       "body": {
+        "k": "block",
+        "p": [276, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [276, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [276, -1],
+           "implicit": true,
+           "n": 276,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      },
+      {"k": "field", "name": "n", "line": 13, "p": [298, 311], "flags": ["public"], "t": "int", "desc": "I"},
+      {
+       "k": "method",
+       "name": "take",
+       "line": 14,
+       "p": [320, 353],
+       "flags": ["public"],
+       "desc": "(Ljava/lang/Object;)V",
+       "sig": "(T)void",
+       "params": [
+        {"k": "var", "p": [337, 340], "name": "t", "t": "T"}
+       ],
+       "ret": "void",
+       "body": {"k": "block", "p": [342, 353], "stmts": []}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

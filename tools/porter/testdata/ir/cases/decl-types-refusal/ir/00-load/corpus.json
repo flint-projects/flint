@@ -1,0 +1,1 @@
+{"inputs":[{"path":"b3-1/b3/Bad.java.jtree.json","sha256":"5e7f016f417206d8686e217943b300b4d8d1ceb844b2976f336bc88420a14f69"}],"minor":5,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b3.Bad"]}

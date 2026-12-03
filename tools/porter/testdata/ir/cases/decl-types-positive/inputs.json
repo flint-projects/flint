@@ -1,0 +1,53 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b3.Holder": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b3.Holder",
+   "params": [
+    {
+     "name": "T"
+    }
+   ],
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "java.util.Date": {
+   "d": "flint.java.util.date.Date",
+   "jdk": true
+  },
+  "java.util.Map": {
+   "d": "flint.java.util.Map",
+   "jdk": true,
+   "params": [
+    {
+     "name": "K"
+    },
+    {
+     "name": "V"
+    }
+   ]
+  },
+  "java.util.Map.Entry": {
+   "arity": [
+    2,
+    2
+   ],
+   "d": "flint.java.util.Map.Entry",
+   "jdk": true,
+   "params": [
+    {
+     "name": "K"
+    },
+    {
+     "name": "V"
+    }
+   ]
+  }
+ }
+}

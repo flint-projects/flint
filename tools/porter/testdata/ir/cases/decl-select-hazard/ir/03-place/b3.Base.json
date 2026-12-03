@@ -1,0 +1,5 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"interface","dName":"Base","element":"b3.Base","javaKind":"interface","k":"Type","line":6,"members":[
+{"dName":"run","element":"b3.Base#run()","k":"Method","line":7,"mods":["public","abstract"],"name":"run","p":[142,153],"returns":"V","role":"method","sym":"M:b3.Base.run()V"}
+],"mods":["public","abstract"],"name":"b3.Base","nesting":"top","p":[114,155],"sym":"T:b3.Base"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Base.java","unit":"b3.Base"}

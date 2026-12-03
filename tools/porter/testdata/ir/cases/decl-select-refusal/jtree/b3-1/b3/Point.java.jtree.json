@@ -1,0 +1,82 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Point.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "record",
+   "name": "b3.Point",
+   "binary": "b3/Point",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 125],
+   "flags": ["public", "final"],
+   "super": "java.lang.Record",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [95, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "(II)V",
+     "sig": "(int,int)void",
+     "params": [
+      {"k": "var", "p": [108, -1], "implicit": true, "name": "x", "t": "int", "inferredType": true},
+      {"k": "var", "p": [115, -1], "implicit": true, "name": "y", "t": "int", "inferredType": true}
+     ],
+     "body": {
+      "k": "block",
+      "p": [95, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [95, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [95, -1],
+         "implicit": true,
+         "n": 95,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Record", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "x", "line": 5, "p": [108, 113], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "y", "line": 5, "p": [115, 120], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {"k": "method", "name": "toString", "line": 5, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()Ljava/lang/String;", "sig": "()java.lang.String", "ret": "java.lang.String"},
+    {"k": "method", "name": "hashCode", "line": 5, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()I", "sig": "()int", "ret": "int"},
+    {
+     "k": "method",
+     "name": "equals",
+     "line": 5,
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public", "final"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "name": "o", "implicit": true, "t": "java.lang.Object"}
+     ],
+     "ret": "boolean"
+    },
+    {"k": "method", "name": "x", "line": 5, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()I", "sig": "()int", "ret": "int"},
+    {"k": "method", "name": "y", "line": 5, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()I", "sig": "()int", "ret": "int"}
+   ]
+  }
+ ]
+}

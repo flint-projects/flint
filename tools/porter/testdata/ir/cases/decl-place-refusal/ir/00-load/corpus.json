@@ -1,0 +1,1 @@
+{"inputs":[{"path":"b3-1/b3/Counter.java.jtree.json","sha256":"55f68945c83daea39f5c23ed651f5614a1252fab8e6274cc45872444c244a3a1"},{"path":"b3-1/b3/Unplaced.java.jtree.json","sha256":"4beb208b5c97811f4cf17043a1bfc51d2f6f6a73823af4109c87d05a35c961c2"}],"minor":5,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b3.Counter","b3.Unplaced"]}

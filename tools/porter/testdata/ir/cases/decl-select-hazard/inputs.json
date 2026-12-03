@@ -1,0 +1,42 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Odd": {
+   "annotations": [
+    "Odd.Mark"
+   ],
+   "unknown": "type annotation @Odd.Mark"
+  }
+ },
+ "types": {
+  "b3.Base": {
+   "d": "flint.b3.Base",
+   "plan": {
+    "kind": "interface"
+   },
+   "predicted": true
+  },
+  "b3.Both": {
+   "d": "flint.b3.Both",
+   "plan": {
+    "kind": "abstract class"
+   },
+   "predicted": true
+  },
+  "b3.Leaf": {
+   "d": "flint.b3.Leaf",
+   "plan": {
+    "default": true,
+    "kind": "final class"
+   },
+   "predicted": true
+  },
+  "b3.Odd": {
+   "d": "flint.b3.Odd",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

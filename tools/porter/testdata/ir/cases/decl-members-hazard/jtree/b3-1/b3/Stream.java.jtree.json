@@ -1,0 +1,87 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Stream.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Stream",
+   "binary": "b3/Stream",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 217],
+   "flags": ["public", "abstract"],
+   "super": "b3.Sink",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "b3.Sink", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "write",
+     "line": 6,
+     "p": [136, 171],
+     "flags": ["public"],
+     "desc": "([B)V",
+     "sig": "(byte[])void",
+     "params": [
+      {"k": "var", "p": [154, 162], "name": "b", "t": "byte[]"}
+     ],
+     "ret": "void",
+     "body": {"k": "block", "p": [164, 171], "stmts": []}
+    },
+    {
+     "k": "method",
+     "name": "write",
+     "line": 8,
+     "p": [176, 215],
+     "flags": ["public"],
+     "desc": "(II)V",
+     "sig": "(int,int)void",
+     "params": [
+      {"k": "var", "p": [194, 199], "name": "b", "t": "int"},
+      {"k": "var", "p": [201, 206], "name": "c", "t": "int"}
+     ],
+     "ret": "void",
+     "body": {"k": "block", "p": [208, 215], "stmts": []}
+    }
+   ]
+  }
+ ]
+}

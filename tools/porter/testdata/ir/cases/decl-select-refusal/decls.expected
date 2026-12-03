@@ -1,0 +1,6 @@
+refused b3.Color: a Java enum
+refused b3.Mismatch: plan kind class for a Java interface
+refused b3.NoPlan: the type has no port plan entry
+refused b3.Point: a Java record
+refused b3.Tag: a Java annotation
+refused b3.Templated: templated storage

@@ -337,6 +337,9 @@ func (p *Printer) member(m *ir.Node, owner *ir.Node, indent int, scopes ...*loca
 	case "Field":
 		return strings.Join(p.field(m, scope), "\n"), ""
 	case "Type":
+		if m.DKind == "" {
+			return "", "" // a refused nested type (B3): its pending line is the Refused member beside it
+		}
 		return p.typeDecl(m, 4, scope), ""
 	case "Alias":
 		return "alias " + m.Name + " = " + m.Target + ";", ""
@@ -344,7 +347,12 @@ func (p *Printer) member(m *ir.Node, owner *ir.Node, indent int, scopes ...*loca
 		if m.Kind != "" {
 			printFail(m, "a %s block among members", m.Kind)
 		}
-		return handText(m.Type, strings.Split(m.Text, "\n")), ""
+		owner := m.Type
+		if strings.HasPrefix(owner, "L") && strings.HasSuffix(owner, ";") {
+			// B3 writes the owner as a type signature (I3 checks it): its canonical Java ID keys the block
+			owner = strings.ReplaceAll(strings.ReplaceAll(owner[1:len(owner)-1], "/", "."), "$", ".")
+		}
+		return handText(owner, strings.Split(m.Text, "\n")), ""
 	case "Init":
 		if !m.Static {
 			printFail(m, "an instance initializer (lowering folds it into the constructors)")

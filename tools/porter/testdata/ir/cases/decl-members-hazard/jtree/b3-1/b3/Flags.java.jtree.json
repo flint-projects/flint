@@ -1,0 +1,85 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Flags.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Flags",
+   "binary": "b3/Flags",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 298],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [95, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [95, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [95, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [95, -1],
+         "implicit": true,
+         "n": 95,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "state", "line": 6, "p": [113, 132], "flags": ["volatile"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "ready", "line": 7, "p": [137, 160], "flags": ["volatile"], "t": "boolean", "desc": "Z"},
+    {"k": "field", "name": "owner", "line": 8, "p": [165, 187], "flags": ["volatile"], "t": "java.lang.Object", "desc": "Ljava/lang/Object;"},
+    {"k": "field", "name": "hidden", "line": 9, "p": [192, 211], "flags": ["private"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "keep", "line": 10, "p": [216, 232], "flags": ["public"], "t": "int", "desc": "I"},
+    {
+     "k": "method",
+     "name": "reset",
+     "line": 11,
+     "p": [237, 264],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {"k": "block", "p": [257, 264], "stmts": []}
+    },
+    {
+     "k": "method",
+     "name": "touch",
+     "line": 13,
+     "p": [269, 296],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {"k": "block", "p": [289, 296], "stmts": []}
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Widget.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Widget",
+   "binary": "b3/Widget",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [115, 269],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [122, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [122, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [122, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [122, -1],
+         "implicit": true,
+         "n": 122,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "scope", "line": 7, "p": [141, 158], "flags": ["public"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "a$b", "line": 8, "p": [163, 178], "flags": ["public"], "t": "int", "desc": "I"},
+    {
+     "k": "method",
+     "name": "alias",
+     "line": 9,
+     "p": [183, 217],
+     "flags": ["public"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [201, 208], "name": "ref", "t": "int"}
+     ],
+     "ret": "void",
+     "body": {"k": "block", "p": [210, 217], "stmts": []}
+    },
+    {
+     "k": "method",
+     "name": "module",
+     "line": 11,
+     "p": [222, 267],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [242, 267],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [252, 261],
+        "x": {"k": "literal", "p": [259, 260], "lit": "int", "t": "int", "const": "0"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

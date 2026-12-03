@@ -1,0 +1,12 @@
+module b3.Counter: flint.b3
+row b3.Counter: ported
+    class Counter
+row b3.Counter#id: adapted R24
+    private long id_ = 7L;
+    final long id() => id_;
+row b3.Counter#size: ported
+    int size_;
+row b3.Counter#size(): ported
+    int size()
+row b3.Unplaced: ported
+    class Unplaced

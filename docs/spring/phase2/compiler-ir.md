@@ -633,6 +633,74 @@ place (never one an earlier pass's compile check or oracle refused), so `--oracl
 the report counts `adoptedWritten` and `adoptedDropped`. Whole-JDK result: `coordination/notes/engine-reports/
 compiler-b5.md`.
 
+### 1.11 Declarations, as built in B3 (`tools/porter/internal/ir`: `decl.go`, `dtype.go`, `members.go`, `constants.go`, `declfacts.go`, `declare.go`)
+
+B3 takes declarations from stage J to stage L: the passes `select`, `place`, `types`, `members` and `constants`
+(L2–L6), between `world` and the body passes. Where it differs from 1.2, 2.1 and 2.2, this section is normative.
+`Porter.Emit` stays the only emit path; nothing generated changes.
+
+**Inputs** (`ir.DeclInputs`). The passes read the corpus, the world and the rule tables, plus what only the batch
+knows. The porter serves them from an emit's final batch (`porter/irdecls.go` `porterInputs`); a golden case from
+`inputs.json` (`flint.fir-decl-inputs/1`, hand-written JSON):
+- each Java type's row (mapped, or R1's prediction for a batch type), plan kind and storage, manifest type
+  parameters with their bounds, D template arity, Throwable chain, superclass, default methods and value kind;
+- a batch type's port plan (kind, storage, method and accessor attributes, plan v2 `defaults`, `interfaces`, `state`);
+- the D facts of hand-written bases (`Facts`: base constructors, members, Defaults, signatures, each base's
+  signatures);
+- `port:hand` blocks and the names they declare;
+- **source facts jtree doesn't carry yet:** annotations (with `CheckAnnotations`' refusal and the `deprecated` and
+  `pragma(inline)` prefixes), `@Nullable`, Javadoc, a literal initializer as written, R6's accessor shape, and
+  javac's `overrides` (the manifests' superclass chain until then). A member no manifest lists has B1's spelled
+  element ID; where the source spells a parameter type otherwise (`Signature#isSpi(Service)`, not
+  `isSpi(Provider.Service)`), the source's spelling keys the row, as the porter keyed it.
+
+**The passes.**
+- `select`: a Type's `dKind` (class or interface; R3's D-3 interface as an abstract class) from its plan; a Java
+  enum, record or annotation, a missing plan, a plan kind that doesn't fit, a D-3 interface that extends interfaces,
+  templated storage and an unknown annotation refuse the type (`State.Declared.Refused`; the Type keeps no `dKind`).
+- `place`: a unit's `dModule` from its type's row; `dName`s by R19, R24's `name_`, a field named like a method's
+  `_`, R13's `<Outer><Name>` for a generic type's nested type.
+- `types`: the D spelling of every field, parameter and result signature (`dtype.go`): the type map, rows with R13's
+  spelling through an outer type, R27's type parameters, template instances, wildcard bounds and raw-type and arity
+  refusals, R5's `@Nullable` forms. A form without a rule is the porter's refusal text.
+- `members`: the declaration shapes of `Derive`, `deriveFields`, `deriveMethod`, `deriveConstructor`,
+  `DeriveAccessor`, `genericMethod`, `withHand` and `overloadAliases`: `dMods`, `attrs` (plan and plan defaults),
+  R3, R7, R8's file and line (`DSym` defaults) and R26 message, R11's heads, R24, R26's base signatures, R27 member
+  templates and erased storage, `HandBlock` (its `type` is the owner's signature) shadowing the Java members it
+  names, `Alias` nodes, the `mixins`, and a pending member as a `Refused` with the porter's reason. A refused nested
+  type stays (undeclared, so its members' symbols resolve, I3) with a `Refused` beside it.
+- `constants`: B33. A literal as written; else javac's folded constant (`Field.c`) lowered by `convert`,
+  `operators` and `calls` (so it prints as the translator's B33 text, `Other.LIMIT - 1`); a floating expression
+  takes javac's folded value. Without a value the field is pending.
+- **`volatile`** (coordinator decision 4): `storage: atomic`, `dType` `shared ProcessWord` (a primitive) or
+  `shared ProcessSlot!(T)` (a reference). The body passes refuse its reads and writes (`B4: volatile field`) until
+  they lower them to `get`/`set`.
+
+**Schema (`flint.fir/1` minor 4):** `storage` on a lowered `Field` (`plain`, `accessor`, `constant`, `atomic`,
+`skipped` for `serialVersionUID`). The decl passes leave stage `JL` (`Alias` and `DSym` are stage-L kinds).
+
+**Declaration facts** (`ir.DeclFacts`, `State.Facts`): the body passes' `Decls` from the declared corpus: a field's
+D name, storage and flags (a pending field, a skipped `serialVersionUID` and an atomic field are refused), another
+batch type's or a mapped world static spelled through its type, locals' D types, parameters' D names, value types,
+virtual dispatch and R8's Throwables.
+
+**The superset check** (`flint-porter --emit … --ir-jtree DIR --ir-decls REPORT`, `flint.fir-decls-check/1`): after
+the emit, the passes run over the jtree corpus with the final batch's inputs (every type an attempt derived is in
+the batch), and every declaration and row `Derive` wrote (`Derived.Heads`, `Derived.DeclRows`: the D declaration
+without documentation or body, and the row without the rules a translated body or the oracle adds) is compared with
+the IR's, printed by B8's printer. With `--ir-bodies` too, every candidate body is lowered a second time with the
+IR's own facts (`irDecl` in `flint.fir-bodies/1`, and `unblocked`: where B4's declaration refusals now stop), and the
+body passes then run over the declared corpus with `--verify-ir`'s checks. Results: see
+`coordination/notes/engine-reports/compiler-b3.md`.
+
+**Goldens:** `testdata/ir/cases/decl-<pass>-{positive,refusal,hazard}` (15 cases; jtree recorded with the Phase A
+plugin), each with its dumps and `decls.expected` (every element's declaration, row and pending reason,
+`TestDeclarationsGolden`).
+
+**Not done in B3:** R13's hoisted nested types beside a generic outer type are named but not moved to module level;
+R2, R12, R15–R18, R20–R22 and R25's own test are B10's; `@disable this()` and the computed `this()` region, R8's
+`typeof(null)` overloads and the R28 forwarders are text the printer doesn't get from B3 yet; the jtree items above.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

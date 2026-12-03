@@ -1,0 +1,29 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Limits#BIG": {
+   "literal": "12345678901L"
+  },
+  "b3.Limits#HIDDEN": {
+   "literal": "3"
+  },
+  "b3.Limits#MAX": {
+   "literal": "1000000"
+  },
+  "b3.Limits#NAME": {
+   "literal": "\"a\\tb\""
+  },
+  "b3.Limits#ON": {
+   "literal": "true"
+  }
+ },
+ "types": {
+  "b3.Limits": {
+   "d": "flint.b3.Limits",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

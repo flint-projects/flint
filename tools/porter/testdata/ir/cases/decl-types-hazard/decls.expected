@@ -1,0 +1,19 @@
+refused b3.Money: the type has no port plan entry
+refused b3.Nullable: the type has no port plan entry
+refused b3.Ref: the type has no port plan entry
+module b3.Wallet: flint.b3
+row b3.Wallet: ported
+    class Wallet(T)
+row b3.Wallet#amounts: ported
+    List!(Number) amounts;
+row b3.Wallet#cash: adapted R5
+    Nullable!(Money) cash;
+row b3.Wallet#label: adapted R5
+    Nullable!string label;
+row b3.Wallet#ref: adapted R27
+    Ref!Money ref_;
+row b3.Wallet.Inner: ported
+    class WalletInner
+row b3.Wallet.Inner#n: ported
+    int n;
+pending b3.Wallet.Inner#take(T): type variable T

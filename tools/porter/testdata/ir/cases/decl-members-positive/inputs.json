@@ -1,0 +1,58 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Part#code": {
+   "literal": "\"p\""
+  },
+  "b3.Part#equals(Object)": {
+   "annotations": [
+    "Override"
+   ]
+  },
+  "b3.Part#getWeight()": {
+   "accessor": "weight"
+  },
+  "b3.Part#hashCode()": {
+   "annotations": [
+    "Override"
+   ]
+  },
+  "b3.Part#toString()": {
+   "annotations": [
+    "Override"
+   ]
+  }
+ },
+ "types": {
+  "b3.Named": {
+   "d": "flint.b3.Named",
+   "defaultMethods": true,
+   "plan": {
+    "kind": "interface"
+   },
+   "predicted": true
+  },
+  "b3.Part": {
+   "d": "flint.b3.Part",
+   "plan": {
+    "defaults": {
+     "getter": [
+      "const",
+      "pure",
+      "nothrow",
+      "@nogc"
+     ]
+    },
+    "kind": "abstract class",
+    "methods": {
+     "twice(int)": [
+      "pure",
+      "nothrow",
+      "@nogc"
+     ]
+    }
+   },
+   "predicted": true
+  }
+ }
+}

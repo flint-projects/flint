@@ -1,0 +1,42 @@
+{
+ "facts": {
+  "b3.Calls": {
+   "hasMembers": true,
+   "members": [
+    "toString"
+   ]
+  }
+ },
+ "overrides": [
+  "b3.Calls#hidden()"
+ ],
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Calls#odd()": {
+   "unknown": "method annotation @Deprecated(forRemoval = true)"
+  }
+ },
+ "types": {
+  "b3.Base": {
+   "d": "flint.b3.Base"
+  },
+  "b3.Calls": {
+   "d": "flint.b3.Calls",
+   "parent": "b3.Base",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Stateful": {
+   "d": "flint.b3.Stateful",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "java.util.Scanner": {
+   "d": ""
+  }
+ }
+}
