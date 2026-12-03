@@ -1,0 +1,31 @@
+{"assembled":{"p.Circle":{"base":"flint.p.base.Base","dDefaults":["flint.p.shape.Shape"],"implemented":["flint.p.shape.Shape"],"members":[
+"__ctor",
+"describe",
+"hidden",
+"internal",
+"name",
+"size"
+],"methods":{"area":[{"returns":"double"}],"describe":[{"returns":"string"},{"returns":"string"}],"hidden":[{"returns":"int"}],"internal":[{"returns":"void"}],"name":[{"returns":"string"}],"size":[{"returns":"int"}],"unit":[{"returns":"double"}]},"overloads":[["string name"],["string msg","string file = __FILE__","ulong line = cast(ulong)__LINE__"]]}},"schema":"flint.fir-facts/1","symbols":{"flint.p.base.Base":{"ctors":[["string name"],["string msg","string file = __FILE__","ulong line = cast(ulong)__LINE__"]],"kind":"class","members":[
+"__ctor",
+"describe",
+"hidden",
+"internal",
+"name",
+"size"
+],"sigs":{"describe":[{"returns":"string"}],"hidden":[{"returns":"int"}],"internal":[{"returns":"void"}],"name":[{"returns":"string"}],"size":[{"returns":"int"}]}},"flint.p.circle.Circle":{"bases":["flint.p.base.Base"],"ctors":[["string name","double r"]],"kind":"class","members":[
+"__ctor",
+"area",
+"cache",
+"cached",
+"describe",
+"equals",
+"opEquals",
+"size",
+"toHash"
+],"sigs":{"area":[{"returns":"double"}],"describe":[{"returns":"string"}],"equals":[{"params":["Object obj"],"returns":"bool"}],"size":[{"returns":"int"}]}},"flint.p.shape.Shape":{"defaults":true,"kind":"interface","members":[
+"area",
+"describe",
+"unit"
+],"sigs":{"area":[{"returns":"double"}],"describe":[{"returns":"string"}],"unit":[{"returns":"double"}]}},"flint.q.Alpha":{"kind":"enum"},"flint.q.Beta":{"kind":"class","members":[
+"convert"
+],"sigs":{"convert":[{"params":["T x"],"returns":"T"}]}}}}

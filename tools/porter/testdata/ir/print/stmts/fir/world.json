@@ -1,0 +1,5 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"type","sym":"T:java.lang.IllegalStateException"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.lang.String"}
+]}

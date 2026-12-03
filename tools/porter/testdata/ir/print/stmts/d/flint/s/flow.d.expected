@@ -1,0 +1,124 @@
+/*
+ * Copyright (c) 2026, Fixture. All rights reserved.
+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ */
+// Ported from openjdk 21.0.13: src/java.base/share/classes/s/
+// Flow.java
+// SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+// Modified by the Flint authors.
+
+/// The Java type `s.Flow`.
+module flint.s.flow;
+
+@safe:
+
+// port:generated port-skeleton/1 openjdk@21.0.13 s.Flow sha256:6165a2945b6ebe9e29c4601ed9eb44782d8e43133a6288f9c6e74df5705ddcd7
+class Flow
+{
+    this()
+    {
+        // port:translated s.Flow#<init>(): B23
+        this(0);
+    }
+
+    this(int n)
+    {
+        // port:body s.Flow#<init>(int)
+        assert(0, "port:body s.Flow#<init>(int)");
+        // port:end-body
+    }
+
+    int size()
+    {
+        // port:translated s.Flow#size(): B1
+        return 0;
+    }
+
+    int run(int n, string s, Object o, int[] a)
+    {
+        // port:translated s.Flow#run(int,String,Object,int[]): B1 B3 B10 B15 B22 B27 B28
+        int total = 0;
+        if (n > 0)
+        {
+            total += n;
+        }
+        else if (n == 0)
+            total++;
+        else
+        {
+            total--;
+        }
+        while (total < 10)
+            ++total;
+        do
+        {
+            total -= 1;
+        }
+        while (total > 5);
+        for (int i = 0; i < n; i++)
+        {
+            if (i == 3)
+                continue;
+            if (i == 7)
+                break;
+        }
+        outer: while (true)
+        {
+            break outer;
+        }
+        try
+        {
+            work();
+        }
+        catch (IllegalStateException e)
+        {
+            throw e;
+        }
+        finally
+        {
+            total = 0;
+        }
+        switch (n)
+        {
+        case 1:
+        case 2:
+            total++;
+            goto case;
+        case 3:
+            total--;
+            goto default;
+        default:
+            break;
+        }
+        switch (wchar('x'))
+        {
+        case wchar('x'):
+            goto case wchar('y');
+        case wchar('y'):
+        default:
+            break;
+        }
+        if (o is null)
+            throwNullPointer();
+        auto tmp = s.length();
+        int first = a[0];
+        scope (exit)
+            release();
+        synchronized (this)
+        {
+            notifyAll();
+        }
+        class Counter
+        {
+            int get()
+            {
+                // port:translated s.Flow$1Counter#get(): B1
+                return n;
+            }
+        }
+
+        size();
+        return total;
+    }
+}
+// port:end

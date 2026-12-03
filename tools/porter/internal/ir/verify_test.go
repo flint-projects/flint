@@ -207,3 +207,29 @@ func TestCLI(t *testing.T) {
 		t.Fatalf("an unknown flag: status %d", s)
 	}
 }
+
+// TestVerifyModuleFunctions: stage L may follow a unit's Type with module-level Methods (R28's forwarders, B8);
+// stage J may not, and nothing else may follow the Type.
+func TestVerifyModuleFunctions(t *testing.T) {
+	build := func(stage string, extra *Node) *Corpus {
+		c := NewCorpus()
+		c.Header.Stage, c.Header.Passes = stage, []PassStamp{{Name: "fixture", Version: 1}}
+		c.Header.Units = []string{"p.A"}
+		ty := &Node{K: "Type", Sym: "T:p.A", JavaKind: "class", Nesting: "top", By: "fixture", Implicit: true}
+		c.Units = []*Unit{{Schema: Schema, Name: "p.A", Source: "p/A.java", Decls: []*Node{ty, extra}}}
+		return c
+	}
+	fn := func() *Node {
+		return &Node{K: "Method", Sym: "M:p.A.f()V", Role: "method", By: "fixture", Implicit: true}
+	}
+	if ps := Verify(build(StageL, fn())); len(ps) > 0 {
+		t.Fatalf("a module-level Method in stage L:\n%s", ps)
+	}
+	if ps := Verify(build(StageJ, fn())); !ps.Has("schema") {
+		t.Fatal("a module-level Method in stage J passes")
+	}
+	field := &Node{K: "Field", Sym: "F:p.A.x:I", Type: "I", By: "fixture", Implicit: true}
+	if ps := Verify(build(StageL, field)); !ps.Has("schema") {
+		t.Fatal("a module-level Field in stage L passes")
+	}
+}

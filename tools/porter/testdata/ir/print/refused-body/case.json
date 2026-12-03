@@ -1,0 +1,1 @@
+{"schema":"flint.fir-print/1","error":"verify: I7 x.Refusing/decls[0]/members[0]/body/stmts[0]: a refusal outside a type's members in stage L (its member is pending)"}

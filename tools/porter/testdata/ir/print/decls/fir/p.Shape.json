@@ -1,0 +1,7 @@
+{"dModule":"flint.p.shape","decls":[
+{"by":"fixture","dKind":"interface","dName":"Shape","doc":"A shape.","element":"p.Shape","implicit":true,"javaKind":"interface","k":"Type","members":[
+{"dName":"area","dType":"double","element":"p.Shape#area()","k":"Method","mods":["abstract","public"],"role":"method","sym":"M:p.Shape.area()D"},
+{"body":{"digest":"e7322838fdf328519c7c74843c0896fbcc62a9b4ac30551678f72ed91adb3309","k":"HandBlock","kind":"body","text":"assert(0, \"port:body p.Shape#describe()\");"},"dName":"describe","dType":"string","doc":"Describes the shape.","element":"p.Shape#describe()","k":"Method","mods":["default","public"],"role":"method","rules":["R3"],"sym":"M:p.Shape.describe()Ljava/lang/String;"},
+{"attrs":["pure","nothrow","@nogc"],"body":{"k":"Block","rules":["B1"],"stmts":[{"k":"Return","x":{"c":"d:4607182418800017408","k":"Lit","t":"D"}}]},"dMods":["static"],"dName":"unit","dType":"double","element":"p.Shape#unit()","k":"Method","mods":["public","static"],"role":"method","sym":"M:p.Shape.unit()D"}
+],"nesting":"top","sym":"T:p.Shape"}
+],"leaf":true,"licence":"/*\u000a * Copyright (c) 2026, Fixture. All rights reserved.\u000a * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.\u000a */","licenceLine":"SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0","package":"p","schema":"flint.fir/1","source":"src/java.base/share/classes/p/Shape.java","unit":"p.Shape","upstream":"openjdk@21.0.13"}

@@ -1,0 +1,5 @@
+{"dModule":"flint.x.yielding","decls":[
+{"by":"fixture","dKind":"class","dName":"Yielding","element":"x.Yielding","implicit":true,"javaKind":"class","k":"Type","members":[
+{"body":{"k":"Block","stmts":[{"k":"Yield","x":{"k":"Local","local":"L1","t":"I"}}]},"dName":"f","dType":"int","element":"x.Yielding#f(int)","k":"Method","params":[{"dType":"int","k":"Param","local":"L1","name":"n","type":"I"}],"role":"method","sym":"M:x.Yielding.f(I)I"}
+],"nesting":"top","sym":"T:x.Yielding"}
+],"leaf":true,"licence":"/*\u000a * Copyright (c) 2026, Fixture. All rights reserved.\u000a * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.\u000a */","licenceLine":"SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0","package":"x","schema":"flint.fir/1","source":"src/x/Yielding.java","unit":"x.Yielding","upstream":"openjdk@21.0.13"}

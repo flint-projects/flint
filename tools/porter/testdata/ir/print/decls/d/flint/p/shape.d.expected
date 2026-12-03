@@ -1,0 +1,42 @@
+/*
+ * Copyright (c) 2026, Fixture. All rights reserved.
+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ */
+// Ported from openjdk 21.0.13: src/java.base/share/classes/p/
+// Shape.java
+// SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+// Modified by the Flint authors.
+
+/// The Java type `p.Shape`.
+module flint.p.shape;
+
+@safe:
+
+// port:generated port-skeleton/1 openjdk@21.0.13 p.Shape sha256:2ca3c5c78dd4089ade7ba5f2dc214e40b7aafb3c89dab32571c7c238947870ad
+/// A shape.
+interface Shape
+{
+    double area();
+
+    /// Describes the shape.
+    string describe();
+
+    static double unit() pure nothrow @nogc
+    {
+        // port:translated p.Shape#unit(): B1
+        return 1.0;
+    }
+
+    /// R3: implementors mix the default methods in with `mixin Shape.Defaults;`.
+    mixin template Defaults()
+    {
+        /// Describes the shape.
+        string describe()
+        {
+            // port:body p.Shape#describe()
+            assert(0, "port:body p.Shape#describe()");
+            // port:end-body
+        }
+    }
+}
+// port:end

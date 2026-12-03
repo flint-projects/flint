@@ -1,0 +1,6 @@
+{"dModule":"flint.q","decls":[
+{"by":"fixture","dKind":"enum","dName":"Alpha","element":"q.Alpha","implicit":true,"javaKind":"enum","k":"Type","members":[
+{"doc":"The first.","element":"q.Alpha#FIRST","k":"EnumConstant","name":"FIRST","sym":"F:q.Alpha.FIRST:Lq/Alpha;"},
+{"element":"q.Alpha#SECOND","init":{"c":"2","k":"Lit","t":"I"},"k":"EnumConstant","name":"SECOND","sym":"F:q.Alpha.SECOND:Lq/Alpha;"}
+],"nesting":"top","sym":"T:q.Alpha"}
+],"licence":"/*\u000a * Copyright 2002-2024 the original author or authors.\u000a *\u000a * Licensed under the Apache License, Version 2.0.\u000a */","licenceLine":"SPDX-License-Identifier: Apache-2.0","package":"q","schema":"flint.fir/1","source":"spring-core/src/main/java/q/Alpha.java","unit":"q.Alpha","upstream":"spring-framework@6.2.0"}

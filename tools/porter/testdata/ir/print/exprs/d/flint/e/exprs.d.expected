@@ -1,0 +1,85 @@
+/*
+ * Copyright (c) 2026, Fixture. All rights reserved.
+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ */
+// Ported from openjdk 21.0.13: src/java.base/share/classes/e/
+// Exprs.java
+// SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+// Modified by the Flint authors.
+
+/// The Java type `e.Exprs`.
+module flint.e.exprs;
+
+import flint.engine.aot.any : Any;
+
+@safe:
+
+// port:generated port-skeleton/1 openjdk@21.0.13 e.Exprs sha256:147d6f3b950938de08af0b56477d0b2ffdd1b36722c8e7812ad6e2f6c1c3dc3d
+class Exprs
+{
+    private int count;
+
+    int eval(int a, int b, int c, int[] arr, string s, Object o, Point p, bool flag, Any any)
+    {
+        // port:translated e.Exprs#eval(int,int,int,int[],String,Object,Point,boolean,Object): B1 B8 R28
+        int v1 = -5;
+        long v2 = 9_223_372_036_854_775_807L;
+        short v3 = -32_768;
+        byte v4 = 12;
+        wchar v5 = wchar('A');
+        wchar v6 = wchar(0x20AC);
+        bool v7 = false;
+        float v8 = 1.5f;
+        double v9 = 0.1;
+        string v10 = "Hi \"\u00E9\"\n";
+        Object v11 = null;
+        int v12 = int.min;
+        int v13 = (a + b) * c;
+        int v14 = -a;
+        bool v15 = !flag;
+        int v16 = ~(a & 255);
+        int v17 = flag ? a : (b - 1);
+        int v18 = this.count;
+        int v19 = p.x_;
+        int v20 = LIMIT;
+        int v21 = int.max;
+        Exprs v22 = this.outer;
+        int v23 = arr[a];
+        int v24 = cast(int) arr.length;
+        int v25 = arr[checkIndex(a + 1, arr.length)];
+        int v26 = p.norm(a);
+        Point v27 = new Point(1, 2);
+        Runnable v28 = new class Runnable
+        {
+            override void run()
+            {
+                // port:translated e.Exprs$1#run(): B9
+                a = 0;
+            }
+        };
+        int[] v29 = new int[](a);
+        int[] v30 = [1, 2];
+        a = b;
+        a >>>= 2;
+        --c;
+        bool v31 = (cast(Point) o) !is null;
+        long v32 = cast(long) a;
+        long v33 = a;
+        short v34 = cast(short) a;
+        TypeInfo v35 = typeid(Point);
+        int v36 = max(a, b);
+        IllegalStateException v37 = new IllegalStateException("bad");
+        bool v38 = o !is p;
+        bool v39 = s is null;
+        Any v40 = Any(o);
+        bool v41 = !any.isNull();
+        Point v42 = cast(Point) o;
+        string v43 = s ~ "!" ~ s;
+        int[] v44 = arr.dup;
+        void delegate() v45 = &work;
+        int v46 = Point_secret(p);
+        int v47 = Color.RED;
+        return a;
+    }
+}
+// port:end
