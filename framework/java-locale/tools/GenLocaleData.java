@@ -141,6 +141,13 @@ public class GenLocaleData {
             true, false, true);
         Category jreDates = collect("jredates", requested, l -> jreData().getDateFormatData(l), dateKeys, base, false,
             true);
+        // Collator.getInstance appends LocaleResources.getCollationData's entry (Rule, or Rule.<co type>) of the JRE
+        // CollationData bundles to the root rules. java.base has only the root bundle, whose rules are empty, so only
+        // the complete set keeps them: the store values index the texts of collationtexts.d, which are longer than
+        // a string reference holds.
+        Category jreCollation = base ? null : collect("jrecollation", requested,
+            l -> jreData().getCollationData(l), k -> k.equals("Rule") || k.startsWith("Rule."), true, false, true);
+        List<String> collationTexts = base ? null : collationTexts(jreCollation);
         Path golden = root.resolve(base ? "tests/golden/base" : "tests/golden");
         Files.createDirectories(golden);
         List<String> corpus = base ? Files.readAllLines(root.resolve("tests/golden/corpus.txt")) : corpus(available);
@@ -163,8 +170,13 @@ public class GenLocaleData {
         for (Category c : List.of(numbers, dates, symbols, currencyNames, localeNames, jreSymbols, jreCurrencyNames,
                 jreLocaleNames, jreNumbers, jreDates))
             write(data.resolve(c.name + ".d"), c.module());
-        if (!base)
+        if (!base) {
             write(data.resolve("currencies.d"), currenciesModule());
+            write(data.resolve("jrecollation.d"), jreCollation.module());
+            write(data.resolve("collationtexts.d"), collationTextsModule(collationTexts));
+            write(data.resolve("jrecollationtags.d"), tagsModule("jrecollationtags",
+                "COMPAT (JRE) adapter's CollationData locales", languageTags(jre, "CollationData")));
+        }
         write(data.resolve("cldrtags.d"), tagsModule("cldrtags", "CLDR adapter's supported locales (every category)",
             languageTags(adapter, "AvailableLocales")));
         write(data.resolve("jreformattags.d"), tagsModule("jreformattags", "COMPAT (JRE) adapter's FormatData locales",
@@ -189,6 +201,62 @@ public class GenLocaleData {
         write(golden.resolve("dates.tsv"), datesGolden(rows));
         write(golden.resolve("names.tsv"), namesGolden(rows));
         write(golden.resolve("available.tsv"), availableGolden());
+    }
+
+    // Replaces each CollationData value by the index of its text in the returned list (equal texts share one).
+    static List<String> collationTexts(Category collation) {
+        List<String> texts = new ArrayList<>();
+        int bundles = 0;
+        for (var bundle : collation.bundles.entrySet()) {
+            var entries = bundle.getValue();
+            if (!entries.containsKey("Rule")) {
+                // CollationData_zh_HK defines nothing and sets zh_TW as its parent in its constructor, so every chain
+                // through it reads zh_TW's rules: the store keeps them as its own.
+                String[] parts = (bundle.getKey() + "_").split("_", -1);
+                Locale l = new Locale.Builder().setLanguage(parts[0]).setScript(parts[1]).setRegion(parts[2]).build();
+                ResourceBundle rb = jreData().getCollationData(l);
+                if (!key(rb.getLocale()).equals(bundle.getKey()) || !entries.isEmpty())
+                    throw new IllegalStateException("CollationData bundle without Rule: " + bundle.getKey());
+                entries.put("Rule", rb.getString("Rule"));
+            }
+            bundles++;
+            for (var e : entries.entrySet()) {
+                String text = (String) e.getValue();
+                int index = texts.indexOf(text);
+                if (index < 0) {
+                    index = texts.size();
+                    texts.add(text);
+                }
+                e.setValue(Integer.toString(index));
+            }
+        }
+        if (bundles != languageTags(jre, "CollationData").stream().map(t -> key(jreData().getCollationData(
+                Locale.forLanguageTag(t)).getLocale())).distinct().count())
+            throw new IllegalStateException("CollationData bundles: " + bundles);
+        return texts;
+    }
+
+    // The CollationData rule texts, UTF-8 (every one is valid UTF-16).
+    static String collationTextsModule(List<String> texts) {
+        StringBuilder b = new StringBuilder(HEADER);
+        b.append("/// The COMPAT (JRE) adapter's collation rules (CollationData), indexed by the jrecollation store's "
+            + "values.\n/// The rules are OpenJDK's (sun.text.resources.ext.CollationData_*, GPL-2.0-only WITH "
+            + "Classpath-exception-2.0),\n/// not CLDR data.\n");
+        b.append("module ").append(PACKAGE).append(".collationtexts;\n\n");
+        b.append("import ").append(LAYOUT).append(" : joined;\n\n@safe:\n\n");
+        b.append("/// The texts.\nimmutable string[").append(texts.size()).append("] texts = [");
+        for (int i = 0; i < texts.size(); i++)
+            b.append(i == 0 ? "" : ", ").append("text").append(i);
+        b.append("];\n\n");
+        for (int i = 0; i < texts.size(); i++) {
+            String text = texts.get(i);
+            for (int j = 0; j < text.length(); j++)
+                if (Character.isSurrogate(text.charAt(j)) && !(Character.isHighSurrogate(text.charAt(j))
+                        && j + 1 < text.length() && Character.isLowSurrogate(text.charAt(++j))))
+                    throw new IllegalStateException("lone surrogate in collation rules " + i);
+            literal(b, "text" + i, text, false);
+        }
+        return b.toString();
     }
 
     static List<String> sampled(List<String> corpus) {

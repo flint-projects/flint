@@ -106,4 +106,7 @@ struct LocaleTables
     /// set that answers for every locale.
     immutable(string)[] languages;
     immutable(AvailableLocales)* available; /// Null for a set without its own lists (the java.base ones apply).
+    immutable(BundleStore)* compatCollation; /// CollationData: each Rule key's value indexes `collationTexts`.
+    immutable(TagSet)* compatCollationTags; ///
+    immutable(string)[] collationTexts; /// The COMPAT adapter's collation rules (OpenJDK's CollationData).
 }

@@ -30,7 +30,8 @@ immutable LocaleTables allLocales = LocaleTables(&index.index, &numbers.store, &
         &currencysymbols.store, &currencynames.store, &localenames.store, &jrenumbers.store,
         &jredates.store, &jrecurrencysymbols.store, &jrecurrencynames.store,
         &jrelocalenames.store, &cldrtags.tags, &jreformattags.tags, &jrecurrencytags.tags,
-        &jrelocalenametags.tags, null, &available.available);
+        &jrelocalenametags.tags, null, &available.available, &jrecollation.store, &jrecollationtags.tags,
+        collationtexts.texts[]);
 
 /// Make the complete set the locale engine's data, for every locale-sensitive JDK type.
 void registerAllLocales() nothrow
@@ -58,3 +59,6 @@ import jreformattags = flint.java.util.internal.locale.data.jreformattags;
 import jrecurrencytags = flint.java.util.internal.locale.data.jrecurrencytags;
 import jrelocalenametags = flint.java.util.internal.locale.data.jrelocalenametags;
 import available = flint.java.util.internal.locale.data.available;
+import jrecollation = flint.java.util.internal.locale.data.jrecollation;
+import jrecollationtags = flint.java.util.internal.locale.data.jrecollationtags;
+import collationtexts = flint.java.util.internal.locale.data.collationtexts;

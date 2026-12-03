@@ -134,3 +134,29 @@ unittest
 {
     inBothSets!checkNumbers();
 }
+
+@("Collation rules: root's empty rules without the complete set, the COMPAT tailorings with it") unittest
+{
+    assert(collationRules(LocaleId("sv"), null).length == 0);
+    assert(collationRules(LocaleId("zh", null, "TW"), null).length == 0);
+    withAllLocales(() {
+        // UTF-8 lengths of Java's 89 and 100 UTF-16 units.
+        const swedish = collationRules(LocaleId("sv"), null);
+        const traditional = collationRules(LocaleId("sv", null, "SE"), "trad");
+        assert(swedish.length && traditional.length && swedish != traditional);
+        assert(collationRules(LocaleId("sv"), "standard") == swedish);
+        assert(collationRules(LocaleId("sv"), "STANDARD") == swedish);
+        // A co type the chain has no Rule.<type> entry for gives empty rules, as Java's getCollationData does.
+        assert(collationRules(LocaleId("es"), "trad") is null);
+        const spanish = collationRules(LocaleId("es"), null);
+        assert(spanish.length && collationRules(LocaleId("es", null, "AR"), null) == spanish);
+        // A locale without a tailoring reaches root's empty rules.
+        assert(collationRules(LocaleId("de"), null).length == 0);
+        // zh_HK's bundle reads zh_TW's rules; the CN region and the Hant script lead to zh and zh_TW.
+        const hongKong = collationRules(LocaleId("zh", null, "HK"), null);
+        assert(hongKong.length && hongKong == collationRules(LocaleId("zh", null, "TW"), null));
+        assert(collationRules(LocaleId("zh", "Hant"), null) == hongKong);
+        assert(collationRules(LocaleId("zh", null, "CN"), null) == collationRules(LocaleId("zh"), null));
+        assert(collationRules(LocaleId("nn", null, "NO"), null) == collationRules(LocaleId("no"), null));
+    });
+}
