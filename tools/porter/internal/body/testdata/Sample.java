@@ -116,4 +116,12 @@ public class Sample {
 
     synchronized int bump() { count += 1; return count; }
     static void bumpOther(Sample other) { synchronized (other) { other.notifyAll(); } }
+    static int hashOr(boolean b, Object o) {
+        int n = 0;
+        if (b)
+            n = 1;
+        else
+            n = o.hashCode();
+        return n;
+    }
 }
