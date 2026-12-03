@@ -33,7 +33,7 @@ import flint.javax.net.ssl.keymanager : KeyManager;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509KeyManager sha256:fd8d4cf7048e05e8a24b4985ea5a3b222ba1e3f05ab2769bec1644ba0c6324fe
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509KeyManager sha256:fd92c014aa2be981e7d257ae2a00a57876b8e75d2acdd4f0dea68e5585a4e8ce
 /// Instances of this interface manage which X509 certificate-based key pairs are used to authenticate the local side of
 /// a secure socket. <P> During secure socket negotiations, implementations call methods in this interface to: <UL> <LI>
 /// determine the set of aliases that are available for negotiations based on the criteria presented, <LI> select the
@@ -41,16 +41,16 @@ import flint.javax.net.ssl.keymanager : KeyManager;
 /// <P> Note: the X509ExtendedKeyManager should be used in favor of this class.
 interface X509KeyManager : KeyManager
 {
-    // port:pending javax.net.ssl.X509KeyManager#chooseClientAlias(String,Principal,Socket): type java.security.Principal is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509KeyManager#chooseClientAlias(String[],Principal[],Socket): type java.security.Principal is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509KeyManager#chooseServerAlias(String,Principal,Socket): type java.security.Principal is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509KeyManager#chooseServerAlias(String,Principal[],Socket): type java.security.Principal is not mapped to a D symbol
 
     // port:pending javax.net.ssl.X509KeyManager#getCertificateChain(String): type java.security.cert.X509Certificate is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509KeyManager#getClientAliases(String,Principal): type java.security.Principal is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509KeyManager#getClientAliases(String,Principal[]): type java.security.Principal is not mapped to a D symbol
 
     // port:pending javax.net.ssl.X509KeyManager#getPrivateKey(String): type java.security.PrivateKey is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509KeyManager#getServerAliases(String,Principal): type java.security.Principal is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509KeyManager#getServerAliases(String,Principal[]): type java.security.Principal is not mapped to a D symbol
 }
 // port:end

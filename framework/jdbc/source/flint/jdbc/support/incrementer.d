@@ -147,7 +147,7 @@ abstract class AbstractDataFieldMaxValueIncrementer : DataFieldMaxValueIncrement
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.jdbc.support.incrementer.AbstractIdentityColumnMaxValueIncrementer sha256:15f99dcd06c7a529760dbd7e823866261bde94e309169d0292624efc8fa3c6b7
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.jdbc.support.incrementer.AbstractIdentityColumnMaxValueIncrementer sha256:649cbf16e51b17bcf0fee6a301fba185cfb98690ca8ad4f1e1d0616b391d3c67
 /// Abstract base class for `DataFieldMaxValueIncrementer` implementations which are based on identity columns in a
 /// sequence-like table.
 abstract class AbstractIdentityColumnMaxValueIncrementer : AbstractColumnMaxValueIncrementer
@@ -184,7 +184,7 @@ abstract class AbstractIdentityColumnMaxValueIncrementer : AbstractColumnMaxValu
 
     // port:pending org.springframework.jdbc.support.incrementer.AbstractIdentityColumnMaxValueIncrementer#<init>(DataSource,String,String): the body is not written yet (--strip-pending)
 
-    // port:pending org.springframework.jdbc.support.incrementer.AbstractIdentityColumnMaxValueIncrementer#getDeleteStatement(long): the body is not written yet (--strip-pending)
+    // port:pending org.springframework.jdbc.support.incrementer.AbstractIdentityColumnMaxValueIncrementer#getDeleteStatement(long[]): the body is not written yet (--strip-pending)
 
     // port:pending org.springframework.jdbc.support.incrementer.AbstractIdentityColumnMaxValueIncrementer#getNextKey(): the body is not written yet (--strip-pending)
 }

@@ -36,7 +36,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:7ab329b1e7bded00452dd379b97067fe142b36b8abbf83049bde94e6a0270f35
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:d873630c5cb368e1bec669c125948e1f4d7a3efaaba6b7c08ea2bc1ed7abb6fb
 /// A class which enables secure communications using protocols such as the Secure Sockets Layer (SSL) or <A
 /// HREF="http://www.ietf.org/rfc/rfc2246.txt"> IETF RFC 2246 "Transport Layer Security" (TLS) </A> protocols, but is
 /// transport independent. <P> The secure communications modes include: <UL> <LI> Integrity Protection. SSL/TLS/DTLS
@@ -356,10 +356,14 @@ abstract class SSLEngine
 
     // port:pending javax.net.ssl.SSLEngine#unwrap(ByteBuffer,ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.SSLEngine#unwrap(ByteBuffer,ByteBuffer,int,int): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
+    // port:pending javax.net.ssl.SSLEngine#unwrap(ByteBuffer,ByteBuffer[]): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
+
+    // port:pending javax.net.ssl.SSLEngine#unwrap(ByteBuffer,ByteBuffer[],int,int): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLEngine#wrap(ByteBuffer,ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.SSLEngine#wrap(ByteBuffer,int,int,ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
+    // port:pending javax.net.ssl.SSLEngine#wrap(ByteBuffer[],ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
+
+    // port:pending javax.net.ssl.SSLEngine#wrap(ByteBuffer[],int,int,ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
 }
 // port:end

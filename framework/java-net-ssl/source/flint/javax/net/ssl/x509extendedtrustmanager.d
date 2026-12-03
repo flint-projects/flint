@@ -33,7 +33,7 @@ import flint.javax.net.ssl.x509trustmanager : X509TrustManager;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509ExtendedTrustManager sha256:7582559030721e2ce4f5be629158b81bdbc6befd1a8f3402f3a427417e48b99a
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509ExtendedTrustManager sha256:9850bbe1520b0f52587e6fd9d4dd8b0d5b8339effc85013ffbd2b2756d6a2f40
 /// Extensions to the `X509TrustManager` interface to support SSL/TLS/DTLS connection sensitive trust management. To
 /// prevent man-in-the-middle attacks, hostname checks can be done to verify that the hostname in an end-entity
 /// certificate matches the targeted hostname. TLS/DTLS does not require such checks, but some protocols over TLS/DTLS
@@ -44,12 +44,12 @@ import flint.javax.net.ssl.x509trustmanager : X509TrustManager;
 /// the "HTTPS" algorithm.
 abstract class X509ExtendedTrustManager : X509TrustManager
 {
-    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkClientTrusted(X509Certificate,String,SSLEngine): type java.security.cert.X509Certificate is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkClientTrusted(X509Certificate[],String,SSLEngine): type java.security.cert.X509Certificate is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkClientTrusted(X509Certificate,String,Socket): type java.security.cert.X509Certificate is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkClientTrusted(X509Certificate[],String,Socket): type java.security.cert.X509Certificate is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkServerTrusted(X509Certificate,String,SSLEngine): type java.security.cert.X509Certificate is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkServerTrusted(X509Certificate[],String,SSLEngine): type java.security.cert.X509Certificate is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkServerTrusted(X509Certificate,String,Socket): type java.security.cert.X509Certificate is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509ExtendedTrustManager#checkServerTrusted(X509Certificate[],String,Socket): type java.security.cert.X509Certificate is not mapped to a D symbol
 }
 // port:end

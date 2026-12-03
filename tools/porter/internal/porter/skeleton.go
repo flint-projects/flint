@@ -404,11 +404,7 @@ var ctorFallbackRe = regexp.MustCompile(`constructor statement|not a parameter o
 	`no constructor taking|package-private`)
 
 func ctorSignature(ctor *Callable) string {
-	sig := make([]string, len(ctor.Parameters))
-	for i, p := range ctor.Parameters {
-		sig[i] = EraseType(p.TypeText())
-	}
-	return "<init>(" + strings.Join(sig, ",") + ")"
+	return "<init>(" + parameterTypes(ctor.Parameters) + ")"
 }
 
 func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, initialized bool) (memberText, string, error) {

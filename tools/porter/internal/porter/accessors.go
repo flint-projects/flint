@@ -460,13 +460,45 @@ func AccessorsOf(decl *TypeDecl) []Accessor {
 	return found
 }
 
-// Signature is accessors.signature: `name(ErasedType,...)`.
+// Signature is a method's element id after the type id, as the manifest (`flint api extract`) spells it:
+// `name(ErasedType,...)` with array dimensions and varargs kept, so `update(byte)` and `update(byte[])` differ.
 func Signature(method *Callable) string {
-	parts := make([]string, len(method.Parameters))
-	for i, p := range method.Parameters {
-		parts[i] = EraseType(p.TypeText())
+	return method.Name + "(" + parameterTypes(method.Parameters) + ")"
+}
+
+// parameterTypes are a parameter list's erased types as element ids spell them: generics and annotations dropped,
+// `[]` and `...` kept.
+func parameterTypes(params []Param) string {
+	parts := make([]string, len(params))
+	for i, p := range params {
+		parts[i] = SignatureType(p.TypeText())
+		if p.Variadic {
+			parts[i] += "..."
+		}
 	}
-	return method.Name + "(" + strings.Join(parts, ",") + ")"
+	return strings.Join(parts, ",")
+}
+
+// SignatureType is one parameter type as an element id spells it: EraseType, keeping array dimensions and
+// varargs.
+func SignatureType(text string) string {
+	text = eraseAnnotationRe.ReplaceAllString(text, "")
+	suffix := ""
+	for {
+		trimmed := strings.TrimSpace(text)
+		switch {
+		case strings.HasSuffix(trimmed, "[]"):
+			suffix = "[]" + suffix
+			text = trimmed[:len(trimmed)-2]
+			continue
+		case strings.HasSuffix(trimmed, "..."):
+			suffix = "..." + suffix
+			text = trimmed[:len(trimmed)-3]
+			continue
+		}
+		break
+	}
+	return EraseType(text) + suffix
 }
 
 var (

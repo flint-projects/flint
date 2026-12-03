@@ -33,7 +33,7 @@ import flint.javax.net.ssl.x509keymanager : X509KeyManager;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509ExtendedKeyManager sha256:8a2d2dbcc9f64e2a4ba201bb620f677b0e19f60941c54944b5cde33ef7316860
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509ExtendedKeyManager sha256:93df676fbb645a08b2ea9a21be3f254fd2cf61df25a040a0ddac7556a4642578
 /// Abstract class that provides for extension of the X509KeyManager interface. <P> Methods in this class should be
 /// overridden to provide actual implementations.
 abstract class X509ExtendedKeyManager : X509KeyManager
@@ -43,8 +43,8 @@ abstract class X509ExtendedKeyManager : X509KeyManager
     {
     }
 
-    // port:pending javax.net.ssl.X509ExtendedKeyManager#chooseEngineClientAlias(String,Principal,SSLEngine): type java.security.Principal is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509ExtendedKeyManager#chooseEngineClientAlias(String[],Principal[],SSLEngine): type java.security.Principal is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509ExtendedKeyManager#chooseEngineServerAlias(String,Principal,SSLEngine): type java.security.Principal is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509ExtendedKeyManager#chooseEngineServerAlias(String,Principal[],SSLEngine): type java.security.Principal is not mapped to a D symbol
 }
 // port:end

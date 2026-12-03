@@ -1576,7 +1576,25 @@ static void describe_parameters(const JavaFile *java, TSNode parameters)
                 && !kind(part, "annotation") && !kind(part, "marker_annotation"))
                 type = part;
         }
-        describe_text("type", java, type);
+        TSNode dimensions = member(parameter, "dimensions");
+        if (!ts_node_is_null(dimensions) && !ts_node_is_null(type)) {
+            // a C-style array parameter (`byte b[]`): its dimensions belong to the type (`byte[]`)
+            Slice text = node_text(java, type);
+            Slice brackets = node_text(java, dimensions);
+            fputs(",\"type\":", stdout);
+            putchar('"');
+            for (size_t index = 0; index < text.length; ++index) {
+                if (text.bytes[index] == '"' || text.bytes[index] == '\\')
+                    putchar('\\');
+                putchar(text.bytes[index]);
+            }
+            for (size_t index = 0; index < brackets.length; ++index)
+                if (brackets.bytes[index] == '[')
+                    fputs("[]", stdout);
+            putchar('"');
+        } else {
+            describe_text("type", java, type);
+        }
         printf(",\"variadic\":%s", kind(parameter, "spread_parameter") ? "true" : "false");
         describe_modifiers(java, parameter);
         putchar('}');

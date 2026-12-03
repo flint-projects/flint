@@ -31,7 +31,7 @@ module flint.javax.net.ssl.sniservername;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIServerName sha256:943b4e01a1be5f162f033915e2ebbacaf3302233dea0a5dff88868c76486f63e
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIServerName sha256:dbf48fcf0dcfc14cd06897e99cee486d31e4f3e6595ccdd43d7e0a40d38c9a76
 /// Instances of this class represent a server name in a Server Name Indication (SNI) extension. <P> The SNI extension
 /// is a feature that extends the SSL/TLS/DTLS protocols to indicate what server name the client is attempting to
 /// connect to during handshaking. See section 3, "Server Name Indication", of <A
@@ -50,7 +50,7 @@ abstract class SNIServerName
         return this.type;
     }
 
-    // port:pending javax.net.ssl.SNIServerName#<init>(int,byte): the body is not written yet (--strip-pending)
+    // port:pending javax.net.ssl.SNIServerName#<init>(int,byte[]): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SNIServerName#equals(Object): the body is not written yet (--strip-pending)
 
@@ -58,7 +58,7 @@ abstract class SNIServerName
 
     // port:pending javax.net.ssl.SNIServerName#hashCode(): the body is not written yet (--strip-pending)
 
-    // port:pending javax.net.ssl.SNIServerName#toHexString(byte): the body is not written yet (--strip-pending)
+    // port:pending javax.net.ssl.SNIServerName#toHexString(byte[]): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SNIServerName#toString(): the body is not written yet (--strip-pending)
 }

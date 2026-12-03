@@ -33,7 +33,7 @@ import flint.java.nio.bytebuffer : ByteBuffer;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherSpi sha256:889295c675c6e3911d248ad3163c94c95242008b629796091b23bef60daa2bba
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherSpi sha256:83a072996f843c118c8d87f6b48c5fb2c835292cb20bf8a34a635eafb860d680
 /// This class defines the Service Provider Interface (SPI) for the `Cipher` class. All the abstract methods in this
 /// class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// particular cipher algorithm. In order to create an instance of `Cipher`, which encapsulates an instance of this
@@ -148,13 +148,13 @@ abstract class CipherSpi
 
     // port:pending javax.crypto.CipherSpi#engineInit(int,Key,SecureRandom): type java.security.Key is not mapped to a D symbol
 
-    // port:pending javax.crypto.CipherSpi#engineUnwrap(byte,String,int): type java.security.Key is not mapped to a D symbol
+    // port:pending javax.crypto.CipherSpi#engineUnwrap(byte[],String,int): type java.security.Key is not mapped to a D symbol
 
     // port:pending javax.crypto.CipherSpi#engineUpdate(ByteBuffer,ByteBuffer): the body is not written yet (--strip-pending)
 
     // port:pending javax.crypto.CipherSpi#engineUpdateAAD(ByteBuffer): the body is not written yet (--strip-pending)
 
-    // port:pending javax.crypto.CipherSpi#engineUpdateAAD(byte,int,int): the body is not written yet (--strip-pending)
+    // port:pending javax.crypto.CipherSpi#engineUpdateAAD(byte[],int,int): the body is not written yet (--strip-pending)
 
     // port:pending javax.crypto.CipherSpi#engineWrap(Key): type java.security.Key is not mapped to a D symbol
 
