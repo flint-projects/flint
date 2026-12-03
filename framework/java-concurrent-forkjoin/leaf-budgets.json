@@ -1,26 +1,26 @@
 {
   "flint.java.util.concurrent.countedcompleter": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 144452,
+    "template_instances": 507
   },
   "flint.java.util.concurrent.forkjoinpool": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 138622,
+    "template_instances": 978
   },
   "flint.java.util.concurrent.forkjointask": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 142230,
+    "template_instances": 563
   },
   "flint.java.util.concurrent.forkjoinworkerthread": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 139802,
+    "template_instances": 511
   },
   "flint.java.util.concurrent.recursiveaction": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 140299,
+    "template_instances": 505
   },
   "flint.java.util.concurrent.recursivetask": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 143031,
+    "template_instances": 504
   }
 }
