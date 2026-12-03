@@ -1654,7 +1654,7 @@
     "ldc_incremental_seconds": 2.7,
     "compiler_peak_rss_bytes": 536870912,
     "incremental_linked_bytes": 9468,
-    "template_instances": 539
+    "template_instances": 1035
    }
   },
   "java-nio-numeric-buffers": {
