@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.identifiers/1",
+ "title": "Java identifiers in D",
+ "description": "api/compiler/identifiers.json: R19 and B2 digit grouping.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.identifiers/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "replace": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "java": {
+      "type": "string",
+      "minLength": 1
+     },
+     "d": {
+      "type": "string"
+     },
+     "rule": {
+      "type": "string",
+      "pattern": "^[RBO][0-9]+$"
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "java",
+     "d",
+     "rule",
+     "reason"
+    ]
+   }
+  },
+  "reserved": {
+   "type": "object",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "pattern": "^[RBO][0-9]+$"
+    },
+    "suffix": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "words": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z_]+$"
+     },
+     "uniqueItems": true,
+     "minItems": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "rule",
+    "suffix",
+    "reason",
+    "words"
+   ]
+  },
+  "digitGrouping": {
+   "type": "object",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "pattern": "^[RBO][0-9]+$"
+    },
+    "minDigits": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "group": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "separator": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "rule",
+    "minDigits",
+    "group",
+    "separator",
+    "reason"
+   ]
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "replace",
+  "reserved",
+  "digitGrouping"
+ ]
+}

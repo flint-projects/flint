@@ -1,6 +1,17 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "openjdk-21.0.13",
+"defaults": {
+"accessors": {
+"getter": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+]
+},
+"reason": "jdk-port.md rule 6: every JDK hand port records const pure nothrow @nogc for a trivial getter"
+},
 "types": {
 "java.io.ByteArrayOutputStream": {
 "kind": "class",

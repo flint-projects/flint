@@ -1,0 +1,28 @@
+{
+ "schema": "flint.compiler.java-object/1",
+ "description": "java.lang.Object in D (R11, R23): the members `mixin JavaObject` declares, D's own druntime classes, and what arrays widen to.",
+ "r11Heads": {
+  "equals(Object)": "bool equals(Object other)",
+  "hashCode()": "int hashCode()"
+ },
+ "mixinMembers": {
+  "names": ["opEquals", "toHash"],
+  "reason": "the functions `mixin JavaObject;` adds to a class (flint.java.lang.javaobject)"
+ },
+ "druntimeClasses": {
+  "names": ["Throwable", "Exception", "Error", "Object"],
+  "reason": "druntime's own classes: never generated and never imported"
+ },
+ "objectMembers": {
+  "names": ["equals", "hashCode", "toString", "opEquals", "toHash", "opCmp"],
+  "reason": "Object's members, Java's and D's: no overload alias is written for them (overloads.go)"
+ },
+ "finalMethods": {
+  "names": ["wait", "notify", "notifyAll"],
+  "reason": "Object's final monitor methods: a binding of java.lang.Object#<name> serves every receiver"
+ },
+ "arraySupertypes": {
+  "names": ["java.lang.Object", "java.lang.Cloneable", "java.io.Serializable"],
+  "reason": "JLS 4.10.3 and 5.1.5: the reference types every array type widens to"
+ }
+}

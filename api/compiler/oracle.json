@@ -1,0 +1,32 @@
+{
+ "schema": "flint.compiler.oracle/1",
+ "description": "The Temurin differential oracle's limits (body/oracle.go, porter/oracle.go).",
+ "maxCases": 48,
+ "callTimeoutMillis": 5000,
+ "vmLimits": {
+  "throwables": ["java.lang.OutOfMemoryError", "java.lang.StackOverflowError"],
+  "reason": "Temurin raises them from its own limits (heap, stack), not from Java semantics: a case ending in one is not a behaviour to replay"
+ },
+ "blocking": [
+  {
+   "java": "java.util.concurrent.locks.LockSupport",
+   "methods": ["park", "parkNanos", "parkUntil"],
+   "receivers": ["", "LockSupport", "java.util.concurrent.locks.LockSupport", "U", "UNSAFE", "unsafe", "Unsafe"],
+   "why": "it calls {call}, which blocks without a permit"
+  },
+  {
+   "java": "java.util.concurrent.locks.LockSupport",
+   "methods": ["setBlocker"],
+   "receivers": ["", "LockSupport", "java.util.concurrent.locks.LockSupport", "U", "UNSAFE", "unsafe", "Unsafe"],
+   "why": "it calls setBlocker, which writes a Thread's parkBlocker through Unsafe"
+  },
+  {
+   "java": "java.lang.Object",
+   "methods": ["wait"],
+   "receivers": ["", "this"],
+   "maxArgs": 2,
+   "why": "it calls Object.wait, which blocks until a notify"
+  }
+ ],
+ "blockingNote": "Matched by method name and receiver spelling (\"\" is an unqualified call) until the typed tree names the callee's symbol (Phase A's jtree)."
+}

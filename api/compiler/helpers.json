@@ -1,0 +1,16 @@
+{
+ "schema": "flint.compiler.helpers/1",
+ "description": "The D helper functions translated bodies call, by helper ID. `operator` and `type` select the B20 division helpers.",
+ "helpers": {
+  "idiv": {"module": "flint.java.internal.division", "function": "idiv", "attrs": ["pure"], "rule": "B20", "operator": "/", "type": "int", "reason": "ArithmeticException(\"/ by zero\") and int.min / -1 == int.min, where D traps"},
+  "irem": {"module": "flint.java.internal.division", "function": "irem", "attrs": ["pure"], "rule": "B20", "operator": "%", "type": "int", "reason": "ArithmeticException(\"/ by zero\") and int.min % -1 == 0, where D traps"},
+  "ldiv": {"module": "flint.java.internal.division", "function": "ldiv", "attrs": ["pure"], "rule": "B20", "operator": "/", "type": "long", "reason": "as idiv, on long"},
+  "lrem": {"module": "flint.java.internal.division", "function": "lrem", "attrs": ["pure"], "rule": "B20", "operator": "%", "type": "long", "reason": "as irem, on long"},
+  "d2i": {"module": "flint.java.internal.primitives", "function": "d2i", "attrs": ["pure", "nothrow", "@nogc"], "rule": "B14", "reason": "JLS 5.1.3: floating to int saturates and NaN is 0, where D's cast is undefined"},
+  "d2l": {"module": "flint.java.internal.primitives", "function": "d2l", "attrs": ["pure", "nothrow", "@nogc"], "rule": "B14", "reason": "JLS 5.1.3, to long"},
+  "checkIndex": {"module": "flint.java.internal.arrays", "function": "checkIndex", "attrs": ["pure"], "rule": "B31", "reason": "ArrayIndexOutOfBoundsException with the JVM's detail; D's bounds check stays on behind it"},
+  "checkSize": {"module": "flint.java.internal.arrays", "function": "checkSize", "attrs": ["pure"], "rule": "B31", "reason": "NegativeArraySizeException for new T[n] with a negative n"},
+  "javaLength": {"module": "flint.java.internal.integers", "function": "javaLength", "attrs": ["pure", "nothrow", "@nogc"], "rule": "B24", "reason": "String.length() in UTF-16 units (R14)"},
+  "throwNullPointerException": {"module": "flint.java.internal.nullcheck", "function": "throwNullPointerException", "attrs": ["pure"], "rule": "B22", "reason": "R8's one shared cold NullPointerException throw"}
+ }
+}

@@ -9,6 +9,8 @@ import (
 
 	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // Derive's result and the D facts of generated types, built from stage-L FIR (ADR-037 Phase B, B8; compiler-ir.md
@@ -85,9 +87,6 @@ type DFacts struct {
 
 // dSpelling is how a description spells a type the generated code writes otherwise (DMD's stringof on 64-bit).
 var dSpelling = map[string]string{"size_t": "ulong", "ptrdiff_t": "long"}
-
-// javaObjectMembers are the functions `mixin JavaObject;` adds to a class (flint.java.lang.javaobject).
-var javaObjectMembers = []string{"opEquals", "toHash"}
 
 // SymbolOf is a stage-L type's D symbol: its module and name.
 func SymbolOf(u *ir.Unit, t *ir.Node) string { return u.DModule + "." + dNameOf(t) }
@@ -185,7 +184,7 @@ func (f *IRFacts) of(u *ir.Unit, t *ir.Node) DFacts {
 	for _, mixin := range t.Mixins {
 		switch {
 		case mixin == "JavaObject":
-			for _, name := range javaObjectMembers {
+			for _, name := range tables.MixinMembers() { // what `mixin JavaObject;` adds
 				add(name, nil)
 			}
 		case strings.HasSuffix(mixin, ".Defaults"):

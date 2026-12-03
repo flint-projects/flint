@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "micrometer-commons-1.18.0",
 "types": {
 "io.micrometer.common.KeyValue": {

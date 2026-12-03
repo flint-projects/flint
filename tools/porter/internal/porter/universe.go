@@ -143,6 +143,23 @@ type Plan struct {
 	// Nested "pending" keeps the type's nested types pending instead of emitting them under R13 (P4): for a type
 	// whose emitted nested types would raise its leaf's cap beyond what the porter may raise on its own.
 	Nested string `json:"nested"`
+	// The optimizer options of plan v2 (docs/spring/phase2/compiler-ir.md section 3). No pass reads them yet:
+	// Extensible is O1's closed or open class (absent: derived), Value lets O2 make a final identity-free class a
+	// struct, Optimize opts the type out of a pass ({"O3": false}), and Overlay gives the reasons of its port:hand
+	// members (B11).
+	Extensible *bool             `json:"extensible"`
+	Value      bool              `json:"value"`
+	Optimize   map[string]bool   `json:"optimize"`
+	Overlay    map[string]string `json:"overlay"`
+}
+
+// PlanDefaults is a v2 plan file's "defaults": what a type of the upstream gets where its own entry says nothing.
+type PlanDefaults struct {
+	// Accessors are the attributes of the R6 accessors generated for a type whose entry has no "accessors" and whose
+	// plan kind is not a value kind (jdk-port.md rule 6: every JDK hand port's trivial getter is const pure nothrow
+	// @nogc).
+	Accessors map[string][]string `json:"accessors"`
+	Reason    string              `json:"reason"`
 }
 
 // KindText is str(plan.get('kind')): "None" when absent.
@@ -186,6 +203,8 @@ type Universe struct {
 	Bodies *BodyTranslator
 	// Bindings are api/port-plan/engine-bindings.json's rows, by internal Java method id (bindings.go).
 	Bindings map[string]*Binding
+	// Defaults are each upstream plan's "defaults" (plan v2), by plan file stem (<project>-<version>).
+	Defaults map[string]*PlanDefaults
 
 	packagesOnce sync.Once
 	packages     map[string]string
@@ -219,6 +238,18 @@ type sourceIndex struct {
 
 // Pin returns the pin of a project and tag.
 func (u *Universe) Pin(project, tag string) *Pin { return u.Pins[pinKey{project, tag}] }
+
+// planDefaults are the accessor defaults of a type's upstream plan (nil when it has none).
+func (u *Universe) planDefaults(typeID string) map[string][]string {
+	entry, ok := u.Types[typeID]
+	if !ok {
+		return nil
+	}
+	if d := u.Defaults[entry.Project+"-"+entry.Tag]; d != nil {
+		return d.Accessors
+	}
+	return nil
+}
 
 func loadJSON(path string, into any) {
 	data, err := os.ReadFile(path)
@@ -340,11 +371,19 @@ func NewUniverse(root, cache string) *Universe {
 	u.Bindings = LoadBindings(filepath.Join(api, "port-plan", "engine-bindings.json"))
 	for _, path := range sortedGlob(filepath.Join(api, "port-plan"), ".json") {
 		var plan struct {
-			Types map[string]*Plan `json:"types"`
+			Upstream string           `json:"upstream"`
+			Types    map[string]*Plan `json:"types"`
+			Defaults *PlanDefaults    `json:"defaults"`
 		}
 		loadJSON(path, &plan)
 		for k, v := range plan.Types {
 			u.Plans[k] = v
+		}
+		if plan.Defaults != nil {
+			if u.Defaults == nil {
+				u.Defaults = map[string]*PlanDefaults{}
+			}
+			u.Defaults[plan.Upstream] = plan.Defaults
 		}
 	}
 	for i := range repos {

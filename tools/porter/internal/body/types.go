@@ -3,7 +3,11 @@
 
 package body
 
-import "strings"
+import (
+	"strings"
+
+	"flint/tools/porter/internal/tables"
+)
 
 // Kind is the shape of a Java static type.
 type Kind int
@@ -42,18 +46,15 @@ var (
 )
 
 // AnyName names R23's flint.engine.aot.Any as a reference type: the D storage of a Java Object-typed field. It is
-// a struct, so null is Any.init, a null test is isNull(), and it has no members a Java call could reach.
-const AnyName = "flint.engine.aot.Any"
-
-// anyModule declares Any.
-const anyModule = "flint.engine.aot.any"
+// a struct, so null is Any.init, a null test is isNull(), and it has no members a Java call could reach. The type
+// map's java.lang.Object row (api/compiler/type-map.json) gives it.
+func AnyName() string { return tables.AnyName() }
 
 // IsAny reports whether a type is R23's Any.
-func (t JType) IsAny() bool { return t.Kind == Ref && t.Name == AnyName }
+func (t JType) IsAny() bool { return t.Kind == Ref && t.Name == AnyName() }
 
-// PrimD is the D spelling of each Java primitive (R14 for char).
-var PrimD = map[string]string{"boolean": "bool", "byte": "byte", "short": "short", "char": "wchar", "int": "int",
-	"long": "long", "float": "float", "double": "double"}
+// PrimD is the D spelling of a Java primitive (R14 for char), from the type map; "" for any other name.
+func PrimD(java string) string { return tables.PrimD(java) }
 
 // Is compares two types.
 func (t JType) Is(o JType) bool {
@@ -142,7 +143,7 @@ func Widens(from, to JType) bool {
 // ParsePrimitive is the primitive a Java type keyword names.
 func ParsePrimitive(text string) (JType, bool) {
 	text = strings.TrimSpace(text)
-	if _, ok := PrimD[text]; ok {
+	if tables.Primitive(text) != nil {
 		return JType{Kind: Prim, Name: text}, true
 	}
 	if text == "void" {

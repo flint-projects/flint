@@ -1,0 +1,200 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.port-plan/2",
+ "title": "Port plan",
+ "description": "api/port-plan/<upstream>.json: per-type decisions the porter reads, with the optimizer options (compiler-ir.md section 3).",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.port-plan/2"
+  },
+  "upstream": {
+   "type": "string",
+   "minLength": 1
+  },
+  "defaults": {
+   "type": "object",
+   "properties": {
+    "accessors": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "getter",
+       "setter"
+      ]
+     },
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "const",
+        "inout",
+        "pure",
+        "nothrow",
+        "@nogc",
+        "scope",
+        "return",
+        "ref",
+        "@trusted",
+        "@system"
+       ]
+      }
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "reason"
+   ]
+  },
+  "types": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "enum": [
+       "struct",
+       "final class",
+       "class",
+       "abstract class",
+       "interface",
+       "enum",
+       "uda",
+       "functions"
+      ]
+     },
+     "module": {
+      "type": "string",
+      "pattern": "^flint\\."
+     },
+     "d": {
+      "type": "string",
+      "minLength": 1
+     },
+     "status": {
+      "enum": [
+       "ported",
+       "adapted"
+      ]
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^([RBO][0-9]+|D-[A-Z0-9-]+)$"
+      }
+     },
+     "storage": {
+      "enum": [
+       "unset",
+       "erased",
+       "templated"
+      ]
+     },
+     "accessors": {
+      "type": "object",
+      "propertyNames": {
+       "enum": [
+        "getter",
+        "setter"
+       ]
+      },
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "const",
+         "inout",
+         "pure",
+         "nothrow",
+         "@nogc",
+         "scope",
+         "return",
+         "ref",
+         "@trusted",
+         "@system"
+        ]
+       }
+      }
+     },
+     "methods": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "oracleSamples": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "interfaces": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "state": {
+      "enum": [
+       "hand"
+      ]
+     },
+     "nested": {
+      "enum": [
+       "pending"
+      ]
+     },
+     "extensible": {
+      "type": "boolean"
+     },
+     "value": {
+      "type": "boolean"
+     },
+     "optimize": {
+      "type": "object",
+      "propertyNames": {
+       "pattern": "^O[0-9]+$"
+      },
+      "additionalProperties": {
+       "type": "boolean"
+      }
+     },
+     "overlay": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "kind",
+     "module"
+    ]
+   }
+  },
+  "unresolved": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "upstream",
+  "types"
+ ]
+}

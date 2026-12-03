@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "aspectj-1.9.27",
 "types": {
 "org.aspectj.lang.JoinPoint": {

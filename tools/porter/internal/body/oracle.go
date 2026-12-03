@@ -14,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf16"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The behaviour oracle (porter-plan gate (c)): a translated body's inputs are sampled from its parameter types,
@@ -23,12 +25,12 @@ import (
 // OracleVersion names the sampling rules; goldens recorded under another version are recorded again.
 const OracleVersion = "flint.port-oracle/2"
 
-// MaxCases bounds the inputs of one body.
-const MaxCases = 48
+// MaxCases bounds the inputs of one body (api/compiler/oracle.json).
+func MaxCases() int { return tables.MaxCases() }
 
 // CallTimeoutMillis bounds one call on Temurin: a body still running then blocks (a park without a permit, a
-// wait) and gets no oracle.
-const CallTimeoutMillis = 5000
+// wait) and gets no oracle (api/compiler/oracle.json).
+func CallTimeoutMillis() int { return tables.CallTimeoutMillis() }
 
 // Value is one sampled or recorded value in its canonical text: integral and char values in decimal (a char is its
 // UTF-16 unit), booleans as true/false, float and double as their canonical bit pattern ("f:" or "d:" and decimal
@@ -254,7 +256,7 @@ func InputsOf(element string, params []JType, values map[string]bool, literals .
 		if len(pools[i]) == 0 {
 			return nil
 		}
-		if total <= MaxCases {
+		if total <= MaxCases() {
 			total *= len(pools[i])
 		}
 	}
@@ -262,7 +264,7 @@ func InputsOf(element string, params []JType, values map[string]bool, literals .
 		return [][]Value{{}}
 	}
 	var out [][]Value
-	if total <= MaxCases {
+	if total <= MaxCases() {
 		idx := make([]int, len(params))
 		for {
 			c := make([]Value, len(params))
@@ -305,7 +307,7 @@ func InputsOf(element string, params []JType, values map[string]bool, literals .
 		state ^= state << 17
 		return int(state % uint64(n))
 	}
-	for len(out) < MaxCases {
+	for len(out) < MaxCases() {
 		c := make([]Value, len(params))
 		for j := range params {
 			c[j] = pools[j][next(len(pools[j]))]
@@ -591,7 +593,7 @@ public class Driver {
         } else {
             java.util.concurrent.Future<String> f = worker.submit(call);
             try {
-                out = f.get(` + fmt.Sprint(CallTimeoutMillis) + `, java.util.concurrent.TimeUnit.MILLISECONDS);
+                out = f.get(` + fmt.Sprint(CallTimeoutMillis()) + `, java.util.concurrent.TimeUnit.MILLISECONDS);
             } catch (java.util.concurrent.TimeoutException e) {
                 f.cancel(true);
                 worker.shutdownNow();
@@ -790,7 +792,7 @@ func DValue(v Value, t JType) (string, error) {
 	case "char":
 		return charD(uint16(n)), err
 	case "byte", "short":
-		return "cast(" + PrimD[t.Name] + ") " + intOperand(n, false), err
+		return "cast(" + PrimD(t.Name) + ") " + intOperand(n, false), err
 	case "long":
 		return intOperand(n, true), err
 	}
@@ -1330,10 +1332,6 @@ func Literals(ast *Node) map[string][]Value {
 	return out
 }
 
-// parkReceivers are the receivers of the JDK's park calls: LockSupport, and its Unsafe instance.
-var parkReceivers = map[string]bool{"LockSupport": true, "java.util.concurrent.locks.LockSupport": true, "U": true,
-	"UNSAFE": true, "unsafe": true, "Unsafe": true}
-
 // Blocking is why the oracle never calls a body on Temurin ("" when it may): the body makes a call that blocks or
 // crashes the JVM when the oracle's sampled object makes it (a deterministic list). LockSupport.park, parkNanos and
 // parkUntil wait for a permit nobody gives; LockSupport.setBlocker writes through Unsafe at a field offset of a
@@ -1353,13 +1351,15 @@ func Blocking(ast *Node) string {
 		if object != nil {
 			receiver = dotted(object)
 		}
-		switch {
-		case (name == "park" || name == "parkNanos" || name == "parkUntil") && (object == nil || parkReceivers[receiver]):
-			why = "it calls " + strings.TrimPrefix(receiver+"."+name, ".") + ", which blocks without a permit"
-		case name == "setBlocker" && (object == nil || parkReceivers[receiver]):
-			why = "it calls setBlocker, which writes a Thread's parkBlocker through Unsafe"
-		case name == "wait" && (object == nil || object.K == "this") && len(n.Field("arguments").Kids()) <= 2:
-			why = "it calls Object.wait, which blocks until a notify"
+		args := 0
+		if a := n.Field("arguments"); a != nil {
+			args = len(a.Kids())
+		}
+		for _, b := range tables.BlockingRows() {
+			if b.Matches(name, receiver, args) {
+				why = strings.ReplaceAll(b.Why, "{call}", strings.TrimPrefix(receiver+"."+name, "."))
+				break
+			}
 		}
 		return why == ""
 	})

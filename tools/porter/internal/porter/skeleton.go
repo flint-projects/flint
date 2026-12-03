@@ -10,33 +10,23 @@ import (
 	"sync"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // Skeleton mode (tools/port-spring/skeletons.py): every declaration of a Java class or interface, with marked
 // bodies.
 
-// Ignored are Java annotations with no D counterpart on a declaration.
-var Ignored = map[string]bool{"Override": true, "SuppressWarnings": true, "Nullable": true, "NonNull": true,
-	"Contract": true, "Serial": true, "SafeVarargs": true, "CheckReturnValue": true, "FunctionalInterface": true,
-	"Deprecated": true, "NullMarked": true, "NullUnmarked": true,
-	// NO_EFFECT: JDK annotations that change nothing a D port observes.
-	"IntrinsicCandidate": true, "Stable": true, "Hidden": true, "ReservedStackAccess": true, "Native": true,
-	// NO_EFFECT: @jdk.internal.vm.annotation.Contended pads a field (or a group of fields) onto its own cache line
-	// in HotSpot's object layout, against false sharing; it changes no value or behaviour, and a D port lays out
-	// its own storage (flint:conc's padded words where it matters).
-	"Contended": true,
-	// NO_EFFECT: @jdk.internal.ValueBased marks a class whose instances' identity must not be relied on; it only
-	// drives javac's synchronization lint and HotSpot's -XX:DiagnoseSyncOnValueBasedClasses diagnostics.
-	"ValueBased": true}
+// Annotations on a declaration (api/compiler/annotations.json): Ignored ones have no D counterpart, Inline ones
+// become D's pragma(inline); any other refuses the declaration.
 
-// Inline maps HotSpot's inlining directives to D's pragma(inline).
-var Inline = map[string]string{"ForceInline": "pragma(inline, true)", "DontInline": "pragma(inline, false)"}
+// Ignored reports whether a declaration's annotation, by simple name, has no D counterpart.
+func Ignored(simpleName string) bool { return tables.Ignored(simpleName) }
 
-var javaObject = map[string]string{"equals(Object)": "bool equals(Object other)", "hashCode()": "int hashCode()"}
+// Inline is the pragma HotSpot's inlining directive becomes ("" for any other annotation).
+func Inline(simpleName string) string { return tables.Inline(simpleName) }
 
 var classKinds = map[string]bool{"class": true, "final class": true, "abstract class": true}
-
-var dObject = map[string]bool{"Throwable": true, "Exception": true, "Error": true, "Object": true}
 
 // Stripped is the reason --strip-pending gives a member whose body is not written.
 const Stripped = "the body is not written yet (--strip-pending)"
@@ -100,7 +90,7 @@ func deprecation(annotations []Annotation) []string {
 // CheckAnnotations is skeletons.check_annotations.
 func CheckAnnotations(annotations []Annotation, what string) error {
 	for _, a := range annotations {
-		if !Ignored[simpleName(a)] && Inline[simpleName(a)] == "" {
+		if !Ignored(simpleName(a)) && Inline(simpleName(a)) == "" {
 			return Unsupportedf("%s annotation @%s", what, a.Name)
 		}
 	}
@@ -131,7 +121,7 @@ func parametersOf(member *Callable, scope *Scope, rules Rules, throwable bool) (
 			return nil, Unsupportedf("varargs (R7)")
 		}
 		for _, a := range p.Annotations {
-			if !Ignored[simpleName(a)] {
+			if !Ignored(simpleName(a)) {
 				return nil, Unsupportedf("parameter annotation @%s", a.Name)
 			}
 		}
@@ -275,7 +265,7 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 		// no Java body: a bare D prototype would compile and leave an undefined symbol for every link
 		return memberText{}, Unsupportedf("a native method")
 	}
-	_, isObject := javaObject[sig]
+	_, isObject := tables.R11Head(sig)
 	if acc, ok := ctx.accessors[method]; ok && !isObject && sig != "toString()" {
 		item := &AccessorItem{Accessor: acc, TypeID: ctx.item.Type, Scope: ctx.scope, Class: ctx.decl,
 			BaseMembers: ctx.baseMembers}
@@ -297,7 +287,7 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	isDefault := has(modifiers, "default")
 	prefix := deprecation(method.Annotations)
 	for _, a := range method.Annotations {
-		if p := Inline[simpleName(a)]; p != "" {
+		if p := Inline(simpleName(a)); p != "" {
 			prefix = append(prefix, p)
 		}
 	}
@@ -337,7 +327,7 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	}
 	var head string
 	inherited := false
-	if h, ok := javaObject[sig]; ok {
+	if h, ok := tables.R11Head(sig); ok {
 		head = h
 	} else {
 		returns := "void"
@@ -642,10 +632,9 @@ func handState(ctx *context) bool {
 	return plan != nil && plan.State == "hand"
 }
 
-// markerInterfaces are the Java interfaces a D port leaves out of its base list (rulebook, "Exclusions"): Java
-// serialization is out of scope (jvm-platform), and Cloneable declares nothing (each class that supports clone()
-// declares it). The hand ports drop both the same way (Date, ArrayDeque, BitSet), and the type keeps its row.
-var markerInterfaces = map[string]bool{"java.io.Serializable": true, "java.lang.Cloneable": true}
+// The marker interfaces a D port leaves out of its base list (rulebook, "Exclusions") are the type map's `base: drop`
+// rows: Java serialization is out of scope (jvm-platform), and Cloneable declares nothing (each class that supports
+// clone() declares it). The hand ports drop both the same way (Date, ArrayDeque, BitSet), and the type keeps its row.
 
 // JavaInterfaces are a type's implemented (or, for an interface, extended) Java interfaces as written, without the
 // marker interfaces a D port leaves out.
@@ -658,7 +647,7 @@ func JavaInterfaces(decl *TypeDecl, scope *Scope) []string {
 	for _, name := range written {
 		stripped, _ := StripAnnotations(name)
 		stripped, _, _ = strings.Cut(stripped, "<")
-		if full, err := scope.Resolve(py.Strip(stripped)); err == nil && markerInterfaces[full] {
+		if full, err := scope.Resolve(py.Strip(stripped)); err == nil && tables.DroppedBase(full) {
 			continue
 		}
 		out = append(out, name)
@@ -853,7 +842,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		ctx.filled = map[string][]string{}
 	}
 	if ctx.throwable && facts.Overloads == nil {
-		if _, ok := dThrowables[ParentOf(u, typeID)]; !ok {
+		if tables.Druntime(ParentOf(u, typeID)) == "" {
 			return nil, Unsupportedf("a Throwable subclass whose D base constructors are unknown")
 		}
 		ctx.baseOverloads = [][]string{{"string msg", "string file = __FILE__", "ulong line = cast(ulong)__LINE__",
@@ -989,7 +978,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 			d.setPending(element, u.Msg)
 			continue
 		}
-		if _, ok := javaObject[Signature(method)]; ok {
+		if _, ok := tables.R11Head(Signature(method)); ok {
 			hasJavaObject = true
 			declaredObject[Signature(method)] = true
 		}

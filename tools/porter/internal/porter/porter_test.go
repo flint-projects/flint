@@ -659,7 +659,7 @@ func TestEveryJDKAnnotationIsTranslatedOrHasAReason(t *testing.T) {
 		{Name: "jdk.internal.vm.annotation.ForceInline"}, {Name: "DontInline"}}, "method"); err != nil {
 		t.Error(err)
 	}
-	if Ignored["ForceInline"] {
+	if Ignored("ForceInline") {
 		t.Error("ForceInline is translated, never dropped")
 	}
 	if err := CheckAnnotations([]Annotation{{Name: "PreviewFeature"}}, "type"); err == nil ||
