@@ -733,6 +733,14 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 	for el := range declared {
 		env.available[el] = true
 	}
+	// every field the skeleton declares (those not pending): a body may read and write it
+	for _, f := range ctx.decl.Fields {
+		for _, d := range f.Declarators {
+			if el := ctx.typeID + "#" + d.Name; pendingFields[el] == "" {
+				env.available[el] = true
+			}
+		}
+	}
 	results := map[string]*body.Result{}
 	refusals := map[string]string{}
 	for _, c := range candidates {
