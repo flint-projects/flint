@@ -255,7 +255,11 @@ def framework_layers():
                 # @trusted: one function at a time, an adjacent SAFETY rationale, at most max_trusted_lines lines.
                 check_trusted_functions(ts,text.splitlines(),where)
             else:
-                require(not any(values[i]=='@' and values[i+1] in ['trusted','system'] for i in range(len(values)-1)),where+': the API layer stays @safe')
+                # A porter oracle replay (`@system unittest`, compiled only into the unittest build) builds an abstract
+                # receiver from its init image; it is not API code, so it alone may be @system.
+                require(not any(values[i]=='@' and values[i+1] in ['trusted','system']
+                                and not (values[i+1]=='system' and i+2<len(values) and values[i+2]=='unittest')
+                                for i in range(len(values)-1)),where+': the API layer stays @safe')
             for imported in imported_modules(ts):
                 dep=layer_owner(imported)
                 if dep is not None:
