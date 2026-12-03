@@ -121,6 +121,7 @@
     "flint.engine.codec.runtime.streams",
     "flint.conc.wait.current",
     "flint.conc.parker.currentHook",
+    "flint.conc.threadexit.daemonThread",
     "flint.engine.desktop.ffi.webkit.initialized",
     "flint.engine.desktop.ffi.wkwebview.initialized",
     "flint.engine.desktop.runtime.windows",
