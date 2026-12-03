@@ -18,7 +18,7 @@ type NoDecls struct{}
 func (NoDecls) Field(_ *Node, sym string) (*FieldFact, *Refusal) {
 	return nil, Defer("B3", "", "declaration facts", "the D storage of %s", sym)
 }
-func (NoDecls) TypeD(_ *Node, sig string) (string, []string, *Refusal) {
+func (NoDecls) TypeD(_, _ *Node, sig string) (string, []string, *Refusal) {
 	if d, ok := plainTypeD(sig); ok {
 		return d, nil, nil
 	}
@@ -129,14 +129,14 @@ func (d fileDecls) Field(_ *Node, sym string) (*FieldFact, *Refusal) {
 	return f, nil
 }
 
-func (d fileDecls) TypeD(_ *Node, sig string) (string, []string, *Refusal) {
+func (d fileDecls) TypeD(_, _ *Node, sig string) (string, []string, *Refusal) {
 	if why, ok := d.f.Refused[sig]; ok {
 		return "", nil, refusal(why)
 	}
 	if t, ok := d.f.Types[sig]; ok {
 		return t.D, t.Imports, nil
 	}
-	return NoDecls{}.TypeD(nil, sig)
+	return NoDecls{}.TypeD(nil, nil, sig)
 }
 
 func (d fileDecls) ParamNames(_, m *Node) []string {

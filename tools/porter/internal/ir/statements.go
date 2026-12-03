@@ -170,7 +170,7 @@ func (c *control) try(n *Node) *Node {
 		case "Ljava/lang/Exception;":
 			cc.Var.DType = "Exception"
 		default:
-			d, imports, r := c.decls.TypeD(c.cd.owner, t)
+			d, imports, r := c.decls.TypeD(c.cd.owner, c.cd.member, t)
 			if r != nil {
 				return c.refuse(n, r)
 			}
@@ -350,7 +350,7 @@ func (c *control) forEach(n *Node) *Node {
 	if x.T[1:] != n.Var.Type {
 		return c.refuse(n, keep6("for-each", "of %s as %s (a conversion per element)", x.T[1:], n.Var.Type))
 	}
-	d, imports, r := c.decls.TypeD(c.cd.owner, n.Var.Type)
+	d, imports, r := c.decls.TypeD(c.cd.owner, c.cd.member, n.Var.Type)
 	if r != nil {
 		return c.refuse(n, r)
 	}

@@ -1,0 +1,332 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Refusals.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b7.Refusals",
+   "binary": "b7/Refusals",
+   "nesting": "top_level",
+   "line": 7,
+   "p": [112, 676],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "K", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [119, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [119, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [119, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [119, -1],
+         "implicit": true,
+         "n": 119,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "slots", "line": 8, "p": [143, 165], "flags": ["public"], "t": "java.lang.Object[]", "desc": "[Ljava/lang/Object;"},
+    {
+     "k": "method",
+     "name": "isBox",
+     "line": 9,
+     "p": [170, 244],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "p": [191, 199], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [201, 244],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [211, 238],
+        "x": {
+         "k": "instanceof",
+         "p": [218, 237],
+         "x": {
+          "k": "ident",
+          "p": [218, 219],
+          "name": "o",
+          "n": 218,
+          "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 191},
+          "t": "java.lang.Object"
+         },
+         "type": "b7.Box<?>",
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "unchecked",
+     "line": 12,
+     "p": [249, 359],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Ljava/lang/Object;",
+     "sig": "(java.lang.Object)K",
+     "params": [
+      {"k": "var", "p": [303, 311], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "K",
+     "body": {
+      "k": "block",
+      "p": [313, 359],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [323, 335],
+        "name": "k",
+        "t": "K",
+        "init": {
+         "k": "cast",
+         "p": [329, 334],
+         "n": 330,
+         "type": "K",
+         "cast": "unchecked",
+         "x": {
+          "k": "ident",
+          "p": [333, 334],
+          "name": "o",
+          "n": 333,
+          "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 303},
+          "t": "java.lang.Object"
+         },
+         "t": "K"
+        }
+       },
+       {
+        "k": "return",
+        "p": [344, 353],
+        "x": {
+         "k": "ident",
+         "p": [351, 352],
+         "name": "k",
+         "n": 351,
+         "sym": {"kind": "local_variable", "name": "k", "t": "K", "decl": 323},
+         "t": "K"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "raw",
+     "line": 17,
+     "p": [364, 471],
+     "flags": ["public"],
+     "desc": "(Ljava/util/List;)I",
+     "sig": "(java.util.List)int",
+     "params": [
+      {"k": "var", "p": [413, 419], "name": "l", "t": "java.util.List"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [421, 471],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [431, 442],
+        "name": "m",
+        "t": "java.util.List",
+        "init": {
+         "k": "ident",
+         "p": [440, 441],
+         "name": "l",
+         "n": 440,
+         "sym": {"kind": "parameter", "name": "l", "t": "java.util.List", "decl": 413},
+         "t": "java.util.List"
+        }
+       },
+       {
+        "k": "return",
+        "p": [451, 465],
+        "x": {
+         "k": "call",
+         "p": [458, 464],
+         "n": 458,
+         "via": "this",
+         "name": "size",
+         "callee": {"owner": "b7.Refusals", "name": "size", "desc": "()I", "params": []},
+         "dispatch": "virtual",
+         "itype": "()int",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "store",
+     "line": 22,
+     "p": [476, 528],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)V",
+     "sig": "(K)void",
+     "params": [
+      {"k": "var", "p": [494, 497], "name": "k", "t": "K"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [499, 528],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [509, 522],
+        "x": {
+         "k": "assign",
+         "p": [509, 521],
+         "lhs": {
+          "k": "index",
+          "p": [509, 517],
+          "a": {
+           "k": "ident",
+           "p": [509, 514],
+           "name": "slots",
+           "n": 509,
+           "sym": {"kind": "field", "owner": "b7.Refusals", "name": "slots", "t": "java.lang.Object[]", "desc": "[Ljava/lang/Object;"},
+           "via": "this",
+           "t": "java.lang.Object[]"
+          },
+          "i": {"k": "literal", "p": [515, 516], "lit": "int", "t": "int", "const": "0"},
+          "t": "java.lang.Object"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [520, 521],
+          "name": "k",
+          "n": 520,
+          "sym": {"kind": "parameter", "name": "k", "t": "K", "decl": 494},
+          "t": "K"
+         },
+         "t": "java.lang.Object"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "typeArguments",
+     "line": 25,
+     "p": [533, 626],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [560, 626],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [570, 620],
+        "x": {
+         "k": "cond",
+         "p": [577, 619],
+         "c": {
+          "k": "binary",
+          "p": [577, 611],
+          "op": "==",
+          "opClass": "reference",
+          "opType": "java.lang.Object",
+          "l": {
+           "k": "call",
+           "p": [577, 603],
+           "n": 589,
+           "recv": {
+            "k": "ident",
+            "p": [577, 580],
+            "name": "Box",
+            "n": 577,
+            "sym": {"kind": "class", "name": "b7.Box"},
+            "t": "b7.Box"
+           },
+           "name": "pick",
+           "callee": {"owner": "b7.Box", "name": "pick", "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object", "java.lang.Object"], "static": true},
+           "dispatch": "static",
+           "itype": "(java.lang.String,java.lang.String)java.lang.String",
+           "typeArgs": ["java.lang.String"],
+           "inferred": {"T": "java.lang.String"},
+           "args": [
+            {"k": "literal", "p": [594, 597], "lit": "string", "t": "java.lang.String", "const": "a"},
+            {"k": "literal", "p": [599, 602], "lit": "string", "t": "java.lang.String", "const": "b"}
+           ],
+           "t": "java.lang.String"
+          },
+          "r": {"k": "literal", "p": [607, 611], "lit": "null", "t": "null"},
+          "t": "boolean"
+         },
+         "a": {"k": "literal", "p": [614, 615], "lit": "int", "t": "int", "const": "0"},
+         "b": {"k": "literal", "p": [618, 619], "lit": "int", "t": "int", "const": "1"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "size",
+     "line": 28,
+     "p": [631, 674],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [649, 674],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [659, 668],
+        "x": {"k": "literal", "p": [666, 667], "lit": "int", "t": "int", "const": "0"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

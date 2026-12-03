@@ -107,6 +107,13 @@ Every JDK module must satisfy all eight rules.
    `synchronized` method) the body stays refused. A null String selector or array differs as R26 documents.
    ADR-037 Phase B, B6.
 
+   **Generic bodies (rulebook B43–B44, api-mapping.md R27 and "Body forms").** A body over a type variable is the
+   template's own D code: its locals are typed by the template parameter or a mapped generic type's instance (B43), a
+   generic `new` names the inferred instance (B44), and calls through generic types keep javac's resolution. Java's
+   erasure has no D counterpart where it would be observable: an unchecked cast, `instanceof` a parameterized type and
+   a type variable stored into R23's `Any[]` stay refused. An override of a collection base's element member takes the
+   type parameter where Java says `Object` (R27's element signatures). ADR-037 Phase B, B7.
+
 ## The link-closure gate (built first)
 
 Rules 1, 4 and 5 are enforced by a check, not by review. `sol-jdk-core` builds it as its first deliverable, with m7 reviewing the tool and framework-core reviewing the `flint:java` side.

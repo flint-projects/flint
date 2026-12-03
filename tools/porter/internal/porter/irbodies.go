@@ -832,7 +832,7 @@ func boxedD(sig string) (string, bool) {
 	return r.D, true
 }
 
-func (d *envDecls) TypeD(_ *ir.Node, sig string) (string, []string, *ir.Refusal) {
+func (d *envDecls) TypeD(_, _ *ir.Node, sig string) (string, []string, *ir.Refusal) {
 	if boxed, ok := boxedD(sig); ok {
 		return boxed, []string{"Nullable=std.typecons.Nullable"}, nil
 	}
@@ -933,6 +933,8 @@ func (d *envDecls) Callee(_ *ir.Node, sym, recv string) (*ir.CalleeFact, *ir.Ref
 	var found *body.Callee
 	var err error
 	imports := d.imports(func() {
+		d.env.generics = true // B7: javac types the call; a generic member type is no refusal here
+		defer func() { d.env.generics = false }()
 		found, err = d.callee(el, typeID, name, recv)
 	})
 	if err != nil {

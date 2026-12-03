@@ -75,7 +75,7 @@ func newArray(cd code, decls Decls, n *Node) *Node {
 			return arraysRefuse(n, keep6("array creation", "of %s (D's default element differs from Java's)",
 				jprims[elem]))
 		}
-		d, imports, r := decls.TypeD(cd.owner, elem)
+		d, imports, r := decls.TypeD(cd.owner, cd.member, elem)
 		if r != nil {
 			return arraysRefuse(n, r)
 		}

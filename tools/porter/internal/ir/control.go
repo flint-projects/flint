@@ -202,7 +202,7 @@ func (c *control) throw(n *Node) *Node {
 // local is B8: one D declaration per Java declarator, named as the scopes named it, typed from the facts.
 func (c *control) local(n *Node) *Node {
 	tag(n, "B8")
-	d, imports, r := c.decls.TypeD(c.cd.owner, n.Type)
+	d, imports, r := c.decls.TypeD(c.cd.owner, c.cd.member, n.Type)
 	if r != nil {
 		return c.refuse(n, r)
 	}
@@ -211,6 +211,9 @@ func (c *control) local(n *Node) *Node {
 	}
 	n.DType = d
 	n.DName = c.names[n.Local]
+	if genericSig(n.Type) {
+		tag(n, "B43") // R27: a type variable's or a generic type's local
+	}
 	return n
 }
 

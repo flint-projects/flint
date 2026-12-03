@@ -755,6 +755,52 @@ gets braces in `body/translate.go` too (B5's finding 1).
 
 Whole-JDK result: `coordination/notes/engine-reports/compiler-b6.md`.
 
+### 1.13 Generic bodies, as built in B7 (`tools/porter/internal/ir`: `declfacts.go`, `calls.go`, `control.go`, `declare.go`, `members.go`; `porter/bodies.go`, `porter/basesig.go`)
+
+B7 lowers bodies over type variables and generic types, and fixes R27's override headers. Where it differs from
+1.2, 2.1 and 2.3, this section is normative. `Porter.Emit` stays the only emit path; no body the translator writes
+changes (the translator refuses every generic form).
+
+**Bodies (B43, B44; api-mapping.md "Body forms").**
+- **Locals** (`control`, through `Decls.TypeD(owner, member, sig)`, which now takes the member): a type variable or a
+  parameterized type is spelled by the declarations' own `spelling` (`dtype.go`), with the type's parameters and the
+  member template's in scope, so a local reads as its declaration would: `E x = peek();`, `List!(E) m = l;`. R27's
+  refusals stay B7's (an enclosing type's type variable, a raw use, a template's arity, a wildcard over a generic
+  bound); an unmapped type argument is a mapping fact.
+- **`new`** (`calls`): a generic class's constructor (javac's choice, B12) on the instance of the type javac inferred,
+  diamonds included; the callee's D type must be the template the instance names.
+- **Callees of generic types** (the porter's bridge, `typeEnv.generics`): while the IR asks for a callee, a manifest
+  parameter or result typed by a parameterized type or by the declaring type's type variable reads as an unresolved
+  reference (`?`), not a refusal. javac typed the call, so the invocation check (I2) still refuses a primitive or an
+  R23 `Any` argument there. The translator never sets the flag, so its output is unchanged.
+- **Own members** (`DeclFacts.Callee`): a parameter typed by a type variable keeps its signature (`TE;`), the D
+  parameter being the template's own; an argument of that type matches it, any other is a conversion the check
+  refuses.
+- **R23's `Any[]`** (`isAny`): an element of Java's `Object[]` is R23's `Any`, so storing a type variable's (or any
+  class reference's) value there, or calling through it, is refused until `AnyOf`.
+
+Still refused, by design: an unchecked cast to a type variable or a parameterized type (D's `cast` is checked and
+gives `null` where Java's succeeds; B5's `reference cast`), `instanceof` a parameterized type (D instances are
+distinct classes), explicit type arguments, generic methods Java dispatches virtually (R27), and storage over type
+parameters (erased storage, jdk-port.md rule 3): a body that reads such a field stops at its pending field.
+
+**R27's element signatures** (`members`, and the porter's `Derive`, alike). A one-parameter generic type whose bases
+are each instantiated with its own parameter, or declare no member of the name, overrides a base member that the hand
+port declares with its type parameter where Java declares `Object` by taking the parameter for R23's `Any`
+(`override bool contains(E o)`, `override E[] toArray()`). The bases' descriptions instantiate templates with
+`Object`, so the rule reads the chain's described signatures (`BaseFacts.Methods`) and refuses to guess when a base
+has no description (`elementBaseMethods`); the row moves from R23 to R27. Checked against the hand-written
+`AbstractList!E` on DMD and LDC: a scratch `Vector(E)` with the four headers the porter now writes, and a `Stack!Object`
+over it, compile; with R23's `Any` all four "override nothing".
+
+**Goldens:** new cases `generics` (the declaration and body passes over Box and Refusals: positive forms, and one
+pending member per refused form; `bodies.expected`) and `decl-members-generic` (the element signatures; `decls.expected`
+and `bodies.expected`). `lower`'s generic `new` now stops at its callee facts (the case has no declaration facts).
+
+**Schema:** unchanged (`flint.fir/1` minor 6): B7 adds no kind or field.
+
+Whole-JDK result: `coordination/notes/engine-reports/compiler-b7.md`.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

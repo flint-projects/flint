@@ -222,6 +222,9 @@ func contexts(cd code, decls Decls, pass string) {
 
 // isAny reports whether a field read or write is R23's Any storage.
 func isAny(cd code, decls Decls, n *Node) bool {
+	if (n.K == "ArrayGet" || n.K == "CheckedIndex") && n.T == sigObject {
+		return true // an element of Java's Object[], R23's Any[] (B43: a type variable's value stored in it needs AnyOf)
+	}
 	if (n.K != "GetField" && n.K != "GetStatic") || n.T != sigObject {
 		return false
 	}

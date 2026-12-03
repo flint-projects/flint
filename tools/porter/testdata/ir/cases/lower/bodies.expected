@@ -107,7 +107,7 @@ type b4.Refused
   import checkIndex=flint.java.internal.arrays.checkIndex
   import idiv=flint.java.internal.division.idiv
   import javaLength=flint.java.internal.integers.javaLength
-  pending b4.Refused#names: generic type [B7: new Ljava/util/ArrayList<Ljava/lang/String;>;] R27
+  pending b4.Refused#names: declaration facts [B3: the D target of M:java.util.ArrayList.<init>()V]
   b4.Refused#call(String) (row: R26)
     // port:translated b4.Refused#call(String): B1 B3 B12 B24
     return cast(int) javaLength(s);

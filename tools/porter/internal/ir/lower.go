@@ -39,7 +39,7 @@ type Decls interface {
 	// Field is a field the body names: of its own class (instance or static), or a static of another type.
 	Field(owner *Node, sym string) (*FieldFact, *Refusal)
 	// TypeD spells a Java type (a JVM signature) in D for a local, with the NAME=symbol imports it needs.
-	TypeD(owner *Node, sig string) (string, []string, *Refusal)
+	TypeD(owner, member *Node, sig string) (string, []string, *Refusal)
 	// ParamNames are the D names of a method's parameters (R19; R11's `other` for equals(Object)).
 	ParamNames(owner, method *Node) []string
 	// ValueType reports whether a reference type's D counterpart is a struct or an enum, which is never null.

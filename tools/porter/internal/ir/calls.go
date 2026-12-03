@@ -94,7 +94,7 @@ func supertypesD(cd code, decls Decls, t *Node) *Refusal {
 		if s == "" || s == sigObject {
 			continue
 		}
-		if _, _, r := decls.TypeD(cd.owner, s); r != nil {
+		if _, _, r := decls.TypeD(cd.owner, cd.member, s); r != nil {
 			return r
 		}
 	}
@@ -173,7 +173,7 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 	case "Lambda", "MethodRef":
 		// R9 lowers to a D delegate where the callee takes one, else to an anonymous class implementing the
 		// interface; both need the interface's D declaration first (B3's facts, B7's for a generic one)
-		if _, _, r := decls.TypeD(cd.owner, n.Iface); r != nil {
+		if _, _, r := decls.TypeD(cd.owner, cd.member, n.Iface); r != nil {
 			return callsRefuse(n, r)
 		}
 		return callsRefuse(n, Defer("B6", "R9", "lambda or method reference", "%s", n.Iface))
@@ -657,18 +657,35 @@ func (c *calls) newObject(n *Node) *Node {
 		return callsRefuse(n, Defer("B6", "R13", "anonymous class", "%s", n.T))
 	case n.Outer != nil:
 		return callsRefuse(n, Defer("B6", "R13", "inner class creation", "%s", n.T))
-	case strings.Contains(n.T, "<"):
-		return callsRefuse(n, Defer("B7", "R27", "generic type", "new %s", n.T))
 	}
 	f, refusal := c.callee(n, "")
 	if refusal != nil {
 		return refusal
 	}
+	d := f.D
+	generic := strings.Contains(n.T, "<")
+	if generic {
+		// B44 (R27): a generic class's constructor on its template instance, the type javac inferred (a diamond too)
+		td, imports, r := c.decls.TypeD(c.cd.owner, c.cd.member, n.T)
+		if r != nil {
+			return callsRefuse(n, r)
+		}
+		if i := strings.Index(td, "!"); i < 0 || lastOf(f.D) != td[:i] {
+			return callsRefuse(n, Defer("B7", "R27", "generic type", "new %s: %s is not %s's template", n.T, td, f.D))
+		}
+		for _, imp := range imports {
+			addImportEntry(c.cd.owner, imp)
+		}
+		d = td
+	}
 	args, b34, r := c.arguments(n, f)
 	if r != nil {
 		return r
 	}
-	n.Args, n.DType = args, f.D
+	n.Args, n.DType = args, d
+	if generic {
+		tag(n, "B44")
+	}
 	if !c.thrown[n] {
 		tag(n, "B12")
 	}
@@ -690,7 +707,7 @@ func (c *calls) instanceOf(n *Node) *Node {
 	if strings.Contains(n.Type, "<") {
 		return callsRefuse(n, Defer("B7", "R27", "generic type", "instanceof %s", n.Type))
 	}
-	d, imports, r := c.decls.TypeD(c.cd.owner, n.Type)
+	d, imports, r := c.decls.TypeD(c.cd.owner, c.cd.member, n.Type)
 	if r != nil {
 		return callsRefuse(n, r)
 	}

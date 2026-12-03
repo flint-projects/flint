@@ -1,0 +1,44 @@
+type b7.Box
+  b7.Box#peek()
+    // port:translated b7.Box#peek(): B1 B2
+    return null;
+  b7.Box#offer(E)
+    // port:translated b7.Box#offer(E): B1 B2 B3 B5
+    return e !is null;
+  b7.Box#element()
+    // port:translated b7.Box#element(): B1 B2 B3 B5 B7 B8 B9 B12 B43
+    E x = peek();
+    if (x is null)
+    {
+        x = peek();
+    }
+    return x;
+  b7.Box#add(E)
+    // port:translated b7.Box#add(E): B1 B3 B12
+    return offer(e);
+  b7.Box#copy(E[])
+    // port:translated b7.Box#copy(E[]): B1 B3 B8 B43
+    E[] b = a;
+    return b;
+  b7.Box#pick(T,T) pure nothrow @nogc
+    // port:translated b7.Box#pick(T,T): B1 B2 B3 B5 B7 B8 B9 B43
+    T c = a;
+    if (c is null)
+    {
+        c = b;
+    }
+    return c;
+  b7.Box#same(List)
+    // port:translated b7.Box#same(List): B1 B3 B8 B43
+    List!(E) m = l;
+    return m;
+type b7.Refusals
+  import checkIndex=flint.java.internal.arrays.checkIndex
+  pending b7.Refusals#isBox(Object): generic type [B7: instanceof Lb7/Box<*>;] R27
+  pending b7.Refusals#unchecked(Object): reference cast [B5: unchecked (TK;)] B25
+  pending b7.Refusals#raw(List): member [raw List]
+  pending b7.Refusals#store(K): conversion [B4: TK; to R23's Any]
+  pending b7.Refusals#typeArguments(): explicit type arguments [B7: M:b7.Box.pick(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;] R27
+  b7.Refusals#size()
+    // port:translated b7.Refusals#size(): B1 B2
+    return 0;

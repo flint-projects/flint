@@ -222,6 +222,38 @@ type typeEnv struct {
 	attrs         map[string]body.Attrs
 	assume        bool                   // the --unlock pass: pending fields read as missing elements
 	access        map[string]*accessNeed // R28's forwarders the bodies may call, by call text
+	// generics is set while the IR's bridge asks for a callee (B7): a parameter or result typed by a generic type or
+	// one of the declaring type's type variables (R27) reads as an unresolved reference, not a refusal. javac's
+	// typed tree types the call; the translator itself never sets it.
+	generics bool
+}
+
+// memberType is a manifest member's parameter or result type (typeIn), with generics' leniency (typeEnv.generics).
+func (e *typeEnv) memberType(text, from string) (body.JType, error) {
+	t, err := e.typeIn(text, from)
+	if err != nil && e.generics && genericText(e.u, text, from) {
+		return body.JType{Kind: body.Ref, Name: body.Unknown}, nil
+	}
+	return t, err
+}
+
+// genericText reports whether a manifest type text is R27's: a parameterized type, a wildcard, or one of the
+// declaring type's type variables (arrays of them included).
+func genericText(u *Universe, text, from string) bool {
+	text, _ = StripAnnotations(text)
+	text = strings.TrimSuffix(strings.TrimSpace(text), "...")
+	for strings.HasSuffix(text, "[]") {
+		text = strings.TrimSuffix(text, "[]")
+	}
+	if strings.ContainsAny(text, "<?") {
+		return true
+	}
+	for _, tp := range javaTypeParameters(u, from) {
+		if tp.Name == text {
+			return true
+		}
+	}
+	return false
 }
 
 func (e *typeEnv) field(name string) (*Field, *Declarator) {
@@ -544,7 +576,7 @@ func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool)
 		if len(m.TypeParameters) > 0 {
 			c.Unmapped = "a generic callee"
 		}
-		ret, err := e.typeIn(str(m.Type), typeID)
+		ret, err := e.memberType(str(m.Type), typeID)
 		if err != nil {
 			ret = body.JType{Kind: body.Ref, Name: body.Unknown}
 			if c.Unmapped == "" {
@@ -560,7 +592,7 @@ func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool)
 			if strings.HasSuffix(text, "...") {
 				c.Varargs = true
 			}
-			pt, err := e.typeIn(text, typeID)
+			pt, err := e.memberType(text, typeID)
 			if err != nil {
 				pt = body.JType{Kind: body.Ref, Name: body.Unknown}
 				if c.Unmapped == "" {
@@ -678,7 +710,7 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 			if strings.HasSuffix(text, "...") {
 				c.Varargs = true
 			}
-			pt, err := e.typeIn(text, typeID)
+			pt, err := e.memberType(text, typeID)
 			if err != nil {
 				pt = body.JType{Kind: body.Ref, Name: body.Unknown}
 				if c.Unmapped == "" {

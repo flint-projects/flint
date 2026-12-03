@@ -122,29 +122,44 @@ func (f *DeclFacts) world(sym string) *Symbol {
 	return f.d.world[sym]
 }
 
-// TypeD spells a local's type as the body translator does: Object locals are refused (R23's Any waits for AnyOf).
-func (f *DeclFacts) TypeD(owner *Node, sig string) (string, []string, *Refusal) {
+// TypeD spells a local's type as the body translator does: Object locals are refused (R23's Any waits for AnyOf). A
+// type variable or a generic type (B43, R27) spells as the declarations do: the template's own type parameter, or a
+// mapped generic type's template instance; the type's parameters and the member template's are in scope.
+func (f *DeclFacts) TypeD(owner, member *Node, sig string) (string, []string, *Refusal) {
 	if sig == sigObject {
 		return "", nil, &Refusal{Form: "Object local", Detail: "R23 Any", Slice: "facts"}
-	}
-	if strings.HasPrefix(sig, "T") || strings.Contains(sig, "<") {
-		form := "generic type"
-		if strings.HasPrefix(sig, "T") {
-			form = "type variable"
-		}
-		return "", nil, &Refusal{Form: form, Detail: sig, Slice: "B7", Rule: "R27"}
 	}
 	dt := f.d.byID[typeID(owner)]
 	sp := &spelling{in: f.d.in, params: map[string]bool{}, outer: map[string]bool{}, rules: map[string]bool{},
 		imports: map[string]string{}}
 	if dt != nil && dt.sp != nil {
 		sp.pkg, sp.self, sp.selfD = dt.sp.pkg, dt.sp.self, dt.sp.selfD
+		for k := range dt.sp.params {
+			sp.params[k] = true
+		}
+		for k := range dt.sp.outer {
+			sp.outer[k] = true
+		}
+	}
+	generic := genericSig(sig)
+	if generic && member != nil {
+		for _, tp := range member.TypeParams {
+			sp.params[tp.Name] = true
+		}
 	}
 	if boxed, ok := boxedD(sig); ok {
 		return boxed, []string{"Nullable=std.typecons.Nullable"}, nil
 	}
 	spelled, err := sp.typeD(sig, false, false, true)
 	if err != nil {
+		variable := strings.HasPrefix(strings.TrimLeft(sig, "["), "T")
+		if variable || generic && genericRefusal(err.Error()) {
+			form := "generic type"
+			if variable {
+				form = "type variable"
+			}
+			return "", nil, &Refusal{Form: form, Detail: err.Error(), Slice: "B7", Rule: "R27"}
+		}
 		return "", nil, &Refusal{Form: "unmapped type", Detail: err.Error(), Slice: "facts"}
 	}
 	var imports []string
@@ -152,6 +167,25 @@ func (f *DeclFacts) TypeD(owner *Node, sig string) (string, []string, *Refusal) 
 		imports = append(imports, name+"="+symbol)
 	}
 	return spelled, imports, nil
+}
+
+// genericSig reports whether a signature names a type variable or a parameterized type (R27's forms).
+func genericSig(sig string) bool {
+	for strings.HasPrefix(sig, "[") {
+		sig = sig[1:]
+	}
+	return strings.HasPrefix(sig, "T") || strings.Contains(sig, "<")
+}
+
+// genericRefusal reports whether a spelling refusal is R27's own (a raw use, a template's arity, a wildcard, an
+// enclosing type's type variable), not a mapping fact.
+func genericRefusal(why string) bool {
+	for _, w := range []string{"type variable", "generic", "wildcard", "not a D template", "template arguments"} {
+		if strings.Contains(why, w) {
+			return true
+		}
+	}
+	return false
 }
 
 // boxedD is R5's D spelling of a boxed primitive (B35's locals hold Nullable).
@@ -247,6 +281,10 @@ func (f *DeclFacts) Callee(owner *Node, sym, recv string) (*CalleeFact, *Refusal
 	fact := &CalleeFact{D: m.DName, Static: contains(m.Mods, "static"), Varargs: m.Varargs, Member: m.Element,
 		Attrs: m.Attrs}
 	for _, p := range m.Params {
+		if strings.HasPrefix(p.Type, "T") {
+			fact.Params = append(fact.Params, p.Type) // R27: the D parameter is the template's own (B43)
+			continue
+		}
 		fact.Params = append(fact.Params, Erase(p.Type, nil))
 	}
 	return fact, nil

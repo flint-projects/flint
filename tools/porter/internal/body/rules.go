@@ -53,4 +53,9 @@ const (
 	B40 = "B40"
 	B41 = "B41"
 	B42 = "B42"
+	// B43-B44 are B7's generic forms (ADR-037 Phase B: tools/porter/internal/ir control.go, calls.go,
+	// declfacts.go; titles in api/compiler/rules.json). Only the FIR body passes apply them; this translator refuses
+	// the forms.
+	B43 = "B43"
+	B44 = "B44"
 )
