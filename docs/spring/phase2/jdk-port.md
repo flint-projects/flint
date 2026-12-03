@@ -114,6 +114,11 @@ Every JDK module must satisfy all eight rules.
    a type variable stored into R23's `Any[]` stay refused. An override of a collection base's element member takes the
    type parameter where Java says `Object` (R27's element signatures). ADR-037 Phase B, B7.
 
+   **Arrays are R26's (coordinator, 2026-12-03).** R26 covers every array: in D `[]` is null, so a body can't
+   reliably tell an empty array from `null`, and a `null` array argument counts as empty. Where Java gives the two
+   different outcomes, that is a listed deviation (D-JDK-20 names the bodies), and the Temurin oracle records both
+   cases but replays only the empty ones whose outcome agrees with `null`'s.
+
 ## The link-closure gate (built first)
 
 Rules 1, 4 and 5 are enforced by a check, not by review. `sol-jdk-core` builds it as its first deliverable, with m7 reviewing the tool and framework-core reviewing the `flint:java` side.
