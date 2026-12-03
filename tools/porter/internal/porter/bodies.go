@@ -243,7 +243,8 @@ func (e *typeEnv) Field(name string) (*body.Var, error) {
 			return nil, body.Refuse("pending field", "%s: %s", name, reason)
 		}
 		jt, _ := e.looseType(str(f.Type) + str(d.Dimensions))
-		return &body.Var{D: DName(name), Type: jt, Static: has(f.Modifiers, "static"), Missing: element}, nil
+		return &body.Var{D: DName(name), Type: jt, Static: has(f.Modifiers, "static"), Missing: element,
+			Owner: e.ctx.typeID}, nil
 	}
 	jt, err := e.Type(str(f.Type) + str(d.Dimensions))
 	if err != nil {
@@ -257,9 +258,10 @@ func (e *typeEnv) Field(name string) (*body.Var, error) {
 		if name == "serialVersionUID" {
 			return nil, body.Refuse("serialVersionUID", "")
 		}
-		return &body.Var{D: DName(name), Type: jt, Final: true, Static: true, Member: element}, nil
+		return &body.Var{D: DName(name), Type: jt, Final: true, Static: true, Member: element, Owner: e.ctx.typeID}, nil
 	}
-	return &body.Var{D: e.names[name], Type: jt, Final: has(f.Modifiers, "final"), Member: element}, nil
+	return &body.Var{D: e.names[name], Type: jt, Final: has(f.Modifiers, "final"), Member: element,
+		Owner: e.ctx.typeID}, nil
 }
 
 func (e *typeEnv) StaticField(typeID, name string) (*body.Var, error) {
@@ -294,7 +296,7 @@ func (e *typeEnv) StaticField(typeID, name string) (*body.Var, error) {
 		if err != nil {
 			return nil, err
 		}
-		return &body.Var{D: spelled, Type: jt, Final: true, Static: true}, nil
+		return &body.Var{D: spelled, Type: jt, Final: true, Static: true, Owner: typeID}, nil
 	}
 	return nil, body.Refuse("unknown static field", "%s.%s", typeID, name)
 }
@@ -821,8 +823,12 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 					params[i].D = "other" // R11's declaration names it
 				}
 			}
+			var check body.Checker
+			if ctx.u.Jtree != nil && round == 0 {
+				check = ctx.u.Jtree.Checker(path, c.element, ctx.typeID, c.line(), c.name(), ast)
+			}
 			res, err := body.Translate(env, ast, body.Member{Params: params, Returns: c.returns, Static: c.static,
-				Ctor: c.ctor, This: ctx.typeID, Synchronized: has(c.method.Modifiers, "synchronized")})
+				Ctor: c.ctor, This: ctx.typeID, Synchronized: has(c.method.Modifiers, "synchronized"), Check: check})
 			if err == nil && c.ctor && ctx.throwable && !hasRule(res.Rules, body.B23) {
 				err = body.Refuse("Throwable constructor without this(...) or super(...)", "R8's file and line")
 			}
@@ -1306,7 +1312,7 @@ func (e *typeEnv) inheritedField(name string) (*body.Var, error) {
 			if err != nil || row == nil || (row.Status != "ported" && row.Status != "adapted") || row.DName() == "" {
 				if e.assume {
 					return &body.Var{D: DName(name), Type: jt, Static: static, Final: true, Missing: element,
-						Inherited: true}, nil
+						Inherited: true, Owner: owner}, nil
 				}
 				return nil, body.Refuse("unmapped inherited field", "%s", element)
 			}
@@ -1318,7 +1324,8 @@ func (e *typeEnv) inheritedField(name string) (*body.Var, error) {
 			if static && !final {
 				return nil, body.Refuse("mutable static of a supertype", "%s", element)
 			}
-			return &body.Var{D: lastPart(row.DName()), Type: jt, Static: static, Final: true, Inherited: true}, nil
+			return &body.Var{D: lastPart(row.DName()), Type: jt, Static: static, Final: true, Inherited: true,
+				Owner: owner}, nil
 		}
 	}
 	return nil, body.Refuse("inherited or outer field", "%s", name)
