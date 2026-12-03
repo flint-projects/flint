@@ -168,8 +168,24 @@ func (t *translator) fieldRead(v *Var) expr {
 	}
 	if !v.Static {
 		t.receiver = true
+		if t.shadowed(v.D) {
+			// `this.key = key`: a parameter or local of the field's name hides it, so the field keeps `this.`
+			return expr{text: "this." + v.D, t: v.Type, atom: true}
+		}
 	}
 	return expr{text: v.D, t: v.Type, atom: true}
+}
+
+// shadowed reports whether a local or parameter in scope has the D name d.
+func (t *translator) shadowed(d string) bool {
+	for i := len(t.scopes) - 1; i >= 0; i-- {
+		for _, l := range t.scopes[i] {
+			if l.d == d {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (t *translator) fieldAccess(n *Node) expr {
