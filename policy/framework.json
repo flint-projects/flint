@@ -2390,7 +2390,8 @@
    "module": "flint.java.util.internal.locale",
    "also": [
     "flint.java.locale",
-    "flint.java.util.currency"
+    "flint.java.util.currency",
+    "flint.java.util.localedisplay"
    ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",

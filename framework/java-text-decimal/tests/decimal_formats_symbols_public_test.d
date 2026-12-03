@@ -84,6 +84,32 @@ private size_t checkSymbols(string golden)()
     return checked;
 }
 
+@("getAvailableLocales lists Temurin's locales in Temurin's order, with and without the complete set") unittest
+{
+    import flint.java.locale.all : registerAllLocales;
+    import flint.java.util.internal.locale.provider : registerLocaleTables;
+
+    // java-locale/tests/golden/available.tsv, third column: the format services' pool list.
+    static void check(string golden)(size_t minimum)
+    {
+        const locales = DecimalFormatSymbols.getAvailableLocales();
+        size_t index;
+        foreach (line; lines(import(golden)))
+        {
+            assert(locales[index].toString() == split(line, '\t')[2], line);
+            ++index;
+        }
+        assert(index == locales.length && index >= minimum);
+    }
+
+    registerAllLocales();
+    scope (exit)
+        registerLocaleTables(null);
+    check!"available.tsv"(1000);
+    registerLocaleTables(null);
+    check!"base/available.tsv"(5);
+}
+
 @("Setters update the texts and the currency as Java does") unittest
 {
     auto symbols = DecimalFormatSymbols.getInstance(Locale.US);

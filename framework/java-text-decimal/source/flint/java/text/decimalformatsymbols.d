@@ -79,6 +79,20 @@ class DecimalFormatSymbols
         return new DecimalFormatSymbols(symbols);
     }
 
+    /// Java's `DecimalFormatSymbols.getAvailableLocales()`: the format services' provider pool locales, in Java's
+    /// order. Without the complete locale set (D-JDK-12) these are java.base's: root, en, en_US, en_US_POSIX and
+    /// en_US_#Latn.
+    static Locale[] getAvailableLocales()
+    {
+        import flint.java.util.internal.locale.provider : AvailableList, availableLocaleTags;
+
+        const tags = availableLocaleTags(AvailableList.formatServices);
+        auto result = new Locale[tags.length];
+        foreach (i, ref locale; result)
+            locale = Locale.forLanguageTag(tags[i]);
+        return result;
+    }
+
     /// Java's `DecimalFormatSymbols.getInstance()`: the default locale's symbols.
     static DecimalFormatSymbols getInstance()
     {
