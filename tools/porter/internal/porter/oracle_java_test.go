@@ -4,6 +4,7 @@
 package porter
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -86,5 +87,19 @@ func TestNestedParameterTypesLoadByBinaryName(t *testing.T) {
 	if !strings.Contains(body.JavaDriver([]body.OracleBody{{Element: "e", Type: "p.C", Name: "f",
 		Params: []body.JType{entry}, Returns: body.TVoid}}), `load("java.util.Map.Entry")`) {
 		t.Error("a reference parameter's class is not loaded through load()")
+	}
+}
+
+// TestJVMLimitsAndUnbuiltSamplesLeaveCasesOut: a case Temurin ends in OutOfMemoryError (new int[Integer.MAX_VALUE],
+// AtomicIntegerArray's runner) and a case whose sampled object could not be built are left out; the body keeps the
+// rest of its cases.
+func TestJVMLimitsAndUnbuiltSamplesLeaveCasesOut(t *testing.T) {
+	calls := []body.OracleBody{{Element: "p.C#<init>(int)", Name: "<init>", Ctor: []body.JType{body.TInt},
+		Observers: []string{"length"}, Inputs: [][]body.Value{{"1"}, {"2147483647"}, {"7"}}}}
+	stdout := bytes.NewBufferString("0\t0\tR\tobs:1\n0\t1\tE\tjava.lang.OutOfMemoryError\n0\t2\tS\tunbuilt\n")
+	out, why := map[string][]body.Case{}, map[string]string{}
+	done := parseJava(calls, stdout, out, why, func(string) {})
+	if cases := out["p.C#<init>(int)"]; !done["p.C#<init>(int)"] || len(cases) != 1 || cases[0].Args[0] != "1" {
+		t.Fatal(out, why)
 	}
 }

@@ -358,7 +358,8 @@ func TestOracleValuesRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "@(\"port:oracle p.Sample#f(int)\")\nunittest\n{\n    import std.exception : collectException;\n\n" +
-		"    assert(Sample.f(1));\n    assert(typeid(collectException(Sample.f(2))) is typeid(IllegalStateException));\n}"
+		"    static bool threw(E)(Exception e)\n    {\n        return e !is null && typeid(e) is typeid(E);\n    }\n\n" +
+		"    assert(Sample.f(1));\n    assert(threw!IllegalStateException(collectException(Sample.f(2))));\n}"
 	if text != want {
 		t.Fatalf("replay\n%s\nwant\n%s", text, want)
 	}
