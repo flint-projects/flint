@@ -205,6 +205,8 @@ type Universe struct {
 	Bindings map[string]*Binding
 	// Defaults are each upstream plan's "defaults" (plan v2), by plan file stem (<project>-<version>).
 	Defaults map[string]*PlanDefaults
+	// Jtree, when set, holds the typed javac trees the body translator is cross-checked against (jtree.go).
+	Jtree *JtreeStore
 
 	packagesOnce sync.Once
 	packages     map[string]string
