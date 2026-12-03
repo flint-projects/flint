@@ -30,13 +30,13 @@
 module flint.java.security.cert.certificatefactoryspi;
 
 import flint.java.security.cert.crl : CRL;
-import flint.java.io : InputStream;
-import flint.java.util : Iterator;
-import flint.java.util : List;
-import flint.java.util : Collection;
 import flint.java.security.cert.certpath : CertPath;
 import flint.java.security.cert.certificate : Certificate;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.io.inputstream : InputStream;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.collection : Collection;
 
 @safe:
 

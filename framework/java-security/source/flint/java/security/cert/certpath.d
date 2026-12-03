@@ -32,8 +32,8 @@ module flint.java.security.cert.certpath;
 import flint.java.security.cert.certificate : Certificate;
 import flint.java.util.iterator : Iterator;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.util : List;
 import flint.engine.aot.any : Any;
+import flint.java.util.list : List;
 
 @safe:
 

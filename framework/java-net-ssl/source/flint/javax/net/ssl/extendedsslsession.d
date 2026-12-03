@@ -31,7 +31,7 @@ module flint.javax.net.ssl.extendedsslsession;
 
 import flint.javax.net.ssl.sniservername : SNIServerName;
 import flint.javax.net.ssl.sslsession : SSLSession;
-import flint.java.util : List;
+import flint.java.util.list : List;
 
 @safe:
 

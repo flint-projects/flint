@@ -31,7 +31,7 @@ module flint.java.security.interfaces.edecprivatekey;
 
 import flint.java.security.interfaces.edeckey : EdECKey;
 import flint.java.security.privatekey : PrivateKey;
-import flint.java.util : Optional;
+import flint.java.util.optional : Optional;
 
 @safe:
 

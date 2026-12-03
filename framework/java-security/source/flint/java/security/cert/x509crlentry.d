@@ -35,7 +35,7 @@ import flint.java.util.date : Date;
 import flint.java.security.cert.x509extension : X509Extension;
 import flint.java.internal.arrays : checkIndex;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.util : List;
+import flint.java.util.list : List;
 
 @safe:
 

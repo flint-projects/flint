@@ -31,7 +31,7 @@ module flint.java.security.interfaces.xecprivatekey;
 
 import flint.java.security.privatekey : PrivateKey;
 import flint.java.security.interfaces.xeckey : XECKey;
-import flint.java.util : Optional;
+import flint.java.util.optional : Optional;
 
 @safe:
 

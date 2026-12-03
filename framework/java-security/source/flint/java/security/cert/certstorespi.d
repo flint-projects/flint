@@ -34,7 +34,7 @@ import flint.java.security.cert.crlselector : CRLSelector;
 import flint.java.security.cert.certselector : CertSelector;
 import flint.java.security.cert.certstoreparameters : CertStoreParameters;
 import flint.java.security.cert.certificate : Certificate;
-import flint.java.util : Collection;
+import flint.java.util.collection : Collection;
 
 @safe:
 

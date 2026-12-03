@@ -29,7 +29,9 @@
 /// The Java type `java.security.cert.PolicyQualifierInfo`.
 module flint.java.security.cert.policyqualifierinfo;
 
-import flint.java.util : Set;
+import flint.java.util.set : Set;
+
+
 
 @safe:
 

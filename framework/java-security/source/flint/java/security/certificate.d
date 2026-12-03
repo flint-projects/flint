@@ -29,9 +29,9 @@
 /// The Java type `java.security.Certificate`.
 module flint.java.security.certificate;
 
-import flint.java.io : InputStream;
-import flint.java.io : OutputStream;
 import flint.java.security.publickey : PublicKey;
+import flint.java.io.inputstream : InputStream;
+import flint.java.io.outputstream : OutputStream;
 
 @safe:
 

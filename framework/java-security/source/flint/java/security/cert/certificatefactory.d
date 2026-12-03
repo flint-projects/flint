@@ -31,13 +31,13 @@ module flint.java.security.cert.certificatefactory;
 
 import flint.java.security.cert.crl : CRL;
 import flint.java.security.cert.certificatefactoryspi : CertificateFactorySpi;
-import flint.java.io : InputStream;
-import flint.java.util : Iterator;
 import flint.java.security.provider : Provider;
-import flint.java.util : List;
-import flint.java.util : Collection;
 import flint.java.security.cert.certpath : CertPath;
 import flint.java.security.cert.certificate : Certificate;
+import flint.java.io.inputstream : InputStream;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.collection : Collection;
 
 @safe:
 

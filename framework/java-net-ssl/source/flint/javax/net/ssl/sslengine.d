@@ -36,7 +36,7 @@ import flint.engine.aot.any : Any;
 import flint.java.util.function_ : BiFunction;
 import flint.javax.net.ssl.sslparameters : SSLParameters;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
-import flint.java.util : List;
+import flint.java.util.list : List;
 
 @safe:
 

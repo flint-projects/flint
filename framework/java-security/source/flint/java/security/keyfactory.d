@@ -29,7 +29,6 @@
 /// The Java type `java.security.KeyFactory`.
 module flint.java.security.keyfactory;
 
-import flint.java.util : Iterator;
 import flint.java.security.key : Key;
 import flint.java.security.keyfactoryspi : KeyFactorySpi;
 import flint.java.security.spec.keyspec : KeySpec;
@@ -38,6 +37,7 @@ import flint.java.security.provider : Provider;
 import flint.java.security.provider : ProviderService;
 import flint.java.security.publickey : PublicKey;
 import flint.engine.aot.any : Any;
+import flint.java.util.iterator : Iterator;
 
 @safe:
 

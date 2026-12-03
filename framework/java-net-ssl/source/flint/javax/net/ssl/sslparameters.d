@@ -33,8 +33,8 @@ import flint.java.security.algorithmconstraints : AlgorithmConstraints;
 import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.javax.net.ssl.snimatcher : SNIMatcher;
 import flint.javax.net.ssl.sniservername : SNIServerName;
-import flint.java.util : List;
-import flint.java.util : Collection;
+import flint.java.util.list : List;
+import flint.java.util.collection : Collection;
 
 @safe:
 

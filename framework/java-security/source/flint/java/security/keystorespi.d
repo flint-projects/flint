@@ -31,11 +31,11 @@ module flint.java.security.keystorespi;
 
 import flint.java.util.date : Date;
 import flint.java.util.enumeration : Enumeration;
-import flint.java.io : InputStream;
 import flint.java.security.key : Key;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.io : OutputStream;
 import flint.java.security.cert.certificate : Certificate;
+import flint.java.io.inputstream : InputStream;
+import flint.java.io.outputstream : OutputStream;
 
 @safe:
 

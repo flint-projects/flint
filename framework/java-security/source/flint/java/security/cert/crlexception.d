@@ -30,7 +30,7 @@
 module flint.java.security.cert.crlexception;
 
 import flint.java.security.generalsecurityexception : GeneralSecurityException;
-import flint.java.util : List;
+import flint.java.util.list : List;
 
 @safe:
 

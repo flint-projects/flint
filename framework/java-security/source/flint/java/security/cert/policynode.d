@@ -29,10 +29,10 @@
 /// The Java type `java.security.cert.PolicyNode`.
 module flint.java.security.cert.policynode;
 
-import flint.java.util : Iterator;
 import flint.java.security.cert.policyqualifierinfo : PolicyQualifierInfo;
-import flint.java.util : Set;
 import flint.engine.aot.any : Any;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.set : Set;
 
 @safe:
 

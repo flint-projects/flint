@@ -29,9 +29,9 @@
 /// The Java type `java.security.DigestOutputStream`.
 module flint.java.security.digestoutputstream;
 
-import flint.java.io : FilterOutputStream;
 import flint.java.security.messagedigest : MessageDigest;
-import flint.java.io : OutputStream;
+import flint.java.io.filteroutputstream : FilterOutputStream;
+import flint.java.io.outputstream : OutputStream;
 
 @safe:
 

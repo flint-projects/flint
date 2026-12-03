@@ -29,7 +29,9 @@
 /// The Java type `java.security.cert.X509Extension`.
 module flint.java.security.cert.x509extension;
 
-import flint.java.util : Set;
+import flint.java.util.set : Set;
+
+
 
 @safe:
 

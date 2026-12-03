@@ -31,9 +31,9 @@ module flint.java.security.cert.pkixcertpathchecker;
 
 import flint.java.security.cert.certpathchecker : CertPathChecker;
 import flint.java.security.cert.certificate : Certificate;
-import flint.java.util : Set;
-import flint.java.util : Collection;
 import flint.engine.aot.any : Any;
+import flint.java.util.set : Set;
+import flint.java.util.collection : Collection;
 
 @safe:
 

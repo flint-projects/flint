@@ -30,8 +30,8 @@
 module flint.java.security.spec.eddsaparameterspec;
 
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
-import flint.java.util : Optional;
 import flint.java.security.invalidparameterexception : InvalidParameterException;
+import flint.java.util.optional : Optional;
 
 @safe:
 

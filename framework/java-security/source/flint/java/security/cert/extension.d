@@ -29,7 +29,8 @@
 /// The Java type `java.security.cert.Extension`.
 module flint.java.security.cert.extension;
 
-import flint.java.io : OutputStream;
+import flint.java.io.outputstream : OutputStream;
+
 
 @safe:
 

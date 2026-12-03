@@ -31,11 +31,11 @@ module flint.java.security.algorithmparameters;
 
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 import flint.java.security.algorithmparametersspi : AlgorithmParametersSpi;
-import flint.java.io : IOException;
 import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.security.spec.invalidparameterspecexception : InvalidParameterSpecException;
 import flint.java.security.provider : Provider;
 import flint.java.internal.nullcheck : throwNullPointerException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

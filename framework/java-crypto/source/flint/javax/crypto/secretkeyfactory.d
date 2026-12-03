@@ -29,13 +29,13 @@
 /// The Java type `javax.crypto.SecretKeyFactory`.
 module flint.javax.crypto.secretkeyfactory;
 
-import flint.java.util : Iterator;
 import flint.java.security.spec.keyspec : KeySpec;
 import flint.java.security.provider : Provider;
 import flint.java.security.provider : ProviderService;
 import flint.javax.crypto.secretkey : SecretKey;
 import flint.javax.crypto.secretkeyfactoryspi : SecretKeyFactorySpi;
 import flint.engine.aot.any : Any;
+import flint.java.util.iterator : Iterator;
 
 @safe:
 

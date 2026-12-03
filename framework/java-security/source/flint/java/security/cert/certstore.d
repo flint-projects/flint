@@ -37,7 +37,7 @@ import flint.java.security.cert.certstorespi : CertStoreSpi;
 import flint.java.security.cert.certificate : Certificate;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.provider : Provider;
-import flint.java.util : Collection;
+import flint.java.util.collection : Collection;
 
 @safe:
 

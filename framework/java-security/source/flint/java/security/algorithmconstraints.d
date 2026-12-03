@@ -29,7 +29,9 @@
 /// The Java type `java.security.AlgorithmConstraints`.
 module flint.java.security.algorithmconstraints;
 
-import flint.java.util : Set;
+import flint.java.util.set : Set;
+
+
 
 @safe:
 

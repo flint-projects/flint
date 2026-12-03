@@ -67,7 +67,8 @@ abstract class Permission : Guard
     void checkGuard(Any object)
     {
         // port:body java.security.Permission#checkGuard(Object)
-        assert(0, "port:body java.security.Permission#checkGuard(Object)");
+        // Java asks the installed SecurityManager to check this permission; the SecurityManager is excluded by scope
+        // (jdk-port.md), so there is never one and access is always allowed.
         // port:end-body
     }
 

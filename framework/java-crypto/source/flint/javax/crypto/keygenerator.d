@@ -30,7 +30,6 @@
 module flint.javax.crypto.keygenerator;
 
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
-import flint.java.util : Iterator;
 import flint.javax.crypto.keygeneratorspi : KeyGeneratorSpi;
 import flint.java.security.provider : Provider;
 import flint.java.security.provider : ProviderService;
@@ -38,6 +37,7 @@ import flint.javax.crypto.secretkey : SecretKey;
 import flint.java.security.securerandom : SecureRandom;
 import flint.java.internal.nullcheck : throwNullPointerException;
 import flint.engine.aot.any : Any;
+import flint.java.util.iterator : Iterator;
 
 @safe:
 
