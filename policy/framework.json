@@ -746,6 +746,61 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-concurrent-forkjoin": {
+   "directory": "framework/java-concurrent-forkjoin",
+   "module": "flint.java.util.concurrent.forkjoinpool",
+   "java_types": [
+    "java.util.concurrent.CountedCompleter",
+    "java.util.concurrent.ForkJoinPool",
+    "java.util.concurrent.ForkJoinTask",
+    "java.util.concurrent.ForkJoinWorkerThread",
+    "java.util.concurrent.RecursiveAction",
+    "java.util.concurrent.RecursiveTask"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "dependencies": [
+    "arena",
+    "conc",
+    "java",
+    "java-concurrent",
+    "java-concurrent-exec",
+    "java-concurrent-rejection",
+    "java-concurrent-service",
+    "java-concurrent-sync",
+    "java-sys"
+   ],
+   "bench": {
+    "fixture": "framework/java-concurrent-forkjoin/bench",
+    "baseline": "framework/java-concurrent-forkjoin/bench/baseline",
+    "edit_source": "framework/java-concurrent-forkjoin/source/flint/java/util/concurrent/forkjoinpool.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 1000000,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 100000
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ],
+   "also": [
+    "flint.java.util.concurrent.countedcompleter",
+    "flint.java.util.concurrent.forkjointask",
+    "flint.java.util.concurrent.forkjoinworkerthread",
+    "flint.java.util.concurrent.internal.workqueue",
+    "flint.java.util.concurrent.recursiveaction",
+    "flint.java.util.concurrent.recursivetask"
+   ]
+  },
   "java-concurrent-exec": {
    "directory": "framework/java-concurrent-exec",
    "module": "flint.java.util.concurrent.executionexception",

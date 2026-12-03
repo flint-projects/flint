@@ -1,0 +1,7 @@
+{
+  "source": "closure/counted_completer.d",
+  "leaves": [
+    "flint.java.util.concurrent.countedcompleter"
+  ],
+  "data": []
+}

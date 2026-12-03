@@ -367,6 +367,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-concurrent-forkjoin": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-concurrent-locks": {
       "repo": "framework",
       "version": "monorepo"
