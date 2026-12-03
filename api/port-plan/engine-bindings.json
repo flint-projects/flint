@@ -1,592 +1,1120 @@
 {
-  "schema": "flint.engine-bindings/1",
+  "schema": "flint.engine-bindings/2",
   "bindings": {
     "java.io.FileDescriptor#close0()": {
       "d": "flint.os.file.closeFile",
       "module": "flint.os.file",
-      "args": "fd; set fd to -1 first",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"close failed\""
-      },
+      "status": "doc",
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "prose": "fd; set fd to -1 first",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"close failed\""
+        }
+      ],
       "note": "fileDescriptorClose: 0, 1 and 2 are redirected to /dev/null instead of closed; EINTR counts as closed."
     },
     "java.io.FileDescriptor#sync0()": {
       "d": "flint.os.file.syncFile",
       "module": "flint.os.file",
-      "args": "fd",
-      "throws": {
-        "failed": "SyncFailedException \"sync failed\""
-      },
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "v1Args": "fd",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.SyncFailedException",
+          "message": "sync failed",
+          "text": "SyncFailedException \"sync failed\""
+        }
+      ],
       "note": "fsync; a closed descriptor fails with EBADF."
     },
     "java.io.FileInputStream#available0()": {
       "d": "flint.os.file.fileAvailable",
       "module": "flint.os.file",
-      "args": "fd; clamp value to 0 .. Integer.MAX_VALUE",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "result": {
+        "clamp": [
+          0,
+          2147483647
+        ]
       },
+      "v1Args": "fd; clamp value to 0 .. Integer.MAX_VALUE",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "FIONREAD for a character device, FIFO or socket, else the distance to the end; failure with no errno gives a null message."
     },
     "java.io.FileInputStream#length0()": {
       "d": "flint.os.file.fileLength",
       "module": "flint.os.file",
-      "args": "fd",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "v1Args": "fd",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "fstat st_size."
     },
     "java.io.FileInputStream#open0(String)": {
       "d": "flint.os.file.openFile",
       "module": "flint.os.file",
-      "args": "path, FileOpenMode.read",
-      "throws": {
-        "failed": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\"",
-        "NUL in path": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
-      },
+      "args": [
+        "$1",
+        {
+          "name": "FileOpenMode.read"
+        }
+      ],
+      "v1Args": "path, FileOpenMode.read",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.FileNotFoundException",
+          "text": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\""
+        },
+        {
+          "when": "NUL in path",
+          "java": "java.io.FileNotFoundException",
+          "message": "Invalid file path",
+          "before": true,
+          "text": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+        }
+      ],
       "note": "As fileOpen(O_RDONLY)."
     },
     "java.io.FileInputStream#position0()": {
       "d": "flint.os.file.filePosition",
       "module": "flint.os.file",
-      "args": "fd",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "v1Args": "fd",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "lseek(fd, 0, SEEK_CUR)."
     },
     "java.io.FileInputStream#read0()": {
       "d": "flint.os.file.readFile",
       "module": "flint.os.file",
-      "args": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "status": "doc",
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "prose": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "readSingle (io_util.c)."
     },
     "java.io.FileInputStream#readBytes(byte[],int,int)": {
       "d": "flint.os.file.readFile",
       "module": "flint.os.file",
-      "args": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
-        "bounds": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
-      },
+      "status": "doc",
+      "prose": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        },
+        {
+          "when": "bounds",
+          "java": "java.lang.IndexOutOfBoundsException",
+          "before": true,
+          "text": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
+        }
+      ],
       "note": "readBytes (io_util.c). A null array counts as empty (R26)."
     },
     "java.io.FileInputStream#skip0(long)": {
       "d": "flint.os.file.skipFile",
       "module": "flint.os.file",
-      "args": "fd, n; value is the distance moved (may be negative or past the end)",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Seek error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+      "args": [
+        {
+          "field": "fd"
+        },
+        "$1"
+      ],
+      "result": {
+        "note": "the distance moved (may be negative or past the end)"
       },
+      "v1Args": "fd, n; value is the distance moved (may be negative or past the end)",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Seek error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "Two lseek(SEEK_CUR) calls, as skip0."
     },
     "java.io.FileOutputStream#open0(String,boolean)": {
       "d": "flint.os.file.openFile",
       "module": "flint.os.file",
-      "args": "path, append ? FileOpenMode.append : FileOpenMode.write",
-      "throws": {
-        "failed": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\"",
-        "NUL in path": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
-      },
+      "status": "doc",
+      "prose": "path, append ? FileOpenMode.append : FileOpenMode.write",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.FileNotFoundException",
+          "text": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\""
+        },
+        {
+          "when": "NUL in path",
+          "java": "java.io.FileNotFoundException",
+          "message": "Invalid file path",
+          "before": true,
+          "text": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+        }
+      ],
       "note": "O_WRONLY | O_CREAT | (append ? O_APPEND : O_TRUNC); FileDescriptor.append is set from the mode."
     },
     "java.io.FileOutputStream#write(int,boolean)": {
       "d": "flint.os.file.writeFile",
       "module": "flint.os.file",
-      "args": "fd, the low byte of b; append needs no separate call (O_APPEND)",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "status": "doc",
+      "prose": "fd, the low byte of b; append needs no separate call (O_APPEND)",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "writeSingle (io_util.c)."
     },
     "java.io.FileOutputStream#writeBytes(byte[],int,int,boolean)": {
       "d": "flint.os.file.writeFile",
       "module": "flint.os.file",
-      "args": "fd, b[off .. off + len]; repeats short writes",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
-        "bounds": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
-      },
+      "status": "doc",
+      "prose": "fd, b[off .. off + len]; repeats short writes",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        },
+        {
+          "when": "bounds",
+          "java": "java.lang.IndexOutOfBoundsException",
+          "before": true,
+          "text": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
+        }
+      ],
       "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
     },
     "java.io.RandomAccessFile#getFilePointer()": {
       "d": "flint.os.file.filePosition",
       "module": "flint.os.file",
-      "args": "fd",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "v1Args": "fd",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "lseek(fd, 0, SEEK_CUR)."
     },
     "java.io.RandomAccessFile#length0()": {
       "d": "flint.os.file.fileLength",
       "module": "flint.os.file",
-      "args": "fd",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "v1Args": "fd",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "fstat st_size."
     },
     "java.io.RandomAccessFile#open0(String,int)": {
       "d": "flint.os.file.openFile",
       "module": "flint.os.file",
-      "args": "path, mode: O_RDONLY -> FileOpenMode.read; O_RDWR -> readWrite, | O_SYNC -> readWriteSync, | O_DSYNC -> readWriteDataSync; value is the descriptor for FileDescriptor",
-      "throws": {
-        "failed": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\"",
-        "NUL in path": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
-      },
+      "status": "doc",
+      "prose": "path, mode: O_RDONLY -> FileOpenMode.read; O_RDWR -> readWrite, | O_SYNC -> readWriteSync, | O_DSYNC -> readWriteDataSync; value is the descriptor for FileDescriptor",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.FileNotFoundException",
+          "text": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\""
+        },
+        {
+          "when": "NUL in path",
+          "java": "java.io.FileNotFoundException",
+          "message": "Invalid file path",
+          "before": true,
+          "text": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+        }
+      ],
       "note": "Trailing slashes are removed and a directory is refused with EISDIR, as fileOpen does."
     },
     "java.io.RandomAccessFile#read0()": {
       "d": "flint.os.file.readFile",
       "module": "flint.os.file",
-      "args": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "status": "doc",
+      "args": [
+        {
+          "field": "fd"
+        }
+      ],
+      "prose": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "readSingle (io_util.c)."
     },
     "java.io.RandomAccessFile#readBytes0(byte[],int,int)": {
       "d": "flint.os.file.readFile",
       "module": "flint.os.file",
-      "args": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
-        "bounds": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
-      },
+      "status": "doc",
+      "prose": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        },
+        {
+          "when": "bounds",
+          "java": "java.lang.IndexOutOfBoundsException",
+          "before": true,
+          "text": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
+        }
+      ],
       "note": "readBytes (io_util.c). A null array counts as empty (R26)."
     },
     "java.io.RandomAccessFile#seek0(long)": {
       "d": "flint.os.file.seekFile",
       "module": "flint.os.file",
-      "args": "fd, pos",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "args": [
+        {
+          "field": "fd"
+        },
+        "$1"
+      ],
+      "v1Args": "fd, pos",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "RandomAccessFile.seek throws IOException \"Negative seek offset\" for pos < 0 before the call."
     },
     "java.io.RandomAccessFile#setLength0(long)": {
       "d": "flint.os.file.setFileLength",
       "module": "flint.os.file",
-      "args": "fd, newLength",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"setLength failed\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "args": [
+        {
+          "field": "fd"
+        },
+        "$1"
+      ],
+      "v1Args": "fd, newLength",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"setLength failed\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "ftruncate, then the position is kept, or moved to the new end when it was beyond it."
     },
     "java.io.RandomAccessFile#write0(int)": {
       "d": "flint.os.file.writeFile",
       "module": "flint.os.file",
-      "args": "fd, the low byte of b",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
-      },
+      "status": "doc",
+      "prose": "fd, the low byte of b",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        }
+      ],
       "note": "writeSingle (io_util.c)."
     },
     "java.io.RandomAccessFile#writeBytes0(byte[],int,int)": {
       "d": "flint.os.file.writeFile",
       "module": "flint.os.file",
-      "args": "fd, b[off .. off + len]; repeats short writes",
-      "throws": {
-        "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
-        "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
-        "bounds": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
-      },
+      "status": "doc",
+      "prose": "fd, b[off .. off + len]; repeats short writes",
+      "throws": [
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+        },
+        {
+          "when": "closed",
+          "java": "java.io.IOException",
+          "message": "Stream Closed",
+          "before": true,
+          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+        },
+        {
+          "when": "bounds",
+          "java": "java.lang.IndexOutOfBoundsException",
+          "before": true,
+          "text": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
+        }
+      ],
       "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
     },
     "java.lang.System#currentTimeMillis()": {
       "d": "flint.engine.aot.clock.currentTimeMillis",
       "module": "flint.engine.aot.clock",
-      "args": "",
-      "throws": {},
+      "args": [],
       "note": "Wall clock in milliseconds."
     },
     "java.lang.System#nanoTime()": {
       "d": "flint.engine.aot.clock.nanoTime",
       "module": "flint.engine.aot.clock",
-      "args": "",
-      "throws": {},
+      "args": [],
       "note": "CLOCK_MONOTONIC nanoseconds."
     },
     "java.lang.VirtualThreads#park()": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "false, 0L",
-      "throws": {},
+      "args": [
+        false,
+        {
+          "long": 0
+        }
+      ],
       "note": "A virtual thread is a reactor task fiber: the reactor's ParkHook suspends only the fiber, so the platform and virtual branches bind to one call."
     },
     "java.lang.VirtualThreads#park(long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "false, $1",
-      "throws": {},
+      "args": [
+        false,
+        "$1"
+      ],
       "note": "As Unsafe#park(boolean,long) with a relative timeout in nanoseconds; callers check nanos > 0 first."
     },
     "java.lang.VirtualThreads#parkUntil(long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "true, $1",
-      "throws": {},
+      "args": [
+        true,
+        "$1"
+      ],
       "note": "As Unsafe#park(boolean,long) with an absolute deadline in epoch milliseconds."
     },
     "java.lang.VirtualThreads#unpark(Thread)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.unparkThread",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "One permit engine for fibers and native threads."
     },
     "java.lang.ref.PhantomReference#refersTo0(Object)": {
       "d": "flint.engine.aot.weak.WeakHandle.refersTo",
       "module": "flint.engine.aot.weak",
-      "args": "cast(Object) obj",
-      "throws": {},
+      "status": "doc",
+      "args": [
+        {
+          "cast": "Object",
+          "of": "$1"
+        }
+      ],
+      "prose": "cast(Object) obj",
       "note": "As Reference.refersTo0."
     },
     "java.lang.ref.Reference#<init>(T,ReferenceQueue)": {
       "d": "flint.engine.aot.weak.WeakHandle.create",
       "module": "flint.engine.aot.weak",
-      "args": "cast(Object) referent, this (the owner), queue.handle_ (omit for a null queue); release() from the owner's destructor",
-      "throws": {
-        "isNull": "out of memory: core.exception.onOutOfMemoryError"
-      },
+      "status": "doc",
+      "prose": "cast(Object) referent, this (the owner), queue.handle_ (omit for a null queue); release() from the owner's destructor",
+      "throws": [
+        {
+          "when": "isNull",
+          "text": "out of memory: core.exception.onOutOfMemoryError"
+        }
+      ],
       "note": "Registers the referent with the collector through a dispose event on its monitor; replaces the VM's discovered/pending lists and the reference handler thread."
     },
     "java.lang.ref.Reference#clear0()": {
       "d": "flint.engine.aot.weak.WeakHandle.clear",
       "module": "flint.engine.aot.weak",
-      "args": "",
-      "throws": {},
+      "args": [],
       "note": "Clears without queueing."
     },
     "java.lang.ref.Reference#get0()": {
       "d": "flint.engine.aot.weak.WeakHandle.get",
       "module": "flint.engine.aot.weak",
-      "args": "cast(T) of the result",
-      "throws": {},
+      "status": "doc",
+      "prose": "cast(T) of the result",
       "note": "Waits out a collection in progress through GC.addrOf; must not run in a destructor."
     },
     "java.lang.ref.Reference#refersTo0(Object)": {
       "d": "flint.engine.aot.weak.WeakHandle.refersTo",
       "module": "flint.engine.aot.weak",
-      "args": "cast(Object) obj",
-      "throws": {},
+      "status": "doc",
+      "args": [
+        {
+          "cast": "Object",
+          "of": "$1"
+        }
+      ],
+      "prose": "cast(Object) obj",
       "note": "Address comparison; never resurrects the referent."
     },
     "java.lang.ref.ReferenceQueue#enqueue(Reference)": {
       "d": "flint.engine.aot.weak.WeakHandle.enqueue",
       "module": "flint.engine.aot.weak",
-      "args": "on the reference's own handle (Reference.enqueue clears first)",
-      "throws": {},
+      "status": "doc",
+      "prose": "on the reference's own handle (Reference.enqueue clears first)",
       "note": "False without a queue or once queued; the collector's own enqueue happens in the referent's dispose event."
     },
     "java.lang.ref.ReferenceQueue#reallyPoll()": {
       "d": "flint.engine.aot.weak.QueueHandle.poll",
       "module": "flint.engine.aot.weak",
-      "args": "under the queue object's monitor (single consumer); cast to Reference!T",
-      "throws": {},
+      "status": "doc",
+      "prose": "under the queue object's monitor (single consumer); cast to Reference!T",
       "note": "Most recent first, as Java's queue; owners already finalized are skipped."
     },
     "java.lang.ref.ReferenceQueue#remove0(long)": {
       "d": "flint.engine.aot.weak.QueueHandle.poll",
       "module": "flint.engine.aot.weak",
-      "args": "polled between Thread.sleep steps of 1 to 10 ms until the timeout",
-      "throws": {
-        "interrupted": "InterruptedException from Thread.sleep"
-      },
+      "status": "doc",
+      "prose": "polled between Thread.sleep steps of 1 to 10 ms until the timeout",
+      "throws": [
+        {
+          "when": "interrupted",
+          "java": "java.lang.InterruptedException",
+          "text": "InterruptedException from Thread.sleep"
+        }
+      ],
       "note": "No lock/condition: the dispose event may not take locks, so waiters poll."
     },
     "java.security.Security#getImpl(String,String,String)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$2, $1, $3",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchProviderException": "no such provider: <provider>",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
-      },
+      "args": [
+        "$2",
+        "$1",
+        "$3"
+      ],
+      "throws": [
+        {
+          "when": "IllegalArgumentException",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "missing provider"
+        },
+        {
+          "when": "NoSuchProviderException",
+          "java": "java.security.NoSuchProviderException",
+          "text": "no such provider: <provider>"
+        },
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "no such algorithm: <algorithm> for provider <provider>"
+        }
+      ],
       "note": "Security.getImpl(algorithm, type, provider): Service {entry, provider} in place of Object[] {impl, provider}."
     },
     "java.security.Security#getProperty(String)": {
       "d": "securityProperty",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "Temurin's conf/security/java.security values for ssl.KeyManagerFactory.algorithm (SunX509) and ssl.TrustManagerFactory.algorithm (PKIX); null otherwise. Flint has no security properties file."
     },
     "java.security.Security#getProvider(String)": {
       "d": "Provider.installed",
       "module": "flint.java.security.provider",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "The installed provider with exactly that name (Temurin's twelve), or null."
     },
     "javax.crypto.JceSecurity#canUseProvider(Provider)": {
       "d": "true",
       "module": "flint.java.security.internal.getinstance",
-      "args": "",
-      "throws": {},
+      "args": [],
       "note": "Every installed provider is usable: the providers are build-time tables, with no signed-jar verification."
     },
     "javax.crypto.JceSecurity#getInstance(String,Class,String,Provider)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $3, $4",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
-      },
+      "args": [
+        "$1",
+        "$3",
+        "$4"
+      ],
+      "throws": [
+        {
+          "when": "IllegalArgumentException",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "missing provider"
+        },
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "no such algorithm: <algorithm> for provider <provider.getName()>"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
     "javax.crypto.JceSecurity#getInstance(String,Class,String,String)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $3, $4",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchProviderException": "no such provider: <provider>",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
-      },
+      "args": [
+        "$1",
+        "$3",
+        "$4"
+      ],
+      "throws": [
+        {
+          "when": "IllegalArgumentException",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "missing provider"
+        },
+        {
+          "when": "NoSuchProviderException",
+          "java": "java.security.NoSuchProviderException",
+          "text": "no such provider: <provider>"
+        },
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "no such algorithm: <algorithm> for provider <provider>"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover. JCE signed-provider verification has no Flint counterpart."
     },
     "jdk.internal.misc.Unsafe#getReferenceOpaque(Object,long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.blockerOf",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "cast(Thread) $1",
-      "throws": {},
+      "args": [
+        {
+          "cast": "Thread",
+          "of": "$1"
+        }
+      ],
       "note": "Only the Thread.parkBlocker field offset binds; returns the blocker as an Any (Any.init for none)."
     },
     "jdk.internal.misc.Unsafe#park(boolean,long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "$1, $2",
-      "throws": {},
+      "args": [
+        "$1",
+        "$2"
+      ],
       "note": "Parks the calling logical thread (a reactor task fiber or a native thread) on its flint.conc Parker. HotSpot's order: an available permit is consumed first, then an interrupt, a negative time or an elapsed absolute deadline (epoch milliseconds) returns at once; time 0 without isAbsolute waits without a limit. The receiver U is dropped."
     },
     "jdk.internal.misc.Unsafe#putReferenceOpaque(Object,long,Object)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.setBlockerOf",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "cast(Thread) $1, $3",
-      "throws": {},
+      "args": [
+        {
+          "cast": "Thread",
+          "of": "$1"
+        },
+        "$3"
+      ],
       "note": "Only the Thread.parkBlocker field offset (LockSupport.PARKBLOCKER) binds; the offset argument is dropped. A blocker that is an object reference is recorded; a primitive, string or struct blocker (an Any without a reference) is recorded as null."
     },
     "jdk.internal.misc.Unsafe#unpark(Object)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.unparkThread",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "cast(Thread) $1",
-      "throws": {},
+      "args": [
+        {
+          "cast": "Thread",
+          "of": "$1"
+        }
+      ],
       "note": "Every JDK caller passes a java.lang.Thread (LockSupport.unpark); its Parker is attached on first use, so an unpark before the first park leaves the permit."
     },
     "jdk.internal.misc.VM#getNanoTimeAdjustment(long)": {
       "d": "flint.engine.aot.clock.nanoTimeAdjustment",
       "module": "flint.engine.aot.clock",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "HotSpot JVM_GetNanoTimeAdjustment over CLOCK_REALTIME; -1 when the offset is 2^32 s or more from now."
     },
     "jdk.internal.ref.FileCleanable#register(FileDescriptor)": {
       "d": "flint.os.file.closeFile",
       "module": "flint.os.file",
-      "args": "fd, from FileDescriptor's destructor when it owns an open descriptor",
-      "throws": {},
+      "status": "doc",
+      "prose": "fd, from FileDescriptor's destructor when it owns an open descriptor",
       "note": "Java's FileCleanable closes an unreachable stream's descriptor; flint.java.io.FileDescriptor's destructor does the same for descriptors a file stream opened."
     },
     "sun.security.jca.GetInstance#getInstance(String,Class,String)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $3",
-      "throws": {
-        "NoSuchAlgorithmException": "<algorithm> <type> not available"
-      },
+      "args": [
+        "$1",
+        "$3"
+      ],
+      "throws": [
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "<algorithm> <type> not available"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
     "sun.security.jca.GetInstance#getInstance(String,Class,String,Provider)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $3, $4",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
-      },
+      "args": [
+        "$1",
+        "$3",
+        "$4"
+      ],
+      "throws": [
+        {
+          "when": "IllegalArgumentException",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "missing provider"
+        },
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "no such algorithm: <algorithm> for provider <provider.getName()>"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover. A Provider subclass offers no services."
     },
     "sun.security.jca.GetInstance#getInstance(String,Class,String,String)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $3, $4",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchProviderException": "no such provider: <provider>",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
-      },
+      "args": [
+        "$1",
+        "$3",
+        "$4"
+      ],
+      "throws": [
+        {
+          "when": "IllegalArgumentException",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "missing provider"
+        },
+        {
+          "when": "NoSuchProviderException",
+          "java": "java.security.NoSuchProviderException",
+          "text": "no such provider: <provider>"
+        },
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "no such algorithm: <algorithm> for provider <provider>"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
     "sun.security.jca.GetInstance#getService(String,String)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $2",
-      "throws": {
-        "NoSuchAlgorithmException": "<algorithm> <type> not available"
-      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "throws": [
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "<algorithm> <type> not available"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
     "sun.security.jca.GetInstance#getService(String,String,Provider)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $2, $3",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
-      },
+      "args": [
+        "$1",
+        "$2",
+        "$3"
+      ],
+      "throws": [
+        {
+          "when": "IllegalArgumentException",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "missing provider"
+        },
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "no such algorithm: <algorithm> for provider <provider.getName()>"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
     "sun.security.jca.GetInstance#getService(String,String,String)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1, $2, $3",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchProviderException": "no such provider: <provider>",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
-      },
+      "args": [
+        "$1",
+        "$2",
+        "$3"
+      ],
+      "throws": [
+        {
+          "when": "IllegalArgumentException",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "missing provider"
+        },
+        {
+          "when": "NoSuchProviderException",
+          "java": "java.security.NoSuchProviderException",
+          "text": "no such provider: <provider>"
+        },
+        {
+          "when": "NoSuchAlgorithmException",
+          "java": "java.security.NoSuchAlgorithmException",
+          "text": "no such algorithm: <algorithm> for provider <provider>"
+        }
+      ],
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
     "sun.security.jca.JCAUtil#getDefSecureRandom()": {
       "d": "defaultSecureRandom",
       "module": "flint.java.security.internal.getinstance",
-      "args": "",
-      "throws": {},
+      "args": [],
       "note": "A typed null: every engine SPI reads it as the pinned OpenSSL's DRBG."
     },
     "sun.security.jca.JCAUtil#getTempArraySize(int)": {
       "d": "tempArraySize",
       "module": "flint.java.security.internal.getinstance",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "min(totalSize, 4096)."
     },
     "sun.security.jca.ProviderList#getProvider(String)": {
       "d": "Provider.installed",
       "module": "flint.java.security.provider",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "Providers.getProviderList().getProvider(name): the receiver (the singleton list) is not evaluated."
     },
     "sun.security.util.KeyUtil#isSupportedKeyAgreementOutputAlgorithm(String)": {
       "d": "isSupportedKeyAgreementOutputAlgorithm",
       "module": "flint.javax.crypto.internal.keyagreements",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "TlsPremasterSecret or Generic, ignoring case."
     },
     "sun.util.locale.provider.CalendarDataUtility#findRegionOverride(Locale)": {
       "d": "flint.java.util.internal.locale.provider.findRegionOverride",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "$1",
-      "throws": {},
+      "args": [
+        "$1"
+      ],
       "note": "The locale with the region of a well-formed rg type (two letters and zzzz, upper-cased), as Locale.Builder.setRegion makes it; otherwise the locale itself. A template over java.util.Locale (flint.java.util.locale), checked against Temurin. Engine lookups that only need the region take regionOverride(rg, buffer) into a LocaleId instead."
     },
     "sun.util.locale.provider.DateFormatProviderImpl#getInstance(int,int,Locale)": {
       "d": "flint.java.util.internal.locale.patterns.dateTimePattern",
       "module": "flint.java.util.internal.locale.patterns",
-      "args": "$2, $1, $3",
-      "throws": {
-        "unsupported": "UnsupportedOperationException: the locale's date bundles are not kept (D-JDK-11, root and English first), or its rg region override changes the adapter DateFormat picked",
-        "illegal": "IllegalArgumentException: both styles are -1 (\"No date or time style specified\")"
-      },
+      "args": [
+        "$2",
+        "$1",
+        "$3"
+      ],
+      "throws": [
+        {
+          "when": "unsupported",
+          "java": "java.lang.UnsupportedOperationException",
+          "text": "UnsupportedOperationException: the locale's date bundles are not kept (D-JDK-11, root and English first), or its rg region override changes the adapter DateFormat picked"
+        },
+        {
+          "when": "illegal",
+          "java": "java.lang.IllegalArgumentException",
+          "text": "IllegalArgumentException: both styles are -1 (\"No date or time style specified\")"
+        }
+      ],
       "note": "The pattern the provider applies to its SimpleDateFormat (new SimpleDateFormat(pattern, findRegionOverride(locale)), whose tz override the caller applies): LocaleResources.getDateTimePattern(timeStyle, dateStyle, cal) of the format adapter for the locale after its rg override, in the type of the calendar Calendar.getInstance makes for that locale (gregory, buddhist for ca-buddhist and th_TH, japanese for ca-japanese and ja_JP_JP). Styles are DateFormat.FULL 0 to SHORT 3, -1 for none, as DateFormat.get passes them after its range checks; a missing resource gives the provider's fallback \"M/d/yy h:mm a\". Returns a GC string. LocaleResources.getDateTimePattern itself has the locale only in its receiver, which a binding never evaluates: callers that pick the adapter (new SimpleDateFormat() reads CLDR's, LocaleProviderAdapter.getResourceBundleBased) call dateTimePatternIn(dateBundle(LocaleId.of(L)), timeStyle, dateStyle, calendarType(L)) from the same module."
     },
     "sun.util.locale.provider.LocaleProviderAdapter#getAdapter(Class,Locale)": {
       "d": "flint.java.util.internal.locale.provider.formatAdapterIsCompat",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "LocaleId.of($2)",
-      "throws": {},
+      "args": [
+        {
+          "call": "LocaleId.of",
+          "args": [
+            "$2"
+          ]
+        }
+      ],
       "note": "For the java.text format providers (DecimalFormatSymbols, NumberFormat, DateFormatSymbols, DateFormat), which Temurin always resolves to the same adapter: the call's value is a bool, true for COMPAT (JRE) and false for CLDR, so a body that keeps the adapter object does not translate. FALLBACK is never chosen (root is CLDR-supported). The numberStrings and formatDateBundle functions already apply it."
     },
     "sun.util.locale.provider.LocaleResources#getCollationData()": {
       "d": "flint.java.util.internal.locale.provider.collationRules",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "LocaleId.of(L), L.getUnicodeLocaleType(\"co\") (null when absent)",
-      "throws": {},
+      "status": "doc",
+      "prose": "LocaleId.of(L), L.getUnicodeLocaleType(\"co\") (null when absent)",
       "note": "The tailoring Collator.getInstance(L) appends to CollationRules.DEFAULTRULES, from the adapter LocaleProviderAdapter.getAdapter(CollatorProvider.class, L) picks (COMPAT: CLDR has no collator provider): the Rule entry, or Rule.<co type> for a type other than standard (empty when the chain lacks it). Empty for every locale until the complete locale set is registered (java.base has only root's empty rules, D-JDK-12). UTF-8; the rules are valid UTF-16."
     },
     "sun.util.locale.provider.LocaleResources#getCurrencyName(String)": {
       "d": "flint.java.util.internal.locale.provider.currencySymbol",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "id, $0 (an upper-case ISO 4217 code); a lower-case key is a display name: currencyDisplayName(id, upper-case code)",
-      "throws": {
-        "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
-      },
+      "status": "doc",
+      "prose": "id, $0 (an upper-case ISO 4217 code); a lower-case key is a display name: currencyDisplayName(id, upper-case code)",
+      "throws": [
+        {
+          "when": "unsupported",
+          "java": "java.lang.UnsupportedOperationException",
+          "text": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+        }
+      ],
       "note": "Through LocaleServiceProviderPool as Currency uses it (CLDR, then COMPAT, at the first candidate each supports). missing means no adapter names it: Currency answers the code. L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
     },
     "sun.util.locale.provider.LocaleResources#getDecimalFormatSymbolsData()": {
       "d": "flint.java.util.internal.locale.provider.decimalFormatSymbolsData",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "id, L.getUnicodeLocaleType(\"nu\") (null when absent); the result is data[0], the 13 NumberElements strings",
-      "throws": {},
+      "status": "doc",
+      "prose": "id, L.getUnicodeLocaleType(\"nu\") (null when absent); the result is data[0], the 13 NumberElements strings",
       "note": "Element [0] only: data[1] and data[2] are the caller's currency cache, which Flint does not keep. The adapter is the one LocaleProviderAdapter.getAdapter picks for the format services (formatAdapterIsCompat). L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
     },
     "sun.util.locale.provider.LocaleResources#getLocaleName(String)": {
       "d": "flint.java.util.internal.locale.provider.localeName",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "id, $0 (a language, script or region code, \"%%\" ~ variant, or a pattern key such as DisplayNamePattern)",
-      "throws": {
-        "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
-      },
+      "status": "doc",
+      "prose": "id, $0 (a language, script or region code, \"%%\" ~ variant, or a pattern key such as DisplayNamePattern)",
+      "throws": [
+        {
+          "when": "unsupported",
+          "java": "java.lang.UnsupportedOperationException",
+          "text": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+        }
+      ],
       "note": "Through the LocaleNameProvider pool (CLDR, then COMPAT). L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
     },
     "sun.util.locale.provider.LocaleResources#getNumberPatterns()": {
       "d": "flint.java.util.internal.locale.provider.numberPatterns",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "id, L.getUnicodeLocaleType(\"nu\") (null when absent)",
-      "throws": {},
+      "status": "doc",
+      "prose": "id, L.getUnicodeLocaleType(\"nu\") (null when absent)",
       "note": "The decimal, currency, percent and accounting patterns (NumberPatterns, or <nu>.NumberPatterns). L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
     },
     "sun.util.locale.provider.LocaleServiceProviderPool#getLocalizedObject(LocaleServiceProviderPool.LocalizedObjectGetter,Locale,String,Object[])": {
       "d": "flint.java.util.internal.locale.provider.currencySymbol",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "CurrencyNameGetter SYMBOL: currencySymbol(LocaleId.of($1), $2); DISPLAYNAME: currencyDisplayName(LocaleId.of($1), $2); LocaleNameGetter: localeName(LocaleId.of($1), key) with key the code ($2), or \"%%\" ~ variant for DISPLAY_VARIANT",
-      "throws": {
-        "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
-      },
+      "status": "doc",
+      "prose": "CurrencyNameGetter SYMBOL: currencySymbol(LocaleId.of($1), $2); DISPLAYNAME: currencyDisplayName(LocaleId.of($1), $2); LocaleNameGetter: localeName(LocaleId.of($1), key) with key the code ($2), or \"%%\" ~ variant for DISPLAY_VARIANT",
+      "throws": [
+        {
+          "when": "unsupported",
+          "java": "java.lang.UnsupportedOperationException",
+          "text": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+        }
+      ],
       "note": "The pool over the CLDR and COMPAT adapters for CurrencyNameProvider and LocaleNameProvider. A missing value is Java's null."
     },
     "sun.util.resources.LocaleData#getDateFormatData(Locale)": {
       "d": "flint.java.util.internal.locale.provider.formatDateBundle",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "LocaleId.of($1)",
-      "throws": {
-        "missing": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)",
-        "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
-      },
+      "args": [
+        {
+          "call": "LocaleId.of",
+          "args": [
+            "$1"
+          ]
+        }
+      ],
+      "throws": [
+        {
+          "when": "missing",
+          "java": "java.util.MissingResourceException",
+          "text": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)"
+        },
+        {
+          "when": "unsupported",
+          "java": "java.lang.UnsupportedOperationException",
+          "text": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+        }
+      ],
       "note": "The date bundle chain (Eras, long.Eras, MonthNames, MonthAbbreviations, DayNames, DayAbbreviations, AmPmMarkers, DateTimePatternChars, DatePatterns, TimePatterns, DateTimePatterns) of the format adapter; BundleRef.get and containsKey are ResourceBundle.getStringArray/getString and containsKey. The Gregorian keys and the buddhist. and japanese. DatePatterns, TimePatterns and DateTimePatterns, the two other calendars Calendar.getInstance makes."
     },
     "sun.util.resources.LocaleData#getNumberFormatData(Locale)": {
       "d": "flint.java.util.internal.locale.provider.numberBundle",
       "module": "flint.java.util.internal.locale.provider",
-      "args": "LocaleId.of($1)",
-      "throws": {
-        "missing": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)"
-      },
+      "args": [
+        {
+          "call": "LocaleId.of",
+          "args": [
+            "$1"
+          ]
+        }
+      ],
+      "throws": [
+        {
+          "when": "missing",
+          "java": "java.util.MissingResourceException",
+          "text": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)"
+        }
+      ],
       "note": "The CLDR adapter's number bundle chain (NumberElements, NumberPatterns, DefaultNumberingSystem and their <nu>. keys) for every CLDR locale; get/containsKey as ResourceBundle. Use numberStrings for LocaleResources.getNumberStrings, which also picks the format adapter."
     }
   }

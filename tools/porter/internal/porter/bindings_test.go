@@ -5,6 +5,7 @@ package porter
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -87,5 +88,46 @@ func TestEngineBindingRowsResolveOrSayWhyNot(t *testing.T) {
 		if _, err := resolveRow(key, &c.b); err == nil || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: %v", key, err)
 		}
+	}
+}
+
+// TestBindingsV2ItemsSpellV1Templates: v2's argument items load as the D text v1's templates were, and a row the
+// porter can't translate through yet says why.
+func TestBindingsV2ItemsSpellV1Templates(t *testing.T) {
+	path := t.TempDir() + "/engine-bindings.json"
+	text := `{"schema": "flint.engine-bindings/2", "bindings": {
+  "a.B#park()": {"d": "parkCurrent", "module": "m", "args": [false, {"long": 0}]},
+  "a.B#of(Locale)": {"d": "f", "module": "m", "args": [{"call": "LocaleId.of", "args": ["$1"]}, {"cast": "Thread", "of": "$0"}, null, 7, "s\"q"]},
+  "a.B#none()": {"d": "true", "module": "m", "args": []},
+  "a.B#fd()": {"d": "f", "module": "m", "args": [{"field": "fd"}]},
+  "a.B#clamp()": {"d": "f", "module": "m", "args": [], "result": {"clamp": [0, 1]}},
+  "a.B#doc()": {"d": "f", "module": "m", "status": "doc", "prose": "fd, a one-byte buffer"}}}`
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	b := LoadBindings(path)
+	for key, want := range map[string]string{"a.B#park()": "false, 0L",
+		"a.B#of(Locale)": `LocaleId.of($1), cast(Thread) $0, null, 7, "s\"q"`, "a.B#none()": ""} {
+		if b[key].Args != want || b[key].Waits != "" {
+			t.Errorf("%s: %q %q", key, b[key].Args, b[key].Waits)
+		}
+	}
+	for key, why := range map[string]string{"a.B#fd()": `{"field": "fd"}`, "a.B#clamp()": "result rule",
+		"a.B#doc()": "status doc): fd, a one-byte buffer"} {
+		if !strings.Contains(b[key].Waits, why) {
+			t.Errorf("%s: %q", key, b[key].Waits)
+		}
+		if _, err := resolveRow(key, b[key]); err == nil || !strings.Contains(err.Error(), why) {
+			t.Errorf("%s: %v", key, err)
+		}
+	}
+}
+
+// TestTheEngineBindingTableLoads: the checked-in table is v2 and every row loads.
+func TestTheEngineBindingTableLoads(t *testing.T) {
+	b := LoadBindings("../../../../api/port-plan/engine-bindings.json")
+	if len(b) == 0 || b["java.lang.VirtualThreads#park()"].Args != "false, 0L" ||
+		b["sun.util.locale.provider.LocaleProviderAdapter#getAdapter(Class,Locale)"].Args != "LocaleId.of($2)" {
+		t.Error("engine-bindings.json")
 	}
 }

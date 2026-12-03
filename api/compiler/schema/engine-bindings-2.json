@@ -1,0 +1,239 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.engine-bindings/2",
+ "title": "Engine bindings",
+ "description": "api/port-plan/engine-bindings.json: JDK-internal method -> Flint engine function, with structured arguments (compiler-ir.md section 3).",
+ "$defs": {
+  "item": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "null"
+    },
+    {
+     "type": "integer"
+    },
+    {
+     "type": "object",
+     "properties": {
+      "long": {
+       "type": "integer"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "long"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "cast": {
+       "type": "string",
+       "minLength": 1
+      },
+      "of": {
+       "$ref": "#/$defs/item"
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "cast",
+      "of"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "call": {
+       "type": "string",
+       "minLength": 1
+      },
+      "args": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/item"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "call",
+      "args"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "name"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "field": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "field"
+     ]
+    }
+   ]
+  }
+ },
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.engine-bindings/2"
+  },
+  "bindings": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[\\w.$]+#[\\w<>$]+\\(.*\\)$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "d": {
+      "type": "string",
+      "minLength": 1
+     },
+     "module": {
+      "type": "string",
+      "minLength": 1
+     },
+     "args": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/item"
+      }
+     },
+     "result": {
+      "type": "object",
+      "properties": {
+       "clamp": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "cast": {
+        "type": "string",
+        "minLength": 1
+       },
+       "note": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "additionalProperties": false
+     },
+     "throws": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "when": {
+         "type": "string",
+         "minLength": 1
+        },
+        "java": {
+         "type": "string",
+         "pattern": "^[a-z][\\w.]*\\.[A-Z]\\w*$"
+        },
+        "message": {
+         "type": "string"
+        },
+        "before": {
+         "type": "boolean"
+        },
+        "text": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "when",
+        "text"
+       ]
+      }
+     },
+     "receiver": {
+      "enum": [
+       "ignore"
+      ]
+     },
+     "attrs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "status": {
+      "enum": [
+       "doc"
+      ]
+     },
+     "prose": {
+      "type": "string",
+      "minLength": 1
+     },
+     "v1Args": {
+      "type": "string",
+      "minLength": 1
+     },
+     "note": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "d",
+     "module"
+    ],
+    "allOf": [
+     {
+      "if": {
+       "required": [
+        "status"
+       ]
+      },
+      "then": {
+       "required": [
+        "prose"
+       ]
+      },
+      "else": {
+       "required": [
+        "args"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "bindings"
+ ]
+}
