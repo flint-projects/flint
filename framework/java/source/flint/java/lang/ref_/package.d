@@ -3,6 +3,7 @@
 /// The Java package `java.lang.ref` (R19: `ref_`): references over the `gc.weak` engine.
 module flint.java.lang.ref_;
 
+public import flint.java.lang.ref_.cleaner : Cleaner;
 public import flint.java.lang.ref_.phantomreference : PhantomReference;
 public import flint.java.lang.ref_.reference : Reference;
 public import flint.java.lang.ref_.referencequeue : ReferenceQueue;
