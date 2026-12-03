@@ -46,7 +46,7 @@ import flint.java.util.concurrent : TimeUnit;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.BlockingQueue sha256:e99e47f3510abab054e6bcc8d632e8e55a0a449e11bf6db2cff150f1d248e7bf
+// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.BlockingQueue sha256:5e8e5171a16120b65913e419de9b92574be110f1feb95d754ec6f6b0b798963f
 /// A `Queue` that additionally supports operations that wait for the queue to become non-empty when retrieving an
 /// element, and wait for space to become available in the queue when storing an element. `BlockingQueue` methods come
 /// in four forms, with different ways of handling operations that cannot be satisfied immediately, but may be satisfied
@@ -92,6 +92,9 @@ import flint.java.util.concurrent : TimeUnit;
 /// href="{@docRoot}/java.base/java/util/package-summary.html#CollectionsFramework"> Java Collections Framework</a>.
 interface BlockingQueue(E) : Queue!E
 {
+    alias poll = Queue!E.poll;
+    alias remove = Queue!E.remove;
+
     /// Inserts the specified element into this queue if it is possible to do so immediately without violating capacity
     /// restrictions, returning `true` upon success and throwing an `IllegalStateException` if no space is currently
     /// available. When using a capacity-restricted queue, it is generally preferable to use `offer`.
