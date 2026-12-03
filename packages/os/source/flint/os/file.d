@@ -18,9 +18,9 @@ else version (OSX)
     version = NativeFiles;
 
 version (NativeFiles) import flint.os.sys.files : NativeResult, closeDescriptor, isRegularMode,
-    isStreamMode, openFlags, openPath,
-    queuedBytes, readDescriptor, readDescriptorAt, seekDescriptor, statDescriptor, syncDescriptor,
-    truncateDescriptor, writeDescriptor, writeDescriptorAt;
+    isStreamMode, lockRange, openFlags,
+    openPath, queuedBytes, readDescriptor, readDescriptorAt, seekDescriptor, statDescriptor,
+    syncDescriptor, truncateDescriptor, writeDescriptor, writeDescriptorAt;
 
 /// How a file is opened: the modes of Java's file streams and `RandomAccessFile`.
 enum FileOpenMode : ubyte
@@ -220,6 +220,51 @@ FileOutcome closeFile(int descriptor) nothrow @nogc
 {
     version (NativeFiles)
         return outcome(closeDescriptor(descriptor));
+    else
+        return unsupported();
+}
+
+/// The outcome of a lock attempt: taken, held by another process (only without waiting), or interrupted.
+enum LockResult : ubyte
+{
+    /// The lock is held.
+    locked,
+    /// Another process holds a conflicting lock (`tryLock`).
+    unavailable,
+    /// A signal interrupted the wait.
+    interrupted,
+}
+
+/++
+Lock `[position, position + size)` of the file, as the JDK's `UnixFileDispatcherImpl.lock0`: `size == long.max`
+locks to the end of the file whatever its length; `readLock` takes a shared (read) lock; `wait` blocks until the
+lock is free.
+`value` is a `LockResult`; any other failure is an error (Java: "Lock failed").
++/
+FileOutcome lockFile(int descriptor, long position, long size, bool readLock, bool wait) nothrow @nogc
+{
+    version (NativeFiles)
+    {
+        import core.stdc.errno : EACCES, EAGAIN, EINTR;
+
+        const result = lockRange(descriptor, position, size == long.max ? 0 : size, readLock, wait, false);
+        if (result.error == 0)
+            return FileOutcome(LockResult.locked);
+        if (!wait && (result.error == EAGAIN || result.error == EACCES))
+            return FileOutcome(LockResult.unavailable);
+        if (result.error == EINTR)
+            return FileOutcome(LockResult.interrupted);
+        return outcome(result);
+    }
+    else
+        return unsupported();
+}
+
+/// Release the lock on `[position, position + size)` (`release0`; `size == long.max`: to the end).
+FileOutcome unlockFile(int descriptor, long position, long size) nothrow @nogc
+{
+    version (NativeFiles)
+        return outcome(lockRange(descriptor, position, size == long.max ? 0 : size, false, false, true));
     else
         return unsupported();
 }
@@ -489,4 +534,25 @@ unittest
     import core.stdc.errno : ESPIPE;
 
     assert(filePosition(ends[0]).error == ESPIPE);
+}
+
+version (NativeFiles) @("record locks are taken, refused across processes, and released")
+unittest
+{
+    import core.stdc.errno : EBADF;
+    import flint.os.sys.files : childHoldsLock;
+
+    const temp = tempPath("lock");
+    scope (exit)
+        removePath(temp.path);
+    const fd = cast(int) openFile(temp.path, FileOpenMode.readWrite).value;
+    scope (exit)
+        assert(!closeFile(fd).failed);
+    assert(lockFile(fd, 0, long.max, false, false).value == LockResult.locked);
+    // Another process can't take an overlapping write lock while this one holds it.
+    assert(childHoldsLock(temp.path, 10, 5) == LockResult.unavailable);
+    assert(!unlockFile(fd, 0, long.max).failed);
+    assert(childHoldsLock(temp.path, 10, 5) == LockResult.locked);
+    assert(lockFile(fd, 0, 4, true, true).value == LockResult.locked);
+    assert(lockFile(-1, 0, 1, false, false).error == EBADF);
 }

@@ -189,6 +189,23 @@ version (NativeFiles)
         return result < 0 ? NativeResult(-1, errno) : NativeResult(count);
     }
 
+    /// `fcntl` record lock over `[position, position + size)` (`size` 0: to the end of the file, as Java's
+    /// `Long.MAX_VALUE`); `readLock` takes a shared (read) lock, `wait` blocks (F_SETLKW), `release` unlocks.
+    // SAFETY: fcntl reads the local flock record synchronously and keeps no reference.
+    package(flint.os) NativeResult lockRange(int descriptor, long position, long size, bool readLock,
+            bool wait, bool release) @trusted nothrow @nogc
+    {
+        import core.sys.posix.fcntl : F_RDLCK, F_SETLK, F_SETLKW, F_UNLCK, F_WRLCK, fcntl, flock;
+
+        flock record;
+        record.l_whence = SEEK_SET;
+        record.l_start = cast(off_t) position;
+        record.l_len = cast(off_t) size;
+        record.l_type = release ? F_UNLCK : readLock ? F_RDLCK : F_WRLCK;
+        const result = fcntl(descriptor, wait ? F_SETLKW : F_SETLK, &record);
+        return result < 0 ? NativeResult(-1, errno) : NativeResult(0);
+    }
+
     /// Whether `mode` names a character device, FIFO or socket, where FIONREAD answers `available`.
     package(flint.os) bool isStreamMode(long mode) pure nothrow @nogc
     {
@@ -255,6 +272,24 @@ version (NativeFiles)
             import core.sys.posix.unistd : pipe;
 
             return pipe(ends);
+        }
+
+        // SAFETY: test helper; the forked child opens its own descriptor, tries the lock and leaves with the result.
+        @trusted package(flint.os) int childHoldsLock(scope const(char)[] path, long position, long size)
+        {
+            import core.sys.posix.sys.wait : WEXITSTATUS, waitpid;
+            import core.sys.posix.unistd : _exit, fork;
+            import flint.os.file : FileOpenMode, LockResult, closedFile, lockFile, openFile;
+
+            const child = fork();
+            if (child == 0)
+            {
+                const fd = openFile(path, FileOpenMode.readWrite);
+                _exit(fd.failed ? 99 : cast(int) lockFile(cast(int) fd.value, position, size, false, false).value);
+            }
+            int raw;
+            waitpid(child, &raw, 0);
+            return WEXITSTATUS(raw);
         }
 
         @("native file wrappers reject unterminated paths and unknown seek origins")
