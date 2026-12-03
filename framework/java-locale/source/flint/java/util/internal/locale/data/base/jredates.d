@@ -17,39 +17,47 @@ private immutable ushort[3] bundleLocales = [0, 1, 3,];
 
 private immutable ushort[3] bundleParents = [65_535, 65_535, 65_535,];
 
-private immutable uint[4] bundleStarts = [0, 11, 11, 12,];
+private immutable uint[4] bundleStarts = [0, 17, 17, 18,];
 
 private immutable ushort[0] omittedLocales = [];
 
 private immutable string keyPool = joined(
         [
     "AmPmMarkersDatePatternsDateTimePatternCharsDateTimePatternsDayAbbreviationsDayNamesErasMonthAbbr",
-    "eviationsMonthNamesTimePatternsshort.Eras"
+    "eviationsMonthNamesTimePatternsbuddhist.DatePatternsbuddhist.DateTimePatternsbuddhist.TimePatter",
+    "nsjapanese.DatePatternsjapanese.DateTimePatternsjapanese.TimePatternsshort.Eras"
 ]);
 
-private immutable uint[11] keyRefs = [
-    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_522,
+private immutable uint[17] keyRefs = [
+    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_533, 37_913, 44_309,
+    49_685, 55_065, 61_461, 66_826,
 ];
 
-private immutable ushort[12] entryKeys = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 2,];
+private immutable ushort[18] entryKeys = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 2,
+];
 
-private immutable uint[12] entryValues = [
-    2, 516, 1537, 1793, 2055, 3847, 5634, 6157, 9485, 12_804, 5634, 1537,
+private immutable uint[18] entryValues = [
+    2, 516, 1537, 1793, 2055, 3847, 5634, 6157, 9485, 12_804, 13_828, 14_849, 15_108, 16_132,
+    1793, 12_804, 5634, 1537,
 ];
 
 private immutable string valuePool = joined(
         [
     "AMPMEEEE, MMMM d, yyyyMMMM d, yyyyMMM d, yyyyM/d/yyGyMdkHmsSEDFwWahKzZ{1} {0}SunMonTueWedThuFriS",
     "atSundayMondayTuesdayWednesdayThursdayFridaySaturdayBCADJanFebMarAprMayJunJulAugSepOctNovDecJanu",
-    "aryFebruaryMarchAprilJuneJulyAugustSeptemberOctoberNovemberDecemberh:mm:ss a zh:mm:ss ah:mm a"
+    "aryFebruaryMarchAprilJuneJulyAugustSeptemberOctoberNovemberDecemberh:mm:ss a zh:mm:ss ah:mm aEEE",
+    "E d MMMM G yyyyd MMMM yyyyd MMM yyyyd/M/yyyy{1}, {0}H:mm:ss zH:mm:ssH:mmGGGG yyyy MMMM d (EEEE)G",
+    "GGG yyyy MMMM dGGGG yyyy MMM dGy.MM.dd"
 ]);
 
-private immutable uint[54] valueRefs = [
+private immutable uint[67] valueRefs = [
     2, 514, 1042, 5644, 8715, 11_526, 13_075, 17_927, 19_715, 20_483, 21_251, 22_019, 22_787,
     23_555, 24_323, 25_094, 26_630, 28_167, 29_961, 32_264, 34_310, 35_848, 37_890, 38_402, 38_915,
     39_683, 40_451, 41_219, 41_987, 42_755, 43_523, 44_291, 45_059, 45_827, 46_595, 47_363,
     48_128, 48_135, 49_928, 51_973, 53_253, 41_987, 54_532, 55_556, 56_582, 58_121, 60_423, 62_216,
-    64_264, 48_128, 66_315, 66_315, 69_129, 71_430,
+    64_264, 48_128, 66_315, 66_315, 69_129, 71_430, 72_978, 77_579, 80_394, 82_952, 85_000,
+    87_049, 87_049, 89_351, 91_140, 92_183, 98_064, 102_159, 105_992,
 ];
 
 private immutable uint[0] selfStarts = [];

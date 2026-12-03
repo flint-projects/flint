@@ -505,6 +505,16 @@
       "throws": {},
       "note": "The region of a well-formed rg type (two letters and zzzz), upper case; null keeps the locale's own region."
     },
+    "sun.util.locale.provider.DateFormatProviderImpl#getInstance(int,int,Locale)": {
+      "d": "flint.java.util.internal.locale.patterns.dateTimePattern",
+      "module": "flint.java.util.internal.locale.patterns",
+      "args": "$1, $0, $2",
+      "throws": {
+        "unsupported": "UnsupportedOperationException: the locale's date bundles are not kept (D-JDK-11, root and English first), or its rg region override changes the adapter DateFormat picked",
+        "illegal": "IllegalArgumentException: both styles are -1 (\"No date or time style specified\")"
+      },
+      "note": "The pattern the provider applies to its SimpleDateFormat (new SimpleDateFormat(pattern, findRegionOverride(locale)), whose tz override the caller applies): LocaleResources.getDateTimePattern(timeStyle, dateStyle, cal) of the format adapter for the locale after its rg override, in the type of the calendar Calendar.getInstance makes for that locale (gregory, buddhist for ca-buddhist and th_TH, japanese for ca-japanese and ja_JP_JP). Styles are DateFormat.FULL 0 to SHORT 3, -1 for none, as DateFormat.get passes them after its range checks; a missing resource gives the provider's fallback \"M/d/yy h:mm a\". Returns a GC string. LocaleResources.getDateTimePattern itself has the locale only in its receiver, which a binding never evaluates: callers that pick the adapter (new SimpleDateFormat() reads CLDR's, LocaleProviderAdapter.getResourceBundleBased) call dateTimePatternIn(dateBundle(LocaleId.of(L)), timeStyle, dateStyle, calendarType(L)) from the same module."
+    },
     "sun.util.locale.provider.LocaleProviderAdapter#getAdapter(Class,Locale)": {
       "d": "flint.java.util.internal.locale.provider.formatAdapterIsCompat",
       "module": "flint.java.util.internal.locale.provider",
@@ -561,7 +571,7 @@
         "missing": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)",
         "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
       },
-      "note": "The date bundle chain (Eras, long.Eras, MonthNames, MonthAbbreviations, DayNames, DayAbbreviations, AmPmMarkers, DateTimePatternChars, DatePatterns, TimePatterns, DateTimePatterns) of the format adapter; BundleRef.get and containsKey are ResourceBundle.getStringArray/getString and containsKey. Gregorian keys only (no <calendar>.DatePatterns)."
+      "note": "The date bundle chain (Eras, long.Eras, MonthNames, MonthAbbreviations, DayNames, DayAbbreviations, AmPmMarkers, DateTimePatternChars, DatePatterns, TimePatterns, DateTimePatterns) of the format adapter; BundleRef.get and containsKey are ResourceBundle.getStringArray/getString and containsKey. The Gregorian keys and the buddhist. and japanese. DatePatterns, TimePatterns and DateTimePatterns, the two other calendars Calendar.getInstance makes."
     },
     "sun.util.resources.LocaleData#getNumberFormatData(Locale)": {
       "d": "flint.java.util.internal.locale.provider.numberBundle",

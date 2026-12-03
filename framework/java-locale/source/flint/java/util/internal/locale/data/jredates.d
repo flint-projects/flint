@@ -22,7 +22,7 @@ private immutable ushort[13] bundleParents = [
     65_535,
 ];
 
-private immutable uint[14] bundleStarts = [0, 11, 14, 18, 22, 26, 30, 33, 36, 39, 40, 40, 43, 44,];
+private immutable uint[14] bundleStarts = [0, 17, 20, 24, 28, 32, 36, 39, 42, 45, 46, 46, 49, 50,];
 
 private immutable ushort[125] omittedLocales = [
     16, 19, 30, 33, 40, 41, 44, 45, 57, 59, 67, 68, 71, 72, 74, 75, 76, 79, 80, 90, 91, 92, 190,
@@ -37,23 +37,25 @@ private immutable ushort[125] omittedLocales = [
 private immutable string keyPool = joined(
         [
     "AmPmMarkersDatePatternsDateTimePatternCharsDateTimePatternsDayAbbreviationsDayNamesErasMonthAbbr",
-    "eviationsMonthNamesTimePatternsshort.Eras"
+    "eviationsMonthNamesTimePatternsbuddhist.DatePatternsbuddhist.DateTimePatternsbuddhist.TimePatter",
+    "nsjapanese.DatePatternsjapanese.DateTimePatternsjapanese.TimePatternsshort.Eras"
 ]);
 
-private immutable uint[11] keyRefs = [
-    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_522,
+private immutable uint[17] keyRefs = [
+    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_533, 37_913, 44_309,
+    49_685, 55_065, 61_461, 66_826,
 ];
 
-private immutable ushort[44] entryKeys = [
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 3, 9, 1, 2, 3, 9, 1, 2, 3, 9, 1, 2, 3, 9, 1, 2, 3, 9, 1,
-    3, 9, 1, 3, 9, 1, 3, 9, 1, 1, 3, 9, 2,
+private immutable ushort[50] entryKeys = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1, 3, 9, 1, 2, 3, 9, 1, 2, 3, 9, 1,
+    2, 3, 9, 1, 2, 3, 9, 1, 3, 9, 1, 3, 9, 1, 3, 9, 1, 1, 3, 9, 2,
 ];
 
-private immutable uint[44] entryValues = [
-    2, 516, 1537, 1793, 2055, 3847, 5634, 6157, 9485, 12_804, 5634, 13_828, 1793, 14_852, 15_876,
-    1537, 1793, 16_900, 17_924, 1537, 1793, 18_948, 19_972, 1537, 1793, 18_948, 20_996, 1537, 1793,
-    12_804, 22_020, 1793, 23_044, 24_068, 1793, 14_852, 25_092, 1793, 12_804, 20_996, 26_116, 1793,
-    27_140, 1537,
+private immutable uint[50] entryValues = [
+    2, 516, 1537, 1793, 2055, 3847, 5634, 6157, 9485, 12_804, 13_828, 14_849, 15_108, 16_132, 1793,
+    12_804, 5634, 17_156, 1793, 18_180, 19_204, 1537, 1793, 20_228, 21_252, 1537, 1793, 22_276,
+    23_300, 1537, 1793, 22_276, 24_324, 1537, 1793, 12_804, 25_348, 1793, 26_372, 27_396, 1793,
+    18_180, 28_420, 1793, 12_804, 24_324, 29_444, 1793, 30_468, 1537,
 ];
 
 private immutable string valuePool = joined(
@@ -61,22 +63,25 @@ private immutable string valuePool = joined(
     "AMPMEEEE, MMMM d, yyyyMMMM d, yyyyMMM d, yyyyM/d/yyGyMdkHmsSEDFwWahKzZ{1} {0}SunMonTueWedThuFriS",
     "atSundayMondayTuesdayWednesdayThursdayFridaySaturdayBCADJanFebMarAprMayJunJulAugSepOctNovDecJanu",
     "aryFebruaryMarchAprilJuneJulyAugustSeptemberOctoberNovemberDecemberh:mm:ss a zh:mm:ss ah:mm aEEE",
-    "E, d MMMM yyyyd MMMM yyyydd/MM/yyyyd/MM/yyd-MMM-yyyydd/MM/yyh:mm:ss 'o''clock' a zh:mm:ss z add ",
-    "MMMM yyyydd-MMM-yyyyHH:mm:ss 'o''clock' zHH:mm:ss zHH:mm:ssHH:mmEEEE, d MMMM, yyyyd MMMM, yyyyd ",
-    "MMM, yyyyd/M/yydd MMM yyyyd/MM/yyyyMM d, yyEEEE dd MMMM yyyyyyyy/MM/dd"
+    "E d MMMM G yyyyd MMMM yyyyd MMM yyyyd/M/yyyy{1}, {0}H:mm:ss zH:mm:ssH:mmGGGG yyyy MMMM d (EEEE)G",
+    "GGG yyyy MMMM dGGGG yyyy MMM dGy.MM.ddEEEE, d MMMM yyyydd/MM/yyyyd/MM/yyd-MMM-yyyydd/MM/yyh:mm:s",
+    "s 'o''clock' a zh:mm:ss z add MMMM yyyydd-MMM-yyyyHH:mm:ss 'o''clock' zHH:mm:ss zHH:mm:ssHH:mmEE",
+    "EE, d MMMM, yyyyd MMMM, yyyyd MMM, yyyyd/M/yydd MMM yyyyd/MM/yyyyMM d, yyEEEE dd MMMM yyyyyyyy/M",
+    "M/dd"
 ]);
 
-private immutable uint[110] valueRefs = [
+private immutable uint[123] valueRefs = [
     2, 514, 1042, 5644, 8715, 11_526, 13_075, 17_927, 19_715, 20_483, 21_251, 22_019, 22_787,
     23_555, 24_323, 25_094, 26_630, 28_167, 29_961, 32_264, 34_310, 35_848, 37_890, 38_402, 38_915,
     39_683, 40_451, 41_219, 41_987, 42_755, 43_523, 44_291, 45_059, 45_827, 46_595, 47_363,
     48_128, 48_135, 49_928, 51_973, 53_253, 41_987, 54_532, 55_556, 56_582, 58_121, 60_423, 62_216,
-    64_264, 48_128, 66_315, 66_315, 69_129, 71_430, 72_977, 77_323, 80_138, 82_695, 66_315,
-    69_129, 69_129, 71_430, 1042, 5644, 84_490, 87_048, 89_110, 94_731, 69_129, 71_430, 72_977,
-    97_548, 100_619, 87_048, 103_445, 108_810, 111_368, 113_413, 97_548, 97_548, 100_619, 87_048,
-    114_706, 119_308, 122_379, 125_190, 72_977, 97_548, 126_731, 80_138, 108_810, 108_810,
-    111_368, 113_413, 72_977, 77_323, 129_545, 82_695, 1042, 5644, 131_848, 11_526, 133_905,
-    97_548, 126_731, 138_250, 69_129, 69_129, 69_129, 71_430,
+    64_264, 48_128, 66_315, 66_315, 69_129, 71_430, 72_978, 77_579, 80_394, 82_952, 85_000,
+    87_049, 87_049, 89_351, 91_140, 92_183, 98_064, 102_159, 105_992, 108_049, 77_579, 112_394,
+    114_951, 66_315, 69_129, 69_129, 71_430, 1042, 5644, 116_746, 119_304, 121_366, 126_987,
+    69_129, 71_430, 108_049, 129_804, 132_875, 119_304, 135_701, 141_066, 143_624, 145_669,
+    129_804, 129_804, 132_875, 119_304, 146_962, 151_564, 154_635, 157_446, 108_049, 129_804,
+    158_987, 112_394, 141_066, 141_066, 143_624, 145_669, 108_049, 77_579, 161_801, 114_951, 1042,
+    5644, 164_104, 11_526, 166_161, 129_804, 158_987, 170_506, 69_129, 69_129, 69_129, 71_430,
 ];
 
 private immutable uint[0] selfStarts = [];

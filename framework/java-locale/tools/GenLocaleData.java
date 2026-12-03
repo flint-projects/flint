@@ -101,7 +101,10 @@ public class GenLocaleData {
             || k.equals("DefaultNumberingSystem") || k.endsWith(".NumberElements") || k.endsWith(".NumberPatterns");
         Set<String> dateKeySet = Set.of("Eras", "long.Eras", "short.Eras", "MonthNames", "MonthAbbreviations",
             "AmPmMarkers", "DateTimePatternChars", "DayNames", "DayAbbreviations", "DatePatterns", "TimePatterns",
-            "DateTimePatterns");
+            "DateTimePatterns", "buddhist.DatePatterns", "buddhist.TimePatterns", "buddhist.DateTimePatterns",
+            "japanese.DatePatterns", "japanese.TimePatterns", "japanese.DateTimePatterns");
+        // The calendar keys are LocaleResources.getDateTimePattern's for the two non-Gregorian calendars
+        // Calendar.getInstance makes (ca-buddhist and th_TH, ca-japanese and ja_JP_JP).
         Predicate<String> dateKeys = dateKeySet::contains;
         Predicate<String> symbolKeys = k -> k.length() == 3 && Character.isUpperCase(k.charAt(0));
         Predicate<String> currencyNameKeys = k -> k.length() == 3 && Character.isLowerCase(k.charAt(0));
@@ -1599,7 +1602,7 @@ public class GenLocaleData {
     // date-time combinations FULL/FULL and SHORT/SHORT.
     static String datesGolden(List<String> corpus) {
         StringBuilder b = new StringBuilder("# tag\teras\tmonths\tshortMonths\tweekdays\tshortWeekdays\tampm\t"
-            + "localPatternChars\tdate F L M S\ttime F L M S\tdatetime FF SS\n");
+            + "localPatternChars\tdate F L M S\ttime F L M S\tdatetime FF SS\tdatetime by date then time style\n");
         for (String tag : corpus) {
             Locale l = locale(tag);
             if (!english(key(adapter.getLocaleData().getDateFormatData(l).getLocale())))
@@ -1613,11 +1616,15 @@ public class GenLocaleData {
             }
             String[] dateTime = {((SimpleDateFormat) DateFormat.getDateTimeInstance(0, 0, l)).toPattern(),
                 ((SimpleDateFormat) DateFormat.getDateTimeInstance(3, 3, l)).toPattern()};
+            String[] styles = new String[16];
+            for (int i = 0; i < 16; i++)
+                styles[i] = ((SimpleDateFormat) DateFormat.getDateTimeInstance(i / 4, i % 4, l)).toPattern();
             b.append(tag).append('\t').append(join(s.getEras())).append('\t').append(join(s.getMonths())).append('\t')
                 .append(join(s.getShortMonths())).append('\t').append(join(s.getWeekdays())).append('\t')
                 .append(join(s.getShortWeekdays())).append('\t').append(join(s.getAmPmStrings())).append('\t')
                 .append(esc(s.getLocalPatternChars())).append('\t').append(join(date)).append('\t')
-                .append(join(time)).append('\t').append(join(dateTime)).append('\n');
+                .append(join(time)).append('\t').append(join(dateTime)).append('\t').append(join(styles))
+                .append('\n');
         }
         return b.toString();
     }

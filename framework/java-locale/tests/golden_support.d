@@ -3,6 +3,7 @@
 module flint.java.util.internal.locale.golden_support;
 
 import flint.java.util.internal.locale.provider : LocaleId, registerLocaleTables;
+import flint.java.util.locale : Locale;
 
 @safe:
 
@@ -88,8 +89,8 @@ CorpusLocale corpusLocaleOf(string tag) pure
     assert(false, tag);
 }
 
-/// Whether Java formats dates of `tag` with a calendar other than the Gregorian one, whose patterns
-/// (`<calendar>.DatePatterns`) the tables do not keep.
+/// Whether Java formats dates of `tag` with a calendar other than the Gregorian one, whose patterns are the
+/// `<calendar>.DatePatterns` keys (dateformatsymbols_test checks them through the patterns module).
 bool otherCalendar(string tag) pure nothrow @nogc
 {
     foreach (i; 0 .. tag.length)
@@ -97,6 +98,23 @@ bool otherCalendar(string tag) pure nothrow @nogc
             return true;
     // Java's Calendar.getInstance gives Thai Thailand the Buddhist calendar.
     return tag == "@ja_JP_JP" || tag == "@th_TH_TH" || (tag.length >= 5 && tag[0 .. 5] == "th-TH");
+}
+
+/// The Java `Locale` of a corpus tag: a language tag, or `@language_COUNTRY_variant` for `Locale.of`.
+Locale javaLocale(string tag)
+{
+    if (tag.length && tag[0] == '@')
+    {
+        string[3] parts;
+        size_t part;
+        foreach (c; tag[1 .. $])
+            if (c == '_' && part < 2)
+                ++part;
+            else
+                parts[part] ~= c;
+        return Locale.of(parts[0], parts[1], parts[2]);
+    }
+    return Locale.forLanguageTag(tag.length ? tag : "und");
 }
 
 /// The corpus, keyed by tag, in golden order.
