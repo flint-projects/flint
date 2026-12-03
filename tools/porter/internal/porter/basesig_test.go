@@ -4,7 +4,9 @@
 package porter
 
 import (
+	"os"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -89,5 +91,20 @@ func TestAGeneratedOverrideOfAUbyteBaseIsAnOverride(t *testing.T) {
 	contains(t, d.Text, "override int read(scope ubyte[] b, int off, int len)")
 	if got := d.Rows[element]; got.Status != "adapted" || !reflect.DeepEqual(got.Rules, []string{"R26"}) {
 		t.Error(got)
+	}
+}
+
+func TestTheCompileCheckKeepsConcreteJavaClassesConcrete(t *testing.T) {
+	result := &EmitResult{Order: []string{"java.io.Piped", "java.io.Base"}, Items: map[string]*Item{
+		"java.io.Piped": {Module: "flint.java.io.piped", Symbol: "flint.java.io.piped.Piped",
+			Class: &TypeDecl{Kind: "class"}},
+		"java.io.Base": {Module: "flint.java.io.piped", Symbol: "flint.java.io.piped.Base",
+			Class: &TypeDecl{Kind: "class", Modifiers: []string{"abstract"}}},
+	}, Derived: map[string]*Derived{"java.io.Piped": {}, "java.io.Base": {}}}
+	path, at := instantiationProbe(result, "flint.java.io.piped", t.TempDir(), 0)
+	text, _ := os.ReadFile(path)
+	if !strings.Contains(string(text), "static assert(!__traits(isAbstractClass, flint.java.io.piped.Piped)") ||
+		strings.Contains(string(text), "piped.Base)") || len(at) != 1 {
+		t.Error(string(text), at)
 	}
 }
