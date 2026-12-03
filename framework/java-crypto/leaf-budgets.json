@@ -179,5 +179,27 @@
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.secretkeyspec.d",
     "incremental_linked_bytes": 22829,
     "template_instances": 79
+  },
+  "flint.javax.crypto.cipher": {
+    "incremental_linked_bytes": 116007,
+    "template_instances": 284,
+    "control": "framework/java-crypto/closure/controls/cipher.d"
+  },
+  "flint.javax.crypto.mac": {
+    "incremental_linked_bytes": 61020,
+    "template_instances": 122,
+    "control": "framework/java-crypto/closure/controls/mac.d"
+  },
+  "flint.javax.crypto.keyagreement": {
+    "incremental_linked_bytes": 13554,
+    "template_instances": 72
+  },
+  "flint.javax.crypto.secretkey": {
+    "incremental_linked_bytes": 713,
+    "template_instances": 0
+  },
+  "flint.javax.crypto.spec.psourcepspecified": {
+    "incremental_linked_bytes": 13756,
+    "template_instances": 69
   }
 }

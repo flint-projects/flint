@@ -571,5 +571,29 @@
     "control": "framework/java-security/closure/generated/controls/flint.java.security.unresolvedpermission.d",
     "incremental_linked_bytes": 1475,
     "template_instances": 77
+  },
+  "flint.java.security.key": {
+    "incremental_linked_bytes": 370,
+    "template_instances": 0
+  },
+  "flint.java.security.publickey": {
+    "incremental_linked_bytes": 713,
+    "template_instances": 0
+  },
+  "flint.java.security.privatekey": {
+    "incremental_linked_bytes": 713,
+    "template_instances": 0
+  },
+  "flint.java.security.keypair": {
+    "incremental_linked_bytes": 10509,
+    "template_instances": 3
+  },
+  "flint.java.security.provider": {
+    "incremental_linked_bytes": 10650,
+    "template_instances": 76
+  },
+  "flint.java.security.invalidparameterexception": {
+    "incremental_linked_bytes": 15164,
+    "template_instances": 3
   }
 }
