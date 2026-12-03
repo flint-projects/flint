@@ -1,0 +1,15 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang.internal.threadcontrol",
+    "flint.java.lang.interruptedexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.thread",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.nativethreadidentity",
+    "flint.java.nativethreadlifecycle",
+    "flint.java.util.concurrent"
+  ],
+  "source": "closure/process-exit.d"
+}
