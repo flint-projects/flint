@@ -903,7 +903,7 @@ func TestConstReturnable(t *testing.T) {
 			t.Errorf("%s: %v, want %v", dtype, got, want)
 		}
 	}
-	if got := withoutConst([]string{"const", "pure", "nothrow", "@nogc"}); !reflect.DeepEqual(got,
+	if got := dropConst([]string{"const", "pure", "nothrow", "@nogc"}); !reflect.DeepEqual(got,
 		[]string{"pure", "nothrow", "@nogc"}) {
 		t.Error(got)
 	}

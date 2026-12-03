@@ -64,8 +64,8 @@ func constReturnable(dtype string) bool {
 	return false
 }
 
-// withoutConst is attributes without "const".
-func withoutConst(attributes []string) []string {
+// dropConst is attributes without "const".
+func dropConst(attributes []string) []string {
 	var out []string
 	for _, a := range attributes {
 		if a != "const" {
@@ -718,7 +718,7 @@ func DeriveAccessor(item *AccessorItem, u *Universe, defaultPlan *Plan) (*Derive
 		head = strings.Join(prefix, " ") + " " + dtype + " " + name + "()"
 		body = "return this." + field + ";"
 		if jdkDefault && !constReturnable(dtype) {
-			attributes = withoutConst(attributes) // a const getter can't return a mutable class or array field
+			attributes = dropConst(attributes) // a const getter can't return a mutable class or array field
 		}
 	} else {
 		parameter := method.Parameters[0]
