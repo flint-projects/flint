@@ -71,6 +71,24 @@ abstract class Shape
     }
 }
 
+final class Builder
+{
+    private int n;
+
+    this(int n)
+    {
+        this.n = n;
+    }
+
+    Builder add(int k)
+    {
+        if (k < 0)
+            throw new Exception("negative");
+        n += k;
+        return this;
+    }
+}
+
 final class OptionalInt
 {
     private bool present;
@@ -128,6 +146,9 @@ func TestReplaysOfArraysAbstractReceiversAndAccessorsRunInD(t *testing.T) {
 		{Args: []Value{"3"}, Observed: []Value{}}, {Args: []Value{"-2"}, Throws: "java.lang.Exception"}})
 	add("p.OptionalInt#of(int)", ReplayTarget{Call: "OptionalInt.of"}, []JType{TInt},
 		JType{Kind: Ref, Name: "java.util.OptionalInt"}, []Case{{Args: []Value{"7"}, Result: r("val:true|7")}})
+	add("p.Builder#add(int)", ReplayTarget{Call: "add", New: "Builder", CtorParams: []JType{TInt}}, []JType{TInt},
+		JType{Kind: Ref, Name: "p.Builder"}, []Case{{Ctor: []Value{"1"}, Args: []Value{"2"}, Result: r(SelfResult)},
+			{Ctor: []Value{"1"}, Args: []Value{"-2"}, Throws: "java.lang.Exception"}})
 	dir := t.TempDir()
 	source := replayFixture + "\n" + strings.Join(replays, "\n\n") + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "fixture.d"), []byte(source), 0o644); err != nil {

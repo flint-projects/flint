@@ -568,6 +568,10 @@ func oracleable(i *oracleInfo) string {
 		return "a result of type " + i.returns.String()
 	}
 	for _, p := range i.params {
+		if p.Kind == body.Void {
+			return "a parameter of a type the translator leaves unresolved (a type variable, or a generic type " +
+				"oracle.json's interfaces don't list)"
+		}
 		if !body.Sampleable(p) {
 			return "a parameter of type " + p.String()
 		}
@@ -1158,7 +1162,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			bad[el] = true
 			continue
 		}
-		if parts[2] == "R" && parts[3] == "ref" {
+		if parts[2] == "R" && (parts[3] == "ref" || parts[3] == body.SelfResult && !tables.ReceiverRules().SelfResult) {
 			bad[el] = true
 			continue
 		}

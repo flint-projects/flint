@@ -284,7 +284,9 @@ type OracleReceivers struct {
 	// SkipUnmade leaves out a case whose receiver's constructor throws on Temurin, for a receiver made through an
 	// abstract class's subclass or a constructor that takes an array: the case tests the constructor, which its own
 	// oracle covers.
-	SkipUnmade bool   `json:"skipUnmade"`
+	SkipUnmade bool `json:"skipUnmade"`
+	// SelfResult compares a result that is the body's own object (a fluent setter's `return this`) by identity.
+	SelfResult bool   `json:"selfResult"`
 	Reason     string `json:"reason"`
 }
 

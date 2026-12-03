@@ -274,6 +274,9 @@
     "skipUnmade": {
      "type": "boolean"
     },
+    "selfResult": {
+     "type": "boolean"
+    },
     "reason": {
      "type": "string",
      "minLength": 1
@@ -284,6 +287,7 @@
     "abstractSubclass",
     "unimplemented",
     "skipUnmade",
+    "selfResult",
     "reason"
    ]
   }

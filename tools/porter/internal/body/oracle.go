@@ -751,7 +751,8 @@ public class Driver {
         if (unbuilt(args)) return "S\tunbuilt";
         String out;
         try {
-            out = "R\t" + canon(m.invoke(self, args), m.getReturnType());
+            Object r = m.invoke(self, args);
+            out = "R\t" + (self != null && r == self ? "self" : canon(r, m.getReturnType()));
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
         } catch (Throwable e) {
@@ -776,7 +777,8 @@ public class Driver {
                 if (skip) return "S\tunmade";
                 throw e;
             }
-            out = "R\t" + canon(m.invoke(self, args), m.getReturnType());
+            Object r = m.invoke(self, args);
+            out = "R\t" + (self != null && r == self ? "self" : canon(r, m.getReturnType()));
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
         } catch (Throwable e) {
@@ -1333,6 +1335,13 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
 		}
+		if c.Result != nil && *c.Result == SelfResult {
+			// the body returns its own object (a fluent setter): compared by identity with the receiver
+			if err := expectSelf(&b, target, receiver, args); err != nil {
+				return "", err
+			}
+			continue
+		}
 		if target.Spread {
 			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names, target.Values)
 			if err != nil {
@@ -1394,6 +1403,25 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	}
 	b.WriteString("}")
 	return b.String(), nil
+}
+
+// SelfResult is a recorded result that is the body's own object (oracle.json "receivers" selfResult).
+const SelfResult Value = "self"
+
+// expectSelf writes the assertion that a call returns its receiver: the receiver made per case, or the object made
+// without a constructor.
+func expectSelf(b *strings.Builder, target ReplayTarget, receiver string, args []string) error {
+	call := target.Call + "(" + strings.Join(args, ", ") + ")"
+	switch {
+	case receiver != "":
+		fmt.Fprintf(b, "    {\n        %s\n", fitted("        ", "auto receiver = "+receiver+";"))
+		fmt.Fprintf(b, "        %s\n    }\n", fitted("        ", "assert(receiver."+call+" is receiver);"))
+	case strings.HasPrefix(target.Call, "self."):
+		fmt.Fprintf(b, "    %s\n", fitted("    ", "assert("+call+" is self);"))
+	default:
+		return fmt.Errorf("a body without a receiver returns its own object")
+	}
+	return nil
 }
 
 // spreadCase writes a case as a block whose arguments and expected values are locals, when its compact form

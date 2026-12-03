@@ -208,3 +208,26 @@ func TestGenericInterfaceParametersAreTypedForTheMenu(t *testing.T) {
 		t.Error(id)
 	}
 }
+
+// TestFluentResultsAreTheReceiver records StringBuilder.append(String) on the pinned Temurin: the result is the
+// receiver itself, recorded as "self" and compared by identity.
+func TestFluentResultsAreTheReceiver(t *testing.T) {
+	p := pinnedTemurin(t)
+	module, pkg := "java.base", "java.lang"
+	p.U.Types["java.lang.StringBuilder"] = &TypeEntry{T: &ManifestType{Module: &module, Package: &pkg}}
+	maker := &classMember{element: "java.lang.StringBuilder#<init>()", name: "<init>"}
+	appendS := &oracleInfo{element: "java.lang.StringBuilder#append(String)", typeID: "java.lang.StringBuilder",
+		name: "append", params: []body.JType{body.TString}, returns: body.JType{Kind: body.Ref,
+			Name: "java.lang.StringBuilder"}, maker: maker}
+	out, why := p.runJava([]*oracleInfo{appendS}, t.TempDir(), func(string) {})
+	r := results(out[appendS.element])
+	if len(r) == 0 || r["s:61"] != body.SelfResult {
+		t.Error(r, why)
+	}
+	text, err := body.DReplay(appendS.element, body.ReplayTarget{Call: "append", New: "StringBuilder",
+		CtorParams: []body.JType{}}, appendS.params, appendS.returns, out[appendS.element][:1],
+		func(string) (string, error) { return "", nil })
+	if err != nil || !strings.Contains(text, "assert(receiver.append(") || !strings.Contains(text, " is receiver);") {
+		t.Error(text, err)
+	}
+}
