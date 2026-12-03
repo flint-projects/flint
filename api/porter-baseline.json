@@ -10,8 +10,8 @@
   "enum-method-r20": 1,
   "exception-r8": 1,
   "marker-interface-r3": 1,
-  "r6-accessor": 413,
-  "skeleton": 1391
+  "r6-accessor": 417,
+  "skeleton": 1416
  },
  "blocked": {
   ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
@@ -1107,6 +1107,10 @@
    "elements": 2,
    "reason": "triage: java.lang.NumberFormatException#<init>(): api: dmd: hand `NumberFormatException.__ctor public @safe NumberFormatException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `NumberFormatException.__ctor p"
   },
+  "java.lang.Runtime": {
+   "elements": 1,
+   "reason": "P4 2026-12-03, api: Java deprecates runFinalization (since 18, for removal) and the hand port (E4, 66aadb75b7) declares it without deprecated. Compared since its port plan entry (final class), which the adoption keeping its os.runtime engine code needs."
+  },
   "java.lang.RuntimeException": {
    "elements": 5,
    "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(): compile: dmd: the spliced :java does not compile: Error: function `flint.java.lang.runtimeexception.IllegalStateException.CanonicalRuntimeName!().runtimeName` does not override any function"
@@ -1218,6 +1222,14 @@
   "java.text.ParsePosition": {
    "elements": 1,
    "reason": "triage: java.text.ParsePosition#<init>(int): attributes: dmd: hand `ParsePosition.__ctor public pure nothrow @nogc @safe ParsePosition(int index) pure nothrow @nogc @safe` / generated `ParsePosition.__ctor public @safe ParsePosition(int index) @safe`"
+  },
+  "java.text.RuleBasedCollator": {
+   "elements": 4,
+   "reason": "P4 2026-12-03, E2's design: the package constructor over the collation engine's CollationTables, clone() narrowed to RuleBasedCollator, equals' parameter name and getCollationKey's R26 row. Compared since its port plan's \"state\": \"hand\" lets the porter derive it over E2's Collator."
+  },
+  "java.time.Clock": {
+   "elements": 2,
+   "reason": "P4 2026-12-03: equals(Object) and hashCode() keep hand rows without R11, and equals names its parameter obj. Compared since its port plan entry (\"interfaces\": []), which the adoption keeping its os.clock engine code needs."
   },
   "java.time.DateTimeException": {
    "elements": 2,
@@ -1704,7 +1716,7 @@
    "reason": "triage: org.springframework.cache.support.NoOpCacheManager#getCacheNames(): attributes+mapping: dmd: hand `NoOpCacheManager.getCacheNames public nothrow @nogc @safe Collection!string() nothrow @nogc @safe virtual` / generated `NoOpCacheManager.getCacheNames public @safe Collection!string() @safe"
   },
   "org.springframework.cache.support.SimpleValueWrapper": {
-   "elements": 5,
+   "elements": 2,
    "reason": "triage: org.springframework.cache.support.SimpleValueWrapper#<init>(Object): dependency+mapping: :context has no DUB dependency declaring flint.cache.Cache | hand adapted ['R7'], porter adapted ['R23']"
   },
   "org.springframework.context.ApplicationContextException": {
