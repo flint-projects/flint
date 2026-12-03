@@ -847,7 +847,9 @@ func (p *Porter) BatchItems(typeIDs []string, index Index) (map[string]*Item, []
 		order = append(order, typeID)
 		p.NestItems(item) // R13
 		for _, n := range item.Descendants() {
-			u.Batch[n.Type] = true
+			if _, dropped := p.NestedDropped[n.Type]; !dropped { // a dropped nested type is not predicted
+				u.Batch[n.Type] = true
+			}
 		}
 	}
 	return items, order, rejected

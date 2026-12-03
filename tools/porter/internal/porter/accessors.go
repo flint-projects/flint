@@ -266,9 +266,12 @@ func (s *Scope) Resolve(name string) (string, error) {
 }
 
 // inherited finds a member type a type of the chain inherits from its supertypes (JLS 8.5), innermost type first:
-// `Attribute` inside KeyStore.PrivateKeyEntry, which implements KeyStore.Entry, is KeyStore.Entry.Attribute.
+// `Attribute` inside KeyStore.PrivateKeyEntry, which implements KeyStore.Entry, is KeyStore.Entry.Attribute. It
+// applies in emit mode: in the gate's corpus it would declare more members of three hand-compared types whose
+// splice already fails to compile (NoOpCache, NoopTimer, KeysetScrollPosition), which needs their own triage.
 func (s *Scope) inherited(head string) string {
-	if s.inheriting || s.U == nil {
+	// emit mode only (a batch): the gate's corpus compares hand ports as the porter derived them before P4
+	if s.inheriting || s.U == nil || s.U.Batch == nil {
 		return ""
 	}
 	s.inheriting = true
