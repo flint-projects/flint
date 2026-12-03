@@ -86,6 +86,22 @@ func JDKLeaf(pkg, name string) (string, string) {
 	return module, module + "." + name
 }
 
+// NestedRef spells a mapped type in D and names what to import for it: (spelled, name, symbol). A nested type whose
+// D symbol sits inside its mapped outer type's (`flint.java.util.Locale.Category`) is spelled through the outer type
+// (`Locale.Category`) and imports the outermost one; any other type is its last name, imported as itself.
+func NestedRef(u *Universe, typeID string, row *Row) (string, string, string) {
+	d := row.DName()
+	if outer := headPart(typeID); u != nil && outer != typeID {
+		if _, ok := u.Types[outer]; ok {
+			if orow := MappedRow(u, outer); orow != nil && orow.DName() != "" && strings.HasPrefix(d, orow.DName()+".") {
+				spelled, name, symbol := NestedRef(u, outer, orow)
+				return spelled + "." + lastPart(d), name, symbol
+			}
+		}
+	}
+	return lastPart(d), lastPart(d), d
+}
+
 // ---- the Java side ----
 
 // Used is Scope.used: D name -> fully qualified D symbol, in insertion order.
@@ -387,8 +403,8 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 	if err := rawGeneric(scope.U, full, row); err != nil {
 		return "", err
 	}
-	target := lastPart(row.DName())
-	scope.Used.Set(target, row.DName())
+	target, name, imported := NestedRef(scope.U, full, row)
+	scope.Used.Set(name, imported)
 	if nullable && !element && structured[plan.kind()] {
 		rules["R5"] = true
 		return "Nullable!(" + target + ")", nil

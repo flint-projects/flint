@@ -246,15 +246,20 @@ func (e *typeEnv) StaticField(typeID, name string) (*body.Var, error) {
 		return nil, body.Refuse("unpinned type", "%s", typeID)
 	}
 	for _, m := range entry.T.Members {
-		if m.Kind != "field" || m.Name != name {
+		if (m.Kind != "field" && m.Kind != "constant") || m.Name != name {
 			continue
 		}
-		if !has(m.Modifiers, "static") || !has(m.Modifiers, "final") {
-			return nil, body.Refuse("mutable static of another type", "%s.%s", typeID, name)
-		}
-		jt, err := e.typeIn(str(m.Type), typeID)
-		if err != nil {
-			return nil, err
+		var jt body.JType
+		if m.Kind == "constant" { // an enum constant: static, final, of the enum type
+			jt = body.JType{Kind: body.Ref, Name: typeID}
+		} else {
+			if !has(m.Modifiers, "static") || !has(m.Modifiers, "final") {
+				return nil, body.Refuse("mutable static of another type", "%s.%s", typeID, name)
+			}
+			var err error
+			if jt, err = e.typeIn(str(m.Type), typeID); err != nil {
+				return nil, err
+			}
 		}
 		spelled, err := e.mapped(entry, typeID+"#"+name)
 		if err != nil {
@@ -288,8 +293,9 @@ func (e *typeEnv) mapped(entry *TypeEntry, element string) (string, error) {
 	parent := headPart(symbol)
 	typeID, _, _ := strings.Cut(element, "#")
 	if typeRow := MappedRow(e.u, typeID); typeRow != nil && typeRow.DName() == parent {
-		e.ctx.scope.Used.Set(lastPart(parent), parent)
-		return lastPart(parent) + "." + lastPart(symbol), nil
+		spelled, name, imported := NestedRef(e.u, typeID, typeRow)
+		e.ctx.scope.Used.Set(name, imported)
+		return spelled + "." + lastPart(symbol), nil
 	}
 	e.ctx.scope.Used.Set(lastPart(symbol), symbol)
 	return lastPart(symbol), nil
@@ -620,7 +626,7 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 			}
 		}
 		if row != nil {
-			c.D = lastPart(row.DName())
+			c.D, _, _ = NestedRef(e.u, typeID, row)
 		}
 		if Throwable(e.u, typeID) || dThrowables[typeID] != "" {
 			// R8's message constructors are `pure nothrow` in every Flint exception family
@@ -636,7 +642,8 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 		return nil, body.Refuse("no constructor", "%s", typeID)
 	}
 	if row != nil && row.DName() != "" {
-		e.ctx.scope.Used.Set(lastPart(row.DName()), row.DName())
+		_, name, imported := NestedRef(e.u, typeID, row)
+		e.ctx.scope.Used.Set(name, imported)
 	}
 	return out, nil
 }
