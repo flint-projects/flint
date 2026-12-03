@@ -50907,6 +50907,8 @@
 "javax.crypto.IllegalBlockSizeException#<init>()":{"status":"ported","d":"flint.javax.crypto.illegalblocksizeexception.IllegalBlockSizeException.this","generated":"port-skeleton/1"},
 "javax.crypto.IllegalBlockSizeException#<init>(String)":{"status":"ported","d":"flint.javax.crypto.illegalblocksizeexception.IllegalBlockSizeException.this","generated":"port-skeleton/1"},
 "javax.crypto.KEMSpi":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi#engineNewDecapsulator(PrivateKey,AlgorithmParameterSpec)":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.engineNewDecapsulator","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi#engineNewEncapsulator(PublicKey,AlgorithmParameterSpec,SecureRandom)":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.engineNewEncapsulator","generated":"port-skeleton/1"},
 "javax.crypto.KeyAgreementSpi":{"status":"ported","d":"flint.javax.crypto.keyagreementspi.KeyAgreementSpi","generated":"port-skeleton/1"},
 "javax.crypto.KeyAgreementSpi#<init>()":{"status":"ported","d":"flint.javax.crypto.keyagreementspi.KeyAgreementSpi.this","generated":"port-skeleton/1"},
 "javax.crypto.KeyAgreementSpi#engineGenerateSecret()":{"status":"ported","d":"flint.javax.crypto.keyagreementspi.KeyAgreementSpi.engineGenerateSecret","generated":"port-skeleton/1"},
@@ -52081,5 +52083,12 @@
 "javax.crypto.spec.RC5ParameterSpec#getRounds()":{"status":"ported","d":"flint.javax.crypto.spec.rc5parameterspec.RC5ParameterSpec.getRounds","generated":"port-skeleton/1"},
 "javax.crypto.spec.RC5ParameterSpec#getVersion()":{"status":"ported","d":"flint.javax.crypto.spec.rc5parameterspec.RC5ParameterSpec.getVersion","generated":"port-skeleton/1"},
 "javax.crypto.spec.RC5ParameterSpec#getWordSize()":{"status":"ported","d":"flint.javax.crypto.spec.rc5parameterspec.RC5ParameterSpec.getWordSize","generated":"port-skeleton/1"},
-"javax.crypto.spec.RC5ParameterSpec#hashCode()":{"status":"adapted","d":"flint.javax.crypto.spec.rc5parameterspec.RC5ParameterSpec.hashCode","rules":["R11","R26"],"generated":"port-skeleton/1"}
+"javax.crypto.spec.RC5ParameterSpec#hashCode()":{"status":"adapted","d":"flint.javax.crypto.spec.rc5parameterspec.RC5ParameterSpec.hashCode","rules":["R11","R26"],"generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi.DecapsulatorSpi":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.DecapsulatorSpi","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi.DecapsulatorSpi#engineDecapsulate(byte[],int,int,String)":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.DecapsulatorSpi.engineDecapsulate","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi.DecapsulatorSpi#engineEncapsulationSize()":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.DecapsulatorSpi.engineEncapsulationSize","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi.DecapsulatorSpi#engineSecretSize()":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.DecapsulatorSpi.engineSecretSize","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi.EncapsulatorSpi":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.EncapsulatorSpi","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi.EncapsulatorSpi#engineEncapsulationSize()":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.EncapsulatorSpi.engineEncapsulationSize","generated":"port-skeleton/1"},
+"javax.crypto.KEMSpi.EncapsulatorSpi#engineSecretSize()":{"status":"ported","d":"flint.javax.crypto.kemspi.KEMSpi.EncapsulatorSpi.engineSecretSize","generated":"port-skeleton/1"}
 }}

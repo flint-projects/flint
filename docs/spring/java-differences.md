@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,272 | 1,600 | 1,048 | 2,000 | 10,549 |
+| framework | openjdk@21.0.13 | 4,281 | 1,600 | 1,057 | 2,000 | 10,540 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -12395,7 +12395,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.spi | 0 | 43 |
 | java.util.stream | 219 | 0 |
 | java.util.zip | 139 | 0 |
-| javax.crypto | 84 | 0 |
+| javax.crypto | 75 | 0 |
 | javax.crypto.spec | 1 | 0 |
 | javax.net | 0 | 15 |
 | javax.net.ssl | 0 | 194 |
