@@ -2,7 +2,9 @@
   "source": "closure/generated/flint.javax.net.ssl.sslexception.d",
   "leaves": [
     "flint.java.io",
-    "flint.java.lang"
+    "flint.java.lang",
+    "flint.java.io.ioexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

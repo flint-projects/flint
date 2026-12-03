@@ -8,7 +8,8 @@
     "flint.java.lang.runtimeexception",
     "flint.java.lang.indexoutofboundsexception",
     "flint.java.lang.unsupportedoperationexception",
-    "flint.java.lang.autocloseable"
+    "flint.java.lang.autocloseable",
+    "flint.java.util.nosuchelementexception"
   ],
   "source": "closure/inputmismatch.d"
 }

@@ -12,7 +12,8 @@
     "flint.java.lang.long_",
     "flint.java.lang.indexoutofboundsexception",
     "flint.java.lang.unsupportedoperationexception",
-    "flint.java.lang.autocloseable"
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.comparable"
   ],
   "data": []
 }

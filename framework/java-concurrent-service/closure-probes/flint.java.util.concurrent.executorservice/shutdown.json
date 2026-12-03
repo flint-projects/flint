@@ -20,7 +20,17 @@
     "flint.java.lang.long_",
     "flint.java.lang.indexoutofboundsexception",
     "flint.java.lang.unsupportedoperationexception",
-    "flint.java.lang.autocloseable"
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.classcastexception",
+    "flint.java.lang.iterable",
+    "flint.java.lang.string",
+    "flint.java.util.arraylist",
+    "flint.java.util.collection",
+    "flint.java.util.comparator",
+    "flint.java.util.iterator",
+    "flint.java.util.list",
+    "flint.java.util.nosuchelementexception",
+    "flint.java.util.rawcollection"
   ],
   "data": []
 }
