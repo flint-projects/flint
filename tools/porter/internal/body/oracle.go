@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -623,7 +624,7 @@ func DValue(v Value, t JType) (string, error) {
 		if t.Kind == Str {
 			return "", fmt.Errorf("a null String (R26)")
 		}
-		return "null", nil
+		return nullOf(t), nil
 	}
 	switch {
 	case strings.HasPrefix(v, "s:"):
@@ -734,6 +735,19 @@ func nullString(c Case, params, ctorParams []JType) bool {
 		}
 	}
 	return false
+}
+
+// nullOf is a null of a reference type, typed by its D name (R1: the simple Java name) so that an overload set such as
+// getInstance(String, String) and getInstance(String, Provider) stays unambiguous; Object and unknown types stay null.
+func nullOf(t JType) string {
+	if t.Kind != Ref || t.Name == Unknown || t.IsAny() || t.Name == "java.lang.Object" {
+		return "null"
+	}
+	simple := t.Name[strings.LastIndexAny(t.Name, ".$")+1:]
+	if simple == "" || !regexp.MustCompile(`^[A-Z]\w*$`).MatchString(simple) {
+		return "null"
+	}
+	return "cast(" + simple + ") null"
 }
 
 func dArgs(in []Value, types []JType) ([]string, error) {
