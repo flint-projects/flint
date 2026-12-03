@@ -1,0 +1,11 @@
+{
+  "source": "closure/abstract_selection_key.d",
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.lang.autocloseable",
+    "flint.java.nio.channels.selectionkey",
+    "flint.java.nio.channels.selector",
+    "flint.java.nio.channels.spi.abstractselector"
+  ],
+  "data": []
+}

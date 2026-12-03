@@ -1,0 +1,21 @@
+{
+  "source": "closure/abstract_selectable_channel.d",
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.ioexception",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.nio.channels.channel",
+    "flint.java.nio.channels.closedchannelexception",
+    "flint.java.nio.channels.illegalblockingmodeexception",
+    "flint.java.nio.channels.illegalselectorexception",
+    "flint.java.nio.channels.interruptiblechannel",
+    "flint.java.nio.channels.selectablechannel",
+    "flint.java.nio.channels.selectionkey",
+    "flint.java.nio.channels.selector",
+    "flint.java.nio.channels.spi.abstractinterruptiblechannel",
+    "flint.java.nio.channels.spi.abstractselector"
+  ],
+  "data": []
+}

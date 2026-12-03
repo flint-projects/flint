@@ -2,5 +2,37 @@
   "flint.java.nio.channels.spi.abstractinterruptiblechannel": {
     "incremental_linked_bytes": 9352,
     "template_instances": 293
+  },
+  "flint.java.nio.channels.pipe": {
+    "incremental_linked_bytes": 97800,
+    "template_instances": 247
+  },
+  "flint.java.nio.channels.selectablechannel": {
+    "incremental_linked_bytes": 8532,
+    "template_instances": 94
+  },
+  "flint.java.nio.channels.selectionkey": {
+    "incremental_linked_bytes": 23953,
+    "template_instances": 101
+  },
+  "flint.java.nio.channels.selector": {
+    "incremental_linked_bytes": 97668,
+    "template_instances": 339
+  },
+  "flint.java.nio.channels.spi.abstractselectablechannel": {
+    "incremental_linked_bytes": 40510,
+    "template_instances": 208
+  },
+  "flint.java.nio.channels.spi.abstractselectionkey": {
+    "incremental_linked_bytes": 26391,
+    "template_instances": 169
+  },
+  "flint.java.nio.channels.spi.abstractselector": {
+    "incremental_linked_bytes": 59399,
+    "template_instances": 259
+  },
+  "flint.java.nio.channels.spi.selectorprovider": {
+    "incremental_linked_bytes": 97677,
+    "template_instances": 241
   }
 }
