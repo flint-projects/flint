@@ -995,7 +995,9 @@
    "directory": "framework/java-io",
    "module": "flint.java.io.unsupportedencodingexception",
    "also": [
-    "flint.java.io.interruptedioexception"
+    "flint.java.io.interruptedioexception",
+    "flint.java.io.pipedinputstream",
+    "flint.java.io.pipedoutputstream"
    ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",

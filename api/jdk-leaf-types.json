@@ -2,6 +2,8 @@
  "note": "JDK types that exist only in a leaf module, not at their R1 path (tools/jdk_coverage.py, from dmd -X). The table reads this file, so it regenerates without a compiler.",
  "types": {
   "java.io.InterruptedIOException": "flint.java.io.interruptedioexception",
+  "java.io.PipedInputStream": "flint.java.io.pipedinputstream",
+  "java.io.PipedOutputStream": "flint.java.io.pipedoutputstream",
   "java.io.UnsupportedEncodingException": "flint.java.io.unsupportedencodingexception",
   "java.lang.ArrayIndexOutOfBoundsException": "flint.java.lang.arrayindexoutofboundsexception",
   "java.lang.Byte": "flint.java.lang.byte_",

@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,177 | 1,383 | 169 | 1,965 | 11,896 |
+| framework | openjdk@21.0.13 | 3,193 | 1,390 | 169 | 1,965 | 11,873 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -236,6 +236,7 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.io.OutputStreamWriter#close()` | `flint.java.io.outputstreamwriter.OutputStreamWriter.close` | Flushes the sink, closes it once even when that flush fails, and rejects later writes and flushes with IOException "Stream closed". The UTF-8 write is eager, so there is no encoder buffer to drain. |
 | framework | `java.io.OutputStreamWriter#flush()` | `flint.java.io.outputstreamwriter.OutputStreamWriter.flush` | Forwards to the sink and rejects use after close with IOException "Stream closed". |
 | framework | `java.io.OutputStreamWriter#getEncoding()` | `flint.java.io.outputstreamwriter.OutputStreamWriter.getEncoding` | Returns the name the stream was created with, as Java returns its historical name; a Charset constructor returns the canonical name. |
+| framework | `java.io.PipedOutputStream#flush()` | `flint.java.io.pipedoutputstream.PipedOutputStream.flush` | Readers poll, so there is no monitor to notify. |
 | framework | `java.io.PrintStream#<init>(OutputStream)` | `flint.java.io.printstream.PrintStream.this` | A null stream is rejected; the charset is inherited when the sink is a PrintStream and UTF-8 otherwise. |
 | framework | `java.io.PrintStream#<init>(OutputStream,boolean)` | `flint.java.io.printstream.PrintStream.this` | A null stream is rejected; the charset is inherited when the sink is a PrintStream and UTF-8 otherwise. |
 | framework | `java.io.PrintStream#<init>(OutputStream,boolean,Charset)` | `flint.java.io.printstream.PrintStream.this` | A null stream, or a Charset that names none, is rejected. The text is buffered through the charset's OutputStreamWriter. |
@@ -2479,6 +2480,13 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.io.OutputStreamWriter#write(String,int,int)` | `flint.java.io.outputstreamwriter.OutputStreamWriter.write` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) | Inherits Writer's UTF-16 range adapter and encodes the result in the writer's charset; a split surrogate pair encodes U+FFFD for each lone half (R14). A null string is empty (R26). |
 | `java.io.OutputStreamWriter#write(char[],int,int)` | `flint.java.io.outputstreamwriter.OutputStreamWriter.write` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) | Inherits Writer's concrete UTF-16 adapter and encodes the range in the writer's charset; a lone half encodes U+FFFD (R14) and a null array is empty (R26). |
 | `java.io.OutputStreamWriter#write(int)` | `flint.java.io.outputstreamwriter.OutputStreamWriter.write` | [R14](api-mapping.md#r14-strings-and-text) | Inherits Writer's single-character write; a lone surrogate encodes U+FFFD (R14). |
+| `java.io.PipedInputStream` | `flint.java.io.pipedinputstream.PipedInputStream` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Import PipedInputStream from flint.java.io.pipedinputstream (flint:java-io; flint.java.io can't re-export it). A hand port: the porter leaves readSide/writeSide pending (java.lang.Thread has no row) and every body uses them. Blocked readers and writers poll with Thread.sleep in 1 to 10 ms steps instead of wait(1000)/notifyAll; an interrupt throws InterruptedIOException; "Pipe broken" comes two seconds after the writer died, as Java's two waits. Verified step by step against Temurin 21.0.13, threads that ended included (framework/java-io/tests/pipes_test.d). |
+| `java.io.PipedInputStream#buffer` | `flint.java.io.pipedinputstream.PipedInputStream.buffer` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice (R26). |
+| `java.io.PipedInputStream#in` | `flint.java.io.pipedinputstream.PipedInputStream.in_` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) |  |
+| `java.io.PipedInputStream#out` | `flint.java.io.pipedinputstream.PipedInputStream.out_` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) |  |
+| `java.io.PipedInputStream#read(byte[],int,int)` | `flint.java.io.pipedinputstream.PipedInputStream.read` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
+| `java.io.PipedOutputStream` | `flint.java.io.pipedoutputstream.PipedOutputStream` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Import PipedOutputStream from flint.java.io.pipedoutputstream (flint:java-io). A hand port with PipedInputStream. Verified step by step against Temurin 21.0.13, threads that ended included (framework/java-io/tests/pipes_test.d). |
+| `java.io.PipedOutputStream#write(byte[],int,int)` | `flint.java.io.pipedoutputstream.PipedOutputStream.write` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.PrintStream#<init>(OutputStream,boolean,String)` | `flint.java.io.printstream.PrintStream.this` | [R26](api-mapping.md#r26-null-arrays) | Resolves the name or alias through Charset.forName, so an unknown name throws UnsupportedCharsetException and an empty one IllegalCharsetNameException, as Flint's OutputStreamWriter does; Java wraps both in the checked UnsupportedEncodingException. A null name is an empty slice under R26. |
 | `java.io.PrintStream#append(char)` | `flint.java.io.printstream.PrintStream.append` | [R14](api-mapping.md#r14-strings-and-text) | One UTF-16 code unit (R14), then this stream. |
 | `java.io.PrintStream#format(String,Object[])` | `flint.java.io.printstream.PrintStream.format` | [R7](api-mapping.md#r7-overloads), [R26](api-mapping.md#r26-null-arrays) | Formats through String.format's root-locale engine and writes the text through the print pipeline, so the recorded error state applies; a null format counts as empty (R26). |
@@ -12066,7 +12074,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.metadata | 67 | 0 |
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
-| java.io | 374 | 0 |
+| java.io | 351 | 0 |
 | java.lang | 1,448 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 7 | 0 |
