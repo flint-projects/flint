@@ -8,7 +8,7 @@ messages and `toString`:
 - "GCM": the IV and tag length as the DER `GCMParameters` SEQUENCE (RFC 5084), the tag length 12 when absent;
 - "ChaCha20-Poly1305": a 12-byte nonce as a DER OCTET STRING.
 
-They are opt-in (D-JDK-17): `flint.javax.crypto.parameters.registerCipherParameters()` publishes this module's
+They are opt-in (D-JDK-19): `flint.javax.crypto.parameters.registerCipherParameters()` publishes this module's
 `ParametersEngine` to flint:java-security (`flint.java.security.internal.parameters`), which can't import the
 `javax.crypto.spec` specs. `AlgorithmParameters.getInstance` then builds these SPIs, and the cipher engine
 (`flint.javax.crypto.internal.ciphers`) builds its `getParameters()` and reads `init(..., AlgorithmParameters, ...)`

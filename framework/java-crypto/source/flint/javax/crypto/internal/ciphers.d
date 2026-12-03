@@ -10,7 +10,7 @@ of Temurin's SunJCE:
 
 AEAD decryption buffers the ciphertext and releases plaintext only from `doFinal`, after the tag verifies, as SunJCE
 does. `getParameters` and `init(..., AlgorithmParameters, ...)` use SunJCE's AES, GCM and ChaCha20-Poly1305
-parameters once the composition root registers them (D-JDK-17, `flint.javax.crypto.parameters`); OAEP parameters
+parameters once the composition root registers them (D-JDK-19, `flint.javax.crypto.parameters`); OAEP parameters
 have no engine yet. Generated IVs and nonces
 come from the caller's `SecureRandom`, or the pinned OpenSSL's DRBG.
 +/
@@ -219,7 +219,7 @@ final class EngineCipherSpi : CipherSpi
 
     /// SunJCE's parameters: "AES" with the IV for every mode but ECB, "GCM" with the IV and tag length,
     /// "ChaCha20-Poly1305" with the nonce; null for ECB, ChaCha20 and RSA (OAEP parameters have no engine yet), and
-    /// null for every cipher until the composition root registers the parameters engine (D-JDK-17). Before an IV
+    /// null for every cipher until the composition root registers the parameters engine (D-JDK-19). Before an IV
     /// exists, as SunJCE does, a random one is made for the result and not kept.
     protected override AlgorithmParameters engineGetParameters()
     {
@@ -259,7 +259,7 @@ final class EngineCipherSpi : CipherSpi
     }
 
     // The spec `params.getParameterSpec(...)` gives the cipher, or Java's InvalidAlgorithmParameterException. The
-    // AES, GCM and ChaCha20-Poly1305 parameters exist only once their engine is registered (D-JDK-17), which reads
+    // AES, GCM and ChaCha20-Poly1305 parameters exist only once their engine is registered (D-JDK-19), which reads
     // them; other parameters fail as SunJCE's ciphers fail them.
     private AlgorithmParameterSpec specOf(AlgorithmParameters params)
     {
