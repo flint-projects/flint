@@ -1,0 +1,84 @@
+null read	-1
+null read(b,0,0)	0
+null read(b,0,2)	-1
+null read bounds	!IndexOutOfBoundsException: Range [1, 1 + 2) out of bounds for length 2
+null ready	false
+null skip	0
+null skip negative	0
+null transferTo	0
+null transferTo null	!NullPointerException: null
+null markSupported	false
+null mark	!IOException: mark() not supported
+null reset	!IOException: reset() not supported
+null close	ok
+null read closed	!IOException: Stream closed
+null read(b,0,0) closed	!IOException: Stream closed
+null read bounds closed	!IndexOutOfBoundsException: Range [1, 1 + 2) out of bounds for length 2
+null ready closed	!IOException: Stream closed
+null skip closed	!IOException: Stream closed
+null transferTo closed	!IOException: Stream closed
+null transferTo null closed	!NullPointerException: null
+null close again	ok
+size 0	!IllegalArgumentException: Pipe size <= 0
+size -1	!IllegalArgumentException: Pipe size <= 0
+read unconnected	!IOException: Pipe not connected
+read(b) unconnected	!IOException: Pipe not connected
+ready unconnected	!IOException: Pipe not connected
+write unconnected	!IOException: Pipe not connected
+write chars unconnected	!IOException: Pipe not connected
+write string unconnected	!IOException: Pipe not connected
+flush unconnected	ok
+close unconnected	ok
+connect null	!NullPointerException: null
+connect again	!IOException: Already connected
+connect sink again	!IOException: Already connected
+in.connect connected	!IOException: Already connected
+ready empty	false
+write 3	true
+read 1	97
+write 2 wraps	true
+read(b,0,8)	4 [98,233,100,65535]
+ready after drain	false
+write int	53534
+write surrogates	2 [55348,56606,0]
+write string	2 [120,233]
+write string range	3 [101,108,108]
+append	3 [113,114,115]
+write fills	true
+read(b,1,2)	2 [0,55,56,0]
+read(b,0,0)	0
+read(b,2,2) bounds	!IndexOutOfBoundsException: Range [2, 2 + 2) out of bounds for length 3
+read(b,-1,1) bounds	!IndexOutOfBoundsException: Range [-1, -1 + 1) out of bounds for length 3
+write bounds	!IndexOutOfBoundsException: Range [1, 1 + 3) out of bounds for length 3
+write zero	true
+skip 1	1
+skip negative	!IllegalArgumentException: skip value is negative
+markSupported	false
+mark	!IOException: mark() not supported
+reset	!IOException: reset() not supported
+flush	ok
+out.close	ok
+read after writer close	48
+read at end	-1
+read(b) at end	-1
+ready at end	false
+write after writer close	!IOException: Pipe closed
+flush after writer close	!IOException: Pipe closed
+in.close	ok
+read after reader close	!IOException: Pipe closed
+ready after reader close	!IOException: Pipe closed
+connect closed reader	!IOException: Already connected
+connect via reader	42
+transferTo	8 transfer
+in.close then write	!IOException: Pipe closed
+in.close then flush	!IOException: Pipe closed
+closed writer connect	!IOException: Pipe closed
+dead writer read 1	117
+dead writer ready	true
+dead writer read 2	118
+dead writer read 3	!IOException: Write end dead
+dead writer read(b)	!IOException: Write end dead
+dead writer ready empty	!IOException: Write end dead
+dead reader write	!IOException: Read end dead
+dead reader write chars	!IOException: Read end dead
+dead reader ready	false
