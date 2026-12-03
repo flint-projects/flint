@@ -479,3 +479,13 @@ func TestEngineBindingsResolveAsMappedCallees(t *testing.T) {
 		t.Fatalf("%q receiver %v", got, r.Receiver)
 	}
 }
+
+func TestOracleNullReferencesAreTyped(t *testing.T) {
+	provider := JType{Kind: Ref, Name: "java.security.Provider"}
+	if got, _ := DValue("null", provider); got != "cast(Provider) null" {
+		t.Error(got)
+	}
+	if got, _ := DValue("null", JType{Kind: Ref, Name: AnyName}); got != "null" {
+		t.Error(got)
+	}
+}
