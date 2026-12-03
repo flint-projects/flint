@@ -212,3 +212,36 @@ func TestDriverCompilesStringsWithQuotesAndLineBreaks(t *testing.T) {
 		t.Fatal(cases, why)
 	}
 }
+
+// TestCurrencyIsAValueTypeByItsPlan: the committed port plan makes java.util.Currency a struct (R11: Java keeps one
+// instance per code, so equality by code is its identity; a currency that can be absent is R5's Nullable), so the
+// translator never tests it against null and the oracle samples a Currency parameter with the plan's
+// getInstance calls, never null. The porter doesn't emit structs: the hand port in flint:java-locale stays.
+func TestCurrencyIsAValueTypeByItsPlan(t *testing.T) {
+	var plan struct {
+		Types map[string]*Plan `json:"types"`
+	}
+	loadJSON(filepath.Join(repoRoot(t), "api", "port-plan", "openjdk-21.0.13.json"), &plan)
+	currency := plan.Types["java.util.Currency"]
+	if currency == nil || currency.kind() != "struct" || len(currency.OracleSamples) == 0 {
+		t.Fatalf("%+v", currency)
+	}
+	types := map[string]*TypeEntry{"java.util.Currency": {"jdk", "1", manifestType("java.util.Currency", "class",
+		"java.util", nil, Member{Kind: "method", Name: "getInstance", Signature: sp("getInstance(String)"),
+			Modifiers: []string{"static"}})}}
+	rows := map[string]*Row{"java.util.Currency": row("flint.java.util.currency.Currency"),
+		"java.util.Currency#getInstance(String)": {Status: "adapted", D: sp("flint.java.util.currency.Currency.getInstance")}}
+	u := newFakeUniverse(types, rows, plan.Types)
+	if !(&typeEnv{u: u}).ValueType("java.util.Currency") {
+		t.Error("Currency is not a value type")
+	}
+	samples := (&Porter{U: u}).valueSamples("java.util.Currency")
+	if len(samples) != len(currency.OracleSamples) || samples[0] != `call:java.util.Currency#getInstance("USD")` {
+		t.Error(samples)
+	}
+	if _, err := Derive(&Item{Type: "java.util.Currency", Class: &TypeDecl{Kind: "class", Name: "Currency"},
+		Scope: &Scope{U: u, Used: newUsed()}}, u, Facts{}, nil, true); err == nil ||
+		!strings.Contains(err.Error(), "plan kind struct") {
+		t.Error("the porter emits no struct yet:", err)
+	}
+}
