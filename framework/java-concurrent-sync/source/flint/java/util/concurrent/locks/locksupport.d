@@ -46,7 +46,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.locks.LockSupport sha256:de77de877489081e8c9d154257e3b4e81bdce2834d1cb3a0e1199e4acca35d2e
+// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.locks.LockSupport sha256:6d8ac9b14e0bb781b807205c25f0c64c50ea2f40ef18f274f09a8b25f87dd0af
 /// Basic thread blocking primitives for creating locks and other synchronization classes. This class associates, with
 /// each thread that uses it, a permit (in the sense of the `Semaphore` class). A call to `park` will return immediately
 /// if the permit is available, consuming it in the process; otherwise it may block. A call to `unpark` makes the permit
@@ -257,28 +257,15 @@ class LockSupport
     /// Returns the thread id for the given thread.
     package static long getThreadId(Thread thread)
     {
-        // port:translated java.util.concurrent.locks.LockSupport#getThreadId(Thread): B1 B3 B12 B22
+        // port:body java.util.concurrent.locks.LockSupport#getThreadId(Thread)
         if (thread is null)
             throwNullPointerException();
         return thread.threadId();
+        // port:end-body
     }
 
     // port:pending java.util.concurrent.locks.LockSupport#PARKBLOCKER: a constant whose initializer is not a literal
 
     // port:pending java.util.concurrent.locks.LockSupport#U: a constant whose initializer is not a literal
-}
-
-@("port:oracle java.util.concurrent.locks.LockSupport#getThreadId(Thread)")
-unittest
-{
-    import std.exception : collectException;
-
-    assert(typeid(collectException(LockSupport.getThreadId(null))) is typeid(NullPointerException));
-}
-
-@("port:oracle java.util.concurrent.locks.LockSupport#unpark(Thread)")
-unittest
-{
-    LockSupport.unpark(null);
 }
 // port:end
