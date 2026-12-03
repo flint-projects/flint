@@ -601,7 +601,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
-	var listSources bool
+	var listSources, typed bool
 	var jtreeDir, jtreeReport string
 	modes := 0
 	fail := func(msg string) int {
@@ -673,6 +673,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			unlock = true
 		case "--list-sources":
 			listSources = true
+		case "--typed":
+			typed = true
 		default:
 			return fail("unrecognized arguments: " + a)
 		}
@@ -740,12 +742,16 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	if listSources {
 		return ListSources(u, stdout)
 	}
+	if typed && jtreeDir == "" {
+		return fail("--typed needs --jtree DIR")
+	}
 	if jtreeDir != "" {
 		abs, err := filepath.Abs(jtreeDir)
 		if err != nil {
 			panic(err)
 		}
 		u.Jtree = NewJtreeStore(abs, cacheAbs)
+		u.Jtree.Typed = typed
 		defer func() { u.Jtree.Log.WriteReport(jtreeReport, stderr, u.Bodies) }()
 	}
 	if len(newPackages) > 0 {

@@ -51,6 +51,9 @@ func ListSources(u *Universe, stdout io.Writer) int {
 // JtreeStore reads the jtree unit of a Java source on demand: DIR/<source relative to the cache>.jtree.json.
 type JtreeStore struct {
 	Dir, Cache string
+	// Typed lets the translator use the typed trees where the source leaves it without an answer (B34, --typed);
+	// without it the trees only cross-check.
+	Typed bool
 
 	mu    sync.Mutex
 	files map[string]*jtreeFile
@@ -99,6 +102,14 @@ func (s *JtreeStore) file(source string) *jtreeFile {
 
 // Checker is the cross-check of one body, or nil when the body has no usable typed tree (the reason is counted).
 func (s *JtreeStore) Checker(source, element, typeID string, line int, name string, ast *body.Node) body.Checker {
+	if c := s.Body(source, element, typeID, line, name, ast); c != nil {
+		return c
+	}
+	return nil
+}
+
+// Body is one body's aligned typed tree, or nil when it has none (the reason is counted).
+func (s *JtreeStore) Body(source, element, typeID string, line int, name string, ast *body.Node) *jtreeChecker {
 	f := s.file(source)
 	if f.err != nil {
 		s.Log.body(element, "no jtree unit")
@@ -164,10 +175,51 @@ func anchor(n *body.Node) *body.Node {
 		return n.Field("field")
 	case "explicit_constructor_invocation":
 		return n.Field("constructor")
-	case "object_creation_expression":
+	case "object_creation_expression", "cast_expression":
 		return typeName(n.Field("type"))
 	}
 	return nil
+}
+
+// jtreeTypes answers the translator's type questions from javac's tree (B34, flint-porter --typed).
+type jtreeTypes struct{ c *jtreeChecker }
+
+// Types is the body's typed tree for the translator.
+func (c *jtreeChecker) Types() body.Typed { return jtreeTypes{c} }
+
+func (x jtreeTypes) Call(n *body.Node) *body.TypedCall {
+	j := x.c.find(n, "call", "new")
+	if j == nil || j.Callee == nil {
+		return nil
+	}
+	tc := &body.TypedCall{Owner: j.Callee.Owner, Name: j.Callee.Name, Params: j.Callee.Params,
+		Static: j.Callee.Static, Interface: j.Callee.Interface, Dispatch: j.Dispatch}
+	if j.Varargs {
+		return nil // the translator's varargs form is its own
+	}
+	for _, a := range j.Args {
+		tc.ArgConv = append(tc.ArgConv, append([]string{}, a.Conv...))
+	}
+	return tc
+}
+
+func (x jtreeTypes) Node(n *body.Node) *body.TypedNode {
+	kinds := []string{"ident", "select", "call", "new"}
+	if n.K == "cast_expression" {
+		kinds = []string{"cast"}
+	}
+	j := x.c.find(n, kinds...)
+	if j == nil {
+		return nil
+	}
+	tn := &body.TypedNode{Kind: j.K, Type: jtree.Erasure(j.T, x.c.bounds), Cast: j.Cast}
+	if j.K == "cast" {
+		tn.Type = jtree.Erasure(j.Type, x.c.bounds)
+	}
+	if j.Sym != nil {
+		tn.SymKind, tn.SymOwner, tn.SymStatic = j.Sym.Kind, j.Sym.Owner, j.Sym.Static
+	}
+	return tn
 }
 
 // typeName is the simple-name leaf of a type node: `Foo` in `a.b.Foo<T>`.
@@ -183,6 +235,8 @@ func typeName(n *body.Node) *body.Node {
 		if len(kids) > 0 {
 			return typeName(kids[0])
 		}
+	case "array_type":
+		return typeName(n.Field("element"))
 	case "scoped_type_identifier", "annotated_type":
 		kids := n.Kids()
 		for i := len(kids) - 1; i >= 0; i-- {
@@ -254,6 +308,10 @@ func (c *jtreeChecker) Call(n *body.Node, callee *body.Callee) {
 	j := c.find(n, "call", "new")
 	if j == nil || j.Callee == nil {
 		c.log.decision("call", false, key)
+		return
+	}
+	if callee.Typed {
+		c.log.decision("call (javac's, B34)", true, key)
 		return
 	}
 	c.log.decision("call", true, key)

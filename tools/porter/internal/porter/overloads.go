@@ -13,8 +13,10 @@ import (
 // interface declares a member of that name; Java doesn't: BlockingQueue's remove(Object) hid Queue's remove(), and
 // AbstractExecutorService's submit(Runnable) the generic submit forms. When a generated type declares a method
 // whose name a direct base (with its own bases) also declares with a signature the type doesn't declare, the type
-// brings the base's overloads back with `alias name = Base.name;`. Java's Object members (equals, hashCode,
-// toString) are left alone: D's Object and Throwable forms of them are not Java API.
+// brings the base's overloads back with `alias name = Base.name;`. The names of D's own Object and Throwable members
+// (toString, opEquals, toHash, opCmp) are left alone: those forms are not Java API. Java's equals and hashCode are
+// no D Object member, so a hand base's equals(Object) is brought back beside a generated equals(Timestamp) (B34
+// translated Timestamp's; D refused the class while Date.equals was hidden).
 
 // baseChainSignatures are the member signatures a described base declares, with every base its description lists.
 func baseChainSignatures(described map[string]string, symbol string) map[string][]DSig {
@@ -41,8 +43,7 @@ func baseChainSignatures(described map[string]string, symbol string) map[string]
 	return out
 }
 
-var objectNames = map[string]bool{"equals": true, "hashCode": true, "toString": true, "opEquals": true, "toHash": true,
-	"opCmp": true}
+var objectNames = map[string]bool{"toString": true, "opEquals": true, "toHash": true, "opCmp": true}
 
 // declaredParams are the canonical parameter types of a generated member's D declaration named name, or nil when
 // its text declares no such function.
