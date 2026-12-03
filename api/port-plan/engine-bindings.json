@@ -237,21 +237,21 @@
     "java.lang.VirtualThreads#park(long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "false, $0",
+      "args": "false, $1",
       "throws": {},
       "note": "As Unsafe#park(boolean,long) with a relative timeout in nanoseconds; callers check nanos > 0 first."
     },
     "java.lang.VirtualThreads#parkUntil(long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "true, $0",
+      "args": "true, $1",
       "throws": {},
       "note": "As Unsafe#park(boolean,long) with an absolute deadline in epoch milliseconds."
     },
     "java.lang.VirtualThreads#unpark(Thread)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.unparkThread",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "$0",
+      "args": "$1",
       "throws": {},
       "note": "One permit engine for fibers and native threads."
     },
@@ -371,28 +371,28 @@
     "jdk.internal.misc.Unsafe#getReferenceOpaque(Object,long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.blockerOf",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "cast(Thread) $0",
+      "args": "cast(Thread) $1",
       "throws": {},
       "note": "Only the Thread.parkBlocker field offset binds; returns the blocker as an Any (Any.init for none)."
     },
     "jdk.internal.misc.Unsafe#park(boolean,long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "$0, $1",
+      "args": "$1, $2",
       "throws": {},
       "note": "Parks the calling logical thread (a reactor task fiber or a native thread) on its flint.conc Parker. HotSpot's order: an available permit is consumed first, then an interrupt, a negative time or an elapsed absolute deadline (epoch milliseconds) returns at once; time 0 without isAbsolute waits without a limit. The receiver U is dropped."
     },
     "jdk.internal.misc.Unsafe#putReferenceOpaque(Object,long,Object)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.setBlockerOf",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "cast(Thread) $0, $2",
+      "args": "cast(Thread) $1, $3",
       "throws": {},
       "note": "Only the Thread.parkBlocker field offset (LockSupport.PARKBLOCKER) binds; the offset argument is dropped. A blocker that is an object reference is recorded; a primitive, string or struct blocker (an Any without a reference) is recorded as null."
     },
     "jdk.internal.misc.Unsafe#unpark(Object)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.unparkThread",
       "module": "flint.java.util.concurrent.locks.internal.parking",
-      "args": "cast(Thread) $0",
+      "args": "cast(Thread) $1",
       "throws": {},
       "note": "Every JDK caller passes a java.lang.Thread (LockSupport.unpark); its Parker is attached on first use, so an unpark before the first park leaves the permit."
     },
