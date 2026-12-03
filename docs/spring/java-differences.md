@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,152 | 1,378 | 169 | 1,963 | 11,928 |
+| framework | openjdk@21.0.13 | 3,168 | 1,379 | 169 | 1,963 | 11,911 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -298,6 +298,7 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.nio.file.InvalidPathException` | `flint.java.nio.file.InvalidPathException` | Null input and reason strings count as empty under R26. |
 | framework | `java.nio.file.LinkOption` | `flint.java.nio.file.linkoption.LinkOption` | A plain D enum. The OpenOption and CopyOption marker interfaces are deferred until those types are ported. |
 | framework | `java.nio.file.Path` | `flint.java.nio.file.Path` | Lexical path and provider-specific value contract. Iterable<Path> and Watchable inheritance and their operations remain deferred. Null strings and an array of additional parts that is null count as empty under R26. |
+| framework | `java.time.Clock#systemUTC()` | `flint.java.time.Clock.systemUTC` | A new clock per call (no module-level mutable state); equals, hashCode and toString are those of the shared instance Java returns. |
 | framework | `java.time.zone.ZoneOffsetTransitionRule.TimeDefinition` | `flint.java.time.zone.zoneoffsettransitionrule.ZoneOffsetTransitionRule.TimeDefinition` | A null name counts as empty (R26). Java throws NullPointerException. |
 | framework | `java.util.ArrayDeque#peek()` | `flint.java.util.arraydeque.ArrayDeque.peek` | An empty deque yields T.init. |
 | framework | `java.util.ArrayDeque#peekFirst()` | `flint.java.util.arraydeque.ArrayDeque.peekFirst` | An empty deque yields T.init. |
@@ -3183,6 +3184,7 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `java.time.Clock` | `flint.java.time.Clock` | [R1](api-mapping.md#r1-packages-and-names) | Leaf flint.java.time.clock, re-exported by flint.java.time. Does not implement InstantSource yet (not ported); the system clock reads the os.clock engine (flint.engine.aot.clock.nanoTimeAdjustment) at full resolution. Verified step by step against Temurin 21.0.13 (framework/java/tests/clock_test.d). |
 | `java.time.DateTimeException` | `flint.java.time.DateTimeException` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
 | `java.time.DateTimeException#<init>(String)` | `flint.java.time.DateTimeException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.time.DateTimeException#<init>(String,Throwable)` | `flint.java.time.DateTimeException.this` | [R26](api-mapping.md#r26-null-arrays) | An explicit null cause still permits initCause in Flint. Java throws IllegalStateException because the cause has already been initialized. |
@@ -12070,7 +12072,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.sql | 1,005 | 0 |
 | java.text | 529 | 0 |
 | java.text.spi | 0 | 27 |
-| java.time | 460 | 0 |
+| java.time | 443 | 0 |
 | java.time.chrono | 405 | 0 |
 | java.time.format | 58 | 0 |
 | java.time.temporal | 113 | 0 |

@@ -213,6 +213,20 @@
    },
    "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
   },
+  "java.lang.System#currentTimeMillis()": {
+   "d": "flint.engine.aot.clock.currentTimeMillis",
+   "module": "flint.engine.aot.clock",
+   "args": "",
+   "throws": {},
+   "note": "Wall clock in milliseconds (already the D System.currentTimeMillis)."
+  },
+  "java.lang.System#nanoTime()": {
+   "d": "flint.engine.aot.clock.nanoTime",
+   "module": "flint.engine.aot.clock",
+   "args": "",
+   "throws": {},
+   "note": "CLOCK_MONOTONIC nanoseconds (already the D System.nanoTime)."
+  },
   "java.lang.ref.PhantomReference#refersTo0(Object)": {
    "d": "flint.engine.aot.weak.WeakHandle.refersTo",
    "module": "flint.engine.aot.weak",
@@ -272,6 +286,13 @@
     "interrupted": "InterruptedException from Thread.sleep"
    },
    "note": "No lock/condition: the dispose event may not take locks, so waiters poll."
+  },
+  "jdk.internal.misc.VM#getNanoTimeAdjustment(long)": {
+   "d": "flint.engine.aot.clock.nanoTimeAdjustment",
+   "module": "flint.engine.aot.clock",
+   "args": "offsetInSeconds; -1 when the offset is 2^32 s or more from now",
+   "throws": {},
+   "note": "HotSpot JVM_GetNanoTimeAdjustment over CLOCK_REALTIME at full resolution; Clock.SystemClock.instant() builds Instant.ofEpochSecond(offset, adjustment)."
   },
   "jdk.internal.ref.FileCleanable#register(FileDescriptor)": {
    "d": "flint.os.file.closeFile",

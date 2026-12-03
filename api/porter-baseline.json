@@ -1712,8 +1712,8 @@
    "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String): api: dmd: hand `ApplicationContextException.__ctor public pure nothrow @safe ApplicationContextException(string msg) pure nothrow @safe` / generated `ApplicationContextException.__ctor public pure nothrow @safe ApplicationCon"
   },
   "org.springframework.context.ApplicationEvent": {
-   "elements": 1,
-   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(Object): api+mapping: dmd: hand `ApplicationEvent.__ctor public @safe ApplicationEvent(Object source) @safe` / generated `ApplicationEvent.__ctor public @safe ApplicationEvent(Any source) @safe` | hand ported [], porter adapted ['R23']"
+   "elements": 2,
+   "reason": "E4 2026-12-03: java.time.Clock is mapped now, so <init>(Object,Clock) generates and diverges the same way (the hand class has no Clock constructor). W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(Object): api+mapping: dmd: hand `ApplicationEvent.__ctor public @safe ApplicationEvent(Object source) @safe` / generated `ApplicationEvent.__ctor public @safe ApplicationEvent(Any source) @safe` | hand ported [], porter adapted ['R23']"
   },
   "org.springframework.context.ApplicationEventPublisher": {
    "elements": 2,

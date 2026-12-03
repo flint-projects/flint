@@ -12,6 +12,8 @@ Time zones are fixed offsets: `ZoneId.of` accepts "Z", "UTC", "GMT", "UT", offse
 +/
 module flint.java.time;
 
+public import flint.java.time.clock : Clock;
+
 import flint.java.lang.arithmeticexception : ArithmeticException;
 import flint.java.lang.runtimeexception : RuntimeException;
 
