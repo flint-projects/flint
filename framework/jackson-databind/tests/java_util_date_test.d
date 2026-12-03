@@ -22,10 +22,11 @@ import flint.java.util : ArrayList, Date, HashMap, List;
 
 private enum DATE = "flint.java.util.date.Date";
 
-// Cases whose Jackson result needs what Flint deliberately lacks (D-JACKSON-9): Flint must refuse them with an
-// InvalidDefinitionException rather than give a different answer.
-private static immutable string[] gaps = [
-    "pattern=EEE;locale=fr", // French day names
+// Cases whose Jackson result needs locale data the test does not register (D-JDK-12): Flint answers as Java does
+// without jdk.localedata, with root's names, and refuses them once data that lacks the names is registered
+// (D-JACKSON-9).
+private static immutable string[2][] rootNames = [
+    ["pattern=EEE;locale=fr", `"Thu"`], // French day names
 ];
 
 private struct Case
@@ -131,16 +132,17 @@ unittest
         if (row[0] == "writekey" || row[0] == "readkey")
             continue;
         auto c = caseOf(row[1]);
-        bool gap;
-        foreach (g; gaps)
-            gap = gap || g == row[1];
-        if (gap)
+        string root;
+        foreach (g; rootNames)
+            if (g[0] == row[1])
+                root = g[1];
+        if (root.length)
         {
             const outcome = written(c, row[2].to!long);
-            if (outcome.length > 9 && outcome[0 .. 9] == "!refused:")
+            if (outcome == root)
                 ++refused;
             else
-                failures ~= "  " ~ row[1] ~ ": expected Flint to refuse it, got " ~ outcome ~ "\n";
+                failures ~= "  " ~ row[1] ~ ": expected root's " ~ root ~ ", got " ~ outcome ~ "\n";
             continue;
         }
         const got = row[0] == "write" ? written(c, row[2].to!long) : read(c, row[2]);
@@ -150,7 +152,7 @@ unittest
                 ~ "\n    flint:   " ~ got ~ "\n";
     }
     assert(failures.length == 0, "java.util.Date cases that differ from Jackson 3.1.8:\n" ~ failures);
-    assert(checked > 1100 && refused == gaps.length, checked.to!string ~ " checked");
+    assert(checked > 1100 && refused == rootNames.length, checked.to!string ~ " checked");
 }
 
 private final class Stamped

@@ -8,9 +8,20 @@ parsing by default (fields carry over, text after the pattern is ignored, number
 count), two-digit years in the 80 years before and 20 after the format's creation, and zones as "GMT±hh:mm",
 RFC 822 offsets, ISO 8601 offsets or the English names of UTC and GMT.
 
-Deviations: names (months, days, eras, AM/PM, zones) are English, the `en_US` names; a non-English `Locale` with a
-pattern that uses names throws `IllegalArgumentException` rather than print the wrong language. Zone names other
-than UTC's and GMT's need the time-zone database, which Flint has not ported. `DateFormat.format` returns a string:
+The era, month, weekday and AM/PM names are `DateFormatSymbols`' for the locale (after its `rg` region override),
+from the locale provider engine (flint:java-locale): root and English read constants, and without a registered
+data set every locale has java.base's root or English names, as Java without jdk.localedata does (D-JDK-12). The
+`DateFormat` factories (`getTimeInstance`, `getDateInstance`, `getDateTimeInstance`, `getInstance`) and
+`new SimpleDateFormat()` apply the locale's style patterns from the same engine.
+
+Deviations: a locale whose names the registered data set does not keep (other than root and English) throws
+`IllegalArgumentException` for a pattern that uses names rather than print the wrong language; standalone months
+('L') are the format months, and zone names are the English ones, as for every locale whose names are kept. A
+locale whose calendar is not Gregorian (Thai Thailand, `ca-buddhist`, `ca-japanese`, ja_JP_JP) throws
+`UnsupportedOperationException`: Flint formats with `GregorianCalendar` only. A factory locale with a `tz` type
+throws `UnsupportedOperationException` (no LDML zone IDs). Zone names other than UTC's and GMT's need the
+time-zone database, which Flint has not ported. Numbers are written with the digits of the locale's numbering
+system, as Java's do, but parsed as ASCII digits only. `DateFormat.format` returns a string:
 the `StringBuffer` and `FieldPosition` overload is not provided. 'F' and 'W' are formatted but do not decide a
 parsed date. 'Y' parses as the calendar year.
 +/
@@ -20,6 +31,7 @@ import flint.engine.aot.text : decodeUtf8;
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.runtimeexception : IllegalArgumentException, javaToString;
+import flint.java.util.internal.locale.patterns : DateNames;
 import flint.java.util.locale : Locale;
 import flint.java.util.calendar : Calendar, GregorianCalendar;
 import flint.java.util.date : Date;
@@ -102,6 +114,100 @@ abstract class DateFormat
     /// The calendar the format computes fields with; its zone and leniency are the format's.
     protected Calendar calendar;
 
+    enum int FULL = 0; /// The full style: `Tuesday, April 12, 1952 AD` or `3:30:42pm PST`.
+    enum int LONG = 1; /// The long style: `January 12, 1952` or `3:30:32pm`.
+    enum int MEDIUM = 2; /// The medium style: `Jan 12, 1952`.
+    enum int SHORT = 3; /// The short style: `12.13.52` or `3:30pm`.
+    enum int DEFAULT = MEDIUM; /// The default style.
+
+    /// The time formatter of the default locale (D-JDK-11: `Locale.getDefault()`), in the default style.
+    static DateFormat getTimeInstance()
+    {
+        return get(DEFAULT, 0, 1, Locale.getDefault());
+    }
+
+    /// The time formatter of the default locale in `style`.
+    static DateFormat getTimeInstance(int style)
+    {
+        return get(style, 0, 1, Locale.getDefault());
+    }
+
+    /// The time formatter of `aLocale` in `style`.
+    static DateFormat getTimeInstance(int style, const Locale aLocale)
+    {
+        return get(style, 0, 1, aLocale);
+    }
+
+    /// The date formatter of the default locale, in the default style.
+    static DateFormat getDateInstance()
+    {
+        return get(0, DEFAULT, 2, Locale.getDefault());
+    }
+
+    /// The date formatter of the default locale in `style`.
+    static DateFormat getDateInstance(int style)
+    {
+        return get(0, style, 2, Locale.getDefault());
+    }
+
+    /// The date formatter of `aLocale` in `style`.
+    static DateFormat getDateInstance(int style, const Locale aLocale)
+    {
+        return get(0, style, 2, aLocale);
+    }
+
+    /// The date-time formatter of the default locale, in the default styles.
+    static DateFormat getDateTimeInstance()
+    {
+        return get(DEFAULT, DEFAULT, 3, Locale.getDefault());
+    }
+
+    /// The date-time formatter of the default locale in `dateStyle` and `timeStyle`.
+    static DateFormat getDateTimeInstance(int dateStyle, int timeStyle)
+    {
+        return get(timeStyle, dateStyle, 3, Locale.getDefault());
+    }
+
+    /// The date-time formatter of `aLocale` in `dateStyle` and `timeStyle`.
+    static DateFormat getDateTimeInstance(int dateStyle, int timeStyle, const Locale aLocale)
+    {
+        return get(timeStyle, dateStyle, 3, aLocale);
+    }
+
+    /// The default date-time formatter: `SHORT` date and time in the default locale.
+    static DateFormat getInstance()
+    {
+        return getDateTimeInstance(SHORT, SHORT);
+    }
+
+    // DateFormat.get: the styles `flags` selects (1 time, 2 date), checked, then DateFormatProviderImpl's
+    // SimpleDateFormat for the locale's region override with the locale's style pattern.
+    private static DateFormat get(int timeStyle, int dateStyle, int flags, const Locale loc)
+    {
+        if ((flags & 1) != 0)
+        {
+            if (timeStyle < 0 || timeStyle > 3)
+                throw new IllegalArgumentException("Illegal time style " ~ styleText(timeStyle));
+        }
+        else
+            timeStyle = -1;
+        if ((flags & 2) != 0)
+        {
+            if (dateStyle < 0 || dateStyle > 3)
+                throw new IllegalArgumentException("Illegal date style " ~ styleText(dateStyle));
+        }
+        else
+            dateStyle = -1;
+        return SimpleDateFormat.forStyles(timeStyle, dateStyle, loc);
+    }
+
+    private static string styleText(int style) pure nothrow
+    {
+        import flint.java.lang.string : decimal;
+
+        return decimal(style);
+    }
+
     /// A date format with no installed calendar.
     protected this() pure nothrow @nogc
     {
@@ -182,23 +288,81 @@ class SimpleDateFormat : DateFormat
     private Element[] compiled;
     private long defaultCenturyStart;
     private int defaultCenturyStartYear;
+    private DateNames names;
+    private string localeTag;
+    private wchar zeroDigit = '0';
+
+    /// The `SHORT` date and time format of the default locale (D-JDK-11: `Locale.getDefault()`), with the CLDR
+    /// adapter's pattern as Java's `LocaleProviderAdapter.getResourceBundleBased()` gives it: `new
+    /// SimpleDateFormat()`. Its only parameter has a default and is never passed: a constructor without parameters
+    /// would be the class's `defaultConstructor`, which links the locale data into every program that uses
+    /// `SimpleDateFormat`.
+    this(DefaultLocale = DefaultLocale.init)
+    {
+        import flint.java.util.internal.locale.patterns : resourceDateTimePattern;
+
+        const locale = Locale.getDefault();
+        this(resourceDateTimePattern(DateFormat.SHORT, DateFormat.SHORT, locale), locale);
+    }
 
     /// A format for `pattern`, with English names, in the default zone (UTC). Throws `IllegalArgumentException`
     /// with Java's message for an invalid pattern.
     this(string pattern)
     {
-        this(pattern, Locale.US);
+        import flint.java.util.internal.locale.patterns : englishDateNames;
+
+        // Locale.US's names and digits are constants: this constructor links no locale data.
+        this(pattern, Locale.US, englishDateNames(), "gregory", '0');
     }
 
-    /// A format for `pattern` in `locale`. Throws `IllegalArgumentException` for an invalid pattern, and for a
-    /// pattern with names in a locale other than English (deviation).
+    /// A format for `pattern` in `locale`, with its `DateFormatSymbols` names. Throws `IllegalArgumentException`
+    /// for an invalid pattern and for a pattern with names the locale data does not keep, and
+    /// `UnsupportedOperationException` for a locale whose calendar is not Gregorian (deviations).
     this(string pattern, const Locale locale)
     {
-        compiled = compilePattern(pattern);
-        const language = locale.getLanguage();
-        if (language.length && language != "en" && usesNames(compiled))
-            throw new IllegalArgumentException("SimpleDateFormat \"" ~ pattern
-                    ~ "\" needs the names of locale " ~ language ~ "; Flint has English names only");
+        import flint.java.util.internal.locale.patterns : calendarType, dateNames;
+
+        this(pattern, locale, dateNames(locale), calendarType(locale), localZeroDigit(locale));
+    }
+
+    // The format DateFormatProviderImpl makes: names and calendar of the locale after its region override.
+    package(flint.java.text) static SimpleDateFormat forStyles(int timeStyle, int dateStyle, const Locale locale)
+    {
+        import flint.java.util.internal.locale.patterns : calendarType, dateNames, dateTimePattern;
+        import flint.java.util.internal.locale.provider : LocaleId, regionOverride;
+
+        if (!locale.getUnicodeLocaleType("tz").isNull)
+        {
+            import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+
+            throw new UnsupportedOperationException("DateFormat for " ~ locale.toString()
+                    ~ ": the tz extension needs LDML time zone IDs, which Flint does not keep");
+        }
+        const pattern = dateTimePattern(timeStyle, dateStyle, locale);
+        const rg = locale.getUnicodeLocaleType("rg");
+        char[2] buffer;
+        const region = rg.isNull ? null : regionOverride(rg.get, buffer);
+        scope id = LocaleId.of(locale);
+        if (region !is null)
+            id.region = region;
+        const ca = locale.getUnicodeLocaleType("ca");
+        return new SimpleDateFormat(pattern, locale, dateNames(id), calendarType(ca.isNull
+                ? null : ca.get, id), localZeroDigit(locale));
+    }
+
+    private this(string pattern, const Locale locale, DateNames names, string calendarType, wchar zeroDigit)
+    {
+        if (calendarType != "gregory")
+        {
+            import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+
+            throw new UnsupportedOperationException("SimpleDateFormat for " ~ locale.toString()
+                    ~ " needs the " ~ calendarType ~ " calendar; Flint formats with the Gregorian calendar only");
+        }
+        this.names = names;
+        localeTag = locale.toString();
+        this.zeroDigit = zeroDigit;
+        compiled = checkedNames(pattern, compilePattern(pattern));
         this.pattern = pattern;
         calendar = new GregorianCalendar(TimeZone.getDefault());
         auto start = new GregorianCalendar(TimeZone.getDefault());
@@ -213,11 +377,21 @@ class SimpleDateFormat : DateFormat
         return pattern;
     }
 
-    /// Use `pattern` from now on.
+    /// Use `pattern` from now on. Throws `IllegalArgumentException` for an invalid pattern and for a pattern with
+    /// names the locale data does not keep.
     void applyPattern(string pattern)
     {
-        compiled = compilePattern(pattern);
+        compiled = checkedNames(pattern, compilePattern(pattern));
         this.pattern = pattern;
+    }
+
+    // The compiled pattern, unless it uses names this format's locale does not have (deviation).
+    private Element[] checkedNames(string pattern, Element[] elements)
+    {
+        if (!names.kept && usesNames(elements))
+            throw new IllegalArgumentException("SimpleDateFormat \"" ~ pattern
+                    ~ "\" needs the names of locale " ~ localeTag ~ "; Flint keeps root and English names only");
+        return elements;
     }
 
     /// The start of the hundred years that two-digit years are read into.
@@ -246,6 +420,7 @@ class SimpleDateFormat : DateFormat
             throwNullPointerException();
         calendar.setTime(date);
         TextBuffer result;
+        result.zeroDigit = zeroDigit;
         foreach (e; compiled)
             if (e.letter == 0)
                 result.put(e.text);
@@ -281,22 +456,23 @@ class SimpleDateFormat : DateFormat
         }
     }
 
-    // Eras, months, days of the week and AM/PM, in English; four letters or more give the full name.
+    // Eras, months, days of the week and AM/PM, the locale's DateFormatSymbols names; four letters or more give
+    // the full name.
     private string nameField(Element e)
     {
         const full = e.count >= 4;
         switch (e.letter)
         {
         case 'G':
-            return eras[calendar.get(Calendar.ERA)];
+            return names.eras[calendar.get(Calendar.ERA)];
         case 'E':
             const day = calendar.get(Calendar.DAY_OF_WEEK) - 1;
-            return full ? dayNames[day] : dayShort[day];
+            return full ? names.weekdays[day] : names.shortWeekdays[day];
         case 'a':
-            return amPm[calendar.get(Calendar.AM_PM)];
+            return names.ampms[calendar.get(Calendar.AM_PM)];
         default:
             const month = calendar.get(Calendar.MONTH);
-            return full ? monthNames[month] : monthShort[month];
+            return full ? names.months[month] : names.shortMonths[month];
         }
     }
 
@@ -346,6 +522,7 @@ class SimpleDateFormat : DateFormat
         }
 
         auto state = Parser(text, byteStart, defaultCenturyStartYear);
+        state.names = names;
         const error = parseFields(state, byteStart, start);
         if (error >= 0)
         {
@@ -398,6 +575,43 @@ class SimpleDateFormat : DateFormat
             calendar.set(f.field, f.field == Calendar.YEAR ? f.value + yearDelta : f.value);
         return calendar.getTimeInMillis();
     }
+}
+
+// The marker parameter of `new SimpleDateFormat()`.
+private struct DefaultLocale
+{
+}
+
+// The zero digit of NumberFormat.getIntegerInstance(locale), which SimpleDateFormat writes numbers with: the
+// locale's numbering system (nu), else its region override's. Digits outside the BMP, which Java writes as lone
+// surrogates, are refused.
+private wchar localZeroDigit(const Locale locale)
+{
+    import flint.java.util.internal.locale.provider : LocaleId, decimalFormatSymbolsData, regionOverride;
+
+    const nu = locale.getUnicodeLocaleType("nu");
+    const system = nu.isNull ? null : nu.get;
+    char[2] buffer;
+    const(char)[] region;
+    if (system is null)
+    {
+        const rg = locale.getUnicodeLocaleType("rg");
+        region = rg.isNull ? null : regionOverride(rg.get, buffer);
+    }
+    scope id = LocaleId.of(locale);
+    if (region !is null)
+        id.region = region;
+    const zero = decimalFormatSymbolsData(id, system)[4];
+    size_t offset;
+    const point = zero.length ? decodeUtf8(zero, offset) : '0';
+    if (point > 0xFFFF || (point >= 0xD800 && point <= 0xDFFF))
+    {
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+
+        throw new UnsupportedOperationException("The digits of " ~ locale.toString()
+                ~ " lie outside the Basic Multilingual Plane, which Java writes as lone surrogates");
+    }
+    return cast(wchar) point;
 }
 
 // ---- patterns
@@ -540,20 +754,6 @@ private bool isNumeric(Element e) pure nothrow @nogc
     return false;
 }
 
-private static immutable string[12] monthNames = [
-    "January", "February", "March", "April", "May", "June", "July", "August", "September",
-    "October", "November", "December"
-];
-private static immutable string[12] monthShort = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-];
-private static immutable string[7] dayNames = [
-    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
-];
-private static immutable string[7] dayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-private static immutable string[2] amPm = ["AM", "PM"];
-private static immutable string[2] eras = ["BC", "AD"];
-private static immutable string[2] eraNames = ["Before Christ", "Anno Domini"];
 private static immutable string[3] zoneNames = [
     "Coordinated Universal Time", "Greenwich Mean Time", "UTC"
 ];
@@ -575,6 +775,7 @@ private struct TextBuffer
 {
     char[] data;
     size_t used;
+    wchar zeroDigit = '0'; // the locale's zero digit, which field numbers are written with
 
     void put(scope const(char)[] s) pure nothrow
     {
@@ -589,8 +790,39 @@ private struct TextBuffer
         data[used++] = c;
     }
 
-    // `value` in decimal, zero-padded to `width` digits, after a '-' when negative.
+    // A field's `value` as SimpleDateFormat.zeroPaddingNumber writes it: `asciiNumber` with the locale's digits.
     void number(long value, int width) pure nothrow
+    {
+        if (zeroDigit == '0')
+            return asciiNumber(value, width);
+        const start = used;
+        asciiNumber(value, width);
+        char[] ascii = data[start .. used].dup;
+        used = start;
+        foreach (c; ascii)
+        {
+            if (c < '0' || c > '9')
+            {
+                put(c);
+                continue;
+            }
+            const unit = cast(wchar)(zeroDigit + (c - '0'));
+            if (unit < 0x800)
+            {
+                put(cast(char)(0xC0 | (unit >> 6)));
+                put(cast(char)(0x80 | (unit & 0x3F)));
+            }
+            else
+            {
+                put(cast(char)(0xE0 | (unit >> 12)));
+                put(cast(char)(0x80 | ((unit >> 6) & 0x3F)));
+                put(cast(char)(0x80 | (unit & 0x3F)));
+            }
+        }
+    }
+
+    // `value` in ASCII decimal, zero-padded to `width` digits, after a '-' when negative.
+    void asciiNumber(long value, int width) pure nothrow
     {
         char[20] digits;
         size_t n;
@@ -613,12 +845,12 @@ private struct TextBuffer
     {
         const minutes = (millis < 0 ? -millis : millis) / 60_000;
         put(millis < 0 ? '-' : '+');
-        number(minutes / 60, 2);
+        asciiNumber(minutes / 60, 2);
         if (form == 1)
             return;
         if (form == 3)
             put(':');
-        number(minutes % 60, 2);
+        asciiNumber(minutes % 60, 2);
     }
 
     string text() const pure nothrow
@@ -690,6 +922,7 @@ private struct Parser
     ParsedField[24] parsed;
     size_t count;
     bool ambiguousYear;
+    DateNames names;
 
     void record(int field, long value) pure nothrow @nogc
     {
@@ -737,13 +970,13 @@ private struct Parser
         switch (letter)
         {
         case 'G':
-            return named(eras[], eraNames[], Calendar.ERA, 0);
+            return named(names.eras, names.longEras, Calendar.ERA, 0);
         case 'E':
-            return named(dayNames[], dayShort[], Calendar.DAY_OF_WEEK, 1);
+            return named(names.weekdays, names.shortWeekdays, Calendar.DAY_OF_WEEK, 1);
         case 'a':
-            return named(amPm[], null, Calendar.AM_PM, 0);
+            return named(names.ampms, null, Calendar.AM_PM, 0);
         default:
-            return named(monthNames[], monthShort[], Calendar.MONTH, 0);
+            return named(names.months, names.shortMonths, Calendar.MONTH, 0);
         }
     }
 

@@ -103,8 +103,16 @@ unittest
             continue;
         if (spec.language != "en" && spec.pattern == "EEE")
         {
-            // French day names: Flint refuses them (deviation) rather than print English.
-            assert(formatted(spec, 0).indexOf("English names only") > 0);
+            import flint.java.locale.all : registerAllLocales;
+            import flint.java.util.internal.locale.provider : registerLocaleTables;
+
+            // French day names: without registered locale data Java (java.base alone) and Flint print root's;
+            // with the complete set Flint refuses them (deviation) rather than print another language.
+            assert(formatted(spec, 0) == `"Thu"`);
+            registerAllLocales();
+            scope (exit)
+                registerLocaleTables(null);
+            assert(formatted(spec, 0).indexOf("root and English names only") > 0);
             ++refused;
             continue;
         }

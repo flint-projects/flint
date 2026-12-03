@@ -5,9 +5,9 @@
 
 `MessageFormat` supports Java's quoting (`''` for a quote, `'...'` for literal text, braces included) and the
 format elements `{n}`, `{n,number}` and `{n,number,integer}`; other element types format the argument as `{n}`
-does. An argument is formatted as Java does: a number with the locale's `NumberFormat` (grouping, at most three
-fraction digits, half-even rounding), a string as is, null as `null`, anything else by its `toString`. An index
-without an argument stays as `{n}`.
+does. An argument is formatted as Java does: a number with the locale's `NumberFormat` (its `DecimalFormat`
+pattern and symbols from the locale provider engine), a string as is, null as `null`, anything else by its
+`toString`. An index without an argument stays as `{n}`.
 +/
 module flint.java.text;
 
@@ -18,107 +18,248 @@ public import flint.java.text.simpledateformat : DateFormat, ParseException, Par
 
 @safe:
 
-/// Java's `NumberFormat.getInstance(locale)` and `getIntegerInstance(locale)`, for the separators of common locales.
+/++
+Java's `NumberFormat.getInstance(locale)` and `getIntegerInstance(locale)`: the `DecimalFormat` of the locale's
+decimal pattern (`NumberPatterns[0]`) and `DecimalFormatSymbols`, as `NumberFormatProviderImpl` makes it, read
+from the locale provider engine (flint:java-locale) with the locale's `nu` numbering system, else its `rg` region
+override. It formats as `DecimalFormat.format(long)` and `format(double)` do: the grouping size, the minimum
+integer and the fraction digits of the pattern, half-even rounding of the double's shortest decimal digits, the
+locale's separators and digits, its minus text in the negative affix, its NaN and infinity texts.
+
+Root and English, and without a registered data set every locale java.base serves from them, read no table
+(`formatCommonData`); other locales read the tables of the registered set (D-JDK-12). A numbering system whose
+digits lie outside the Basic Multilingual Plane, which Java writes as lone UTF-16 surrogates, throws
+`UnsupportedOperationException`.
++/
 struct NumberFormat
 {
-    private string groupingSeparator = ",";
-    private string decimalSeparator = ".";
-    private int maximumFractionDigits = 3;
+    import flint.java.text.internal.decimalfixed : DecimalFixedPattern;
+    import flint.java.text.internal.decimalformatsymbols : DecimalSymbolData;
 
-    /// The general-purpose format of `locale`: grouping, at most three fraction digits.
-    static NumberFormat getInstance(const Locale locale = Locale.getDefault()) pure nothrow
+    private DecimalSymbolData symbols;
+    private DecimalFixedPattern pattern;
+
+    /// The general-purpose format of `locale`.
+    static NumberFormat getInstance(const Locale locale = Locale.getDefault())
     {
-        NumberFormat format;
-        switch (locale.getLanguage())
-        {
-        case "de", "es", "it", "nl", "pt", "da", "id", "tr":
-            format.groupingSeparator = ".";
-            format.decimalSeparator = ",";
-            break;
-        case "fr":
-            format.groupingSeparator = " ";
-            format.decimalSeparator = ",";
-            break;
-        case "ru", "pl", "cs", "sv", "fi", "nb", "uk":
-            format.groupingSeparator = " ";
-            format.decimalSeparator = ",";
-            break;
-        default:
-            break;
-        }
-        return format;
+        return forLocale(locale, false);
     }
 
     /// The integer format of `locale`: no fraction digits, rounding half-even.
-    static NumberFormat getIntegerInstance(const Locale locale = Locale.getDefault()) pure nothrow
+    static NumberFormat getIntegerInstance(const Locale locale = Locale.getDefault())
     {
-        auto format = getInstance(locale);
-        format.maximumFractionDigits = 0;
+        return forLocale(locale, true);
+    }
+
+    // NumberFormatProviderImpl.getInstance(locale, NUMBERSTYLE or INTEGERSTYLE).
+    private static NumberFormat forLocale(const Locale locale, bool integer)
+    {
+        import flint.java.text.internal.decimalformatsymbols : bodySymbolsEncodable;
+        import flint.java.util.internal.locale.provider : LocaleId, decimalFormatSymbolsData,
+            numberPatterns, regionOverride;
+
+        const nu = locale.getUnicodeLocaleType("nu");
+        const system = nu.isNull ? null : nu.get;
+        char[2] buffer;
+        const(char)[] region;
+        if (system is null)
+        {
+            const rg = locale.getUnicodeLocaleType("rg");
+            region = rg.isNull ? null : regionOverride(rg.get, buffer);
+        }
+        scope id = LocaleId.of(locale);
+        if (region !is null)
+            id.region = region;
+        NumberFormat format;
+        const elements = decimalFormatSymbolsData(id, system);
+        const patterns = numberPatterns(id, system);
+        assert(elements.length >= 11 && patterns.length >= 1, "NumberElements, NumberPatterns");
+        format.symbols.decimalSeparator = firstUnit(elements[0]);
+        format.symbols.groupingSeparator = firstUnit(elements[1]);
+        format.symbols.zeroDigit = firstUnit(elements[4]);
+        format.symbols.infinity = elements[9];
+        format.symbols.nan = elements[10];
+        if (!bodySymbolsEncodable(format.symbols))
+        {
+            import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+
+            throw new UnsupportedOperationException("The digits of " ~ locale.toString()
+                    ~ " lie outside the Basic Multilingual Plane, which Java writes as lone surrogates");
+        }
+        format.applyPattern(patterns[0], elements[6]);
+        if (integer)
+        {
+            format.pattern.setMaximumFractionDigits(0);
+            format.pattern.decimalSeparatorAlwaysShown = false;
+        }
         return format;
     }
 
-    /// `value` with grouping.
+    /// `value` as `DecimalFormat.format(long)` writes it.
     string format(long value) const pure nothrow
     {
-        const negative = value < 0;
-        ulong magnitude = negative ? -cast(ulong) value : value;
-        return (negative ? "-" : "") ~ grouped(magnitude);
+        import flint.java.text.internal.decimalfixed : renderDecimalLong;
+
+        char[64] stack = void;
+        const required = renderDecimalLong(value, pattern, symbols, stack[]);
+        if (required <= stack.length)
+            return stack[0 .. required].idup;
+        auto heap = new char[](required);
+        renderDecimalLong(value, pattern, symbols, heap);
+        return heap.idup;
     }
 
-    /// `value` with grouping and at most `maximumFractionDigits` fraction digits (half-even).
+    /// `value` as `DecimalFormat.format(double)` writes it.
     string format(double value) const pure nothrow
     {
-        if (value != value)
-            return "NaN";
-        if (value == double.infinity || value == -double.infinity)
-            return value < 0 ? "-∞" : "∞";
-        const negative = value < 0;
-        const magnitude = negative ? -value : value;
-        ulong scale = 1;
-        foreach (_; 0 .. maximumFractionDigits)
-            scale *= 10;
-        const scaled = magnitude * scale;
-        ulong units = cast(ulong) scaled;
-        const remainder = scaled - units;
-        if (remainder > 0.5 || (remainder == 0.5 && (units & 1)))
-            units++;
-        const whole = units / scale;
-        ulong fraction = units % scale;
-        string text = grouped(whole);
-        if (fraction)
+        import flint.java.text.internal.decimalfixedbinary : tryRenderDecimalDouble;
+
+        union Bits
         {
-            char[] digits;
-            foreach (_; 0 .. maximumFractionDigits)
-            {
-                digits = cast(char)('0' + fraction % 10) ~ digits;
-                fraction /= 10;
-            }
-            size_t end = digits.length;
-            while (end > 0 && digits[end - 1] == '0')
-                end--;
-            text ~= decimalSeparator ~ digits[0 .. end].idup;
+            double value;
+            ulong bits;
         }
-        return (negative && text != "0" ? "-" : "") ~ text;
+
+        Bits number;
+        number.value = value;
+        char[64] stack = void;
+        size_t required;
+        if (!tryRenderDecimalDouble(number.bits, pattern, symbols, stack[], required))
+            return "0";
+        if (required <= stack.length)
+            return stack[0 .. required].idup;
+        auto heap = new char[](required);
+        tryRenderDecimalDouble(number.bits, pattern, symbols, heap, required);
+        return heap.idup;
     }
 
-    private string grouped(ulong value) const pure nothrow
+    // DecimalFormat.applyPattern for the decimal patterns of the locale data: a prefix, the digits ('#', '0', ','
+    // and '.'), a suffix, and an optional negative subpattern whose affixes replace the default (the minus text
+    // before the positive prefix). A '-' in an affix is the locale's minus text.
+    private void applyPattern(string text, string minusText) pure nothrow
     {
-        char[20] digits;
-        size_t n;
-        do
+        size_t separator = text.length;
+        foreach (i, c; text)
+            if (c == ';')
+            {
+                separator = i;
+                break;
+            }
+        string positiveSuffix;
+        const positivePrefix = parsePositive(text[0 .. separator], minusText, positiveSuffix);
+        pattern.positive.prefix = positivePrefix;
+        pattern.positive.suffix = positiveSuffix;
+        if (separator == text.length)
         {
-            digits[n++] = cast(char)('0' + value % 10);
-            value /= 10;
+            pattern.negative.prefix = minusText ~ positivePrefix;
+            pattern.negative.suffix = positiveSuffix;
+            return;
         }
-        while (value);
+        string suffix;
+        pattern.negative.prefix = affixes(text[separator + 1 .. $], minusText, suffix);
+        pattern.negative.suffix = suffix;
+    }
+
+    private string parsePositive(string text, string minusText, out string suffix) pure nothrow
+    {
+        size_t start;
+        while (start < text.length && !isPatternDigit(text[start]))
+            ++start;
+        size_t end = start;
+        while (end < text.length && isPatternDigit(text[end]))
+            ++end;
+        const digits = text[start .. end];
+        uint integerZeros;
+        uint sinceGrouping;
+        bool grouped;
+        bool fraction;
+        uint fractionDigits;
+        uint fractionZeros;
+        foreach (c; digits)
+        {
+            if (c == '.')
+                fraction = true;
+            else if (c == ',')
+            {
+                grouped = true;
+                sinceGrouping = 0;
+            }
+            else if (fraction)
+            {
+                ++fractionDigits;
+                fractionZeros += c == '0';
+            }
+            else
+            {
+                ++sinceGrouping;
+                integerZeros += c == '0';
+            }
+        }
+        pattern.groupingSize = grouped ? sinceGrouping : 0;
+        pattern.minimumIntegerDigits = integerZeros;
+        pattern.maximumFractionDigits = fractionDigits;
+        pattern.minimumFractionDigits = fractionZeros;
+        suffix = expand(text[end .. $], minusText);
+        return expand(text[0 .. start], minusText);
+    }
+
+    // The prefix and suffix of a negative subpattern; its digits are the positive one's.
+    private static string affixes(string text, string minusText, out string suffix) pure nothrow
+    {
+        size_t start;
+        while (start < text.length && !isPatternDigit(text[start]))
+            ++start;
+        size_t end = start;
+        while (end < text.length && isPatternDigit(text[end]))
+            ++end;
+        suffix = expand(text[end .. $], minusText);
+        return expand(text[0 .. start], minusText);
+    }
+
+    private static string expand(string affix, string minusText) pure nothrow
+    {
         string result;
-        foreach_reverse (i; 0 .. n)
-        {
-            result ~= digits[i];
-            if (i && i % 3 == 0)
-                result ~= groupingSeparator;
-        }
+        foreach (c; affix)
+            if (c == '-')
+                result ~= minusText;
+            else
+                result ~= c;
         return result;
+    }
+
+    private static bool isPatternDigit(char c) pure nothrow @nogc
+    {
+        return c == '#' || c == '0' || c == ',' || c == '.';
+    }
+
+    // Java's String.charAt(0): the first UTF-16 unit.
+    private static wchar firstUnit(string text) pure nothrow @nogc
+    {
+        if (!text.length)
+            return wchar.init;
+        const lead = text[0];
+        if (lead < 0x80)
+            return lead;
+        uint point;
+        size_t width;
+        if ((lead & 0xE0) == 0xC0)
+        {
+            point = lead & 0x1F;
+            width = 2;
+        }
+        else if ((lead & 0xF0) == 0xE0)
+        {
+            point = lead & 0x0F;
+            width = 3;
+        }
+        else
+        {
+            point = lead & 0x07;
+            width = 4;
+        }
+        foreach (c; text[1 .. width < text.length ? width : text.length])
+            point = (point << 6) | (c & 0x3F);
+        return point > 0xFFFF ? cast(wchar)(0xD800 + ((point - 0x10000) >> 10)) : cast(wchar) point;
     }
 }
 
