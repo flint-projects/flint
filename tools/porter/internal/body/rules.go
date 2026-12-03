@@ -38,4 +38,5 @@ const (
 	B31 = "B31" // arrays: a[i] and stores through flint.java.internal.arrays.checkIndex, new T[n], initializers, clone
 	B32 = "B32" // a String or array compared with null: `is null` on the D slice (R26)
 	B21 = "B21" // String.isEmpty() and String.equals(String) on a String variable (R26 for a null receiver)
+	B33 = "B33" // a static final field's constant initializer (JLS 15.29) as a D enum; no floating-point arithmetic
 )

@@ -69,26 +69,33 @@ type local struct {
 }
 
 type translator struct {
-	env      Env
-	member   Member
-	lines    []string
-	depth    int
-	scopes   []map[string]*local
-	used     map[string]bool // D local names in use in the whole body (D forbids shadowing)
-	rules    map[string]bool
-	attrs    Attrs
-	refs     map[string]bool
-	adapted  map[string]bool
-	loops    int
-	receiver bool
-	stmt     stmtState
-	noHoist  bool
-	cond     int // depth of conditionally evaluated operands (&&, ||, ?:)
-	chained  int
-	nonNull  map[string]bool
-	missing  map[string]bool // D locals known non-null (a binding after if (!(x instanceof T t)) return ...)
-	breaks   int             // switch nesting, where a bare break leaves the switch
+	env        Env
+	member     Member
+	lines      []string
+	depth      int
+	scopes     []map[string]*local
+	used       map[string]bool // D local names in use in the whole body (D forbids shadowing)
+	rules      map[string]bool
+	attrs      Attrs
+	refs       map[string]bool
+	adapted    map[string]bool
+	loops      int
+	receiver   bool
+	stmt       stmtState
+	noHoist    bool
+	cond       int // depth of conditionally evaluated operands (&&, ||, ?:)
+	chained    int
+	nonNull    map[string]bool
+	missing    map[string]bool // D locals known non-null (a binding after if (!(x instanceof T t)) return ...)
+	breaks     int             // switch nesting, where a bare break leaves the switch
+	inConstant bool            // a constant initializer (B33): no floating-point arithmetic
 }
+
+func sortRules(rules []string) {
+	sort.Slice(rules, func(i, j int) bool { return ruleLess(rules[i], rules[j]) })
+}
+
+func sortStrings(s []string) { sort.Strings(s) }
 
 // Translate translates one body. A *Refusal names the first form without a rule.
 func Translate(env Env, ast *Node, m Member) (res *Result, err error) {

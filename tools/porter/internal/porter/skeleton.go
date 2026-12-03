@@ -502,6 +502,7 @@ type fieldMember struct {
 type pendingEntry struct{ element, reason string }
 
 func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMember, []pendingEntry, bool, error) {
+	constants := ctx.u.Bodies.constantInitializers(ctx, names)
 	var lines []string
 	var members []fieldMember
 	var pending []pendingEntry
@@ -521,7 +522,8 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 					if !(ctx.javaInterface || has(modifiers, "final")) {
 						return Unsupportedf("mutable static state")
 					}
-					if str(d.Value) == "" || !Literal.MatchString(py.Strip(*d.Value)) {
+					translated, ok := constants[element] // B33: a constant expression the body forms translate
+					if !ok && (str(d.Value) == "" || !Literal.MatchString(py.Strip(*d.Value))) {
 						return Unsupportedf("a constant whose initializer is not a literal")
 					}
 					rules := Rules{}
@@ -530,9 +532,11 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 						return err
 					}
 					visibility := visibilityOf(modifiers, ctx.javaInterface)
-					value, err := LiteralText(*d.Value, "a constant")
-					if err != nil {
-						return err
+					value := translated
+					if !ok {
+						if value, err = LiteralText(*d.Value, "a constant"); err != nil {
+							return err
+						}
 					}
 					var parts []string
 					if visibility != "public" {
