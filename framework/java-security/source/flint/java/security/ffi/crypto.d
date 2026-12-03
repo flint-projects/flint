@@ -53,45 +53,45 @@ private struct CipherHandle;
 private struct PkeyHandle;
 private struct SignHandle;
 
-extern (C) private @system
+extern (C) private
 {
-    int flint_java_mac_open(const(char)*, size_t, MacHandle**, size_t*);
-    int flint_java_mac_init(MacHandle*, const(ubyte)*, size_t);
-    int flint_java_mac_update(MacHandle*, const(ubyte)*, size_t);
-    int flint_java_mac_finish(MacHandle*, ubyte*, size_t);
-    int flint_java_mac_reset(MacHandle*);
-    int flint_java_mac_copy(const(MacHandle)*, MacHandle**);
-    void flint_java_mac_close(MacHandle*);
+    int flint_java_mac_open(const(char)*, size_t, MacHandle**, size_t*) @system;
+    int flint_java_mac_init(MacHandle*, const(ubyte)*, size_t) @system;
+    int flint_java_mac_update(MacHandle*, const(ubyte)*, size_t) @system;
+    int flint_java_mac_finish(MacHandle*, ubyte*, size_t) @system;
+    int flint_java_mac_reset(MacHandle*) @system;
+    int flint_java_mac_copy(const(MacHandle)*, MacHandle**) @system;
+    void flint_java_mac_close(MacHandle*) @system;
     int flint_java_pbkdf2(const(char)*, size_t, const(ubyte)*, size_t, const(ubyte)*, size_t,
-            ulong, ubyte*, size_t);
-    int flint_java_cipher_open(CipherHandle**);
+            ulong, ubyte*, size_t) @system;
+    int flint_java_cipher_open(CipherHandle**) @system;
     int flint_java_cipher_start(CipherHandle*, const(char)*, size_t, int, const(ubyte)*, size_t,
-            const(ubyte)*, size_t, int);
-    int flint_java_cipher_aad(CipherHandle*, const(ubyte)*, size_t);
-    int flint_java_cipher_update(CipherHandle*, const(ubyte)*, size_t, ubyte*, size_t, size_t*);
-    int flint_java_cipher_finish(CipherHandle*, ubyte*, size_t, size_t*);
-    int flint_java_cipher_get_tag(CipherHandle*, ubyte*, size_t);
-    int flint_java_cipher_set_tag(CipherHandle*, const(ubyte)*, size_t);
-    void flint_java_cipher_close(CipherHandle*);
-    int flint_java_pkey_generate(const(char)*, size_t, uint, const(char)*, size_t, PkeyHandle**);
-    int flint_java_pkey_from_public(const(ubyte)*, size_t, PkeyHandle**);
-    int flint_java_pkey_from_private(const(ubyte)*, size_t, PkeyHandle**);
-    int flint_java_pkey_public_der(const(PkeyHandle)*, ubyte*, size_t, size_t*);
-    int flint_java_pkey_private_der(const(PkeyHandle)*, ubyte*, size_t, size_t*);
-    int flint_java_pkey_type(const(PkeyHandle)*);
-    int flint_java_pkey_bits(const(PkeyHandle)*);
-    void flint_java_pkey_free(PkeyHandle*);
+            const(ubyte)*, size_t, int) @system;
+    int flint_java_cipher_aad(CipherHandle*, const(ubyte)*, size_t) @system;
+    int flint_java_cipher_update(CipherHandle*, const(ubyte)*, size_t, ubyte*, size_t, size_t*) @system;
+    int flint_java_cipher_finish(CipherHandle*, ubyte*, size_t, size_t*) @system;
+    int flint_java_cipher_get_tag(CipherHandle*, ubyte*, size_t) @system;
+    int flint_java_cipher_set_tag(CipherHandle*, const(ubyte)*, size_t) @system;
+    void flint_java_cipher_close(CipherHandle*) @system;
+    int flint_java_pkey_generate(const(char)*, size_t, uint, const(char)*, size_t, PkeyHandle**) @system;
+    int flint_java_pkey_from_public(const(ubyte)*, size_t, PkeyHandle**) @system;
+    int flint_java_pkey_from_private(const(ubyte)*, size_t, PkeyHandle**) @system;
+    int flint_java_pkey_public_der(const(PkeyHandle)*, ubyte*, size_t, size_t*) @system;
+    int flint_java_pkey_private_der(const(PkeyHandle)*, ubyte*, size_t, size_t*) @system;
+    int flint_java_pkey_type(const(PkeyHandle)*) @system;
+    int flint_java_pkey_bits(const(PkeyHandle)*) @system;
+    void flint_java_pkey_free(PkeyHandle*) @system;
     int flint_java_sign_open(const(PkeyHandle)*, int, const(char)*, size_t, int, int,
-            const(char)*, size_t, int, SignHandle**);
-    int flint_java_sign_update(SignHandle*, const(ubyte)*, size_t);
-    int flint_java_sign_size(const(SignHandle)*, size_t*);
-    int flint_java_sign_finish(SignHandle*, ubyte*, size_t, size_t*);
-    int flint_java_verify_finish(SignHandle*, const(ubyte)*, size_t);
-    void flint_java_sign_close(SignHandle*);
-    int flint_java_pkey_derive(const(PkeyHandle)*, const(PkeyHandle)*, ubyte*, size_t, size_t*);
+            const(char)*, size_t, int, SignHandle**) @system;
+    int flint_java_sign_update(SignHandle*, const(ubyte)*, size_t) @system;
+    int flint_java_sign_size(const(SignHandle)*, size_t*) @system;
+    int flint_java_sign_finish(SignHandle*, ubyte*, size_t, size_t*) @system;
+    int flint_java_verify_finish(SignHandle*, const(ubyte)*, size_t) @system;
+    void flint_java_sign_close(SignHandle*) @system;
+    int flint_java_pkey_derive(const(PkeyHandle)*, const(PkeyHandle)*, ubyte*, size_t, size_t*) @system;
     int flint_java_rsa_crypt(const(PkeyHandle)*, int, int, const(char)*, size_t, const(char)*,
-            size_t, const(ubyte)*, size_t, const(ubyte)*, size_t, ubyte*, size_t, size_t*);
-    int flint_java_rsa_size(const(PkeyHandle)*, size_t*);
+            size_t, const(ubyte)*, size_t, const(ubyte)*, size_t, ubyte*, size_t, size_t*) @system;
+    int flint_java_rsa_size(const(PkeyHandle)*, size_t*) @system;
 }
 
 version (FlintNativeOpenssl)
