@@ -109,11 +109,11 @@
     "template_instances": 3
   },
   "flint.javax.net.ssl.keymanagerfactory": {
-    "incremental_linked_bytes": 11433,
+    "incremental_linked_bytes": 11937,
     "template_instances": 221
   },
   "flint.javax.net.ssl.sslcontext": {
-    "incremental_linked_bytes": 11398,
+    "incremental_linked_bytes": 11905,
     "template_instances": 130
   },
   "flint.javax.net.ssl.sslparameters": {
@@ -121,7 +121,7 @@
     "template_instances": 394
   },
   "flint.javax.net.ssl.trustmanagerfactory": {
-    "incremental_linked_bytes": 11433,
+    "incremental_linked_bytes": 11937,
     "template_instances": 221
   }
 }
