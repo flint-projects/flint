@@ -1,0 +1,25 @@
+name "java-concurrent-forkjoin"
+description "Java SE fork/join pools and tasks for Flint"
+license "GPL-2.0-only WITH Classpath-exception-2.0"
+targetType "library"
+sourcePaths "source"
+importPaths "source"
+dflags "-preview=dip1000"
+dependency "flint:arena" version="*"
+dependency "flint:conc" version="*"
+dependency "flint:java" version="*"
+dependency "flint:java-concurrent" version="*"
+dependency "flint:java-concurrent-exec" version="*"
+dependency "flint:java-concurrent-rejection" version="*"
+dependency "flint:java-concurrent-service" version="*"
+dependency "flint:java-concurrent-sync" version="*"
+dependency "flint:java-sys" version="*"
+
+configuration "library" {
+    targetType "library"
+}
+configuration "unittest" {
+    targetType "library"
+    sourcePaths "source" "tests"
+    importPaths "source" "tests"
+}

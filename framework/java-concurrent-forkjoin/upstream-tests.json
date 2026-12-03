@@ -1,0 +1,9 @@
+{
+  "classes": {},
+  "module": "java-concurrent-forkjoin",
+  "schema": "flint.upstream-tests/1",
+  "test_packages": [
+    ":java-concurrent-forkjoin"
+  ],
+  "upstream": "openjdk@21.0.13"
+}
