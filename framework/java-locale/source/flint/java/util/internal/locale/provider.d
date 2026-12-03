@@ -586,6 +586,13 @@ immutable(LocaleTables)* activeTables() nothrow @nogc
     return handle is null ? null : handle.sets[0].set;
 }
 
+/// Whether a registered data set (the complete set or a language partition) answers for `locale`; false when the
+/// java.base set does.
+bool answersFromRegisteredSet(scope const LocaleId locale) nothrow @nogc
+{
+    return registrationFor(locale).set !is null;
+}
+
 /// The registered set that answers for `locale`, or a null set for the java.base set.
 pragma(inline, false) private Registration registrationFor(scope const LocaleId locale) nothrow @nogc
 {

@@ -18,5 +18,9 @@
   "flint.java.util.localedisplay": {
     "incremental_linked_bytes": 157542,
     "template_instances": 239
+  },
+  "flint.java.locale.timezones": {
+    "incremental_linked_bytes": 70449,
+    "template_instances": 54
   }
 }
