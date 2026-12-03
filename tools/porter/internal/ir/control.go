@@ -50,6 +50,29 @@ func controlCode(cd code, decls Decls) {
 			c.list(m.Body)
 		}
 	}
+	dropLocalClasses(cd.member)
+}
+
+// dropLocalClasses keeps I3 when a local class is refused: the class's declarations leave the body with its
+// statement, so the body's other references to them (`new Local(...)`) would dangle. Such a body is reduced to its
+// first refusal, which the pending pass makes the member's (the first refusal in source order is unchanged).
+func dropLocalClasses(member *Node) {
+	if member.Body == nil || member.Body.K != "Block" {
+		return
+	}
+	local := false
+	Walk(member.Body, "", func(_ string, n *Node) bool {
+		if n.K == "Refused" && n.Form == "local class" {
+			local = true
+		}
+		return !local
+	})
+	if !local {
+		return
+	}
+	if first := FirstRefusal(member); first != nil {
+		member.Body.Stmts = []*Node{first}
+	}
 }
 
 type control struct {
