@@ -64,7 +64,8 @@
 // Modified by the Flint authors: the system clock reads flint.engine.aot.clock.nanoTimeAdjustment (os.clock); no InstantSource, SourceClock, serialization or shared UTC instance.
 module flint.java.time.clock;
 
-import flint.java.time : Duration, Instant, ZoneId, ZoneOffset;
+import flint.java.time : Duration, ZoneId, ZoneOffset;
+import flint.java.time : Instant;
 
 @safe:
 
