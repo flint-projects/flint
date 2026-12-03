@@ -1090,7 +1090,14 @@ func formatFitted(root string, lines []string) ([]string, error) {
 	if out, err = formatBody(root, split); err != nil || !tooLong(out) {
 		return out, err
 	}
-	return nil, body.Refuse("line layout", "dfmt leaves a line over %d columns", body.LineLimit)
+	long := ""
+	for _, l := range out {
+		if len(body.LongLines("        "+l)) > 0 {
+			long = strings.TrimSpace(l)
+			break
+		}
+	}
+	return nil, body.Refuse("line layout", "dfmt leaves a line over %d columns: %s", body.LineLimit, head(long, 60))
 }
 
 // tooLong reports whether a body laid out at a top-level class method's depth has a code line over the limit.
