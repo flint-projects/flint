@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-13",
+ "deviation": "`Locale.getDisplayName` of a locale with a Unicode `tz` extension type (such as `en-u-tz-usnyc`) throws `UnsupportedOperationException`. Java names the type through `TimeZoneNameUtility`, with the generic time-zone display name of the CLDR short ID (\"Eastern Time\"), or the type itself for an unknown ID.",
+ "reason": "The locale engine keeps no time-zone display names (jdk-port.md rule 4: they are a separate, large table set), and without them Flint cannot tell a known short ID from an unknown one, so any answer could be wrong. A typeless `tz` key needs no names and is displayed as Java displays it."
+}
