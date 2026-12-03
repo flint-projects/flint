@@ -150,37 +150,40 @@ private immutable ushort[1] datesBundleLocales = [0,];
 
 private immutable ushort[1] datesBundleParents = [65_535,];
 
-private immutable uint[2] datesBundleStarts = [0, 11,];
+private immutable uint[2] datesBundleStarts = [0, 15,];
 
 private immutable ushort[0] datesOmittedLocales = [];
 
 private immutable string datesKeyPool = joined(
         [
     "AmPmMarkersDatePatternsDateTimePatternCharsDateTimePatternsDayAbbreviationsDayNamesErasMonthAbbr",
-    "eviationsMonthNamesTimePatternslong.Eras"
+    "eviationsMonthNamesTimePatternsbuddhist.DatePatternsbuddhist.TimePatternsjapanese.DatePatternsja",
+    "panese.TimePatternslong.Eras"
 ]);
 
-private immutable uint[11] datesKeyRefs = [
-    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_521,
+private immutable uint[15] datesKeyRefs = [
+    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_533, 37_909, 43_285,
+    48_661, 54_025,
 ];
 
-private immutable ushort[11] datesEntryKeys = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,];
+private immutable ushort[15] datesEntryKeys = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,];
 
-private immutable uint[11] datesEntryValues = [
-    12, 3076, 4097, 4356, 5383, 5383, 7170, 7693, 7693, 11_012, 7170,
+private immutable uint[15] datesEntryValues = [
+    12, 3076, 4097, 4356, 5383, 5383, 7170, 7693, 7693, 11_012, 12_036, 11_012, 12_036, 11_012, 7170,
 ];
 
 private immutable string datesValuePool = joined(
         [
     "AMPMy MMMM d, EEEEy MMMM dy MMM dy-MM-ddGyMdkHmsSEDFwWahKzZ{1} {0}SunMonTueWedThuFriSatBCECEJanF",
-    "ebMarAprMayJunJulAugSepOctNovDecHH:mm:ss zzzzHH:mm:ss zHH:mm:ssHH:mm"
+    "ebMarAprMayJunJulAugSepOctNovDecHH:mm:ss zzzzHH:mm:ss zHH:mm:ssHH:mmGGGG y MMMM d, EEEEGGGG y MM",
+    "MM dGGGG y MMM dG y-MM-dd"
 ]);
 
-private immutable uint[47] datesValueRefs = [
+private immutable uint[51] datesValueRefs = [
     2, 514, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1038, 4616, 6663, 8455,
     10_259, 15_111, 15_111, 15_111, 15_111, 16_899, 17_667, 18_435, 19_203, 19_971, 20_739, 21_507,
     22_275, 23_042, 23_555, 24_323, 25_091, 25_859, 26_627, 27_395, 28_163, 28_931, 29_699,
-    30_467, 31_235, 32_003, 1024, 32_781, 36_106, 38_664, 40_709,
+    30_467, 31_235, 32_003, 1024, 32_781, 36_106, 38_664, 40_709, 42_003, 46_861, 50_188, 53_257,
 ];
 
 private immutable uint[0] datesSelfStarts = [];
@@ -404,39 +407,47 @@ private immutable ushort[1] compatDatesBundleLocales = [0,];
 
 private immutable ushort[1] compatDatesBundleParents = [65_535,];
 
-private immutable uint[2] compatDatesBundleStarts = [0, 11,];
+private immutable uint[2] compatDatesBundleStarts = [0, 17,];
 
 private immutable ushort[0] compatDatesOmittedLocales = [];
 
 private immutable string compatDatesKeyPool = joined(
         [
     "AmPmMarkersDatePatternsDateTimePatternCharsDateTimePatternsDayAbbreviationsDayNamesErasMonthAbbr",
-    "eviationsMonthNamesTimePatternsshort.Eras"
+    "eviationsMonthNamesTimePatternsbuddhist.DatePatternsbuddhist.DateTimePatternsbuddhist.TimePatter",
+    "nsjapanese.DatePatternsjapanese.DateTimePatternsjapanese.TimePatternsshort.Eras"
 ]);
 
-private immutable uint[11] compatDatesKeyRefs = [
-    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_522,
+private immutable uint[17] compatDatesKeyRefs = [
+    11, 2828, 5908, 11_024, 15_120, 19_208, 21_252, 22_290, 26_890, 29_452, 32_533, 37_913, 44_309,
+    49_685, 55_065, 61_461, 66_826,
 ];
 
-private immutable ushort[11] compatDatesEntryKeys = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,];
+private immutable ushort[17] compatDatesEntryKeys = [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+];
 
-private immutable uint[11] compatDatesEntryValues = [
-    2, 516, 1537, 1793, 2055, 3847, 5634, 6157, 9485, 12_804, 5634,
+private immutable uint[17] compatDatesEntryValues = [
+    2, 516, 1537, 1793, 2055, 3847, 5634, 6157, 9485, 12_804, 13_828, 14_849, 15_108, 16_132, 1793,
+    12_804, 5634,
 ];
 
 private immutable string compatDatesValuePool = joined(
         [
     "AMPMEEEE, MMMM d, yyyyMMMM d, yyyyMMM d, yyyyM/d/yyGyMdkHmsSEDFwWahKzZ{1} {0}SunMonTueWedThuFriS",
     "atSundayMondayTuesdayWednesdayThursdayFridaySaturdayBCADJanFebMarAprMayJunJulAugSepOctNovDecJanu",
-    "aryFebruaryMarchAprilJuneJulyAugustSeptemberOctoberNovemberDecemberh:mm:ss a zh:mm:ss ah:mm a"
+    "aryFebruaryMarchAprilJuneJulyAugustSeptemberOctoberNovemberDecemberh:mm:ss a zh:mm:ss ah:mm aEEE",
+    "E d MMMM G yyyyd MMMM yyyyd MMM yyyyd/M/yyyy{1}, {0}H:mm:ss zH:mm:ssH:mmGGGG yyyy MMMM d (EEEE)G",
+    "GGG yyyy MMMM dGGGG yyyy MMM dGy.MM.dd"
 ]);
 
-private immutable uint[54] compatDatesValueRefs = [
+private immutable uint[67] compatDatesValueRefs = [
     2, 514, 1042, 5644, 8715, 11_526, 13_075, 17_927, 19_715, 20_483, 21_251, 22_019, 22_787,
     23_555, 24_323, 25_094, 26_630, 28_167, 29_961, 32_264, 34_310, 35_848, 37_890, 38_402, 38_915,
     39_683, 40_451, 41_219, 41_987, 42_755, 43_523, 44_291, 45_059, 45_827, 46_595, 47_363,
     48_128, 48_135, 49_928, 51_973, 53_253, 41_987, 54_532, 55_556, 56_582, 58_121, 60_423, 62_216,
-    64_264, 48_128, 66_315, 66_315, 69_129, 71_430,
+    64_264, 48_128, 66_315, 66_315, 69_129, 71_430, 72_978, 77_579, 80_394, 82_952, 85_000,
+    87_049, 87_049, 89_351, 91_140, 92_183, 98_064, 102_159, 105_992,
 ];
 
 private immutable uint[0] compatDatesSelfStarts = [];
