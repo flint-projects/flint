@@ -365,6 +365,10 @@ func BeanWithImports(text, module string) string {
 		if importsName(module, symbol) || importsModuleRe(home).MatchString(module) {
 			continue
 		}
+		if leafResolver != nil && !strings.HasPrefix(home, "std.") {
+			// rule 1: the leaf that declares List (flint.java.util.list), not the package module that re-exports it
+			home = headPart(leafResolver.Resolve(home + "." + symbol))
+		}
 		lines = append(lines, "import "+home+" : "+symbol+";\n")
 	}
 	return strings.Join(lines, "") + text
