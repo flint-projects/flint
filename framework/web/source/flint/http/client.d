@@ -24,6 +24,10 @@
 module flint.http.client;
 
 import flint.java.io.closeable : Closeable;
+import std.typecons : Nullable;
+import flint.java.util.map : Map;
+import flint.engine.aot.any : Any;
+import flint.java.io.outputstream : OutputStream;
 import flint.http : HttpHeaders;
 import flint.http : HttpInputMessage;
 import flint.http : HttpMethod;
@@ -31,10 +35,6 @@ import flint.http : HttpOutputMessage;
 import flint.http : HttpRequest;
 import flint.http : HttpStatusCode;
 import flint.java.net : URI;
-import std.typecons : Nullable;
-import flint.java.util.map : Map;
-import flint.engine.aot.any : Any;
-import flint.java.io.outputstream : OutputStream;
 
 @safe:
 
@@ -69,11 +69,13 @@ abstract class AbstractClientHttpRequest : ClientHttpRequest
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.client.AbstractClientHttpRequestFactoryWrapper sha256:0a5b446f6570e9f6a3260e93d56050e1c7a86ab3b7aeea11ccd6c735b6d2056f
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.client.AbstractClientHttpRequestFactoryWrapper sha256:f621d0c1d242d458e843d6fbcbc75b16aefb346e6e2352ab513d9809103aac7b
 /// Abstract base class for `ClientHttpRequestFactory` implementations that decorate another delegate request factory.
 abstract class AbstractClientHttpRequestFactoryWrapper : ClientHttpRequestFactory
 {
     private ClientHttpRequestFactory requestFactory;
+
+    alias createRequest = ClientHttpRequestFactory.createRequest;
 
     @disable this();
 
