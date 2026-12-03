@@ -37,7 +37,7 @@ import flint.java.util.collection : Collection;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PKIXCertPathChecker sha256:b7463d0695478d1555df505a63a24db6638828689f3739c33d76b5b268467945
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PKIXCertPathChecker sha256:d86c406b1c22c7da291fe7d1489a63545079bc778c67e30b1dc0593d10430515
 /// An abstract class that performs one or more checks on an `X509Certificate`. A concrete implementation of the
 /// `PKIXCertPathChecker` class can be created to extend the PKIX certification path validation algorithm. For example,
 /// an implementation may check for and process a critical private extension of each certificate in a certification
@@ -62,6 +62,8 @@ import flint.java.util.collection : Collection;
 /// necessary locking. Multiple threads each manipulating separate objects need not synchronize.
 abstract class PKIXCertPathChecker : CertPathChecker
 {
+    alias check = CertPathChecker.check;
+
     /// Default constructor.
     protected this()
     {
