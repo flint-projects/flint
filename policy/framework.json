@@ -1048,6 +1048,7 @@
     "flint.java.util.concurrent.atomic.doubleadder",
     "flint.java.util.concurrent.atomic.internal.striped64",
     "flint.java.util.concurrent.atomic.longadder",
+    "flint.java.util.concurrent.blockingqueue",
     "flint.java.util.concurrent.brokenbarrierexception",
     "flint.java.util.concurrent.delayed",
     "flint.java.util.concurrent.locks.contracts"
