@@ -17,3 +17,12 @@ func TestTranslatedSpansCoverDeclarationAndBody(t *testing.T) {
 		t.Fatalf("span %+v", s)
 	}
 }
+
+func TestFieldsTakeJavaDefaultsWhereDInitDiffers(t *testing.T) {
+	for dtype, want := range map[string]string{"float": " = 0.0f", "double": " = 0.0", "wchar": " = 0", "int": "",
+		"bool": "", "string": "", "long": ""} {
+		if got := javaDefault(dtype); got != want {
+			t.Errorf("%s: got %q want %q", dtype, got, want)
+		}
+	}
+}

@@ -535,6 +535,9 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 						computed = true
 					}
 				}
+				if value == "" {
+					value = javaDefault(dtype)
+				}
 				visibility := visibilityOf(modifiers, false)
 				name := names[d.Name]
 				if (visibility == "public" || visibility == "protected") && has(modifiers, "final") {
@@ -954,4 +957,19 @@ func cachedRe(pattern string) *regexp.Regexp {
 	re := py.Re(pattern)
 	reCache.Store(pattern, re)
 	return re
+}
+
+// javaDefault is the initializer that gives a field Java's default value where D's .init differs: floating point is
+// NaN and wchar is 0xFFFF in D, 0 in Java (JLS 4.12.5). Other types' .init already match (0, false, null), except
+// D enums and structs, which Java would default to null and D can't.
+func javaDefault(dtype string) string {
+	switch dtype {
+	case "float":
+		return " = 0.0f"
+	case "double":
+		return " = 0.0"
+	case "wchar":
+		return " = 0"
+	}
+	return ""
 }
