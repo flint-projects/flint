@@ -602,15 +602,26 @@ func (p *Porter) replayOf(info *oracleInfo, g *body.Golden) (*replayText, error)
 		b.nullR26[info.element] = true
 		b.mu.Unlock()
 	}
-	text, err := body.DReplay(info.element, target, info.params, info.returns, g.Cases, exception)
-	if err != nil {
-		return nil, err
-	}
-	if text, err = formatTop(p.U.Root, text); err != nil {
-		return nil, err
+	var text string
+	for _, spread := range []bool{false, true} {
+		// the compact form first; where dfmt leaves a line over 120 columns, every long case spread into locals
+		target.Spread = spread
+		imports = nil
+		replay, err := body.DReplay(info.element, target, info.params, info.returns, g.Cases, exception)
+		if err != nil {
+			return nil, err
+		}
+		if text, err = formatTop(p.U.Root, replay); err != nil {
+			return nil, err
+		}
+		if len(body.LongLines(text)) == 0 {
+			break
+		}
 	}
 	if long := body.LongLines(text); len(long) > 0 {
-		return nil, fmt.Errorf("dfmt leaves replay line %d over %d columns", long[0], body.LineLimit)
+		line := strings.TrimSpace(strings.Split(text, "\n")[long[0]-1])
+		return nil, fmt.Errorf("dfmt leaves replay line %d over %d columns (%s)", long[0], body.LineLimit,
+			head(line, 70))
 	}
 	return &replayText{text: text, imports: imports}, nil
 }
@@ -805,6 +816,10 @@ func (p *Porter) javaOnce(calls []body.OracleBody, opens []string, dir string) (
 
 // parseJava reads the driver's lines into out (complete bodies only) and why; it returns the bodies whose run
 // finished, with or without cases.
+// vmLimits are the Throwables Temurin raises from its own limits (heap, stack) rather than from Java semantics: a
+// case that ends in one is not a behaviour to replay.
+var vmLimits = map[string]bool{"java.lang.OutOfMemoryError": true, "java.lang.StackOverflowError": true}
+
 func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]body.Case, why map[string]string,
 	log func(string)) map[string]bool {
 	cases := map[string][]body.Case{}
@@ -830,7 +845,10 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			bad[el] = true
 			continue
 		}
-		if parts[2] == "S" { // a sampled object could not be built on Temurin: the case is left out
+		if parts[2] == "S" || (parts[2] == "E" && vmLimits[parts[3]]) {
+			// a sampled object could not be built on Temurin, or the outcome is the JVM's own limit (an
+			// OutOfMemoryError for `new int[Integer.MAX_VALUE]`, which D may allocate or abort on): the case is
+			// left out
 			skipped[el]++
 			continue
 		}

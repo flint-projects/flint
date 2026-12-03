@@ -782,6 +782,9 @@ type ReplayTarget struct {
 	ObserverTypes    []JType
 	// Names spell the reference parameter types in the replay's module (Java type id -> D type), for typed nulls.
 	Names map[string]string
+	// Spread writes each case that doesn't fit one line with every argument and expected value in a local of its
+	// own (long strings built piece by piece), for a replay whose compact form dfmt leaves over 120 columns.
+	Spread bool
 }
 
 // NullStrings counts the cases that pass a null String (as a receiver constructor's or the body's argument): R26
@@ -870,7 +873,7 @@ func dArgs(in []Value, types []JType, names map[string]string) ([]string, error)
 }
 
 // expect writes the assertion that a call yields a canonical value. When the one-line assertion would pass the
-// 120-column limit (dfmt can't wrap `assert(typeid(collectException(...)) is typeid(X))` or a long `== "..."` on
+// 120-column limit (dfmt can't wrap `assert(threw!X(collectException(...)))` or a long `== "..."` on
 // its own), the call is bound to a local first and long string literals are split with `~`, a layout dfmt wraps
 // (layout.go).
 func expect(b *strings.Builder, indent, invoke, r string, returns JType,
@@ -901,8 +904,8 @@ func expectation(invoke, r string, returns JType, exception func(string) (string
 		if err != nil {
 			return "", nil, err
 		}
-		return fmt.Sprintf("assert(typeid(collectException(%s)) is typeid(%s));", invoke, d),
-			[]string{"auto thrown = collectException(" + invoke + ");", "assert(typeid(thrown) is typeid(" + d + "));"},
+		return fmt.Sprintf("assert(threw!%s(collectException(%s)));", d, invoke),
+			[]string{"auto thrown = collectException(" + invoke + ");", "assert(threw!" + d + "(thrown));"},
 			nil
 	case returns.Kind == Void:
 		return invoke + ";", nil, nil
@@ -961,7 +964,10 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		b.WriteString("    import std.math : isIdentical, isNaN;\n\n")
 	}
 	if thrown {
-		b.WriteString("    import std.exception : collectException;\n\n")
+		// threw: the exact class Java threw; a body that throws nothing fails its assertion instead of crashing the
+		// runner on typeid(null) (Signature.isSpi(null), which Java rejects with NullPointerException)
+		b.WriteString("    import std.exception : collectException;\n\n" +
+			"    static bool threw(E)(Exception e)\n    {\n        return e !is null && typeid(e) is typeid(E);\n    }\n\n")
 	}
 	b.WriteString(target.Setup)
 	if n, _ := NullStrings(cases, params, target.CtorParams); n > 0 {
@@ -988,6 +994,19 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			invoke = receiver + "." + target.Call + "(" + strings.Join(args, ", ") + ")"
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
+		}
+		if target.Spread {
+			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names)
+			if err != nil {
+				return "", err
+			}
+			done, err := spreadCase(&b, c, args, cargs, target, returns, invoke, exception)
+			if err != nil {
+				return "", err
+			}
+			if done {
+				continue
+			}
 		}
 		if target.New != "" && target.Call == "" && c.Throws == "" {
 			if len(c.Observed) != len(target.Observers) {
@@ -1020,7 +1039,8 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		if err != nil {
 			return "", err
 		}
-		if receiver == "" || fitsLine("    ", line) {
+		// a receiver made outside the assertion must not throw: only a case that returns hoists it
+		if receiver == "" || fitsLine("    ", line) || strings.HasPrefix(r, "!") {
 			if err := expect(&b, "    ", invoke, r, returns, exception); err != nil {
 				return "", err
 			}
@@ -1037,6 +1057,124 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	b.WriteString("}")
 	return b.String(), nil
 }
+
+// spreadCase writes a case as a block whose arguments and expected values are locals, when its compact form
+// doesn't fit one line; it reports whether it wrote the case.
+func spreadCase(b *strings.Builder, c Case, args, cargs []string, target ReplayTarget, returns JType, invoke string,
+	exception func(string) (string, error)) (bool, error) {
+	ctorBody := target.New != "" && target.Call == ""
+	const in = "        "
+	fits := true
+	switch {
+	case ctorBody && c.Throws == "":
+		fits = fitsLine(in, "auto made = "+invoke+";")
+		for i, o := range c.Observed {
+			if i < len(target.Observers) {
+				line, _, err := expectation("made."+target.Observers[i]+"()", o, target.ObserverTypes[i], exception)
+				fits = fits && err == nil && fitsLine(in, line)
+			}
+		}
+	case c.Throws != "":
+		line, _, err := expectation(invoke, "!"+c.Throws, returns, exception)
+		fits = err == nil && fitsLine("    ", line)
+	case c.Result != nil:
+		line, _, err := expectation(invoke, *c.Result, returns, exception)
+		fits = err == nil && fitsLine("    ", line)
+	}
+	if fits {
+		return false, nil // the compact form
+	}
+	var lines []string
+	local := func(name, value string) string {
+		if strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`) && len(value) > spreadWidth {
+			pieces := splitLiteral(value, spreadWidth)
+			lines = append(lines, "string "+name+" = "+pieces[0]+";")
+			for _, p := range pieces[1:] {
+				lines = append(lines, name+" ~= "+p+";")
+			}
+			return name
+		}
+		lines = append(lines, "auto "+name+" = "+value+";")
+		return name
+	}
+	cnames := make([]string, len(cargs))
+	for i, a := range cargs {
+		cnames[i] = local(fmt.Sprintf("c%d", i+1), a)
+	}
+	anames := make([]string, len(args))
+	for i, a := range args {
+		anames[i] = local(fmt.Sprintf("a%d", i+1), a)
+	}
+	// want is the expected value through a local when it is a long string
+	want := func(r string, t JType, got, name string) (string, error) {
+		if !strings.HasPrefix(r, "!") && r != "null" && t.Kind == Str {
+			d, err := DValue(r, t)
+			if err != nil {
+				return "", err
+			}
+			if len(d) > spreadWidth {
+				return "assert(" + got + " == " + local(name, d) + ");", nil
+			}
+		}
+		line, _, err := expectation(got, r, t, exception)
+		return line, err
+	}
+	switch {
+	case ctorBody && c.Throws == "":
+		lines = append(lines, "auto made = new "+target.New+"("+strings.Join(anames, ", ")+");")
+		for i, o := range c.Observed {
+			if i >= len(target.Observers) {
+				return false, fmt.Errorf("observations do not match the observers")
+			}
+			lines = append(lines, "auto got"+fmt.Sprint(i+1)+" = made."+target.Observers[i]+"();")
+			line, err := want(o, target.ObserverTypes[i], fmt.Sprintf("got%d", i+1), fmt.Sprintf("want%d", i+1))
+			if err != nil {
+				return false, err
+			}
+			lines = append(lines, line)
+		}
+	default:
+		call := target.Call + "(" + strings.Join(anames, ", ") + ")"
+		switch {
+		case ctorBody:
+			call = "new " + target.New + "(" + strings.Join(anames, ", ") + ")"
+		case target.New != "" && c.Throws != "":
+			call = "new " + target.New + "(" + strings.Join(cnames, ", ") + ")." + call
+		case target.New != "":
+			lines = append(lines, "auto receiver = new "+target.New+"("+strings.Join(cnames, ", ")+");")
+			call = "receiver." + call
+		}
+		switch {
+		case c.Throws != "":
+			d, err := exception(c.Throws)
+			if err != nil {
+				return false, err
+			}
+			lines = append(lines, "auto thrown = collectException("+call+");",
+				"assert(threw!"+d+"(thrown));")
+		case c.Result == nil:
+			return false, fmt.Errorf("a case with neither result nor exception")
+		case returns.Kind == Void:
+			lines = append(lines, call+";")
+		default:
+			lines = append(lines, "auto got = "+call+";")
+			line, err := want(*c.Result, returns, "got", "want")
+			if err != nil {
+				return false, err
+			}
+			lines = append(lines, line)
+		}
+	}
+	b.WriteString("    {\n")
+	for _, l := range lines {
+		b.WriteString(in + SplitLongStrings(l, spreadWidth) + "\n")
+	}
+	b.WriteString("    }\n")
+	return true, nil
+}
+
+// spreadWidth is the longest string literal piece of a spread case, quotes included.
+const spreadWidth = 40
 
 func poolKey(t JType) string {
 	if t.Kind == Str {
