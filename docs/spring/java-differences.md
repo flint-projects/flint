@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,517 | 1,828 | 1,086 | 2,000 | 10,076 |
+| framework | openjdk@21.0.13 | 4,555 | 1,843 | 1,086 | 2,000 | 10,023 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -288,7 +288,14 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.io.StringWriter#flush()` | `flint.java.io.stringwriter.StringWriter.flush` | Inherits the no-op flush, preserving the stored text. |
 | framework | `java.lang.IllegalArgumentException#<init>(Throwable)` | `flint.java.lang.runtimeexception.IllegalArgumentException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.IllegalStateException#<init>(Throwable)` | `flint.java.lang.runtimeexception.IllegalStateException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
+| framework | `java.lang.Process#destroy()` | `flint.java.lang.process.Process.destroy` | SIGTERM through the pidfd unless the child was reaped, then the three streams close, as Java's ProcessImpl. |
+| framework | `java.lang.ProcessBuilder#environment()` | `flint.java.lang.processbuilder.ProcessBuilder.environment` | A HashMap copy of this process's environment (flint.engine.aot.host.environmentEntries) on first use; start then passes it in full. |
+| framework | `java.lang.ProcessBuilder#start()` | `flint.java.lang.processbuilder.ProcessBuilder.start` | Java 21's messages: "Cannot run program \"p\" (in directory \"d\"): Exec failed, error: 2 (No such file or directory) ", a redirect file's FileNotFoundException text, "invalid null character in command", ArrayIndexOutOfBoundsException for an empty command. |
+| framework | `java.lang.ProcessBuilder.Redirect#file()` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.file` | A new File for the path on each call. |
 | framework | `java.lang.Runtime#availableProcessors()` | `flint.java.lang.Runtime.availableProcessors` | The affinity mask's CPU count, at least 1; a container CPU quota is not applied (HotSpot applies cgroup limits). |
+| framework | `java.lang.Runtime#exec(String[])` | `flint.java.lang.Runtime.exec` | new ProcessBuilder(cmdarray).start(), as Java's. |
+| framework | `java.lang.Runtime#exec(String[],String[])` | `flint.java.lang.Runtime.exec` | ProcessBuilder with envp as its whole environment (null: inherit), as Java's. |
+| framework | `java.lang.Runtime#exec(String[],String[],File)` | `flint.java.lang.Runtime.exec` | ProcessBuilder with envp as its whole environment (null: inherit) and dir, as Java's. |
 | framework | `java.lang.Runtime#exit(int)` | `flint.java.lang.Runtime.exit` | Runs the shutdown hooks once (flint.os.shutdown.exitAfterHooks), settles the daemon threads, then C exit, so atexit handlers run. A call while the hooks run blocks for good, as Java's does. |
 | framework | `java.lang.Runtime#freeMemory()` | `flint.java.lang.Runtime.freeMemory` | GC.stats().freeSize. |
 | framework | `java.lang.Runtime#gc()` | `flint.java.lang.Runtime.gc` | GC.collect(), which also finalizes and clears what is unreachable. |
@@ -2718,6 +2725,21 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.NullPointerException#<init>(String)` | `flint.java.lang.nullpointerexception.NullPointerException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.lang.NumberFormatException` | `flint.java.lang.numberformatexception.NumberFormatException` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
 | `java.lang.NumberFormatException#<init>(String)` | `flint.java.lang.numberformatexception.NumberFormatException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.lang.Process` | `flint.java.lang.process.Process` | [R8](api-mapping.md#r8-exceptions) | Leaf flint.java.lang.process. Process and ProcessImpl (Unix) hand-ported over flint.os.spawn: posix_spawn, a pidfd for the exit, buffered streams over the pipes. A wait blocks the calling OS thread, checking for an interrupt every 10 ms. Verified against Temurin 21.0.13 (framework/java/tests/process_test.d). |
+| `java.lang.Process#exitValue()` | `flint.java.lang.process.Process.exitValue` | [R8](api-mapping.md#r8-exceptions) | IllegalStateException "process hasn't exited" where Java throws IllegalThreadStateException (not ported), as Thread.start does. |
+| `java.lang.ProcessBuilder` | `flint.java.lang.processbuilder.ProcessBuilder` | [R15](api-mapping.md#r15-enums-with-fields), [R26](api-mapping.md#r26-null-arrays) | Leaf flint.java.lang.processbuilder. A hand port over flint.os.spawn: posix_spawnp with PATH searched in this process's environment, the child's descriptors from 3 up closed, redirect files opened in the parent as Java's ProcessImpl does. command, environment and start are () templates, so only programs that start a process link it. A null String in the command is an empty argument (R26). Verified against Temurin 21.0.13 (framework/java/tests/process_test.d). |
+| `java.lang.ProcessBuilder.Redirect` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect` | [R15](api-mapping.md#r15-enums-with-fields) | The abstract class with anonymous subclasses becomes a struct with static immutable PIPE, INHERIT and DISCARD and value equality (R15); Redirect.init is PIPE, so a redirect is never null. Verified against Temurin 21.0.13 (framework/java/tests/process_test.d). |
+| `java.lang.ProcessBuilder.Redirect#DISCARD` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.DISCARD` | [R15](api-mapping.md#r15-enums-with-fields) |  |
+| `java.lang.ProcessBuilder.Redirect#INHERIT` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.INHERIT` | [R15](api-mapping.md#r15-enums-with-fields) |  |
+| `java.lang.ProcessBuilder.Redirect#PIPE` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.PIPE` | [R15](api-mapping.md#r15-enums-with-fields) |  |
+| `java.lang.ProcessBuilder.Redirect#equals(Object)` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.opEquals` | [R15](api-mapping.md#r15-enums-with-fields) | Value equality of type and path (D ==). |
+| `java.lang.ProcessBuilder.Redirect#hashCode()` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.toHash` | [R15](api-mapping.md#r15-enums-with-fields) | Hashes the type and path; Java uses the File's hash, or identity for PIPE and INHERIT. |
+| `java.lang.ProcessBuilder.Redirect.Type` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.Type` | [R18](api-mapping.md#r18-enums-that-implement-an-interface) | A D enum with Java's constants (R18). |
+| `java.lang.ProcessBuilder.Redirect.Type#APPEND` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.Type.APPEND` | [R18](api-mapping.md#r18-enums-that-implement-an-interface) |  |
+| `java.lang.ProcessBuilder.Redirect.Type#INHERIT` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.Type.INHERIT` | [R18](api-mapping.md#r18-enums-that-implement-an-interface) |  |
+| `java.lang.ProcessBuilder.Redirect.Type#PIPE` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.Type.PIPE` | [R18](api-mapping.md#r18-enums-that-implement-an-interface) |  |
+| `java.lang.ProcessBuilder.Redirect.Type#READ` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.Type.READ` | [R18](api-mapping.md#r18-enums-that-implement-an-interface) |  |
+| `java.lang.ProcessBuilder.Redirect.Type#WRITE` | `flint.java.lang.processbuilder.ProcessBuilder.Redirect.Type.WRITE` | [R18](api-mapping.md#r18-enums-that-implement-an-interface) |  |
 | `java.lang.Runtime` | `flint.java.lang.Runtime` | [R1](api-mapping.md#r1-packages-and-names) | Leaf flint.java.lang.runtime, re-exported by flint.java.lang. A hand port: the porter leaves its natives pending (a native method). The natives call flint.os.runtime (affinity processor count, exit, halt) and druntime's collector, and the shutdown hooks are flint.os.shutdown's process-wide registry; checked by framework/java/tests/runtime_test.d (machine-dependent, so no golden) and runtime_hooks_test.d (Temurin 21.0.13). |
 | `java.lang.Runtime#addShutdownHook(Thread)` | `flint.java.lang.Runtime.addShutdownHook` | [R8](api-mapping.md#r8-exceptions) | flint.os.shutdown's registry, keyed by the Thread's identity. Hooks run once on a normal exit: when main returns after every non-daemon thread ended, or on Runtime.exit; every hook thread starts before any is joined. A null hook's NullPointerException has no helpful message (B22). A hook that can no longer start (it was started meanwhile) is skipped, where Java abandons the hooks not yet started. Verified against Temurin 21.0.13 (framework/java/tests/runtime_hooks_test.d). |
 | `java.lang.RuntimeException` | `flint.java.lang.runtimeexception.RuntimeException` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
@@ -12599,7 +12621,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 315 | 0 |
-| java.lang | 1,416 | 0 |
+| java.lang | 1,363 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 2 | 0 |
 | java.math | 91 | 0 |
@@ -13537,6 +13559,18 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.lang.Long#getLong(String,long)` | 2 | Reads a JVM system property through System.getProperty, which flint.java.lang.System does not port yet, and returns a nullable boxed Long. |
 | framework | `java.lang.Long#parseLong(CharSequence,int,int,int)` | 2 | Takes UTF-16 begin and end indices into a CharSequence, which is not ported yet (sol-framework queue). parseLong(String, int) is ported. |
 | framework | `java.lang.Long#parseUnsignedLong(CharSequence,int,int,int)` | 2 | Takes UTF-16 begin and end indices into a CharSequence, which is not ported yet (sol-framework queue). parseUnsignedLong(String, int) is ported. |
+| framework | `java.lang.Process#children()` | 2 | ProcessHandle is not ported. |
+| framework | `java.lang.Process#descendants()` | 2 | ProcessHandle is not ported. |
+| framework | `java.lang.Process#errorReader()` | 2 | BufferedReader and InputStreamReader are not ported yet. |
+| framework | `java.lang.Process#errorReader(Charset)` | 2 | BufferedReader and InputStreamReader are not ported yet. |
+| framework | `java.lang.Process#info()` | 2 | ProcessHandle.Info is not ported. |
+| framework | `java.lang.Process#inputReader()` | 2 | BufferedReader and InputStreamReader are not ported yet. |
+| framework | `java.lang.Process#inputReader(Charset)` | 2 | BufferedReader and InputStreamReader are not ported yet. |
+| framework | `java.lang.Process#onExit()` | 2 | CompletableFuture and the reaper thread are not ported for Process. |
+| framework | `java.lang.Process#outputWriter()` | 2 | BufferedWriter over an OutputStreamWriter with the native charset is not wired for Process yet. |
+| framework | `java.lang.Process#outputWriter(Charset)` | 2 | BufferedWriter over an OutputStreamWriter with the native charset is not wired for Process yet. |
+| framework | `java.lang.Process#toHandle()` | 2 | ProcessHandle is not ported. |
+| framework | `java.lang.ProcessBuilder#startPipeline(List)` | 2 | Pipelines (RedirectPipeImpl between builders) are not ported yet. |
 | framework | `java.lang.Readable` | 2 | Cross-package placement requires a java.lang type whose method takes a java.nio CharBuffer. Revisit after the compile-scope decision on 2026-11-27. |
 | framework | `java.lang.ReflectiveOperationException` | 2 | Missing checked base for reflective operation failures. It must preserve native D Exception catches (R8). |
 | framework | `java.lang.ReflectiveOperationException#<init>()` | 2 | Requires the checked ReflectiveOperationException base with absent detail and a cause that can be initialized later. |
@@ -13546,9 +13580,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.lang.Runtime#exec(String)` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
 | framework | `java.lang.Runtime#exec(String,String[])` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
 | framework | `java.lang.Runtime#exec(String,String[],File)` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
-| framework | `java.lang.Runtime#exec(String[])` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
-| framework | `java.lang.Runtime#exec(String[],String[])` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
-| framework | `java.lang.Runtime#exec(String[],String[],File)` | 2 | java.lang.Process is not ported yet; exec would map onto flint:os process spawning (ProcessOptions). |
 | framework | `java.lang.Runtime#version()` | 2 | Runtime.Version (a nested class with its own parser) is not ported yet. |
 | framework | `java.lang.String#format(String,Object...)` | 2 | The erased renderer supports %h and %H through the boxed scalar hash and the R11 virtual toHash rule. Boxed Long supports all Java date/time suffixes in Locale.ROOT and the default UTC zone. Alternative locales and zones, Date, Calendar, temporal inputs, and Formattable remain deferred. |
 | framework | `java.lang.StringBuffer#append(char[],int,int)` | 2 | Waits on the canonical IndexOutOfBoundsException leaf (#3) so the checked range throws Java's exception without importing the java.lang aggregate. |
