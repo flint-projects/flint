@@ -90,10 +90,13 @@ string render(Throwable failure)
 {
     string text;
     import flint.boot.diagnostics : causeOf;
+    import flint.engine.aot.registry : canonicalClassName;
 
     for (Throwable current = failure; current !is null; current = causeOf(current))
     {
-        text ~= (text.length ? "Caused by: " : "") ~ typeid(current).name ~ ": " ~ current.message.idup ~ "\n";
+        // Java's getClass().getName(): a JDK exception moved into a leaf keeps its canonical name.
+        const name = canonicalClassName(typeid(current));
+        text ~= (text.length ? "Caused by: " : "") ~ name ~ ": " ~ current.message.idup ~ "\n";
         text ~= "\tat " ~ current.file ~ ":" ~ lineText(current.line) ~ "\n";
     }
     return text;

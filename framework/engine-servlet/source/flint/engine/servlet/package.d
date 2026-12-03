@@ -18,6 +18,7 @@ module flint.engine.servlet;
 import flint.arena : Status;
 import flint.conc : Context, Deadline;
 import flint.engine.aot.any : Any;
+import flint.engine.aot.registry : canonicalClassName;
 import flint.engine.aot.fast : FastDispatch, FastErrorPage, FastField, FastFilter, FastFilterEffect, FastOutcome;
 import flint.engine.servlet.request : DispatchState, RequestHost, RequestState,
     ServletEngineRequest, decimal, methodName;
@@ -675,7 +676,8 @@ final class ServletEngine : RequestHost
         if (page is null)
             return;
         request.setAttribute(RequestDispatcher.ERROR_EXCEPTION, Any.of(cast(Object) cause));
-        request.setAttribute(RequestDispatcher.ERROR_EXCEPTION_TYPE, Any.of(typeid(cause).name));
+        // Java's `cause.getClass().getName()`: a JDK exception moved into a leaf keeps its canonical name.
+        request.setAttribute(RequestDispatcher.ERROR_EXCEPTION_TYPE, Any.of(canonicalClassName(typeid(cause))));
         forwardToErrorPage(request, response, page, 500, messageOf(cause).idup);
     }
 
