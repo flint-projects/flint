@@ -48,7 +48,7 @@ func TestConstantExpressionsTranslateAsEnums(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{"enum int SIZE = 1 << (SHIFT & 31);", "enum long BIG = SIZE * 1024L;",
-		`enum string NAME = "lim" ~ "its";`, "package enum int LATER = NEXT + 1;"} {
+		`enum string NAME = "limits";`, "package enum int LATER = NEXT + 1;"} {
 		contains(t, d.Text, want)
 	}
 	for _, name := range []string{"HALF", "CALL", "USES_CALL", "USES_MUTABLE"} {
