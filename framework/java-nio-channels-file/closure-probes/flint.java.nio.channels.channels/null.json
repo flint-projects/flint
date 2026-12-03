@@ -1,0 +1,9 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.nio.channels.internal.streams"
+  ],
+  "source": "closure/channels-null.d"
+}

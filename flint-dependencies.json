@@ -511,6 +511,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-nio-channels-file": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-nio-channels-spi": {
       "repo": "framework",
       "version": "monorepo"

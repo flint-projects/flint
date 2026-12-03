@@ -1,0 +1,71 @@
+same channel	true
+isOpen	true
+position new	0
+write	11
+position after write	11 11
+size	11
+raf seek moves channel	2
+read 4	4 llo  6
+read full buffer	0
+read at 6	5 world 6
+read at end	-1
+read past end	-1
+read at -1	!IllegalArgumentException: Negative position
+write at 13	2 15 6
+write at -1	!IllegalArgumentException: Negative position
+position(-1)	!IllegalArgumentException: null
+position(20) read	-1
+gather	4 4
+gather bounds	!IndexOutOfBoundsException: Range [1, 1 + 2) out of bounds for length 2
+scatter	5 cd|efo
+scatter bounds	!IndexOutOfBoundsException: Range [-1, -1 + 1) out of bounds for length 1
+truncate longer	15
+truncate 8	8 8
+truncate -1	!IllegalArgumentException: Negative size
+force	ok
+transferTo	5 5 8
+transferTo past end	0
+transferTo negative	!IllegalArgumentException: null
+transferFrom	3 8
+transferFrom past size	1
+output read	!NonReadableChannelException: null
+output read at	!NonReadableChannelException: null
+output lock shared	!NonReadableChannelException: null
+output truncate	2
+tryLock	true 0 9223372036854775807 false
+lock channel	true
+overlapping tryLock	!OverlappingFileLockException: null
+overlapping lock	!OverlappingFileLockException: null
+overlaps	true true false
+release	false
+release again	false
+lock to end	4 9223372036854775803 false
+lock other region	true false
+lock negative	!IllegalArgumentException: Negative position
+input write	!NonWritableChannelException: null
+input write at	!NonWritableChannelException: null
+input truncate	!NonWritableChannelException: null
+input lock exclusive	!NonWritableChannelException: null
+input read	cdX 89
+input transferTo closed target	!ClosedChannelException: null
+newChannel(fis) is getChannel	true
+stream close closes channel	false
+closed channel read	!ClosedChannelException: null
+closed channel position	!ClosedChannelException: null
+getChannel after close	false
+channel close closes stream	!IOException: Stream Closed
+release after close	!ClosedChannelException: null
+lock valid after close	false
+closed size	!ClosedChannelException: null
+close again	false
+append position	2 2
+append write	4 4
+newInputStream	!ClosedChannelException: null
+newOutputStream	4 false
+newChannel(byte input)	4 2 -1 ef
+newChannel(byte output)	3 xyz false
+closed byte channel	!ClosedChannelException: null
+newInputStream null	!NullPointerException: ch
+newOutputStream null	!NullPointerException: ch
+newChannel null in	!NullPointerException: in
+newChannel null out	!NullPointerException: out
