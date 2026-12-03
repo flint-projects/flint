@@ -13,6 +13,8 @@
     "flint.java.util.currency"
   ],
   "data": [
+    "flint.java.util.internal.locale.data.available",
+    "flint.java.util.internal.locale.data.base.available",
     "flint.java.util.internal.locale.data.base.cldrtags",
     "flint.java.util.internal.locale.data.base.currencynames",
     "flint.java.util.internal.locale.data.base.currencysymbols",

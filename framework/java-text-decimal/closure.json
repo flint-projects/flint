@@ -3,6 +3,7 @@
     "flint.java.text.decimalformatsymbols": {
       "decimal-formats-symbols": {
         "data": [
+          "flint.java.util.internal.locale.data.base.available",
           "flint.java.util.internal.locale.data.base.cldrtags",
           "flint.java.util.internal.locale.data.base.currencynames",
           "flint.java.util.internal.locale.data.base.currencysymbols",
@@ -41,6 +42,7 @@
     "flint.java.text.decimalformat": {
       "decimal-format": {
         "data": [
+          "flint.java.util.internal.locale.data.base.available",
           "flint.java.util.internal.locale.data.base.cldrtags",
           "flint.java.util.internal.locale.data.base.currencynames",
           "flint.java.util.internal.locale.data.base.currencysymbols",
