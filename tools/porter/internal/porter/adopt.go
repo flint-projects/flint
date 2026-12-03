@@ -353,7 +353,16 @@ func (g *Gate) AdoptKeepingHand(typeID string, scratch string) AdoptResult {
 	overlay := filepath.Join(scratch, "adopt-"+strings.ReplaceAll(typeID, ".", "-"))
 	// a nested type (R13) the compile check points into is dropped alone, as in an emit, and the region derived
 	// again; its pending line records why, so the gate regenerates it the same way
+	predict, batch := u.Predict, u.Batch
+	defer func() { u.Predict, u.Batch = predict, batch }()
 	for attempt := 0; attempt < 8; attempt++ {
+		// the type is a batch of its own, as the gate regenerates it: its nested types are predicted unless dropped
+		u.Predict, u.Batch = true, map[string]bool{typeID: true}
+		for _, n := range item.Descendants() {
+			if _, gone := dropped[n.Type]; !gone {
+				u.Batch[n.Type] = true
+			}
+		}
 		d, err := DeriveTree(item, u, facts, map[string][]string{HandKey(typeID): block}, true, dropped, nil)
 		if err != nil {
 			res.Reason = err.Error()
