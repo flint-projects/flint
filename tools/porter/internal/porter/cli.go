@@ -577,7 +577,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		return GateMain(args[1:], root, stdout, stderr)
 	}
 	var helper, cache, render, renderEach, project, jsonPath, output string
-	var emit, only, probes, newPackages, syncPackages, pipelinePackages []string
+	var emit, only, probes, newPackages, syncPackages, pipelinePackages, adopt []string
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
@@ -594,7 +594,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
 			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage}
 		multi := name == "--emit" || name == "--only" || name == "--probes" || name == "--new-packages" ||
-			name == "--sync-packages" || name == "--package"
+			name == "--sync-packages" || name == "--package" || name == "--adopt"
 		if ptr, ok := takes[name]; ok || multi {
 			if !inline {
 				if i+1 >= len(args) {
@@ -616,6 +616,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				syncPackages = append(syncPackages, value)
 			case "--package":
 				pipelinePackages = append(pipelinePackages, value)
+			case "--adopt":
+				adopt = append(adopt, value)
 			default:
 				*ptr = value
 			}
@@ -681,7 +683,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		return 0
 	}
 	for _, on := range []bool{compare, render != "", yield, len(emit) > 0 || (pipeline && len(pipelinePackages) > 0),
-		renderEach != "", len(newPackages) > 0, bodyYield} {
+		renderEach != "", len(newPackages) > 0, bodyYield, len(adopt) > 0} {
 		if on {
 			modes++
 		}
@@ -691,6 +693,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	}
 	if modes != 1 {
 		return fail("one of the arguments --compare --render --yield --emit is required")
+	}
+	if len(adopt) > 0 {
+		return AdoptMain(root, helper, cache, adopt, stdout, stderr)
 	}
 	if compare {
 		return CompareMain(root, helper, cache, only, jsonPath, stdout, stderr)
