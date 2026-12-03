@@ -1340,6 +1340,51 @@
     "template_instances": 661
    }
   },
+  "java-nio-channels-file": {
+   "directory": "framework/java-nio-channels-file",
+   "module": "flint.java.nio.channels.filechannel",
+   "also": [
+    "flint.java.nio.channels.channels",
+    "flint.java.nio.channels.filelock",
+    "flint.java.nio.channels.internal"
+   ],
+   "java_types": [
+    "java.nio.channels.Channels",
+    "java.nio.channels.FileChannel",
+    "java.nio.channels.FileLock"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "dependencies": [
+    "java",
+    "java-nio-buffers",
+    "java-nio-channels",
+    "java-nio-channels-spi",
+    "os"
+   ],
+   "bench": {
+    "fixture": "framework/java-nio-channels-file/bench",
+    "baseline": "framework/java-nio-channels-file/bench/baseline",
+    "edit_source": "framework/java-nio-channels-file/source/flint/java/nio/channels/filechannel.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 14173,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 502
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
   "java-nio-channels-spi": {
    "directory": "framework/java-nio-channels-spi",
    "module": "flint.java.nio.channels.spi.abstractinterruptiblechannel",

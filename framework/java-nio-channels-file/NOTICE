@@ -1,0 +1,10 @@
+Flint Java NIO file channels
+Copyright 2026 The Flint authors
+
+This package ports FileChannel, FileLock and Channels of the Java SE 21 NIO
+API from OpenJDK 21.0.13, over Flint's flint:os file-descriptor engine.
+OpenJDK source files keep their upstream copyright and licensing notices.
+Original conformance fixtures use reference results from the pinned JDK.
+
+SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+See LICENSE for the license and Classpath Exception.

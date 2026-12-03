@@ -1,0 +1,294 @@
+{
+  "classes": {
+    "java/nio/channels/Channels/Basic.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/Basic2.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/CloseWriterOnFailedFlush.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/EncodingTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/ReadByte.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/ReadOffset.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/ReadXBytes.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/ShortWrite.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/SocketChannelStreams.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/TinyBuffers.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/TransferTo.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/TransferTo2.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/TransferTo_2GB_transferFrom.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/TransferTo_2GB_transferTo.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/Channels/Write.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Args.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/AtomicAppend.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/BlockDeviceSize.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/CleanerTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/ClosedByInterrupt.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/ClosedChannelTransfer.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/ExpandingMap.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Force.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/GetClosedChannel.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/InterruptDeadlock.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/InterruptMapDeadlock.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/LargeGatheringWrite.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/LargeMapTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Lock.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/LongTransferTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/LoopingTruncate.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/MapAssertions.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/MapOverEnd.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/MapReadOnly.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/MapTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/MapToMemorySegmentTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/MapWithSecurityManager.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Mode.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Position.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Pread.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Pwrite.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Read.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/ReadFull.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/ReadToLimit.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Release.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/ReleaseOnCloseDeadlock.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/ScatteringRead.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Size.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TempDirectBuffersReclamation.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Transfer.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Transfer2GPlus.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Transfer4GBFile.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TransferFromExtend.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TransferOverlappedFileChannel.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TransferTo6GBFile.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TransferToAppending.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TransferToChannel.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TransferToNonWritable.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Transfers.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Truncate.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TruncateRAF.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/TryLock.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/Write.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/directio/DirectIOTest.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/directio/PreadDirect.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/directio/PwriteDirect.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/directio/ReadDirect.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileChannel/directio/WriteDirect.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileLock/FileLockConstructor.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileLock/FileLockGC.java": {
+      "phase": "2",
+      "status": "deferred"
+    },
+    "java/nio/channels/FileLock/Overlaps.java": {
+      "phase": "2",
+      "status": "deferred"
+    }
+  },
+  "module": "java-nio-channels-file",
+  "schema": "flint.upstream-tests/1",
+  "test_packages": [
+    ":java-nio-channels-file"
+  ],
+  "upstream": "openjdk@21.0.13"
+}

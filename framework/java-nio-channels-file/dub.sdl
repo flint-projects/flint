@@ -1,0 +1,22 @@
+name "java-nio-channels-file"
+description "Java SE file channels: FileChannel, FileLock and Channels over flint:os (the file-channel side of java.nio.channels)"
+license "GPL-2.0-only WITH Classpath-exception-2.0"
+targetType "library"
+sourcePaths "source"
+importPaths "source"
+dflags "-preview=dip1000"
+dependency "flint:java" version="*"
+dependency "flint:java-nio-buffers" version="*"
+dependency "flint:java-nio-channels" version="*"
+dependency "flint:java-nio-channels-spi" version="*"
+dependency "flint:os" version="*"
+
+configuration "library" {
+    targetType "library"
+}
+configuration "unittest" {
+    targetType "library"
+    sourcePaths "source" "tests"
+    importPaths "source" "tests"
+    stringImportPaths "tests/golden"
+}

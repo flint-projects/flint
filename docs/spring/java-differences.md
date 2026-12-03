@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,193 | 1,390 | 169 | 1,965 | 11,873 |
+| framework | openjdk@21.0.13 | 3,222 | 1,402 | 169 | 1,965 | 11,832 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -2451,11 +2451,13 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.io.FileDescriptor#out` | `flint.java.io.FileDescriptor.out_` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | A static function returning a new descriptor of standard stream 1 on each call, not a shared mutable instance (AGENTS.md: no module-level mutable state); closing a stream over one redirects the standard stream to /dev/null as Java does, while other descriptor objects still report valid(). |
 | `java.io.FileInputStream` | `flint.java.io.FileInputStream` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Leaf flint.java.io.fileinputstream, re-exported by flint.java.io. Over the flint.os.file engine (os.file bindings) with the JDK natives' exception types and messages; verified step by step against Temurin 21.0.13 (framework/java/tests/file_streams_test.d). |
 | `java.io.FileInputStream#<init>(String)` | `flint.java.io.FileInputStream.this` | [R26](api-mapping.md#r26-null-arrays) | A null name counts as the empty path under R26: Java throws NullPointerException, Flint FileNotFoundException. |
+| `java.io.FileInputStream#getChannel()` | `flint.java.nio.channels.filechannel.getChannel` | [R1](api-mapping.md#r1-packages-and-names) | A UFCS free function `getChannel(FileInputStream)` in flint.java.nio.channels.filechannel (flint:java-nio-channels-file), called as `stream.getChannel()` once that module is imported: flint:java, which declares the stream, can't depend on the channel package. One channel per stream, closed with it. |
 | `java.io.FileInputStream#read(byte[])` | `flint.java.io.FileInputStream.read` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.FileInputStream#read(byte[],int,int)` | `flint.java.io.FileInputStream.read` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.FileOutputStream` | `flint.java.io.FileOutputStream` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Leaf flint.java.io.fileoutputstream, re-exported by flint.java.io. Over the flint.os.file engine (os.file bindings) with the JDK natives' exception types and messages; verified step by step against Temurin 21.0.13 (framework/java/tests/file_streams_test.d). |
 | `java.io.FileOutputStream#<init>(String)` | `flint.java.io.FileOutputStream.this` | [R26](api-mapping.md#r26-null-arrays) | A null name counts as the empty path under R26: Java throws NullPointerException, Flint FileNotFoundException. |
 | `java.io.FileOutputStream#<init>(String,boolean)` | `flint.java.io.FileOutputStream.this` | [R26](api-mapping.md#r26-null-arrays) | A null name counts as the empty path under R26: Java throws NullPointerException, Flint FileNotFoundException. |
+| `java.io.FileOutputStream#getChannel()` | `flint.java.nio.channels.filechannel.getChannel` | [R1](api-mapping.md#r1-packages-and-names) | A UFCS free function `getChannel(FileOutputStream)` in flint.java.nio.channels.filechannel (flint:java-nio-channels-file), called as `stream.getChannel()` once that module is imported: flint:java, which declares the stream, can't depend on the channel package. One channel per stream, closed with it. |
 | `java.io.FileOutputStream#write(byte[])` | `flint.java.io.FileOutputStream.write` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.FileOutputStream#write(byte[],int,int)` | `flint.java.io.FileOutputStream.write` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.FilterInputStream` | `flint.java.io.filterinputstream.FilterInputStream` | [R26](api-mapping.md#r26-null-arrays) | Byte arrays are D ubyte slices (R26). The protected wrapped stream is not volatile because a Flint stream is confined to one fiber. |
@@ -2519,6 +2521,7 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.io.RandomAccessFile` | `flint.java.io.RandomAccessFile` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Leaf flint.java.io.randomaccessfile, re-exported by flint.java.io. Over the flint.os.file engine (os.file bindings) with the JDK natives' exception types and messages; verified step by step against Temurin 21.0.13 (framework/java/tests/file_streams_test.d). |
 | `java.io.RandomAccessFile#<init>(File,String)` | `flint.java.io.RandomAccessFile.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.io.RandomAccessFile#<init>(String,String)` | `flint.java.io.RandomAccessFile.this` | [R26](api-mapping.md#r26-null-arrays) | A null name counts as the empty path under R26: Java throws NullPointerException, Flint FileNotFoundException. |
+| `java.io.RandomAccessFile#getChannel()` | `flint.java.nio.channels.filechannel.getChannel` | [R1](api-mapping.md#r1-packages-and-names) | A UFCS free function `getChannel(RandomAccessFile)` in flint.java.nio.channels.filechannel (flint:java-nio-channels-file), called as `stream.getChannel()` once that module is imported: flint:java, which declares the stream, can't depend on the channel package. One channel per stream, closed with it. |
 | `java.io.RandomAccessFile#read(byte[])` | `flint.java.io.RandomAccessFile.read` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.RandomAccessFile#read(byte[],int,int)` | `flint.java.io.RandomAccessFile.read` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.RandomAccessFile#readFully(byte[])` | `flint.java.io.RandomAccessFile.readFully` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
@@ -3053,11 +3056,20 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.nio.channels.ByteChannel` | `flint.java.nio.channels.bytechannel.ByteChannel` | [R1](api-mapping.md#r1-packages-and-names) | Import ByteChannel from flint.java.nio.channels.bytechannel. |
 | `java.nio.channels.CancelledKeyException` | `flint.java.nio.channels.cancelledkeyexception.CancelledKeyException` | [R1](api-mapping.md#r1-packages-and-names) | Import CancelledKeyException from flint.java.nio.channels.cancelledkeyexception. It extends IllegalStateException. |
 | `java.nio.channels.Channel` | `flint.java.nio.channels.channel.Channel` | [R1](api-mapping.md#r1-packages-and-names) | Import Channel from flint.java.nio.channels.channel. |
+| `java.nio.channels.Channels` | `flint.java.nio.channels.channels.Channels` | [R1](api-mapping.md#r1-packages-and-names) | Declared in flint:java-nio-channels-file (coordinator's package decision, 2026-12-03), which no flint.java.nio.channels package module re-exports: Java-style `import flint.java.nio.channels : X` needs `import flint.java.nio.channels.channels : X`. The stream/channel adapters of sun.nio.ch (ChannelInputStream, ChannelOutputStream, ReadableByteChannelImpl, WritableByteChannelImpl). Verified step by step against Temurin 21.0.13 (framework/java-nio-channels-file/tests/file_channels_test.d). |
+| `java.nio.channels.Channels#newChannel(InputStream)` | `flint.java.nio.channels.channels.Channels.newChannel` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | The parameter `in` is `in_` (R19); a FileInputStream gives its own channel, as Java does. |
+| `java.nio.channels.Channels#newChannel(OutputStream)` | `flint.java.nio.channels.channels.Channels.newChannel` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | The parameter `out` is `out_` (R19); a FileOutputStream gives its own channel. |
 | `java.nio.channels.ClosedByInterruptException` | `flint.java.nio.channels.closedbyinterruptexception.ClosedByInterruptException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import ClosedByInterruptException from flint.java.nio.channels.closedbyinterruptexception. It extends AsynchronousCloseException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
 | `java.nio.channels.ClosedChannelException` | `flint.java.nio.channels.closedchannelexception.ClosedChannelException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import ClosedChannelException from flint.java.nio.channels.closedchannelexception. It extends IOException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
 | `java.nio.channels.ClosedSelectorException` | `flint.java.nio.channels.closedselectorexception.ClosedSelectorException` | [R1](api-mapping.md#r1-packages-and-names) | Import ClosedSelectorException from flint.java.nio.channels.closedselectorexception. It extends IllegalStateException. |
 | `java.nio.channels.CompletionHandler` | `flint.java.nio.channels.completionhandler.CompletionHandler` | [R1](api-mapping.md#r1-packages-and-names) | Import CompletionHandler from flint.java.nio.channels.completionhandler. |
 | `java.nio.channels.ConnectionPendingException` | `flint.java.nio.channels.connectionpendingexception.ConnectionPendingException` | [R1](api-mapping.md#r1-packages-and-names) | Import ConnectionPendingException from flint.java.nio.channels.connectionpendingexception. It extends IllegalStateException. |
+| `java.nio.channels.FileChannel` | `flint.java.nio.channels.filechannel.FileChannel` | [R1](api-mapping.md#r1-packages-and-names) | Declared in flint:java-nio-channels-file (coordinator's package decision, 2026-12-03), which no flint.java.nio.channels package module re-exports: Java-style `import flint.java.nio.channels : X` needs `import flint.java.nio.channels.filechannel : X`. A hand port over flint.os.file (FileChannelImpl): the channel of a file stream, sharing its descriptor and position. Verified step by step against Temurin 21.0.13 (framework/java-nio-channels-file/tests/file_channels_test.d). |
+| `java.nio.channels.FileChannel#lock(long,long,boolean)` | `flint.java.nio.channels.filechannel.FileChannel.lock` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | `shared` is `shared_` (R19). Overlapping locks are detected per channel, where the JDK keeps one table per file for the whole JVM: two channels of one file in the same process can each lock a region the other holds (the process owns both fcntl locks). |
+| `java.nio.channels.FileChannel#tryLock(long,long,boolean)` | `flint.java.nio.channels.filechannel.FileChannel.tryLock` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | `shared` is `shared_` (R19); overlapping locks are detected per channel, as lock(long,long,boolean). |
+| `java.nio.channels.FileLock` | `flint.java.nio.channels.filelock.FileLock` | [R1](api-mapping.md#r1-packages-and-names) | Declared in flint:java-nio-channels-file (coordinator's package decision, 2026-12-03), which no flint.java.nio.channels package module re-exports: Java-style `import flint.java.nio.channels : X` needs `import flint.java.nio.channels.filelock : X`.  Verified step by step against Temurin 21.0.13 (framework/java-nio-channels-file/tests/file_channels_test.d). |
+| `java.nio.channels.FileLock#<init>(FileChannel,long,long,boolean)` | `flint.java.nio.channels.filelock.FileLock.this` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | `shared` is `shared_` (R19). |
+| `java.nio.channels.FileLock#toString()` | `flint.java.nio.channels.filelock.FileLock.toString` | [R1](api-mapping.md#r1-packages-and-names) | The D class name (flint.java.nio.channels.internal.filechannelimpl.FileLockImpl) where Java prints sun.nio.ch.FileLockImpl; the rest of the text is Java's. |
 | `java.nio.channels.FileLockInterruptionException` | `flint.java.nio.channels.filelockinterruptionexception.FileLockInterruptionException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Import FileLockInterruptionException from flint.java.nio.channels.filelockinterruptionexception. It extends IOException; Java's checked exception is a D Exception, and the throws clauses that name it are dropped. |
 | `java.nio.channels.GatheringByteChannel` | `flint.java.nio.channels.gatheringbytechannel.GatheringByteChannel` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Import GatheringByteChannel from flint.java.nio.channels.gatheringbytechannel. A null ByteBuffer[] slice counts as empty under R26. |
 | `java.nio.channels.GatheringByteChannel#write(ByteBuffer[])` | `flint.java.nio.channels.gatheringbytechannel.GatheringByteChannel.write` | [R26](api-mapping.md#r26-null-arrays) |  |
@@ -12074,7 +12086,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.metadata | 67 | 0 |
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
-| java.io | 351 | 0 |
+| java.io | 348 | 0 |
 | java.lang | 1,448 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 7 | 0 |
@@ -12082,7 +12094,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.net | 493 | 0 |
 | java.net.spi | 0 | 1 |
 | java.nio | 18 | 0 |
-| java.nio.channels | 0 | 254 |
+| java.nio.channels | 14 | 202 |
 | java.nio.channels.spi | 0 | 46 |
 | java.nio.charset | 9 | 0 |
 | java.nio.file | 254 | 0 |
@@ -12959,8 +12971,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.io.File#exists()` | 2 | POSIX tests cover existing, absent and invalid paths. On Windows the Java implementation resolves reparse points before testing existence. The current metadata query uses the attributes of the reparse point itself. |
 | framework | `java.io.File#isDirectory()` | 2 | POSIX tests cover directories and followed links. On Windows the Java implementation tests the resolved reparse target and the current metadata query classifies the reparse point itself. |
 | framework | `java.io.File#isFile()` | 2 | POSIX tests cover regular files and followed links. On Windows the Java implementation tests the resolved reparse target and the current metadata query classifies the reparse point itself. |
-| framework | `java.io.FileInputStream#getChannel()` | 2 | FileChannel is not ported yet: the file channel engine (FileChannelImpl over flint.os.file) is pending. |
-| framework | `java.io.FileOutputStream#getChannel()` | 2 | FileChannel is not ported yet: the file channel engine (FileChannelImpl over flint.os.file) is pending. |
 | framework | `java.io.OutputStreamWriter#<init>(OutputStream,CharsetEncoder)` | 2 | Flint's Charset is a value naming one of six charsets and cannot create a CharsetEncoder; the writer chooses its encoding from the charset value. |
 | framework | `java.io.PrintStream#<init>(File)` | 2 | Needs FileOutputStream, which is not ported. |
 | framework | `java.io.PrintStream#<init>(File,Charset)` | 2 | Needs FileOutputStream, which is not ported. |
@@ -12981,7 +12991,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.io.PrintWriter#print(String)` | 2 | Java prints literal null for an absent string; a D null slice is indistinguishable from empty and counts as empty (R26). The nullable-text contract is pending (R5). |
 | framework | `java.io.PrintWriter#printf(Locale,String,Object[])` | 2 | Missing forwarding overload for format with an explicit locale. |
 | framework | `java.io.PrintWriter#println(String)` | 2 | Java prints literal null for an absent string and then the platform line separator; a D null slice counts as empty (R26), and the nullable-text contract is pending (R5). |
-| framework | `java.io.RandomAccessFile#getChannel()` | 2 | FileChannel is not ported yet: the file channel engine (FileChannelImpl over flint.os.file) is pending. |
 | framework | `java.io.Reader` | 2 | Missing UTF-16 reader abstraction with Java Closeable. Its Readable implementation is deferred. Cross-package placement requires a java.lang type whose method takes a java.nio CharBuffer. Revisit after the compile-scope decision on 2026-11-27. |
 | framework | `java.io.Reader#<init>(Object)` | 2 | Missing protected constructor that uses the supplied monitor and rejects null eagerly. |
 | framework | `java.io.Reader#lock` | 2 | Missing protected monitor reference that defaults to the reader and may name a shared lock. |
@@ -13076,6 +13085,20 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.net.URL#of(URI,URLStreamHandler)` | 2 | Custom URLStreamHandler is deferred; parsing-only URL uses built-in protocol rules. |
 | framework | `java.nio.ByteBuffer#allocateDirect(int)` | 2 | Direct (off-heap) allocation follows the heap cursor slice; every Flint ByteBuffer is a heap buffer. |
 | framework | `java.nio.CharBuffer#chars()` | 2 | Returns java.util.stream.IntStream, which Flint does not have yet. |
+| framework | `java.nio.channels.Channels#newInputStream(AsynchronousByteChannel)` | 2 | AsynchronousByteChannel streams wait on Futures of an asynchronous channel provider, which is not ported. |
+| framework | `java.nio.channels.Channels#newOutputStream(AsynchronousByteChannel)` | 2 | AsynchronousByteChannel streams wait on Futures of an asynchronous channel provider, which is not ported. |
+| framework | `java.nio.channels.Channels#newReader(ReadableByteChannel,Charset)` | 2 | java.io.Reader is not ported yet. |
+| framework | `java.nio.channels.Channels#newReader(ReadableByteChannel,CharsetDecoder,int)` | 2 | java.io.Reader is not ported yet. |
+| framework | `java.nio.channels.Channels#newReader(ReadableByteChannel,String)` | 2 | java.io.Reader is not ported yet. |
+| framework | `java.nio.channels.Channels#newWriter(WritableByteChannel,Charset)` | 2 | A Writer over a CharsetEncoder (sun.nio.cs.StreamEncoder) is not ported yet. |
+| framework | `java.nio.channels.Channels#newWriter(WritableByteChannel,CharsetEncoder,int)` | 2 | A Writer over a CharsetEncoder (sun.nio.cs.StreamEncoder) is not ported yet. |
+| framework | `java.nio.channels.Channels#newWriter(WritableByteChannel,String)` | 2 | A Writer over a CharsetEncoder (sun.nio.cs.StreamEncoder) is not ported yet. |
+| framework | `java.nio.channels.FileChannel#map(MapMode,long,long)` | 2 | MappedByteBuffer (and MemorySegment/Arena) are not ported; mapping needs an mmap engine in flint:os. |
+| framework | `java.nio.channels.FileChannel#map(MapMode,long,long,Arena)` | 2 | MappedByteBuffer (and MemorySegment/Arena) are not ported; mapping needs an mmap engine in flint:os. |
+| framework | `java.nio.channels.FileChannel#open(Path,OpenOption...)` | 2 | OpenOption, StandardOpenOption and FileAttribute are not ported yet; FileChannel.open would open through flint.os.file like the streams. |
+| framework | `java.nio.channels.FileChannel#open(Path,Set,FileAttribute...)` | 2 | OpenOption, StandardOpenOption and FileAttribute are not ported yet; FileChannel.open would open through flint.os.file like the streams. |
+| framework | `java.nio.channels.FileChannel.MapMode` | 2 | Only map takes a MapMode, and map is deferred (no MappedByteBuffer). |
+| framework | `java.nio.channels.FileLock#<init>(AsynchronousFileChannel,long,long,boolean)` | 2 | AsynchronousFileChannel is not ported yet (no asynchronous channel provider). |
 | framework | `java.nio.charset.Charset#<init>(String,String[])` | 2 | Flint's Charset is a closed value type over the six standard charsets with a private id, so it has no constructor a subclass can call; user-defined charsets wait until Charset becomes a class. |
 | framework | `java.nio.charset.Charset#aliases()` | 2 | Not in D yet. The alias table exists privately in flint.java.nio.charset; Set<String> needs flint.java.util.Set, which flint.java.nio.charset does not import. |
 | framework | `java.nio.charset.Charset#availableCharsets()` | 2 | Not in D yet. Needs a SortedMap<String, Charset> of the six standard charsets. |
