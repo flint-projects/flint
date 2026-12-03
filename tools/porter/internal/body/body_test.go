@@ -551,3 +551,40 @@ func TestOracleNullReferencesAreTyped(t *testing.T) {
 		t.Error(java)
 	}
 }
+
+// TestArraysWidenToObjectInOverloadResolution: JLS 5.1.5 lets an array argument call an Object, Cloneable or
+// Serializable parameter (System.arraycopy(Object,int,Object,int,int) with char[] arguments), and an array parameter
+// is more specific than an Object one.
+func TestArraysWidenToObjectInOverloadResolution(t *testing.T) {
+	object := JType{Kind: Ref, Name: "java.lang.Object"}
+	chars := JType{Kind: Array, Elem: &TChar}
+	ints := JType{Kind: Array, Elem: &TInt}
+	objects := JType{Kind: Array, Elem: &object}
+	strings2 := JType{Kind: Array, Elem: &TString}
+	for _, c := range []struct {
+		a, p JType
+		want bool
+	}{
+		{chars, object, true}, {chars, JType{Kind: Ref, Name: "java.io.Serializable"}, true},
+		{chars, JType{Kind: Ref, Name: "java.lang.Cloneable"}, true}, {chars, ints, false},
+		{strings2, objects, true}, {objects, strings2, false}, {object, chars, false},
+		{chars, JType{Kind: Ref, Name: "java.lang.Number"}, false},
+	} {
+		if got := invocable(c.a, c.p); got != c.want {
+			t.Errorf("invocable(%s, %s) = %v", c.a, c.p, got)
+		}
+	}
+	copyAny := &Callee{D: "System.arraycopy", Params: []JType{object, TInt, object, TInt, TInt}, Static: true}
+	tr := &translator{}
+	args := []expr{{t: chars}, {t: TInt}, {t: chars}, {t: TInt}, {t: TInt}}
+	if got := tr.choose("arraycopy", []*Callee{copyAny}, args); got != copyAny {
+		t.Fatal(got)
+	}
+	copyChars := &Callee{D: "copyChars", Params: []JType{chars, TInt, chars, TInt, TInt}, Static: true}
+	if got := tr.choose("arraycopy", []*Callee{copyAny, copyChars}, args); got != copyChars {
+		t.Fatal("the array overload is the most specific:", got.D)
+	}
+	if got := tr.coerce(expr{text: "cbuf", t: chars, atom: true}, object, "argument"); got != "cbuf" {
+		t.Fatal(got)
+	}
+}
