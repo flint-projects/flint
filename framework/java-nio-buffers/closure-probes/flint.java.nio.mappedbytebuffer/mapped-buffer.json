@@ -1,5 +1,17 @@
 {
   "source": "closure/mapped_buffer.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang.comparable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.nio.buffer",
+    "flint.java.nio.bufferoverflowexception",
+    "flint.java.nio.bufferunderflowexception",
+    "flint.java.nio.bytebuffer",
+    "flint.java.nio.invalidmarkexception",
+    "flint.java.nio.readonlybufferexception"
+  ],
   "data": []
 }

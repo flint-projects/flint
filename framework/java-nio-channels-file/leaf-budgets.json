@@ -10,5 +10,21 @@
   "flint.java.nio.channels.filelock": {
     "incremental_linked_bytes": 8303,
     "template_instances": 156
+  },
+  "flint.java.nio.file.accessdeniedexception": {
+    "incremental_linked_bytes": 11128,
+    "template_instances": 35
+  },
+  "flint.java.nio.file.filealreadyexistsexception": {
+    "incremental_linked_bytes": 10582,
+    "template_instances": 35
+  },
+  "flint.java.nio.file.filesystemexception": {
+    "incremental_linked_bytes": 10468,
+    "template_instances": 65
+  },
+  "flint.java.nio.file.nosuchfileexception": {
+    "incremental_linked_bytes": 10596,
+    "template_instances": 35
   }
 }
