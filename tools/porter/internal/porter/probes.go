@@ -16,6 +16,8 @@ import (
 	"sync"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // Closure probes for generated JDK leaves (docs/spring/phase2/jdk-port.md, "The link-closure gate"). Every public
@@ -173,7 +175,7 @@ func controlSource(leafText string) string {
 		}
 		if module, ok := imports[base]; ok {
 			lines = append(lines, "import "+module+" : "+base+";\n")
-		} else if !dObject[base] {
+		} else if !tables.DruntimeClass(base) {
 			return "" // a base the leaf declares or reaches another way
 		}
 		uses = append(uses, "typeid("+base+").toString().length > 0")

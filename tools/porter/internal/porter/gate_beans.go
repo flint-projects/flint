@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The pure-bean whole-type shape (tools/port-spring/bean_types.py): classes made of fields, trivial accessors and
@@ -152,7 +154,7 @@ func DeriveBean(item *BeanItem, u *Universe, baseOverloads [][]string, baseMembe
 	}
 	throwable := Throwable(u, typeID)
 	if throwable && baseOverloads == nil {
-		if _, ok := dThrowables[ParentOf(u, typeID)]; !ok {
+		if tables.Druntime(ParentOf(u, typeID)) == "" {
 			return nil, Unsupportedf("a Throwable subclass whose D base constructors are unknown")
 		}
 		baseOverloads = [][]string{{"string msg", "string file = __FILE__", "ulong line = cast(ulong)__LINE__",

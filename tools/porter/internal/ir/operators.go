@@ -257,7 +257,7 @@ func (o *operators) arithmetic(n *Node) *Node {
 // division is B20: Java throws ArithmeticException for a zero divisor and wraps MIN / -1, where D traps on both.
 func (o *operators) division(at *Node, op string, l, r *Node, opType string) *Node {
 	name := map[string]string{"I/": "idiv", "I%": "irem", "J/": "ldiv", "J%": "lrem"}[opType+op]
-	addImport(o.cd.owner, name, helperModules[name])
+	addImport(o.cd.owner, name, helperModule(name))
 	call := &Node{K: "DCall", Callee: name, Args: []*Node{l, r}, T: opType, P: at.P, Implicit: at.Implicit}
 	call.Rules = append(call.Rules, at.Rules...)
 	tag(call, "B20")
@@ -580,7 +580,7 @@ func (o *operators) compound(n *Node) *Node {
 		if lhs.T == "J" {
 			wide, to = "d2l", "J"
 		}
-		addImport(o.cd.owner, wide, helperModules[wide])
+		addImport(o.cd.owner, wide, helperModule(wide))
 		op := &Node{K: "Binary", Op: n.Op, OpType: n.OpType, L: implicitCopy(lhs), R: r, T: n.OpType, Implicit: true}
 		var value *Node = &Node{K: "DCall", Callee: wide, Args: []*Node{op}, T: to, Implicit: true}
 		if lhs.T != to {

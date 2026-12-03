@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The pure-bean shape's rules the skeletons reuse (tools/port-spring/bean_types.py), and beans.doc_text.
@@ -21,10 +23,6 @@ var (
 	stringLitRe  = regexp.MustCompile(`"(?:[^"\\]|\\.)*"`)
 	longSuffixRe = regexp.MustCompile(`[lL]$`)
 	fileLine     = []string{"string file = __FILE__", "ulong line = cast(ulong)__LINE__"}
-	throwableIDs = map[string]bool{"java.lang.Throwable": true, "java.lang.Exception": true, "java.lang.RuntimeException": true}
-	beanImports  = [][2]string{{"Nullable", "std.typecons"}, {"Optional", "flint.java.util"}, {"List", "flint.java.util"},
-		{"Set", "flint.java.util"}, {"Collection", "flint.java.util"}, {"Map", "flint.java.util"},
-		{"Any", "flint.engine.aot.any"}}
 )
 
 // BaseName is bean_types.base_name: the D name of a mapped superclass or interface.
@@ -37,7 +35,7 @@ func BaseName(java string, scope *Scope) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if d, ok := dThrowables[full]; ok {
+	if d := tables.Druntime(full); d != "" {
 		return d, nil
 	}
 	row := scopeRow(scope, full)
@@ -58,7 +56,7 @@ func Throwable(u *Universe, typeID string) bool {
 	seen := map[string]bool{}
 	parent := ParentOf(u, typeID)
 	for parent != "" && !seen[parent] {
-		if throwableIDs[parent] {
+		if tables.ThrowableRoot(parent) {
 			return true
 		}
 		seen[parent] = true
@@ -163,23 +161,16 @@ func LiteralText(text, where string) (string, error) {
 	return text, nil
 }
 
-var decimalRe = regexp.MustCompile(`^(-?)([1-9][0-9]{4,})([LUlu]*)$`)
+var decimalRe = regexp.MustCompile(`^(-?)([1-9][0-9]*)([LUlu]*)$`)
 
-// groupDigits writes a decimal integer of five or more digits in groups of three (1_000_000L), as D-Scanner's
-// number_style_check asks; hex, octal and shorter literals are unchanged.
+// groupDigits writes a decimal integer's digits in D-Scanner's groups (1_000_000L, number_style_check), the one
+// grouping api/compiler/identifiers.json gives bodies too; hex, octal and shorter literals are unchanged.
 func groupDigits(text string) string {
 	m := decimalRe.FindStringSubmatch(text)
 	if m == nil {
 		return text
 	}
-	digits, out := m[2], ""
-	for i, c := range digits {
-		if i > 0 && (len(digits)-i)%3 == 0 {
-			out += "_"
-		}
-		out += string(c)
-	}
-	return m[1] + out + m[3]
+	return m[1] + tables.GroupDigits(m[2]) + m[3]
 }
 
 // FieldNames is bean_types.field_names: {Java field name: D field name}.
@@ -358,7 +349,7 @@ func DeriveConstructor(ctor *Callable, decl *TypeDecl, scope *Scope, names map[s
 // BeanWithImports is bean_types.with_imports: the text behind the rulebook-type imports `module` lacks.
 func BeanWithImports(text, module string) string {
 	var lines []string
-	for _, entry := range beanImports {
+	for _, entry := range tables.RulebookImports() {
 		symbol, home := entry[0], entry[1]
 		if !py.ContainsWord(text, symbol) {
 			continue

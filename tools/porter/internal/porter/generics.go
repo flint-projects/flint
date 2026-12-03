@@ -13,6 +13,8 @@ import (
 	"sync"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // R27 (docs/spring/api-mapping.md): Java generic types and generic methods, declared the way the JDK hand ports
@@ -199,9 +201,10 @@ func genericReference(full, base string, args []string, nullable, element bool, 
 	target, name, symbol := NestedRef(u, full, row) // R13: a nested type through its outer type
 	useSymbol(scope, name, symbol)
 	text := target + templateArguments(dargs)
-	if nullable && !element && structured[plan.kind()] {
-		rules["R5"] = true
-		return "Nullable!(" + text + ")", nil
+	if nullable && !element && tables.ValueKind(plan.kind()) {
+		d, added := tables.NullableValue(text)
+		rules.add(added)
+		return d, nil
 	}
 	return text, nil
 }
@@ -225,7 +228,7 @@ func wildcardBound(u *Universe, generic string, params []TypeParameter, i int, s
 	if full == "" {
 		return "", Unsupportedf("unbounded wildcard: bound %s does not resolve to a pinned type", bound)
 	}
-	if d, ok := dThrowables[full]; ok {
+	if d := tables.Druntime(full); d != "" {
 		rules["R27"] = true
 		return d, nil
 	}
@@ -688,7 +691,7 @@ func scopeRow(scope *Scope, full string) *Row {
 // useSymbol records the import a D name needs, unless the rulebook import pass adds it (BeanWithImports: `List`,
 // `Set`, `Collection`, `Map` and `Optional` from flint.java.util), which would import it twice.
 func useSymbol(scope *Scope, target, symbol string) {
-	for _, entry := range beanImports {
+	for _, entry := range tables.RulebookImports() {
 		if entry[0] == target && entry[1] == headPart(symbol) {
 			return
 		}

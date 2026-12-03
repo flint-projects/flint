@@ -1,0 +1,247 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.type-map/1",
+ "title": "Java types the rulebook spells",
+ "description": "api/compiler/type-map.json: Java type -> D spelling, rules, element and nullable forms, scope, plan choices, dropped bases.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.type-map/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "types": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "java": {
+      "type": "string",
+      "minLength": 1
+     },
+     "primitive": {
+      "type": "boolean"
+     },
+     "d": {
+      "type": "string",
+      "minLength": 1
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[RBO][0-9]+$"
+      }
+     },
+     "rule": {
+      "type": "string",
+      "pattern": "^[RBO][0-9]+$"
+     },
+     "element": {
+      "type": "object",
+      "properties": {
+       "d": {
+        "type": "string",
+        "minLength": 1
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[RBO][0-9]+$"
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "d"
+      ]
+     },
+     "nullable": {
+      "type": "object",
+      "properties": {
+       "d": {
+        "type": "string",
+        "minLength": 1
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[RBO][0-9]+$"
+        }
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "d"
+      ]
+     },
+     "scope": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 1
+     },
+     "outside": {
+      "type": "string",
+      "minLength": 1
+     },
+     "spelled": {
+      "enum": [
+       "simple"
+      ]
+     },
+     "symbol": {
+      "type": "string",
+      "minLength": 1
+     },
+     "import": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "arity": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "raw": {
+      "type": "string",
+      "minLength": 1
+     },
+     "druntime": {
+      "type": "string",
+      "minLength": 1
+     },
+     "throwableRoot": {
+      "type": "boolean"
+     },
+     "plan": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "refuse": {
+      "type": "string",
+      "minLength": 1
+     },
+     "base": {
+      "enum": [
+       "drop"
+      ]
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "java"
+    ],
+    "allOf": [
+     {
+      "if": {
+       "required": [
+        "arity"
+       ]
+      },
+      "then": {
+       "required": [
+        "d",
+        "raw"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "scope"
+       ]
+      },
+      "then": {
+       "required": [
+        "outside"
+       ]
+      }
+     },
+     {
+      "if": {
+       "required": [
+        "base"
+       ]
+      },
+      "then": {
+       "required": [
+        "reason"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "valueKinds": {
+   "type": "object",
+   "properties": {
+    "kinds": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "nullable": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rules": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[RBO][0-9]+$"
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "kinds",
+    "nullable",
+    "rules",
+    "reason"
+   ]
+  },
+  "imports": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1
+    },
+    "minItems": 2,
+    "maxItems": 2
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "types",
+  "valueKinds",
+  "imports"
+ ]
+}

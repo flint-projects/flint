@@ -27,6 +27,7 @@ import (
 
 	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/porter"
+	"flint/tools/porter/internal/tables"
 )
 
 // root finds the checkout: FLINT_ROOT, else the nearest parent of the executable (then of the working directory)
@@ -63,6 +64,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(2)
 	}
+	tables.SetRoot(r) // the rule tables (api/compiler) come from the same checkout
 	if len(os.Args) > 1 && os.Args[1] == "ir" {
 		os.Exit(ir.Main(os.Args[2:], r, os.Stdout, os.Stderr))
 	}

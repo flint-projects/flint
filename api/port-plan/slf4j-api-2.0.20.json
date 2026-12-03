@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "slf4j-api-2.0.20",
 "types": {
 "org.slf4j.ILoggerFactory": {

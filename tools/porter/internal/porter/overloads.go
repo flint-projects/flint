@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // Overload hiding (P4, from the executors workstream). D hides a base's overloads of a name once a class or
@@ -43,8 +45,6 @@ func baseChainSignatures(described map[string]string, symbol string) map[string]
 	return out
 }
 
-var objectNames = map[string]bool{"toString": true, "opEquals": true, "toHash": true, "opCmp": true}
-
 // declaredParams are the canonical parameter types of a generated member's D declaration named name, or nil when
 // its text declares no such function.
 func declaredParams(text, name string) ([]string, bool) {
@@ -75,7 +75,7 @@ func overloadAliases(declared map[string][][]string, bases []string, symbols []s
 	byBase map[string]map[string][]DSig) []string {
 	names := make([]string, 0, len(declared))
 	for n := range declared {
-		if !objectNames[n] {
+		if !tables.ObjectMember(n) {
 			names = append(names, n)
 		}
 	}

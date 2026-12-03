@@ -6,6 +6,8 @@ package body
 import (
 	"strconv"
 	"strings"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // expr is a translated expression: its D text and Java type. atom marks text that needs no parentheses as an
@@ -27,27 +29,8 @@ func paren(e expr) string {
 
 func konst(v int64) *int64 { return &v }
 
-var dKeywords = func() map[string]bool {
-	m := map[string]bool{}
-	for _, w := range strings.Fields(`abstract alias align asm assert auto body bool break byte case cast catch cdouble
-cent cfloat char class const continue creal dchar debug default delegate delete deprecated do double else enum export
-extern false final finally float for foreach foreach_reverse function goto idouble if ifloat immutable import in inout
-int interface invariant ireal is lazy long macro mixin module new nothrow null out override package pragma private
-protected public pure real ref return scope shared short static struct super switch synchronized template this throw
-true try typeid typeof ubyte ucent uint ulong union unittest ushort version void wchar while with`) {
-		m[w] = true
-	}
-	return m
-}()
-
-// dName is the porter's DName (R19): `$` becomes `_`, a D keyword takes a trailing underscore.
-func dName(name string) string {
-	name = strings.ReplaceAll(name, "$", "_")
-	if dKeywords[name] {
-		return name + "_"
-	}
-	return name
-}
+// dName is the porter's DName (R19), from api/compiler/identifiers.json.
+func dName(name string) string { return tables.DName(name) }
 
 // expr translates an expression, reporting the static type of a name, field access, call or object creation to the
 // checker.
@@ -323,7 +306,7 @@ func (t *translator) coerce(e expr, target JType, context string) string {
 		return e.text
 	case target.Numeric() && e.t.Kind == Prim && e.t.Name == "int" && e.konst != nil && context != "argument":
 		if fits(*e.konst, target) {
-			return "cast(" + PrimD[target.Name] + ") " + paren(e)
+			return "cast(" + PrimD(target.Name) + ") " + paren(e)
 		}
 	case target.Kind == Ref && target.Name == Unknown && e.t.Reference() && !e.t.IsAny():
 		return e.text // an engine binding's parameter whose Java type the porter doesn't resolve: D's compile check
@@ -336,7 +319,7 @@ func (t *translator) coerce(e expr, target JType, context string) string {
 			refuse("null String", "R26: a null String %s", context)
 		}
 		if target.IsAny() {
-			t.env.Import(anyModule, "Any") // R23: Java's null Object is Any.init
+			t.env.Import(tables.AnyImport()) // R23: Java's null Object is Any.init
 			return "Any.init"
 		}
 		return "null"
@@ -424,8 +407,9 @@ func (t *translator) arithmetic(op string, l, r expr) expr {
 		if r.konst == nil || *r.konst == 0 || *r.konst == -1 {
 			// B20: Java throws ArithmeticException on zero and wraps MIN / -1; D traps on both
 			t.use(B20)
-			name := map[string]string{"int/": "idiv", "int%": "irem", "long/": "ldiv", "long%": "lrem"}[result.Name+op]
-			t.env.Import(helperDivision, name)
+			h := tables.HelperOf(tables.DivisionHelper(result.Name, op))
+			name := h.Function
+			t.env.Import(h.Module, name)
 			t.attrs.Nothrow, t.attrs.NoGC = false, false
 			t.stmt.effects = true
 			return expr{text: name + "(" + l.text + ", " + r.text + ")", t: result, atom: true}
@@ -618,7 +602,7 @@ func (t *translator) ternary(n *Node) expr {
 		if e.t.Is(result) || e.t.Kind == Null {
 			return paren(e)
 		}
-		return "cast(" + PrimD[result.Name] + ") " + paren(e)
+		return "cast(" + PrimD(result.Name) + ") " + paren(e)
 	}
 	return expr{text: paren(c) + " ? " + side(a) + " : " + side(b), t: result}
 }
@@ -681,10 +665,11 @@ func (t *translator) cast(n *Node) expr {
 		if target.Name == "long" {
 			wide = "d2l"
 		}
-		t.env.Import(helperPrimitives, wide)
-		text := wide + "(" + e.text + ")"
+		h := tables.HelperOf(wide)
+		t.env.Import(h.Module, h.Function)
+		text := h.Function + "(" + e.text + ")"
 		if target.Name != "int" && target.Name != "long" {
-			text = "cast(" + PrimD[target.Name] + ") " + text
+			text = "cast(" + PrimD(target.Name) + ") " + text
 		}
 		return expr{text: text, t: target, atom: target.Name == "int" || target.Name == "long"}
 	}
@@ -703,7 +688,7 @@ func (t *translator) cast(n *Node) expr {
 		}
 		k = konst(v)
 	}
-	return expr{text: "cast(" + PrimD[target.Name] + ") " + paren(e), t: target, konst: k}
+	return expr{text: "cast(" + PrimD(target.Name) + ") " + paren(e), t: target, konst: k}
 }
 
 // ---- assignment ----
@@ -789,7 +774,7 @@ func (t *translator) assignment(n *Node) expr {
 			// B20's helper: x op= y is x = (T) (x op y)
 			value := e.text
 			if !e.t.Is(left.t) {
-				value = "cast(" + PrimD[left.t.Name] + ") " + value
+				value = "cast(" + PrimD(left.t.Name) + ") " + value
 			}
 			return expr{text: left.text + " = " + value, t: left.t}
 		}
@@ -819,10 +804,11 @@ func (t *translator) assignment(n *Node) expr {
 		if left.t.Name == "long" {
 			wide = "d2l"
 		}
-		t.env.Import(helperPrimitives, wide)
-		value := wide + "(" + paren(left) + " " + binop + " " + paren(r) + ")"
+		h := tables.HelperOf(wide)
+		t.env.Import(h.Module, h.Function)
+		value := h.Function + "(" + paren(left) + " " + binop + " " + paren(r) + ")"
 		if left.t.Name != "int" && left.t.Name != "long" {
-			value = "cast(" + PrimD[left.t.Name] + ") " + value
+			value = "cast(" + PrimD(left.t.Name) + ") " + value
 		}
 		return expr{text: left.text + " = " + value, t: left.t}
 	}
@@ -1006,10 +992,6 @@ func (t *translator) superCall(name string, n *Node) expr {
 	return expr{text: "super." + c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
 }
 
-// objectFinal are java.lang.Object's final monitor methods: a binding of java.lang.Object#<name> serves every
-// receiver.
-var objectFinal = map[string]bool{"wait": true, "notify": true, "notifyAll": true}
-
 // boundCall is B12 through an engine binding: a call of a JDK-internal method that api/port-plan/engine-bindings.json
 // binds to a Flint engine function. The binding's argument template takes the translated arguments as $1..$N. The
 // Java receiver (a type, or a field such as Unsafe's U) is not evaluated unless the template names it as $0: then
@@ -1037,7 +1019,7 @@ func (t *translator) boundCall(object *Node, name string, n *Node) (expr, bool) 
 	}
 	callees, err := t.env.Bound(receiver, name)
 	must(err)
-	if len(callees) == 0 && objectFinal[name] && (self || variable != nil || receiver != "") {
+	if len(callees) == 0 && tables.ObjectFinal(name) && (self || variable != nil || receiver != "") {
 		// Object's final monitor methods, which every class inherits unchanged
 		callees, err = t.env.Bound("java.lang.Object", name)
 		must(err)
@@ -1166,10 +1148,6 @@ func invocable(a, p JType) bool {
 	return false
 }
 
-// arraySupertypes are the reference types every array type widens to (JLS 4.10.3, 5.1.5).
-var arraySupertypes = map[string]bool{"java.lang.Object": true, "java.lang.Cloneable": true,
-	"java.io.Serializable": true}
-
 // arrayWidens is JLS 5.1.5's widening reference conversion from an array type: to Object, Cloneable and
 // Serializable, and from SC[] to TC[] when SC widens to TC as a reference type (a primitive element type only to
 // itself). So System.arraycopy(char[], int, char[], int, int) resolves to arraycopy(Object, int, Object, int, int),
@@ -1177,7 +1155,7 @@ var arraySupertypes = map[string]bool{"java.lang.Object": true, "java.lang.Clone
 func arrayWidens(a, p JType) bool {
 	switch p.Kind {
 	case Ref:
-		return arraySupertypes[p.Name]
+		return tables.ArraySupertype(p.Name)
 	case Array:
 		if a.Elem == nil || p.Elem == nil {
 			return false
@@ -1375,8 +1353,9 @@ func (t *translator) stringCall(object *Node, name string, n *Node) (expr, bool)
 	case name == "length" && len(args) == 0:
 		t.use(B24)
 		t.adapted["R26"] = true
-		t.env.Import(helperIntegers, "javaLength")
-		return expr{text: "cast(int) javaLength(" + recv.text + ")", t: TInt}, true
+		module, length := helperImport("javaLength")
+		t.env.Import(module, length)
+		return expr{text: "cast(int) " + length + "(" + recv.text + ")", t: TInt}, true
 	case name == "isEmpty" && len(args) == 0:
 		t.use(B21)
 		t.adapted["R26"] = true
@@ -1389,13 +1368,12 @@ func (t *translator) stringCall(object *Node, name string, n *Node) (expr, bool)
 	return expr{}, false
 }
 
-// The flint:java helper leaves translated bodies call.
-const (
-	helperPrimitives = "flint.java.internal.primitives"
-	helperDivision   = "flint.java.internal.division"
-	helperIntegers   = "flint.java.internal.integers"
-	helperArrays     = "flint.java.internal.arrays"
-)
+// helperImport is the (module, function) of a flint:java helper leaf translated bodies call
+// (api/compiler/helpers.json).
+func helperImport(id string) (string, string) {
+	h := tables.HelperOf(id)
+	return h.Module, h.Function
+}
 
 // instanceOf is B25: `x instanceof T` on a class reference variable is D's dynamic cast, `cast(T) x !is null`. A
 // pattern `x instanceof T t` declares t before the statement as `T t = cast(T) x;` (a cast has no effect, so it
@@ -1524,10 +1502,11 @@ func (t *translator) arrayElement(n *Node) expr {
 	}
 	t.use(B31)
 	t.adapted["R26"] = true
-	t.env.Import(helperArrays, "checkIndex")
+	module, check := helperImport("checkIndex")
+	t.env.Import(module, check)
 	t.attrs.Nothrow, t.attrs.NoGC = false, false
 	t.stmt.effects = true
-	return expr{text: a.text + "[checkIndex(" + i.text + ", " + a.text + ".length)]", t: *a.t.Elem, atom: true}
+	return expr{text: a.text + "[" + check + "(" + i.text + ", " + a.text + ".length)]", t: *a.t.Elem, atom: true}
 }
 
 // zeroInit reports whether D's default value of an element type is Java's (float, double and char differ).
@@ -1563,10 +1542,11 @@ func (t *translator) newArray(n *Node) expr {
 	d, err := t.env.D(elem)
 	must(err)
 	t.use(B31)
-	t.env.Import(helperArrays, "checkSize")
+	module, check := helperImport("checkSize")
+	t.env.Import(module, check)
 	t.attrs.Nothrow, t.attrs.NoGC = false, false
 	t.stmt.effects = true
-	return expr{text: "new " + d + "[](checkSize(" + size.text + "))", t: JType{Kind: Array, Elem: &elem}, atom: true}
+	return expr{text: "new " + d + "[](" + check + "(" + size.text + "))", t: JType{Kind: Array, Elem: &elem}, atom: true}
 }
 
 // arrayLiteral is an array initializer's elements as a D array literal (an empty one is null: R26).

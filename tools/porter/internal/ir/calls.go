@@ -6,6 +6,8 @@ package ir
 import (
 	"strconv"
 	"strings"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // CallsName is the calls pass's name.
@@ -739,14 +741,18 @@ func widens(from, to string) bool {
 	return order[from] < order[to]
 }
 
-// arraySupertypes are the reference types every array type widens to (JLS 4.10.3, 5.1.5).
-var arraySupertypes = map[string]bool{sigObject: true, "Ljava/lang/Cloneable;": true, "Ljava/io/Serializable;": true}
+// arraySupertype reports whether every array type widens to a reference type (JLS 4.10.3, 5.1.5;
+// api/compiler/java-object.json's arraySupertypes).
+func arraySupertype(sig string) bool {
+	return strings.HasPrefix(sig, "L") && strings.HasSuffix(sig, ";") &&
+		tables.ArraySupertype(strings.ReplaceAll(sig[1:len(sig)-1], "/", "."))
+}
 
 // arrayWidens is JLS 5.1.5's widening reference conversion from an array type: to Object, Cloneable and
 // Serializable, and from SC[] to TC[] when SC widens to TC as a reference type (a primitive element only to itself).
 func arrayWidens(a, p string) bool {
 	switch {
-	case arraySupertypes[p]:
+	case arraySupertype(p):
 		return true
 	case !isArray(p):
 		return false

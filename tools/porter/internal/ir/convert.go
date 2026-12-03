@@ -85,7 +85,7 @@ func unbox(cd code, at, x *Node, to string) *Node {
 	if !variable(x) {
 		return refused(at, Defer("B5", "B35", "unboxing", "of a %s, which order must evaluate once", x.K), ConvertName)
 	}
-	addImport(cd.owner, "throwNullPointerException", helperModules["throwNullPointerException"])
+	addImport(cd.owner, "throwNullPointerException", helperModule("throwNullPointerException"))
 	test := &Node{K: "DCall", Recv: x, Callee: "isNull", T: "Z", Implicit: true}
 	throw := &Node{K: "DCall", Callee: "throwNullPointerException", T: to, Implicit: true}
 	get := &Node{K: "DCall", Recv: copyNode(x), Callee: "get", T: to, Implicit: true}
@@ -172,7 +172,7 @@ func cast(cd code, n *Node) *Node {
 		if n.Type == "J" {
 			wide, to = "d2l", "J"
 		}
-		addImport(cd.owner, wide, helperModules[wide])
+		addImport(cd.owner, wide, helperModule(wide))
 		call := &Node{K: "DCall", Callee: wide, Args: []*Node{x}, T: to, P: n.P, Implicit: n.Implicit}
 		tag(call, "B14")
 		if n.Type == "I" || n.Type == "J" {
