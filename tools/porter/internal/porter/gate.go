@@ -112,13 +112,15 @@ type Repo struct {
 	subPackages []string
 	importMu    sync.Mutex
 	importPaths map[string][]string
+	nativeFlags map[string][]string
 	textMu      sync.Mutex
 	texts       map[string]string
 }
 
 // NewRepo wraps a checkout.
 func NewRepo(root string) *Repo {
-	return &Repo{Root: root, importPaths: map[string][]string{}, texts: map[string]string{}}
+	return &Repo{Root: root, importPaths: map[string][]string{}, nativeFlags: map[string][]string{},
+		texts: map[string]string{}}
 }
 
 var subPackageRe = regexp.MustCompile(`(?m)^subPackage "([^"]+)"`)
@@ -247,6 +249,62 @@ func (r *Repo) ImportPaths(pkg string) []string {
 	}
 	r.importPaths[pkg] = paths
 	return paths
+}
+
+// NativeLinkFlags are what a package's closure needs to call its native code: DUB's linker flags (`dub describe
+// --data=lflags`, the native archives and system libraries) and the `FlintNative*` versions that switch the
+// bindings on (`--data=versions`, each as DMD's -version= or LDC's -d-version=). Both come from the local native blocks
+// `tools/local_natives.py run --` applies; without them there are none. Each flag appears once, at its first place.
+func (r *Repo) NativeLinkFlags(pkg, compiler string) []string {
+	r.importMu.Lock()
+	defer r.importMu.Unlock()
+	key := pkg + " " + compiler
+	if flags, ok := r.nativeFlags[key]; ok {
+		return flags
+	}
+	version := "-version="
+	if strings.Contains(filepath.Base(compiler), "ldc") {
+		version = "-d-version="
+	}
+	describe := func(data string) []string {
+		cmd := exec.Command("dub", "describe", ":"+pkg, "--data="+data, "--data-list")
+		cmd.Dir, cmd.Env = r.Root, CompilerEnv()
+		var stdout bytes.Buffer
+		cmd.Stdout = &stdout
+		if cmd.Run() != nil {
+			return nil
+		}
+		var out []string
+		for _, line := range py.SplitLines(py.Universal(stdout.String()), false) {
+			if f := py.Strip(line); f != "" {
+				out = append(out, f)
+			}
+		}
+		return out
+	}
+	var flags []string
+	seen := map[string]bool{}
+	for _, v := range describe("versions") {
+		if strings.HasPrefix(v, "FlintNative") && !seen[v] {
+			seen[v] = true
+			flags = append(flags, version+v)
+		}
+	}
+	if len(flags) > 0 {
+		flags = append(flags, "-L--start-group")
+		for _, f := range describe("lflags") {
+			if !seen[f] {
+				seen[f] = true
+				flags = append(flags, "-L"+f)
+			}
+		}
+		flags = append(flags, "-L--end-group")
+	}
+	if r.nativeFlags == nil {
+		r.nativeFlags = map[string][]string{}
+	}
+	r.nativeFlags[key] = flags
+	return flags
 }
 
 // PrefetchImportPaths runs `dub describe` for several packages, one at a time (DUB shares state on disk).

@@ -237,3 +237,36 @@ func TestEmptyArraysJavaTellsFromNullAreNotReplayed(t *testing.T) {
 		}
 	}
 }
+
+// TestLoneSurrogatesReplayThroughTheirR14Twin: an input passing a String with a lone surrogate is also recorded with
+// U+FFFD in its place, what D receives (R14, oracle.json "r14"); the replay holds D to that twin and leaves the
+// lone-surrogate case to it, while a golden without twins replays as before.
+func TestLoneSurrogatesReplayThroughTheirR14Twin(t *testing.T) {
+	lone, pair := StringValue([]uint16{'a', 0xd800}), StringValue([]uint16{0xd83d, 0xde00})
+	if r14Value(lone) != "s:61 fffd" || r14Value(pair) != pair || loneSurrogates(pair) {
+		t.Error(r14Value(lone), r14Value(pair))
+	}
+	twins := R14Twins([]JType{TString, TInt}, [][]Value{{lone, "1"}, {pair, "1"}, {"s:61", "2"}})
+	if len(twins) != 1 || twins[0][0] != "s:61 fffd" || twins[0][1] != "1" {
+		t.Error(twins)
+	}
+	inputs := RecordedInputs("p.S#h(String)", []JType{TString}, nil)
+	found := false
+	for _, in := range inputs {
+		found = found || in[0] == "s:fffd"
+	}
+	if !found {
+		t.Error("the sampled lone surrogate gets its twin")
+	}
+	hash, twinHash := "55296", "65533"
+	cases := []Case{{Args: []Value{"s:d800"}, Result: &hash}, {Args: []Value{"s:fffd"}, Result: &twinHash}}
+	text, err := DReplay("p.S#h(String)", ReplayTarget{Call: "S.h"}, []JType{TString}, TInt, cases, noException)
+	if err != nil || strings.Contains(text, "55296") || !strings.Contains(text, "assert(S.h(\"\\uFFFD\") == 65_533);") ||
+		!strings.Contains(text, "R14: 1 recorded case(s)") {
+		t.Error(text, err)
+	}
+	text, err = DReplay("p.S#h(String)", ReplayTarget{Call: "S.h"}, []JType{TString}, TInt, cases[:1], noException)
+	if err != nil || !strings.Contains(text, "== 55_296") {
+		t.Error("a golden without the twin replays as it did:", text, err)
+	}
+}

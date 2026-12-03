@@ -990,7 +990,7 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 	for _, info := range bodies {
 		call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
 			Params: info.params, Returns: info.returns,
-			Inputs: append(body.InputsOf(info.element, info.params, info.values, info.literals), info.extra...)}
+			Inputs: append(body.RecordedInputs(info.element, info.params, info.values, info.literals), info.extra...)}
 		call.Abstract = info.abstract
 		switch {
 		case info.ctor:
@@ -1004,7 +1004,7 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			if call.Ctor == nil {
 				call.Ctor = []body.JType{}
 			}
-			call.Inputs = append(body.InputsOf(info.element, append(append([]body.JType{}, info.maker.params...),
+			call.Inputs = append(body.RecordedInputs(info.element, append(append([]body.JType{}, info.maker.params...),
 				info.params...), info.values, info.literals), info.extra...)
 		}
 		calls = append(calls, call)
@@ -1315,6 +1315,9 @@ void main(string[] args) @system
 	for _, r := range p.Repo.ImportPaths(item.Package) {
 		args = append(args, "-I"+r)
 	}
+	// the package's native code (OpenSSL behind SecureRandom) when local natives are applied, so a replay that builds
+	// a real object reaches it; the archives are grouped, so their order doesn't matter
+	args = append(args, p.Repo.NativeLinkFlags(item.Package, compiler)...)
 	args = append(args, "-of="+filepath.Join(dir, "runner"), source)
 	cmd := exec.Command(compiler, args...)
 	cmd.Dir, cmd.Env = dir, CompilerEnv()

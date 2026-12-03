@@ -245,5 +245,9 @@
   "skipUnmade": true,
   "selfResult": true,
   "reason": "An abstract class's body that reads its object runs on an instance of a minimal concrete subclass made through the class's own constructor with the most sampleable parameters: on Temurin a generated subclass whose only constructor calls it, in D std.typecons.BlackHole of the class, which inherits its constructors and implements each abstract method as doing nothing (typed as the class itself, so the replay reaches its package members). Neither implements an abstract method as Java would, so a case that calls one (AbstractMethodError on Temurin) leaves the body without an oracle. With skipUnmade, a case whose receiver isn't made, because the constructor of an abstract class's subclass or a constructor that takes an array throws on Temurin, is left out: it tests that constructor, whose own oracle covers it, and a body none of whose receivers is made has no oracle. With selfResult, a result that is the body's own object (a fluent setter's return this) is compared by identity with the receiver."
+ },
+ "r14": {
+  "loneSurrogateTwins": true,
+  "reason": "R14: D's strings are UTF-8, so a String sample holding a lone surrogate (\"\\ud800\") reaches D as U+FFFD, a documented difference. Each input passing such a String is also recorded on Temurin with U+FFFD in its place, the input D actually receives, and the replay holds D to that twin's outcome; the lone-surrogate case itself is recorded but replayed through its twin. A golden recorded before the twins replays as it did."
  }
 }

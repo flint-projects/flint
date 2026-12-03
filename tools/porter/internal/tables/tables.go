@@ -229,6 +229,15 @@ type Oracle struct {
 	InterfacesReason string             `json:"interfacesReason"`
 	// Receivers says how the object of a body that reads it is made when the class is abstract.
 	Receivers OracleReceivers `json:"receivers"`
+	// R14 says how a String input holding a lone surrogate, which D's UTF-8 strings hold as U+FFFD, is compared.
+	R14 OracleR14 `json:"r14"`
+}
+
+// OracleR14 is oracle.json's "r14": with LoneSurrogateTwins, each input passing a String with a lone surrogate is
+// also recorded with U+FFFD in its place (what D receives), and that twin's outcome is the one D is held to.
+type OracleR14 struct {
+	LoneSurrogateTwins bool   `json:"loneSurrogateTwins"`
+	Reason             string `json:"reason"`
 }
 
 // OracleArrays is oracle.json's "arrays": an array of primitives or Strings is sampled as null (when Null) and as each
@@ -837,6 +846,9 @@ func (s *OracleInterfaceSample) Fits(args []string) bool {
 	}
 	return true
 }
+
+// R14Rules is how the oracle compares a String input holding a lone surrogate.
+func R14Rules() OracleR14 { return T().Oracle.R14 }
 
 // ReceiverRules is how the oracle makes an abstract class's object.
 func ReceiverRules() OracleReceivers { return T().Oracle.Receivers }

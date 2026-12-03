@@ -1306,6 +1306,9 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			"    scope (exit)\n        sandbox.leave();\n")
 	}
 	b.WriteString(target.Setup)
+	if n := r14Twinned(cases, params, target.CtorParams); n > 0 {
+		fmt.Fprintf(&b, "    // R14: %d recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.\n", n)
+	}
 	if n := emptyAsNull(cases, params, target.CtorParams); n > 0 {
 		fmt.Fprintf(&b, "    // R26: %d recorded case(s) with an empty array, where Java tells it from null, are not replayed.\n", n)
 	}
@@ -1317,7 +1320,8 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		}
 	}
 	for _, c := range cases {
-		if nullString(c, params, target.CtorParams) || r26Empty(c, cases, params, target.CtorParams) {
+		if nullString(c, params, target.CtorParams) || r26Empty(c, cases, params, target.CtorParams) ||
+			r14Replayed(c, cases, params, target.CtorParams) {
 			continue
 		}
 		args, err := dArgs(c.Args, params, target.Names, target.Values)

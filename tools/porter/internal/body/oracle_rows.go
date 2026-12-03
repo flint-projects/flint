@@ -6,6 +6,7 @@ package body
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 
 	"flint/tools/porter/internal/tables"
@@ -425,4 +426,108 @@ func outcome(c Case) string {
 		r = *c.Result
 	}
 	return r + "|" + strings.Join(c.Observed, "|")
+}
+
+// RecordedInputs are the inputs a body is recorded with on Temurin: its sampled inputs, then their R14 twins.
+func RecordedInputs(element string, params []JType, values map[string]bool, literals ...map[string][]Value) [][]Value {
+	inputs := InputsOf(element, params, values, literals...)
+	return append(inputs, R14Twins(params, inputs)...)
+}
+
+// loneSurrogates reports whether a String value holds a UTF-16 unit no other completes (a lone surrogate).
+func loneSurrogates(v Value) bool {
+	return r14Value(v) != v
+}
+
+// r14Value is a String value as D holds it (R14): each lone surrogate is U+FFFD.
+func r14Value(v Value) Value {
+	if !strings.HasPrefix(v, "s:") {
+		return v
+	}
+	units := strings.Fields(v[2:])
+	out := make([]string, len(units))
+	copy(out, units)
+	unit := func(i int) uint64 {
+		n, _ := strconv.ParseUint(units[i], 16, 16)
+		return n
+	}
+	for i := 0; i < len(units); i++ {
+		u := unit(i)
+		switch {
+		case u >= 0xd800 && u <= 0xdbff && i+1 < len(units) && unit(i+1) >= 0xdc00 && unit(i+1) <= 0xdfff:
+			i++ // a pair
+		case u >= 0xd800 && u <= 0xdfff:
+			out[i] = "fffd"
+		}
+	}
+	return "s:" + strings.Join(out, " ")
+}
+
+// R14Twins are, for each input passing a String with a lone surrogate (oracle.json "r14"), the same input with each
+// lone surrogate U+FFFD: what D, whose strings are UTF-8, receives. Each is recorded on Temurin, and replaying it
+// replays the lone-surrogate case (r14Twin).
+func R14Twins(params []JType, inputs [][]Value) [][]Value {
+	if !tables.R14Rules().LoneSurrogateTwins {
+		return nil
+	}
+	seen := map[string]bool{}
+	for _, in := range inputs {
+		seen[strings.Join(in, ",")] = true
+	}
+	var out [][]Value
+	for _, in := range inputs {
+		twin, lone := r14Twin(params, in)
+		if !lone {
+			continue
+		}
+		if key := strings.Join(twin, ","); !seen[key] {
+			seen[key] = true
+			out = append(out, twin)
+		}
+	}
+	return out
+}
+
+// r14Twin is an input with its Strings' lone surrogates U+FFFD, and whether it had any.
+func r14Twin(params []JType, in []Value) ([]Value, bool) {
+	twin := append([]Value{}, in...)
+	lone := false
+	for i, v := range in {
+		if i < len(params) && params[i].Kind == Str && loneSurrogates(v) {
+			twin[i], lone = r14Value(v), true
+		}
+	}
+	return twin, lone
+}
+
+// r14Replayed reports whether a lone-surrogate case is replayed by its recorded R14 twin: D receives the same
+// U+FFFD string for both, so the twin's Temurin outcome is the one D must give.
+func r14Replayed(c Case, cases []Case, params, ctorParams []JType) bool {
+	types, in := params, c.Args
+	if len(c.Ctor) > 0 && len(c.Ctor) == len(ctorParams) {
+		types = append(append([]JType{}, ctorParams...), params...)
+		in = append(append([]Value{}, c.Ctor...), c.Args...)
+	}
+	twin, lone := r14Twin(types, in)
+	if !lone {
+		return false
+	}
+	key := strings.Join(twin, ",")
+	for _, o := range cases {
+		if strings.Join(append(append([]Value{}, o.Ctor...), o.Args...), ",") == key {
+			return true
+		}
+	}
+	return false
+}
+
+// r14Twinned counts the cases r14Replayed leaves to their twins.
+func r14Twinned(cases []Case, params, ctorParams []JType) int {
+	n := 0
+	for _, c := range cases {
+		if !nullString(c, params, ctorParams) && r14Replayed(c, cases, params, ctorParams) {
+			n++
+		}
+	}
+	return n
 }

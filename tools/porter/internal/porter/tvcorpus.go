@@ -301,8 +301,14 @@ func (p *Porter) inputsAgainstGolden(info *oracleInfo, g *body.Golden) (missing,
 		return []string{"(no oracle today: " + why + ")"}, nil
 	}
 	sampled := map[string]bool{}
-	for _, in := range body.InputsOf(c.element, types, c.values, c.literals) {
+	inputs := body.InputsOf(c.element, types, c.values, c.literals)
+	for _, in := range inputs {
 		sampled[strings.Join(in, ",")] = true
+	}
+	// R14's twins (oracle.json "r14") are recorded beside the sampled inputs; a golden from before them lacks them
+	twins := map[string]bool{}
+	for _, in := range body.R14Twins(types, inputs) {
+		twins[strings.Join(in, ",")] = true
 	}
 	recorded := map[string]bool{}
 	extraIn := map[string]bool{}
@@ -321,7 +327,7 @@ func (p *Porter) inputsAgainstGolden(info *oracleInfo, g *body.Golden) (missing,
 		}
 	}
 	for k := range recorded {
-		if !sampled[k] {
+		if !sampled[k] && !twins[k] {
 			extra = append(extra, k)
 		}
 	}
