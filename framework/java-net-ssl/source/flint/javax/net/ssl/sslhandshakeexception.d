@@ -33,7 +33,7 @@ import flint.javax.net.ssl.sslexception : SSLException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLHandshakeException sha256:9fed68c2496b1e4ccd8a5d08dd932485ab2717e51aa4e67dc29ebd193f444e87
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLHandshakeException sha256:f28c336ea345433fbda37e1d4d8d13c110a2b64daf6e902a89fd16956c722294
 /// Indicates that the client and server could not negotiate the desired level of security. The connection is no longer
 /// usable.
 class SSLHandshakeException : SSLException
@@ -48,6 +48,12 @@ class SSLHandshakeException : SSLException
     this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
     }
 }
 // port:end

@@ -33,7 +33,7 @@ import flint.javax.net.ssl.sslexception : SSLException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLPeerUnverifiedException sha256:4abb92710c5133dbdae9aa21151969a7613a334d924091e4d1e6346f5b2d80ec
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLPeerUnverifiedException sha256:2eaa257f13d6a7d828d12f4cf5462bd99999a02dc963e756466f61d4485c5e0c
 /// Indicates that the peer's identity has not been verified. <P> When the peer was not able to identify itself (for
 /// example; no certificate, the particular cipher suite being used does not support authentication, or no peer
 /// authentication was established during SSL handshaking) this exception is thrown.
@@ -49,6 +49,12 @@ class SSLPeerUnverifiedException : SSLException
     this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
     }
 }
 // port:end

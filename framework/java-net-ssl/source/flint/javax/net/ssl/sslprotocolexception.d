@@ -33,7 +33,7 @@ import flint.javax.net.ssl.sslexception : SSLException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLProtocolException sha256:826aaa6000efb26bf78074c0c230323606e4eac4aa7d7415905ff45d6c50d0b1
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLProtocolException sha256:24c2a813e3237f46bf32c62170a9b70beeb058f7ea4a52328894b9835bbd174f
 /// Reports an error in the operation of the SSL protocol. Normally this indicates a flaw in one of the protocol
 /// implementations.
 class SSLProtocolException : SSLException
@@ -48,6 +48,12 @@ class SSLProtocolException : SSLException
     this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
     }
 }
 // port:end

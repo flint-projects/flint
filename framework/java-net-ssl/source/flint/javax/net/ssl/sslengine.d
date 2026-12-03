@@ -36,7 +36,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:e7d97584880bb9eb626a725e77f704137a55e601851c73c19fbad0c7069032b1
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:7ab329b1e7bded00452dd379b97067fe142b36b8abbf83049bde94e6a0270f35
 /// A class which enables secure communications using protocols such as the Secure Sockets Layer (SSL) or <A
 /// HREF="http://www.ietf.org/rfc/rfc2246.txt"> IETF RFC 2246 "Transport Layer Security" (TLS) </A> protocols, but is
 /// transport independent. <P> The secure communications modes include: <UL> <LI> Integrity Protection. SSL/TLS/DTLS
@@ -342,7 +342,7 @@ abstract class SSLEngine
 
     // port:pending javax.net.ssl.SSLEngine#getHandshakeApplicationProtocol(): the body is not written yet (--strip-pending)
 
-    // port:pending javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector(): generic type BiFunction<...>
+    // port:pending javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector(): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLEngine#getHandshakeSession(): the body is not written yet (--strip-pending)
 
@@ -350,7 +350,7 @@ abstract class SSLEngine
 
     // port:pending javax.net.ssl.SSLEngine#getSSLParameters(): type javax.net.ssl.SSLParameters is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction): generic type BiFunction<...>
+    // port:pending javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLEngine#setSSLParameters(SSLParameters): type javax.net.ssl.SSLParameters is not mapped to a D symbol
 

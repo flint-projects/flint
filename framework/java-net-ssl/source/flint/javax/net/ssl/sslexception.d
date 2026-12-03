@@ -33,7 +33,7 @@ import flint.java.io : IOException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLException sha256:1fa594522b7453b446d32ba79c8d884f0dd8ff480ced1c03636ca64952e89774
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLException sha256:360c6b7cec1fc8b1e768f891b17791f139227afb2b93ffeb4f985e81f9fb8b86
 /// Indicates some kind of error detected by an SSL subsystem. This class is the general class of exceptions produced by
 /// failed SSL-related operations.
 class SSLException : IOException
@@ -48,6 +48,12 @@ class SSLException : IOException
     this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
     }
 
     /// Creates a `SSLException` with the specified cause and a detail message of `(cause==null ? null :
