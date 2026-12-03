@@ -113,4 +113,7 @@ public class Sample {
     static void wake(Sample other) { other.notifyAll(); }
 
     void setCount(int count) { this.count = count + this.count; }
+
+    synchronized int bump() { count += 1; return count; }
+    static void bumpOther(Sample other) { synchronized (other) { other.notifyAll(); } }
 }
