@@ -1054,8 +1054,10 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 				d, err := Derive(item, p.U, f, filled, strip)
 				if err == nil {
 					modules := map[string]bool{}
-					for _, s := range d.Imports.M {
-						modules[headPart(s)] = true
+					for name, s := range d.Imports.M {
+						if !dObject[name] { // druntime's Throwable, Exception, Error and Object need no import
+							modules[headPart(s)] = true
+						}
 					}
 					for _, entry := range beanImports { // rulebook types the module imports when it renders
 						if !strings.HasPrefix(entry[1], "std.") && py.ContainsWord(d.Text, entry[0]) {

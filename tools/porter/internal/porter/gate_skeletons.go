@@ -299,7 +299,9 @@ func (g *Gate) compareSkeletonPackage(pkg string, group []*SkeletonItem, derived
 		d := derived[item.Type]
 		modules := map[string]bool{}
 		for _, name := range d.Imports.Keys {
-			modules[headPart(d.Imports.M[name])] = true
+			if !dObject[name] { // druntime's own: no import, so no dependency (as WithImports and emit skip it)
+				modules[headPart(d.Imports.M[name])] = true
+			}
 		}
 		var unreachable []string
 		for _, m := range sortedKeys(modules) {
