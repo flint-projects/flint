@@ -231,7 +231,7 @@ func (u *Universe) Clone() *Universe {
 	}
 	return &Universe{Root: u.Root, Cache: u.Cache, Pins: u.Pins, Repos: u.Repos, Classifiers: u.Classifiers,
 		Manifests: u.Manifests, Types: u.Types, BySimple: u.BySimple, Plans: u.Plans, Rows: u.Rows, RowOrder: u.RowOrder,
-		Bindings: u.Bindings, Defaults: u.Defaults, index: map[string]*sourceIndex{}, shared: base}
+		Bindings: u.Bindings, Defaults: u.Defaults, Jtree: u.Jtree, index: map[string]*sourceIndex{}, shared: base}
 }
 
 type sourceIndex struct {

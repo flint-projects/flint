@@ -727,6 +727,7 @@ func (g *Gate) regenerateFile(text string, typeIDs []string, translated map[stri
 	// what nothing changes (Universe.Clone).
 	p := &Porter{U: g.U.Clone(), Helper: g.P.Helper, Repo: g.Repo,
 		Describer: g.P.Describer, NestedDropped: CommittedNestedDrops(text)}
+	p.U.Jtree = g.Jtree // B34 and javac's signature types, as the pipeline emits them
 	shared := g.P.Index()
 	p.indexOnce.Do(func() { p.index = shared })
 	if translate {

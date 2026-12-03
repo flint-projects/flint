@@ -395,6 +395,15 @@ func (e *typeEnv) manifestType(text, from string) (string, bool) {
 	if _, ok := e.u.Types[text]; ok {
 		return text, true
 	}
+	// javac's resolution of the declaring source's names, when its typed tree is at hand: its imports decide, not
+	// the declaring package (KeyStoreSpi's Certificate is java.security.cert.Certificate, not the deprecated
+	// java.security.Certificate)
+	if q, known := e.u.Jtree.Resolve(e.u, from, text); known {
+		if _, ok := e.u.Types[q]; ok || q == "java.lang.String" || q == "java.lang.Object" {
+			return q, true
+		}
+		return "", false
+	}
 	pkg := ""
 	if entry, ok := e.u.Types[from]; ok {
 		pkg = str(entry.T.Package)
@@ -752,6 +761,11 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 		s.returns, s.err = env.looseType(str(m.Type) + str(m.Dimensions))
 		for _, p := range m.Parameters {
 			pt, err := env.looseType(p.TypeText())
+			if p.Variadic && err == nil {
+				// a varargs parameter is an array inside the member and to a caller that passes one (javac:
+				// String... is String[]); callees carry Varargs for the other form
+				pt = body.JType{Kind: body.Array, Elem: &pt}
+			}
 			if s.err == nil {
 				s.err = err
 			}
@@ -766,6 +780,11 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 		s := &sibling{method: c, ctor: true, element: ctx.typeID + "#" + ctorSignature(c), returns: body.TVoid}
 		for _, p := range c.Parameters {
 			pt, err := env.looseType(p.TypeText())
+			if p.Variadic && err == nil {
+				// a varargs parameter is an array inside the member and to a caller that passes one (javac:
+				// String... is String[]); callees carry Varargs for the other form
+				pt = body.JType{Kind: body.Array, Elem: &pt}
+			}
 			if s.err == nil {
 				s.err = err
 			}
@@ -893,8 +912,14 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 			}
 			out[el] = &Translated{Lines: res.Lines, Rules: res.Rules, Attrs: res.Attrs, Adapted: res.Adapted}
 			text := strings.Join(res.Lines, "\n")
+			accessed := map[string]bool{}
+			for _, a := range res.Accessed {
+				accessed[a] = true
+			}
 			for _, need := range env.access {
-				if strings.Contains(text, need.call()+"(") {
+				// the overloads the body resolved to, not every overload of the forwarded name (a resolved
+				// AlgorithmParameterSpec overload would otherwise forward beside the byte[] one the body calls)
+				if accessed[need.element] && strings.Contains(text, need.call()+"(") {
 					out[el].Access = append(out[el].Access, need)
 				}
 			}
@@ -1192,7 +1217,7 @@ func (e *typeEnv) Delegations(self bool) ([]*body.Callee, func([]string) ([]stri
 		var out []*body.Callee
 		for _, s := range e.siblings["<init>"] {
 			c := &body.Callee{D: "this", Params: s.params, Returns: body.TVoid, Ctor: true, Member: s.element,
-				Element: s.element, Attrs: e.attrs[s.element]}
+				Element: s.element, Attrs: e.attrs[s.element], Varargs: s.method != nil && variadic(s.method)}
 			if s.err != nil {
 				c.Unmapped, c.Member = s.err.Error(), ""
 			}
