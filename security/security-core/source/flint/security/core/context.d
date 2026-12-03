@@ -15,7 +15,9 @@
 module flint.security.core.context;
 
 import flint.engine.reactor : FiberLocal;
-import flint.java.lang : IllegalStateException, javaEquals, javaHashCode, valueOf;
+import flint.java.lang.objectmethods : javaEquals, javaHashCode;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.string : valueOf;
 import flint.security.core : Authentication;
 
 @safe:
@@ -153,7 +155,7 @@ private void storeContext(SecurityContext context)
 private void replaceContext(SecurityContext context)
 {
     if (context is null)
-        throw new imported!"flint.java.lang".IllegalArgumentException(
+        throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException(
                 "Only non-null SecurityContext instances are permitted");
     storeContext(context);
 }

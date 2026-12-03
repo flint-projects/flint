@@ -19,7 +19,8 @@
 module flint.ai.transformer;
 
 import flint.ai.document : ContentFormatter, DefaultContentFormatter, Document, DocumentTransformer;
-import flint.java.util : ArrayList, List;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.list : List;
 import flint.util : Assert;
 import std.typecons : Nullable;
 

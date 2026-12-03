@@ -15,7 +15,7 @@ module flint.security.web.authentication.www;
 
 import flint.jakarta.servlet : FilterChain;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.security.authentication : AuthenticationManager, BadCredentialsException,
     UsernamePasswordAuthenticationToken;
 import flint.security.core : AuthenticationException;

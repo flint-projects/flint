@@ -20,7 +20,8 @@
 module flint.ai.chat.messages.response_value;
 
 import core.exception : onOutOfMemoryError;
-import flint.java.lang : JavaObject, stringHashCode;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.string : stringHashCode;
 import std.typecons : Nullable;
 
 @safe:

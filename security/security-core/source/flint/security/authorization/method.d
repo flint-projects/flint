@@ -20,7 +20,7 @@ import flint.engine.aot.descriptor : Descriptor, findAnnotation, MethodDescripto
 import flint.engine.aot.expression : isTrue;
 import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.proxy : Advisor, Invocation, Proceed;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.security.access.expression : SecurityExpressionRoot;
 import flint.security.access.prepost : PreAuthorize;
 import flint.security.authentication : AuthenticationCredentialsNotFoundException;

@@ -106,7 +106,7 @@ final class LazyAuthenticationManager : AuthenticationManager
     /// Authenticate with the resolved manager. Throws `IllegalStateException` when there is none.
     Authentication authenticate(Authentication authentication)
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         auto resolved = supplier();
         if (resolved is null)

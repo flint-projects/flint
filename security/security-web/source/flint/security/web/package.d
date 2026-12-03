@@ -16,7 +16,7 @@ module flint.security.web;
 import flint.engine.aot.fast : FastField, FastFilter, FastFilterEffect;
 import flint.jakarta.servlet : Filter, FilterChain, FilterConfig, ServletRequest, ServletResponse;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.security.core : AuthenticationException;
 import flint.security.core.context : SecurityContextHolder;
 import flint.security.web.util.matcher : RequestMatcher;

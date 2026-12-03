@@ -19,7 +19,7 @@
 module flint.ai.tokenizer;
 
 import flint.ai.content : MediaContent;
-import flint.java.lang : Iterable;
+import flint.java.lang.iterable : Iterable;
 import std.typecons : Nullable;
 
 @safe:

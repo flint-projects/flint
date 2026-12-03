@@ -194,7 +194,7 @@ final class HttpSecurity
 
     private AuthenticationManager requireAuthenticationManager()
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         if (authenticationManager_ is null)
             throw new IllegalStateException("httpBasic() needs an AuthenticationManager");

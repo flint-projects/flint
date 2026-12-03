@@ -15,7 +15,7 @@ module flint.security.access.expression;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.expression : EvaluationContext;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.security.authentication : AuthenticationTrustResolverImpl;
 import flint.security.core : Authentication;
 

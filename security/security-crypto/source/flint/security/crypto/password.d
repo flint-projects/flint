@@ -14,7 +14,8 @@
 +/
 module flint.security.crypto.password;
 
-import flint.java.lang : IllegalArgumentException, UnsupportedOperationException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
 @safe:
 

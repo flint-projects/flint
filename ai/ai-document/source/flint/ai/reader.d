@@ -21,8 +21,11 @@ module flint.ai.reader;
 import flint.ai.document : Document, DocumentReader;
 import flint.core.io : DefaultResourceLoader, Resource;
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, NullPointerException;
-import flint.java.util : HashMap, List, Map;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.hashmap : HashMap;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import flint.util : StringUtils;
 import std.typecons : Nullable;
 
@@ -333,7 +336,7 @@ class EmptyJsonMetadataGenerator : JsonMetadataGenerator
     /// Ignores the input fields and returns an unmodifiable empty map.
     override JsonFields generate(JsonFields jsonMap)
     {
-        import flint.java.util : Collections;
+        import flint.java.util.collections : Collections;
 
         return Collections.emptyMap!(string, Any)();
     }

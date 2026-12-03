@@ -15,7 +15,7 @@
 module flint.security.core;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, RuntimeException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, RuntimeException;
 
 @safe:
 
@@ -190,7 +190,7 @@ struct AuthorityUtils
 /// `[a, b]`, as Java prints a collection of authorities.
 package(flint.security) string authoritiesText(GrantedAuthority[] authorities)
 {
-    import flint.java.lang : valueOf;
+    import flint.java.lang.string : valueOf;
 
     string result = "[";
     foreach (i, authority; authorities)

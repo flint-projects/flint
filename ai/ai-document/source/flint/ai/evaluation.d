@@ -20,8 +20,11 @@ module flint.ai.evaluation;
 
 import flint.ai.document : Document;
 import flint.engine.aot.any : Any;
-import flint.java.lang : Boolean, JavaObject, floatToString, stringHashCode;
-import flint.java.util : List, Map;
+import flint.java.lang.boolean : Boolean;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.string : floatToString, stringHashCode;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 
 @safe:
 
@@ -135,7 +138,7 @@ class EvaluationRequest
     /// Creates a request with the shared empty document list.
     this(string userText, string responseContent)
     {
-        import flint.java.util : Collections;
+        import flint.java.util.collections : Collections;
 
         this(userText, Collections.emptyList!Document(), responseContent);
     }
@@ -232,7 +235,7 @@ interface Evaluator
     private static string supportingData(EvaluationRequest request)
     {
         import flint.ai.document : hasDocumentText;
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         if (request is null)
             throw new NullPointerException();

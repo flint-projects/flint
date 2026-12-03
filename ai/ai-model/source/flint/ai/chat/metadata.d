@@ -20,7 +20,7 @@ module flint.ai.chat.metadata;
 
 import flint.ai.model : ResultMetadata;
 import flint.engine.aot.any : Any;
-import flint.java.lang : JavaObject;
+import flint.java.lang.javaobject : JavaObject;
 import flint.java.time : Duration;
 import std.typecons : Nullable;
 
@@ -319,7 +319,7 @@ class DefaultUsage : Usage
     /// Combines the hashes of the counts and native data.
     int hashCode()
     {
-        import flint.java.lang : Long;
+        import flint.java.lang.long_ : Long;
 
         const int read = cacheRead_.isNull ? 0 : Long.hashCode(cacheRead_.get());
         const int written = cacheWrite_.isNull ? 0 : Long.hashCode(cacheWrite_.get());

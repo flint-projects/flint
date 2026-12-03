@@ -22,8 +22,9 @@ import flint.ai.chat.messages.part : MessagePart, TextPart, joinTextParts;
 import flint.ai.chat.messages.response_value : NullableText;
 import flint.ai.content : Content, copyContentMetadata;
 import flint.engine.aot.any : Any;
-import flint.java.lang : JavaObject;
-import flint.java.util : List, Map;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 
 @safe:
 
@@ -76,7 +77,8 @@ struct MessageType
     static MessageType valueOf(string name)
     {
         import flint.ai.chat.messages.response_value : joinRecord;
-        import flint.java.lang : IllegalArgumentException, NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (name is null)
             throw new NullPointerException("Name is null");
@@ -125,7 +127,7 @@ abstract class AbstractMessage : Message
     /// Takes a read-only snapshot of the parts and a mutable copy of the metadata.
     protected this(MessageType messageType, MessageParts parts, MessageMetadata metadata)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (parts is null)
             throw new IllegalArgumentException("Parts must not be null");
@@ -236,7 +238,7 @@ class SystemMessage : AbstractMessage
     /// Copies the message text and snapshots its metadata.
     SystemMessage copy()
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         const text = getText();
         // The base constructor copies the metadata. Check Java Map.copyOf's null contract here.
