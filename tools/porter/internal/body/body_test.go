@@ -19,6 +19,8 @@ func (fakeEnv) Field(name string) (*Var, error) {
 		return &Var{D: "count", Type: TInt, Member: "p.Sample#count"}, nil
 	case "LIMIT":
 		return &Var{D: "LIMIT", Type: TInt, Final: true, Static: true, Member: "p.Sample#LIMIT"}, nil
+	case "value":
+		return &Var{D: "value", Type: JType{Kind: Ref, Name: AnyName}, Member: "p.Sample#value"}, nil
 	}
 	return nil, Refuse("inherited or outer field", "%s", name)
 }
@@ -404,5 +406,16 @@ func TestOracleSamplesTheBodysLiteralsAndLaneInputs(t *testing.T) {
 	g.Extra = append(g.Extra, []Value{"2048", "224"})
 	if g.HasExtra() {
 		t.Fatal("an unrecorded extra input passes")
+	}
+}
+
+func TestNullIntoAnObjectFieldIsAnyInit(t *testing.T) {
+	r, err := translate(t, "clearValue", Member{Returns: TVoid})
+	if err != nil || strings.Join(r.Lines, "\n") != "value = Any.init;" {
+		t.Fatalf("%v %v", r, err)
+	}
+	r, err = translate(t, "hasValue", Member{Returns: TBoolean})
+	if err != nil || strings.Join(r.Lines, "\n") != "return !value.isNull();" {
+		t.Fatalf("%v %v", r, err)
 	}
 }
