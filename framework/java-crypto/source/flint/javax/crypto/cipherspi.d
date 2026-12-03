@@ -39,7 +39,7 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherSpi sha256:0a6fab58463374e909f09f926cd2f302706626bde547565045516786eda4a116
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherSpi sha256:3c3e00c59fa9056375064e68989257f243e8f546c8d1f1654af35e81f14b6f91
 /// This class defines the Service Provider Interface (SPI) for the `Cipher` class. All the abstract methods in this
 /// class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// particular cipher algorithm. In order to create an instance of `Cipher`, which encapsulates an instance of this
@@ -234,7 +234,7 @@ abstract class CipherSpi
     protected void engineUpdateAAD(byte[] src, int offset, int len)
     {
         // port:translated javax.crypto.CipherSpi#engineUpdateAAD(byte[],int,int): B2 B11 B19
-        throw new UnsupportedOperationException("The underlying Cipher implementation " ~ "does not support this method");
+        throw new UnsupportedOperationException("The underlying Cipher implementation does not support this method");
     }
 
     /// Continues a multipart update of the Additional Authentication Data (AAD). Calls to this method provide AAD to
@@ -245,7 +245,7 @@ abstract class CipherSpi
     protected void engineUpdateAAD(ByteBuffer src)
     {
         // port:translated javax.crypto.CipherSpi#engineUpdateAAD(ByteBuffer): B2 B11 B19
-        throw new UnsupportedOperationException("The underlying Cipher implementation " ~ "does not support this method");
+        throw new UnsupportedOperationException("The underlying Cipher implementation does not support this method");
     }
 
     // port:pending javax.crypto.CipherSpi#bufferCrypt(ByteBuffer,ByteBuffer,boolean): the body is not written yet (--strip-pending)
@@ -260,11 +260,15 @@ abstract class CipherSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, CipherSpi)];
     storage[] = __traits(initSymbol, CipherSpi)[];
     auto self = cast(CipherSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.CipherSpi.engineGetKeySize(cast(Key) null))) is typeid(
-            UnsupportedOperationException));
+    assert(threw!UnsupportedOperationException(collectException(self.CipherSpi.engineGetKeySize(cast(Key) null))));
 }
 
 @("port:oracle javax.crypto.CipherSpi#engineUpdateAAD(ByteBuffer)")
@@ -272,11 +276,18 @@ abstract class CipherSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, CipherSpi)];
     storage[] = __traits(initSymbol, CipherSpi)[];
     auto self = cast(CipherSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.CipherSpi.engineUpdateAAD(cast(ByteBuffer) null))) is typeid(
-            UnsupportedOperationException));
+    {
+        auto thrown = collectException(self.CipherSpi.engineUpdateAAD(cast(ByteBuffer) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 
 @("port:oracle javax.crypto.CipherSpi#getTempArraySize(int)")

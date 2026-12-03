@@ -37,7 +37,7 @@ import flint.java.security.cert.certpathvalidatorresult : CertPathValidatorResul
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidatorSpi sha256:592bf2a48b2d6a2a667ae393985ac056f2d7f1437ffbf5f46c463ad3e1384f8d
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidatorSpi sha256:de4926089ce3193d1a3de0700411ca35dd03442ef97e754fda8957f14ee18de3
 /// The Service Provider Interface (SPI) for the `CertPathValidator` class. All `CertPathValidator` implementations must
 /// include a class (the SPI class) that extends this class (`CertPathValidatorSpi`) and implements all of its methods.
 /// In general, instances of this class should only be accessed through the `CertPathValidator` class. For details, see
@@ -72,10 +72,17 @@ abstract class CertPathValidatorSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, CertPathValidatorSpi)];
     storage[] = __traits(initSymbol, CertPathValidatorSpi)[];
     auto self = cast(CertPathValidatorSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.CertPathValidatorSpi.engineGetRevocationChecker())) is typeid(
-            UnsupportedOperationException));
+    {
+        auto thrown = collectException(self.CertPathValidatorSpi.engineGetRevocationChecker());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 // port:end

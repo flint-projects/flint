@@ -33,7 +33,7 @@ import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.MGF1ParameterSpec sha256:d227e24b38ab0e39fd6a2e334ce6a06510acd9a25d8b005f2e88ecf96d133837
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.MGF1ParameterSpec sha256:2c1094a7bc82325748bd0b489a4404bdaadfd53a8a02e0bdb90b8f7b6ebdace7
 /// This class specifies the set of parameters used with mask generation function MGF1 in OAEP Padding and RSASSA-PSS
 /// signature scheme, as defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. Its
 /// ASN.1 definition in PKCS#1 standard is described below: PKCS1MGFAlgorithms ALGORITHM-IDENTIFIER ::= { { OID id-mgf1
@@ -191,8 +191,10 @@ unittest
     assert(new MGF1ParameterSpec("\u00E9t\u00E9").toString() == "MGF1ParameterSpec[hashAlgorithm=\u00E9t\u00E9]");
     assert(new MGF1ParameterSpec("\U0001F600").toString() == "MGF1ParameterSpec[hashAlgorithm=\U0001F600]");
     assert(new MGF1ParameterSpec("\uFFFD").toString() == "MGF1ParameterSpec[hashAlgorithm=\uFFFD]");
-    assert(new MGF1ParameterSpec("MGF1ParameterSpec[hashAlgorithm=")
-            .toString() == "MGF1ParameterSpec[hashAlgorithm=MGF1ParameterSpec[hashAlgorithm=]");
+    {
+        auto receiver = new MGF1ParameterSpec("MGF1ParameterSpec[hashAlgorithm=");
+        assert(receiver.toString() == "MGF1ParameterSpec[hashAlgorithm=MGF1ParameterSpec[hashAlgorithm=]");
+    }
     assert(new MGF1ParameterSpec("]").toString() == "MGF1ParameterSpec[hashAlgorithm=]]");
 }
 // port:end

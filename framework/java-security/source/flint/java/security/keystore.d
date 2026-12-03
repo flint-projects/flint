@@ -40,10 +40,11 @@ import flint.java.security.cert.certificate : Certificate;
 import flint.java.io.file : File;
 import flint.java.io.inputstream : InputStream;
 import flint.java.io.outputstream : OutputStream;
+import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:cf8caf4b832baaf6dbe64e02669f56decb4b643fdfef57646e4b97865911ad12
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:bdaf63c559daba09cd00779f8a3571411d539bc465033c7ea4d6d266f624cf72
 /// This class represents a storage facility for cryptographic keys and certificates. A `KeyStore` manages different
 /// types of entries. Each type of entry implements the `KeyStore.Entry` interface. Three basic `KeyStore.Entry`
 /// implementations are provided: KeyStore.PrivateKeyEntry This type of entry holds a cryptographic `PrivateKey`, which
@@ -111,13 +112,91 @@ class KeyStore
         return this.type;
     }
 
+    /// Returns the key associated with the given alias, using the given password to recover it. The key must have been
+    /// associated with the alias by a call to `setKeyEntry`, or by a call to `setEntry` with a `PrivateKeyEntry` or
+    /// `SecretKeyEntry`.
+    final Key getKey(string alias_, wchar[] password)
+    {
+        // port:translated java.security.KeyStore#getKey(String,char[]): B1 B2 B3 B5 B7 B11 B12 B22
+        if (!initialized)
+        {
+            throw new KeyStoreException("Uninitialized keystore");
+        }
+        if (keyStoreSpi is null)
+            throwNullPointerException();
+        return keyStoreSpi.engineGetKey(alias_, password);
+    }
+
+    /// Deletes the entry identified by the given alias from this keystore.
+    final void deleteEntry(string alias_)
+    {
+        // port:translated java.security.KeyStore#deleteEntry(String): B2 B3 B5 B7 B11 B12 B22
+        if (!initialized)
+        {
+            throw new KeyStoreException("Uninitialized keystore");
+        }
+        if (keyStoreSpi is null)
+            throwNullPointerException();
+        keyStoreSpi.engineDeleteEntry(alias_);
+    }
+
+    /// Checks if the given alias exists in this keystore.
+    final bool containsAlias(string alias_)
+    {
+        // port:translated java.security.KeyStore#containsAlias(String): B1 B2 B3 B5 B7 B11 B12 B22
+        if (!initialized)
+        {
+            throw new KeyStoreException("Uninitialized keystore");
+        }
+        if (keyStoreSpi is null)
+            throwNullPointerException();
+        return keyStoreSpi.engineContainsAlias(alias_);
+    }
+
+    /// Retrieves the number of entries in this keystore.
+    final int size()
+    {
+        // port:translated java.security.KeyStore#size(): B1 B2 B3 B5 B7 B11 B12 B22
+        if (!initialized)
+        {
+            throw new KeyStoreException("Uninitialized keystore");
+        }
+        if (keyStoreSpi is null)
+            throwNullPointerException();
+        return keyStoreSpi.engineSize();
+    }
+
+    /// Returns `true` if the entry identified by the given alias was created by a call to `setKeyEntry`, or created by
+    /// a call to `setEntry` with a `PrivateKeyEntry` or a `SecretKeyEntry`.
+    final bool isKeyEntry(string alias_)
+    {
+        // port:translated java.security.KeyStore#isKeyEntry(String): B1 B2 B3 B5 B7 B11 B12 B22
+        if (!initialized)
+        {
+            throw new KeyStoreException("Uninitialized keystore");
+        }
+        if (keyStoreSpi is null)
+            throwNullPointerException();
+        return keyStoreSpi.engineIsKeyEntry(alias_);
+    }
+
+    /// Returns `true` if the entry identified by the given alias was created by a call to `setCertificateEntry`, or
+    /// created by a call to `setEntry` with a `TrustedCertificateEntry`.
+    final bool isCertificateEntry(string alias_)
+    {
+        // port:translated java.security.KeyStore#isCertificateEntry(String): B1 B2 B3 B5 B7 B11 B12 B22
+        if (!initialized)
+        {
+            throw new KeyStoreException("Uninitialized keystore");
+        }
+        if (keyStoreSpi is null)
+            throwNullPointerException();
+        return keyStoreSpi.engineIsCertificateEntry(alias_);
+    }
+
     // port:pending java.security.KeyStore#<init>(KeyStoreSpi,Provider,String): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#aliases(): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.KeyStore#containsAlias(String): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.KeyStore#deleteEntry(String): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#entryInstanceOf(String,Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
@@ -147,13 +226,7 @@ class KeyStore
 
     // port:pending java.security.KeyStore#getInstance(String,String): the body is not written yet (--strip-pending)
 
-    // port:pending java.security.KeyStore#getKey(String,char[]): the body is not written yet (--strip-pending)
-
     // port:pending java.security.KeyStore#getProviderName(): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.KeyStore#isCertificateEntry(String): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.KeyStore#isKeyEntry(String): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#kdebug: a constant whose initializer is not a literal
 
@@ -170,8 +243,6 @@ class KeyStore
     // port:pending java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[]): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#setKeyEntry(String,byte[],Certificate[]): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.KeyStore#size(): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#skipDebug: a constant whose initializer is not a literal
 

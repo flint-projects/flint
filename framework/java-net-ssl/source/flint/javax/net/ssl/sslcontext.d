@@ -45,7 +45,7 @@ import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:6a1f20dab9e9be52460b462fde77f3fa5556105f07c671aba3be4c6fcb94b51f
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:c6c1be805ea7445c5755c43b3c036f7bd331f695e357cfbf39f39cca3f67fe22
 /// Instances of this class represent a secure socket protocol implementation which acts as a factory for secure socket
 /// factories or `SSLEngine`s. This class is initialized with an optional set of key and trust managers and source of
 /// secure random bytes. Every implementation of the Java platform is required to support the following standard
@@ -206,22 +206,27 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(SSLContext.getInstance(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("null protocol name"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SSLContext.getInstance("SSLContext"))) is typeid(NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("\uFFFD"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("null protocol name"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SSLContext.getInstance("SSLContext"))));
 }
 
 @("port:oracle javax.net.ssl.SSLContext#getInstance(String,Provider)")
@@ -229,37 +234,33 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(SSLContext.getInstance("", cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("a", cast(Provider) null))) is typeid(
-            IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("0", cast(Provider) null))) is typeid(
-            IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("-1", cast(Provider) null))) is typeid(
-            IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance(" ", cast(Provider) null))) is typeid(
-            IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("null protocol name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("SSLContext",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("a", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("abc", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("ABC", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("a-b", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("rwx", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("rw-r--r--", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("0", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("123", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("-1", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance(" ", cast(Provider) null))));
+    {
+        auto thrown = collectException(SSLContext.getInstance("\u00E9t\u00E9", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("\U0001F600", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("\uFFFD", cast(Provider) null))));
+    {
+        auto thrown = collectException(SSLContext.getInstance("null protocol name", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("SSLContext", cast(Provider) null))));
 }
 
 @("port:oracle javax.net.ssl.SSLContext#getInstance(String,String)")
@@ -267,57 +268,61 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(SSLContext.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--", "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("123", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance(" ", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("null protocol name",
-            "null protocol name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("SSLContext",
-            "SSLContext"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("SSLContext", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("a", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("-1", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("-1", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\U0001F600", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("abc", "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("rwx", "SSLContext"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("abc", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("rwx", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("a-b", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("", "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("abc", "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("123", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance(" ", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("a", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("ABC", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("0", "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("a-b", "SSLContext"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("a", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("a-b", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("-1", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "SSLContext"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("abc", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SSLContext.getInstance("0", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("\U0001F600", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--", "0"))) is typeid(NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("rwx", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("rw-r--r--", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance(" ", " "))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\U0001F600", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\uFFFD", "\uFFFD"))));
+    {
+        auto thrown = collectException(SSLContext.getInstance("null protocol name", "null protocol name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("SSLContext", "SSLContext"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("SSLContext", "123"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("a", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("-1", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("rw-r--r--", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("-1", " "))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("\U0001F600", ""))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("abc", "\u00E9t\u00E9"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("rwx", "SSLContext"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("abc", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("rwx", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("a-b", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("abc", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("123", " "))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance(" ", "a-b"))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("a", ""))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("ABC", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("", "123"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\u00E9t\u00E9", " "))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("0", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\uFFFD", "a"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("a-b", "SSLContext"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\uFFFD", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("a", "0"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("a-b", "abc"))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("-1", ""))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\uFFFD", "SSLContext"))));
+    assert(threw!IllegalArgumentException(collectException(SSLContext.getInstance("abc", ""))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("0", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("\U0001F600", " "))));
+    assert(threw!NoSuchProviderException(collectException(SSLContext.getInstance("rw-r--r--", "0"))));
 }
 // port:end

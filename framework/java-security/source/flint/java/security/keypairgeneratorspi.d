@@ -36,7 +36,7 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGeneratorSpi sha256:c73fa32649bf3cb21e0d073b4cffbfa1e6ba84dd81385ee4c1070c388b905bca
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGeneratorSpi sha256:0dceaa4edcb1a100ffc1979db924f1814ca2ccd5b8a0daac76b4b10318f8d4e2
 /// This class defines the Service Provider Interface (SPI) for the `KeyPairGenerator` class, which is used to generate
 /// pairs of public and private keys. All the abstract methods in this class must be implemented by each cryptographic
 /// service provider who wishes to supply the implementation of a key pair generator for a particular algorithm. In case
@@ -72,10 +72,18 @@ abstract class KeyPairGeneratorSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, KeyPairGeneratorSpi)];
     storage[] = __traits(initSymbol, KeyPairGeneratorSpi)[];
     auto self = cast(KeyPairGeneratorSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.KeyPairGeneratorSpi.initialize(cast(AlgorithmParameterSpec) null,
-            cast(SecureRandom) null))) is typeid(UnsupportedOperationException));
+    {
+        auto thrown = collectException(self.KeyPairGeneratorSpi.initialize(cast(AlgorithmParameterSpec) null,
+                cast(SecureRandom) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 // port:end

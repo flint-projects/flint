@@ -35,7 +35,7 @@ import flint.java.security.spec.rsaprivatekeyspec : RSAPrivateKeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAPrivateCrtKeySpec sha256:22b67442ea10913ea7fbdadfa2ef54d23a102a977e140849182350164164ce9c
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAPrivateCrtKeySpec sha256:4ccf33404ad7d4d987b3df691819975b4d165f0475492c5613a70c6672645850
 /// This class specifies an RSA private key, as defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1
 /// v2.2</a> standard, using the Chinese Remainder Theorem (CRT) information values for efficiency.
 class RSAPrivateCrtKeySpec : RSAPrivateKeySpec
@@ -48,15 +48,15 @@ class RSAPrivateCrtKeySpec : RSAPrivateKeySpec
     private BigInteger crtCoefficient;
 
     /// Creates a new `RSAPrivateCrtKeySpec`.
-    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent,
-            BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP,
-            BigInteger primeExponentQ, BigInteger crtCoefficient)
+    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent, BigInteger primeP,
+            BigInteger primeQ, BigInteger primeExponentP, BigInteger primeExponentQ, BigInteger crtCoefficient)
     {
         this(modulus, publicExponent, privateExponent, primeP, primeQ, primeExponentP,
                 primeExponentQ, crtCoefficient, null);
     }
 
     /// Creates a new `RSAPrivateCrtKeySpec` with additional key parameters.
+    // dfmt off
     this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent,
             BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP,
             BigInteger primeExponentQ, BigInteger crtCoefficient, AlgorithmParameterSpec keyParams)
@@ -69,6 +69,7 @@ class RSAPrivateCrtKeySpec : RSAPrivateKeySpec
         this.primeExponentQ = primeExponentQ;
         this.crtCoefficient = crtCoefficient;
     }
+    // dfmt on
 
     /// Returns the public exponent.
     BigInteger getPublicExponent() pure nothrow @nogc

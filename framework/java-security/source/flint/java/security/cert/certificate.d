@@ -37,7 +37,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.Certificate sha256:092781b6a8ae63d6c6489b6769def792323307d46b6aaf2bc58b2cb333743a27
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.Certificate sha256:600b8657c8acb586d8e8ac5d4707e1bd732153a94e52bf12544babbd784adf02
 /// Abstract class for managing a variety of identity certificates. An identity certificate is a binding of a principal
 /// to a public key which is vouched for by another principal. (A principal represents an entity such as an individual
 /// user, a group, or a corporation.) This class is an abstraction for certificates that have different formats but
@@ -104,10 +104,17 @@ abstract class Certificate
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, Certificate)];
     storage[] = __traits(initSymbol, Certificate)[];
     auto self = cast(Certificate) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.Certificate.verify(cast(PublicKey) null,
-            cast(Provider) null))) is typeid(UnsupportedOperationException));
+    {
+        auto thrown = collectException(self.Certificate.verify(cast(PublicKey) null, cast(Provider) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 // port:end

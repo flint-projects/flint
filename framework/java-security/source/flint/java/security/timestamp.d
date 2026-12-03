@@ -37,7 +37,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Timestamp sha256:d6d04302b2e21d26d438a9fd875c7175ac5ee74ea6517005a5099a4cad383e43
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Timestamp sha256:02610076b41eaaeb4fc2900f36e4c75a34c28148d52041928e3bdbb2b0edb157
 /// This class encapsulates information about a signed timestamp. It is immutable. It includes the timestamp's date and
 /// time as well as information about the Timestamping Authority (TSA) which generated and signed the timestamp.
 final class Timestamp
@@ -95,7 +95,12 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new Timestamp(cast(Date) null, cast(CertPath) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NullPointerException(collectException(new Timestamp(cast(Date) null, cast(CertPath) null))));
 }
 
 @("port:oracle java.security.Timestamp#getTimestamp()")
@@ -103,8 +108,15 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new Timestamp(cast(Date) null, cast(CertPath) null)
-            .getTimestamp())) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new Timestamp(cast(Date) null, cast(CertPath) null).getTimestamp());
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.Timestamp#isNull(Date,CertPath)")

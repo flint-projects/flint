@@ -43,7 +43,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.SecretKeyFactory sha256:acd497820c8657115c3b0e78cd0e86cb43776a1e3d813a8b5b128dea74260aa1
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.SecretKeyFactory sha256:2d74f65da8718e605d20ff408e023d3a52b0d6e5561d2ddbc47fcc1232a98d20
 /// This class represents a factory for secret keys. <P> Key factories are used to convert <I>keys</I> (opaque
 /// cryptographic keys of type `Key`) into <I>key specifications</I> (transparent representations of the underlying key
 /// material), and vice versa. Secret key factories operate only on secret (symmetric) keys. <P> Key factories are
@@ -287,23 +287,27 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new SecretKeyFactory(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("\U0001F600"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("\uFFFD"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory("SecretKeyFactory"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(new SecretKeyFactory(" SecretKeyFactory not available"))) is typeid(
-            NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("\uFFFD"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory("SecretKeyFactory"))));
+    assert(threw!NoSuchAlgorithmException(collectException(new SecretKeyFactory(" SecretKeyFactory not available"))));
 }
 
 @("port:oracle javax.crypto.SecretKeyFactory#generateSecret(KeySpec)")
@@ -311,37 +315,86 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "a").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "abc").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "ABC").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "a-b").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "rwx").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "rw-r--r--").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "0").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "123").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "-1").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, " ").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "\U0001F600").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "\uFFFD").generateSecret(cast(KeySpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "Could not generate secret key").generateSecret(cast(KeySpec) null))) is typeid(
-            NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "a").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "abc").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "ABC").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "a-b").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "rwx").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "0").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "123").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "-1").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, " ").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "\U0001F600").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "\uFFFD").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "Could not generate secret key").generateSecret(cast(KeySpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle javax.crypto.SecretKeyFactory#getInstance(String)")
@@ -349,22 +402,26 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(SecretKeyFactory.getInstance(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("null algorithm name"))) is typeid(
-            NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("\uFFFD"))));
+    assert(threw!NoSuchAlgorithmException(collectException(SecretKeyFactory.getInstance("null algorithm name"))));
 }
 
 @("port:oracle javax.crypto.SecretKeyFactory#getInstance(String,Provider)")
@@ -372,38 +429,45 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(SecretKeyFactory.getInstance("",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("0",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("-1",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance(" ",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("null algorithm name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("SecretKeyFactory",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("a", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("abc", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("ABC", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("a-b", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("rwx", cast(Provider) null))));
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("rw-r--r--", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("0", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("123", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("-1", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance(" ", cast(Provider) null))));
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("\U0001F600", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("\uFFFD", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("null algorithm name", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("SecretKeyFactory", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
 }
 
 @("port:oracle javax.crypto.SecretKeyFactory#getInstance(String,String)")
@@ -411,76 +475,74 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(SecretKeyFactory.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rw-r--r--",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("123", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance(" ", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("SecretKeyFactory",
-            "SecretKeyFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("SecretKeyFactory",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("123", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a-b", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\uFFFD", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("0", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rwx", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("null algorithm name",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("0",
-            "SecretKeyFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("SecretKeyFactory",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("0",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("ABC", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\U0001F600", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("rwx", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance(" ", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("null algorithm name",
-            "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\U0001F600",
-            "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("-1",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("123", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\U0001F600",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("SecretKeyFactory",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("ABC",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance(" ",
-            "SecretKeyFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("123", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance(" ", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("a", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("\U0001F600", "abc"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(SecretKeyFactory.getInstance("", "\u00E9t\u00E9"))) is typeid(
-            NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("rwx", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("rw-r--r--", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance(" ", " "))));
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("\U0001F600", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("\uFFFD", "\uFFFD"))));
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("null algorithm name", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("SecretKeyFactory", "SecretKeyFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("SecretKeyFactory", "ABC"))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("123", ""))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("a-b", "a"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("\u00E9t\u00E9", "rw-r--r--"))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("\uFFFD", ""))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("0", "123"))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("rwx", ""))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("null algorithm name", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("0", "SecretKeyFactory"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("SecretKeyFactory", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("0", "\u00E9t\u00E9"))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("ABC", ""))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("\U0001F600", ""))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("rwx", " "))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance(" ", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("", "null algorithm name"))));
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("null algorithm name", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("null algorithm name", "0"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("\U0001F600", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("-1", "null algorithm name"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("123", "\uFFFD"))));
+    {
+        auto thrown = collectException(SecretKeyFactory.getInstance("\U0001F600", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("SecretKeyFactory", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("\uFFFD", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("ABC", "\u00E9t\u00E9"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance(" ", "SecretKeyFactory"))));
+    assert(threw!IllegalArgumentException(collectException(SecretKeyFactory.getInstance("123", ""))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance(" ", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("a", " "))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("\uFFFD", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("\U0001F600", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(SecretKeyFactory.getInstance("", "\u00E9t\u00E9"))));
 }
 
 @("port:oracle javax.crypto.SecretKeyFactory#getProvider()")
@@ -492,47 +554,84 @@ unittest
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "ABC").getProvider() is null);
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "a-b").getProvider() is null);
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "rwx").getProvider() is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "rw-r--r--").getProvider() is null);
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "rw-r--r--");
+        assert(receiver.getProvider() is null);
+    }
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "0").getProvider() is null);
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "123").getProvider() is null);
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "-1").getProvider() is null);
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, " ").getProvider() is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\u00E9t\u00E9").getProvider() is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\U0001F600").getProvider() is null);
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\u00E9t\u00E9");
+        assert(receiver.getProvider() is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\U0001F600");
+        assert(receiver.getProvider() is null);
+    }
     assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\uFFFD").getProvider() is null);
 }
 
 @("port:oracle javax.crypto.SecretKeyFactory#nextSpi(SecretKeyFactorySpi)")
 unittest
 {
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "a")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "abc")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "ABC")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "a-b")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "rwx")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "rw-r--r--")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "0")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "123")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "-1")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, " ")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\u00E9t\u00E9")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\U0001F600")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
-    assert(new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\uFFFD")
-            .nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "a");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "abc");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "ABC");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "a-b");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "rwx");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "rw-r--r--");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "0");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "123");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "-1");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, " ");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\u00E9t\u00E9");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\U0001F600");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
+    {
+        auto receiver = new SecretKeyFactory(cast(SecretKeyFactorySpi) null, cast(Provider) null, "\uFFFD");
+        assert(receiver.nextSpi(cast(SecretKeyFactorySpi) null) is null);
+    }
 }
 
 @("port:oracle javax.crypto.SecretKeyFactory#translateKey(SecretKey)")
@@ -540,36 +639,85 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "a").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "abc").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "ABC").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "a-b").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "rwx").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "rw-r--r--").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "0").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "123").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "-1").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, " ").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "\U0001F600").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "\uFFFD").translateKey(cast(SecretKey) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
-            cast(Provider) null, "Could not translate key").translateKey(cast(SecretKey) null))) is typeid(
-            NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "a").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "abc").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "ABC").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "a-b").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "rwx").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "0").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "123").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "-1").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, " ").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "\U0001F600").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "\uFFFD").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeyFactory(cast(SecretKeyFactorySpi) null,
+                cast(Provider) null, "Could not translate key").translateKey(cast(SecretKey) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

@@ -36,7 +36,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.XECPublicKeySpec sha256:f7d544e0cfbc2554eb2298210c7d920f8a84d47b623b835b9613a1902593f999
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.XECPublicKeySpec sha256:756c5dad45944cba38efde548117c67f957bff0e952c5e9eaa273fb0d9fd549f
 /// A class representing elliptic curve public keys as defined in RFC 7748, including the curve and other algorithm
 /// parameters. The public key is a particular point on the curve, which is represented using only its u-coordinate. A
 /// u-coordinate is an element of the field of integers modulo some value that is determined by the algorithm
@@ -77,7 +77,14 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new XECPublicKeySpec(cast(AlgorithmParameterSpec) null,
-            cast(BigInteger) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new XECPublicKeySpec(cast(AlgorithmParameterSpec) null, cast(BigInteger) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

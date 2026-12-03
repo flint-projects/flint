@@ -35,7 +35,7 @@ import flint.java.util.optional : Optional;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdDSAParameterSpec sha256:a9f067d11b194b64ed4435ab509a03331337cb0d571177b7c4eb838b4170262a
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdDSAParameterSpec sha256:e8df3352044ef3c0d4438fe6210569e9a159783dfa8a7510b8638a3c4a9f1980
 /// A class used to specify EdDSA signature and verification parameters. All algorithm modes in <a
 /// href="https://tools.ietf.org/html/rfc8032">RFC 8032: Edwards-Curve Digital Signature Algorithm (EdDSA)</a> can be
 /// specified using combinations of the settings in this class. If prehash is true, then the mode is Ed25519ph or
@@ -62,7 +62,7 @@ class EdDSAParameterSpec : AlgorithmParameterSpec
         // port:translated java.security.spec.EdDSAParameterSpec#<init>(boolean,byte[]): B2 B3 B5 B7 B9 B11 B12 B18 B19 B31
         if ((cast(int) context.length) > 255)
         {
-            throw new InvalidParameterException("context length cannot be " ~ "greater than 255");
+            throw new InvalidParameterException("context length cannot be greater than 255");
         }
         this.prehash = prehash;
         this.context = context.dup;

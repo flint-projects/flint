@@ -34,7 +34,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPoint sha256:9c78cdea559503188800dd64f5440c0b2ad03495c1e81baad3f4e1f147277ab1
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPoint sha256:95e90a4d4ab9ad93339c6ad99568ec86c76858da77ef3bd79eef7d3fd6e41a16
 /// An elliptic curve point used to specify keys as defined by <a href="https://tools.ietf.org/html/rfc8032">RFC 8032:
 /// Edwards-Curve Digital Signature Algorithm (EdDSA)</a>. These points are distinct from the points represented by
 /// `ECPoint`, and they are intended for use with algorithms based on RFC 8032 such as the EdDSA `Signature` algorithm.
@@ -75,7 +75,12 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new EdECPoint(true, cast(BigInteger) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new EdECPoint(false, cast(BigInteger) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NullPointerException(collectException(new EdECPoint(true, cast(BigInteger) null))));
+    assert(threw!NullPointerException(collectException(new EdECPoint(false, cast(BigInteger) null))));
 }
 // port:end

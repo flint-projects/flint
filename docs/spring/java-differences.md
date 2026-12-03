@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,931 | 1,423 | 973 | 1,998 | 11,069 |
+| framework | openjdk@21.0.13 | 3,936 | 1,424 | 979 | 1,998 | 11,063 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3099,6 +3099,7 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.security.GuardedObject#<init>(Object,Guard)` | `flint.java.security.guardedobject.GuardedObject.this` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.security.Key` | `flint.java.security.key.Key` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.key : Key. Interface without java.io.Serializable (serialization is excluded by scope). |
 | `java.security.KeyPair` | `flint.java.security.keypair.KeyPair` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.keypair : KeyPair. Final class without java.io.Serializable. |
+| `java.security.KeyStore#getKey(String,char[])` | `flint.java.security.keystore.KeyStore.getKey` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.security.KeyStoreSpi#engineGetKey(String,char[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineGetKey` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.security.KeyStoreSpi#engineLoad(InputStream,char[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineLoad` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.security.KeyStoreSpi#engineSetKeyEntry(String,Key,char[],Certificate[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineSetKeyEntry` | [R14](api-mapping.md#r14-strings-and-text) |  |
@@ -12172,7 +12173,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.nio.file | 254 | 0 |
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
-| java.security | 315 | 0 |
+| java.security | 309 | 0 |
 | java.security.cert | 0 | 305 |
 | java.security.interfaces | 0 | 2 |
 | java.security.spec | 0 | 61 |

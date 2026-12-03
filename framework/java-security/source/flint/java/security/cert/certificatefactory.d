@@ -44,7 +44,7 @@ import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:e3fd982f3fa6d51bf1425fd9eb136aa6f879b1a7ed1b5bb13edebff29a192ea6
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:651fb52035c79f0d2eb496a10682588c56dbfe6d807c3bd9e096a1f046ff8e1d
 /// This class defines the functionality of a certificate factory, which is used to generate certificate, certification
 /// path (`CertPath`) and certificate revocation list (CRL) objects from their encodings. For encodings consisting of
 /// multiple certificates, use `generateCertificates` when you want to parse a collection of possibly unrelated
@@ -199,24 +199,28 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(CertificateFactory.getInstance(""))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("abc"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("ABC"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a-b"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rwx"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("0"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("123"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("-1"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" "))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\u00E9t\u00E9"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("null type name"))) is typeid(CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance("CertificateFactory"))) is typeid(
-            CertificateException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" not found"))) is typeid(CertificateException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance(""))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("a"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("abc"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("ABC"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("a-b"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("rwx"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("rw-r--r--"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("0"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("123"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("-1"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance(" "))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("\u00E9t\u00E9"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("\U0001F600"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("\uFFFD"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("null type name"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance("CertificateFactory"))));
+    assert(threw!CertificateException(collectException(CertificateFactory.getInstance(" not found"))));
 }
 
 @("port:oracle java.security.cert.CertificateFactory#getInstance(String,Provider)")
@@ -224,40 +228,64 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(CertificateFactory.getInstance("",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("0",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("-1",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" ",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("null type name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("CertificateFactory",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" not found",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("a", cast(Provider) null))));
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("abc", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("ABC", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("a-b", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("rwx", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("rw-r--r--", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("0", cast(Provider) null))));
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("123", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("-1", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance(" ", cast(Provider) null))));
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("\u00E9t\u00E9", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("\U0001F600", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("\uFFFD", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("null type name", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("CertificateFactory", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance(" not found", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
 }
 
 @("port:oracle java.security.cert.CertificateFactory#getInstance(String,String)")
@@ -265,75 +293,70 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(CertificateFactory.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("123", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" ", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD",
-            "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("null type name",
-            "null type name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("CertificateFactory",
-            "CertificateFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" not found",
-            " not found"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600", "a"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
-            "null type name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("-1", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("null type name",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a", " not found"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("", " not found"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("abc", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("abc",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("ABC", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
-            "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("0",
-            "null type name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("0", "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("0", "\U0001F600"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
-            "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("0", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("123", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("-1", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" ", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" not found",
-            "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("-1",
-            "CertificateFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance(" not found", "0"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("abc", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertificateFactory.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertificateFactory.getInstance("a-b", "a"))) is typeid(NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("rwx", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("rw-r--r--", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance(" ", " "))));
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("\U0001F600", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("\uFFFD", "\uFFFD"))));
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("null type name", "null type name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("CertificateFactory", "CertificateFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance(" not found", " not found"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("\U0001F600", "a"))));
+    {
+        auto thrown = collectException(CertificateFactory.getInstance("\U0001F600", "null type name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("", "123"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("-1", "123"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("null type name", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("a", " not found"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("", " "))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("", " not found"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("abc", "123"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("abc", "\U0001F600"))));
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("ABC", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("\U0001F600", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("0", "null type name"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("0", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("0", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("rw-r--r--", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("rw-r--r--", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("0", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("rw-r--r--", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("123", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("\uFFFD", "\U0001F600"))));
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("-1", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance(" ", "0"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance(" not found", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("-1", "CertificateFactory"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance(" not found", "0"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("abc", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("rwx", "rwx"))));
+    assert(threw!IllegalArgumentException(collectException(CertificateFactory.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertificateFactory.getInstance("a-b", "a"))));
 }
 // port:end

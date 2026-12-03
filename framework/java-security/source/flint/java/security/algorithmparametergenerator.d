@@ -42,7 +42,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmParameterGenerator sha256:3b2b75267313d87d1ea0edcd5607a732261b72cff3e4f9cfde575b7d1f521b2c
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmParameterGenerator sha256:5c58ff8a7385cc09da887a9d8dad1506aea536fd1186665825a3f0ac5a1e3b43
 /// The `AlgorithmParameterGenerator` class is used to generate a set of parameters to be used with a certain algorithm.
 /// Parameter generators are constructed using the `getInstance` factory methods (static methods that return instances
 /// of a given class). <P>The object that will generate the parameters can be initialized in two different ways: in an
@@ -257,34 +257,81 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, " ").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").generateParameters())) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").generateParameters())) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, " ").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").generateParameters());
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameterGenerator#getInstance(String)")
@@ -292,30 +339,34 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rw-r--r--"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\uFFFD"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("null algorithm name"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance(
-            "AlgorithmParameterGenerator"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance(" not found"))) is typeid(
-            NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance("\uFFFD"))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("null algorithm name"));
+        assert(threw!NoSuchAlgorithmException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("AlgorithmParameterGenerator"));
+        assert(threw!NoSuchAlgorithmException(thrown));
+    }
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameterGenerator.getInstance(" not found"))));
 }
 
 @("port:oracle java.security.AlgorithmParameterGenerator#getInstance(String,Provider)")
@@ -323,40 +374,113 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("0",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("-1",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance(" ",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("null algorithm name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("missing provider",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("AlgorithmParameterGenerator",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto a1 = "";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "a";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "abc";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "ABC";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "a-b";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "rwx";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "rw-r--r--";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "0";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "123";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "-1";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = " ";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "\u00E9t\u00E9";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "\U0001F600";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "\uFFFD";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "null algorithm name";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "missing provider";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = "AlgorithmParameterGenerator";
+        auto a2 = cast(Provider) null;
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance(a1, a2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameterGenerator#getInstance(String,String)")
@@ -364,101 +488,143 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a", "a"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("abc",
-            "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("ABC",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a-b",
-            "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rwx",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rw-r--r--",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("0", "0"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("123",
-            "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("-1",
-            "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance(" ", " "))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\uFFFD",
-            "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("missing provider",
-            "missing provider"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("AlgorithmParameterGenerator",
-            "AlgorithmParameterGenerator"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a-b",
-            "AlgorithmParameterGenerator"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("ABC",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a-b",
-            "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rwx",
-            "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("ABC",
-            " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("0", ""))) is typeid(
-            IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rwx",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9",
-            ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("null algorithm name",
-            "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("rwx",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance(" ",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("-1",
-            "AlgorithmParameterGenerator"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a-b",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("missing provider",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600",
-            "AlgorithmParameterGenerator"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("null algorithm name",
-            "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600",
-            ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("abc",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("missing provider",
-            "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9",
-            "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a-b",
-            ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("missing provider",
-            "missing provider"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a",
-            "missing provider"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600",
-            "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("AlgorithmParameterGenerator",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("0",
-            "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("missing provider",
-            "missing provider"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("a", " "))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameterGenerator.getInstance("123",
-            "missing provider"))) is typeid(NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameterGenerator.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("rwx", "rwx"))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("rw-r--r--", "rw-r--r--"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance(" ", " "))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\U0001F600", "\U0001F600"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\uFFFD", "\uFFFD"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("null algorithm name",
+                "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("missing provider", "missing provider"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("AlgorithmParameterGenerator",
+                "AlgorithmParameterGenerator"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("a-b", "AlgorithmParameterGenerator"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("ABC", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("a-b", "0"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("rwx", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("ABC", " "))));
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameterGenerator.getInstance("0", ""))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("rwx", "rwx"))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9", ""));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("null algorithm name", "123"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("rwx", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance(" ", "rw-r--r--"))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("-1", "AlgorithmParameterGenerator"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("a-b", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("missing provider", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\U0001F600",
+                "AlgorithmParameterGenerator"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("null algorithm name", "\uFFFD"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameterGenerator.getInstance("\U0001F600", ""))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\U0001F600", "ABC"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("abc", "ABC"))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("missing provider", "abc"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9", "-1"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameterGenerator.getInstance("a-b", ""))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\u00E9t\u00E9", "ABC"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("missing provider", "missing provider"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("a", "missing provider"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("\U0001F600", "abc"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("AlgorithmParameterGenerator", "ABC"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("0", "123"))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("missing provider", "missing provider"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameterGenerator.getInstance("a", " "))));
+    {
+        auto thrown = collectException(AlgorithmParameterGenerator.getInstance("123", "missing provider"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameterGenerator#init(AlgorithmParameterSpec)")
@@ -466,35 +632,81 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(cast(AlgorithmParameterSpec) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameterGenerator#init(AlgorithmParameterSpec,SecureRandom)")
@@ -502,48 +714,81 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameterGenerator#init(int)")
@@ -551,102 +796,251 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(0))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(1))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init((-1)))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(2))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(3))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(7))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(10))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init(31))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(32))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").init(63))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, " ").init(64))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(100))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init((-100)))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(255))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(256))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(1000))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init(65_535))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(65_536))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(2_147_483_647))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(int.min))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(2_147_483_646))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init((-2_147_483_647)))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(305_419_896))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").init((-305_419_896)))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(32))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init((-305_419_896)))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(2))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(2_147_483_646))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(10))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, " ").init(2_147_483_646))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(2_147_483_646))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(int.min))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init(1))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init(7))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(7))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init((-100)))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(65_535))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(256))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init(2_147_483_646))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(3))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init(10))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(65_536))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(3))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(63))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(1000))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(1000))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(3))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init(31))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(0));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(1));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init((-1)));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(2));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(3));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(7));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(10));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init(31));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(32));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").init(63));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, " ").init(64));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(100));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init((-100)));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(255));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(256));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(1000));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init(65_535));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(65_536));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(2_147_483_647));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(int.min));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(2_147_483_646));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init((-2_147_483_647)));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(305_419_896));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").init((-305_419_896)));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(32));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init((-305_419_896)));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(2));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(2_147_483_646));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(10));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, " ").init(2_147_483_646));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(2_147_483_646));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(int.min));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init(1));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init(7));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(7));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init((-100)));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(65_535));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(256));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init(2_147_483_646));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(3));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init(10));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(65_536));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(3));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(63));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(1000));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(1000));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(3));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init(31));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameterGenerator#init(int,SecureRandom)")
@@ -654,105 +1048,250 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(0, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(1, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init((-1), cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(2, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(3, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(7, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(10, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init(31, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(32, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").init(63, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, " ").init(64, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(100, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init((-100), cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(255, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(256, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(1000, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init(65_535, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(65_536, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(2_147_483_647, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rwx").init(int.min, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(2_147_483_646, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init((-2_147_483_647), cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "123").init(305_419_896, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").init((-305_419_896), cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "rw-r--r--").init(63, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init(0, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init((-305_419_896), cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(2_147_483_647, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init((-305_419_896), cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init(int.min, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a").init(10, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(int.min, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init((-100), cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "abc").init((-2_147_483_647), cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(256, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(2_147_483_646, cast(SecureRandom) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(10, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "ABC").init(256, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init(0, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\U0001F600").init(32, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(63, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(63, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "a-b").init(2, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "").init(100, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\uFFFD").init(3, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "0").init((-2_147_483_647), cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "-1").init(1000, cast(SecureRandom) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(0, cast(SecureRandom) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(0, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(1, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init((-1), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(2, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(3, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(7, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(10, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init(31, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(32, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").init(63, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, " ").init(64, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(100, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init((-100), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(255, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(256, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(1000, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init(65_535, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(65_536, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(2_147_483_647, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(int.min, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(2_147_483_646, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init((-2_147_483_647), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "123").init(305_419_896, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").init((-305_419_896), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(63, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init(0, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init((-305_419_896), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(2_147_483_647, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init((-305_419_896), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init(int.min, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a").init(10, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(int.min, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init((-100), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "abc").init((-2_147_483_647), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(256, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(2_147_483_646, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(10, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(256, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init(0, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init(32, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(63, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(63, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(2, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "").init(100, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(3, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "0").init((-2_147_483_647), cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "-1").init(1000, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameterGenerator(cast(AlgorithmParameterGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(0, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

@@ -34,7 +34,7 @@ import flint.java.security.spec.keyspec : KeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EncodedKeySpec sha256:2b40832a4e129a9a19641b801f9b52cb47d58233c6c954bfbaa740348fd401ac
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EncodedKeySpec sha256:d60c6b5494689f2b2b2b9db788e60ed50b51871ba0bff8b46573ed9dc10bb34b
 /// This class represents a public or private key in encoded format.
 abstract class EncodedKeySpec : KeySpec
 {
@@ -55,7 +55,7 @@ abstract class EncodedKeySpec : KeySpec
         // port:translated java.security.spec.EncodedKeySpec#<init>(byte[],String): B2 B3 B7 B9 B11 B12 B18 B19 B21 B31
         if (algorithm.length == 0)
         {
-            throw new IllegalArgumentException("algorithm name " ~ "may not be empty");
+            throw new IllegalArgumentException("algorithm name may not be empty");
         }
         this.encodedKey = encodedKey.dup;
         algorithmName = algorithm;

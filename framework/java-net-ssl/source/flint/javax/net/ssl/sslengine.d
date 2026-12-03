@@ -33,14 +33,13 @@ import flint.java.lang.runnable : Runnable;
 import flint.javax.net.ssl.sslsession : SSLSession;
 import flint.java.util.set : Set;
 import flint.engine.aot.any : Any;
-import flint.java.util.function_ : BiFunction;
 import flint.javax.net.ssl.sslparameters : SSLParameters;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.list : List;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:c836470ae49be0db5c04de14595e353d6a84be68c6bbdac43b347d4bb6c8dfe1
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:68827f3c1bd57535b427963e44f0a6984a247b96e7b282f6bb0013cba7278d29
 /// A class which enables secure communications using protocols such as the Secure Sockets Layer (SSL) or <A
 /// HREF="http://www.ietf.org/rfc/rfc2246.txt"> IETF RFC 2246 "Transport Layer Security" (TLS) </A> protocols, but is
 /// transport independent. <P> The secure communications modes include: <UL> <LI> Integrity Protection. SSL/TLS/DTLS
@@ -405,10 +404,15 @@ abstract class SSLEngine
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, SSLEngine)];
     storage[] = __traits(initSymbol, SSLEngine)[];
     auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.SSLEngine.getApplicationProtocol())) is typeid(UnsupportedOperationException));
+    assert(threw!UnsupportedOperationException(collectException(self.SSLEngine.getApplicationProtocol())));
 }
 
 @("port:oracle javax.net.ssl.SSLEngine#getHandshakeApplicationProtocol()")
@@ -416,11 +420,15 @@ abstract class SSLEngine
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, SSLEngine)];
     storage[] = __traits(initSymbol, SSLEngine)[];
     auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.SSLEngine.getHandshakeApplicationProtocol())) is typeid(
-            UnsupportedOperationException));
+    assert(threw!UnsupportedOperationException(collectException(self.SSLEngine.getHandshakeApplicationProtocol())));
 }
 
 @("port:oracle javax.net.ssl.SSLEngine#getHandshakeSession()")
@@ -428,9 +436,14 @@ abstract class SSLEngine
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, SSLEngine)];
     storage[] = __traits(initSymbol, SSLEngine)[];
     auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.SSLEngine.getHandshakeSession())) is typeid(UnsupportedOperationException));
+    assert(threw!UnsupportedOperationException(collectException(self.SSLEngine.getHandshakeSession())));
 }
 // port:end

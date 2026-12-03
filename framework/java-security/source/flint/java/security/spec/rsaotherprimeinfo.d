@@ -34,7 +34,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAOtherPrimeInfo sha256:22a1ca5703fab778f07def06bc8b1e4d10b9d49db87fdb6a507201c4e93a2b6a
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAOtherPrimeInfo sha256:a867760c89a9ed9250cad7513c6d28d13f6837c47df0a86432eca640ce6c06dd
 /// This class represents the triplet (prime, exponent, and coefficient) inside RSA's OtherPrimeInfo structure, as
 /// defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. The ASN.1 syntax of RSA's
 /// OtherPrimeInfo is as follows: OtherPrimeInfo ::= SEQUENCE { prime INTEGER, exponent INTEGER, coefficient INTEGER }
@@ -50,15 +50,15 @@ class RSAOtherPrimeInfo
         // port:translated java.security.spec.RSAOtherPrimeInfo#<init>(BigInteger,BigInteger,BigInteger): B2 B3 B5 B7 B9 B11 B19
         if (prime is null)
         {
-            throw new NullPointerException("the prime parameter must be " ~ "non-null");
+            throw new NullPointerException("the prime parameter must be non-null");
         }
         if (primeExponent is null)
         {
-            throw new NullPointerException("the primeExponent parameter " ~ "must be non-null");
+            throw new NullPointerException("the primeExponent parameter must be non-null");
         }
         if (crtCoefficient is null)
         {
-            throw new NullPointerException("the crtCoefficient parameter " ~ "must be non-null");
+            throw new NullPointerException("the crtCoefficient parameter must be non-null");
         }
         this.prime = prime;
         this.primeExponent = primeExponent;
@@ -89,7 +89,15 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new RSAOtherPrimeInfo(cast(BigInteger) null, cast(BigInteger) null,
-            cast(BigInteger) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new RSAOtherPrimeInfo(cast(BigInteger) null,
+                cast(BigInteger) null, cast(BigInteger) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

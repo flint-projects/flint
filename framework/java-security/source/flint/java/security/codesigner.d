@@ -36,7 +36,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.CodeSigner sha256:a2c445169babcd28ae1591806d0a47ba33a6bcb2607805140e6be30e56c3781f
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.CodeSigner sha256:5ac935a3754e2d8414eefb5c71982035764015c52cdc0d4bdb1a5076646668ee
 /// This class encapsulates information about a code signer. It is immutable.
 final class CodeSigner
 {
@@ -82,7 +82,11 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new CodeSigner(cast(CertPath) null,
-            cast(Timestamp) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NullPointerException(collectException(new CodeSigner(cast(CertPath) null, cast(Timestamp) null))));
 }
 // port:end

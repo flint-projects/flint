@@ -42,7 +42,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.TrustManagerFactory sha256:c1812b109210bdf1009b641783bdfa1b3d03bb54a6a21c18e7d8ddb4ced5092c
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.TrustManagerFactory sha256:1c8dc3c5f272835ff7f9f31a3af3d5ac996dd3d1742add2ec59dc12e9888959c
 /// This class acts as a factory for trust managers based on a source of trust material. Each trust manager manages a
 /// specific type of trust material for use by secure sockets. The trust material is based on a KeyStore and/or
 /// provider-specific sources. Every implementation of the Java platform is required to support the following standard
@@ -240,25 +240,27 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(TrustManagerFactory.getInstance(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("null algorithm name"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("TrustManagerFactory"))) is typeid(
-            NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("\uFFFD"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("null algorithm name"))));
+    assert(threw!NoSuchAlgorithmException(collectException(TrustManagerFactory.getInstance("TrustManagerFactory"))));
 }
 
 @("port:oracle javax.net.ssl.TrustManagerFactory#getInstance(String,Provider)")
@@ -266,38 +268,63 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(TrustManagerFactory.getInstance("",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("0",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("-1",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance(" ",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("null algorithm name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("TrustManagerFactory",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance("", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance("a", cast(Provider) null))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("abc", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("ABC", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("a-b", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("rwx", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("rw-r--r--", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance("0", cast(Provider) null))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("123", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("-1", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance(" ", cast(Provider) null))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("\U0001F600", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("\uFFFD", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("null algorithm name", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("TrustManagerFactory", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
 }
 
 @("port:oracle javax.net.ssl.TrustManagerFactory#getInstance(String,String)")
@@ -305,75 +332,92 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(TrustManagerFactory.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rw-r--r--",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("123", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance(" ", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD",
-            "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("TrustManagerFactory",
-            "TrustManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("ABC",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("123", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rwx", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("abc",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("0", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance(" ", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("abc",
-            "TrustManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9",
-            "TrustManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a-b", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("ABC",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rwx", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("0",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("ABC",
-            "TrustManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("123", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\U0001F600",
-            "TrustManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("123", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("-1", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("-1",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\uFFFD",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("a",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9",
-            "ABC"))) is typeid(NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("rwx", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("rw-r--r--", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance(" ", " "))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("\U0001F600", "\U0001F600"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("\uFFFD", "\uFFFD"))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("null algorithm name", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("TrustManagerFactory", "TrustManagerFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("ABC", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("a", " "))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("", "0"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("123", "-1"))));
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance("rwx", ""))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("abc", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("0", "a"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance(" ", "\uFFFD"))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("abc", "TrustManagerFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("a", "\U0001F600"))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9", "TrustManagerFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("\uFFFD", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("a", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("a-b", "0"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("ABC", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("rwx", "ABC"))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("0", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("\uFFFD", "a"))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("ABC", "TrustManagerFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("123", "\uFFFD"))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("\U0001F600", "TrustManagerFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("\uFFFD", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("123", "a"))));
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance("-1", ""))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("\uFFFD", "\u00E9t\u00E9"))));
+    assert(threw!IllegalArgumentException(collectException(TrustManagerFactory.getInstance("\uFFFD", ""))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("-1", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("\uFFFD", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("rwx", "rwx"))));
+    {
+        auto thrown = collectException(TrustManagerFactory.getInstance("a", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(TrustManagerFactory.getInstance("\u00E9t\u00E9", "ABC"))));
 }
 
 @("port:oracle javax.net.ssl.TrustManagerFactory#init(KeyStore)")
@@ -381,34 +425,81 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "a").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "abc").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "ABC").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "a-b").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "rwx").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "rw-r--r--").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "0").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "123").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "-1").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, " ").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "\U0001F600").init(cast(KeyStore) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "\uFFFD").init(cast(KeyStore) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "a").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "abc").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "ABC").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "a-b").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "rwx").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "0").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "123").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "-1").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, " ").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(KeyStore) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle javax.net.ssl.TrustManagerFactory#init(ManagerFactoryParameters)")
@@ -416,36 +507,80 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "a").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "abc").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "ABC").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "a-b").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "rwx").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "rw-r--r--").init(cast(ManagerFactoryParameters) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "0").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "123").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "-1").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, " ").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(cast(ManagerFactoryParameters) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "\U0001F600").init(cast(ManagerFactoryParameters) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
-            cast(Provider) null, "\uFFFD").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "a").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "abc").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "ABC").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "a-b").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "rwx").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "0").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "123").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "-1").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, " ").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new TrustManagerFactory(cast(TrustManagerFactorySpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

@@ -35,7 +35,7 @@ import flint.javax.crypto.spec.psource : PSource;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.OAEPParameterSpec sha256:1c7dd0f654814c99ec05dee2be13af764c330f591766b1e21302ebbf01a342b9
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.OAEPParameterSpec sha256:92ce502cee839295f680900f199670dd7eb11610830ec2d78bdb9ef1008e3037
 /// This class specifies the set of parameters used with OAEP Padding, as defined in the <a
 /// href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. Its ASN.1 definition in PKCS#1 standard is
 /// described below: RSAES-OAEP-params ::= SEQUENCE { hashAlgorithm [0] HashAlgorithm DEFAULT sha1, maskGenAlgorithm [1]
@@ -106,102 +106,250 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new OAEPParameterSpec("", "", cast(AlgorithmParameterSpec) null,
-            cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("a", "a", cast(AlgorithmParameterSpec) null,
-            cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("abc", "abc",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("ABC", "ABC",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("a-b", "a-b",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("rwx", "rwx",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("rw-r--r--", "rw-r--r--",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("0", "0", cast(AlgorithmParameterSpec) null,
-            cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("123", "123",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("-1", "-1",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec(" ", " ", cast(AlgorithmParameterSpec) null,
-            cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\u00E9t\u00E9", "\u00E9t\u00E9",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\U0001F600", "\U0001F600",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\uFFFD", "\uFFFD",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("digest algorithm is null", "digest algorithm is null",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("mask generation function ", "mask generation function ",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("algorithm is null", "algorithm is null",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("source of the encoding input ",
-            "source of the encoding input ",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("is null", "is null",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("-1", "a-b",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("mask generation function ", "mask generation function ",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\uFFFD", "0",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("a", "algorithm is null",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("mask generation function ", "rwx",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("ABC", "a-b",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("rw-r--r--", "-1",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("", "", cast(AlgorithmParameterSpec) null,
-            cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\u00E9t\u00E9", "abc",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("algorithm is null", "rw-r--r--",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("rwx", "\U0001F600",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("123", "\u00E9t\u00E9",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("rwx", "algorithm is null",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("source of the encoding input ", "0",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("a", "0", cast(AlgorithmParameterSpec) null,
-            cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\U0001F600", "\u00E9t\u00E9",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("rwx", "algorithm is null",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("0", "ABC",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\uFFFD", "a-b",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("\U0001F600", "abc",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("rw-r--r--", "ABC",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("abc", "\U0001F600",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("abc", "abc",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("a", " ", cast(AlgorithmParameterSpec) null,
-            cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("123", "rwx",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("source of the encoding input ", "\u00E9t\u00E9",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("0", "\u00E9t\u00E9",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("-1", "digest algorithm is null",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new OAEPParameterSpec("ABC", " ",
-            cast(AlgorithmParameterSpec) null, cast(PSource) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new OAEPParameterSpec("", "",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("a", "a",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("abc", "abc",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("ABC", "ABC",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("a-b", "a-b",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("rwx", "rwx",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("rw-r--r--", "rw-r--r--",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("0", "0",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("123", "123",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("-1", "-1",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec(" ", " ",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\u00E9t\u00E9", "\u00E9t\u00E9",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\U0001F600", "\U0001F600",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\uFFFD", "\uFFFD",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("digest algorithm is null",
+                "digest algorithm is null", cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("mask generation function ",
+                "mask generation function ", cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("algorithm is null",
+                "algorithm is null", cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("source of the encoding input ",
+                "source of the encoding input ", cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("is null", "is null",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("-1", "a-b",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("mask generation function ",
+                "mask generation function ", cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\uFFFD", "0",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("a", "algorithm is null",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("mask generation function ", "rwx",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("ABC", "a-b",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("rw-r--r--", "-1",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("", "",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\u00E9t\u00E9", "abc",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("algorithm is null", "rw-r--r--",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("rwx", "\U0001F600",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("123", "\u00E9t\u00E9",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("rwx", "algorithm is null",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("source of the encoding input ", "0",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("a", "0",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\U0001F600", "\u00E9t\u00E9",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("rwx", "algorithm is null",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("0", "ABC",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\uFFFD", "a-b",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("\U0001F600", "abc",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("rw-r--r--", "ABC",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("abc", "\U0001F600",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("abc", "abc",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("a", " ",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("123", "rwx",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("source of the encoding input ",
+                "\u00E9t\u00E9", cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("0", "\u00E9t\u00E9",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("-1", "digest algorithm is null",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new OAEPParameterSpec("ABC", " ",
+                cast(AlgorithmParameterSpec) null, cast(PSource) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

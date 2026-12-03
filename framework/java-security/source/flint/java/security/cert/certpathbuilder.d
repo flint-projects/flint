@@ -42,7 +42,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilder sha256:6489555c790bcac2343f3e929a6151d113992715d065f1d8b916129bb4bd169e
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilder sha256:19d021c71535cc975fa949233cfb0dacf67ea29c1c533e6cc81a3f02c6413906
 /// A class for building certification paths (also known as certificate chains). This class uses a provider-based
 /// architecture. To create a `CertPathBuilder`, call one of the static `getInstance` methods, passing in the algorithm
 /// name of the `CertPathBuilder` desired and optionally the name of the provider desired. Once a `CertPathBuilder`
@@ -195,34 +195,81 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "a").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "abc").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "ABC").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "a-b").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "rwx").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "rw-r--r--").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "0").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "123").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "-1").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, " ").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "\U0001F600").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "\uFFFD").build(cast(CertPathParameters) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "a").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "abc").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "ABC").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "a-b").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "rwx").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "rw-r--r--").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "0").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "123").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "-1").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, " ").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "\U0001F600").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "\uFFFD").build(cast(CertPathParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.cert.CertPathBuilder#getDefaultType()")
@@ -236,23 +283,27 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(CertPathBuilder.getInstance(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("null algorithm name"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("CertPathBuilder"))) is typeid(NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("\uFFFD"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("null algorithm name"))));
+    assert(threw!NoSuchAlgorithmException(collectException(CertPathBuilder.getInstance("CertPathBuilder"))));
 }
 
 @("port:oracle java.security.cert.CertPathBuilder#getInstance(String,Provider)")
@@ -260,38 +311,45 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(CertPathBuilder.getInstance("",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("0",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("-1",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance(" ",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("null algorithm name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("CertPathBuilder",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("a", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("abc", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("ABC", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("a-b", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("rwx", cast(Provider) null))));
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("rw-r--r--", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("0", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("123", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("-1", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance(" ", cast(Provider) null))));
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("\U0001F600", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("\uFFFD", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("null algorithm name", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("CertPathBuilder", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
 }
 
 @("port:oracle java.security.cert.CertPathBuilder#getInstance(String,String)")
@@ -299,70 +357,71 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(CertPathBuilder.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("rw-r--r--",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("123", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance(" ", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("CertPathBuilder",
-            "CertPathBuilder"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("-1", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9",
-            "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("null algorithm name",
-            "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("CertPathBuilder",
-            " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a-b", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("abc", "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("0", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "0"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\U0001F600",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", " "))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("123", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("ABC", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9",
-            "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("-1", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a-b", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("ABC", "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a-b", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("rwx", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("CertPathBuilder",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "0"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("a-b", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\U0001F600", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("\U0001F600", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("abc", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("-1", "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(CertPathBuilder.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("rwx", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("rw-r--r--", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance(" ", " "))));
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\U0001F600", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\uFFFD", "\uFFFD"))));
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("null algorithm name", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("CertPathBuilder", "CertPathBuilder"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("-1", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("null algorithm name", "123"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("CertPathBuilder", " "))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a-b", "a"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("abc", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("0", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "0"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\U0001F600", "\u00E9t\u00E9"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", " "))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("123", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("ABC", "a"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("-1", "a"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a-b", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("ABC", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a-b", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a", "123"))));
+    {
+        auto thrown = collectException(CertPathBuilder.getInstance("null algorithm name", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("rwx", " "))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("CertPathBuilder", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\u00E9t\u00E9", "0"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("a-b", "0"))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("\U0001F600", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("\U0001F600", "-1"))));
+    assert(threw!IllegalArgumentException(collectException(CertPathBuilder.getInstance("abc", ""))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("-1", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(CertPathBuilder.getInstance("123", "123"))));
 }
 
 @("port:oracle java.security.cert.CertPathBuilder#getRevocationChecker()")
@@ -370,33 +429,80 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "a").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "abc").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "ABC").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "a-b").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "rwx").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "rw-r--r--").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "0").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "123").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "-1").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, " ").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "\U0001F600").getRevocationChecker())) is typeid(NullPointerException));
-    assert(typeid(collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
-            cast(Provider) null, "\uFFFD").getRevocationChecker())) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "a").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "abc").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "ABC").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "a-b").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "rwx").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "rw-r--r--").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "0").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "123").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "-1").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, " ").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "\U0001F600").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new CertPathBuilder(cast(CertPathBuilderSpi) null,
+                cast(Provider) null, "\uFFFD").getRevocationChecker());
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

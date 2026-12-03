@@ -39,7 +39,7 @@ import flint.java.io.outputstream : OutputStream;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStoreSpi sha256:06fef6669b8ca62daa752f283fe41c9eb2af4c58970bf92ae2608280d3a5385e
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStoreSpi sha256:935e00ba0e9a3f6e98f63e545b1a294d2d1db6cb576e1615b0212d4d7012f6ca
 /// This class defines the Service Provider Interface (SPI) for the `KeyStore` class. All the abstract methods in this
 /// class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// keystore for a particular keystore type.
@@ -149,10 +149,14 @@ abstract class KeyStoreSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, KeyStoreSpi)];
     storage[] = __traits(initSymbol, KeyStoreSpi)[];
     auto self = cast(KeyStoreSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.KeyStoreSpi.engineProbe(cast(InputStream) null))) is typeid(
-            NullPointerException));
+    assert(threw!NullPointerException(collectException(self.KeyStoreSpi.engineProbe(cast(InputStream) null))));
 }
 // port:end

@@ -36,7 +36,7 @@ import flint.java.security.cert.certpathparameters : CertPathParameters;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilderSpi sha256:d7f4ed6a15da78c1796fdfa664b8bd72c577a82edaa048971ec70893ced18bc4
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilderSpi sha256:e4653c468bcfac548939f2069b1400318e4c8bdb7bc2e511d89de254507deaa0
 /// The Service Provider Interface (SPI) for the `CertPathBuilder` class. All `CertPathBuilder` implementations must
 /// include a class (the SPI class) that extends this class (`CertPathBuilderSpi`) and implements all of its methods. In
 /// general, instances of this class should only be accessed through the `CertPathBuilder` class. For details, see the
@@ -68,10 +68,14 @@ abstract class CertPathBuilderSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, CertPathBuilderSpi)];
     storage[] = __traits(initSymbol, CertPathBuilderSpi)[];
     auto self = cast(CertPathBuilderSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.CertPathBuilderSpi.engineGetRevocationChecker())) is typeid(
-            UnsupportedOperationException));
+    assert(threw!UnsupportedOperationException(collectException(self.CertPathBuilderSpi.engineGetRevocationChecker())));
 }
 // port:end

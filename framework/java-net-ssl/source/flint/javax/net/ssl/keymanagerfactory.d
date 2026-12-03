@@ -42,7 +42,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.KeyManagerFactory sha256:d71b1cca403f76990ab9bb95d2d7c7bfe86baa7c8f7cb6de1eaa2610c4c85a12
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.KeyManagerFactory sha256:9e430508c2876b042c4a07f16e24cac1780dcb516c50ce760fcba177ec9f92be
 /// This class acts as a factory for key managers based on a source of key material. Each key manager manages a specific
 /// type of key material for use by secure sockets. The key material is based on a KeyStore and/or provider specific
 /// sources.
@@ -236,24 +236,27 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(KeyManagerFactory.getInstance(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("KeyManagerFactory"))) is typeid(
-            NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("\uFFFD"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("null algorithm name"))));
+    assert(threw!NoSuchAlgorithmException(collectException(KeyManagerFactory.getInstance("KeyManagerFactory"))));
 }
 
 @("port:oracle javax.net.ssl.KeyManagerFactory#getInstance(String,Provider)")
@@ -261,38 +264,45 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(KeyManagerFactory.getInstance("",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("0",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("-1",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance(" ",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("KeyManagerFactory",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("a", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("abc", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("ABC", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("a-b", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("rwx", cast(Provider) null))));
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("rw-r--r--", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("0", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("123", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("-1", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance(" ", cast(Provider) null))));
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("\U0001F600", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("\uFFFD", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("null algorithm name", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("KeyManagerFactory", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
 }
 
 @("port:oracle javax.net.ssl.KeyManagerFactory#getInstance(String,String)")
@@ -300,76 +310,77 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(KeyManagerFactory.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rw-r--r--",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("123", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance(" ", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\uFFFD", "\uFFFD"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("KeyManagerFactory",
-            "KeyManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("ABC", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name",
-            "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name",
-            "KeyManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a-b",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc",
-            "KeyManagerFactory"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("0",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name",
-            ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("-1", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("123",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("\U0001F600",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("-1",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance(" ", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("123", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("abc", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance(" ", "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a-b", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("KeyManagerFactory",
-            " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("KeyManagerFactory",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rwx",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("null algorithm name",
-            "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("rw-r--r--", "ABC"))) is typeid(
-            NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(KeyManagerFactory.getInstance("123", "abc"))) is typeid(NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("rwx", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("rw-r--r--", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance(" ", " "))));
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("\U0001F600", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("\uFFFD", "\uFFFD"))));
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("null algorithm name", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("KeyManagerFactory", "KeyManagerFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("ABC", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("null algorithm name", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("abc", "a-b"))));
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("null algorithm name", "KeyManagerFactory"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("a-b", "\u00E9t\u00E9"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("\u00E9t\u00E9", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("abc", "KeyManagerFactory"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("0", "null algorithm name"))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("null algorithm name", ""))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("-1", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("123", "\u00E9t\u00E9"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("abc", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("abc", "a"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("\U0001F600", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("-1", "null algorithm name"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance(" ", "123"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("123", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("abc", " "))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance(" ", "\U0001F600"))));
+    assert(threw!IllegalArgumentException(collectException(KeyManagerFactory.getInstance("a-b", ""))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("KeyManagerFactory", " "))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("a", " "))));
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("null algorithm name", "rwx"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("KeyManagerFactory", "rwx"))));
+    {
+        auto thrown = collectException(KeyManagerFactory.getInstance("rwx", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("null algorithm name", "a"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("rw-r--r--", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(KeyManagerFactory.getInstance("123", "abc"))));
 }
 
 @("port:oracle javax.net.ssl.KeyManagerFactory#init(ManagerFactoryParameters)")
@@ -377,36 +388,80 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "a").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "abc").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "ABC").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "a-b").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "rwx").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "rw-r--r--").init(cast(ManagerFactoryParameters) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "0").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "123").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "-1").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, " ").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(cast(ManagerFactoryParameters) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "\U0001F600").init(cast(ManagerFactoryParameters) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
-            cast(Provider) null, "\uFFFD").init(cast(ManagerFactoryParameters) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "a").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "abc").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "ABC").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "a-b").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "rwx").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "0").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "123").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "-1").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, " ").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyManagerFactory(cast(KeyManagerFactorySpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(ManagerFactoryParameters) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end

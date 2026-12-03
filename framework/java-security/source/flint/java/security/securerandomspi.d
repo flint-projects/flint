@@ -34,7 +34,7 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SecureRandomSpi sha256:a5fe9b7f5f3bcb0c96af77433b4e8de7b0b64f0c3a8c145410cf42c018f1066e
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SecureRandomSpi sha256:2feb4a57566556604c31f4744ad37c00443d1735c2e2bfdd3c58ab2f8b1994ad
 /// This class defines the Service Provider Interface (SPI) for the `SecureRandom` class. All the abstract methods in
 /// this class must be implemented by each service provider who wishes to supply the implementation of a
 /// cryptographically strong pseudo-random number generator.
@@ -108,10 +108,17 @@ abstract class SecureRandomSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, SecureRandomSpi)];
     storage[] = __traits(initSymbol, SecureRandomSpi)[];
     auto self = cast(SecureRandomSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.SecureRandomSpi.engineReseed(
-            cast(SecureRandomParameters) null))) is typeid(UnsupportedOperationException));
+    {
+        auto thrown = collectException(self.SecureRandomSpi.engineReseed(cast(SecureRandomParameters) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 // port:end

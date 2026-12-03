@@ -40,7 +40,7 @@ import flint.java.util.collection : Collection;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactorySpi sha256:240913ec442a13942fb887cfbc85e5dc278498b0c63ff26a3934c83fc242c2dd
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactorySpi sha256:c8b0454bda528d9e2813a9026ea4f3fa5199b69c8fa58b0e53281167cf1a08fd
 /// This class defines the Service Provider Interface (SPI) for the `CertificateFactory` class. All the abstract methods
 /// in this class must be implemented by each cryptographic service provider who wishes to supply the implementation of
 /// a certificate factory for a particular certificate type, e.g., X.509. Certificate factories are used to generate
@@ -129,11 +129,18 @@ abstract class CertificateFactorySpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, CertificateFactorySpi)];
     storage[] = __traits(initSymbol, CertificateFactorySpi)[];
     auto self = cast(CertificateFactorySpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(
-            cast(InputStream) null))) is typeid(UnsupportedOperationException));
+    {
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 
 @("port:oracle java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream,String)")
@@ -141,37 +148,98 @@ abstract class CertificateFactorySpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, CertificateFactorySpi)];
     storage[] = __traits(initSymbol, CertificateFactorySpi)[];
     auto self = cast(CertificateFactorySpi) storage.ptr; // no constructor: the body never reads it
     // R26: 1 recorded case(s) with a null String argument are not replayed (a null D string is "").
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            ""))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "a"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "abc"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "ABC"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "a-b"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "rwx"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "rw-r--r--"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "0"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "123"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "-1"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            " "))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "\u00E9t\u00E9"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "\U0001F600"))) is typeid(UnsupportedOperationException));
-    assert(typeid(collectException(self.CertificateFactorySpi.engineGenerateCertPath(cast(InputStream) null,
-            "\uFFFD"))) is typeid(UnsupportedOperationException));
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "a";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "abc";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "ABC";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "a-b";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "rwx";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "rw-r--r--";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "0";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "123";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "-1";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = " ";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "\u00E9t\u00E9";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "\U0001F600";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = cast(InputStream) null;
+        auto a2 = "\uFFFD";
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 // port:end

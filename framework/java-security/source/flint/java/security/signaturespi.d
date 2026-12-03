@@ -43,7 +43,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignatureSpi sha256:549d800e649d5c9abae3044f8b0523f22d2817fe7b31e8a95ddd656bdcae1f3e
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignatureSpi sha256:11ba1c05e587bc2d8c3f592cd647c86be556009d340ea08ff162b4a408c406f4
 /// This class defines the Service Provider Interface (SPI) for the `Signature` class, which is used to provide the
 /// functionality of a digital signature algorithm. Digital signatures are used for authentication and integrity
 /// assurance of digital data. All the abstract methods in this class must be implemented by each cryptographic service
@@ -232,10 +232,15 @@ abstract class SignatureSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, SignatureSpi)];
     storage[] = __traits(initSymbol, SignatureSpi)[];
     auto self = cast(SignatureSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.SignatureSpi.engineGetParameters())) is typeid(UnsupportedOperationException));
+    assert(threw!UnsupportedOperationException(collectException(self.SignatureSpi.engineGetParameters())));
 }
 
 @("port:oracle java.security.SignatureSpi#engineSetParameter(AlgorithmParameterSpec)")
@@ -243,10 +248,17 @@ abstract class SignatureSpi
 {
     import std.exception : collectException;
 
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
     auto storage = new void[__traits(classInstanceSize, SignatureSpi)];
     storage[] = __traits(initSymbol, SignatureSpi)[];
     auto self = cast(SignatureSpi) storage.ptr; // no constructor: the body never reads it
-    assert(typeid(collectException(self.SignatureSpi.engineSetParameter(
-            cast(AlgorithmParameterSpec) null))) is typeid(UnsupportedOperationException));
+    {
+        auto thrown = collectException(self.SignatureSpi.engineSetParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 // port:end

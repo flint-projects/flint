@@ -42,7 +42,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmParameters sha256:9438b4d5383bf3834b5e6f83db6c7f457f1fc4fb0c77733b8c543748d1c553a3
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmParameters sha256:7c6cb7bfff690a0dad850c4dcd2b70c9829644c2fe84e274d405845ef9edb2f2
 /// This class is used as an opaque representation of cryptographic parameters. An `AlgorithmParameters` object for
 /// managing the parameters for a particular algorithm can be obtained by calling one of the `getInstance` factory
 /// methods (static methods that return instances of a given class). Once an `AlgorithmParameters` object is obtained,
@@ -305,26 +305,28 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(AlgorithmParameters.getInstance(""))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("0"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("123"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance(" "))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("null algorithm name"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("AlgorithmParameters"))) is typeid(
-            NoSuchAlgorithmException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance(" not found"))) is typeid(NoSuchAlgorithmException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance(""))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("a"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("abc"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("ABC"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("a-b"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("rwx"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("rw-r--r--"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("0"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("123"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("-1"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance(" "))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("\U0001F600"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("\uFFFD"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("null algorithm name"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance("AlgorithmParameters"))));
+    assert(threw!NoSuchAlgorithmException(collectException(AlgorithmParameters.getInstance(" not found"))));
 }
 
 @("port:oracle java.security.AlgorithmParameters#getInstance(String,Provider)")
@@ -332,40 +334,67 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(AlgorithmParameters.getInstance("",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("abc",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("ABC",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a-b",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rwx",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rw-r--r--",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("0",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("123",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("-1",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance(" ",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\U0001F600",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\uFFFD",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("null algorithm name",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("missing provider",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("AlgorithmParameters",
-            cast(Provider) null))) is typeid(IllegalArgumentException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameters.getInstance("", cast(Provider) null))));
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameters.getInstance("a", cast(Provider) null))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("abc", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("ABC", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("a-b", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("rwx", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("rw-r--r--", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameters.getInstance("0", cast(Provider) null))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("123", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("-1", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameters.getInstance(" ", cast(Provider) null))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("\U0001F600", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("\uFFFD", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("null algorithm name", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("missing provider", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("AlgorithmParameters", cast(Provider) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameters#getInstance(String,String)")
@@ -373,80 +402,110 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(AlgorithmParameters.getInstance("", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rw-r--r--",
-            "rw-r--r--"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("0", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("123", "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance(" ", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\U0001F600",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\uFFFD",
-            "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("null algorithm name",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("missing provider",
-            "missing provider"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("AlgorithmParameters",
-            "AlgorithmParameters"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("0", ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("-1", "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("AlgorithmParameters",
-            ""))) is typeid(IllegalArgumentException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("ABC", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a-b",
-            "AlgorithmParameters"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rw-r--r--",
-            "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rw-r--r--",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9",
-            "AlgorithmParameters"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("123", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("null algorithm name",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a-b", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance(" ",
-            "AlgorithmParameters"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("ABC", "a"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance(" ", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a-b", "0"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9",
-            " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("", " "))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("missing provider",
-            "abc"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("missing provider",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("-1",
-            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("0", "ABC"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("missing provider",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("AlgorithmParameters",
-            "123"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("a",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("0", "\uFFFD"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("\U0001F600",
-            "rwx"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rwx",
-            "\U0001F600"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("-1", "a-b"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("AlgorithmParameters",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
-    assert(typeid(collectException(AlgorithmParameters.getInstance("rw-r--r--",
-            "null algorithm name"))) is typeid(NoSuchProviderException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameters.getInstance("", ""))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("a", "a"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("abc", "abc"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("ABC", "ABC"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("a-b", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("rwx", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("rw-r--r--", "rw-r--r--"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("0", "0"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("123", "123"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("-1", "-1"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance(" ", " "))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("\U0001F600", "\U0001F600"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("\uFFFD", "\uFFFD"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("null algorithm name", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("missing provider", "missing provider"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("AlgorithmParameters", "AlgorithmParameters"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(AlgorithmParameters.getInstance("0", ""))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("-1", "abc"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("AlgorithmParameters", ""));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("ABC", "a"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("a-b", "AlgorithmParameters"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("rw-r--r--", "a-b"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("rw-r--r--", "\U0001F600"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9", "AlgorithmParameters"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("123", "\uFFFD"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("null algorithm name", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("a-b", " "))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance(" ", "AlgorithmParameters"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("ABC", "a"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance(" ", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("a-b", "0"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("\u00E9t\u00E9", " "))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("", " "))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("missing provider", "abc"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("missing provider", "\u00E9t\u00E9"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("-1", "\u00E9t\u00E9"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("0", "ABC"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("missing provider", "\U0001F600"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("AlgorithmParameters", "123"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("a", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("0", "\uFFFD"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("\U0001F600", "rwx"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("rwx", "\U0001F600"))));
+    assert(threw!NoSuchProviderException(collectException(AlgorithmParameters.getInstance("-1", "a-b"))));
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("AlgorithmParameters", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
+    {
+        auto thrown = collectException(AlgorithmParameters.getInstance("rw-r--r--", "null algorithm name"));
+        assert(threw!NoSuchProviderException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameters#init(AlgorithmParameterSpec)")
@@ -454,38 +513,86 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "a").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "ABC").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "rwx").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "rw-r--r--").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "0").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "-1").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "\u00E9t\u00E9").init(cast(AlgorithmParameterSpec) null))) is typeid(
-            NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "\U0001F600").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "\uFFFD").init(cast(AlgorithmParameterSpec) null))) is typeid(NullPointerException));
-    assert(typeid(collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
-            cast(Provider) null, "already initialized").init(cast(AlgorithmParameterSpec) null))) is typeid(
-            NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "a").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "ABC").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "rwx").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "rw-r--r--").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "0").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "-1").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "\U0001F600").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new AlgorithmParameters(cast(AlgorithmParametersSpi) null,
+                cast(Provider) null, "already initialized").init(cast(AlgorithmParameterSpec) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 
 @("port:oracle java.security.AlgorithmParameters#toString()")
@@ -497,14 +604,41 @@ unittest
     assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "ABC").toString() is null);
     assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "a-b").toString() is null);
     assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "rwx").toString() is null);
-    assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "rw-r--r--").toString() is null);
+    {
+        auto c1 = cast(AlgorithmParametersSpi) null;
+        auto c2 = cast(Provider) null;
+        auto c3 = "rw-r--r--";
+        auto receiver = new AlgorithmParameters(c1, c2, c3);
+        auto got = receiver.toString();
+        assert(got is null);
+    }
     assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "0").toString() is null);
     assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "123").toString() is null);
     assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "-1").toString() is null);
     assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, " ").toString() is null);
-    assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null,
-            "\u00E9t\u00E9").toString() is null);
-    assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "\U0001F600").toString() is null);
-    assert(new AlgorithmParameters(cast(AlgorithmParametersSpi) null, cast(Provider) null, "\uFFFD").toString() is null);
+    {
+        auto c1 = cast(AlgorithmParametersSpi) null;
+        auto c2 = cast(Provider) null;
+        auto c3 = "\u00E9t\u00E9";
+        auto receiver = new AlgorithmParameters(c1, c2, c3);
+        auto got = receiver.toString();
+        assert(got is null);
+    }
+    {
+        auto c1 = cast(AlgorithmParametersSpi) null;
+        auto c2 = cast(Provider) null;
+        auto c3 = "\U0001F600";
+        auto receiver = new AlgorithmParameters(c1, c2, c3);
+        auto got = receiver.toString();
+        assert(got is null);
+    }
+    {
+        auto c1 = cast(AlgorithmParametersSpi) null;
+        auto c2 = cast(Provider) null;
+        auto c3 = "\uFFFD";
+        auto receiver = new AlgorithmParameters(c1, c2, c3);
+        auto got = receiver.toString();
+        assert(got is null);
+    }
 }
 // port:end

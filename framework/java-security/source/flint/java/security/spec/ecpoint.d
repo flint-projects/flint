@@ -35,7 +35,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.ECPoint sha256:67bdaf83824036e496535a4538df63104d97c0672bb2cd358917e91479a593bd
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.ECPoint sha256:92b9a65a54e551ef0738be88cc95076a76442acc527637af000812370e71b79c
 /// This immutable class represents a point on an elliptic curve (EC) in affine coordinates. Other coordinate systems
 /// can extend this class to represent this point in other coordinates.
 class ECPoint
@@ -85,7 +85,11 @@ unittest
 {
     import std.exception : collectException;
 
-    assert(typeid(collectException(new ECPoint(cast(BigInteger) null,
-            cast(BigInteger) null))) is typeid(NullPointerException));
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NullPointerException(collectException(new ECPoint(cast(BigInteger) null, cast(BigInteger) null))));
 }
 // port:end

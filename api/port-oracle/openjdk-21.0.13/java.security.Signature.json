@@ -94,6 +94,9 @@
 {"args":["s:41 42 43","s:53 69 67 6e 61 74 75 72 65"],"throws":"java.security.NoSuchProviderException"},
 {"args":["s:2d 31","s:"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["s:53 69 67 6e 61 74 75 72 65","s:2d 31"],"throws":"java.security.NoSuchProviderException"}
+]},
+"java.security.Signature#isSpi(Service)":{"source":"ff852c788a053aafccb49b828c09415023b2d4092e0b9293e2763ee2d8ee38cd","cases":[
+{"args":["null"],"throws":"java.lang.NullPointerException"}
 ]}
 }
 }

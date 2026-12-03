@@ -36,7 +36,7 @@ import flint.java.security.spec.rsaprivatekeyspec : RSAPrivateKeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAMultiPrimePrivateCrtKeySpec sha256:70f95e1e424b317564a33ad480a6f7dcabff25014cae82c2f8832d0d5a3f5702
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAMultiPrimePrivateCrtKeySpec sha256:63fef29ad6dfa8d8be6387ec29352d35d8b8969a9e2d3a382aca4d88c74214e4
 /// This class specifies an RSA multi-prime private key, as defined in the <a
 /// href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard using the Chinese Remainder Theorem (CRT)
 /// information values for efficiency.
@@ -52,6 +52,7 @@ class RSAMultiPrimePrivateCrtKeySpec : RSAPrivateKeySpec
 
     /// Creates a new `RSAMultiPrimePrivateCrtKeySpec`. Note that the contents of `otherPrimeInfo` are copied to protect
     /// against subsequent modification when constructing this object.
+    // dfmt off
     this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent,
             BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP,
             BigInteger primeExponentQ, BigInteger crtCoefficient,
@@ -60,13 +61,14 @@ class RSAMultiPrimePrivateCrtKeySpec : RSAPrivateKeySpec
         this(modulus, publicExponent, privateExponent, primeP, primeQ, primeExponentP,
                 primeExponentQ, crtCoefficient, otherPrimeInfo, null);
     }
+    // dfmt on
 
     /// Creates a new `RSAMultiPrimePrivateCrtKeySpec` with additional key parameters. Note that the contents of
     /// `otherPrimeInfo` are copied to protect against subsequent modification when constructing this object.
-    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent,
-            BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP,
-            BigInteger primeExponentQ, BigInteger crtCoefficient,
-            RSAOtherPrimeInfo[] otherPrimeInfo, AlgorithmParameterSpec keyParams)
+    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent, BigInteger primeP,
+            BigInteger primeQ, BigInteger primeExponentP,
+            BigInteger primeExponentQ,
+            BigInteger crtCoefficient, RSAOtherPrimeInfo[] otherPrimeInfo, AlgorithmParameterSpec keyParams)
     {
         // port:body java.security.spec.RSAMultiPrimePrivateCrtKeySpec#<init>(BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,RSAOtherPrimeInfo[],AlgorithmParameterSpec)
         import flint.java.lang.runtimeexception : IllegalArgumentException;
