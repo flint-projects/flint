@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// addJava adds one more Java type to a skeleton fixture and reads it.
+func (f *skeletonFixture) addJava(t *testing.T, id, kind, planKind, source string, extends []string,
+	members ...Member) *Item {
+	t.Helper()
+	pkg := headPart(id)
+	f.u.Types[id] = &TypeEntry{"example", "1", manifestType(id, kind, pkg, extends, members...)}
+	f.u.BySimple[lastPart(id)] = append(f.u.BySimple[lastPart(id)], id)
+	f.u.Plans[id] = kindPlan(planKind)
+	path := filepath.Join(t.TempDir(), lastPart(id)+".java")
+	if err := os.WriteFile(path, []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f.u.Sources[id] = path
+	item, err := (&Porter{U: f.u, Helper: NewHelper(helperPath(t))}).Read("example", "1", id, kind)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return item
+}
+
+const tokenJava = `package org.springframework.example;
+
+import java.io.Serializable;
+
+public class Token implements Serializable, Cloneable, Marker {
+
+    @java.io.Serial
+    private static final long serialVersionUID = 1L;
+
+    public String getName() { return null; }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException { return super.clone(); }
+}
+`
+
+const keyJava = `package org.springframework.example;
+
+public interface Key extends java.io.Serializable {
+
+    String getAlgorithm();
+}
+`
+
+func TestSerializableAndCloneableLeaveTheBaseList(t *testing.T) {
+	f := newSkeletonFixture(t)
+	for _, id := range []string{"java.io.Serializable", "java.lang.Cloneable"} {
+		f.u.Types[id] = &TypeEntry{"jdk", "1", manifestType(id, "interface", headPart(id), nil)}
+	}
+	item := f.addJava(t, "org.springframework.example.Token", "class", "class", tokenJava, nil)
+	d, err := Derive(item, f.u, Facts{}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(d.Text, "class Token : Marker\n{") {
+		t.Error(d.Text)
+	}
+	// clone() keeps its Java declaration and an open body: a lane writes Java's semantics
+	contains(t, d.Text, "Any clone()\n    {\n        // port:body org.springframework.example.Token#clone()")
+	if got := d.Rows["org.springframework.example.Token"]; got.Status != "ported" {
+		t.Error("the type keeps its classification", got)
+	}
+	key := f.addJava(t, "org.springframework.example.Key", "interface", "interface", keyJava, nil)
+	d, err = Derive(key, f.u, Facts{}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(d.Text, "interface Key\n{") {
+		t.Error(d.Text)
+	}
+	if got := JavaInterfaces(key.Class, key.Scope); len(got) != 0 {
+		t.Error(got)
+	}
+}
+
+func TestContendedAndValueBasedHaveNoEffect(t *testing.T) {
+	for _, name := range []string{"jdk.internal.vm.annotation.Contended", "jdk.internal.ValueBased"} {
+		if err := CheckAnnotations([]Annotation{{Name: name}}, "type"); err != nil {
+			t.Error(err)
+		}
+	}
+}
