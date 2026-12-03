@@ -846,6 +846,30 @@ but nothing translates through it.
 composite literal of strings in a pass package, unless it is on a small allowlist of language-semantics tables.
 That keeps the Go→Flint port mechanical (section 6).
 
+### 3.1 As built in B2
+
+- **Loader.** `tools/porter/internal/tables` reads every `api/compiler/*.json` once, strictly (unknown fields, a
+  wrong schema, an annotation effect no code applies and a repeated row are errors), from the checkout the porter
+  runs in (`tables.SetRoot` in `main`, else FLINT_ROOT or the nearest parent holding `api/compiler`). `porter` and
+  `body` call it; no table is left in Go.
+- **One copy each.** `DName` (R19), `GroupDigits` (B2) and `PrimD` are single functions over `identifiers.json` and
+  `type-map.json`; `porter.groupDigits` and `body.groupDigits` keep only their parsing of a literal.
+- **What moved.** The type map has 28 rows plus `valueKinds` (the plan kinds with a `Nullable!(T)` form) and the
+  rulebook imports (`beanImports`). `jdkGetter` is the openjdk plan's `"defaults"` (plan v2). B8's
+  `javaObjectMembers` and P4's overload `objectNames` joined `java-object.json`. `helpers.json` also gives B20's
+  operator choice, and the B8 printer's `checkIndex` reads it. `body/rules.go` keeps only the IDs; titles are in
+  `rules.json`.
+- **Not moved yet.** The configuration-properties shape's own spellings (`gate_configprops.go` `cp*`) are listed in
+  the lint's allowlist with that reason. Matching blocking calls by symbol waits for typed calls (Phase A); today's
+  rows match a method name and the receiver as written. `control-flow-exceptions.json` has no reader until O5.
+- **Bindings v2.** 109 rows: 55 v1 templates become items unchanged, 11 prose rows become structured
+  (`{"field": "fd"}`, `"result"`), and 43 keep `"status": "doc"` with v1's words in `"prose"`. The porter
+  translates through the forms v1 had; a field item or a `"result"` waits for B5's `calls`.
+- **Checks.** `tools/port_plan.py --check --tables` validates the tables, the bindings and every plan against
+  `api/compiler/schema/*.json` (a JSON Schema subset in the script, no dependency), plus rule citations, helper
+  declarations and the licence sibling. `tools/porter/internal/lint_test.go` fails on a new package-level string
+  table in `body`, `ir`, `jtree`, `porter` or `tables`; its allowlist names each remaining one with its reason.
+
 ## 4. Optimizer passes
 
 Each pass lands alone, with:
