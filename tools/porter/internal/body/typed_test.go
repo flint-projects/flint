@@ -102,3 +102,14 @@ func (choiceTypes) Call(n *Node) *TypedCall {
 	return &TypedCall{Owner: "p.X", Name: "take", Params: []string{"p.Base"}, Dispatch: "static",
 		ArgConv: [][]string{nil}}
 }
+
+// A body that creates a file is never replayed: its committed replay would create the sampled names wherever the
+// package tests run (FileWriter's `super(new FileOutputStream(fileName))`).
+func TestFileCreatingBodiesHaveNoOracle(t *testing.T) {
+	n := ast(t, `{"k":"constructor_body","c":[{"k":"explicit_constructor_invocation","c":[{"k":"super","f":"constructor","x":"super"},
+{"k":"argument_list","f":"arguments","c":[{"k":"object_creation_expression","c":[{"k":"new"},
+{"k":"type_identifier","f":"type","x":"FileOutputStream"},{"k":"argument_list","f":"arguments","c":[{"k":"identifier","x":"fileName"}]}]}]}]}]}`)
+	if why := Blocking(n); !strings.Contains(why, "new FileOutputStream") {
+		t.Fatalf("Blocking = %q", why)
+	}
+}
