@@ -8,6 +8,12 @@
 "d": "AbstractMessage",
 "status": "ported",
 "methods": {
+"messageType": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
 "metadata": [
 "pure",
 "nothrow",
@@ -332,7 +338,23 @@
 "kind": "class",
 "module": "flint.ai.embedding",
 "d": "Embedding",
-"status": "ported"
+"status": "ported",
+"methods": {
+"equals(Object)": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"hashCode()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"toString()": [
+"const"
+]
+}
 },
 "org.springframework.ai.embedding.EmbeddingOptions": {
 "kind": "interface",
@@ -347,7 +369,14 @@
 "status": "adapted",
 "rules": [
 "R10"
+],
+"methods": {
+"<init>(List,EmbeddingOptions)": [
+"pure",
+"nothrow",
+"@nogc"
 ]
+}
 },
 "org.springframework.ai.embedding.EmbeddingResultMetadata": {
 "kind": "class",
@@ -359,7 +388,21 @@
 "kind": "class",
 "module": "flint.ai.evaluation",
 "d": "EvaluationRequest",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getResponseContent()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"getUserText()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.ai.evaluation.EvaluationResponse": {
 "kind": "class",
@@ -373,6 +416,24 @@
 "@nogc"
 ],
 "<init>(boolean,float,String,Map)": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"getFeedback()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"getScore()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"isPass()": [
+"const",
 "pure",
 "nothrow",
 "@nogc"

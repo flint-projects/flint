@@ -103,6 +103,12 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"<init>(String)": [
+"nothrow",
+"@nogc"
+]
 }
 },
 "org.thymeleaf.dialect.IDialect": {
@@ -231,6 +237,12 @@
 "status": "ported",
 "accessors": {
 "getter": [
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"<init>(TemplateMode,int)": [
 "nothrow",
 "@nogc"
 ]

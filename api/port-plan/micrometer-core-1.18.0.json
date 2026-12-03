@@ -70,6 +70,15 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"hashCode()": [
+"nothrow",
+"@nogc"
+],
+"toString()": [
+"const"
+]
 }
 },
 "io.micrometer.core.instrument.LongTaskTimer": {
@@ -88,6 +97,14 @@
 "const",
 "nothrow",
 "@nogc"
+]
+},
+"methods": {
+"getValue()": [
+"const"
+],
+"toString()": [
+"const"
 ]
 }
 },
@@ -202,6 +219,14 @@
 "equals(Object)": [
 "nothrow",
 "@nogc"
+],
+"hashCode()": [
+"const",
+"nothrow",
+"@nogc"
+],
+"toString()": [
+"const"
 ]
 }
 },
@@ -240,6 +265,21 @@
 "const",
 "nothrow",
 "@nogc"
+]
+},
+"methods": {
+"mean()": [
+"const",
+"nothrow",
+"@nogc"
+],
+"mean(TimeUnit)": [
+"const",
+"nothrow",
+"@nogc"
+],
+"toString()": [
+"const"
 ]
 }
 },
@@ -287,6 +327,14 @@
 "equals(Object)": [
 "nothrow",
 "@nogc"
+],
+"hashCode()": [
+"const",
+"nothrow",
+"@nogc"
+],
+"toString()": [
+"const"
 ]
 }
 },
