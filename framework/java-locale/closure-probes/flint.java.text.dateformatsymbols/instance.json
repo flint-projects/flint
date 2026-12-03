@@ -14,6 +14,7 @@
     "flint.java.util.locale"
   ],
   "data": [
+    "flint.java.util.internal.locale.data.base.available",
     "flint.java.util.internal.locale.data.base.currencynames",
     "flint.java.util.internal.locale.data.base.currencysymbols",
     "flint.java.util.internal.locale.data.base.dates",

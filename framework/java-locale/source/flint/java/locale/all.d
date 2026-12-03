@@ -30,8 +30,8 @@ immutable LocaleTables allLocales = LocaleTables(&index.index, &numbers.store, &
         &currencysymbols.store, &currencynames.store, &localenames.store, &jrenumbers.store,
         &jredates.store, &jrecurrencysymbols.store, &jrecurrencynames.store,
         &jrelocalenames.store, &cldrtags.tags, &jreformattags.tags, &jrecurrencytags.tags,
-        &jrelocalenametags.tags, null, &available.available, &jrecollation.store, &jrecollationtags.tags,
-        collationtexts.texts[]);
+        &jrelocalenametags.tags, null, &available.available, &jrecollation.store,
+        &jrecollationtags.tags, collationtexts.texts[]);
 
 /// Make the complete set the locale engine's data, for every locale-sensitive JDK type.
 void registerAllLocales() nothrow
