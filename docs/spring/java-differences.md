@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,095 | 1,338 | 169 | 1,963 | 12,025 |
+| framework | openjdk@21.0.13 | 3,188 | 1,362 | 169 | 1,998 | 11,873 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3094,20 +3094,33 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | --- | --- | --- | --- |
 | `java.security.DigestException` | `flint.java.security.digestexception.DigestException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
 | `java.security.GeneralSecurityException` | `flint.java.security.generalsecurityexception.GeneralSecurityException` | [R8](api-mapping.md#r8-exceptions), [R26](api-mapping.md#r26-null-arrays) | Java's checked Exception base is D's Exception. Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.Key` | `flint.java.security.key.Key` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.key : Key. Interface without java.io.Serializable (serialization is excluded by scope). |
+| `java.security.KeyPair` | `flint.java.security.keypair.KeyPair` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.keypair : KeyPair. Final class without java.io.Serializable. |
 | `java.security.MessageDigest` | `flint.java.security.messagedigest.MessageDigest` | [R26](api-mapping.md#r26-null-arrays) | Plain D array parameters treat null as empty. A null algorithm name is handled as an unknown empty name. |
 | `java.security.MessageDigest#digest(byte[])` | `flint.java.security.messagedigest.MessageDigest.digest` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.MessageDigest#digest(byte[],int,int)` | `flint.java.security.messagedigest.MessageDigest.digest` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.MessageDigest#getInstance(String)` | `flint.java.security.messagedigest.MessageDigest.getInstance` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.MessageDigest#getInstance(String,Provider)` | `flint.java.security.messagedigest.MessageDigest.getInstance` | [R8](api-mapping.md#r8-exceptions) | A build-time table lookup in an installed provider; a Provider subclass offers no services. |
+| `java.security.MessageDigest#getInstance(String,String)` | `flint.java.security.messagedigest.MessageDigest.getInstance` | [R8](api-mapping.md#r8-exceptions) | A build-time table lookup in the named installed provider (SUN for every digest); Java's IllegalArgumentException, NoSuchProviderException and NoSuchAlgorithmException messages. |
+| `java.security.MessageDigest#isEqual(byte[],byte[])` | `flint.java.security.messagedigest.MessageDigest.isEqual` | [R26](api-mapping.md#r26-null-arrays) | Time-constant in the first array's length, as Java's; two null arrays are equal. |
 | `java.security.MessageDigest#update(byte[])` | `flint.java.security.messagedigest.MessageDigest.update` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.MessageDigestSpi` | `flint.java.security.messagedigestspi.MessageDigestSpi` | [R26](api-mapping.md#r26-null-arrays) | Plain D byte arrays treat null input as empty. |
 | `java.security.MessageDigestSpi#engineDigest(byte[],int,int)` | `flint.java.security.messagedigestspi.MessageDigestSpi.engineDigest` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.NoSuchAlgorithmException` | `flint.java.security.nosuchalgorithmexception.NoSuchAlgorithmException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.PrivateKey` | `flint.java.security.privatekey.PrivateKey` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.privatekey : PrivateKey. Marker interface over Key; javax.security.auth.Destroyable isn't ported yet and java.io.Serializable is excluded by scope. |
+| `java.security.Provider` | `flint.java.security.provider.Provider` | [R1](api-mapping.md#r1-packages-and-names), [R11](api-mapping.md#r11-object-identity-and-equality) | Leaf import: flint.java.security.provider : Provider. The installed providers are Temurin's (SUN, SunRsaSign, SunEC, SunJSSE, SunJCE, ...) in Temurin's order, over a build-time table of the services the pinned OpenSSL implements; there is no runtime registration (AGENTS.md). No Properties view: equality is the installed provider's identity, and a subclass offers no services. |
+| `java.security.Provider#getService(String,String)` | `flint.java.security.provider.Provider.getService` | [R8](api-mapping.md#r8-exceptions) | A table lookup; null type or algorithm throws NullPointerException. |
+| `java.security.Provider.Service` | `flint.java.security.provider.ProviderService` | [R1](api-mapping.md#r1-packages-and-names), [R13](api-mapping.md#r13-nested-and-inner-classes) | Hoisted to ProviderService and exposed through Provider.Service as an alias; a row of the build-time table. |
+| `java.security.Provider.Service#getAttribute(String)` | `flint.java.security.provider.ProviderService.getAttribute` | [R8](api-mapping.md#r8-exceptions) | Attribute names compare ignoring ASCII case, as the JDK's UString does. |
 | `java.security.ProviderException` | `flint.java.security.providerexception.ProviderException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
 | `java.security.ProviderException#<init>(String)` | `flint.java.security.providerexception.ProviderException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.ProviderException#<init>(String,Throwable)` | `flint.java.security.providerexception.ProviderException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.PublicKey` | `flint.java.security.publickey.PublicKey` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.publickey : PublicKey. Marker interface over Key, without java.io.Serializable. |
 | `java.security.SecureRandom` | `flint.java.security.securerandom.SecureRandom` | [R26](api-mapping.md#r26-null-arrays), [D-JDK-7](api-mapping.md#deviations) | Byte-array and algorithm-name parameters treat null slices as empty. |
 | `java.security.SecureRandom#<init>(byte[])` | `flint.java.security.securerandom.SecureRandom.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.SecureRandom#getInstance(String)` | `flint.java.security.securerandom.SecureRandom.getInstance` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.SecureRandom#getInstance(String,Provider)` | `flint.java.security.securerandom.SecureRandom.getInstance` | [R8](api-mapping.md#r8-exceptions) | A build-time table lookup in an installed provider; a Provider subclass offers no services. |
+| `java.security.SecureRandom#getInstance(String,String)` | `flint.java.security.securerandom.SecureRandom.getInstance` | [R8](api-mapping.md#r8-exceptions) | DRBG, NativePRNG, NativePRNGBlocking and NativePRNGNonBlocking from SUN, each OpenSSL's CTR-DRBG. |
 | `java.security.SecureRandom#nextBytes(byte[])` | `flint.java.security.securerandom.SecureRandom.nextBytes` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.SecureRandom#setSeed(byte[])` | `flint.java.security.securerandom.SecureRandom.setSeed` | [R26](api-mapping.md#r26-null-arrays) |  |
 
@@ -3861,6 +3874,27 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.zip.ZipError#<init>(String)` | `flint.java.util.zip.ziperror.ZipError.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.zip.ZipException` | `flint.java.util.zip.zipexception.ZipException` | [R26](api-mapping.md#r26-null-arrays) | An explicitly empty Java detail message is reported as absent. |
 | `java.util.zip.ZipException#<init>(String)` | `flint.java.util.zip.zipexception.ZipException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+
+#### javax.crypto
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `javax.crypto.Cipher` | `flint.javax.crypto.cipher.Cipher` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.javax.crypto.cipher : Cipher. AES (ECB, CBC, CTR, CFB, CFB8, OFB with NoPadding or PKCS5Padding; GCM), ChaCha20, ChaCha20-Poly1305 and RSA (PKCS1Padding, NoPadding, OAEP) over the pinned OpenSSL, with Java's transformation resolution and messages, from a build-time table: no provider failover. AEAD decryption releases plaintext only from doFinal. |
+| `javax.crypto.Cipher#getParameters()` | `flint.javax.crypto.cipher.Cipher.getParameters` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns null until AlgorithmParameters has an engine; getIV() reports the IV. |
+| `javax.crypto.Cipher#init(int,Key,AlgorithmParameters)` | `flint.javax.crypto.cipher.Cipher.init` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Only null AlgorithmParameters are accepted until AlgorithmParameters has an engine; pass a parameter spec. |
+| `javax.crypto.Cipher#init(int,Key,AlgorithmParameters,SecureRandom)` | `flint.javax.crypto.cipher.Cipher.init` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Only null AlgorithmParameters are accepted until AlgorithmParameters has an engine; pass a parameter spec. |
+| `javax.crypto.Cipher#unwrap(byte[],String,int)` | `flint.javax.crypto.cipher.Cipher.unwrap` | [R8](api-mapping.md#r8-exceptions) | Unwraps secret keys; public and private key types throw NoSuchAlgorithmException until the key factories take raw encodings. |
+| `javax.crypto.KeyAgreement` | `flint.javax.crypto.keyagreement.KeyAgreement` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.javax.crypto.keyagreement : KeyAgreement. ECDH, XDH, X25519 and X448 over the pinned OpenSSL, from a build-time table: no provider failover. A SecureRandom passed to init is not used (OpenSSL's DRBG). |
+| `javax.crypto.Mac` | `flint.javax.crypto.mac.Mac` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Leaf import: flint.javax.crypto.mac : Mac. HMAC (HmacMD5, HmacSHA1, HmacSHA224 to HmacSHA512, HmacSHA512/224, HmacSHA512/256, HmacSHA3-*) over the pinned OpenSSL, from a build-time table: no provider failover. Implements no Cloneable marker; clone() copies the OpenSSL context. |
+| `javax.crypto.Mac#clone()` | `flint.javax.crypto.mac.Mac.clone` | [R11](api-mapping.md#r11-object-identity-and-equality) | Returns an independent Mac (same key and state) for the built-in HMAC; another MacSpi throws CloneNotSupportedException, as a non-Cloneable SPI does in Java. |
+| `javax.crypto.SecretKey` | `flint.javax.crypto.secretkey.SecretKey` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.javax.crypto.secretkey : SecretKey. Marker interface over Key; javax.security.auth.Destroyable isn't ported yet and java.io.Serializable is excluded by scope. |
+
+#### javax.crypto.spec
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `javax.crypto.spec.PSource.PSpecified` | `flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified` | [R1](api-mapping.md#r1-packages-and-names), [R13](api-mapping.md#r13-nested-and-inner-classes) | Hoisted to PSourcePSpecified (leaf flint.javax.crypto.spec.psourcepspecified); the generated PSource has no Java-style alias for it yet. |
+| `javax.crypto.spec.PSource.PSpecified#DEFAULT` | `flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified.DEFAULT` | [R17](api-mapping.md#r17-shared-constants-of-generic-classes) | A static function returning the empty-label source. |
 
 #### javax.net.ssl
 
@@ -8588,12 +8622,14 @@ These Java elements have no Flint counterpart, for the reason the category gives
 | `java.security.DomainCombiner` | `jvm-platform` |  |
 | `java.security.DomainCombiner#**` (1 elements) | `jvm-platform` |  |
 | `java.security.DomainCombiner.**` (0 elements) | `jvm-platform` |  |
+| `java.security.Key#serialVersionUID` | `jvm-platform` | Java serialization is excluded by scope (jdk-port.md). |
 | `java.security.Policy` | `jvm-platform` |  |
 | `java.security.Policy#**` (14 elements) | `jvm-platform` |  |
 | `java.security.Policy.**` (1 elements) | `jvm-platform` |  |
 | `java.security.PolicySpi` | `jvm-platform` |  |
 | `java.security.PolicySpi#**` (5 elements) | `jvm-platform` |  |
 | `java.security.PolicySpi.**` (0 elements) | `jvm-platform` |  |
+| `java.security.PrivateKey#serialVersionUID` | `jvm-platform` | Java serialization is excluded by scope (jdk-port.md). |
 | `java.security.PrivilegedAction` | `jvm-platform` |  |
 | `java.security.PrivilegedAction#**` (1 elements) | `jvm-platform` |  |
 | `java.security.PrivilegedAction.**` (0 elements) | `jvm-platform` |  |
@@ -8603,6 +8639,35 @@ These Java elements have no Flint counterpart, for the reason the category gives
 | `java.security.ProtectionDomain` | `jvm-platform` |  |
 | `java.security.ProtectionDomain#**` (9 elements) | `jvm-platform` |  |
 | `java.security.ProtectionDomain.**` (0 elements) | `jvm-platform` |  |
+| `java.security.Provider#clear()` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#compute(Object,BiFunction)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#computeIfAbsent(Object,Function)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#computeIfPresent(Object,BiFunction)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#elements()` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#entrySet()` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#forEach(BiConsumer)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#get(Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#getOrDefault(Object,Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#getProperty(String)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#keySet()` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#keys()` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#load(InputStream)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#merge(Object,Object,BiFunction)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#put(Object,Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#putAll(Map)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#putIfAbsent(Object,Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#putService(Service)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#remove(Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#remove(Object,Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#removeService(Service)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#replace(Object,Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#replace(Object,Object,Object)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#replaceAll(BiFunction)` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider#values()` | `jvm-runtime` | Provider's Properties view and runtime service registration: Flint's providers are build-time tables (AGENTS.md). |
+| `java.security.Provider.Service#<init>(Provider,String,String,String,List,Map)` | `jvm-runtime` | Services are build-time table rows; there is no runtime registration (AGENTS.md). |
+| `java.security.Provider.Service#getClassName()` | `runtime-reflection` | A JDK implementation class name; Flint constructs services without class names (AGENTS.md). |
+| `java.security.Provider.Service#newInstance(Object)` | `runtime-reflection` | Reflective construction; each engine class's getInstance builds its OpenSSL-backed implementation. |
+| `java.security.PublicKey#serialVersionUID` | `jvm-platform` | Java serialization is excluded by scope (jdk-port.md). |
 | `java.security.SecureClassLoader` | `jvm-runtime` |  |
 | `java.security.SecureClassLoader#**` (6 elements) | `jvm-runtime` |  |
 | `java.security.SecureClassLoader.**` (0 elements) | `jvm-runtime` |  |
@@ -8614,6 +8679,15 @@ These Java elements have no Flint counterpart, for the reason the category gives
 | `java.util.ServiceLoader` | `runtime-reflection` |  |
 | `java.util.ServiceLoader#**` (9 elements) | `runtime-reflection` |  |
 | `java.util.ServiceLoader.**` (3 elements) | `runtime-reflection` |  |
+
+#### javax.crypto
+
+| Java | Reason | Note |
+| --- | --- | --- |
+| `javax.crypto.Cipher#getExemptionMechanism()` | `jvm-platform` | The JCE crypto-policy exemption mechanism has no Flint counterpart. |
+| `javax.crypto.Cipher#getMaxAllowedKeyLength(String)` | `jvm-platform` | The JCE crypto policy (jurisdiction files) has no Flint counterpart. |
+| `javax.crypto.Cipher#getMaxAllowedParameterSpec(String)` | `jvm-platform` | The JCE crypto policy (jurisdiction files) has no Flint counterpart. |
+| `javax.crypto.SecretKey#serialVersionUID` | `jvm-platform` | Java serialization is excluded by scope (jdk-port.md). |
 
 #### org.aspectj.lang.reflect
 
@@ -12014,7 +12088,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.nio.file | 254 | 0 |
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
-| java.security | 627 | 0 |
+| java.security | 559 | 0 |
 | java.security.cert | 0 | 466 |
 | java.security.interfaces | 0 | 61 |
 | java.security.spec | 0 | 201 |
@@ -12037,9 +12111,9 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.spi | 0 | 43 |
 | java.util.stream | 219 | 0 |
 | java.util.zip | 139 | 0 |
-| javax.crypto | 224 | 0 |
+| javax.crypto | 144 | 0 |
 | javax.crypto.interfaces | 0 | 12 |
-| javax.crypto.spec | 99 | 0 |
+| javax.crypto.spec | 95 | 0 |
 | javax.net | 0 | 15 |
 | javax.net.ssl | 0 | 256 |
 | javax.security.auth | 0 | 49 |
@@ -13008,10 +13082,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.security.GeneralSecurityException#<init>(Throwable)` | 2 | Requires Java cause initialization, including null, and derives the detail from a non-null cause's virtual toString. The checked Flint exception base still needs that behavior. |
 | framework | `java.security.MessageDigest#clone()` | 2 | Cloneable native context and provider SPI clone semantics are pending. |
 | framework | `java.security.MessageDigest#getDigestLength()` | 2 | Built-in digests report their lengths. Subclass fallback via clone is pending. |
-| framework | `java.security.MessageDigest#getInstance(String,Provider)` | 2 | Provider-object selection awaits the Java provider API. |
-| framework | `java.security.MessageDigest#getInstance(String,String)` | 2 | Named-provider selection awaits the Java provider API. |
-| framework | `java.security.MessageDigest#getProvider()` | 2 | Provider inspection awaits the Java provider API. |
-| framework | `java.security.MessageDigest#isEqual(byte[],byte[])` | 2 | Digest comparison needs separate parity and timing evidence. |
 | framework | `java.security.MessageDigest#toString()` | 2 | The provider and digest-state diagnostic is outside this byte-array slice. |
 | framework | `java.security.MessageDigest#update(ByteBuffer)` | 2 | virtual ByteBuffer SPI adds ~1.5 KB to every MessageDigest user; revisit when a ported caller needs it |
 | framework | `java.security.MessageDigest#update(byte[],int,int)` | 2 | Negative input ranges need the canonical ArrayIndexOutOfBoundsException subtype. |
@@ -13022,15 +13092,16 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.security.NoSuchAlgorithmException#<init>(String)` | 2 | The Java constructor leaves the cause open to one later initCause call. The checked Flint exception base lacks that API. |
 | framework | `java.security.NoSuchAlgorithmException#<init>(String,Throwable)` | 2 | Java initializes the cause even when it is null. The checked Flint exception base carries a D exception chain and still needs Java cause access and initialization. |
 | framework | `java.security.NoSuchAlgorithmException#<init>(Throwable)` | 2 | Requires Java cause initialization, including null, and derives the detail from a non-null cause's virtual toString. The checked Flint exception base still needs that behavior. |
+| framework | `java.security.Provider#<init>(String,double,String)` | 2 | Deprecated constructor; Double.toString of the version is pending. |
+| framework | `java.security.Provider#getServices()` | 2 | An unmodifiable Set of the table's services awaits the erased Set engine. |
+| framework | `java.security.Provider.Service#supportsParameter(Object)` | 2 | Key-class matching against SupportedKeyClasses is pending. |
+| framework | `java.security.Provider.Service#toString()` | 2 | Java prints the implementation class name and the HashMap order of attributes. |
 | framework | `java.security.SecureRandom#<init>(SecureRandomSpi,Provider)` | 2 | Custom SecureRandom SPI and provider construction are deferred. |
-| framework | `java.security.SecureRandom#getInstance(String,Provider)` | 2 | Provider-object selection awaits the Java provider API. |
 | framework | `java.security.SecureRandom#getInstance(String,SecureRandomParameters)` | 2 | Parameterized DRBG construction is deferred. |
 | framework | `java.security.SecureRandom#getInstance(String,SecureRandomParameters,Provider)` | 2 | Parameterized construction and provider objects are deferred. |
 | framework | `java.security.SecureRandom#getInstance(String,SecureRandomParameters,String)` | 2 | Parameterized construction and provider names are deferred. |
-| framework | `java.security.SecureRandom#getInstance(String,String)` | 2 | Named-provider selection awaits the Java provider API. |
 | framework | `java.security.SecureRandom#getInstanceStrong()` | 2 | The configurable strong-algorithm policy is deferred. |
 | framework | `java.security.SecureRandom#getParameters()` | 2 | DRBG parameter reporting is deferred. |
-| framework | `java.security.SecureRandom#getProvider()` | 2 | Provider inspection awaits the Java provider API. |
 | framework | `java.security.SecureRandom#nextBytes(byte[],SecureRandomParameters)` | 2 | Parameterized byte generation is deferred. |
 | framework | `java.security.SecureRandom#reseed()` | 2 | The explicit provider reseed operation is deferred. |
 | framework | `java.security.SecureRandom#reseed(SecureRandomParameters)` | 2 | Parameterized provider reseeding is deferred. |
@@ -13287,6 +13358,9 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.util.stream.Stream#sorted()` | 2 | Flint compares using the declared element type. Java sorts Comparable values even when they are typed as Object. Flint compares text by UTF-8 bytes, where Java uses UTF-16 code units (R14). The comparison inherits D's null class dispatch limitation (R8), which can fault on a null receiver. Java throws NullPointerException when comparing mixed null input. |
 | framework | `java.util.zip.DataFormatException#<init>()` | 2 | Java leaves the cause open to one later initCause call. Flint lacks that API until the shared checked base lands. |
 | framework | `java.util.zip.DataFormatException#<init>(String)` | 2 | Java leaves the cause open to one later initCause call. Flint lacks that API until the shared checked base lands. |
+| framework | `javax.crypto.Cipher#init(int,Certificate)` | 2 | java.security.cert.Certificate isn't ported (it extends java.io.Serializable). |
+| framework | `javax.crypto.Cipher#init(int,Certificate,SecureRandom)` | 2 | java.security.cert.Certificate isn't ported (it extends java.io.Serializable). |
+| framework | `javax.crypto.Cipher#updateAAD(ByteBuffer)` | 2 | The ByteBuffer AAD overload is pending; updateAAD(byte[]) covers it. |
 | framework | `org.hibernate.validator.HibernateValidator#buildValidatorFactory(ConfigurationState)` | 2 | Flint's provider methods take no BootstrapState or ConfigurationState; the parameterless D methods are Flint's bootstrap, and the SPI state types are deferred. |
 | framework | `org.hibernate.validator.HibernateValidator#createGenericConfiguration(BootstrapState)` | 2 | Flint's provider methods take no BootstrapState or ConfigurationState; the parameterless D methods are Flint's bootstrap, and the SPI state types are deferred. |
 | framework | `org.hibernate.validator.HibernateValidator#createSpecializedConfiguration(BootstrapState)` | 2 | Flint's provider methods take no BootstrapState or ConfigurationState; the parameterless D methods are Flint's bootstrap, and the SPI state types are deferred. |
