@@ -58,7 +58,7 @@ A chain that reaches a bundle Flint does not keep (only root and English dates) 
 +/
 module flint.java.util.internal.locale.patterns;
 
-import flint.java.util.internal.locale.provider : BundleRef, LocaleId, LocaleStrings, LookupStatus;
+import flint.java.util.internal.locale.provider : BundleRef, CommonData, LocaleId, LocaleStrings, LookupStatus;
 import flint.java.util.locale : Locale;
 
 @safe:
@@ -74,18 +74,17 @@ enum int shortStyle = 3; /// ditto
 `timeStyle` and `dateStyle` (`DateFormat.FULL` 0 to `SHORT` 3, -1 for none) for `locale`, after its region
 override, in the calendar of that locale.
 
-Throws `IllegalArgumentException` when both styles are -1, and `UnsupportedOperationException` for a locale whose
-date bundles Flint does not keep or whose region override changes the adapter `DateFormat` picked (D-JDK-11).
+Root and English in the Gregorian calendar read no table (`formatCommonData`). Throws `IllegalArgumentException`
+when both styles are -1, and `UnsupportedOperationException` for a locale whose date bundles Flint does not keep or
+whose region override changes the adapter `DateFormat` picked (D-JDK-11).
 +/
 string dateTimePattern(int timeStyle, int dateStyle, const Locale locale)
 in (timeStyle >= -1 && timeStyle <= shortStyle && dateStyle >= -1 && dateStyle <= shortStyle)
 {
-    import flint.java.util.internal.locale.provider : formatAdapterIsCompat, formatDateBundle, regionOverride;
+    import flint.java.util.internal.locale.provider : formatAdapterIsCompat, formatDateBundle;
 
-    // CalendarDataUtility.findRegionOverride
-    const rg = locale.getUnicodeLocaleType("rg");
     char[2] buffer;
-    const region = rg.isNull ? null : regionOverride(rg.get, buffer);
+    const region = overrideRegion(locale, buffer);
     scope id = LocaleId.of(locale);
     if (region !is null)
     {
@@ -98,12 +97,40 @@ in (timeStyle >= -1 && timeStyle <= shortStyle && dateStyle >= -1 && dateStyle <
         id.region = region;
     }
     const ca = locale.getUnicodeLocaleType("ca");
+    const type = calendarType(ca.isNull ? null : ca.get, id);
+    const common = constantData(id, type);
+    if (common != CommonData.none)
+        return combined!((key, style) => constantPattern(common, key, style))(timeStyle, dateStyle);
     const bundle = formatDateBundle(id);
     if (bundle.status == LookupStatus.unsupported)
         throw unsupported(locale, "only root and English dates are kept");
-    const pattern = dateTimePatternIn(bundle, timeStyle, dateStyle, calendarType(ca.isNull ? null : ca.get, id));
+    const pattern = dateTimePatternIn(bundle, timeStyle, dateStyle, type);
     // A missing resource gives the provider's fallback pattern.
     return pattern is null ? "M/d/yy h:mm a" : pattern;
+}
+
+/++
+The pattern `new SimpleDateFormat()` applies for `locale`: `getDateTimePattern(timeStyle, dateStyle, calendar)` of
+the CLDR adapter (`LocaleProviderAdapter.getResourceBundleBased`) for the locale itself, without its region
+override, in the calendar of the locale. Root and English in the Gregorian calendar read no table.
++/
+string resourceDateTimePattern(int timeStyle, int dateStyle, const Locale locale)
+in (timeStyle >= -1 && timeStyle <= shortStyle && dateStyle >= -1 && dateStyle <= shortStyle)
+{
+    import flint.java.util.internal.locale.provider : dateBundle;
+
+    scope id = LocaleId.of(locale);
+    const type = calendarType(locale);
+    const common = constantData(id, type);
+    if (common != CommonData.none)
+        return combined!((key, style) => constantPattern(common, key, style))(timeStyle, dateStyle);
+    const bundle = dateBundle(id);
+    if (bundle.status == LookupStatus.unsupported)
+        throw unsupported(locale, "only root and English dates are kept");
+    const pattern = dateTimePatternIn(bundle, timeStyle, dateStyle, type);
+    if (pattern is null)
+        throw unsupported(locale, "its bundles have no date-time patterns");
+    return pattern;
 }
 
 /++
@@ -120,25 +147,95 @@ when the chain reaches a bundle Flint does not keep.
 string dateTimePatternIn(const BundleRef bundle, int timeStyle, int dateStyle, scope const(char)[] calendarType)
 in (timeStyle >= -1 && timeStyle <= shortStyle && dateStyle >= -1 && dateStyle <= shortStyle)
 {
-    string timePattern;
-    string datePattern;
-    if (timeStyle >= 0)
-        timePattern = stylePattern(bundle, "TimePatterns", timeStyle, calendarType);
-    if (dateStyle >= 0)
-        datePattern = stylePattern(bundle, "DatePatterns", dateStyle, calendarType);
-    if (timeStyle >= 0)
-    {
-        if (dateStyle < 0)
-            return timePattern;
-        const dateTimeStyle = dateStyle > timeStyle ? dateStyle : timeStyle;
-        const dateTimePattern = stylePattern(bundle, "DateTimePatterns", dateTimeStyle, calendarType);
-        return combined(dateTimePattern, timePattern, datePattern);
-    }
-    if (dateStyle >= 0)
-        return datePattern;
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    return combined!((key, style) => stylePattern(bundle, key, style, calendarType))(timeStyle, dateStyle);
+}
 
-    throw new IllegalArgumentException("No date or time style specified");
+/++
+The names `DateFormatSymbols.initializeData` reads for a locale: eras (`Eras`, else `long.Eras`, else
+`short.Eras`), month names and abbreviations, weekday names and abbreviations from Sunday (zero-based, unlike
+`DateFormatSymbols`'s arrays), and the AM and PM markers. `longEras` is `long.Eras` beside `Eras` (the English era
+names), which `SimpleDateFormat` also parses. `kept` is false when Flint does not keep the locale's names (only root
+and English); the arrays are then empty.
++/
+struct DateNames
+{
+    bool kept; ///
+    const(string)[] eras; ///
+    const(string)[] longEras; ///
+    const(string)[] months; ///
+    const(string)[] shortMonths; ///
+    const(string)[] weekdays; ///
+    const(string)[] shortWeekdays; ///
+    const(string)[] ampms; ///
+}
+
+/++
+The `DateNames` of `locale`'s format adapter bundles after its `rg` region override, as `DateFormatSymbols` reads
+them. Root and English read no table: their names are constants (`formatCommonData`).
++/
+DateNames dateNames(const Locale locale)
+{
+    char[2] buffer;
+    const region = overrideRegion(locale, buffer);
+    scope id = LocaleId.of(locale);
+    if (region !is null)
+        id.region = region;
+    return dateNames(id);
+}
+
+/// CLDR en's `DateNames` (en and en_US), without the engine: a caller that knows its locale is English links no
+/// table.
+DateNames englishDateNames() pure nothrow @nogc
+{
+    return DateNames(true, englishEras[], englishLongEras[], monthNames[], shortMonthNames[],
+            dayNames[], shortDayNames[], amPmMarkers[]);
+}
+
+/// The `DateNames` of the locale `id`, already overridden by its `rg` region.
+DateNames dateNames(scope const LocaleId id)
+{
+    import flint.java.util.internal.locale.provider : formatCommonData, formatDateBundle;
+
+    final switch (formatCommonData(id))
+    {
+    case CommonData.root:
+        return DateNames(true, rootEras[], rootEras[], shortMonthNames[],
+                shortMonthNames[], shortDayNames[], shortDayNames[], amPmMarkers[]);
+    case CommonData.english:
+        return englishDateNames();
+    case CommonData.none:
+        break;
+    }
+    const bundle = formatDateBundle(id);
+    DateNames names;
+    const(string)[] array(string key, size_t limit = size_t.max)
+    {
+        const value = bundle.get(key);
+        if (value.status == LookupStatus.unsupported)
+            names.kept = false;
+        if (!value.found)
+            return null;
+        auto result = new string[](value.length < limit ? value.length : limit);
+        foreach (i, ref element; result)
+            element = value[i];
+        return result;
+    }
+
+    if (bundle.status != LookupStatus.found)
+        return names;
+    names.kept = true;
+    names.eras = array("Eras");
+    if (names.eras !is null)
+        names.longEras = array("long.Eras");
+    else
+        names.eras = names.longEras = bundle.containsKey("long.Eras") ? array("long.Eras") : array("short.Eras");
+    names.months = array("MonthNames");
+    names.shortMonths = array("MonthAbbreviations");
+    names.weekdays = array("DayNames");
+    names.shortWeekdays = array("DayAbbreviations");
+    // The resource may hold day periods after AM and PM.
+    names.ampms = array("AmPmMarkers", 2);
+    return names.kept ? names : DateNames.init;
 }
 
 /++
@@ -195,17 +292,88 @@ private string stylePattern(const BundleRef bundle, string key, int style, scope
     return value.length > 1 ? value[style] : value[0];
 }
 
-// The date-time pattern of the DateTimePatterns entry `pattern`, or null when a part is missing.
-private string combined(string pattern, string timePattern, string datePattern)
+// getDateTimePattern over `lookup(key, style)`: the time and date patterns of their styles, joined by the
+// DateTimePatterns entry of the larger one; null when a part is missing.
+private string combined(alias lookup)(int timeStyle, int dateStyle)
 {
-    if (pattern is null || timePattern is null || datePattern is null)
-        return null;
-    if (pattern == "{1} {0}")
-        return datePattern ~ " " ~ timePattern;
-    if (pattern == "{0} {1}")
-        return timePattern ~ " " ~ datePattern;
-    return quotedFormat(pattern, timePattern, datePattern);
+    string timePattern;
+    string datePattern;
+    if (timeStyle >= 0)
+        timePattern = lookup("TimePatterns", timeStyle);
+    if (dateStyle >= 0)
+        datePattern = lookup("DatePatterns", dateStyle);
+    if (timeStyle >= 0)
+    {
+        if (dateStyle < 0)
+            return timePattern;
+        const pattern = lookup("DateTimePatterns", dateStyle > timeStyle ? dateStyle : timeStyle);
+        if (pattern is null || timePattern is null || datePattern is null)
+            return null;
+        if (pattern == "{1} {0}")
+            return datePattern ~ " " ~ timePattern;
+        if (pattern == "{0} {1}")
+            return timePattern ~ " " ~ datePattern;
+        return quotedFormat(pattern, timePattern, datePattern);
+    }
+    if (dateStyle >= 0)
+        return datePattern;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
+
+    throw new IllegalArgumentException("No date or time style specified");
 }
+
+// CalendarDataUtility.findRegionOverride: the region of the locale's well-formed rg type, or null.
+private const(char)[] overrideRegion(const Locale locale, return ref char[2] buffer)
+{
+    import flint.java.util.internal.locale.provider : regionOverride;
+
+    const rg = locale.getUnicodeLocaleType("rg");
+    return rg.isNull ? null : regionOverride(rg.get, buffer);
+}
+
+// The constant data a Gregorian lookup of `id` reads instead of the tables.
+private CommonData constantData(scope const LocaleId id, scope const(char)[] calendarType) nothrow @nogc
+{
+    import flint.java.util.internal.locale.provider : formatCommonData;
+
+    return calendarType == "gregory" ? formatCommonData(id) : CommonData.none;
+}
+
+private string constantPattern(CommonData common, string key, int style) pure nothrow @nogc
+{
+    const root = common == CommonData.root;
+    if (key == "DatePatterns")
+        return root ? rootDatePatterns[style] : englishDatePatterns[style];
+    if (key == "TimePatterns")
+        return root ? rootTimePatterns[style] : englishTimePatterns[style];
+    return root ? "{1} {0}" : "{1}, {0}";
+}
+
+// CLDR root's and en's Gregorian date data (checked against the tables by the tests).
+private immutable string[4] rootDatePatterns = ["y MMMM d, EEEE", "y MMMM d", "y MMM d", "y-MM-dd"];
+private immutable string[4] rootTimePatterns = ["HH:mm:ss zzzz", "HH:mm:ss z", "HH:mm:ss", "HH:mm"];
+private immutable string[4] englishDatePatterns = [
+    "EEEE, MMMM d, y", "MMMM d, y", "MMM d, y", "M/d/yy"
+];
+// en's time patterns put a narrow no-break space (U+202F) before the AM/PM marker.
+private immutable string[4] englishTimePatterns = [
+    "h:mm:ss\u202Fa zzzz", "h:mm:ss\u202Fa z", "h:mm:ss\u202Fa", "h:mm\u202Fa"
+];
+private immutable string[2] rootEras = ["BCE", "CE"];
+private immutable string[2] englishEras = ["BC", "AD"];
+private immutable string[2] englishLongEras = ["Before Christ", "Anno Domini"];
+private immutable string[12] monthNames = [
+    "January", "February", "March", "April", "May", "June", "July", "August", "September",
+    "October", "November", "December"
+];
+private immutable string[12] shortMonthNames = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+];
+private immutable string[7] dayNames = [
+    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
+];
+private immutable string[7] shortDayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+private immutable string[2] amPmMarkers = ["AM", "PM"];
 
 // MessageFormat.format(pattern.replaceAll("'", "''"), time, date): with every quote doubled, the text outside the
 // arguments is literal, {0} is the time pattern and {1} the date pattern.

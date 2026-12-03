@@ -123,6 +123,30 @@ unittest
         assert(strings(numberPatterns(id, null)) == strings(tableNumberStrings(id, null, "NumberPatterns")));
         assert(strings(currencySymbol(id, "USD")) == strings(tableCurrencySymbol(id, "USD")));
     }
+    // Without a registered set, every corpus locale that java.base serves from CLDR root or en takes the fast path,
+    // and gets what the tables give; the others read the tables.
+    size_t constant;
+    foreach (locale; corpus())
+    {
+        const common = formatCommonData(locale.id);
+        if (common == CommonData.none)
+            continue;
+        ++constant;
+        assert(strings(decimalFormatSymbolsData(locale.id,
+                null)) == strings(tableNumberStrings(locale.id, null, "NumberElements")), locale.tag);
+        assert(strings(numberPatterns(locale.id, null)) == strings(tableNumberStrings(locale.id,
+                null, "NumberPatterns")), locale.tag);
+        assert(numberBundle(locale.id).bundleKey == (common == CommonData.root ? "___" : "en___"), locale.tag);
+    }
+    assert(constant > 750);
+    assert(formatCommonData(LocaleId("en", null, "US", "POSIX")) == CommonData.none);
+    assert(formatCommonData(LocaleId(null, "Latn")) == CommonData.none);
+    assert(formatCommonData(LocaleId("en", "Dsrt")) == CommonData.none);
+    withAllLocales(() {
+        assert(formatCommonData(LocaleId("fr")) == CommonData.none);
+        assert(formatCommonData(LocaleId("en", null, "GB")) == CommonData.none);
+        assert(formatCommonData(LocaleId("en", null, "US")) == CommonData.english);
+    });
 }
 
 unittest

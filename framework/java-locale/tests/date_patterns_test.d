@@ -10,7 +10,9 @@ module flint.java.util.internal.locale.date_patterns_test;
 import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.internal.locale.golden_support : array, inBothSets, javaLocale, rows, withAllLocales;
-import flint.java.util.internal.locale.patterns : dateTimePattern;
+import flint.java.util.internal.locale.patterns : DateNames, dateNames, dateTimePattern,
+    dateTimePatternIn, resourceDateTimePattern;
+import flint.java.util.internal.locale.provider : LocaleId, dateBundle, formatDateBundle;
 import flint.java.util.locale : Locale;
 
 @safe:
@@ -66,4 +68,52 @@ private void checkPatterns(string set)()
         threw = true;
     }
     assert(threw);
+}
+
+private void checkNames(string set)()
+{
+    size_t checked;
+    foreach (row; rows(import(set ~ "dates.tsv")))
+    {
+        const names = dateNames(javaLocale(row[0]));
+        assert(names.kept, row[0]);
+        assert(names.eras == array(row[1]), row[0]);
+        assert(names.months == array(row[2])[0 .. names.months.length], row[0]);
+        assert(names.shortMonths == array(row[3])[0 .. names.shortMonths.length], row[0]);
+        assert([""] ~ names.weekdays == array(row[4]), row[0]);
+        assert([""] ~ names.shortWeekdays == array(row[5]), row[0]);
+        assert(names.ampms == array(row[6]), row[0]);
+        ++checked;
+    }
+    assert(checked > 120);
+}
+
+@("dateNames gives DateFormatSymbols' names, from constants for root and English, in both sets") unittest
+{
+    inBothSets!checkNames();
+    withAllLocales(() { assert(!dateNames(Locale.of("de", "DE")).kept); });
+}
+
+private void checkConstants(string set)()
+{
+    // The root and English constants are what the tables hold.
+    foreach (locale; [Locale.ROOT, Locale.ENGLISH, Locale.US])
+    {
+        const id = LocaleId.of(locale);
+        foreach (time; -1 .. 4)
+            foreach (date; -1 .. 4)
+            {
+                if (time < 0 && date < 0)
+                    continue;
+                assert(dateTimePattern(time, date,
+                        locale) == dateTimePatternIn(formatDateBundle(id), time, date, "gregory"));
+                assert(resourceDateTimePattern(time, date,
+                        locale) == dateTimePatternIn(dateBundle(id), time, date, "gregory"));
+            }
+    }
+}
+
+@("The root and English pattern constants match the tables in both sets") unittest
+{
+    inBothSets!checkConstants();
 }
