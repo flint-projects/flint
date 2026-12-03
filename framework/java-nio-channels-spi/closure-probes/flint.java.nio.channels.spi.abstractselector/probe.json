@@ -1,0 +1,20 @@
+{
+  "source": "closure/abstract_selector.d",
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.iterable",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.nio.channels.selectionkey",
+    "flint.java.nio.channels.selector",
+    "flint.java.util.collection",
+    "flint.java.util.hashset",
+    "flint.java.util.iterator",
+    "flint.java.util.nosuchelementexception",
+    "flint.java.util.rawcollection",
+    "flint.java.util.set"
+  ],
+  "data": []
+}

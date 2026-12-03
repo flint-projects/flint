@@ -1,0 +1,11 @@
+{
+  "source": "closure/selectable_channel.d",
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.lang.autocloseable",
+    "flint.java.nio.channels.channel",
+    "flint.java.nio.channels.interruptiblechannel",
+    "flint.java.nio.channels.spi.abstractinterruptiblechannel"
+  ],
+  "data": []
+}
