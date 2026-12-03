@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-12",
+ "deviation": "Locale data is opt-in at composition. Without registration the locale engine (flint:java-locale) answers exactly as a Java runtime without the `jdk.localedata` module (Temurin with `--limit-modules java.base`): the CLDR and COMPAT root and English bundles, every other locale falling back through Java's candidate chain to root. An application that needs other locales calls `flint.java.locale.all.registerAllLocales()` in its composition root; from then on every locale-sensitive JDK type answers as Temurin 21 with its full CLDR provider (numbers and currency symbols for every locale; dates and display names for root and English, other display locales throwing `UnsupportedOperationException`).",
+ "reason": "jdk-port.md rule 4: every program that formats a number would otherwise link every locale's tables (about 140 KB in the `DecimalFormatSymbols` probe). Coordinator decision on E2, 2026-12-03 (cap raise 83bce87fec rejected). The registration is one process-wide slot, as `LoggerFactory.installProvider`'s (D-SLF4J-1)."
+}

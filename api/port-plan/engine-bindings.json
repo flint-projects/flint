@@ -1,0 +1,79 @@
+{
+ "schema": "flint.engine-bindings/1",
+ "bindings": {
+  "sun.util.locale.provider.CalendarDataUtility#findRegionOverride(Locale)": {
+   "d": "flint.java.util.internal.locale.provider.regionOverride",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "$0.getUnicodeLocaleType(\"rg\"), a caller-owned char[2] buffer; a non-null result replaces LocaleId.region",
+   "throws": {},
+   "note": "The region of a well-formed rg type (two letters and zzzz), upper case; null keeps the locale's own region."
+  },
+  "sun.util.locale.provider.LocaleProviderAdapter#getAdapter(Class,Locale)": {
+   "d": "flint.java.util.internal.locale.provider.formatAdapterIsCompat",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "LocaleId.of($1)",
+   "throws": {},
+   "note": "For the java.text format providers (DecimalFormatSymbols, NumberFormat, DateFormatSymbols, DateFormat), which Temurin always resolves to the same adapter: true for COMPAT (JRE), false for CLDR. FALLBACK is never chosen (root is CLDR-supported). The numberStrings and formatDateBundle functions already apply it."
+  },
+  "sun.util.locale.provider.LocaleResources#getCurrencyName(String)": {
+   "d": "flint.java.util.internal.locale.provider.currencySymbol",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "id, $0 (an upper-case ISO 4217 code); a lower-case key is a display name: currencyDisplayName(id, upper-case code)",
+   "throws": {
+    "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+   },
+   "note": "Through LocaleServiceProviderPool as Currency uses it (CLDR, then COMPAT, at the first candidate each supports). missing means no adapter names it: Currency answers the code. L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
+  },
+  "sun.util.locale.provider.LocaleResources#getDecimalFormatSymbolsData()": {
+   "d": "flint.java.util.internal.locale.provider.decimalFormatSymbolsData",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "id, L.getUnicodeLocaleType(\"nu\") (null when absent); the result is data[0], the 13 NumberElements strings",
+   "throws": {},
+   "note": "Element [0] only: data[1] and data[2] are the caller's currency cache, which Flint does not keep. The adapter is the one LocaleProviderAdapter.getAdapter picks for the format services (formatAdapterIsCompat). L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
+  },
+  "sun.util.locale.provider.LocaleResources#getLocaleName(String)": {
+   "d": "flint.java.util.internal.locale.provider.localeName",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "id, $0 (a language, script or region code, \"%%\" ~ variant, or a pattern key such as DisplayNamePattern)",
+   "throws": {
+    "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+   },
+   "note": "Through the LocaleNameProvider pool (CLDR, then COMPAT). L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
+  },
+  "sun.util.locale.provider.LocaleResources#getNumberPatterns()": {
+   "d": "flint.java.util.internal.locale.provider.numberPatterns",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "id, L.getUnicodeLocaleType(\"nu\") (null when absent)",
+   "throws": {},
+   "note": "The decimal, currency, percent and accounting patterns (NumberPatterns, or <nu>.NumberPatterns). L is the locale the receiver was made for (getLocaleResources(L), getLocaleData().getXxx(L)); id is LocaleId.of(L), with region replaced by the rg override where the caller applied CalendarDataUtility.findRegionOverride."
+  },
+  "sun.util.locale.provider.LocaleServiceProviderPool#getLocalizedObject(LocaleServiceProviderPool.LocalizedObjectGetter,Locale,String,Object[])": {
+   "d": "flint.java.util.internal.locale.provider.currencySymbol",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "CurrencyNameGetter SYMBOL: currencySymbol(LocaleId.of($1), $2); DISPLAYNAME: currencyDisplayName(LocaleId.of($1), $2); LocaleNameGetter: localeName(LocaleId.of($1), key) with key the code ($2), or \"%%\" ~ variant for DISPLAY_VARIANT",
+   "throws": {
+    "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+   },
+   "note": "The pool over the CLDR and COMPAT adapters for CurrencyNameProvider and LocaleNameProvider. A missing value is Java's null."
+  },
+  "sun.util.resources.LocaleData#getDateFormatData(Locale)": {
+   "d": "flint.java.util.internal.locale.provider.formatDateBundle",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "LocaleId.of($0)",
+   "throws": {
+    "missing": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)",
+    "unsupported": "UnsupportedOperationException: the chain reaches a non-English bundle Flint does not keep (D-JDK-11, root and English first)"
+   },
+   "note": "The date bundle chain (Eras, long.Eras, MonthNames, MonthAbbreviations, DayNames, DayAbbreviations, AmPmMarkers, DateTimePatternChars, DatePatterns, TimePatterns, DateTimePatterns) of the format adapter; BundleRef.get and containsKey are ResourceBundle.getStringArray/getString and containsKey. Gregorian keys only (no <calendar>.DatePatterns)."
+  },
+  "sun.util.resources.LocaleData#getNumberFormatData(Locale)": {
+   "d": "flint.java.util.internal.locale.provider.numberBundle",
+   "module": "flint.java.util.internal.locale.provider",
+   "args": "LocaleId.of($0)",
+   "throws": {
+    "missing": "MissingResourceException (getString/getStringArray of an absent key; containsKey answers false)"
+   },
+   "note": "The CLDR adapter's number bundle chain (NumberElements, NumberPatterns, DefaultNumberingSystem and their <nu>. keys) for every CLDR locale; get/containsKey as ResourceBundle. Use numberStrings for LocaleResources.getNumberStrings, which also picks the format adapter."
+  }
+ }
+}

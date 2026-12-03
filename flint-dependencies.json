@@ -407,6 +407,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-locale": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-math": {
       "repo": "framework",
       "version": "monorepo"

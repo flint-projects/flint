@@ -1,0 +1,1107 @@
+# tag	language	script	country	variant	extensions	nu	rg	FormatData bundles	CurrencyNames bundles	LocaleNames bundles
+					0	\N	\N	___	___	___
+xx	xx				0	\N	\N	___	___	___
+en-XX	en		XX		0	\N	\N	en___ ___	en___ ___	en___ ___
+fr-US	fr		US		0	\N	\N	___	___	___
+fr-CA	fr		CA		0	\N	\N	___	___	___
+de-CH-1996	de		CH	1996	0	\N	\N	___	___	___
+zh-TW	zh		TW		0	\N	\N	___	___	___
+zh-HK	zh		HK		0	\N	\N	___	___	___
+zh-SG	zh		SG		0	\N	\N	___	___	___
+zh-CN	zh		CN		0	\N	\N	___	___	___
+zh-Hant	zh	Hant			0	\N	\N	___	___	___
+zh-Hans-HK	zh	Hans	HK		0	\N	\N	___	___	___
+sh	sh				0	\N	\N	___	___	___
+sh-u-nu-latn	sh				1	latn	\N	___	___	___
+sr-Latn-RS	sr	Latn	RS		0	\N	\N	___	___	___
+no	no				0	\N	\N	___	___	___
+nb	nb				0	\N	\N	___	___	___
+nb-NO	nb		NO		0	\N	\N	___	___	___
+nn	nn				0	\N	\N	___	___	___
+nn-NO	nn		NO		0	\N	\N	___	___	___
+no-NO-NY	no		NO		0	\N	\N	___	___	___
+es-AR	es		AR		0	\N	\N	___	___	___
+es-US	es		US		0	\N	\N	___	___	___
+pt-AO	pt		AO		0	\N	\N	___	___	___
+en-IN	en		IN		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GB	en		GB		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-AU	en		AU		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-US-POSIX	en		US	POSIX	0	\N	\N	en__US_POSIX en___ ___	en___ ___	en___ ___
+ja-JP-u-ca-japanese	ja		JP		1	\N	\N	___	___	___
+th-TH-u-nu-thai	th		TH		1	thai	\N	___	___	___
+en-u-nu-deva	en				1	deva	\N	en___ ___	en___ ___	en___ ___
+en-u-nu-arab	en				1	arab	\N	en___ ___	en___ ___	en___ ___
+en-u-nu-foo	en				1	foo	\N	en___ ___	en___ ___	en___ ___
+ar-EG-u-nu-latn	ar		EG		1	latn	\N	___	___	___
+fa-u-nu-latn	fa				1	latn	\N	___	___	___
+en-u-rg-gbzzzz	en				1	\N	gbzzzz	en___ ___	en___ ___	en___ ___
+en-US-u-rg-dezzzz	en		US		1	\N	dezzzz	en___ ___	en___ ___	en___ ___
+en-u-rg-zzzz	en				1	\N	zzzz	en___ ___	en___ ___	en___ ___
+en-US-u-cu-eur	en		US		1	\N	\N	en___ ___	en___ ___	en___ ___
+en-US-u-cu-xyz	en		US		1	\N	\N	en___ ___	en___ ___	en___ ___
+de-u-cu-jpy	de				1	\N	\N	___	___	___
+fr-AQ	fr		AQ		0	\N	\N	___	___	___
+en-AQ	en		AQ		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-ZZ	en		ZZ		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-001	en		001		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-150	en		150		0	\N	\N	en___ ___	en___ ___	en___ ___
+es-419	es		419		0	\N	\N	___	___	___
+iw	he				0	\N	\N	___	___	___
+in	id				0	\N	\N	___	___	___
+ji	yi				0	\N	\N	___	___	___
+tl	tl				0	\N	\N	___	___	___
+mo	mo				0	\N	\N	___	___	___
+aa	aa				0	\N	\N	___	___	___
+und-US			US		0	\N	\N	___	___	___
+und-Latn		Latn			0	\N	\N	___	___	___
+en-Latn-US	en	Latn	US		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-Cyrl	en	Cyrl			0	\N	\N	en___ ___	en___ ___	en___ ___
+ca-ES-valencia	ca		ES	valencia	0	\N	\N	___	___	___
+hi-IN	hi		IN		0	\N	\N	___	___	___
+bn-BD	bn		BD		0	\N	\N	___	___	___
+my-MM	my		MM		0	\N	\N	___	___	___
+ar-SA	ar		SA		0	\N	\N	___	___	___
+ar-MA	ar		MA		0	\N	\N	___	___	___
+@no_NO_NY	no		NO	NY	0	\N	\N	___	___	___
+@ja_JP_JP	ja		JP	JP	1	\N	\N	___	___	___
+@th_TH_TH	th		TH	TH	1	thai	\N	___	___	___
+@en_US_POSIX	en		US	POSIX	0	\N	\N	en__US_POSIX en___ ___	en___ ___	en___ ___
+@de__POSIX	de			POSIX	0	\N	\N	___	___	___
+@sr__Latn	sr			Latn	0	\N	\N	___	___	___
+@zh__Hant	zh			Hant	0	\N	\N	___	___	___
+@en__GB	en			GB	0	\N	\N	en___ ___	en___ ___	en___ ___
+af	af				0	\N	\N	___	___	___
+af-Latn-ZA	af	Latn	ZA		0	\N	\N	___	___	___
+af-NA	af		NA		0	\N	\N	___	___	___
+af-ZA	af		ZA		0	\N	\N	___	___	___
+agq	agq				0	\N	\N	___	___	___
+agq-CM	agq		CM		0	\N	\N	___	___	___
+agq-Latn-CM	agq	Latn	CM		0	\N	\N	___	___	___
+ak	ak				0	\N	\N	___	___	___
+ak-GH	ak		GH		0	\N	\N	___	___	___
+ak-Latn-GH	ak	Latn	GH		0	\N	\N	___	___	___
+am	am				0	\N	\N	___	___	___
+am-ET	am		ET		0	\N	\N	___	___	___
+am-Ethi-ET	am	Ethi	ET		0	\N	\N	___	___	___
+ann	ann				0	\N	\N	___	___	___
+ann-Latn-NG	ann	Latn	NG		0	\N	\N	___	___	___
+ann-NG	ann		NG		0	\N	\N	___	___	___
+ar	ar				0	\N	\N	___	___	___
+ar-001	ar		001		0	\N	\N	___	___	___
+ar-AE	ar		AE		0	\N	\N	___	___	___
+ar-Arab-EG	ar	Arab	EG		0	\N	\N	___	___	___
+ar-BH	ar		BH		0	\N	\N	___	___	___
+ar-DJ	ar		DJ		0	\N	\N	___	___	___
+ar-DZ	ar		DZ		0	\N	\N	___	___	___
+ar-EG	ar		EG		0	\N	\N	___	___	___
+ar-EH	ar		EH		0	\N	\N	___	___	___
+ar-ER	ar		ER		0	\N	\N	___	___	___
+ar-IL	ar		IL		0	\N	\N	___	___	___
+ar-IQ	ar		IQ		0	\N	\N	___	___	___
+ar-JO	ar		JO		0	\N	\N	___	___	___
+ar-KM	ar		KM		0	\N	\N	___	___	___
+ar-KW	ar		KW		0	\N	\N	___	___	___
+ar-LB	ar		LB		0	\N	\N	___	___	___
+ar-LY	ar		LY		0	\N	\N	___	___	___
+ar-MR	ar		MR		0	\N	\N	___	___	___
+ar-OM	ar		OM		0	\N	\N	___	___	___
+ar-PS	ar		PS		0	\N	\N	___	___	___
+ar-QA	ar		QA		0	\N	\N	___	___	___
+ar-SD	ar		SD		0	\N	\N	___	___	___
+ar-SO	ar		SO		0	\N	\N	___	___	___
+ar-SS	ar		SS		0	\N	\N	___	___	___
+ar-SY	ar		SY		0	\N	\N	___	___	___
+ar-TD	ar		TD		0	\N	\N	___	___	___
+ar-TN	ar		TN		0	\N	\N	___	___	___
+ar-YE	ar		YE		0	\N	\N	___	___	___
+as	as				0	\N	\N	___	___	___
+as-Beng-IN	as	Beng	IN		0	\N	\N	___	___	___
+as-IN	as		IN		0	\N	\N	___	___	___
+asa	asa				0	\N	\N	___	___	___
+asa-Latn-TZ	asa	Latn	TZ		0	\N	\N	___	___	___
+asa-TZ	asa		TZ		0	\N	\N	___	___	___
+ast	ast				0	\N	\N	___	___	___
+ast-ES	ast		ES		0	\N	\N	___	___	___
+ast-Latn-ES	ast	Latn	ES		0	\N	\N	___	___	___
+az	az				0	\N	\N	___	___	___
+az-AZ	az		AZ		0	\N	\N	___	___	___
+az-Cyrl	az	Cyrl			0	\N	\N	___	___	___
+az-Cyrl-AZ	az	Cyrl	AZ		0	\N	\N	___	___	___
+az-Latn	az	Latn			0	\N	\N	___	___	___
+az-Latn-AZ	az	Latn	AZ		0	\N	\N	___	___	___
+bas	bas				0	\N	\N	___	___	___
+bas-CM	bas		CM		0	\N	\N	___	___	___
+bas-Latn-CM	bas	Latn	CM		0	\N	\N	___	___	___
+be	be				0	\N	\N	___	___	___
+be-BY	be		BY		0	\N	\N	___	___	___
+be-Cyrl-BY	be	Cyrl	BY		0	\N	\N	___	___	___
+be-TARASK	be			TARASK	0	\N	\N	___	___	___
+bem	bem				0	\N	\N	___	___	___
+bem-Latn-ZM	bem	Latn	ZM		0	\N	\N	___	___	___
+bem-ZM	bem		ZM		0	\N	\N	___	___	___
+bez	bez				0	\N	\N	___	___	___
+bez-Latn-TZ	bez	Latn	TZ		0	\N	\N	___	___	___
+bez-TZ	bez		TZ		0	\N	\N	___	___	___
+bg	bg				0	\N	\N	___	___	___
+bg-BG	bg		BG		0	\N	\N	___	___	___
+bg-Cyrl-BG	bg	Cyrl	BG		0	\N	\N	___	___	___
+bgc	bgc				0	\N	\N	___	___	___
+bgc-Deva-IN	bgc	Deva	IN		0	\N	\N	___	___	___
+bgc-IN	bgc		IN		0	\N	\N	___	___	___
+bho	bho				0	\N	\N	___	___	___
+bho-Deva-IN	bho	Deva	IN		0	\N	\N	___	___	___
+bho-IN	bho		IN		0	\N	\N	___	___	___
+bm	bm				0	\N	\N	___	___	___
+bm-Latn-ML	bm	Latn	ML		0	\N	\N	___	___	___
+bm-ML	bm		ML		0	\N	\N	___	___	___
+bn	bn				0	\N	\N	___	___	___
+bn-Beng-BD	bn	Beng	BD		0	\N	\N	___	___	___
+bn-IN	bn		IN		0	\N	\N	___	___	___
+bo	bo				0	\N	\N	___	___	___
+bo-CN	bo		CN		0	\N	\N	___	___	___
+bo-IN	bo		IN		0	\N	\N	___	___	___
+bo-Tibt-CN	bo	Tibt	CN		0	\N	\N	___	___	___
+br	br				0	\N	\N	___	___	___
+br-FR	br		FR		0	\N	\N	___	___	___
+br-Latn-FR	br	Latn	FR		0	\N	\N	___	___	___
+brx	brx				0	\N	\N	___	___	___
+brx-Deva-IN	brx	Deva	IN		0	\N	\N	___	___	___
+brx-IN	brx		IN		0	\N	\N	___	___	___
+bs	bs				0	\N	\N	___	___	___
+bs-BA	bs		BA		0	\N	\N	___	___	___
+bs-Cyrl	bs	Cyrl			0	\N	\N	___	___	___
+bs-Cyrl-BA	bs	Cyrl	BA		0	\N	\N	___	___	___
+bs-Latn	bs	Latn			0	\N	\N	___	___	___
+bs-Latn-BA	bs	Latn	BA		0	\N	\N	___	___	___
+ca	ca				0	\N	\N	___	___	___
+ca-AD	ca		AD		0	\N	\N	___	___	___
+ca-ES	ca		ES		0	\N	\N	___	___	___
+ca-ES-VALENCIA	ca		ES	VALENCIA	0	\N	\N	___	___	___
+ca-FR	ca		FR		0	\N	\N	___	___	___
+ca-IT	ca		IT		0	\N	\N	___	___	___
+ca-Latn-ES	ca	Latn	ES		0	\N	\N	___	___	___
+ccp	ccp				0	\N	\N	___	___	___
+ccp-BD	ccp		BD		0	\N	\N	___	___	___
+ccp-Cakm-BD	ccp	Cakm	BD		0	\N	\N	___	___	___
+ccp-IN	ccp		IN		0	\N	\N	___	___	___
+ce	ce				0	\N	\N	___	___	___
+ce-Cyrl-RU	ce	Cyrl	RU		0	\N	\N	___	___	___
+ce-RU	ce		RU		0	\N	\N	___	___	___
+ceb	ceb				0	\N	\N	___	___	___
+ceb-Latn-PH	ceb	Latn	PH		0	\N	\N	___	___	___
+ceb-PH	ceb		PH		0	\N	\N	___	___	___
+cgg	cgg				0	\N	\N	___	___	___
+cgg-Latn-UG	cgg	Latn	UG		0	\N	\N	___	___	___
+cgg-UG	cgg		UG		0	\N	\N	___	___	___
+chr	chr				0	\N	\N	___	___	___
+chr-Cher-US	chr	Cher	US		0	\N	\N	___	___	___
+chr-US	chr		US		0	\N	\N	___	___	___
+ckb	ckb				0	\N	\N	___	___	___
+ckb-Arab-IQ	ckb	Arab	IQ		0	\N	\N	___	___	___
+ckb-IQ	ckb		IQ		0	\N	\N	___	___	___
+ckb-IR	ckb		IR		0	\N	\N	___	___	___
+cs	cs				0	\N	\N	___	___	___
+cs-CZ	cs		CZ		0	\N	\N	___	___	___
+cs-Latn-CZ	cs	Latn	CZ		0	\N	\N	___	___	___
+cv	cv				0	\N	\N	___	___	___
+cv-Cyrl-RU	cv	Cyrl	RU		0	\N	\N	___	___	___
+cv-RU	cv		RU		0	\N	\N	___	___	___
+cy	cy				0	\N	\N	___	___	___
+cy-GB	cy		GB		0	\N	\N	___	___	___
+cy-Latn-GB	cy	Latn	GB		0	\N	\N	___	___	___
+da	da				0	\N	\N	___	___	___
+da-DK	da		DK		0	\N	\N	___	___	___
+da-GL	da		GL		0	\N	\N	___	___	___
+da-Latn-DK	da	Latn	DK		0	\N	\N	___	___	___
+dav	dav				0	\N	\N	___	___	___
+dav-KE	dav		KE		0	\N	\N	___	___	___
+dav-Latn-KE	dav	Latn	KE		0	\N	\N	___	___	___
+de	de				0	\N	\N	___	___	___
+de-AT	de		AT		0	\N	\N	___	___	___
+de-BE	de		BE		0	\N	\N	___	___	___
+de-CH	de		CH		0	\N	\N	___	___	___
+de-DE	de		DE		0	\N	\N	___	___	___
+de-IT	de		IT		0	\N	\N	___	___	___
+de-LI	de		LI		0	\N	\N	___	___	___
+de-LU	de		LU		0	\N	\N	___	___	___
+de-Latn-DE	de	Latn	DE		0	\N	\N	___	___	___
+dje	dje				0	\N	\N	___	___	___
+dje-Latn-NE	dje	Latn	NE		0	\N	\N	___	___	___
+dje-NE	dje		NE		0	\N	\N	___	___	___
+doi	doi				0	\N	\N	___	___	___
+doi-Deva-IN	doi	Deva	IN		0	\N	\N	___	___	___
+doi-IN	doi		IN		0	\N	\N	___	___	___
+dsb	dsb				0	\N	\N	___	___	___
+dsb-DE	dsb		DE		0	\N	\N	___	___	___
+dsb-Latn-DE	dsb	Latn	DE		0	\N	\N	___	___	___
+dua	dua				0	\N	\N	___	___	___
+dua-CM	dua		CM		0	\N	\N	___	___	___
+dua-Latn-CM	dua	Latn	CM		0	\N	\N	___	___	___
+dyo	dyo				0	\N	\N	___	___	___
+dyo-Latn-SN	dyo	Latn	SN		0	\N	\N	___	___	___
+dyo-SN	dyo		SN		0	\N	\N	___	___	___
+dz	dz				0	\N	\N	___	___	___
+dz-BT	dz		BT		0	\N	\N	___	___	___
+dz-Tibt-BT	dz	Tibt	BT		0	\N	\N	___	___	___
+ebu	ebu				0	\N	\N	___	___	___
+ebu-KE	ebu		KE		0	\N	\N	___	___	___
+ebu-Latn-KE	ebu	Latn	KE		0	\N	\N	___	___	___
+ee	ee				0	\N	\N	___	___	___
+ee-GH	ee		GH		0	\N	\N	___	___	___
+ee-Latn-GH	ee	Latn	GH		0	\N	\N	___	___	___
+ee-TG	ee		TG		0	\N	\N	___	___	___
+el	el				0	\N	\N	___	___	___
+el-CY	el		CY		0	\N	\N	___	___	___
+el-GR	el		GR		0	\N	\N	___	___	___
+el-Grek-GR	el	Grek	GR		0	\N	\N	___	___	___
+el-POLYTON	el			POLYTON	0	\N	\N	___	___	___
+en	en				0	\N	\N	en___ ___	en___ ___	en___ ___
+en-AE	en		AE		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-AG	en		AG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-AI	en		AI		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-AS	en		AS		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-AT	en		AT		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-BB	en		BB		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-BE	en		BE		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-BI	en		BI		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-BM	en		BM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-BS	en		BS		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-BW	en		BW		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-BZ	en		BZ		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-CA	en		CA		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-CC	en		CC		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-CH	en		CH		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-CK	en		CK		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-CM	en		CM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-CX	en		CX		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-CY	en		CY		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-DE	en		DE		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-DG	en		DG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-DK	en		DK		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-DM	en		DM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-ER	en		ER		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-FI	en		FI		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-FJ	en		FJ		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-FK	en		FK		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-FM	en		FM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GD	en		GD		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GG	en		GG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GH	en		GH		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GI	en		GI		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GM	en		GM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GU	en		GU		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-GY	en		GY		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-HK	en		HK		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-IE	en		IE		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-IL	en		IL		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-IM	en		IM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-IO	en		IO		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-JE	en		JE		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-JM	en		JM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-KE	en		KE		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-KI	en		KI		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-KN	en		KN		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-KY	en		KY		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-LC	en		LC		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-LR	en		LR		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-LS	en		LS		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MG	en		MG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MH	en		MH		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MO	en		MO		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MP	en		MP		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MS	en		MS		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MT	en		MT		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MU	en		MU		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MV	en		MV		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MW	en		MW		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-MY	en		MY		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-NA	en		NA		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-NF	en		NF		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-NG	en		NG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-NL	en		NL		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-NR	en		NR		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-NU	en		NU		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-NZ	en		NZ		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-PG	en		PG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-PH	en		PH		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-PK	en		PK		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-PN	en		PN		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-PR	en		PR		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-PW	en		PW		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-RW	en		RW		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SB	en		SB		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SC	en		SC		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SD	en		SD		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SE	en		SE		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SG	en		SG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SH	en		SH		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SI	en		SI		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SL	en		SL		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SS	en		SS		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SX	en		SX		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-SZ	en		SZ		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-TC	en		TC		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-TK	en		TK		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-TO	en		TO		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-TT	en		TT		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-TV	en		TV		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-TZ	en		TZ		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-UG	en		UG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-UM	en		UM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-US	en		US		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-VC	en		VC		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-VG	en		VG		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-VI	en		VI		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-VU	en		VU		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-WS	en		WS		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-ZA	en		ZA		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-ZM	en		ZM		0	\N	\N	en___ ___	en___ ___	en___ ___
+en-ZW	en		ZW		0	\N	\N	en___ ___	en___ ___	en___ ___
+eo	eo				0	\N	\N	___	___	___
+eo-001	eo		001		0	\N	\N	___	___	___
+eo-Latn-001	eo	Latn	001		0	\N	\N	___	___	___
+es	es				0	\N	\N	___	___	___
+es-BO	es		BO		0	\N	\N	___	___	___
+es-BR	es		BR		0	\N	\N	___	___	___
+es-BZ	es		BZ		0	\N	\N	___	___	___
+es-CL	es		CL		0	\N	\N	___	___	___
+es-CO	es		CO		0	\N	\N	___	___	___
+es-CR	es		CR		0	\N	\N	___	___	___
+es-CU	es		CU		0	\N	\N	___	___	___
+es-DO	es		DO		0	\N	\N	___	___	___
+es-EA	es		EA		0	\N	\N	___	___	___
+es-EC	es		EC		0	\N	\N	___	___	___
+es-ES	es		ES		0	\N	\N	___	___	___
+es-GQ	es		GQ		0	\N	\N	___	___	___
+es-GT	es		GT		0	\N	\N	___	___	___
+es-HN	es		HN		0	\N	\N	___	___	___
+es-IC	es		IC		0	\N	\N	___	___	___
+es-Latn-ES	es	Latn	ES		0	\N	\N	___	___	___
+es-MX	es		MX		0	\N	\N	___	___	___
+es-NI	es		NI		0	\N	\N	___	___	___
+es-PA	es		PA		0	\N	\N	___	___	___
+es-PE	es		PE		0	\N	\N	___	___	___
+es-PH	es		PH		0	\N	\N	___	___	___
+es-PR	es		PR		0	\N	\N	___	___	___
+es-PY	es		PY		0	\N	\N	___	___	___
+es-SV	es		SV		0	\N	\N	___	___	___
+es-UY	es		UY		0	\N	\N	___	___	___
+es-VE	es		VE		0	\N	\N	___	___	___
+et	et				0	\N	\N	___	___	___
+et-EE	et		EE		0	\N	\N	___	___	___
+et-Latn-EE	et	Latn	EE		0	\N	\N	___	___	___
+eu	eu				0	\N	\N	___	___	___
+eu-ES	eu		ES		0	\N	\N	___	___	___
+eu-Latn-ES	eu	Latn	ES		0	\N	\N	___	___	___
+ewo	ewo				0	\N	\N	___	___	___
+ewo-CM	ewo		CM		0	\N	\N	___	___	___
+ewo-Latn-CM	ewo	Latn	CM		0	\N	\N	___	___	___
+fa	fa				0	\N	\N	___	___	___
+fa-AF	fa		AF		0	\N	\N	___	___	___
+fa-Arab-IR	fa	Arab	IR		0	\N	\N	___	___	___
+fa-IR	fa		IR		0	\N	\N	___	___	___
+ff	ff				0	\N	\N	___	___	___
+ff-Adlm	ff	Adlm			0	\N	\N	___	___	___
+ff-Adlm-BF	ff	Adlm	BF		0	\N	\N	___	___	___
+ff-Adlm-CM	ff	Adlm	CM		0	\N	\N	___	___	___
+ff-Adlm-GH	ff	Adlm	GH		0	\N	\N	___	___	___
+ff-Adlm-GM	ff	Adlm	GM		0	\N	\N	___	___	___
+ff-Adlm-GN	ff	Adlm	GN		0	\N	\N	___	___	___
+ff-Adlm-GW	ff	Adlm	GW		0	\N	\N	___	___	___
+ff-Adlm-LR	ff	Adlm	LR		0	\N	\N	___	___	___
+ff-Adlm-MR	ff	Adlm	MR		0	\N	\N	___	___	___
+ff-Adlm-NE	ff	Adlm	NE		0	\N	\N	___	___	___
+ff-Adlm-NG	ff	Adlm	NG		0	\N	\N	___	___	___
+ff-Adlm-SL	ff	Adlm	SL		0	\N	\N	___	___	___
+ff-Adlm-SN	ff	Adlm	SN		0	\N	\N	___	___	___
+ff-GN	ff		GN		0	\N	\N	___	___	___
+ff-Latn	ff	Latn			0	\N	\N	___	___	___
+ff-Latn-BF	ff	Latn	BF		0	\N	\N	___	___	___
+ff-Latn-CM	ff	Latn	CM		0	\N	\N	___	___	___
+ff-Latn-GH	ff	Latn	GH		0	\N	\N	___	___	___
+ff-Latn-GM	ff	Latn	GM		0	\N	\N	___	___	___
+ff-Latn-GN	ff	Latn	GN		0	\N	\N	___	___	___
+ff-Latn-GW	ff	Latn	GW		0	\N	\N	___	___	___
+ff-Latn-LR	ff	Latn	LR		0	\N	\N	___	___	___
+ff-Latn-MR	ff	Latn	MR		0	\N	\N	___	___	___
+ff-Latn-NE	ff	Latn	NE		0	\N	\N	___	___	___
+ff-Latn-NG	ff	Latn	NG		0	\N	\N	___	___	___
+ff-Latn-SL	ff	Latn	SL		0	\N	\N	___	___	___
+ff-Latn-SN	ff	Latn	SN		0	\N	\N	___	___	___
+ff-SN	ff		SN		0	\N	\N	___	___	___
+fi	fi				0	\N	\N	___	___	___
+fi-FI	fi		FI		0	\N	\N	___	___	___
+fi-Latn-FI	fi	Latn	FI		0	\N	\N	___	___	___
+fil	fil				0	\N	\N	___	___	___
+fil-Latn-PH	fil	Latn	PH		0	\N	\N	___	___	___
+fil-PH	fil		PH		0	\N	\N	___	___	___
+fo	fo				0	\N	\N	___	___	___
+fo-DK	fo		DK		0	\N	\N	___	___	___
+fo-FO	fo		FO		0	\N	\N	___	___	___
+fo-Latn-FO	fo	Latn	FO		0	\N	\N	___	___	___
+fr	fr				0	\N	\N	___	___	___
+fr-BE	fr		BE		0	\N	\N	___	___	___
+fr-BF	fr		BF		0	\N	\N	___	___	___
+fr-BI	fr		BI		0	\N	\N	___	___	___
+fr-BJ	fr		BJ		0	\N	\N	___	___	___
+fr-BL	fr		BL		0	\N	\N	___	___	___
+fr-CD	fr		CD		0	\N	\N	___	___	___
+fr-CF	fr		CF		0	\N	\N	___	___	___
+fr-CG	fr		CG		0	\N	\N	___	___	___
+fr-CH	fr		CH		0	\N	\N	___	___	___
+fr-CI	fr		CI		0	\N	\N	___	___	___
+fr-CM	fr		CM		0	\N	\N	___	___	___
+fr-DJ	fr		DJ		0	\N	\N	___	___	___
+fr-DZ	fr		DZ		0	\N	\N	___	___	___
+fr-FR	fr		FR		0	\N	\N	___	___	___
+fr-GA	fr		GA		0	\N	\N	___	___	___
+fr-GF	fr		GF		0	\N	\N	___	___	___
+fr-GN	fr		GN		0	\N	\N	___	___	___
+fr-GP	fr		GP		0	\N	\N	___	___	___
+fr-GQ	fr		GQ		0	\N	\N	___	___	___
+fr-HT	fr		HT		0	\N	\N	___	___	___
+fr-KM	fr		KM		0	\N	\N	___	___	___
+fr-LU	fr		LU		0	\N	\N	___	___	___
+fr-Latn-FR	fr	Latn	FR		0	\N	\N	___	___	___
+fr-MA	fr		MA		0	\N	\N	___	___	___
+fr-MC	fr		MC		0	\N	\N	___	___	___
+fr-MF	fr		MF		0	\N	\N	___	___	___
+fr-MG	fr		MG		0	\N	\N	___	___	___
+fr-ML	fr		ML		0	\N	\N	___	___	___
+fr-MQ	fr		MQ		0	\N	\N	___	___	___
+fr-MR	fr		MR		0	\N	\N	___	___	___
+fr-MU	fr		MU		0	\N	\N	___	___	___
+fr-NC	fr		NC		0	\N	\N	___	___	___
+fr-NE	fr		NE		0	\N	\N	___	___	___
+fr-PF	fr		PF		0	\N	\N	___	___	___
+fr-PM	fr		PM		0	\N	\N	___	___	___
+fr-RE	fr		RE		0	\N	\N	___	___	___
+fr-RW	fr		RW		0	\N	\N	___	___	___
+fr-SC	fr		SC		0	\N	\N	___	___	___
+fr-SN	fr		SN		0	\N	\N	___	___	___
+fr-SY	fr		SY		0	\N	\N	___	___	___
+fr-TD	fr		TD		0	\N	\N	___	___	___
+fr-TG	fr		TG		0	\N	\N	___	___	___
+fr-TN	fr		TN		0	\N	\N	___	___	___
+fr-VU	fr		VU		0	\N	\N	___	___	___
+fr-WF	fr		WF		0	\N	\N	___	___	___
+fr-YT	fr		YT		0	\N	\N	___	___	___
+frr	frr				0	\N	\N	___	___	___
+frr-DE	frr		DE		0	\N	\N	___	___	___
+frr-Latn-DE	frr	Latn	DE		0	\N	\N	___	___	___
+fur	fur				0	\N	\N	___	___	___
+fur-IT	fur		IT		0	\N	\N	___	___	___
+fur-Latn-IT	fur	Latn	IT		0	\N	\N	___	___	___
+fy	fy				0	\N	\N	___	___	___
+fy-Latn-NL	fy	Latn	NL		0	\N	\N	___	___	___
+fy-NL	fy		NL		0	\N	\N	___	___	___
+ga	ga				0	\N	\N	___	___	___
+ga-GB	ga		GB		0	\N	\N	___	___	___
+ga-IE	ga		IE		0	\N	\N	___	___	___
+ga-Latn-IE	ga	Latn	IE		0	\N	\N	___	___	___
+gd	gd				0	\N	\N	___	___	___
+gd-GB	gd		GB		0	\N	\N	___	___	___
+gd-Latn-GB	gd	Latn	GB		0	\N	\N	___	___	___
+gl	gl				0	\N	\N	___	___	___
+gl-ES	gl		ES		0	\N	\N	___	___	___
+gl-Latn-ES	gl	Latn	ES		0	\N	\N	___	___	___
+gsw	gsw				0	\N	\N	___	___	___
+gsw-CH	gsw		CH		0	\N	\N	___	___	___
+gsw-FR	gsw		FR		0	\N	\N	___	___	___
+gsw-LI	gsw		LI		0	\N	\N	___	___	___
+gsw-Latn-CH	gsw	Latn	CH		0	\N	\N	___	___	___
+gu	gu				0	\N	\N	___	___	___
+gu-Gujr-IN	gu	Gujr	IN		0	\N	\N	___	___	___
+gu-IN	gu		IN		0	\N	\N	___	___	___
+guz	guz				0	\N	\N	___	___	___
+guz-KE	guz		KE		0	\N	\N	___	___	___
+guz-Latn-KE	guz	Latn	KE		0	\N	\N	___	___	___
+gv	gv				0	\N	\N	___	___	___
+gv-IM	gv		IM		0	\N	\N	___	___	___
+gv-Latn-IM	gv	Latn	IM		0	\N	\N	___	___	___
+ha	ha				0	\N	\N	___	___	___
+ha-GH	ha		GH		0	\N	\N	___	___	___
+ha-Latn-NG	ha	Latn	NG		0	\N	\N	___	___	___
+ha-NE	ha		NE		0	\N	\N	___	___	___
+ha-NG	ha		NG		0	\N	\N	___	___	___
+haw	haw				0	\N	\N	___	___	___
+haw-Latn-US	haw	Latn	US		0	\N	\N	___	___	___
+haw-US	haw		US		0	\N	\N	___	___	___
+he	he				0	\N	\N	___	___	___
+he-Hebr-IL	he	Hebr	IL		0	\N	\N	___	___	___
+he-IL	he		IL		0	\N	\N	___	___	___
+hi	hi				0	\N	\N	___	___	___
+hi-Deva-IN	hi	Deva	IN		0	\N	\N	___	___	___
+hi-Latn	hi	Latn			0	\N	\N	en___ ___	en___ ___	en___ ___
+hi-Latn-IN	hi	Latn	IN		0	\N	\N	en___ ___	en___ ___	en___ ___
+hr	hr				0	\N	\N	___	___	___
+hr-BA	hr		BA		0	\N	\N	___	___	___
+hr-HR	hr		HR		0	\N	\N	___	___	___
+hr-Latn-HR	hr	Latn	HR		0	\N	\N	___	___	___
+hsb	hsb				0	\N	\N	___	___	___
+hsb-DE	hsb		DE		0	\N	\N	___	___	___
+hsb-Latn-DE	hsb	Latn	DE		0	\N	\N	___	___	___
+hu	hu				0	\N	\N	___	___	___
+hu-HU	hu		HU		0	\N	\N	___	___	___
+hu-Latn-HU	hu	Latn	HU		0	\N	\N	___	___	___
+hy	hy				0	\N	\N	___	___	___
+hy-AM	hy		AM		0	\N	\N	___	___	___
+hy-Armn-AM	hy	Armn	AM		0	\N	\N	___	___	___
+ia	ia				0	\N	\N	___	___	___
+ia-001	ia		001		0	\N	\N	___	___	___
+ia-Latn-001	ia	Latn	001		0	\N	\N	___	___	___
+id	id				0	\N	\N	___	___	___
+id-ID	id		ID		0	\N	\N	___	___	___
+id-Latn-ID	id	Latn	ID		0	\N	\N	___	___	___
+ig	ig				0	\N	\N	___	___	___
+ig-Latn-NG	ig	Latn	NG		0	\N	\N	___	___	___
+ig-NG	ig		NG		0	\N	\N	___	___	___
+ii	ii				0	\N	\N	___	___	___
+ii-CN	ii		CN		0	\N	\N	___	___	___
+ii-Yiii-CN	ii	Yiii	CN		0	\N	\N	___	___	___
+is	is				0	\N	\N	___	___	___
+is-IS	is		IS		0	\N	\N	___	___	___
+is-Latn-IS	is	Latn	IS		0	\N	\N	___	___	___
+it	it				0	\N	\N	___	___	___
+it-CH	it		CH		0	\N	\N	___	___	___
+it-IT	it		IT		0	\N	\N	___	___	___
+it-Latn-IT	it	Latn	IT		0	\N	\N	___	___	___
+it-SM	it		SM		0	\N	\N	___	___	___
+it-VA	it		VA		0	\N	\N	___	___	___
+ja	ja				0	\N	\N	___	___	___
+ja-JP	ja		JP		0	\N	\N	___	___	___
+ja-Jpan-JP	ja	Jpan	JP		0	\N	\N	___	___	___
+jgo	jgo				0	\N	\N	___	___	___
+jgo-CM	jgo		CM		0	\N	\N	___	___	___
+jgo-Latn-CM	jgo	Latn	CM		0	\N	\N	___	___	___
+jmc	jmc				0	\N	\N	___	___	___
+jmc-Latn-TZ	jmc	Latn	TZ		0	\N	\N	___	___	___
+jmc-TZ	jmc		TZ		0	\N	\N	___	___	___
+jv	jv				0	\N	\N	___	___	___
+jv-ID	jv		ID		0	\N	\N	___	___	___
+jv-Latn-ID	jv	Latn	ID		0	\N	\N	___	___	___
+ka	ka				0	\N	\N	___	___	___
+ka-GE	ka		GE		0	\N	\N	___	___	___
+ka-Geor-GE	ka	Geor	GE		0	\N	\N	___	___	___
+kab	kab				0	\N	\N	___	___	___
+kab-DZ	kab		DZ		0	\N	\N	___	___	___
+kab-Latn-DZ	kab	Latn	DZ		0	\N	\N	___	___	___
+kam	kam				0	\N	\N	___	___	___
+kam-KE	kam		KE		0	\N	\N	___	___	___
+kam-Latn-KE	kam	Latn	KE		0	\N	\N	___	___	___
+kde	kde				0	\N	\N	___	___	___
+kde-Latn-TZ	kde	Latn	TZ		0	\N	\N	___	___	___
+kde-TZ	kde		TZ		0	\N	\N	___	___	___
+kea	kea				0	\N	\N	___	___	___
+kea-CV	kea		CV		0	\N	\N	___	___	___
+kea-Latn-CV	kea	Latn	CV		0	\N	\N	___	___	___
+kgp	kgp				0	\N	\N	___	___	___
+kgp-BR	kgp		BR		0	\N	\N	___	___	___
+kgp-Latn-BR	kgp	Latn	BR		0	\N	\N	___	___	___
+khq	khq				0	\N	\N	___	___	___
+khq-Latn-ML	khq	Latn	ML		0	\N	\N	___	___	___
+khq-ML	khq		ML		0	\N	\N	___	___	___
+ki	ki				0	\N	\N	___	___	___
+ki-KE	ki		KE		0	\N	\N	___	___	___
+ki-Latn-KE	ki	Latn	KE		0	\N	\N	___	___	___
+kk	kk				0	\N	\N	___	___	___
+kk-Cyrl-KZ	kk	Cyrl	KZ		0	\N	\N	___	___	___
+kk-KZ	kk		KZ		0	\N	\N	___	___	___
+kkj	kkj				0	\N	\N	___	___	___
+kkj-CM	kkj		CM		0	\N	\N	___	___	___
+kkj-Latn-CM	kkj	Latn	CM		0	\N	\N	___	___	___
+kl	kl				0	\N	\N	___	___	___
+kl-GL	kl		GL		0	\N	\N	___	___	___
+kl-Latn-GL	kl	Latn	GL		0	\N	\N	___	___	___
+kln	kln				0	\N	\N	___	___	___
+kln-KE	kln		KE		0	\N	\N	___	___	___
+kln-Latn-KE	kln	Latn	KE		0	\N	\N	___	___	___
+km	km				0	\N	\N	___	___	___
+km-KH	km		KH		0	\N	\N	___	___	___
+km-Khmr-KH	km	Khmr	KH		0	\N	\N	___	___	___
+kn	kn				0	\N	\N	___	___	___
+kn-IN	kn		IN		0	\N	\N	___	___	___
+kn-Knda-IN	kn	Knda	IN		0	\N	\N	___	___	___
+ko	ko				0	\N	\N	___	___	___
+ko-KP	ko		KP		0	\N	\N	___	___	___
+ko-KR	ko		KR		0	\N	\N	___	___	___
+ko-Kore-KR	ko	Kore	KR		0	\N	\N	___	___	___
+kok	kok				0	\N	\N	___	___	___
+kok-Deva-IN	kok	Deva	IN		0	\N	\N	___	___	___
+kok-IN	kok		IN		0	\N	\N	___	___	___
+ks	ks				0	\N	\N	___	___	___
+ks-Arab	ks	Arab			0	\N	\N	___	___	___
+ks-Arab-IN	ks	Arab	IN		0	\N	\N	___	___	___
+ks-Deva	ks	Deva			0	\N	\N	___	___	___
+ks-Deva-IN	ks	Deva	IN		0	\N	\N	___	___	___
+ks-IN	ks		IN		0	\N	\N	___	___	___
+ksb	ksb				0	\N	\N	___	___	___
+ksb-Latn-TZ	ksb	Latn	TZ		0	\N	\N	___	___	___
+ksb-TZ	ksb		TZ		0	\N	\N	___	___	___
+ksf	ksf				0	\N	\N	___	___	___
+ksf-CM	ksf		CM		0	\N	\N	___	___	___
+ksf-Latn-CM	ksf	Latn	CM		0	\N	\N	___	___	___
+ksh	ksh				0	\N	\N	___	___	___
+ksh-DE	ksh		DE		0	\N	\N	___	___	___
+ksh-Latn-DE	ksh	Latn	DE		0	\N	\N	___	___	___
+ku	ku				0	\N	\N	___	___	___
+ku-Latn-TR	ku	Latn	TR		0	\N	\N	___	___	___
+ku-TR	ku		TR		0	\N	\N	___	___	___
+kw	kw				0	\N	\N	___	___	___
+kw-GB	kw		GB		0	\N	\N	___	___	___
+kw-Latn-GB	kw	Latn	GB		0	\N	\N	___	___	___
+ky	ky				0	\N	\N	___	___	___
+ky-Cyrl-KG	ky	Cyrl	KG		0	\N	\N	___	___	___
+ky-KG	ky		KG		0	\N	\N	___	___	___
+lag	lag				0	\N	\N	___	___	___
+lag-Latn-TZ	lag	Latn	TZ		0	\N	\N	___	___	___
+lag-TZ	lag		TZ		0	\N	\N	___	___	___
+lb	lb				0	\N	\N	___	___	___
+lb-LU	lb		LU		0	\N	\N	___	___	___
+lb-Latn-LU	lb	Latn	LU		0	\N	\N	___	___	___
+lg	lg				0	\N	\N	___	___	___
+lg-Latn-UG	lg	Latn	UG		0	\N	\N	___	___	___
+lg-UG	lg		UG		0	\N	\N	___	___	___
+lkt	lkt				0	\N	\N	___	___	___
+lkt-Latn-US	lkt	Latn	US		0	\N	\N	___	___	___
+lkt-US	lkt		US		0	\N	\N	___	___	___
+ln	ln				0	\N	\N	___	___	___
+ln-AO	ln		AO		0	\N	\N	___	___	___
+ln-CD	ln		CD		0	\N	\N	___	___	___
+ln-CF	ln		CF		0	\N	\N	___	___	___
+ln-CG	ln		CG		0	\N	\N	___	___	___
+ln-Latn-CD	ln	Latn	CD		0	\N	\N	___	___	___
+lo	lo				0	\N	\N	___	___	___
+lo-LA	lo		LA		0	\N	\N	___	___	___
+lo-Laoo-LA	lo	Laoo	LA		0	\N	\N	___	___	___
+lrc	lrc				0	\N	\N	___	___	___
+lrc-Arab-IR	lrc	Arab	IR		0	\N	\N	___	___	___
+lrc-IQ	lrc		IQ		0	\N	\N	___	___	___
+lrc-IR	lrc		IR		0	\N	\N	___	___	___
+lt	lt				0	\N	\N	___	___	___
+lt-LT	lt		LT		0	\N	\N	___	___	___
+lt-Latn-LT	lt	Latn	LT		0	\N	\N	___	___	___
+lu	lu				0	\N	\N	___	___	___
+lu-CD	lu		CD		0	\N	\N	___	___	___
+lu-Latn-CD	lu	Latn	CD		0	\N	\N	___	___	___
+luo	luo				0	\N	\N	___	___	___
+luo-KE	luo		KE		0	\N	\N	___	___	___
+luo-Latn-KE	luo	Latn	KE		0	\N	\N	___	___	___
+luy	luy				0	\N	\N	___	___	___
+luy-KE	luy		KE		0	\N	\N	___	___	___
+luy-Latn-KE	luy	Latn	KE		0	\N	\N	___	___	___
+lv	lv				0	\N	\N	___	___	___
+lv-LV	lv		LV		0	\N	\N	___	___	___
+lv-Latn-LV	lv	Latn	LV		0	\N	\N	___	___	___
+mai	mai				0	\N	\N	___	___	___
+mai-Deva-IN	mai	Deva	IN		0	\N	\N	___	___	___
+mai-IN	mai		IN		0	\N	\N	___	___	___
+mas	mas				0	\N	\N	___	___	___
+mas-KE	mas		KE		0	\N	\N	___	___	___
+mas-Latn-KE	mas	Latn	KE		0	\N	\N	___	___	___
+mas-TZ	mas		TZ		0	\N	\N	___	___	___
+mdf	mdf				0	\N	\N	___	___	___
+mdf-Cyrl-RU	mdf	Cyrl	RU		0	\N	\N	___	___	___
+mdf-RU	mdf		RU		0	\N	\N	___	___	___
+mer	mer				0	\N	\N	___	___	___
+mer-KE	mer		KE		0	\N	\N	___	___	___
+mer-Latn-KE	mer	Latn	KE		0	\N	\N	___	___	___
+mfe	mfe				0	\N	\N	___	___	___
+mfe-Latn-MU	mfe	Latn	MU		0	\N	\N	___	___	___
+mfe-MU	mfe		MU		0	\N	\N	___	___	___
+mg	mg				0	\N	\N	___	___	___
+mg-Latn-MG	mg	Latn	MG		0	\N	\N	___	___	___
+mg-MG	mg		MG		0	\N	\N	___	___	___
+mgh	mgh				0	\N	\N	___	___	___
+mgh-Latn-MZ	mgh	Latn	MZ		0	\N	\N	___	___	___
+mgh-MZ	mgh		MZ		0	\N	\N	___	___	___
+mgo	mgo				0	\N	\N	___	___	___
+mgo-CM	mgo		CM		0	\N	\N	___	___	___
+mgo-Latn-CM	mgo	Latn	CM		0	\N	\N	___	___	___
+mi	mi				0	\N	\N	___	___	___
+mi-Latn-NZ	mi	Latn	NZ		0	\N	\N	___	___	___
+mi-NZ	mi		NZ		0	\N	\N	___	___	___
+mk	mk				0	\N	\N	___	___	___
+mk-Cyrl-MK	mk	Cyrl	MK		0	\N	\N	___	___	___
+mk-MK	mk		MK		0	\N	\N	___	___	___
+ml	ml				0	\N	\N	___	___	___
+ml-IN	ml		IN		0	\N	\N	___	___	___
+ml-Mlym-IN	ml	Mlym	IN		0	\N	\N	___	___	___
+mn	mn				0	\N	\N	___	___	___
+mn-Cyrl-MN	mn	Cyrl	MN		0	\N	\N	___	___	___
+mn-MN	mn		MN		0	\N	\N	___	___	___
+mni	mni				0	\N	\N	___	___	___
+mni-Beng	mni	Beng			0	\N	\N	___	___	___
+mni-Beng-IN	mni	Beng	IN		0	\N	\N	___	___	___
+mni-IN	mni		IN		0	\N	\N	___	___	___
+mr	mr				0	\N	\N	___	___	___
+mr-Deva-IN	mr	Deva	IN		0	\N	\N	___	___	___
+mr-IN	mr		IN		0	\N	\N	___	___	___
+ms	ms				0	\N	\N	___	___	___
+ms-BN	ms		BN		0	\N	\N	___	___	___
+ms-ID	ms		ID		0	\N	\N	___	___	___
+ms-Latn-MY	ms	Latn	MY		0	\N	\N	___	___	___
+ms-MY	ms		MY		0	\N	\N	___	___	___
+ms-SG	ms		SG		0	\N	\N	___	___	___
+mt	mt				0	\N	\N	___	___	___
+mt-Latn-MT	mt	Latn	MT		0	\N	\N	___	___	___
+mt-MT	mt		MT		0	\N	\N	___	___	___
+mua	mua				0	\N	\N	___	___	___
+mua-CM	mua		CM		0	\N	\N	___	___	___
+mua-Latn-CM	mua	Latn	CM		0	\N	\N	___	___	___
+my	my				0	\N	\N	___	___	___
+my-Mymr-MM	my	Mymr	MM		0	\N	\N	___	___	___
+mzn	mzn				0	\N	\N	___	___	___
+mzn-Arab-IR	mzn	Arab	IR		0	\N	\N	___	___	___
+mzn-IR	mzn		IR		0	\N	\N	___	___	___
+naq	naq				0	\N	\N	___	___	___
+naq-Latn-NA	naq	Latn	NA		0	\N	\N	___	___	___
+naq-NA	naq		NA		0	\N	\N	___	___	___
+nb-Latn-NO	nb	Latn	NO		0	\N	\N	___	___	___
+nb-SJ	nb		SJ		0	\N	\N	___	___	___
+nd	nd				0	\N	\N	___	___	___
+nd-Latn-ZW	nd	Latn	ZW		0	\N	\N	___	___	___
+nd-ZW	nd		ZW		0	\N	\N	___	___	___
+nds	nds				0	\N	\N	___	___	___
+nds-DE	nds		DE		0	\N	\N	___	___	___
+nds-Latn-DE	nds	Latn	DE		0	\N	\N	___	___	___
+nds-NL	nds		NL		0	\N	\N	___	___	___
+ne	ne				0	\N	\N	___	___	___
+ne-Deva-NP	ne	Deva	NP		0	\N	\N	___	___	___
+ne-IN	ne		IN		0	\N	\N	___	___	___
+ne-NP	ne		NP		0	\N	\N	___	___	___
+nl	nl				0	\N	\N	___	___	___
+nl-AW	nl		AW		0	\N	\N	___	___	___
+nl-BE	nl		BE		0	\N	\N	___	___	___
+nl-BQ	nl		BQ		0	\N	\N	___	___	___
+nl-CW	nl		CW		0	\N	\N	___	___	___
+nl-Latn-NL	nl	Latn	NL		0	\N	\N	___	___	___
+nl-NL	nl		NL		0	\N	\N	___	___	___
+nl-SR	nl		SR		0	\N	\N	___	___	___
+nl-SX	nl		SX		0	\N	\N	___	___	___
+nmg	nmg				0	\N	\N	___	___	___
+nmg-CM	nmg		CM		0	\N	\N	___	___	___
+nmg-Latn-CM	nmg	Latn	CM		0	\N	\N	___	___	___
+nn-Latn-NO	nn	Latn	NO		0	\N	\N	___	___	___
+nnh	nnh				0	\N	\N	___	___	___
+nnh-CM	nnh		CM		0	\N	\N	___	___	___
+nnh-Latn-CM	nnh	Latn	CM		0	\N	\N	___	___	___
+no-Latn-NO	no	Latn	NO		0	\N	\N	___	___	___
+no-NO	no		NO		0	\N	\N	___	___	___
+nus	nus				0	\N	\N	___	___	___
+nus-Latn-SS	nus	Latn	SS		0	\N	\N	___	___	___
+nus-SS	nus		SS		0	\N	\N	___	___	___
+nyn	nyn				0	\N	\N	___	___	___
+nyn-Latn-UG	nyn	Latn	UG		0	\N	\N	___	___	___
+nyn-UG	nyn		UG		0	\N	\N	___	___	___
+oc	oc				0	\N	\N	___	___	___
+oc-ES	oc		ES		0	\N	\N	___	___	___
+oc-FR	oc		FR		0	\N	\N	___	___	___
+oc-Latn-FR	oc	Latn	FR		0	\N	\N	___	___	___
+om	om				0	\N	\N	___	___	___
+om-ET	om		ET		0	\N	\N	___	___	___
+om-KE	om		KE		0	\N	\N	___	___	___
+om-Latn-ET	om	Latn	ET		0	\N	\N	___	___	___
+or	or				0	\N	\N	___	___	___
+or-IN	or		IN		0	\N	\N	___	___	___
+or-Orya-IN	or	Orya	IN		0	\N	\N	___	___	___
+os	os				0	\N	\N	___	___	___
+os-Cyrl-GE	os	Cyrl	GE		0	\N	\N	___	___	___
+os-GE	os		GE		0	\N	\N	___	___	___
+os-RU	os		RU		0	\N	\N	___	___	___
+pa	pa				0	\N	\N	___	___	___
+pa-Arab	pa	Arab			0	\N	\N	___	___	___
+pa-Arab-PK	pa	Arab	PK		0	\N	\N	___	___	___
+pa-Guru	pa	Guru			0	\N	\N	___	___	___
+pa-Guru-IN	pa	Guru	IN		0	\N	\N	___	___	___
+pa-IN	pa		IN		0	\N	\N	___	___	___
+pa-PK	pa		PK		0	\N	\N	___	___	___
+pcm	pcm				0	\N	\N	___	___	___
+pcm-Latn-NG	pcm	Latn	NG		0	\N	\N	___	___	___
+pcm-NG	pcm		NG		0	\N	\N	___	___	___
+pis	pis				0	\N	\N	___	___	___
+pis-Latn-SB	pis	Latn	SB		0	\N	\N	___	___	___
+pis-SB	pis		SB		0	\N	\N	___	___	___
+pl	pl				0	\N	\N	___	___	___
+pl-Latn-PL	pl	Latn	PL		0	\N	\N	___	___	___
+pl-PL	pl		PL		0	\N	\N	___	___	___
+ps	ps				0	\N	\N	___	___	___
+ps-AF	ps		AF		0	\N	\N	___	___	___
+ps-Arab-AF	ps	Arab	AF		0	\N	\N	___	___	___
+ps-PK	ps		PK		0	\N	\N	___	___	___
+pt	pt				0	\N	\N	___	___	___
+pt-BR	pt		BR		0	\N	\N	___	___	___
+pt-CH	pt		CH		0	\N	\N	___	___	___
+pt-CV	pt		CV		0	\N	\N	___	___	___
+pt-GQ	pt		GQ		0	\N	\N	___	___	___
+pt-GW	pt		GW		0	\N	\N	___	___	___
+pt-LU	pt		LU		0	\N	\N	___	___	___
+pt-Latn-BR	pt	Latn	BR		0	\N	\N	___	___	___
+pt-MO	pt		MO		0	\N	\N	___	___	___
+pt-MZ	pt		MZ		0	\N	\N	___	___	___
+pt-PT	pt		PT		0	\N	\N	___	___	___
+pt-ST	pt		ST		0	\N	\N	___	___	___
+pt-TL	pt		TL		0	\N	\N	___	___	___
+qu	qu				0	\N	\N	___	___	___
+qu-BO	qu		BO		0	\N	\N	___	___	___
+qu-EC	qu		EC		0	\N	\N	___	___	___
+qu-Latn-PE	qu	Latn	PE		0	\N	\N	___	___	___
+qu-PE	qu		PE		0	\N	\N	___	___	___
+raj	raj				0	\N	\N	___	___	___
+raj-Deva-IN	raj	Deva	IN		0	\N	\N	___	___	___
+raj-IN	raj		IN		0	\N	\N	___	___	___
+rm	rm				0	\N	\N	___	___	___
+rm-CH	rm		CH		0	\N	\N	___	___	___
+rm-Latn-CH	rm	Latn	CH		0	\N	\N	___	___	___
+rn	rn				0	\N	\N	___	___	___
+rn-BI	rn		BI		0	\N	\N	___	___	___
+rn-Latn-BI	rn	Latn	BI		0	\N	\N	___	___	___
+ro	ro				0	\N	\N	___	___	___
+ro-Latn-RO	ro	Latn	RO		0	\N	\N	___	___	___
+ro-MD	ro		MD		0	\N	\N	___	___	___
+ro-RO	ro		RO		0	\N	\N	___	___	___
+rof	rof				0	\N	\N	___	___	___
+rof-Latn-TZ	rof	Latn	TZ		0	\N	\N	___	___	___
+rof-TZ	rof		TZ		0	\N	\N	___	___	___
+ru	ru				0	\N	\N	___	___	___
+ru-BY	ru		BY		0	\N	\N	___	___	___
+ru-Cyrl-RU	ru	Cyrl	RU		0	\N	\N	___	___	___
+ru-KG	ru		KG		0	\N	\N	___	___	___
+ru-KZ	ru		KZ		0	\N	\N	___	___	___
+ru-MD	ru		MD		0	\N	\N	___	___	___
+ru-RU	ru		RU		0	\N	\N	___	___	___
+ru-UA	ru		UA		0	\N	\N	___	___	___
+rw	rw				0	\N	\N	___	___	___
+rw-Latn-RW	rw	Latn	RW		0	\N	\N	___	___	___
+rw-RW	rw		RW		0	\N	\N	___	___	___
+rwk	rwk				0	\N	\N	___	___	___
+rwk-Latn-TZ	rwk	Latn	TZ		0	\N	\N	___	___	___
+rwk-TZ	rwk		TZ		0	\N	\N	___	___	___
+sa	sa				0	\N	\N	___	___	___
+sa-Deva-IN	sa	Deva	IN		0	\N	\N	___	___	___
+sa-IN	sa		IN		0	\N	\N	___	___	___
+sah	sah				0	\N	\N	___	___	___
+sah-Cyrl-RU	sah	Cyrl	RU		0	\N	\N	___	___	___
+sah-RU	sah		RU		0	\N	\N	___	___	___
+saq	saq				0	\N	\N	___	___	___
+saq-KE	saq		KE		0	\N	\N	___	___	___
+saq-Latn-KE	saq	Latn	KE		0	\N	\N	___	___	___
+sat	sat				0	\N	\N	___	___	___
+sat-IN	sat		IN		0	\N	\N	___	___	___
+sat-Olck	sat	Olck			0	\N	\N	___	___	___
+sat-Olck-IN	sat	Olck	IN		0	\N	\N	___	___	___
+sbp	sbp				0	\N	\N	___	___	___
+sbp-Latn-TZ	sbp	Latn	TZ		0	\N	\N	___	___	___
+sbp-TZ	sbp		TZ		0	\N	\N	___	___	___
+sc	sc				0	\N	\N	___	___	___
+sc-IT	sc		IT		0	\N	\N	___	___	___
+sc-Latn-IT	sc	Latn	IT		0	\N	\N	___	___	___
+sd	sd				0	\N	\N	___	___	___
+sd-Arab	sd	Arab			0	\N	\N	___	___	___
+sd-Arab-PK	sd	Arab	PK		0	\N	\N	___	___	___
+sd-Deva	sd	Deva			0	\N	\N	___	___	___
+sd-Deva-IN	sd	Deva	IN		0	\N	\N	___	___	___
+sd-IN	sd		IN		0	\N	\N	___	___	___
+sd-PK	sd		PK		0	\N	\N	___	___	___
+se	se				0	\N	\N	___	___	___
+se-FI	se		FI		0	\N	\N	___	___	___
+se-Latn-NO	se	Latn	NO		0	\N	\N	___	___	___
+se-NO	se		NO		0	\N	\N	___	___	___
+se-SE	se		SE		0	\N	\N	___	___	___
+seh	seh				0	\N	\N	___	___	___
+seh-Latn-MZ	seh	Latn	MZ		0	\N	\N	___	___	___
+seh-MZ	seh		MZ		0	\N	\N	___	___	___
+ses	ses				0	\N	\N	___	___	___
+ses-Latn-ML	ses	Latn	ML		0	\N	\N	___	___	___
+ses-ML	ses		ML		0	\N	\N	___	___	___
+sg	sg				0	\N	\N	___	___	___
+sg-CF	sg		CF		0	\N	\N	___	___	___
+sg-Latn-CF	sg	Latn	CF		0	\N	\N	___	___	___
+shi	shi				0	\N	\N	___	___	___
+shi-Latn	shi	Latn			0	\N	\N	___	___	___
+shi-Latn-MA	shi	Latn	MA		0	\N	\N	___	___	___
+shi-MA	shi		MA		0	\N	\N	___	___	___
+shi-Tfng	shi	Tfng			0	\N	\N	___	___	___
+shi-Tfng-MA	shi	Tfng	MA		0	\N	\N	___	___	___
+si	si				0	\N	\N	___	___	___
+si-LK	si		LK		0	\N	\N	___	___	___
+si-Sinh-LK	si	Sinh	LK		0	\N	\N	___	___	___
+sk	sk				0	\N	\N	___	___	___
+sk-Latn-SK	sk	Latn	SK		0	\N	\N	___	___	___
+sk-SK	sk		SK		0	\N	\N	___	___	___
+sl	sl				0	\N	\N	___	___	___
+sl-Latn-SI	sl	Latn	SI		0	\N	\N	___	___	___
+sl-SI	sl		SI		0	\N	\N	___	___	___
+smn	smn				0	\N	\N	___	___	___
+smn-FI	smn		FI		0	\N	\N	___	___	___
+smn-Latn-FI	smn	Latn	FI		0	\N	\N	___	___	___
+sms	sms				0	\N	\N	___	___	___
+sms-FI	sms		FI		0	\N	\N	___	___	___
+sms-Latn-FI	sms	Latn	FI		0	\N	\N	___	___	___
+sn	sn				0	\N	\N	___	___	___
+sn-Latn-ZW	sn	Latn	ZW		0	\N	\N	___	___	___
+sn-ZW	sn		ZW		0	\N	\N	___	___	___
+so	so				0	\N	\N	___	___	___
+so-DJ	so		DJ		0	\N	\N	___	___	___
+so-ET	so		ET		0	\N	\N	___	___	___
+so-KE	so		KE		0	\N	\N	___	___	___
+so-Latn-SO	so	Latn	SO		0	\N	\N	___	___	___
+so-SO	so		SO		0	\N	\N	___	___	___
+sq	sq				0	\N	\N	___	___	___
+sq-AL	sq		AL		0	\N	\N	___	___	___
+sq-Latn-AL	sq	Latn	AL		0	\N	\N	___	___	___
+sq-MK	sq		MK		0	\N	\N	___	___	___
+sq-XK	sq		XK		0	\N	\N	___	___	___
+sr	sr				0	\N	\N	___	___	___
+sr-Cyrl	sr	Cyrl			0	\N	\N	___	___	___
+sr-Cyrl-BA	sr	Cyrl	BA		0	\N	\N	___	___	___
+sr-Cyrl-ME	sr	Cyrl	ME		0	\N	\N	___	___	___
+sr-Cyrl-RS	sr	Cyrl	RS		0	\N	\N	___	___	___
+sr-Cyrl-XK	sr	Cyrl	XK		0	\N	\N	___	___	___
+sr-Latn	sr	Latn			0	\N	\N	___	___	___
+sr-Latn-BA	sr	Latn	BA		0	\N	\N	___	___	___
+sr-Latn-ME	sr	Latn	ME		0	\N	\N	___	___	___
+sr-Latn-XK	sr	Latn	XK		0	\N	\N	___	___	___
+sr-ME	sr		ME		0	\N	\N	___	___	___
+sr-RS	sr		RS		0	\N	\N	___	___	___
+su	su				0	\N	\N	___	___	___
+su-ID	su		ID		0	\N	\N	___	___	___
+su-Latn	su	Latn			0	\N	\N	___	___	___
+su-Latn-ID	su	Latn	ID		0	\N	\N	___	___	___
+sv	sv				0	\N	\N	___	___	___
+sv-AX	sv		AX		0	\N	\N	___	___	___
+sv-FI	sv		FI		0	\N	\N	___	___	___
+sv-Latn-SE	sv	Latn	SE		0	\N	\N	___	___	___
+sv-SE	sv		SE		0	\N	\N	___	___	___
+sw	sw				0	\N	\N	___	___	___
+sw-CD	sw		CD		0	\N	\N	___	___	___
+sw-KE	sw		KE		0	\N	\N	___	___	___
+sw-Latn-TZ	sw	Latn	TZ		0	\N	\N	___	___	___
+sw-TZ	sw		TZ		0	\N	\N	___	___	___
+sw-UG	sw		UG		0	\N	\N	___	___	___
+ta	ta				0	\N	\N	___	___	___
+ta-IN	ta		IN		0	\N	\N	___	___	___
+ta-LK	ta		LK		0	\N	\N	___	___	___
+ta-MY	ta		MY		0	\N	\N	___	___	___
+ta-SG	ta		SG		0	\N	\N	___	___	___
+ta-Taml-IN	ta	Taml	IN		0	\N	\N	___	___	___
+te	te				0	\N	\N	___	___	___
+te-IN	te		IN		0	\N	\N	___	___	___
+te-Telu-IN	te	Telu	IN		0	\N	\N	___	___	___
+teo	teo				0	\N	\N	___	___	___
+teo-KE	teo		KE		0	\N	\N	___	___	___
+teo-Latn-UG	teo	Latn	UG		0	\N	\N	___	___	___
+teo-UG	teo		UG		0	\N	\N	___	___	___
+tg	tg				0	\N	\N	___	___	___
+tg-Cyrl-TJ	tg	Cyrl	TJ		0	\N	\N	___	___	___
+tg-TJ	tg		TJ		0	\N	\N	___	___	___
+th	th				0	\N	\N	___	___	___
+th-TH	th		TH		0	\N	\N	___	___	___
+th-Thai-TH	th	Thai	TH		0	\N	\N	___	___	___
+ti	ti				0	\N	\N	___	___	___
+ti-ER	ti		ER		0	\N	\N	___	___	___
+ti-ET	ti		ET		0	\N	\N	___	___	___
+ti-Ethi-ET	ti	Ethi	ET		0	\N	\N	___	___	___
+tk	tk				0	\N	\N	___	___	___
+tk-Latn-TM	tk	Latn	TM		0	\N	\N	___	___	___
+tk-TM	tk		TM		0	\N	\N	___	___	___
+to	to				0	\N	\N	___	___	___
+to-Latn-TO	to	Latn	TO		0	\N	\N	___	___	___
+to-TO	to		TO		0	\N	\N	___	___	___
+tok	tok				0	\N	\N	___	___	___
+tok-001	tok		001		0	\N	\N	___	___	___
+tok-Latn-001	tok	Latn	001		0	\N	\N	___	___	___
+tr	tr				0	\N	\N	___	___	___
+tr-CY	tr		CY		0	\N	\N	___	___	___
+tr-Latn-TR	tr	Latn	TR		0	\N	\N	___	___	___
+tr-TR	tr		TR		0	\N	\N	___	___	___
+tt	tt				0	\N	\N	___	___	___
+tt-Cyrl-RU	tt	Cyrl	RU		0	\N	\N	___	___	___
+tt-RU	tt		RU		0	\N	\N	___	___	___
+twq	twq				0	\N	\N	___	___	___
+twq-Latn-NE	twq	Latn	NE		0	\N	\N	___	___	___
+twq-NE	twq		NE		0	\N	\N	___	___	___
+tzm	tzm				0	\N	\N	___	___	___
+tzm-Latn-MA	tzm	Latn	MA		0	\N	\N	___	___	___
+tzm-MA	tzm		MA		0	\N	\N	___	___	___
+ug	ug				0	\N	\N	___	___	___
+ug-Arab-CN	ug	Arab	CN		0	\N	\N	___	___	___
+ug-CN	ug		CN		0	\N	\N	___	___	___
+uk	uk				0	\N	\N	___	___	___
+uk-Cyrl-UA	uk	Cyrl	UA		0	\N	\N	___	___	___
+uk-UA	uk		UA		0	\N	\N	___	___	___
+und					0	\N	\N	___	___	___
+ur	ur				0	\N	\N	___	___	___
+ur-Arab-PK	ur	Arab	PK		0	\N	\N	___	___	___
+ur-IN	ur		IN		0	\N	\N	___	___	___
+ur-PK	ur		PK		0	\N	\N	___	___	___
+uz	uz				0	\N	\N	___	___	___
+uz-AF	uz		AF		0	\N	\N	___	___	___
+uz-Arab	uz	Arab			0	\N	\N	___	___	___
+uz-Arab-AF	uz	Arab	AF		0	\N	\N	___	___	___
+uz-Cyrl	uz	Cyrl			0	\N	\N	___	___	___
+uz-Cyrl-UZ	uz	Cyrl	UZ		0	\N	\N	___	___	___
+uz-Latn	uz	Latn			0	\N	\N	___	___	___
+uz-Latn-UZ	uz	Latn	UZ		0	\N	\N	___	___	___
+uz-UZ	uz		UZ		0	\N	\N	___	___	___
+vai	vai				0	\N	\N	___	___	___
+vai-LR	vai		LR		0	\N	\N	___	___	___
+vai-Latn	vai	Latn			0	\N	\N	___	___	___
+vai-Latn-LR	vai	Latn	LR		0	\N	\N	___	___	___
+vai-Vaii	vai	Vaii			0	\N	\N	___	___	___
+vai-Vaii-LR	vai	Vaii	LR		0	\N	\N	___	___	___
+vi	vi				0	\N	\N	___	___	___
+vi-Latn-VN	vi	Latn	VN		0	\N	\N	___	___	___
+vi-VN	vi		VN		0	\N	\N	___	___	___
+vun	vun				0	\N	\N	___	___	___
+vun-Latn-TZ	vun	Latn	TZ		0	\N	\N	___	___	___
+vun-TZ	vun		TZ		0	\N	\N	___	___	___
+wae	wae				0	\N	\N	___	___	___
+wae-CH	wae		CH		0	\N	\N	___	___	___
+wae-Latn-CH	wae	Latn	CH		0	\N	\N	___	___	___
+wo	wo				0	\N	\N	___	___	___
+wo-Latn-SN	wo	Latn	SN		0	\N	\N	___	___	___
+wo-SN	wo		SN		0	\N	\N	___	___	___
+xh	xh				0	\N	\N	___	___	___
+xh-Latn-ZA	xh	Latn	ZA		0	\N	\N	___	___	___
+xh-ZA	xh		ZA		0	\N	\N	___	___	___
+xog	xog				0	\N	\N	___	___	___
+xog-Latn-UG	xog	Latn	UG		0	\N	\N	___	___	___
+xog-UG	xog		UG		0	\N	\N	___	___	___
+yav	yav				0	\N	\N	___	___	___
+yav-CM	yav		CM		0	\N	\N	___	___	___
+yav-Latn-CM	yav	Latn	CM		0	\N	\N	___	___	___
+yi	yi				0	\N	\N	___	___	___
+yi-001	yi		001		0	\N	\N	___	___	___
+yi-Hebr-001	yi	Hebr	001		0	\N	\N	___	___	___
+yo	yo				0	\N	\N	___	___	___
+yo-BJ	yo		BJ		0	\N	\N	___	___	___
+yo-Latn-NG	yo	Latn	NG		0	\N	\N	___	___	___
+yo-NG	yo		NG		0	\N	\N	___	___	___
+yrl	yrl				0	\N	\N	___	___	___
+yrl-BR	yrl		BR		0	\N	\N	___	___	___
+yrl-CO	yrl		CO		0	\N	\N	___	___	___
+yrl-Latn-BR	yrl	Latn	BR		0	\N	\N	___	___	___
+yrl-VE	yrl		VE		0	\N	\N	___	___	___
+yue	yue				0	\N	\N	___	___	___
+yue-CN	yue		CN		0	\N	\N	___	___	___
+yue-HK	yue		HK		0	\N	\N	___	___	___
+yue-Hans	yue	Hans			0	\N	\N	___	___	___
+yue-Hans-CN	yue	Hans	CN		0	\N	\N	___	___	___
+yue-Hant	yue	Hant			0	\N	\N	___	___	___
+yue-Hant-HK	yue	Hant	HK		0	\N	\N	___	___	___
+zgh	zgh				0	\N	\N	___	___	___
+zgh-MA	zgh		MA		0	\N	\N	___	___	___
+zgh-Tfng-MA	zgh	Tfng	MA		0	\N	\N	___	___	___
+zh	zh				0	\N	\N	___	___	___
+zh-Hans	zh	Hans			0	\N	\N	___	___	___
+zh-Hans-CN	zh	Hans	CN		0	\N	\N	___	___	___
+zh-Hans-MO	zh	Hans	MO		0	\N	\N	___	___	___
+zh-Hans-SG	zh	Hans	SG		0	\N	\N	___	___	___
+zh-Hant-HK	zh	Hant	HK		0	\N	\N	___	___	___
+zh-Hant-MO	zh	Hant	MO		0	\N	\N	___	___	___
+zh-Hant-TW	zh	Hant	TW		0	\N	\N	___	___	___
+zh-MO	zh		MO		0	\N	\N	___	___	___
+zu	zu				0	\N	\N	___	___	___
+zu-Latn-ZA	zu	Latn	ZA		0	\N	\N	___	___	___
+zu-ZA	zu		ZA		0	\N	\N	___	___	___

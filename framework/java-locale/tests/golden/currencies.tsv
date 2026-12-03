@@ -1,0 +1,1107 @@
+# tag	currency	USD EUR GBP JPY CHF INR CNY TWD XXX XAU BTN CAD AUD BRL EGP symbols	display names
+	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+xx	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-XX	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+fr-US	USD	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-CA	CAD	$ US|€|£|¥|CHF|INR|CN¥|TWD|¤|XAU|BTN|$|$ AU|R$|EGP	-
+de-CH-1996	CHF	$|EUR|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-TW	TWD	US$|€|£|¥|CHF|₹|CN¥|$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-HK	HKD	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-SG	SGD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-CN	CNY	US$|€|£|JP¥|CHF|₹|¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hant	!	US$|€|£|¥|CHF|₹|CN¥|$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hans-HK	HKD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+sh	!	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sh-u-nu-latn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+sr-Latn-RS	RSD	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+no	!	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nb	!	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nb-NO	NOK	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nn	!	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nn-NO	NOK	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+no-NO-NY	NOK	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-AR	ARS	US$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-US	USD	$|EUR|GBP|¥|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+pt-AO	AOA	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+en-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GB	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-AU	AUD	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|$|BRL|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-US-POSIX	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+ja-JP-u-ca-japanese	JPY	$|€|£|￥|CHF|₹|元|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+th-TH-u-nu-thai	THB	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+en-u-nu-deva	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-u-nu-arab	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-u-nu-foo	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+ar-EG-u-nu-latn	EGP	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+fa-u-nu-latn	!	$|€|£|¥|CHF|₹|¥CN|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+en-u-rg-gbzzzz	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-US-u-rg-dezzzz	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-u-rg-zzzz	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-US-u-cu-eur	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-US-u-cu-xyz	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+de-u-cu-jpy	JPY	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+fr-AQ	-	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+en-AQ	-	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-ZZ	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-150	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+es-419	!	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+iw	!	$|€|£|¥|CHF|₹|‎CN¥‎|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+in	!	US$|€|£|JP¥|CHF|Rs|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+ji	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tl	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mo	!	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+aa	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+und-US	USD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+und-Latn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-Latn-US	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-Cyrl	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+ca-ES-valencia	EUR	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+hi-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bn-BD	BDT	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+my-MM	MMK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ar-SA	SAR	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-MA	MAD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+@no_NO_NY	NOK	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+@ja_JP_JP	JPY	$|€|£|￥|CHF|₹|元|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+@th_TH_TH	THB	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+@en_US_POSIX	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+@de__POSIX	!	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+@sr__Latn	!	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+@zh__Hant	!	US$|€|£|JP¥|CHF|₹|¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+@en__GB	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+af	!	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+af-Latn-ZA	ZAR	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+af-NA	NAD	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+af-ZA	ZAR	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+agq	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+agq-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+agq-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ak	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ak-GH	GHS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ak-Latn-GH	GHS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+am	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+am-ET	ETB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+am-Ethi-ET	ETB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+ann	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ann-Latn-NG	NGN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ann-NG	NGN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ar	!	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-001	!	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-AE	AED	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-Arab-EG	EGP	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-BH	BHD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-DJ	DJF	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-DZ	DZD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-EG	EGP	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-EH	MAD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-ER	ERN	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-IL	ILS	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-IQ	IQD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-JO	JOD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-KM	KMF	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-KW	KWD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-LB	LBP	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-LY	LYD	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-MR	MRU	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-OM	OMR	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-PS	ILS	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-QA	QAR	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-SD	SDG	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-SO	SOS	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-SS	SSP	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-SY	SYP	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-TD	XAF	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-TN	TND	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+ar-YE	YER	US$|€|UK£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|ج.م.‏	-
+as	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+as-Beng-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+as-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+asa	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+asa-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+asa-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ast	!	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+ast-ES	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+ast-Latn-ES	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+az	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+az-AZ	AZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+az-Cyrl	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+az-Cyrl-AZ	AZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+az-Latn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+az-Latn-AZ	AZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bas	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bas-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bas-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+be	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|BRL|EGP	-
+be-BY	BYN	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|BRL|EGP	-
+be-Cyrl-BY	BYN	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|BRL|EGP	-
+be-TARASK	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|BRL|EGP	-
+bem	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bem-Latn-ZM	ZMW	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bem-ZM	ZMW	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bez	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bez-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bez-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bg	!	щ.д.|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+bg-BG	EUR	щ.д.|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+bg-Cyrl-BG	EUR	щ.д.|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+bgc	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+bgc-Deva-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+bgc-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+bho	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+bho-Deva-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+bho-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+bm	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bm-Latn-ML	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bm-ML	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bn-Beng-BD	BDT	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bn-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bo	!	US$|€|£|JP¥|CHF|₹|¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bo-CN	CNY	US$|€|£|JP¥|CHF|₹|¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bo-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bo-Tibt-CN	CNY	US$|€|£|JP¥|CHF|₹|¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+br	!	$ SU|€|£ RU|JPY|CHF|₹|CNY|TWD|XXX|XAU|BTN|$CA|$A|BRL|EGP	-
+br-FR	EUR	$ SU|€|£ RU|JPY|CHF|₹|CNY|TWD|XXX|XAU|BTN|$CA|$A|BRL|EGP	-
+br-Latn-FR	EUR	$ SU|€|£ RU|JPY|CHF|₹|CNY|TWD|XXX|XAU|BTN|$CA|$A|BRL|EGP	-
+brx	!	$|€|£|JP¥|सि.ऐत्स.एफ|₹|सिएन¥|एन.ति$|¤|XAU|BTN|सि.ए $|A$|R$|ई.जि.पि	-
+brx-Deva-IN	INR	$|€|£|JP¥|सि.ऐत्स.एफ|₹|सिएन¥|एन.ति$|¤|XAU|BTN|सि.ए $|A$|R$|ई.जि.पि	-
+brx-IN	INR	$|€|£|JP¥|सि.ऐत्स.एफ|₹|सिएन¥|एन.ति$|¤|XAU|BTN|सि.ए $|A$|R$|ई.जि.पि	-
+bs	!	USD|€|GBP|¥|CHF|₹|CNY|NT$|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+bs-BA	BAM	USD|€|GBP|¥|CHF|₹|CNY|NT$|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+bs-Cyrl	!	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bs-Cyrl-BA	BAM	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+bs-Latn	!	USD|€|GBP|¥|CHF|₹|CNY|NT$|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+bs-Latn-BA	BAM	USD|€|GBP|¥|CHF|₹|CNY|NT$|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+ca	!	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+ca-AD	EUR	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+ca-ES	EUR	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+ca-ES-VALENCIA	EUR	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+ca-FR	EUR	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+ca-IT	EUR	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+ca-Latn-ES	EUR	USD|€|£|¥|CHF|₹|CNY|NT$|XXX|XAU|BTN|CAD|AU$|BRL|EGP	-
+ccp	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ccp-BD	BDT	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ccp-Cakm-BD	BDT	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ccp-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ce	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ce-Cyrl-RU	RUB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ce-RU	RUB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ceb	!	US $|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ceb-Latn-PH	PHP	US $|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ceb-PH	PHP	US $|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+cgg	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+cgg-Latn-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+cgg-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+chr	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+chr-Cher-US	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+chr-US	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ckb	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ckb-Arab-IQ	IQD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ckb-IQ	IQD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ckb-IR	IRR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+cs	!	US$|€|£|JP¥|CHF|INR|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+cs-CZ	CZK	US$|€|£|JP¥|CHF|INR|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+cs-Latn-CZ	CZK	US$|€|£|JP¥|CHF|INR|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+cv	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+cv-Cyrl-RU	RUB	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+cv-RU	RUB	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+cy	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+cy-GB	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+cy-Latn-GB	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+da	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+da-DK	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+da-GL	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+da-Latn-DK	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+dav	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dav-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dav-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+de	!	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-AT	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-BE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-CH	CHF	$|EUR|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-DE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-IT	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-LI	CHF	$|EUR|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-LU	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+de-Latn-DE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+dje	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dje-Latn-NE	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dje-NE	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+doi	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+doi-Deva-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+doi-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dsb	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+dsb-DE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+dsb-Latn-DE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+dua	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+dua-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+dua-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+dyo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dyo-Latn-SN	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dyo-SN	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+dz	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|Nu.|CA$|AU$|R$|EGP	-
+dz-BT	BTN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|Nu.|CA$|AU$|R$|EGP	-
+dz-Tibt-BT	BTN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|Nu.|CA$|AU$|R$|EGP	-
+ebu	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ebu-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ebu-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ee	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+ee-GH	GHS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+ee-Latn-GH	GHS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+ee-TG	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+el	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+el-CY	EUR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+el-GR	EUR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+el-Grek-GR	EUR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+el-POLYTON	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+en	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-AE	AED	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-AG	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-AI	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-AS	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-AT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-BB	BBD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-BE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-BI	BIF	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-BM	BMD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-BS	BSD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-BW	BWP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-BZ	BZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-CA	CAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|unknown currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-CC	AUD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-CH	CHF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-CK	NZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-CX	AUD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-CY	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-DE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-DG	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-DK	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-DM	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-ER	ERN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-FI	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-FJ	FJD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-FK	FKP	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-FM	USD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GD	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GG	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|UK Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GH	GHS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GI	GIP	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GM	GMD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GU	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-GY	GYD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-HK	HKD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-IE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-IL	ILS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-IM	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|UK Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-IO	USD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-JE	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|UK Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-JM	JMD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-KI	AUD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-KN	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-KY	KYD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-LC	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-LR	LRD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-LS	LSL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MG	MGA	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MH	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MO	MOP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MP	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MS	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MT	EUR	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MU	MUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MV	MVR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MW	MWK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-MY	MYR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-NA	NAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-NF	AUD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-NG	NGN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-NL	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-NR	AUD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-NU	NZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-NZ	NZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-PG	PGK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-PH	PHP	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-PK	PKR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-PN	NZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-PR	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-PW	USD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-RW	RWF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SB	SBD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SC	SCR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SD	SDG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SE	SEK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SG	SGD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SH	SHP	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SI	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SL	SLE	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SS	SSP	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SX	XCG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-SZ	SZL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-TC	USD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-TK	NZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-TO	TOP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-TT	TTD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-TV	AUD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-UM	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-US	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-VC	XCD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-VG	USD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-VI	USD	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-VU	VUV	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-WS	WST	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-ZA	ZAR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-ZM	ZMW	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+en-ZW	ZWG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+eo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+eo-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+eo-Latn-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+es	!	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-BO	BOB	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-BR	BRL	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|R$|EGP	-
+es-BZ	BZD	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-CL	CLP	US$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-CO	COP	US$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-CR	CRC	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-CU	CUP	US$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-DO	DOP	US$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-EA	!	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-EC	USD	$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-ES	EUR	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-GQ	XAF	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-GT	GTQ	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-HN	HNL	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-IC	!	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-Latn-ES	EUR	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-MX	MXN	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-NI	NIO	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-PA	PAB	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-PE	PEN	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-PH	PHP	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-PR	USD	$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-PY	PYG	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-SV	SVC	$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-UY	UYU	US$|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+es-VE	VES	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+et	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+et-EE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+et-Latn-EE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+eu	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+eu-ES	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+eu-Latn-ES	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ewo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ewo-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ewo-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fa	!	$|€|£|¥|CHF|₹|¥CN|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+fa-AF	AFN	$|€|£|¥|CHF|₹|¥CN|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+fa-Arab-IR	IRR	$|€|£|¥|CHF|₹|¥CN|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+fa-IR	IRR	$|€|£|¥|CHF|₹|¥CN|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+ff	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-BF	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-GH	GHS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-GM	GMD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-GN	GNF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-GW	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-LR	LRD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-MR	MRU	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-NE	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-NG	NGN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-SL	SLE	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Adlm-SN	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-GN	GNF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-BF	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-GH	GHS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-GM	GMD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-GN	GNF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-GW	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-LR	LRD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-MR	MRU	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-NE	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-NG	NGN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-SL	SLE	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-Latn-SN	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ff-SN	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fi	!	$|€|£|¥|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+fi-FI	EUR	$|€|£|¥|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+fi-Latn-FI	EUR	$|€|£|¥|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+fil	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fil-Latn-PH	PHP	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fil-PH	PHP	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fo-DK	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fo-FO	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fo-Latn-FO	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fr	!	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-BE	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-BF	XOF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-BI	BIF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-BJ	XOF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-BL	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-CD	CDF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-CF	XAF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-CG	XAF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-CH	CHF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-CI	XOF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-CM	XAF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-DJ	DJF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-DZ	DZD	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-FR	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-GA	XAF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-GF	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-GN	GNF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-GP	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-GQ	XAF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-HT	HTG	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-KM	KMF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-LU	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-Latn-FR	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-MA	MAD	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-MC	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-MF	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-MG	MGA	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-ML	XOF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-MQ	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-MR	MRU	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-MU	MUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-NC	XPF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-NE	XOF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-PF	XPF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-PM	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-RE	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-RW	RWF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-SC	SCR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-SN	XOF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-SY	SYP	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-TD	XAF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-TG	XOF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-TN	TND	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-VU	VUV	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-WF	XPF	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+fr-YT	EUR	$US|€|£GB|JPY|CHF|₹|CNY|TWD|¤|XAU|BTN|$CA|$AU|R$|EGP	-
+frr	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+frr-DE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+frr-Latn-DE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+fur	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fur-IT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fur-Latn-IT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+fy	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|C$|AU$|R$|EGP	-
+fy-Latn-NL	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|C$|AU$|R$|EGP	-
+fy-NL	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|C$|AU$|R$|EGP	-
+ga	!	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+ga-GB	GBP	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+ga-IE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+ga-Latn-IE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+gd	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+gd-GB	GBP	$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+gd-Latn-GB	GBP	$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+gl	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gl-ES	EUR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gl-Latn-ES	EUR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gsw	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gsw-CH	CHF	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gsw-FR	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gsw-LI	CHF	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gsw-Latn-CH	CHF	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gu	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gu-Gujr-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gu-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+guz	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+guz-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+guz-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+gv	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+gv-IM	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+gv-Latn-IM	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+ha	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ha-GH	GHS	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ha-Latn-NG	NGN	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ha-NE	XOF	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ha-NG	NGN	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+haw	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+haw-Latn-US	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+haw-US	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+he	!	$|€|£|¥|CHF|₹|‎CN¥‎|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+he-Hebr-IL	ILS	$|€|£|¥|CHF|₹|‎CN¥‎|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+he-IL	ILS	$|€|£|¥|CHF|₹|‎CN¥‎|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+hi	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+hi-Deva-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+hi-Latn	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+hi-Latn-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+hr	!	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+hr-BA	BAM	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+hr-HR	EUR	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+hr-Latn-HR	EUR	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+hsb	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+hsb-DE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+hsb-Latn-DE	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+hu	!	USD|EUR|GBP|¥|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+hu-HU	HUF	USD|EUR|GBP|¥|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+hu-Latn-HU	HUF	USD|EUR|GBP|¥|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+hy	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+hy-AM	AMD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+hy-Armn-AM	AMD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ia	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ia-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ia-Latn-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+id	!	US$|€|£|JP¥|CHF|Rs|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+id-ID	IDR	US$|€|£|JP¥|CHF|Rs|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+id-Latn-ID	IDR	US$|€|£|JP¥|CHF|Rs|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+ig	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ig-Latn-NG	NGN	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ig-NG	NGN	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ii	!	US$|€|£|JP¥|CHF|₹|¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ii-CN	CNY	US$|€|£|JP¥|CHF|₹|¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ii-Yiii-CN	CNY	US$|€|£|JP¥|CHF|₹|¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+is	!	USD|EUR|GBP|JP¥|CHF|INR|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+is-IS	ISK	USD|EUR|GBP|JP¥|CHF|INR|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+is-Latn-IS	ISK	USD|EUR|GBP|JP¥|CHF|INR|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+it	!	USD|€|£|JPY|CHF|INR|CN¥|TWD|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+it-CH	CHF	USD|€|£|JPY|SFr.|INR|CN¥|TWD|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+it-IT	EUR	USD|€|£|JPY|CHF|INR|CN¥|TWD|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+it-Latn-IT	EUR	USD|€|£|JPY|CHF|INR|CN¥|TWD|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+it-SM	EUR	USD|€|£|JPY|CHF|INR|CN¥|TWD|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+it-VA	EUR	USD|€|£|JPY|CHF|INR|CN¥|TWD|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+ja	!	$|€|£|￥|CHF|₹|元|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+ja-JP	JPY	$|€|£|￥|CHF|₹|元|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+ja-Jpan-JP	JPY	$|€|£|￥|CHF|₹|元|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+jgo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jgo-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jgo-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jmc	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jmc-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jmc-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jv	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jv-ID	IDR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+jv-Latn-ID	IDR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ka	!	US$|€|£|JPY|CHF|INR|CNY|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+ka-GE	GEL	US$|€|£|JPY|CHF|INR|CNY|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+ka-Geor-GE	GEL	US$|€|£|JPY|CHF|INR|CNY|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+kab	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kab-DZ	DZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kab-Latn-DZ	DZD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kam	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kam-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kam-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kde	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kde-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kde-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kea	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+kea-CV	CVE	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+kea-Latn-CV	CVE	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+kgp	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+kgp-BR	BRL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+kgp-Latn-BR	BRL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+khq	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+khq-Latn-ML	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+khq-ML	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ki	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ki-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ki-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kk	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kk-Cyrl-KZ	KZT	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kk-KZ	KZT	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kkj	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kkj-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kkj-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kl	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kl-GL	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kl-Latn-GL	DKK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kln	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kln-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kln-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+km	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+km-KH	KHR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+km-Khmr-KH	KHR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kn	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kn-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kn-Knda-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ko	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+ko-KP	KPW	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+ko-KR	KRW	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+ko-Kore-KR	KRW	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+kok	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kok-Deva-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kok-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ks	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ks-Arab	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ks-Arab-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ks-Deva	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ks-Deva-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ks-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksb	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksb-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksb-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksf	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksf-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksf-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksh	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksh-DE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ksh-Latn-DE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ku	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ku-Latn-TR	TRY	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ku-TR	TRY	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+kw	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+kw-GB	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+kw-Latn-GB	GBP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+ky	!	USD|€|GBP|JP¥|CHF|INR|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+ky-Cyrl-KG	KGS	USD|€|GBP|JP¥|CHF|INR|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+ky-KG	KGS	USD|€|GBP|JP¥|CHF|INR|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+lag	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lag-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lag-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lb	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+lb-LU	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+lb-Latn-LU	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+lg	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lg-Latn-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lg-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lkt	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lkt-Latn-US	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lkt-US	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ln	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ln-AO	AOA	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ln-CD	CDF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ln-CF	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ln-CG	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ln-Latn-CD	CDF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lo-LA	LAK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lo-Laoo-LA	LAK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lrc	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lrc-Arab-IR	IRR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lrc-IQ	IQD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lrc-IR	IRR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lt	!	USD|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+lt-LT	EUR	USD|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+lt-Latn-LT	EUR	USD|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+lu	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lu-CD	CDF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lu-Latn-CD	CDF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+luo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+luo-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+luo-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+luy	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+luy-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+luy-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+lv	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+lv-LV	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+lv-Latn-LV	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+mai	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mai-Deva-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mai-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mas	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mas-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mas-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mas-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mdf	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mdf-Cyrl-RU	RUB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mdf-RU	RUB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mer	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mer-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mer-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mfe	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mfe-Latn-MU	MUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mfe-MU	MUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mg	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mg-Latn-MG	MGA	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mg-MG	MGA	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mgh	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mgh-Latn-MZ	MZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mgh-MZ	MZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mgo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mgo-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mgo-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mi	!	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mi-Latn-NZ	NZD	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mi-NZ	NZD	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mk	!	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+mk-Cyrl-MK	MKD	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+mk-MK	MKD	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+ml	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ml-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ml-Mlym-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mn	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mn-Cyrl-MN	MNT	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mn-MN	MNT	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mni	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mni-Beng	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mni-Beng-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mni-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mr	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mr-Deva-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mr-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ms	!	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+ms-BN	BND	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+ms-ID	IDR	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+ms-Latn-MY	MYR	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+ms-MY	MYR	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+ms-SG	SGD	USD|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CAD|A$|R$|EGP	-
+mt	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mt-Latn-MT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mt-MT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mua	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mua-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mua-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+my	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+my-Mymr-MM	MMK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mzn	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mzn-Arab-IR	IRR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+mzn-IR	IRR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+naq	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+naq-Latn-NA	NAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+naq-NA	NAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nb-Latn-NO	NOK	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nb-SJ	NOK	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nd	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nd-Latn-ZW	ZWG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nd-ZW	ZWG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nds	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+nds-DE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+nds-Latn-DE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+nds-NL	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+ne	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ne-Deva-NP	NPR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ne-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ne-NP	NPR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nl	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-AW	AWG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-BE	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-BQ	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-CW	XCG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-Latn-NL	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-NL	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-SR	SRD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nl-SX	XCG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|C$|AU$|R$|EGP	-
+nmg	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nmg-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nmg-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nn-Latn-NO	NOK	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nnh	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nnh-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nnh-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+no-Latn-NO	NOK	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+no-NO	NOK	USD|€|£|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+nus	!	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nus-Latn-SS	SSP	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nus-SS	SSP	US$|€|GB£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nyn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nyn-Latn-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+nyn-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+oc	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+oc-ES	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+oc-FR	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+oc-Latn-FR	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+om	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+om-ET	ETB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+om-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+om-Latn-ET	ETB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+or	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+or-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+or-Orya-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+os	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+os-Cyrl-GE	GEL	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+os-GE	GEL	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+os-RU	RUB	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+pa	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+pa-Arab	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+pa-Arab-PK	PKR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+pa-Guru	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+pa-Guru-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+pa-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+pa-PK	PKR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|A$|R$|EGP	-
+pcm	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|KA$|A$|R$|EGP	-
+pcm-Latn-NG	NGN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|KA$|A$|R$|EGP	-
+pcm-NG	NGN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|KA$|A$|R$|EGP	-
+pis	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+pis-Latn-SB	SBD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+pis-SB	SBD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+pl	!	USD|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|R$|EGP	-
+pl-Latn-PL	PLN	USD|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|R$|EGP	-
+pl-PL	PLN	USD|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|R$|EGP	-
+ps	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ps-AF	AFN	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ps-Arab-AF	AFN	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ps-PK	PKR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+pt	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-BR	BRL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-CH	CHF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-CV	CVE	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-GQ	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-GW	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-LU	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-Latn-BR	BRL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-MO	MOP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-MZ	MZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-PT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-ST	STN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+pt-TL	USD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+qu	!	$US|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+qu-BO	BOB	$US|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+qu-EC	USD	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+qu-Latn-PE	PEN	$US|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+qu-PE	PEN	$US|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|$CA|A$|R$|EGP	-
+raj	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+raj-Deva-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+raj-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+rm	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rm-CH	CHF	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rm-Latn-CH	CHF	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rn-BI	BIF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rn-Latn-BI	BIF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ro	!	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+ro-Latn-RO	RON	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+ro-MD	MDL	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+ro-RO	RON	USD|EUR|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+rof	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rof-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rof-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ru	!	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+ru-BY	BYN	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+ru-Cyrl-RU	RUB	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+ru-KG	KGS	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+ru-KZ	KZT	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+ru-MD	MDL	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+ru-RU	RUB	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+ru-UA	UAH	$|€|£|¥|CHF|₹|CN¥|NT$|XXXX|XAU|BTN|CA$|A$|R$|EGP	-
+rw	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rw-Latn-RW	RWF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rw-RW	RWF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rwk	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rwk-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+rwk-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sa	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sa-Deva-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sa-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sah	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sah-Cyrl-RU	RUB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sah-RU	RUB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+saq	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+saq-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+saq-Latn-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sat	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sat-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sat-Olck	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sat-Olck-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sbp	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sbp-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sbp-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sc	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sc-IT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sc-Latn-IT	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sd	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sd-Arab	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sd-Arab-PK	PKR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sd-Deva	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sd-Deva-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sd-IN	INR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sd-PK	PKR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+se	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+se-FI	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+se-Latn-NO	NOK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+se-NO	NOK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+se-SE	SEK	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+seh	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+seh-Latn-MZ	MZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+seh-MZ	MZN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ses	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ses-Latn-ML	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ses-ML	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sg	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sg-CF	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sg-Latn-CF	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+shi	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+shi-Latn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+shi-Latn-MA	MAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+shi-MA	MAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+shi-Tfng	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+shi-Tfng-MA	MAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+si	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+si-LK	LKR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+si-Sinh-LK	LKR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sk	!	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+sk-Latn-SK	EUR	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+sk-SK	EUR	USD|€|GBP|JPY|CHF|INR|CNY|TWD|XXX|XAU|BTN|CAD|AUD|BRL|EGP	-
+sl	!	$|€|GBP|¥|CHF|₹|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+sl-Latn-SI	EUR	$|€|GBP|¥|CHF|₹|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+sl-SI	EUR	$|€|GBP|¥|CHF|₹|CN¥|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+smn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+smn-FI	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+smn-Latn-FI	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sms	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+sms-FI	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+sms-Latn-FI	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+sn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sn-Latn-ZW	ZWG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sn-ZW	ZWG	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+so	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+so-DJ	DJF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+so-ET	ETB	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+so-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+so-Latn-SO	SOS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+so-SO	SOS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sq	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+sq-AL	ALL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+sq-Latn-AL	ALL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+sq-MK	MKD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+sq-XK	EUR	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|BRL|EGP	-
+sr	!	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Cyrl	!	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Cyrl-BA	BAM	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Cyrl-ME	EUR	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Cyrl-RS	RSD	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Cyrl-XK	EUR	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Latn	!	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Latn-BA	BAM	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Latn-ME	EUR	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-Latn-XK	EUR	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-ME	EUR	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+sr-RS	RSD	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD|R$|EGP	-
+su	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+su-ID	IDR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+su-Latn	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+su-Latn-ID	IDR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sv	!	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|BR$|EG£	-
+sv-AX	EUR	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|BR$|EG£	-
+sv-FI	EUR	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|BR$|EG£	-
+sv-Latn-SE	SEK	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|BR$|EG£	-
+sv-SE	SEK	US$|€|GBP|JPY|CHF|INR|CNY|TWD|¤|XAU|BTN|CA$|AUD|BR$|EG£	-
+sw	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sw-CD	CDF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sw-KE	KES	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sw-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sw-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+sw-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ta	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ta-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ta-LK	LKR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ta-MY	MYR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ta-SG	SGD	US$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ta-Taml-IN	INR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+te	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+te-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+te-Telu-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+teo	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+teo-KE	KES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+teo-Latn-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+teo-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tg	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tg-Cyrl-TJ	TJS	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tg-TJ	TJS	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+th	!	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+th-TH	THB	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+th-Thai-TH	THB	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+ti	!	US$|€|£|JPY|CHF|₹|CNY|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ti-ER	ERN	US$|€|£|JPY|CHF|₹|CNY|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ti-ET	ETB	US$|€|£|JPY|CHF|₹|CNY|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ti-Ethi-ET	ETB	US$|€|£|JPY|CHF|₹|CNY|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tk	!	US$|EUR|GBP|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tk-Latn-TM	TMT	US$|EUR|GBP|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tk-TM	TMT	US$|EUR|GBP|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+to	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD$|R$|EGP	-
+to-Latn-TO	TOP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD$|R$|EGP	-
+to-TO	TOP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AUD$|R$|EGP	-
+tok	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+tok-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+tok-Latn-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+tr	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+tr-CY	EUR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+tr-Latn-TR	TRY	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+tr-TR	TRY	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+tt	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tt-Cyrl-RU	RUB	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tt-RU	RUB	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+twq	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+twq-Latn-NE	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+twq-NE	XOF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tzm	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tzm-Latn-MA	MAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+tzm-MA	MAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ug	!	$|€|£|JP¥|CHF|₹|￥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ug-Arab-CN	CNY	$|€|£|JP¥|CHF|₹|￥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ug-CN	CNY	$|€|£|JP¥|CHF|₹|￥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uk	!	USD|EUR|GBP|¥|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+uk-Cyrl-UA	UAH	USD|EUR|GBP|¥|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+uk-UA	UAH	USD|EUR|GBP|¥|CHF|INR|CNY|TWD|¤|XAU|BTN|CAD|AUD|BRL|EGP	-
+und	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	US Dollar|Euro|British Pound Sterling|Japanese Yen|Swiss Franc|Indian Rupee|Chinese Yuan|New Taiwan Dollar|Unknown Currency|Gold|Bhutanese Ngultrum|Canadian Dollar|Australian Dollar|Brazilian Real|Egyptian Pound
+ur	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ur-Arab-PK	PKR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ur-IN	INR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+ur-PK	PKR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-AF	AFN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-Arab	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-Arab-AF	AFN	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-Cyrl	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-Cyrl-UZ	UZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-Latn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-Latn-UZ	UZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+uz-UZ	UZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vai	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vai-LR	LRD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vai-Latn	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vai-Latn-LR	LRD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vai-Vaii	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vai-Vaii-LR	LRD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vi	!	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+vi-Latn-VN	VND	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+vi-VN	VND	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+vun	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vun-Latn-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+vun-TZ	TZS	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+wae	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+wae-CH	CHF	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+wae-Latn-CH	CHF	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+wo	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+wo-Latn-SN	XOF	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+wo-SN	XOF	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+xh	!	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+xh-Latn-ZA	ZAR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+xh-ZA	ZAR	$|€|£|¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+xog	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+xog-Latn-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+xog-UG	UGX	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yav	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yav-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yav-Latn-CM	XAF	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yi	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yi-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yi-Hebr-001	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yo	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yo-BJ	XOF	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yo-Latn-NG	NGN	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yo-NG	NGN	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+yrl	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+yrl-BR	BRL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+yrl-CO	COP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+yrl-Latn-BR	BRL	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+yrl-VE	VES	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|AU$|R$|EGP	-
+yue	!	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+yue-CN	CNY	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+yue-HK	HKD	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+yue-Hans	!	US$|€|£|JP¥|CHF|₹|￥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+yue-Hans-CN	CNY	US$|€|£|JP¥|CHF|₹|￥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+yue-Hant	!	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+yue-Hant-HK	HKD	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zgh	!	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+zgh-MA	MAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+zgh-Tfng-MA	MAD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+zh	!	US$|€|£|JP¥|CHF|₹|¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hans	!	US$|€|£|JP¥|CHF|₹|¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hans-CN	CNY	US$|€|£|JP¥|CHF|₹|¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hans-MO	MOP	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hans-SG	SGD	US$|€|£|JP¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hant-HK	HKD	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hant-MO	MOP	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-Hant-TW	TWD	US$|€|£|¥|CHF|₹|CN¥|$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zh-MO	MOP	US$|€|£|¥|CHF|₹|CN¥|NT$|XXX|XAU|BTN|CA$|AU$|R$|EGP	-
+zu	!	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+zu-Latn-ZA	ZAR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
+zu-ZA	ZAR	$|€|£|JP¥|CHF|₹|CN¥|NT$|¤|XAU|BTN|CA$|A$|R$|EGP	-
