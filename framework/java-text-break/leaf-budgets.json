@@ -1,0 +1,14 @@
+{
+  "flint.java.text.breakiterator": {
+    "incremental_linked_bytes": 54341,
+    "template_instances": 165
+  },
+  "flint.java.text.characteriterator": {
+    "incremental_linked_bytes": 1664,
+    "template_instances": 35
+  },
+  "flint.java.text.stringcharacteriterator": {
+    "incremental_linked_bytes": 14543,
+    "template_instances": 42
+  }
+}

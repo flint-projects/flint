@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-16",
+ "deviation": "With the complete locale set registered (`flint.java.locale.all.registerAllLocales()`), `BreakIterator.getWordInstance` and `getLineInstance` throw `UnsupportedOperationException` for a Thai locale (language `th`), where Java returns its dictionary-based iterator. Without registration every locale, Thai included, gets java.base's rule-based iterators exactly as Java without the `jdk.localedata` module does; the character and sentence instances are Java's for every locale either way.",
+ "reason": "Java's Thai word and line iterators read a 308 KB word dictionary (`thai_dict`) through `DictionaryBasedBreakIterator`, which is not ported; answering with the rule-based iterator would silently give different boundaries for Thai text."
+}

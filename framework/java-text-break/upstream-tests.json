@@ -1,0 +1,94 @@
+{
+  "schema": "flint.upstream-tests/1",
+  "upstream": "openjdk@21.0.13",
+  "module": "java-text-break",
+  "test_packages": [
+    ":java-text-break"
+  ],
+  "classes": {
+    "java/text/BreakIterator/BreakIteratorTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Original Flint tests check the character, word, line and sentence boundaries (forward, backward, following, preceding, isBoundary, next(n)) of 47 texts against Temurin 21.0.13+9 goldens written by tools/GenBreakData.java.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/Bug4533872.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Supplementary characters: the golden texts include surrogate pairs, emoji ZWJ sequences, flags and modifiers, checked against Temurin for every instance.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/Bug4740757.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Hangul line breaking: the golden texts include Hangul syllables and jamo, checked against Temurin for the line instance.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/Bug4912404.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. equals(null) on Flint's iterators is D's opEquals with a null Object, which returns false.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/Bug4932583.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Termination over long and empty texts is exercised by the golden walks, each bounded by the text length.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/Bug6513074.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Line breaking of JIS X 0213 characters reads java.base's line data, which tools/GenBreakData.java copies unchanged and checks through the line goldens.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/Bug7104012.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. The golden walks call following, preceding and isBoundary at every offset of each text, including the ends.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/Bug8032446.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Unicode 7 characters: the rule data and the grapheme types are Temurin's, checked through the goldens.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/ExceptionTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Original Flint tests check the out-of-bounds IllegalArgumentException of following and isBoundary, with Java's messages.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/MirroredBreakIterator.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. A helper of BreakIteratorTest, which is plain GPL as well.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/BreakIterator/NewVSOld_th_TH.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Thai's dictionary-based word and line iterators are not ported (D-JDK-16): with the complete locale set registered, those factories throw UnsupportedOperationException for th, which the per-locale golden checks for 1,113 locales.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    },
+    "java/text/CharacterIterator/CharacterIteratorTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Original Flint tests check StringCharacterIterator's walk over UTF-16 code units, its subrange constructor, setIndex bounds and messages, clone, equals and hashCode.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-break/tests/breakiterator_test.d"
+      ]
+    }
+  }
+}

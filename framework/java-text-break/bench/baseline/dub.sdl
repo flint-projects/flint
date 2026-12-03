@@ -1,0 +1,7 @@
+name "probe-java-text-break-baseline"
+targetType "executable"
+sourcePaths "source"
+importPaths "source"
+targetPath "build"
+targetName "probe-java-text-break-baseline"
+dflags "-preview=dip1000"

@@ -1,0 +1,8 @@
+name "probe-java-text-break"
+targetType "executable"
+sourcePaths "source"
+importPaths "source"
+targetPath "build"
+targetName "probe-java-text-break"
+dflags "-preview=dip1000"
+dependency "flint:java-text-break" path="../../.."
