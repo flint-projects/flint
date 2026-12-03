@@ -33,6 +33,9 @@ module flint.java.nio.channels.internal.fileopen;
 
 import flint.java.nio.channels.filechannel : FileChannel;
 import flint.java.nio.channels.internal.filechannelimpl : FileChannelImpl, throwNull;
+import flint.java.nio.file.path : Path;
+import flint.java.nio.file.standardopenoption : StandardOpenOption;
+import flint.os.filechannel : ChannelOptions;
 
 @safe:
 
@@ -40,8 +43,8 @@ import flint.java.nio.channels.internal.filechannelimpl : FileChannelImpl, throw
 `FileChannel.open` (`UnixChannelFactory.newFileChannel` and `UnixFileSystemProvider.newFileChannel`): the options'
 flags, their defaults and checks, the open, and the JDK's exception for a failure.
 +/
-package(flint.java.nio.channels) FileChannel openFileChannel(imported!"flint.java.nio.file.path".Path path,
-        scope const(imported!"flint.java.nio.file.standardopenoption".StandardOpenOption)[] options, bool noFollowLinks)
+package(flint.java.nio.channels) FileChannel openFileChannel(Path path,
+        scope const(StandardOpenOption)[] options, bool noFollowLinks)
 {
     import flint.java.lang.runtimeexception : IllegalArgumentException;
     import flint.os.filechannel : openChannel;
@@ -58,9 +61,9 @@ package(flint.java.nio.channels) FileChannel openFileChannel(imported!"flint.jav
             flags.read = true;
     }
     if (flags.read && flags.append)
-        throw new IllegalArgumentException("READ + APPEND not allowed");
+        throwIllegal("READ + APPEND not allowed");
     if (flags.append && flags.truncateExisting)
-        throw new IllegalArgumentException("APPEND + TRUNCATE_EXISTING not allowed");
+        throwIllegal("APPEND + TRUNCATE_EXISTING not allowed");
     const file = path.toString();
     enum int mode666 = 6 * 64 + 6 * 8 + 6; // UnixFileModeAttribute.ALL_READWRITE
     const opened = openChannel(file, flags, mode666);
@@ -70,44 +73,17 @@ package(flint.java.nio.channels) FileChannel openFileChannel(imported!"flint.jav
 }
 
 // UnixChannelFactory.Flags.toFlags for the standard options (SPARSE is ignored).
-private imported!"flint.os.filechannel".ChannelOptions channelOptions(scope const(
-        imported!"flint.java.nio.file.standardopenoption".StandardOpenOption)[] options) pure nothrow @nogc
+private ChannelOptions channelOptions(scope const(StandardOpenOption)[] options) pure nothrow @nogc
 {
-    import flint.java.nio.file.standardopenoption : StandardOpenOption;
-    import flint.os.filechannel : ChannelOptions;
-
+    // ChannelOptions' field of each StandardOpenOption in declaration order; SPARSE (-1) is ignored.
+    static immutable byte[StandardOpenOption.max + 1] field = [0, 1, 2, 3, 4, 5, 7, -1, 8, 9];
     ChannelOptions flags;
-    foreach (option; options) final switch (option)
+    foreach (option; options)
     {
-    case StandardOpenOption.READ:
-        flags.read = true;
-        break;
-    case StandardOpenOption.WRITE:
-        flags.write = true;
-        break;
-    case StandardOpenOption.APPEND:
-        flags.append = true;
-        break;
-    case StandardOpenOption.TRUNCATE_EXISTING:
-        flags.truncateExisting = true;
-        break;
-    case StandardOpenOption.CREATE:
-        flags.create = true;
-        break;
-    case StandardOpenOption.CREATE_NEW:
-        flags.createNew = true;
-        break;
-    case StandardOpenOption.DELETE_ON_CLOSE:
-        flags.deleteOnClose = true;
-        break;
-    case StandardOpenOption.SPARSE:
-        break;
-    case StandardOpenOption.SYNC:
-        flags.sync = true;
-        break;
-    case StandardOpenOption.DSYNC:
-        flags.dataSync = true;
-        break;
+        const at = field[option];
+        static foreach (i; 0 .. ChannelOptions.tupleof.length)
+            if (at == i)
+                flags.tupleof[i] = true;
     }
     return flags;
 }
@@ -118,27 +94,36 @@ private noreturn throwOpenFailure(string file, int error, bool noFollow)
     import flint.java.io.ioexception : IOException;
     import flint.java.nio.file.accessdeniedexception : AccessDeniedException;
     import flint.java.nio.file.filealreadyexistsexception : FileAlreadyExistsException;
-    import flint.java.nio.file.filesystemexception : FileSystemException;
     import flint.java.nio.file.nosuchfileexception : NoSuchFileException;
     import flint.os.filechannel : ChannelFailure, channelFailure;
     import flint.os.file : fileErrorText;
 
     char[24] scratch;
     const reason = fileErrorText(error, scratch).idup;
-    final switch (channelFailure(error))
-    {
-    case ChannelFailure.accessDenied:
+    const failure = channelFailure(error);
+    if (failure == ChannelFailure.accessDenied)
         throw new AccessDeniedException(file, null, null);
-    case ChannelFailure.notFound:
+    if (failure == ChannelFailure.notFound)
         throw new NoSuchFileException(file, null, null);
-    case ChannelFailure.alreadyExists:
+    if (failure == ChannelFailure.alreadyExists)
         throw new FileAlreadyExistsException(file, null, null);
-    case ChannelFailure.loop:
-        if (noFollow)
-            throw new IOException(reason ~ " (NOFOLLOW_LINKS specified)");
-        throw new FileSystemException(file, null, reason ~ " or unable to access attributes of symbolic link");
-    case ChannelFailure.noMemory:
-    case ChannelFailure.other:
-        throw new FileSystemException(file, null, reason);
-    }
+    if (failure == ChannelFailure.loop && noFollow)
+        throw new IOException(reason ~ " (NOFOLLOW_LINKS specified)");
+    if (failure == ChannelFailure.loop)
+        throwFileSystem(file, reason ~ " or unable to access attributes of symbolic link");
+    throwFileSystem(file, reason);
+}
+
+pragma(inline, false) private noreturn throwFileSystem(string file, string reason)
+{
+    import flint.java.nio.file.filesystemexception : FileSystemException;
+
+    throw new FileSystemException(file, null, reason);
+}
+
+pragma(inline, false) private noreturn throwIllegal(string message)
+{
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
+
+    throw new IllegalArgumentException(message);
 }

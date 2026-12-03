@@ -32,10 +32,12 @@ instances import it, so programs that don't map files don't link it.
 +/
 module flint.java.nio.channels.internal.filemapping;
 
+import flint.java.io.ioexception : IOException;
 import flint.java.nio.channels.filechannel : FileChannel;
 import flint.java.nio.channels.internal.filechannelimpl : FileChannelImpl, NonReadable, NonWritable,
     check, require, throwLastError;
 import flint.java.nio.mappedbytebuffer : MappedByteBuffer, MappedMemory;
+import flint.os.filechannel : MapProtection, MappedRegion;
 
 @safe:
 
@@ -43,7 +45,7 @@ import flint.java.nio.mappedbytebuffer : MappedByteBuffer, MappedMemory;
 MappedByteBuffer mapChannel(FileChannelImpl channel, FileChannel.MapMode mode, long position, long size)
 {
     import flint.java.nio.mappedbytebuffer : newMappedByteBuffer;
-    import flint.os.filechannel : MapProtection, MappedRegion, resizeFile;
+    import flint.os.filechannel : resizeFile;
     import flint.os.file : fileLength;
 
     alias MapMode = FileChannel.MapMode;
@@ -58,10 +60,8 @@ MappedByteBuffer mapChannel(FileChannelImpl channel, FileChannel.MapMode mode, l
         const fileSize = check(fileLength(channel.descriptor), "Size failed");
         if (fileSize < position + size)
         {
-            import flint.java.io.ioexception : IOException;
-
             if (!channel.writable)
-                throw new IOException("Channel not open for writing - cannot extend file to required size");
+                throwIO("Channel not open for writing - cannot extend file to required size");
             require(resizeFile(channel.descriptor, position + size), "Truncation failed");
         }
         if (size == 0)
@@ -79,16 +79,16 @@ private void checkMap(FileChannelImpl channel, FileChannel.MapMode mode, long po
     import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     if (size > int.max)
-        throw new IllegalArgumentException("Size exceeds Integer.MAX_VALUE");
+        throwIllegal("Size exceeds Integer.MAX_VALUE");
     if (mode == FileChannel.MapMode.init)
         throw new NullPointerException("Mode is null");
     channel.ensureOpen();
     if (position < 0L)
-        throw new IllegalArgumentException("Negative position");
+        throwIllegal("Negative position");
     if (size < 0L)
-        throw new IllegalArgumentException("Negative size");
+        throwIllegal("Negative size");
     if (position + size < 0)
-        throw new IllegalArgumentException("Position + size overflow");
+        throwIllegal("Position + size overflow");
     if (mode != FileChannel.MapMode.READ_ONLY && !channel.writable)
         throw new NonWritable;
     if (!channel.readable)
@@ -97,11 +97,9 @@ private void checkMap(FileChannelImpl channel, FileChannel.MapMode mode, long po
 
 // nd.map, with the JDK's retry after a collection when the address space is exhausted. Returns the page position of
 // `position` in the mapping.
-private long mapRegion(int descriptor, imported!"flint.os.filechannel".MapProtection protection,
-        long position, size_t size, out imported!"flint.os.filechannel".MappedRegion region)
+private long mapRegion(int descriptor, MapProtection protection, long position, size_t size, out MappedRegion region)
 {
     import core.memory : GC;
-    import flint.java.io.ioexception : IOException;
     import flint.os.filechannel : ChannelFailure, channelFailure, mapFile;
 
     auto mapped = mapFile(descriptor, protection, position, size, region);
@@ -110,7 +108,7 @@ private long mapRegion(int descriptor, imported!"flint.os.filechannel".MapProtec
         GC.collect();
         mapped = mapFile(descriptor, protection, position, size, region);
         if (mapped.failed && channelFailure(mapped.error) == ChannelFailure.noMemory)
-            throw new IOException("Map failed"); // Java's cause, OutOfMemoryError("Map failed"), is not ported
+            throwIO("Map failed"); // Java's cause, OutOfMemoryError("Map failed"), is not ported
     }
     if (mapped.failed)
         throwLastError(mapped.error, "Map failed");
@@ -123,9 +121,9 @@ The mapping behind the buffers `map` returns (`FileChannelImpl.Unmapper` and the
 +/
 private final class ChannelMapping : MappedMemory
 {
-    private imported!"flint.os.filechannel".MappedRegion region_;
+    private MappedRegion region_;
 
-    this(imported!"flint.os.filechannel".MappedRegion region) pure nothrow @nogc
+    this(MappedRegion region) pure nothrow @nogc
     {
         region_ = region;
     }
@@ -147,7 +145,6 @@ private final class ChannelMapping : MappedMemory
 
     void force(size_t offset, size_t length)
     {
-        import flint.java.io.ioexception : IOException;
         import flint.java.io.uncheckedioexception : UncheckedIOException;
         import flint.os.file : fileErrorText;
 
@@ -155,11 +152,28 @@ private final class ChannelMapping : MappedMemory
         if (!synced.failed)
             return;
         char[24] scratch;
-        throw new UncheckedIOException(new IOException(fileErrorText(synced.error, scratch).idup));
+        throw new UncheckedIOException(ioFailure(fileErrorText(synced.error, scratch).idup));
     }
 
     void pin() pure nothrow @nogc
     {
         region_.pin();
     }
+}
+
+pragma(inline, false) private noreturn throwIllegal(string message)
+{
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
+
+    throw new IllegalArgumentException(message);
+}
+
+pragma(inline, false) private noreturn throwIO(string message)
+{
+    throw ioFailure(message);
+}
+
+private IOException ioFailure(string message) pure nothrow
+{
+    return new IOException(message);
 }
