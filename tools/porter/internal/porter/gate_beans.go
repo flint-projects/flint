@@ -181,6 +181,9 @@ func DeriveBean(item *BeanItem, u *Universe, baseOverloads [][]string, baseMembe
 		if err != nil {
 			return nil, err
 		}
+		if attrs, ok := plan.Methods[ctorSignature(ctor)]; ok {
+			text = withCtorAttributes(text, attrs) // the port plan's attributes, as skeleton mode reads them
+		}
 		body = append(body, text)
 		d.setRow(typeID+"#"+sig, RowStatus{status, rules})
 	}

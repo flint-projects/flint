@@ -594,16 +594,21 @@ func (p *Porter) Render(items []*Item, derived map[string]*Derived) (Files, erro
 			}
 			regions[item.Type] = region
 		}
-		for _, item := range group {
-			imports := derived[item.Type].Imports
-			for _, k := range imports.Keys {
-				used.Set(k, imports.M[k])
-			}
-		}
 		for _, k := range keys {
 			texts = append(texts, regions[k])
 		}
 		typesText := strings.Join(texts, "\n")
+		// Only names the code uses: a member left pending (or stripped) resolved its types too, but its
+		// `// port:pending` line needs no import.
+		named := codeIdentifiers(typesText)
+		for _, item := range group {
+			imports := derived[item.Type].Imports
+			for _, k := range imports.Keys {
+				if named[k] {
+					used.Set(k, imports.M[k])
+				}
+			}
+		}
 		module := group[0].Module
 		if isFile(place.Path) {
 			existing := p.Repo.Text(place.Path)
