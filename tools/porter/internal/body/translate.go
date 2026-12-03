@@ -22,6 +22,8 @@ type Member struct {
 	Static  bool
 	Ctor    bool
 	This    string // the class's type id
+	// Synchronized is a `synchronized` method: its body runs holding the object's monitor (B27).
+	Synchronized bool
 }
 
 // Result is a translated body.
@@ -75,7 +77,12 @@ type translator struct {
 	adapted  map[string]bool
 	loops    int
 	receiver bool
-	breaks   int // switch nesting, where a bare break leaves the switch
+	stmt     stmtState
+	noHoist  bool
+	cond     int // depth of conditionally evaluated operands (&&, ||, ?:)
+	chained  int
+	nonNull  map[string]bool // D locals known non-null (a binding after if (!(x instanceof T t)) return ...)
+	breaks   int             // switch nesting, where a bare break leaves the switch
 }
 
 // Translate translates one body. A *Refusal names the first form without a rule.
@@ -90,7 +97,7 @@ func Translate(env Env, ast *Node, m Member) (res *Result, err error) {
 		}
 	}()
 	t := &translator{env: env, member: m, depth: 0, rules: map[string]bool{}, attrs: All, refs: map[string]bool{},
-		used: map[string]bool{}, adapted: map[string]bool{}}
+		used: map[string]bool{}, adapted: map[string]bool{}, nonNull: map[string]bool{}}
 	t.push()
 	for _, p := range m.Params {
 		t.scopes[0][p.Name] = &local{d: p.D, t: p.Type, java: p.Name}
@@ -99,7 +106,21 @@ func Translate(env Env, ast *Node, m Member) (res *Result, err error) {
 	if ast == nil || (ast.K != "block" && ast.K != "constructor_body") {
 		refuse("body", "no block")
 	}
+	if m.Synchronized {
+		if m.Static {
+			refuse("static synchronized method", "")
+		}
+		t.use(B27)
+		t.attrs.Pure, t.attrs.Nothrow = false, false
+		t.emit("synchronized (this)")
+		t.emit("{")
+		t.depth++
+	}
 	t.block(ast, false)
+	if m.Synchronized {
+		t.depth--
+		t.emit("}")
+	}
 	res = &Result{Lines: t.lines, Attrs: t.attrs, Receiver: t.receiver}
 	for r := range t.rules {
 		res.Rules = append(res.Rules, r)
@@ -177,7 +198,43 @@ func (t *translator) nested(n *Node) {
 	t.depth--
 }
 
+// stmtState is what B22 needs of the statement being translated: whether a null check may move in front of it,
+// whether anything with an effect was already evaluated, and the checks to write first.
+type stmtState struct {
+	hoist   bool
+	effects bool
+	// pre are what goes before the statement, in Java's evaluation order: B22 null checks ("?" and the reference)
+	// and declarations (B25 bindings, B29 receivers)
+	pre []string
+}
+
+// hoistable kinds evaluate their expressions once, before anything else in the statement runs.
+var hoistable = map[string]bool{"return_statement": true, "local_variable_declaration": true,
+	"expression_statement": true, "throw_statement": true, "if_statement": true, "switch_expression": true,
+	"synchronized_statement": true}
+
 func (t *translator) statement(n *Node) {
+	saved := t.stmt
+	t.stmt = stmtState{hoist: hoistable[n.K] && !t.noHoist}
+	t.noHoist = false
+	mark, depth := len(t.lines), t.depth
+	t.statementBody(n)
+	if len(t.stmt.pre) > 0 {
+		var lines []string
+		for _, p := range t.stmt.pre {
+			if ref, ok := strings.CutPrefix(p, "?"); ok {
+				lines = append(lines, strings.Repeat("    ", depth)+"if ("+ref+" is null)",
+					strings.Repeat("    ", depth+1)+t.nullThrow()+";")
+			} else {
+				lines = append(lines, strings.Repeat("    ", depth)+p)
+			}
+		}
+		t.lines = append(t.lines[:mark], append(lines, t.lines[mark:]...)...)
+	}
+	t.stmt = saved
+}
+
+func (t *translator) statementBody(n *Node) {
 	switch n.K {
 	case "block":
 		t.block(n, true)
@@ -204,13 +261,15 @@ func (t *translator) statement(n *Node) {
 		if t.nullGuard(n) {
 			return
 		}
+		defer t.bindingGuard(n)
 		t.use(B7)
 		t.emit("if (" + t.condition(n.Field("condition")) + ")")
 		t.nested(n.Field("consequence"))
 		if alt := n.Field("alternative"); alt != nil {
 			if alt.K == "if_statement" {
-				// else if: D lays it out on one line as Java does
+				// else if: D lays it out on one line as Java does, so no null check can go before it
 				before := len(t.lines)
+				t.noHoist = true
 				t.statement(alt)
 				if len(t.lines) > before { // a dropped R26 guard leaves no else branch
 					first := strings.TrimLeft(t.lines[before], " ")
@@ -258,6 +317,12 @@ func (t *translator) statement(n *Node) {
 		t.emit("continue;")
 	case "throw_statement":
 		t.throw(n.Kids()[0])
+	case "explicit_constructor_invocation":
+		t.delegation(n)
+	case "synchronized_statement":
+		t.synchronizedStatement(n)
+	case "try_statement":
+		t.tryStatement(n)
 	case "assert_statement":
 		t.use(B16) // Java's assertions are off unless the JVM runs with -ea
 	case "switch_expression":
@@ -290,12 +355,13 @@ func (t *translator) condition(n *Node) string {
 // declare names a new local, refusing a D shadowing conflict.
 func (t *translator) declare(java string, jt JType) *local {
 	d := dName(java)
-	for _, scope := range t.scopes {
-		for _, l := range scope {
-			if l.d == d {
-				refuse("local shadowing", "%s shadows a visible local (D forbids it)", java)
-			}
-		}
+	if t.lookup(java) != nil {
+		refuse("local shadowing", "%s shadows a visible local (D forbids it)", java)
+	}
+	// Java forbids shadowing a local, so a D clash comes from a renamed parameter (R11's `other`, R19): take a
+	// trailing underscore until the name is free
+	for t.visibleD(d) {
+		d += "_"
 	}
 	t.used[d] = true
 	l := &local{d: d, t: jt, java: java}
@@ -540,6 +606,15 @@ func (t *translator) throw(e *Node) {
 	t.use(B11)
 	t.attrs.Nothrow = false
 	t.attrs.NoGC = false
+	if e.K == "identifier" && t.lookup(e.Text()) != nil {
+		// rethrowing a caught exception (B28)
+		l := t.lookup(e.Text())
+		if l.t.Kind != Ref {
+			refuse("throw", "of %s", l.t)
+		}
+		t.emit("throw " + l.d + ";")
+		return
+	}
 	if e.K != "object_creation_expression" {
 		refuse("throw", "of a %s, not a new Throwable", e.K)
 	}
@@ -697,4 +772,142 @@ func noEffect(a *Node) bool {
 	name := a.Field("name")
 	return (a.K == "annotation" || a.K == "marker_annotation") && name != nil &&
 		(name.Text() == "SuppressWarnings" || name.Text() == "java.lang.SuppressWarnings")
+}
+
+// delegation is B23: a constructor's this(...) or super(...), resolved among the class's own constructors or the
+// base's mapped ones. A Throwable's base takes R8's file and line after Java's arguments.
+func (t *translator) delegation(n *Node) {
+	if !t.member.Ctor || n.Field("object") != nil || n.Field("type_arguments") != nil {
+		refuse("explicit constructor invocation", "%s", n.Text())
+	}
+	self := n.Field("constructor").K == "this"
+	callees, complete, err := t.env.Delegations(self)
+	must(err)
+	args := t.args(n)
+	c := t.choose(n.Field("constructor").K, callees, args)
+	if c.Unmapped != "" {
+		refuse("unmapped constructor", "%s", c.Unmapped)
+	}
+	t.use(B23)
+	if c.Member != "" {
+		t.refs[c.Member] = true
+	}
+	t.attrs = t.attrs.Meet(c.Attrs)
+	texts := make([]string, len(args))
+	for i, a := range args {
+		texts[i] = t.coerce(a, c.Params[i], "argument")
+	}
+	if complete != nil {
+		texts, err = complete(texts)
+		must(err)
+	}
+	t.stmt.effects = true
+	t.emit(n.Field("constructor").K + "(" + strings.Join(texts, ", ") + ");")
+}
+
+// bindingGuard marks a pattern binding non-null after `if (!(x instanceof T t)) <jump>` without an else.
+func (t *translator) bindingGuard(n *Node) {
+	if n.Field("alternative") != nil || !jumps(n.Field("consequence")) {
+		return
+	}
+	cond := n.Field("condition")
+	for cond.K == "parenthesized_expression" {
+		cond = cond.Kids()[0]
+	}
+	if cond.K != "unary_expression" || cond.Field("operator").K != "!" {
+		return
+	}
+	inner := cond.Field("operand")
+	for inner.K == "parenthesized_expression" {
+		inner = inner.Kids()[0]
+	}
+	if inner.K == "instanceof_expression" && inner.Field("name") != nil {
+		if l := t.lookup(inner.Field("name").Text()); l != nil {
+			t.nonNull[l.d] = true
+		}
+	}
+}
+
+func (t *translator) visibleD(d string) bool {
+	for _, scope := range t.scopes {
+		for _, l := range scope {
+			if l.d == d {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// synchronizedStatement is B27: Java's `synchronized (x) { ... }` is D's `synchronized (x)` on the object's monitor,
+// as the JDK hand ports write it (ExecutionException, DatagramPacket, ExecutorService). The lock is `this` or a
+// class reference variable, which gets B22's null check first. Monitors are not pure and may throw.
+func (t *translator) synchronizedStatement(n *Node) {
+	lock := firstKind(n, "parenthesized_expression").Kids()[0]
+	var text string
+	switch {
+	case lock.K == "this" && !t.member.Static:
+		text = "this"
+	case t.variable(lock):
+		e := t.expr(lock)
+		if e.t.Kind != Ref {
+			refuse("synchronized", "on %s", e.t)
+		}
+		if !t.env.ValueType(e.t.Name) && !t.nonNull[e.text] {
+			t.stmt.pre = append(t.stmt.pre, "?"+e.text)
+		}
+		text = e.text
+	default:
+		refuse("synchronized", "on %s", lock.Text())
+	}
+	t.use(B27)
+	t.attrs.Pure, t.attrs.Nothrow = false, false
+	t.emit("synchronized (" + text + ")")
+	t.block(n.Field("body"), true)
+}
+
+// tryStatement is B28: try, catch and finally as D writes them. A catch names one mapped Throwable class (no
+// multi-catch, no Error or Throwable, whose D counterparts skip cleanup); a finally block may not jump out, which D
+// forbids. try-with-resources is a separate form.
+func (t *translator) tryStatement(n *Node) {
+	t.use(B28)
+	t.emit("try")
+	t.block(n.Field("body"), true)
+	for _, c := range n.Kids() {
+		switch c.K {
+		case "catch_clause":
+			param := firstKind(c, "catch_formal_parameter")
+			types := firstKind(param, "catch_type").Kids()
+			if len(types) != 1 {
+				refuse("multi-catch", "")
+			}
+			name := types[0].Text()
+			if name == "Throwable" || name == "Error" {
+				refuse("catch", "of %s", name)
+			}
+			jt, err := t.env.Type(name)
+			must(err)
+			d := "Exception"
+			if name != "Exception" {
+				d, err = t.env.D(jt)
+				must(err)
+			}
+			t.push()
+			l := t.declare(param.Field("name").Text(), jt)
+			t.emit("catch (" + d + " " + l.d + ")")
+			t.block(c.Field("body"), true)
+			t.pop()
+		case "finally_clause":
+			body := firstKind(c, "block")
+			body.Walk(func(x *Node) bool {
+				switch x.K {
+				case "return_statement", "break_statement", "continue_statement", "throw_statement":
+					refuse("a jump in finally", "")
+				}
+				return true
+			})
+			t.emit("finally")
+			t.block(body, true)
+		}
+	}
 }

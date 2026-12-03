@@ -19,12 +19,20 @@ const (
 	B11 = "B11" // throw new X(...) of a mapped Throwable constructor
 	B12 = "B12" // calls to sibling members and mapped methods of other types (Java overload resolution)
 	B13 = "B13" // shifts: the distance is masked to 5 (int) or 6 (long) bits, as Java does
-	B14 = "B14" // primitive casts; floating to integral (Java saturates, JLS 5.1.3) is refused until Flint has a helper
+	B14 = "B14" // primitive casts; floating to integral saturates through flint.java.internal.primitives (JLS 5.1.3)
 	B15 = "B15" // switch statements on integral values, with Java fall-through made explicit
 	B16 = "B16" // assert: Java runs without -ea, so an assert statement translates to nothing
 	B17 = "B17" // bitwise and boolean logical operators (&, |, ^, ~)
 	B18 = "B18" // Objects.requireNonNull and explicit null checks of reference parameters (R8)
 	B19 = "B19" // string concatenation of strings and string literals (~)
-	B20 = "B20" // integer / and % by a variable: refused until Flint has a helper (ArithmeticException, MIN / -1)
+	B20 = "B20" // integer / and % by a variable: flint.java.internal.division (ArithmeticException, MIN / -1)
+	B22 = "B22" // calls through a class reference: R8's null check before the statement, via the shared helper
+	B23 = "B23" // a constructor's this(...) and super(...), with R8's file and line for a Throwable's base
+	B24 = "B24" // String.length() in UTF-16 units through flint.java.internal.utf16 (R14; R26 for a null receiver)
+	B25 = "B25" // instanceof on a class reference variable: D's dynamic cast; a pattern binding is declared first
+	B26 = "B26" // a field of another object of the class (other.x), with B22's null check unless it is known non-null
+	B27 = "B27" // synchronized (this or a class reference) as D's synchronized on the object's monitor
+	B28 = "B28" // try, catch of one mapped exception class, finally without jumps; rethrow of a caught exception
+	B29 = "B29" // a call on a call's result: the receiver call moves first into a local, with B22's check
 	B21 = "B21" // String.isEmpty() and String.equals(String) on a String variable (R26 for a null receiver)
 )

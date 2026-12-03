@@ -78,6 +78,21 @@ public class Sample {
         return s.isEmpty() || s.equals("x");
     }
 
+    static int hash(Object o, int k) {
+        int n = o.hashCode();
+        return n + k;
+    }
+
+    static boolean either(boolean b, Object o) {
+        return b && o.hashCode() == 1;
+    }
+
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Sample other)) return false;
+        return count == other.count;
+    }
+
     static void check(String s, Object o) {
         if (s == null) throw new NullPointerException("s");
         assert o != null;

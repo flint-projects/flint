@@ -74,10 +74,11 @@ type BodyTranslator struct {
 	refused map[string]string
 	// the oracle's state: what each translated body needs to be called, the replays written beside the types, and
 	// the bodies whose replay passed on DMD and LDC
-	info   map[string]*oracleInfo
-	replay map[string]*replayText
-	passed map[string]bool
-	verify bool
+	info    map[string]*oracleInfo
+	classes map[string]*classInfo
+	replay  map[string]*replayText
+	passed  map[string]bool
+	verify  bool
 	// Outcome is every body's result in the last derivation of its type: "" when translated, else the refusal.
 	outcomeMu sync.Mutex
 	Outcome   map[string]string
@@ -95,7 +96,7 @@ type bodyFile struct {
 // NewBodyTranslator wraps a helper binary that has the --bodies mode.
 func NewBodyTranslator(helper string) *BodyTranslator {
 	return &BodyTranslator{Helper: helper, files: map[string]*bodyFile{}, refused: map[string]string{},
-		info: map[string]*oracleInfo{}, replay: map[string]*replayText{}, passed: map[string]bool{},
+		info: map[string]*oracleInfo{}, classes: map[string]*classInfo{}, replay: map[string]*replayText{}, passed: map[string]bool{},
 		Outcome: map[string]string{}, Shape: map[string]string{},
 		Forms: map[string][]string{}}
 }
@@ -133,8 +134,9 @@ func (b *BodyTranslator) file(path string) (*body.File, error) {
 // Refuse keeps a body pending from now on (the compile check rejected it).
 func (b *BodyTranslator) Refuse(element, reason string) {
 	b.mu.Lock()
-	defer b.mu.Unlock()
 	b.refused[element] = reason
+	b.mu.Unlock()
+	b.invalidate(element)
 }
 
 func (b *BodyTranslator) refusal(element string) (string, bool) {
@@ -393,15 +395,49 @@ func (e *typeEnv) Methods(typeID, name string, static bool) ([]*body.Callee, err
 		}
 		return out, nil
 	}
-	entry, ok := e.u.Types[typeID]
-	if !ok {
+	if _, ok := e.u.Types[typeID]; !ok {
 		return nil, body.Refuse("unpinned type", "%s", typeID)
 	}
 	var out []*body.Callee
-	for _, m := range entry.T.Members {
-		if m.Kind != "method" || m.Name != name || has(m.Modifiers, "static") != static {
-			continue
+	seen := map[string]bool{}
+	for _, owner := range e.supertypes(typeID, static) {
+		entry := e.u.Types[owner]
+		for _, m := range entry.T.Members {
+			if m.Kind != "method" || m.Name != name || has(m.Modifiers, "static") != static || seen[str(m.Signature)] {
+				continue
+			}
+			seen[str(m.Signature)] = true
+			out = append(out, e.callee(entry, owner, m, static))
 		}
+	}
+	if len(out) == 0 {
+		return nil, body.Refuse("unknown method", "%s.%s", typeID, name)
+	}
+	return out, nil
+}
+
+// supertypes is a type and, for instance members, every pinned supertype, nearest first.
+func (e *typeEnv) supertypes(typeID string, static bool) []string {
+	out := []string{typeID}
+	if static {
+		return out
+	}
+	seen := map[string]bool{typeID: true}
+	for i := 0; i < len(out); i++ {
+		for _, ext := range e.u.Types[out[i]].T.Extends {
+			id, _, _ := strings.Cut(ext, "<")
+			if _, ok := e.u.Types[id]; ok && !seen[id] {
+				seen[id] = true
+				out = append(out, id)
+			}
+		}
+	}
+	return out
+}
+
+// callee is one manifest method of owner as the translator sees it: typed, and spelled in D when it is mapped.
+func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool) *body.Callee {
+	{
 		c := &body.Callee{Static: static}
 		if len(m.TypeParameters) > 0 {
 			c.Unmapped = "a generic callee"
@@ -430,14 +466,22 @@ func (e *typeEnv) Methods(typeID, name string, static bool) ([]*body.Callee, err
 			if err != nil {
 				c.Unmapped = err.Error()
 			}
+			if !static {
+				spelled = lastPart(spelled) // called through the receiver
+			}
 			c.D = spelled
 		}
-		out = append(out, c)
+		return c
 	}
-	if len(out) == 0 {
-		return nil, body.Refuse("unknown method", "%s.%s", typeID, name)
-	}
-	return out, nil
+}
+
+func (e *typeEnv) ValueType(typeID string) bool {
+	plan := e.u.Plans[typeID]
+	return plan != nil && structured[plan.kind()]
+}
+
+func (e *typeEnv) NullCheck() (string, string) {
+	return "flint.java.internal.nullcheck", "throwNullPointerException"
 }
 
 func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
@@ -552,6 +596,18 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 		}
 		env.siblings[m.Name] = append(env.siblings[m.Name], s)
 	}
+	for _, c := range ctx.decl.Constructors {
+		s := &sibling{method: c, ctor: true, element: ctx.typeID + "#" + ctorSignature(c), returns: body.TVoid}
+		for _, p := range c.Parameters {
+			if s.err != nil {
+				break
+			}
+			var pt body.JType
+			pt, s.err = env.Type(p.TypeText())
+			s.params = append(s.params, pt)
+		}
+		env.siblings["<init>"] = append(env.siblings["<init>"], s)
+	}
 	for el := range declared {
 		env.available[el] = true
 	}
@@ -590,9 +646,15 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 			params := make([]body.Param, len(c.params))
 			for i, p := range c.method.Parameters {
 				params[i] = body.Param{Name: p.Name, D: DName(p.Name), Type: c.params[i]}
+				if !c.ctor && Signature(c.method) == "equals(Object)" {
+					params[i].D = "other" // R11's declaration names it
+				}
 			}
 			res, err := body.Translate(env, ast, body.Member{Params: params, Returns: c.returns, Static: c.static,
-				Ctor: c.ctor, This: ctx.typeID})
+				Ctor: c.ctor, This: ctx.typeID, Synchronized: has(c.method.Modifiers, "synchronized")})
+			if err == nil && c.ctor && ctx.throwable && !hasRule(res.Rules, body.B23) {
+				err = body.Refuse("Throwable constructor without this(...) or super(...)", "R8's file and line")
+			}
 			if err == nil {
 				for _, ref := range res.Refs {
 					if !env.available[ref] {
@@ -698,6 +760,11 @@ func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]strin
 		return nil
 	}
 	typed := func(s *sibling, m *Callable, returns string) {
+		if !s.ctor && Signature(m) == "equals(Object)" {
+			// R11: `bool equals(Object other)` takes D's Object, not R23's Any
+			s.returns, s.params = body.TBoolean, []body.JType{{Kind: body.Ref, Name: "java.lang.Object"}}
+			return
+		}
 		if returns != "" && returns != "void" {
 			s.err = plain(returns, nullableDecl(m.Annotations, str(m.Type)))
 			if s.err == nil {
@@ -740,18 +807,23 @@ func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]strin
 		typed(s, m, str(m.Type)+str(m.Dimensions))
 		candidates = append(candidates, s)
 	}
-	if !computed && !ctx.throwable && !Throwable(ctx.u, ctx.typeID) {
-		// a Throwable's constructors pass R8's file and line on; the mechanical rules already write those
-		for _, c := range ctx.decl.Constructors {
-			text, element, err := deriveConstructor(c, &probe, names, computed)
-			if err != nil || !text.pending {
-				continue
-			}
-			s := &sibling{method: c, ctor: true, element: element, returns: body.TVoid}
-			typed(s, c, "")
-			candidates = append(candidates, s)
+	for _, c := range ctx.decl.Constructors {
+		text, element, err := deriveConstructor(c, &probe, names, computed)
+		if err != nil {
+			continue
 		}
+		if !text.pending {
+			declared[element] = true
+			continue
+		}
+		if computed {
+			continue // field initializers and initializer blocks run in Java's constructors: no rule writes them yet
+		}
+		s := &sibling{method: c, ctor: true, element: element, returns: body.TVoid}
+		typed(s, c, "")
+		candidates = append(candidates, s)
 	}
+	b.noteClass(ctx, env)
 	ctx.scope.Used = saved
 	if len(candidates) == 0 {
 		return nil
@@ -866,4 +938,53 @@ func (b *BodyTranslator) noteShape(s *sibling) {
 	b.outcomeMu.Lock()
 	b.Shape[s.element] = shape
 	b.outcomeMu.Unlock()
+}
+
+func hasRule(rules []string, rule string) bool {
+	for _, r := range rules {
+		if r == rule {
+			return true
+		}
+	}
+	return false
+}
+
+func (e *typeEnv) Delegations(self bool) ([]*body.Callee, func([]string) ([]string, error), error) {
+	var complete func([]string) ([]string, error)
+	if self {
+		var out []*body.Callee
+		for _, s := range e.siblings["<init>"] {
+			if s.err != nil {
+				return nil, nil, s.err
+			}
+			out = append(out, &body.Callee{D: "this", Params: s.params, Returns: body.TVoid, Ctor: true,
+				Member: s.element, Attrs: e.attrs[s.element]})
+		}
+		if e.ctx.throwable {
+			complete = func(args []string) ([]string, error) { return append(args, "file", "line"), nil }
+		}
+		return out, complete, nil
+	}
+	base := ParentOf(e.u, e.ctx.typeID)
+	if base == "" {
+		return []*body.Callee{{D: "super", Returns: body.TVoid, Ctor: true, Attrs: body.All}}, nil, nil
+	}
+	callees, err := e.Constructors(base)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, c := range callees {
+		c.D = "super"
+	}
+	if e.ctx.throwable {
+		overloads := e.ctx.baseOverloads
+		complete = func(args []string) ([]string, error) {
+			out, err := SuperArguments(args, overloads)
+			if err != nil {
+				return nil, body.Refuse("super(...) of a Throwable", "%s", err.Error())
+			}
+			return out, nil
+		}
+	}
+	return callees, complete, nil
 }

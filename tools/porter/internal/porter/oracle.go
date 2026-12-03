@@ -34,6 +34,122 @@ type oracleInfo struct {
 	params                        []body.JType
 	returns                       body.JType
 	digest                        string
+	// set per oracle round: the constructor that makes a receiver, or a constructor body's observers
+	maker     *classMember
+	observers []*classMember
+}
+
+// classMember is a constructor or a zero-argument observer of a type, as the oracle can call it.
+type classMember struct {
+	element, name, dName string
+	params               []body.JType
+	returns              body.JType
+}
+
+// classInfo is what the oracle needs of a type to make objects and look at them.
+type classInfo struct {
+	abstract, noCtors bool
+	ctors, observers  []*classMember
+}
+
+// noteClass records a type's constructors and observers whose types the oracle can sample and compare.
+func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
+	info := &classInfo{abstract: has(ctx.decl.Modifiers, "abstract") || ctx.javaInterface,
+		noCtors: len(ctx.decl.Constructors) == 0}
+	typed := func(params []Param) ([]body.JType, bool) {
+		var out []body.JType
+		for _, p := range params {
+			if p.Variadic {
+				return nil, false
+			}
+			t, err := env.Type(p.TypeText())
+			if err != nil || !body.Sampleable(t) {
+				return nil, false
+			}
+			out = append(out, t)
+		}
+		return out, true
+	}
+	for _, c := range ctx.decl.Constructors {
+		if str(c.TypeParameters) != "" {
+			continue
+		}
+		if params, ok := typed(c.Parameters); ok {
+			info.ctors = append(info.ctors, &classMember{element: ctx.typeID + "#" + ctorSignature(c), name: "<init>",
+				params: params})
+		}
+	}
+	if info.noCtors {
+		info.ctors = append(info.ctors, &classMember{element: ctx.typeID + "#<init>()", name: "<init>"})
+	}
+	for _, m := range ctx.decl.Methods {
+		if has(m.Modifiers, "static") || len(m.Parameters) > 0 || str(m.TypeParameters) != "" ||
+			has(m.Modifiers, "native") {
+			continue
+		}
+		if _, isObject := javaObject[Signature(m)]; isObject {
+			continue
+		}
+		t, err := env.Type(str(m.Type) + str(m.Dimensions))
+		if err != nil || (t.Kind != body.Prim && t.Kind != body.Str) {
+			continue
+		}
+		info.observers = append(info.observers, &classMember{element: ctx.typeID + "#" + Signature(m), name: m.Name,
+			dName: DName(m.Name), returns: t})
+	}
+	b.mu.Lock()
+	b.classes[ctx.typeID] = info
+	b.mu.Unlock()
+}
+
+// declared is the set of a derived type's elements its D text declares.
+func declared(d *Derived) map[string]bool {
+	out := map[string]bool{}
+	for _, el := range d.RowKeys {
+		if !d.IsBody(el) {
+			out[el] = true
+		}
+	}
+	return out
+}
+
+// plan sets a body's receiver constructor or observers for this round; "" when it has an oracle, else why not.
+func (b *BodyTranslator) plan(info *oracleInfo, d *Derived) string {
+	b.mu.Lock()
+	class := b.classes[info.typeID]
+	b.mu.Unlock()
+	info.maker, info.observers = nil, nil
+	if why := oracleable(info); why != "" {
+		return why
+	}
+	if !info.ctor && (info.static || !info.receiver) {
+		return ""
+	}
+	if class == nil || class.abstract {
+		return "an abstract class's body that reads its object"
+	}
+	if d == nil {
+		return "the type is not emitted"
+	}
+	have := declared(d)
+	if info.ctor {
+		for _, o := range class.observers {
+			if have[o.element] && o.element != info.element {
+				info.observers = append(info.observers, o)
+			}
+		}
+		return ""
+	}
+	for _, c := range class.ctors {
+		usable := have[c.element] || (class.noCtors && !strings.Contains(d.Text, "@disable this();"))
+		if usable && (info.maker == nil || len(c.params) > len(info.maker.params)) {
+			info.maker = c
+		}
+	}
+	if info.maker == nil {
+		return "no declared constructor with sampleable parameters to make the receiver"
+	}
+	return ""
 }
 
 type replayText struct {
@@ -80,11 +196,7 @@ func (b *BodyTranslator) replays(ctx *context) string {
 // oracleable is "" when the oracle can sample and compare a body, else why not.
 func oracleable(i *oracleInfo) string {
 	switch {
-	case i.ctor:
-		return "a constructor"
-	case !i.static && i.receiver:
-		return "an instance body that reads its object"
-	case !body.Comparable(i.returns):
+	case !i.ctor && !body.Comparable(i.returns):
 		return "a result of type " + i.returns.String()
 	}
 	for _, p := range i.params {
@@ -93,6 +205,21 @@ func oracleable(i *oracleInfo) string {
 		}
 	}
 	return ""
+}
+
+func (i *oracleInfo) makerElement() string {
+	if i.maker == nil {
+		return ""
+	}
+	return i.maker.element
+}
+
+func (i *oracleInfo) observerNames() []string {
+	var out []string
+	for _, o := range i.observers {
+		out = append(out, o.name)
+	}
+	return out
 }
 
 func (p *Porter) goldenPath(root string, i *oracleInfo) string {
@@ -153,7 +280,7 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 			changed = true
 			continue
 		}
-		if why := oracleable(info); why != "" {
+		if why := b.plan(info, result.Derived[info.typeID]); why != "" {
 			b.Refuse(el, "no oracle: "+why)
 			changed = true
 			continue
@@ -167,12 +294,20 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 			if g == nil {
 				continue // refused while recording
 			}
-			call := info.dClass + "." + info.dMember
-			prefix := ""
-			if !info.static {
+			target := body.ReplayTarget{Call: info.dClass + "." + info.dMember}
+			switch {
+			case info.ctor:
+				target = body.ReplayTarget{New: info.dClass}
+				for _, o := range info.observers {
+					target.Observers = append(target.Observers, o.dName)
+					target.ObserverTypes = append(target.ObserverTypes, o.returns)
+				}
+			case info.maker != nil:
+				target = body.ReplayTarget{Call: info.dMember, New: info.dClass, CtorParams: info.maker.params}
+			case !info.static:
 				// a non-virtual call: LDC leaves an abstract class's vtable empty
-				call = "self." + info.dClass + "." + info.dMember
-				prefix = "    auto storage = new void[__traits(classInstanceSize, " + info.dClass + ")];\n" +
+				target.Call = "self." + info.dClass + "." + info.dMember
+				target.Setup = "    auto storage = new void[__traits(classInstanceSize, " + info.dClass + ")];\n" +
 					"    storage[] = __traits(initSymbol, " + info.dClass + ")[];\n" +
 					"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
 			}
@@ -185,7 +320,7 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 				imports = append(imports, [2]string{lastPart(row.DName()), row.DName()})
 				return lastPart(row.DName()), nil
 			}
-			text, err := body.DReplay(info.element, call, prefix, info.params, info.returns, g.Cases, exception)
+			text, err := body.DReplay(info.element, target, info.params, info.returns, g.Cases, exception)
 			if err != nil {
 				b.Refuse(info.element, "no oracle: "+err.Error())
 				changed = true
@@ -288,7 +423,8 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 			}
 			files[path] = g
 		}
-		if old := g.Bodies[info.element]; old != nil && old.Source == info.digest {
+		if old := g.Bodies[info.element]; old != nil && old.Source == info.digest && old.Ctor == info.makerElement() &&
+			strings.Join(old.Observers, ",") == strings.Join(info.observerNames(), ",") {
 			out[info.element] = old
 			continue
 		}
@@ -302,7 +438,8 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 				b.Refuse(info.element, "no oracle: Temurin did not run the body")
 				continue
 			}
-			g := &body.Golden{Source: info.digest, Cases: cases}
+			g := &body.Golden{Source: info.digest, Ctor: info.makerElement(), Observers: info.observerNames(),
+				Cases: cases}
 			files[p.goldenPath(opts.GoldenRoot, info)].Bodies[info.element] = g
 			out[info.element] = g
 		}
@@ -331,9 +468,22 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 	var calls []body.OracleBody
 	opens := map[string]bool{}
 	for _, info := range bodies {
-		calls = append(calls, body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name,
-			Static: info.static, Params: info.params, Returns: info.returns,
-			Inputs: body.Inputs(info.element, info.params)})
+		call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
+			Params: info.params, Returns: info.returns, Inputs: body.Inputs(info.element, info.params)}
+		switch {
+		case info.ctor:
+			call.Name, call.Ctor, call.Observers = "<init>", info.params, info.observerNames()
+			if call.Ctor == nil {
+				call.Ctor = []body.JType{}
+			}
+		case info.maker != nil:
+			call.Ctor = info.maker.params
+			if call.Ctor == nil {
+				call.Ctor = []body.JType{}
+			}
+			call.Inputs = body.Inputs(info.element, append(append([]body.JType{}, info.maker.params...), info.params...))
+		}
+		calls = append(calls, call)
 		if entry, ok := p.U.Types[info.typeID]; ok && entry.T.Module != nil && entry.T.Package != nil {
 			opens[*entry.T.Module+"/"+*entry.T.Package] = true
 		} else if entry, ok := p.U.Types[headPart(info.typeID)]; ok && entry.T.Module != nil && entry.T.Package != nil {
@@ -377,6 +527,23 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			continue
 		}
 		el := calls[bi].Element
+		in := calls[bi].Inputs[max(ci, 0)]
+		if ci >= 0 && calls[bi].Name != "<init>" && calls[bi].Ctor != nil {
+			n := len(calls[bi].Ctor)
+			c := body.Case{Ctor: in[:n], Args: in[n:]}
+			switch parts[2] {
+			case "R":
+				v := parts[3]
+				c.Result = &v
+			case "E":
+				c.Throws = parts[3]
+			default:
+				bad[el] = true
+				continue
+			}
+			out[el] = append(out[el], c)
+			continue
+		}
 		if ci < 0 {
 			log("oracle: Temurin cannot call " + el + ": " + parts[3])
 			bad[el] = true
@@ -389,6 +556,18 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			if v == "ref" {
 				bad[el] = true
 				continue
+			}
+			if obs, ok := strings.CutPrefix(v, "obs:"); ok {
+				c.Observed = []body.Value{}
+				if obs != "" {
+					c.Observed = strings.Split(obs, "|")
+				}
+				for _, o := range c.Observed {
+					if o == "ref" {
+						bad[el] = true
+					}
+				}
+				break
 			}
 			c.Result = &v
 		case "E":
@@ -518,4 +697,17 @@ void main() @system
 		}
 	}
 	return out
+}
+
+// invalidate drops the replays that construct their receiver with a refused constructor body: they record again
+// with another constructor.
+func (b *BodyTranslator) invalidate(ctor string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for el, info := range b.info {
+		if info.maker != nil && info.maker.element == ctor {
+			delete(b.replay, el)
+			delete(b.passed, el)
+		}
+	}
 }

@@ -139,3 +139,30 @@ The order changed on 2026-11-27 18:45Z: skeleton mode moves ahead of M3, because
 
        Most static bodies are blocked by unported JDK internals (`LocaleProviderAdapter`, `GetInstance.Instance`), so the yield grows with W3/W4's mapped types as much as with new forms.
      - **Also fixed:** a Java `native` method is now pending instead of a bare D prototype, which compiled but left an undefined symbol for every link of its module.
+   - M5, second part (W5 round 2, rebased on `coordinator/porter-integration`: `--pipeline` and R27, 2026-12-03).
+     - **New forms:**
+       - B22, calls through class references, with R8's check through the one shared helper `flint.java.internal.nullcheck`, moved in front of the statement only where nothing is reordered;
+       - B23, `this(...)`/`super(...)`, with R8's `file, line`;
+       - B24, `String.length()` in UTF-16 units;
+       - B25, `instanceof` and pattern bindings;
+       - B26, `other.x`;
+       - B27, `synchronized`, following the hand ports' `synchronized (this)`;
+       - B28, try/catch/finally;
+       - B29, chained calls.
+
+       B14 (saturating casts) and B20 (division by a variable) now call `flint.java.internal.primitives` and `.division`. R11's `equals(Object)` translates with D's `Object other`.
+     - **The four helper modules** are private `internal` components of `flint:java`, with unittests on DMD and LDC. Structural and quality DoD steps pass. The link-closure gate probes public leaves only, so their bytes count in the probes of the generated leaves that retain them.
+     - **The oracle now builds objects.** A body that reads its object runs on an object built by the class's declared constructor, sampled with the call. A constructor body is observed through the class's zero-argument getters.
+     - **Measured.**
+       - Whole-JDK emit with `--oracle`: 245 skeletons in 271 modules, 0 compile errors. Still 17 translated bodies, all 17 verified on DMD and LDC, against the same 11 golden files.
+       - `--body-yield` over every deferred JDK type: 158 of 2,335 bodies translate (146 at the rebase), by rule B1 84, B2 78, B11 54, B3 48, B12 45, B5 14, B7 5, B4 3, B6 3, B17 3, B18 3, B19 3, B23 3, B8 2, B14 2, B27 2, B28 2, B21 1, B25 1, B29 1.
+     - **What blocks the rest is mostly not body forms.** First refusals:
+       - calls to members of the same class that are themselves pending, 289;
+       - generic types and type variables, about 500. These are nearly all in erased collections (`LinkedList`, `Vector`, `LinkedBlockingDeque`, `CompletableFuture`) whose types R27 refuses for their private generic fields, so their bodies can't land anyway;
+       - unmapped callees and constructors, 288. W3, W4 and the pipeline map these types;
+       - B22 calls whose callee type is unmapped or unresolved, 193;
+       - R23 `Object` signatures other than `equals`, 144;
+       - inherited members, 79;
+       - array creation and access, 58.
+
+       B22's checks turned about 200 earlier refusals into unmapped-callee refusals, so the yield follows the mapped types.

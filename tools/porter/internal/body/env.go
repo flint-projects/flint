@@ -60,6 +60,13 @@ type Env interface {
 	Constructors(typeID string) ([]*Callee, error)
 	// Import records a D import of name from module.
 	Import(module, name string)
+	// ValueType reports whether a mapped type is a D value type (struct or enum), which can't be null.
+	ValueType(typeID string) bool
+	// NullCheck is R8's shared helper that throws NullPointerException: (module, function).
+	NullCheck() (string, string)
+	// Delegations resolves a constructor's this(...) (self) or super(...): the overloads, and a function that
+	// completes the D argument texts (R8's file and line for a Throwable's base).
+	Delegations(self bool) ([]*Callee, func([]string) ([]string, error), error)
 }
 
 // Refusal is a body the translator does not translate: the form it lacks a rule for.
