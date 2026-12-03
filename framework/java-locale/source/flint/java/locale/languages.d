@@ -1836,3 +1836,4 @@ void registerZuluLocales()() nothrow
 
     registerLocalePartition(&partition.tables);
 }
+
