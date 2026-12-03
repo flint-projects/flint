@@ -1,5 +1,22 @@
 {
-  "classes": {},
+  "classes": {
+    "java/util/concurrent/locks/ReentrantLock/CancelledLockLoops.java": {
+      "reason": "GPL-2.0 test loops without the Classpath exception are not copied (jdk-port.md); interrupting a thread queued in lockInterruptibly is covered by tests/reentrant_lock_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/locks/ReentrantLock/LockOncePerThreadLoops.java": {
+      "reason": "GPL-2.0 test loops without the Classpath exception are not copied (jdk-port.md); contended locking across threads is covered by tests/reentrant_lock_test.d and packages/conc/tests/parklock.d (four threads x 20,000 locked increments).",
+      "status": "excluded"
+    },
+    "java/util/concurrent/locks/ReentrantLock/SimpleReentrantLockLoops.java": {
+      "reason": "GPL-2.0 test loops without the Classpath exception are not copied (jdk-port.md); nested holds and contended locking are covered by tests/reentrant_lock_test.d and packages/conc/tests/parklock.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/locks/ReentrantLock/TimeoutLockLoops.java": {
+      "reason": "GPL-2.0 test loops without the Classpath exception are not copied (jdk-port.md); timed tryLock under contention is covered by tests/reentrant_lock_test.d.",
+      "status": "excluded"
+    }
+  },
   "module": "java-concurrent-locks",
   "schema": "flint.upstream-tests/1",
   "test_packages": [

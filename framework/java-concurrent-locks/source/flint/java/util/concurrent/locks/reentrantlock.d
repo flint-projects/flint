@@ -49,9 +49,7 @@ class ReentrantLock : Lock
     void lockInterruptibly()
     {
         throwIfInterrupted();
-        auto e = engine;
-        const outcome = waitInterruptibly(true, (Parker self, scope Abandon abandon) => e.lock(self, long.max, abandon));
-        if (outcome == Waited.abandoned)
+        if (lockUntil(long.max) == Waited.abandoned)
             throwInterrupted();
     }
 
@@ -65,9 +63,7 @@ class ReentrantLock : Lock
     bool tryLock(long time, TimeUnit unit)
     {
         throwIfInterrupted();
-        const deadline = deadlineAfter(toNanos(unit, time));
-        auto e = engine;
-        const outcome = waitInterruptibly(true, (Parker self, scope Abandon abandon) => e.lock(self, deadline, abandon));
+        const outcome = lockUntil(deadlineAfter(toNanos(unit, time)));
         if (outcome == Waited.abandoned)
             throwInterrupted();
         return outcome == Waited.acquired;
@@ -140,6 +136,18 @@ class ReentrantLock : Lock
     int getWaitQueueLength(Condition condition)
     {
         return cast(int) waitQueueLength(condition);
+    }
+
+    // An interruptible wait for the lock until the monotonic `deadline`.
+    private Waited lockUntil(long deadline)
+    {
+        auto e = engine;
+        Waited wait(Parker self, scope Abandon abandon) nothrow @nogc
+        {
+            return e.lock(self, deadline, abandon);
+        }
+
+        return waitInterruptibly(true, &wait);
     }
 
     private long waitQueueLength(Condition condition)
