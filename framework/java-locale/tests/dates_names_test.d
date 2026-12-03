@@ -52,47 +52,52 @@ private string substitute(string pattern, string time, string date)
     return result;
 }
 
+/// Checks the date bundle the format services read for the locale of a dates.tsv row; false for a row of another
+/// calendar, which the tables do not keep.
+bool checkDateRow(const string[] row, const CorpusLocale locale)
+{
+    if (otherCalendar(row[0]))
+        return false;
+    // DateFormatSymbols and DateFormat read the bundle of the locale's region override.
+    char[2] buffer;
+    const region = locale.rg is null ? null : regionOverride(locale.rg, buffer);
+    LocaleId id = locale.id;
+    if (region !is null)
+        id.region = region;
+    const bundle = formatDateBundle(id);
+    assert(bundle.status == LookupStatus.found, locale.tag);
+    const eras = bundle.containsKey("Eras") ? bundle.get("Eras") : bundle.containsKey("long.Eras")
+        ? bundle.get("long.Eras") : bundle.get("short.Eras");
+    assert(strings(eras) == array(row[1]), locale.tag);
+    assert(strings(bundle.get("MonthNames")) == array(row[2]), locale.tag);
+    assert(strings(bundle.get("MonthAbbreviations")) == array(row[3]), locale.tag);
+    assert([""] ~ strings(bundle.get("DayNames")) == array(row[4]), locale.tag);
+    assert([""] ~ strings(bundle.get("DayAbbreviations")) == array(row[5]), locale.tag);
+    assert(strings(bundle.get("AmPmMarkers"))[0 .. 2] == array(row[6]), locale.tag);
+    assert(bundle.get("DateTimePatternChars").text == row[7], locale.tag);
+    string[] dates;
+    string[] times;
+    foreach (i; 0 .. 4)
+    {
+        dates ~= style(bundle, "DatePatterns", i);
+        times ~= style(bundle, "TimePatterns", i);
+    }
+    assert(dates == array(row[8]), locale.tag);
+    assert(times == array(row[9]), locale.tag);
+    const combined = [
+        substitute(style(bundle, "DateTimePatterns", 0), times[0], dates[0]),
+        substitute(style(bundle, "DateTimePatterns", 3), times[3], dates[3])
+    ];
+    assert(combined == array(row[10]), locale.tag);
+    return true;
+}
+
 private void checkDates(string set)()
 {
     size_t checked;
     foreach (row; rows(import(set ~ "dates.tsv")))
-    {
-        if (otherCalendar(row[0]))
-            continue;
-        auto locale = find(row[0]);
-        // DateFormatSymbols and DateFormat read the bundle of the locale's region override.
-        char[2] buffer;
-        const region = locale.rg is null ? null : regionOverride(locale.rg, buffer);
-        LocaleId id = locale.id;
-        if (region !is null)
-            id.region = region;
-        const bundle = formatDateBundle(id);
-        assert(bundle.status == LookupStatus.found, locale.tag);
-        const eras = bundle.containsKey("Eras") ? bundle.get("Eras") : bundle.containsKey("long.Eras")
-            ? bundle.get("long.Eras") : bundle.get("short.Eras");
-        assert(strings(eras) == array(row[1]), locale.tag);
-        assert(strings(bundle.get("MonthNames")) == array(row[2]), locale.tag);
-        assert(strings(bundle.get("MonthAbbreviations")) == array(row[3]), locale.tag);
-        assert([""] ~ strings(bundle.get("DayNames")) == array(row[4]), locale.tag);
-        assert([""] ~ strings(bundle.get("DayAbbreviations")) == array(row[5]), locale.tag);
-        assert(strings(bundle.get("AmPmMarkers"))[0 .. 2] == array(row[6]), locale.tag);
-        assert(bundle.get("DateTimePatternChars").text == row[7], locale.tag);
-        string[] dates;
-        string[] times;
-        foreach (i; 0 .. 4)
-        {
-            dates ~= style(bundle, "DatePatterns", i);
-            times ~= style(bundle, "TimePatterns", i);
-        }
-        assert(dates == array(row[8]), locale.tag);
-        assert(times == array(row[9]), locale.tag);
-        const combined = [
-            substitute(style(bundle, "DateTimePatterns", 0), times[0], dates[0]),
-            substitute(style(bundle, "DateTimePatterns", 3), times[3], dates[3])
-        ];
-        assert(combined == array(row[10]), locale.tag);
-        ++checked;
-    }
+        if (checkDateRow(row, find(row[0])))
+            ++checked;
     assert(checked > 120);
 }
 
@@ -114,20 +119,25 @@ private string display(LocaleId display, const(char)[] code, const(char)[] key)
     return name.found ? name.text : code.idup;
 }
 
+/// Checks the display names of the probe locales in the display locale of a names.tsv row.
+void checkNameRow(const string[] row, const CorpusLocale locale)
+{
+    foreach (p, probe; probes)
+    {
+        const expected = array(row[1 + p]);
+        assert(display(locale.id, probe.language, probe.language) == expected[1], locale.tag);
+        assert(display(locale.id, probe.script, probe.script) == expected[2], locale.tag);
+        assert(display(locale.id, probe.region, probe.region) == expected[3], locale.tag);
+        assert(display(locale.id, probe.variant, "%%" ~ probe.variant) == expected[4], locale.tag);
+    }
+}
+
 private void checkNames(string set)()
 {
     size_t checked;
     foreach (row; rows(import(set ~ "names.tsv")))
     {
-        const locale = find(row[0]);
-        foreach (p, probe; probes)
-        {
-            const expected = array(row[1 + p]);
-            assert(display(locale.id, probe.language, probe.language) == expected[1], locale.tag);
-            assert(display(locale.id, probe.script, probe.script) == expected[2], locale.tag);
-            assert(display(locale.id, probe.region, probe.region) == expected[3], locale.tag);
-            assert(display(locale.id, probe.variant, "%%" ~ probe.variant) == expected[4], locale.tag);
-        }
+        checkNameRow(row, find(row[0]));
         ++checked;
     }
     assert(checked > 120);

@@ -39,8 +39,10 @@ import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Currency;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -164,6 +166,10 @@ public class GenLocaleData {
             "COMPAT (JRE) adapter's CurrencyNames locales", languageTags(jre, "CurrencyNames")));
         write(data.resolve("jrelocalenametags.d"), tagsModule("jrelocalenametags",
             "COMPAT (JRE) adapter's LocaleNames locales", languageTags(jre, "LocaleNames")));
+        // The complete set again, cut into one partition per language family (flint.java.locale.languages).
+        if (!base)
+            new Partitions(new Category[] {numbers, dates, symbols, currencyNames, localeNames, jreNumbers, jreDates,
+                jreSymbols, jreCurrencyNames, jreLocaleNames}).run(root, checked);
 
         // A java.base-only runtime answers every other locale from root, so its goldens sample the corpus.
         List<String> rows = base ? sampled(corpus) : corpus;
@@ -369,6 +375,7 @@ public class GenLocaleData {
         // A JRE (COMPAT) adapter store: chains use ResourceBundle.Control's candidates, without CLDR's aliases and
         // irregular parents.
         boolean plainCandidates;
+        Loader loader;
 
         Category(String name, boolean all) {
             this.name = name;
@@ -534,6 +541,7 @@ public class GenLocaleData {
         Category c = new Category(name, all);
         c.keyIsDefault = keyIsDefault;
         c.plainCandidates = plain;
+        c.loader = loader;
         for (Locale l : available) {
             ResourceBundle rb = loader.load(l);
             while (rb != null) {
@@ -656,6 +664,644 @@ public class GenLocaleData {
         Method m = info.getClass().getMethod(method);
         m.setAccessible(true);
         return m.invoke(info);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------
+    // Language partitions (D-JDK-12): the complete set cut by language family, so an application registers only the
+    // languages it serves (flint.java.locale.languages). A partition answers for the locales whose language it owns,
+    // exactly as the complete set does, and the engine sends every other locale to the java.base set.
+    //
+    // A family is the languages whose locales' chains cross: Java's Norwegian candidates (no, nb, nn), CLDR's
+    // irregular parents (hi-Latn goes to en-IN, ht to fr-HT) and language aliases between languages with data, and
+    // the parents Java links bundles to. A partition owns its family's languages and the languages without data
+    // whose aliases or irregular parents lead into it (sh, cnr and scc into sr). It keeps every bundle of its family
+    // in every store (kept or omitted, as in the complete set), the aliases and irregular parents of the languages it
+    // owns, and the tag set entries of those languages and root. Root bundles live once, in data/lang/root.d: a
+    // partition store's chains end at that store's root bundle (BundleStore.root) where a chain of its locales can
+    // reach root, and a COMPAT store none of its locales consults is left empty. Both are decided by the rules below
+    // and checked against Java for every locale the generator knows.
+
+    static final Set<String> D_KEYWORDS = Set.of("abstract", "alias", "align", "asm", "assert", "auto", "body", "bool",
+        "break", "byte", "case", "cast", "catch", "char", "class", "const", "continue", "dchar", "debug", "default",
+        "delegate", "delete", "deprecated", "do", "double", "else", "enum", "export", "extern", "false", "final",
+        "finally", "float", "for", "foreach", "function", "goto", "if", "immutable", "import", "in", "inout", "int",
+        "interface", "invariant", "is", "lazy", "long", "macro", "mixin", "module", "new", "nothrow", "null", "out",
+        "override", "package", "pragma", "private", "protected", "public", "pure", "real", "ref", "return", "scope",
+        "shared", "short", "static", "struct", "super", "switch", "synchronized", "template", "this", "throw", "true",
+        "try", "typeid", "typeof", "ubyte", "uint", "ulong", "union", "unittest", "ushort", "version", "void",
+        "wchar", "while", "with");
+    // The LocaleTables order of the stores, and their D names.
+    static final String[] STORE_NAMES = {"numbers", "dates", "currencySymbols", "currencyNames", "localeNames",
+        "compatNumbers", "compatDates", "compatCurrencySymbols", "compatCurrencyNames", "compatLocaleNames"};
+    static final String[] TAG_NAMES = {"cldrTags", "compatFormatTags", "compatCurrencyTags", "compatLocaleNameTags"};
+    static final Set<String> LEGACY_LANGUAGES = Set.of("ja", "th", "no");
+
+    static String language(String key) {
+        int end = key.indexOf('_');
+        return end < 0 ? key : key.substring(0, end);
+    }
+
+    static String tagLanguage(String tag) {
+        int end = tag.indexOf('-');
+        return end < 0 ? tag : tag.substring(0, end);
+    }
+
+    static Locale localeOfKey(String key) {
+        String[] parts = (key + "_").split("_", -1);
+        Locale.Builder builder = new Locale.Builder().setLanguage(parts[0]).setScript(parts[1]).setRegion(parts[2]);
+        Locale l = builder.build();
+        return parts[3].isEmpty() ? l : Locale.of(l.getLanguage(), l.getCountry(), parts[3]);
+    }
+
+    // Whether some Locale writes `tag` as its language tag, so an alias keyed by it can match (Locale.forLanguageTag
+    // replaces grandfathered tags such as zh-yue, but Locale.of keeps sgn-BR).
+    static boolean writable(String tag) {
+        if (Locale.forLanguageTag(tag).toLanguageTag().equals(tag))
+            return true;
+        String[] parts = tag.split("-");
+        String region = parts.length > 1 && parts[1].matches("[A-Za-z]{2}|[0-9]{3}") ? parts[1] : "";
+        int from = region.isEmpty() ? 1 : 2;
+        String variant = String.join("_", Arrays.copyOfRange(parts, Math.min(from, parts.length), parts.length));
+        return Locale.of(parts[0], region, variant).toLanguageTag().equals(tag);
+    }
+
+    static final class Partitions {
+        final Category[] stores;
+        final Map<String, String> aliases = new TreeMap<>(); // tag -> bundle key
+        final Map<String, String> parents = new TreeMap<>(); // child key -> parent key
+        final Set<String>[] tags;
+        final Map<String, String> unionFind = new HashMap<>();
+        final TreeMap<String, Partition> partitions = new TreeMap<>();
+        final Map<String, Partition> owner = new HashMap<>();
+        final Set<String> dataLanguages = new TreeSet<>();
+
+        final class Partition {
+            String name;
+            final TreeSet<String> family = new TreeSet<>(); // languages with data
+            final TreeSet<String> owned = new TreeSet<>(); // family plus the languages without data it answers for
+            final String[] roots = new String[STORE_NAMES.length]; // D expression of each store's root, or null
+            final boolean[] consulted = new boolean[STORE_NAMES.length];
+            int checkedLocales;
+
+            boolean has(String key) {
+                return family.contains(language(key));
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        Partitions(Category[] stores) throws Exception {
+            this.stores = stores;
+            for (var e : ((Map<String, String>) metaInfo("getLanguageAliasMap")).entrySet())
+                aliases.put(e.getKey(), key(Locale.forLanguageTag(e.getValue())));
+            for (var e : ((Map<Locale, String[]>) metaInfo("parentLocales")).entrySet())
+                for (String child : e.getValue())
+                    parents.put(key(Locale.forLanguageTag(child)), key(e.getKey()));
+            parents.remove("___");
+            tags = new Set[] {languageTags(adapter, "AvailableLocales"), languageTags(jre, "FormatData"),
+                languageTags(jre, "CurrencyNames"), languageTags(jre, "LocaleNames")};
+        }
+
+        String find(String language) {
+            String up = unionFind.get(language);
+            if (up.equals(language))
+                return language;
+            String top = find(up);
+            unionFind.put(language, top);
+            return top;
+        }
+
+        void union(String a, String b) {
+            if (dataLanguages.contains(a) && dataLanguages.contains(b))
+                unionFind.put(find(a), find(b));
+        }
+
+        void run(Path root, List<Locale> checked) throws Exception {
+            build();
+            verify(checked);
+            write(root);
+        }
+
+        void build() throws Exception {
+            for (Category c : stores) {
+                for (String k : c.bundles.keySet())
+                    dataLanguages.add(language(k));
+                for (String k : c.omitted)
+                    dataLanguages.add(language(k));
+            }
+            dataLanguages.remove("");
+            for (String l : dataLanguages)
+                unionFind.put(l, l);
+            // The families: languages whose chains lead into each other's bundles.
+            for (Category c : stores)
+                for (var e : c.parents.entrySet())
+                    union(language(e.getKey()), language(e.getValue()));
+            for (var e : parents.entrySet())
+                union(language(e.getKey()), language(e.getValue()));
+            for (var e : aliases.entrySet())
+                if (writable(e.getKey()))
+                    union(tagLanguage(e.getKey()), language(e.getValue()));
+            union("no", "nb");
+            union("no", "nn");
+            for (String l : dataLanguages) {
+                Partition p = partitions.computeIfAbsent(find(l), x -> new Partition());
+                p.family.add(l);
+                p.owned.add(l);
+                owner.put(l, p);
+            }
+            // A language without data answers from the family its aliases or irregular parents lead into.
+            Map<String, Set<Partition>> leads = new TreeMap<>();
+            for (var e : aliases.entrySet())
+                if (writable(e.getKey()) && !dataLanguages.contains(tagLanguage(e.getKey()))
+                        && owner.containsKey(language(e.getValue())))
+                    leads.computeIfAbsent(tagLanguage(e.getKey()), x -> new HashSet<>())
+                        .add(owner.get(language(e.getValue())));
+            for (var e : parents.entrySet())
+                if (!dataLanguages.contains(language(e.getKey())) && owner.containsKey(language(e.getValue())))
+                    leads.computeIfAbsent(language(e.getKey()), x -> new HashSet<>())
+                        .add(owner.get(language(e.getValue())));
+            for (var e : leads.entrySet()) {
+                if (e.getKey().isEmpty())
+                    continue;
+                if (e.getValue().size() != 1)
+                    throw new IllegalStateException("language " + e.getKey() + " leads into several families");
+                Partition p = e.getValue().iterator().next();
+                p.owned.add(e.getKey());
+                owner.put(e.getKey(), p);
+            }
+            TreeMap<String, Partition> named = new TreeMap<>();
+            for (Partition p : partitions.values()) {
+                // A family is named by its language with the most bundles (no for no, nb and nn).
+                String best = null;
+                int bestCount = -1;
+                for (String l : p.family) {
+                    int count = 0;
+                    for (Category c : stores)
+                        for (String k : c.bundles.keySet())
+                            if (language(k).equals(l))
+                                count++;
+                    if (count > bestCount) {
+                        best = l;
+                        bestCount = count;
+                    }
+                }
+                p.name = best;
+                named.put(best, p);
+                decide(p);
+            }
+            partitions.clear();
+            partitions.putAll(named);
+        }
+
+        Set<String> keys(Category c) {
+            Set<String> out = new HashSet<>(c.bundles.keySet());
+            out.addAll(c.omitted);
+            return out;
+        }
+
+        boolean hasKept(Category c, Partition p) {
+            for (String k : c.bundles.keySet())
+                if (!k.equals("___") && p.has(k))
+                    return true;
+            return false;
+        }
+
+        // The first bundle of `c` among Java's CLDR candidates of `key` (the chain's start), or root.
+        String firstHit(Category c, String key) {
+            Set<String> present = keys(c);
+            for (Locale candidate : adapter.getCandidateLocales("", localeOfKey(key)))
+                if (present.contains(key(candidate)))
+                    return key(candidate);
+            return "___";
+        }
+
+        // Whether a CLDR chain of an owned locale can start at root in `c`: an owned language without its own
+        // bundle there, or an alias or irregular parent whose target's candidates reach no bundle of `c` first.
+        boolean rootMayStart(Category c, Partition p) {
+            Set<String> present = keys(c);
+            for (String l : p.owned)
+                if (!present.contains(l + "___"))
+                    return true;
+            for (var e : aliases.entrySet())
+                if (p.owned.contains(tagLanguage(e.getKey())) && firstHit(c, e.getValue()).equals("___"))
+                    return true;
+            for (var e : parents.entrySet())
+                if (p.owned.contains(language(e.getKey())) && !present.contains(e.getKey())
+                        && firstHit(c, e.getValue()).equals("___"))
+                    return true;
+            return false;
+        }
+
+        // Whether every COMPAT candidate list of an owned language's locales holds a bundle `c` omits (so its plain
+        // chain stops before root): Java's Norwegian lists all hold no.
+        boolean plainStops(Category c, String l) {
+            return switch (l) {
+                case "no" -> c.omitted.contains("no___");
+                case "nb" -> c.omitted.contains("nb___") || c.omitted.contains("no___");
+                case "nn" -> c.omitted.contains("nn___") || c.omitted.contains("no___");
+                default -> c.omitted.contains(l + "___");
+            };
+        }
+
+        boolean ownsTag(Set<String> tagSet, Partition p) {
+            for (String tag : tagSet)
+                if (!tag.isEmpty() && p.owned.contains(tagLanguage(tag)))
+                    return true;
+            return false;
+        }
+
+        // Where each store's chains end, and which COMPAT stores the partition's locales consult at all: the format
+        // services choose COMPAT only for a locale COMPAT lists (or a legacy one); a name service asks COMPAT only at
+        // a candidate COMPAT lists, or when the CLDR chain is found and lacks the key.
+        void decide(Partition p) {
+            for (int i = 0; i < 5; i++)
+                if (hasKept(stores[i], p) || rootMayStart(stores[i], p))
+                    p.roots[i] = "&root." + STORE_NAMES[i];
+            boolean legacy = !Collections.disjoint(p.owned, LEGACY_LANGUAGES);
+            boolean compatFormat = ownsTag(tags[1], p) || legacy;
+            p.consulted[5] = compatFormat;
+            p.consulted[6] = compatFormat;
+            p.consulted[7] = ownsTag(tags[2], p) || p.roots[2] != null;
+            p.consulted[8] = ownsTag(tags[2], p) || p.roots[3] != null;
+            p.consulted[9] = ownsTag(tags[3], p) || legacy || p.roots[4] != null;
+            for (int i = 5; i < 10; i++) {
+                if (!p.consulted[i])
+                    continue;
+                for (String l : p.owned)
+                    if (!plainStops(stores[i], l))
+                        p.roots[i] = "&root." + STORE_NAMES[i];
+            }
+        }
+
+        // Every locale the generator knows (each adapter's, the corpus) of an owned language: each chain the engine
+        // reads stays in the partition and its root, and a COMPAT store left empty is one Java does not consult.
+        void verify(List<Locale> checked) throws Exception {
+            var cldrCurrencies = adapter.getCurrencyNameProvider();
+            var jreCurrencies = jre.getCurrencyNameProvider();
+            var cldrNames = adapter.getLocaleNameProvider();
+            var jreNames = jre.getLocaleNameProvider();
+            for (Locale l : checked) {
+                Partition p = owner.get(l.getLanguage());
+                if (p == null)
+                    continue;
+                p.checkedLocales++;
+                String[] status = new String[5];
+                for (int i = 0; i < 5; i++)
+                    status[i] = verifyChain(p, i, chain(stores[i].loader.load(l)).split(" "), l, false);
+                List<String> candidates = new ArrayList<>();
+                for (Locale c : ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT)
+                        .getCandidateLocales("", l.stripExtensions()))
+                    candidates.add(key(c));
+                for (int i = 5; i < 10; i++)
+                    if (p.consulted[i])
+                        verifyChain(p, i, candidates.toArray(new String[0]), l, true);
+                String what = p.name + " " + l.toLanguageTag();
+                if (!p.consulted[5] && LocaleProviderAdapter.getAdapter(java.text.spi.DecimalFormatSymbolsProvider.class,
+                        l).getAdapterType() == LocaleProviderAdapter.Type.JRE)
+                    throw new IllegalStateException("partition format adapter: " + what);
+                List<Locale> lookup = ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT)
+                    .getCandidateLocales("", l.stripExtensions());
+                if ((!p.consulted[7] && consults(lookup, cldrCurrencies, jreCurrencies, status[2]))
+                        || (!p.consulted[8] && consults(lookup, cldrCurrencies, jreCurrencies, status[3]))
+                        || (!p.consulted[9] && consults(lookup, cldrNames, jreNames, status[4])))
+                    throw new IllegalStateException("partition COMPAT names: " + what);
+            }
+            for (Partition p : partitions.values())
+                if (p.checkedLocales == 0)
+                    throw new IllegalStateException("partition without a known locale: " + p.name);
+        }
+
+        // The engine's chain over Java's bundles (a CLDR chain, or a COMPAT store's present candidates): every
+        // bundle it reads is in the partition, or is root where the store keeps the shared root. The status of the
+        // chain: "unsupported" when it stops at an omitted bundle first.
+        String verifyChain(Partition p, int store, String[] chain, Locale l, boolean plain) {
+            Category c = stores[store];
+            String what = p.name + " " + STORE_NAMES[store] + " " + l.toLanguageTag();
+            boolean found = false;
+            for (String k : chain) {
+                if (k.equals("___")) {
+                    if (p.roots[store] == null)
+                        throw new IllegalStateException("partition chain reaches root: " + what);
+                    return "found";
+                }
+                if (!c.bundles.containsKey(k) && !c.omitted.contains(k))
+                    continue;
+                if (!p.has(k))
+                    throw new IllegalStateException("partition chain leaves its family: " + what + " " + k);
+                if (c.omitted.contains(k))
+                    return found ? "found" : "unsupported";
+                found = true;
+                if (!plain && !c.parents.containsKey(k))
+                    break;
+            }
+            return found ? "found" : "missing";
+        }
+
+        // LocaleServiceProviderPool over the engine's chains: whether COMPAT answers at some lookup locale.
+        static boolean consults(List<Locale> lookup, java.util.spi.LocaleServiceProvider cldr,
+                java.util.spi.LocaleServiceProvider compat, String cldrStatus) {
+            for (Locale current : lookup) {
+                if (cldr.isSupportedLocale(current)) {
+                    if (cldrStatus.equals("unsupported"))
+                        return false;
+                    return true;
+                }
+                if (compat.isSupportedLocale(current))
+                    return true;
+            }
+            return false;
+        }
+
+        // ---------------------------------------------------------------------------------------------------------
+        // Output
+
+        void write(Path root) throws Exception {
+            Path dir = root.resolve("source/flint/java/util/internal/locale/data/lang");
+            Files.createDirectories(dir);
+            try (var old = Files.list(dir)) {
+                for (Path f : old.toList())
+                    Files.delete(f);
+            }
+            GenLocaleData.write(dir.resolve("root.d"), rootModule());
+            for (Partition p : partitions.values())
+                GenLocaleData.write(dir.resolve(moduleName(p.name) + ".d"), partitionModule(p));
+            GenLocaleData.write(root.resolve("source/flint/java/locale/languages.d"), languagesModule());
+            GenLocaleData.write(root.resolve("tests/language_registrations.d"), registrationsModule());
+        }
+
+        static String moduleName(String language) {
+            return D_KEYWORDS.contains(language) ? language + "_" : language;
+        }
+
+        String rootModule() {
+            StringBuilder b = new StringBuilder(HEADER);
+            b.append("/// Java's root bundle of each category, which ends the chains of the language partitions' stores\n")
+                .append("/// (`BundleStore.root`), and the stores a partition uses where it keeps no bundle.\n");
+            b.append("module ").append(PACKAGE).append(".lang.root;\n\n");
+            b.append("import ").append(LAYOUT).append(" : BundleStore, joined;\n\n@safe:\n\n");
+            for (int i = 0; i < STORE_NAMES.length; i++) {
+                Category c = stores[i];
+                String n = STORE_NAMES[i];
+                String init = storeArrays(b, n, c, List.of("___"), List.of("___"), Set.of(), "null");
+                b.append("/// Java's root bundle of the ").append(c.name).append(" store.\n");
+                b.append("immutable BundleStore ").append(n).append(" = ").append(init).append(";\n\n");
+                b.append("/// A store without bundles whose chains are the root bundle of the ").append(c.name)
+                    .append(" store.\n");
+                b.append("immutable BundleStore ").append(n).append("Root = {plainCandidates: ").append(c.plainCandidates)
+                    .append(", root: &").append(n).append("};\n\n");
+            }
+            b.append("/// A store without bundles or root: one the partition's locales never read.\n");
+            b.append("immutable BundleStore empty;\n");
+            return b.toString();
+        }
+
+        String partitionModule(Partition p) {
+            StringBuilder b = new StringBuilder(HEADER);
+            b.append("/// The ").append(englishName(p.name)).append(" locale data partition, for flint.java.locale.languages: the\n")
+                .append("/// complete set's data for the locales of ").append(String.join(", ", p.owned)).append(".\n")
+                .append("/// Entries use the bundle store layout of flint.java.util.internal.locale.data.layout.\n");
+            b.append("module ").append(PACKAGE).append(".lang.").append(moduleName(p.name)).append(";\n\n");
+            StringBuilder body = new StringBuilder();
+            TreeSet<String> keySet = new TreeSet<>();
+            for (Category c : stores) {
+                for (String k : c.bundles.keySet())
+                    if (!k.equals("___") && p.has(k))
+                        keySet.add(k);
+                for (String k : c.omitted)
+                    if (p.has(k))
+                        keySet.add(k);
+            }
+            List<String> index = new ArrayList<>(keySet);
+            boolean usesRoot = false;
+            String[] storeRefs = new String[STORE_NAMES.length];
+            for (int i = 0; i < STORE_NAMES.length; i++) {
+                Category c = stores[i];
+                String n = STORE_NAMES[i];
+                List<String> order = new ArrayList<>();
+                TreeSet<String> omitted = new TreeSet<>();
+                if (i < 5 || p.consulted[i]) {
+                    for (String k : index)
+                        if (c.bundles.containsKey(k))
+                            order.add(k);
+                    for (String k : c.omitted)
+                        if (p.has(k))
+                            omitted.add(k);
+                }
+                String rootRef = p.roots[i] == null ? "null" : p.roots[i];
+                usesRoot |= p.roots[i] != null;
+                if (order.isEmpty() && omitted.isEmpty()) {
+                    storeRefs[i] = p.roots[i] == null ? "&root.empty" : "&root." + n + "Root";
+                    usesRoot = true;
+                    continue;
+                }
+                String init = storeArrays(body, n, c, order, index, omitted, rootRef);
+                body.append("private immutable BundleStore ").append(n).append(" = ").append(init).append(";\n\n");
+                storeRefs[i] = "&" + n;
+            }
+            b.append("import ").append(LAYOUT).append(" : BundleIndex, BundleStore, LocaleTables, TagSet, joined;\n");
+            if (usesRoot)
+                b.append("import root = ").append(PACKAGE).append(".lang.root;\n");
+            b.append("\n@safe:\n\n");
+            b.append("/// The partition's tables.\nimmutable LocaleTables tables = LocaleTables(&index, ")
+                .append(String.join(", ", storeRefs));
+            for (String t : TAG_NAMES)
+                b.append(", &").append(t);
+            b.append(", languages[]);\n\n");
+            b.append("private immutable string[").append(p.owned.size()).append("] languages = [");
+            for (String l : p.owned)
+                b.append('"').append(l).append("\", ");
+            b.append("];\n\n");
+            // The index: the partition's bundle keys, and the aliases and irregular parents of its languages.
+            b.append("private immutable BundleIndex index = BundleIndex(indexKeyPool, indexKeys, aliasPool, aliases, ")
+                .append("parentPool, parents);\n\n");
+            Pool keyPool = new Pool();
+            List<Integer> keyRefs = new ArrayList<>();
+            for (String k : index)
+                keyRefs.add(keyPool.ref(k));
+            pool(b, "indexKeyPool", keyPool);
+            array(b, "uint", "indexKeys", keyRefs);
+            Pool aliasPool = new Pool();
+            List<Integer> aliasRefs = new ArrayList<>();
+            for (var e : aliases.entrySet())
+                if (p.owned.contains(tagLanguage(e.getKey()))) {
+                    aliasRefs.add(aliasPool.ref(e.getKey()));
+                    aliasRefs.add(aliasPool.ref(e.getValue()));
+                }
+            pool(b, "aliasPool", aliasPool);
+            array(b, "uint", "aliases", aliasRefs);
+            Pool parentPool = new Pool();
+            List<Integer> parentRefs = new ArrayList<>();
+            for (var e : parents.entrySet())
+                if (p.owned.contains(language(e.getKey()))) {
+                    parentRefs.add(parentPool.ref(e.getKey()));
+                    parentRefs.add(parentPool.ref(e.getValue()));
+                }
+            pool(b, "parentPool", parentPool);
+            array(b, "uint", "parents", parentRefs);
+            b.append(body);
+            for (int i = 0; i < TAG_NAMES.length; i++) {
+                Pool tagPool = new Pool();
+                List<Integer> refs = new ArrayList<>();
+                for (String tag : new TreeSet<>(tags[i]))
+                    if (tag.isEmpty() || p.owned.contains(tagLanguage(tag)))
+                        refs.add(tagPool.ref(tag));
+                b.append("private immutable TagSet ").append(TAG_NAMES[i]).append(" = TagSet(").append(TAG_NAMES[i])
+                    .append("Pool, ").append(TAG_NAMES[i]).append("Refs);\n\n");
+                pool(b, TAG_NAMES[i] + "Pool", tagPool);
+                array(b, "uint", TAG_NAMES[i] + "Refs", refs);
+            }
+            return b.toString();
+        }
+
+        // One store's arrays, named after `n`, holding the bundles `order` (sorted by `index`) of `c`: bundle
+        // locales index `index`, parents are store positions or the shared root (65_534). Returns the BundleStore
+        // initializer.
+        static String storeArrays(StringBuilder b, String n, Category c, List<String> order, List<String> index,
+                Set<String> omitted, String rootRef) {
+            TreeSet<String> keyNames = new TreeSet<>();
+            for (String bundle : order)
+                keyNames.addAll(c.kept(bundle).keySet());
+            List<String> keyList = new ArrayList<>(keyNames);
+            Pool keys = new Pool();
+            List<Integer> keyRefs = new ArrayList<>();
+            for (String k : keyList)
+                keyRefs.add(keys.ref(k));
+            Pool values = new Pool();
+            List<Integer> strings = new ArrayList<>();
+            Map<String, Integer> arrays = new HashMap<>();
+            List<Integer> bundleLocales = new ArrayList<>();
+            List<Integer> bundleParents = new ArrayList<>();
+            List<Integer> starts = new ArrayList<>();
+            List<Integer> entryKeys = new ArrayList<>();
+            List<Integer> entryValues = new ArrayList<>();
+            List<Integer> selfStarts = new ArrayList<>();
+            List<Integer> selfKeys = new ArrayList<>();
+            List<Integer> omittedLocales = new ArrayList<>();
+            for (String o : omitted)
+                omittedLocales.add(index.indexOf(o));
+            for (String bundle : order) {
+                bundleLocales.add(index.indexOf(bundle));
+                String parent = c.parents.get(bundle);
+                if (parent == null)
+                    bundleParents.add(0xFFFF);
+                else if (parent.equals("___") && !bundle.equals("___"))
+                    bundleParents.add(0xFFFE);
+                else if (order.contains(parent))
+                    bundleParents.add(order.indexOf(parent));
+                else
+                    throw new IllegalStateException(c.name + ": " + bundle + "'s parent " + parent + " is elsewhere");
+                starts.add(entryKeys.size());
+                selfStarts.add(selfKeys.size());
+                for (var entry : c.kept(bundle).entrySet()) {
+                    if (entry.getKey().equals(entry.getValue())) {
+                        selfKeys.add(keyList.indexOf(entry.getKey()));
+                        continue;
+                    }
+                    String[] items = entry.getValue() instanceof String s ? new String[] {s} : (String[]) entry.getValue();
+                    String id = String.join("\u0000", items) + "\u0001" + items.length;
+                    Integer start = arrays.get(id);
+                    if (start == null) {
+                        start = strings.size();
+                        for (String item : items)
+                            strings.add(values.ref(item));
+                        arrays.put(id, start);
+                    }
+                    entryKeys.add(keyList.indexOf(entry.getKey()));
+                    entryValues.add(start << 8 | items.length);
+                }
+            }
+            starts.add(entryKeys.size());
+            selfStarts.add(selfKeys.size());
+            array(b, "ushort", n + "BundleLocales", bundleLocales);
+            array(b, "ushort", n + "BundleParents", bundleParents);
+            array(b, "uint", n + "BundleStarts", starts);
+            array(b, "ushort", n + "OmittedLocales", omittedLocales);
+            pool(b, n + "KeyPool", keys);
+            array(b, "uint", n + "KeyRefs", keyRefs);
+            array(b, "ushort", n + "EntryKeys", entryKeys);
+            array(b, "uint", n + "EntryValues", entryValues);
+            pool(b, n + "ValuePool", values);
+            array(b, "uint", n + "ValueRefs", strings);
+            array(b, "uint", n + "SelfStarts", selfKeys.isEmpty() ? List.of() : selfStarts);
+            array(b, "ushort", n + "SelfKeys", selfKeys);
+            return "BundleStore(" + c.plainCandidates + ", " + String.join(", ", Arrays.stream(new String[] {
+                "BundleLocales", "BundleParents", "BundleStarts", "OmittedLocales", "KeyPool", "KeyRefs", "EntryKeys",
+                "EntryValues", "ValuePool", "ValueRefs", "SelfStarts", "SelfKeys"}).map(s -> n + s).toList())
+                + ", " + rootRef + ")";
+        }
+
+        // The English name of a language as a D identifier part: Locale.getDisplayLanguage(ENGLISH), its words
+        // title-cased, without marks or punctuation ("Norwegian Bokmål" is NorwegianBokmal).
+        static String englishName(String language) {
+            return Locale.forLanguageTag(language).getDisplayLanguage(Locale.ENGLISH);
+        }
+
+        static String identifier(String language) {
+            String name = java.text.Normalizer.normalize(englishName(language), java.text.Normalizer.Form.NFD);
+            StringBuilder out = new StringBuilder();
+            boolean upper = true;
+            for (char ch : name.toCharArray()) {
+                if (ch < 128 && Character.isLetter(ch)) {
+                    out.append(upper ? Character.toUpperCase(ch) : ch);
+                    upper = false;
+                } else if (ch < 128 || Character.isWhitespace(ch)) {
+                    upper = ch != '\'';
+                }
+            }
+            return out.toString();
+        }
+
+        // The public leaf: one registration function per language with data.
+        String languagesModule() {
+            StringBuilder b = new StringBuilder(HEADER.replace("// The data is CLDR's, under the Unicode-DFS-2016 "
+                + "licence (Temurin legal/java.base/cldr.md).\n", ""));
+            b.append("/++\n")
+                .append("Locale data by language (D-JDK-12: locale data is opt-in at composition). Each function registers the\n")
+                .append("partition of one language family: from then on every locale of its languages (`Locale.getLanguage()`)\n")
+                .append("answers as with the complete set (`flint.java.locale.all`), and every other locale as before. Languages\n")
+                .append("whose CLDR chains cross share a partition (Norwegian no, nb and nn; English and Hindi, as hi-Latn's\n")
+                .append("parent is en-IN), and a partition also answers for the languages without data whose aliases or\n")
+                .append("irregular parents lead into it (sh, cnr and scc for Serbian, ht for French). Registering a family twice,\n")
+                .append("or after `registerAllLocales()`, changes nothing. Call them in the composition root, before any\n")
+                .append("locale-sensitive work. The functions are templates, compiled where they are called, so a program links\n")
+                .append("only the partitions it registers and the shared root bundles.\n\n")
+                .append("---\n")
+                .append("import flint.java.locale.languages : registerFrenchLocales, registerGermanLocales;\n\n")
+                .append("int main()\n{\n    registerFrenchLocales();\n    registerGermanLocales();\n")
+                .append("    // ... compose and run the application\n    return 0;\n}\n---\n+/\n");
+            b.append("module flint.java.locale.languages;\n\n");
+            b.append("import flint.java.util.internal.locale.provider : registerLocalePartition;\n\n@safe:\n\n");
+            Set<String> seen = new HashSet<>();
+            for (String l : dataLanguages) {
+                Partition p = owner.get(l);
+                String id = identifier(l);
+                if (id.isEmpty() || !seen.add(id))
+                    throw new IllegalStateException("language name: " + l + " " + id);
+                b.append("/// Register the ").append(englishName(l)).append(" locales (").append(l).append(")");
+                if (p.owned.size() > 1)
+                    b.append(": the ").append(englishName(p.name)).append(" partition, for ")
+                        .append(String.join(", ", p.owned));
+                b.append(".\nvoid register").append(id).append("Locales()() nothrow\n{\n")
+                    .append("    import partition = ").append(PACKAGE).append(".lang.").append(moduleName(p.name))
+                    .append(";\n\n    registerLocalePartition(&partition.tables);\n}\n\n");
+            }
+            return b.toString();
+        }
+
+        // For the tests: every registration function.
+        String registrationsModule() {
+            StringBuilder b = new StringBuilder(HEADER.replace("// The data is CLDR's, under the Unicode-DFS-2016 "
+                + "licence (Temurin legal/java.base/cldr.md).\n", ""));
+            b.append("/// Every registration function of flint.java.locale.languages, for the partition tests.\n");
+            b.append("module flint.java.util.internal.locale.language_registrations;\n\n");
+            b.append("import languages = flint.java.locale.languages;\n\n@safe:\n\n");
+            b.append("/// A registration function.\nalias Registration = void function() nothrow @safe;\n\n");
+            b.append("/// The registration functions, by language.\nimmutable Registration[")
+                .append(dataLanguages.size()).append("] registrations = [\n");
+            for (String l : dataLanguages)
+                b.append("    &languages.register").append(identifier(l)).append("Locales!(),\n");
+            b.append("];\n");
+            return b.toString();
+        }
     }
 
     // ---------------------------------------------------------------------------------------------------------

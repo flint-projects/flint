@@ -5,8 +5,9 @@ The locale provider engine (docs/spring/phase2/jdk-engines.md, "Locale services"
 and `java.util` bodies, over the bundle stores generated from Temurin in `flint.java.util.internal.locale.data`.
 
 Locale data is opt-in at composition (D-JDK-12): until the composition root registers a data set
-(`flint.java.locale.all.registerAllLocales()`), the engine answers as a Java runtime without the jdk.localedata
-module, from java.base's root and English bundles, and links nothing else.
+(`flint.java.locale.all.registerAllLocales()`, or a language's partition from `flint.java.locale.languages`), the
+engine answers as a Java runtime without the jdk.localedata module, from java.base's root and English bundles, and
+links nothing else. A partition answers for its languages' locales only; every other locale keeps that answer.
 
 Java's default providers are CLDR, then COMPAT (the JRE adapter). With the complete set the engine models both:
 - The `java.text` format services (`DecimalFormatSymbols`, `NumberFormat`, `DateFormatSymbols`, `DateFormat`) use
@@ -30,7 +31,7 @@ when the chain reaches a bundle Java has and the store omits, instead of answeri
 module flint.java.util.internal.locale.provider;
 
 import flint.conc.slot : ProcessSlot;
-import flint.java.util.internal.locale.data.layout : BundleIndex, BundleStore, LocaleTables, TagSet;
+import flint.java.util.internal.locale.data.layout : BundleIndex, BundleStore, LocaleTables, TagSet, rootBundle;
 
 @safe:
 
@@ -136,34 +137,44 @@ struct BundleRef
     {
         if (status != LookupStatus.found)
             return LocaleStrings.of(status);
-        const keyIndex = findKey(*store, key);
-        if (keyIndex >= 0)
-            foreach (bundle; chain[0 .. length])
+        Store current = store;
+        auto keyIndex = findKey(*current, key);
+        foreach (bundle; chain[0 .. length])
+        {
+            size_t at = bundle;
+            if (bundle == rootBundle)
             {
-                const start = store.bundleStarts[bundle];
-                const end = store.bundleStarts[bundle + 1];
-                const at = findEntry(store.entryKeys[start .. end], cast(ushort) keyIndex);
-                if (at >= 0)
-                {
-                    const value = store.entryValues[start + at];
-                    LocaleStrings result;
-                    result.store = store;
-                    result.first = value >> 8;
-                    result.count = value & 0xFF;
-                    result.status = LookupStatus.found;
-                    return result;
-                }
-                if (store.selfStarts.length
-                        && findEntry(store.selfKeys[store.selfStarts[bundle] .. store.selfStarts[bundle + 1]],
-                            cast(ushort) keyIndex) >= 0)
-                {
-                    LocaleStrings result;
-                    result.self = pooled(store.keyPool, store.keyRefs[keyIndex]);
-                    result.count = 1;
-                    result.status = LookupStatus.found;
-                    return result;
-                }
+                // A language partition's chain ends at the shared root bundle (BundleStore.root).
+                current = store.root;
+                keyIndex = findKey(*current, key);
+                at = 0;
             }
+            if (keyIndex < 0)
+                continue;
+            const start = current.bundleStarts[at];
+            const end = current.bundleStarts[at + 1];
+            const entry = findEntry(current.entryKeys[start .. end], cast(ushort) keyIndex);
+            if (entry >= 0)
+            {
+                const value = current.entryValues[start + entry];
+                LocaleStrings result;
+                result.store = current;
+                result.first = value >> 8;
+                result.count = value & 0xFF;
+                result.status = LookupStatus.found;
+                return result;
+            }
+            if (current.selfStarts.length
+                    && findEntry(current.selfKeys[current.selfStarts[at] .. current.selfStarts[at + 1]],
+                        cast(ushort) keyIndex) >= 0)
+            {
+                LocaleStrings result;
+                result.self = pooled(current.keyPool, current.keyRefs[keyIndex]);
+                result.count = 1;
+                result.status = LookupStatus.found;
+                return result;
+            }
+        }
         return LocaleStrings.of(omittedTail ? LookupStatus.unsupported : LookupStatus.missing);
     }
 
@@ -176,7 +187,9 @@ struct BundleRef
     /// The bundle locale Java loads first, as `language_Script_REGION_variant` (root is `___`).
     string bundleKey() const pure nothrow @nogc
     {
-        return status == LookupStatus.found ? pooled(index.keyPool, index.keys[store.bundleLocales[chain[0]]]) : null;
+        if (status != LookupStatus.found)
+            return null;
+        return chain[0] == rootBundle ? "___" : pooled(index.keyPool, index.keys[store.bundleLocales[chain[0]]]);
     }
 
     private void append(ushort bundle) pure nothrow @nogc
@@ -208,7 +221,7 @@ BundleRef numberBundle(scope const LocaleId locale) nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.numbers;
 
-    const set = activeTables();
+    const set = registrationFor(locale).set;
     return set ? bundleOf(set.numbers, set.index, locale) : baseBundleOf(&base.store, locale);
 }
 
@@ -217,7 +230,7 @@ BundleRef dateBundle(scope const LocaleId locale) nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.dates;
 
-    const set = activeTables();
+    const set = registrationFor(locale).set;
     return set ? bundleOf(set.dates, set.index, locale) : baseBundleOf(&base.store, locale);
 }
 
@@ -226,7 +239,7 @@ BundleRef currencySymbolBundle(scope const LocaleId locale) nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.currencysymbols;
 
-    const set = activeTables();
+    const set = registrationFor(locale).set;
     return set ? bundleOf(set.currencySymbols, set.index, locale) : baseBundleOf(&base.store, locale);
 }
 
@@ -235,7 +248,7 @@ BundleRef currencyNameBundle(scope const LocaleId locale) nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.currencynames;
 
-    const set = activeTables();
+    const set = registrationFor(locale).set;
     return set ? bundleOf(set.currencyNames, set.index, locale) : baseBundleOf(&base.store, locale);
 }
 
@@ -244,7 +257,7 @@ BundleRef localeNameBundle(scope const LocaleId locale) nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.localenames;
 
-    const set = activeTables();
+    const set = registrationFor(locale).set;
     return set ? bundleOf(set.localeNames, set.index, locale) : baseBundleOf(&base.store, locale);
 }
 
@@ -255,8 +268,9 @@ BundleRef formatDateBundle(scope const LocaleId locale) nothrow @nogc
     import base = flint.java.util.internal.locale.data.base.dates;
     import baseCompat = flint.java.util.internal.locale.data.base.jredates;
 
-    if (auto handle = registered.get())
-        return handle.resolver.formatDateBundle(handle.tables, locale);
+    const registration = registrationFor(locale);
+    if (registration.set)
+        return registration.resolver.formatDateBundle(registration.set, locale);
     return baseBundleOf(baseAdapterIsCompat(locale) ? &baseCompat.store : &base.store, locale);
 }
 
@@ -284,8 +298,9 @@ package LocaleStrings tableNumberStrings(scope const LocaleId locale, scope Text
     import base = flint.java.util.internal.locale.data.base.numbers;
     import baseCompat = flint.java.util.internal.locale.data.base.jrenumbers;
 
-    if (auto handle = registered.get())
-        return handle.resolver.numberStrings(handle.tables, locale, nu, type);
+    const registration = registrationFor(locale);
+    if (registration.set)
+        return registration.resolver.numberStrings(registration.set, locale, nu, type);
     const store = baseAdapterIsCompat(locale) ? &baseCompat.store : &base.store;
     return numberStringsIn(baseBundleOf(store, locale), nu, type);
 }
@@ -318,8 +333,9 @@ package LocaleStrings tableCurrencySymbol(scope const LocaleId locale, scope con
     import base = flint.java.util.internal.locale.data.base.currencysymbols;
     import baseCompat = flint.java.util.internal.locale.data.base.jrecurrencysymbols;
 
-    if (auto handle = registered.get())
-        return handle.resolver.currencySymbol(handle.tables, locale, code);
+    const registration = registrationFor(locale);
+    if (registration.set)
+        return registration.resolver.currencySymbol(registration.set, locale, code);
     return basePool(locale, code, &base.store, &baseCompat.store);
 }
 
@@ -334,8 +350,9 @@ LocaleStrings currencyDisplayName(scope const LocaleId locale, scope const(char)
         return LocaleStrings.init;
     foreach (i, c; code)
         lower[i] = c >= 'A' && c <= 'Z' ? cast(char)(c | 0x20) : c;
-    if (auto handle = registered.get())
-        return handle.resolver.currencyDisplayName(handle.tables, locale, lower[]);
+    const registration = registrationFor(locale);
+    if (registration.set)
+        return registration.resolver.currencyDisplayName(registration.set, locale, lower[]);
     return basePool(locale, lower[], &base.store, &baseCompat.store);
 }
 
@@ -346,8 +363,9 @@ LocaleStrings localeName(scope const LocaleId locale, scope const(char)[] key) n
     import base = flint.java.util.internal.locale.data.base.localenames;
     import baseCompat = flint.java.util.internal.locale.data.base.jrelocalenames;
 
-    if (auto handle = registered.get())
-        return handle.resolver.localeName(handle.tables, locale, key);
+    const registration = registrationFor(locale);
+    if (registration.set)
+        return registration.resolver.localeName(registration.set, locale, key);
     return basePool(locale, key, &base.store, &baseCompat.store);
 }
 
@@ -355,8 +373,9 @@ LocaleStrings localeName(scope const LocaleId locale, scope const(char)[] key) n
 /// `locale` rather than CLDR.
 bool formatAdapterIsCompat(scope const LocaleId locale) nothrow @nogc
 {
-    if (auto handle = registered.get())
-        return handle.resolver.formatAdapterIsCompat(handle.tables, locale);
+    const registration = registrationFor(locale);
+    if (registration.set)
+        return registration.resolver.formatAdapterIsCompat(registration.set, locale);
     return baseAdapterIsCompat(locale);
 }
 
@@ -366,7 +385,15 @@ bool formatAdapterIsCompat(scope const LocaleId locale) nothrow @nogc
 // jdk.localedata module: from java.base's CLDR and COMPAT root and English bundles, with the short resolution
 // below. A registered set brings its tables and the complete resolver (aliases, irregular parents, the adapters'
 // tag sets and the provider pool) as data, so neither is linked into a program that does not register it. The
-// registration is one process-wide slot, as LoggerFactory.installProvider's.
+// registration is one process-wide slot, as LoggerFactory.installProvider's, holding an immutable list of sets
+// that each registration replaces.
+//
+// A language partition (LocaleTables.languages, flint.java.locale.languages) is the complete set's data for the
+// locales of some languages: every bundle of those languages, the aliases, irregular parents and tag set entries
+// their locales read, and its stores' chains end at the shared root bundles. A lookup goes to the first registered
+// set that answers for the locale's language, with that set's resolver; a locale no set answers for keeps the
+// java.base answer. So with only French registered, every fr locale answers as with the complete set and every
+// other locale as without registration.
 
 /// The functions that read a registered set; `completeResolver` is the one for sets that hold every adapter's
 /// bundles.
@@ -390,33 +417,97 @@ struct LocaleResolver
 immutable LocaleResolver completeResolver = LocaleResolver(&setNumberStrings, &setFormatDateBundle,
         &setCurrencySymbol, &setCurrencyDisplayName, &setLocaleName, &setAdapterIsCompat);
 
-/// The handle `registerLocaleTables` publishes.
+/// A registered set and the resolver that reads it.
+private struct Registration
+{
+    Tables set;
+    immutable(LocaleResolver)* resolver;
+}
+
+/// The handle the registration functions publish: the registered sets, in registration order. Never changed once
+/// published.
 private final class TablesHandle
 {
-    immutable(LocaleTables)* tables;
-    immutable(LocaleResolver)* resolver;
+    immutable(Registration)[] sets;
 
-    this(immutable(LocaleTables)* tables, immutable(LocaleResolver)* resolver) pure nothrow @nogc
+    this(immutable(Registration)[] sets) pure nothrow @nogc
     {
-        this.tables = tables;
-        this.resolver = resolver;
+        this.sets = sets;
     }
 }
 
 private shared ProcessSlot!TablesHandle registered;
 
-/// Make `tables`, read by `resolver`, the engine's data set; null restores the java.base set. Call it from the
+/// Make `tables`, read by `resolver`, the engine's only data set; null restores the java.base set. Call it from the
 /// composition root, before any locale-sensitive work.
 void registerLocaleTables(immutable(LocaleTables)* tables, immutable(LocaleResolver)* resolver = null) nothrow
 {
-    registered.set(tables is null || resolver is null ? null : new TablesHandle(tables, resolver));
+    registered.set(tables is null || resolver is null ? null : new TablesHandle([
+        immutable Registration(tables, resolver)
+    ]));
 }
 
-/// The registered data set, or null for the java.base set.
+/++
+Add a language partition (`LocaleTables.languages` set) to the engine's data, read by the complete resolver: from
+then on the locales of its languages answer from it, and every other locale as before. A registered set that
+answers for every locale (the complete set) already covers it, so the call then changes nothing; registering a
+partition twice is one registration. Call it from the composition root, before any locale-sensitive work.
++/
+void registerLocalePartition(immutable(LocaleTables)* partition) nothrow
+in (partition !is null && partition.languages.length)
+{
+    while (true)
+    {
+        auto current = registered.get();
+        immutable(Registration)[] sets;
+        if (current !is null)
+        {
+            foreach (entry; current.sets)
+                if (entry.set is partition || entry.set.languages is null)
+                    return;
+            sets = current.sets;
+        }
+        if (registered.compareAndSet(current,
+                new TablesHandle(sets ~ immutable Registration(partition, &completeResolver))))
+            return;
+    }
+}
+
+/// The first registered data set (the complete set, or the first language partition registered), or null for the
+/// java.base set.
 immutable(LocaleTables)* activeTables() nothrow @nogc
 {
     auto handle = registered.get();
-    return handle is null ? null : handle.tables;
+    return handle is null ? null : handle.sets[0].set;
+}
+
+/// The registered set that answers for `locale`, or a null set for the java.base set.
+pragma(inline, false) private Registration registrationFor(scope const LocaleId locale) nothrow @nogc
+{
+    auto handle = registered.get();
+    if (handle !is null)
+        foreach (entry; handle.sets)
+            if (entry.set.languages is null || listedLanguage(entry.set.languages, locale.language))
+                return entry;
+    return Registration.init;
+}
+
+/// Whether the sorted `languages` hold `language`.
+private bool listedLanguage(scope immutable(string)[] languages, scope const(char)[] language) pure nothrow @nogc
+{
+    size_t low;
+    size_t high = languages.length;
+    while (low < high)
+    {
+        const middle = (low + high) / 2;
+        if (languages[middle] < language)
+            low = middle + 1;
+        else if (languages[middle] > language)
+            high = middle;
+        else
+            return true;
+    }
+    return false;
 }
 
 private immutable(BundleIndex)* indexOf(immutable(LocaleTables)* set) nothrow @nogc
@@ -781,9 +872,13 @@ private BundleRef bundleOf(Store store, Index* index, scope const LocaleId local
         result.append(cast(ushort) present);
         if (!store.plainCandidates)
         {
-            // A CLDR bundle goes on to the parent Java links it to.
-            for (uint parent = store.bundleParents[present]; parent != noBundle; parent = store.bundleParents[parent])
-                result.append(cast(ushort) parent);
+            // A CLDR bundle goes on to the parent Java links it to; the shared root bundle ends the chain.
+            for (auto up = cast(ushort) present; up != rootBundle && store.bundleParents[up] != noBundle;
+                    )
+            {
+                up = store.bundleParents[up];
+                result.append(up);
+            }
             break;
         }
     }
@@ -795,12 +890,14 @@ private BundleRef bundleOf(Store store, Index* index, scope const LocaleId local
 private enum ptrdiff_t absent = -1;
 private enum ptrdiff_t omitted = -2;
 
-/// The index of the bundle of `candidate` in `store`, `absent` when Java has none, or `omitted` when Java has one
-/// that the store does not keep.
+/// The index of the bundle of `candidate` in `store` (`rootBundle` for a language partition's shared root bundle),
+/// `absent` when Java has none, or `omitted` when Java has one that the store does not keep.
 private ptrdiff_t bundleIndex(ref immutable BundleStore store, ref Index index, ref const Key candidate) nothrow @nogc
 {
     if (!candidate.valid)
         return absent;
+    if (store.root !is null && candidate.root)
+        return rootBundle;
     const global = findBundleKey(index, candidate.value);
     if (global < 0)
         return absent;
@@ -1282,7 +1379,7 @@ private ptrdiff_t findBundleKey(ref immutable BundleIndex index, scope const(cha
     return -1;
 }
 
-private ptrdiff_t findKey(ref immutable BundleStore store, scope const(char)[] key) pure nothrow @nogc
+pragma(inline, false) private ptrdiff_t findKey(ref immutable BundleStore store, scope Text key) pure nothrow @nogc
 {
     size_t low;
     size_t high = store.keyRefs.length;

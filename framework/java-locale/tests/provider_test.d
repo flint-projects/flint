@@ -3,8 +3,8 @@
 /// Java loads for every CLDR locale and the synthetic corpus, and the raw number data LocaleResources returns.
 module flint.java.util.internal.locale.provider_test;
 
-import flint.java.util.internal.locale.golden_support : array, corpus, field, inBothSets, rows,
-    withAllLocales, corpusLocaleOf;
+import flint.java.util.internal.locale.golden_support : CorpusLocale, array, corpus, inBothSets,
+    rows, withAllLocales, corpusLocaleOf;
 import flint.java.util.internal.locale.provider;
 
 @safe:
@@ -22,24 +22,30 @@ private bool english(string chain)
     return chain == "___" || (chain.length > 3 && chain[0 .. 3] == "en_");
 }
 
+/// Checks the engine's bundle chains for `locale` against its chains.tsv row.
+void checkChainRow(const string[] row, const CorpusLocale locale)
+{
+    assert(locale.tag == row[0]);
+    const id = locale.id;
+    assert(chainOf(numberBundle(id)) == row[8], locale.tag ~ ": numbers " ~ chainOf(numberBundle(id)));
+    assert(chainOf(currencySymbolBundle(id)) == row[9], locale.tag ~ ": symbols");
+    // Partial stores answer for root and English chains and report the others.
+    const dates = dateBundle(id);
+    assert(english(row[8]) ? chainOf(dates) == row[8] : dates.status == LookupStatus.unsupported, locale.tag);
+    const names = localeNameBundle(id);
+    assert(english(row[10]) ? chainOf(names) == row[10] : names.status == LookupStatus.unsupported, locale.tag);
+    const currencyNames = currencyNameBundle(id);
+    assert(english(row[9])
+            ? chainOf(currencyNames) == row[9] : currencyNames.status == LookupStatus.unsupported, locale.tag);
+}
+
 private void checkChains(string set)()
 {
     size_t checked;
+    const locales = corpus();
     foreach (i, row; rows(import(set ~ "chains.tsv")))
     {
-        const locale = corpus()[i];
-        assert(locale.tag == row[0]);
-        const id = locale.id;
-        assert(chainOf(numberBundle(id)) == row[8], locale.tag ~ ": numbers " ~ chainOf(numberBundle(id)));
-        assert(chainOf(currencySymbolBundle(id)) == row[9], locale.tag ~ ": symbols");
-        // Partial stores answer for root and English chains and report the others.
-        const dates = dateBundle(id);
-        assert(english(row[8]) ? chainOf(dates) == row[8] : dates.status == LookupStatus.unsupported, locale.tag);
-        const names = localeNameBundle(id);
-        assert(english(row[10]) ? chainOf(names) == row[10] : names.status == LookupStatus.unsupported, locale.tag);
-        const currencyNames = currencyNameBundle(id);
-        assert(english(row[9])
-                ? chainOf(currencyNames) == row[9] : currencyNames.status == LookupStatus.unsupported, locale.tag);
+        checkChainRow(row, locales[i]);
         ++checked;
     }
     assert(checked > 1000);
@@ -55,15 +61,21 @@ private string[] strings(LocaleStrings value)
     return result;
 }
 
+/// Checks the raw number data the format adapter gives `locale` against its numbers.tsv row.
+void checkNumberRow(const string[] row, const CorpusLocale locale)
+{
+    assert(locale.tag == row[0]);
+    // LocaleResources reads nu from the locale itself, not from a region override.
+    assert(strings(decimalFormatSymbolsData(locale.id, locale.nu)) == array(row[1]), locale.tag);
+    assert(strings(numberPatterns(locale.id, locale.nu)) == array(row[2]), locale.tag);
+}
+
 private void checkNumbers(string set)()
 {
     foreach (row; rows(import(set ~ "numbers.tsv")))
     {
         const locale = corpusLocaleOf(row[0]);
-        assert(locale.tag == row[0]);
-        // LocaleResources reads nu from the locale itself, not from a region override.
-        assert(strings(decimalFormatSymbolsData(locale.id, locale.nu)) == array(row[1]), locale.tag);
-        assert(strings(numberPatterns(locale.id, locale.nu)) == array(row[2]), locale.tag);
+        checkNumberRow(row, locale);
     }
 }
 

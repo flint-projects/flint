@@ -4,7 +4,9 @@ The complete locale data set: every CLDR bundle Temurin 21.0.13+9 has for number
 English for dates and names, and the COMPAT adapter's bundles. Linking it is the application's choice (D-JDK-12:
 locale data is opt-in at composition): its composition root calls `registerAllLocales()` once, before any
 locale-sensitive work, and only then are these tables part of the program. Without it the engine answers as a
-Java runtime without the jdk.localedata module does, from the root and English data in java.base.
+Java runtime without the jdk.localedata module does, from the root and English data in java.base. An application
+that serves a few languages registers their families from `flint.java.locale.languages` instead, and links only
+those.
 
 ---
 import flint.java.locale.all : registerAllLocales;
