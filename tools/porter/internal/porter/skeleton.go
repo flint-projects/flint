@@ -303,7 +303,9 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	}
 	javaOverride := annotated(method.Annotations, "Override")
 	overrides := !static && !ctx.iface && sig != "toString()" && Overrides(ctx.u, ctx.typeID, sig)
-	if overrides && ctx.baseMembers != nil && !ctx.baseMembers[name] {
+	_, filledBody := ctx.filled[element]
+	stripsAnyway := ctx.strip && body != "" && !filledBody && ctx.generated[element] == nil
+	if overrides && ctx.baseMembers != nil && !ctx.baseMembers[name] && !stripsAnyway {
 		// The D base chain doesn't declare what Java overrides: --strip-pending stripped the base's member (its
 		// body isn't written), or its hand port leaves it out. A D `override` would override nothing.
 		return memberText{}, Unsupportedf("overrides %s, which the D base chain does not declare", name)
