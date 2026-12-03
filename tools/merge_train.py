@@ -90,6 +90,134 @@ SET_NAMES = ('leaf-budgets.json',)
 
 def is_set_file(path):
     return path in SET_FILES or path.rsplit('/', 1)[-1] in SET_NAMES
+
+
+# Registries every new package or type appends to (coordinator, 2026-12-03: fork/join and porter round 4 bounced
+# because executors had appended to the same lists). Each resolver takes the conflicted file's base, train and
+# submission texts and returns the merged text, or None on a real conflict (both sides changed one entry).
+ROW_LINE = re.compile(r'^\s*("(?:[^"\\]|\\.)*"):')
+
+
+def merge_subpackages(base, ours, theirs):
+    """dub.sdl: both sides' `subPackage` lines in sorted order when every conflicting line is one (the train's
+    checkout holds the markers; `ours` is that text)."""
+    def hunk(match):
+        lines = (match.group(1) + match.group(2)).splitlines(True)
+        if any(line.strip() and not line.startswith('subPackage "') for line in lines):
+            raise SetConflict('a dub.sdl conflict outside the subPackage list')
+        return ''.join(sorted({line for line in lines if line.strip()}))
+    try:
+        return re.sub(r'<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n', hunk, ours, flags=re.S)
+    except SetConflict:
+        return None
+
+
+def _key_blocks(text, keys):
+    """{key: (first line, last line)} of each `"key": {` block (multi-line objects) in `text`."""
+    lines, found = text.splitlines(True), {}
+    for i, line in enumerate(lines):
+        match = re.match(r'^(\s*)"((?:[^"\\]|\\.)*)": \{\s*$', line)
+        if match and json.loads(f'"{match.group(2)}"') in keys and match.group(2) not in found:
+            indent = match.group(1)
+            for j in range(i + 1, len(lines)):
+                if re.match('^' + indent + r'\}', lines[j]):
+                    found[json.loads(f'"{match.group(2)}"')] = (i, j)
+                    break
+    return found
+
+
+def merge_section_additions(base, ours, theirs, section='modules'):
+    """policy/framework.json: when the submission only ADDS keys under `section`, the train's text verbatim with each
+    added key's block spliced in before the key that follows it in the submission. None otherwise."""
+    try:
+        b, o, t = json.loads(base), json.loads(ours), json.loads(theirs)
+    except ValueError:
+        return None
+    if {k: v for k, v in t.items() if k != section} != {k: v for k, v in b.items() if k != section}:
+        return None
+    bs, os_, ts = b.get(section, {}), o.get(section, {}), t.get(section, {})
+    if any(k in bs and ts.get(k) != bs[k] for k in bs):
+        return None
+    order = list(ts)
+    added = [k for k in order if k not in bs]
+    if any(k in os_ and os_[k] != ts[k] for k in added):
+        return None
+    text = ours
+    for key in (k for k in added if k not in os_):
+        start, end = _key_blocks(theirs, {key})[key]
+        block = ''.join(theirs.splitlines(True)[start:end + 1])
+        if not block.rstrip().endswith(','):
+            block = block.rstrip('\n') + ',\n'
+        current = json.loads(text)[section]
+        following = next((k for k in order[order.index(key) + 1:] if k in current), None)
+        if following is None:
+            return None
+        at = _key_blocks(text, {following})[following][0]
+        lines = text.splitlines(True)
+        text = ''.join(lines[:at]) + block + ''.join(lines[at:])
+    json.loads(text)
+    return text
+
+
+def merge_element_rows(base, ours, theirs):
+    """api/*/mapping.json (one element per line): the train's lines verbatim; elements the submission added or
+    changed (and the train didn't) take the submission's line; new lines follow their predecessor in the submission;
+    commas normalized. None if both sides changed one element differently, or the result doesn't parse."""
+    def rows(text):
+        out = {}
+        for i, line in enumerate(text.splitlines()):
+            match = ROW_LINE.match(line)
+            if match and line.rstrip().rstrip(',').endswith('}'):
+                out[json.loads(match.group(1))] = (i, line.rstrip().rstrip(','))
+        return out
+    b, o, t = rows(base), rows(ours), rows(theirs)
+    lines = ours.splitlines()
+    for key, (_, line) in t.items():
+        if key in o and key in b and line != b[key][1]:
+            if o[key][1] == b[key][1]:
+                lines[o[key][0]] = line
+            elif o[key][1] != line:
+                return None
+    order = list(t)
+    index = {json.loads(ROW_LINE.match(l).group(1)): i for i, l in enumerate(lines)
+             if ROW_LINE.match(l) and l.rstrip().rstrip(',').endswith('}')}
+    if not index:
+        return None
+    drop = {index[k] for k in b if k not in t and k in o and o[k][1] == b[k][1]}
+    after = {}
+    for key in (k for k in order if k not in o and k not in b):
+        j = order.index(key) - 1
+        while j >= 0 and order[j] not in index:
+            j -= 1
+        after.setdefault(index[order[j]] if j >= 0 else min(index.values()), []).append(t[key][1])
+    merged = []
+    for i, line in enumerate(lines):
+        if i not in drop:
+            merged.append(line)
+        merged.extend(after.get(i, []))
+    def is_row(line):
+        return bool(ROW_LINE.match(line)) and line.rstrip().rstrip(',').endswith('}')
+    for i, line in enumerate(merged):
+        if is_row(line):
+            following = next((x for x in merged[i + 1:] if x.strip()), '')
+            merged[i] = line.rstrip().rstrip(',') + (',' if is_row(following) else '')
+    text = '\n'.join(merged) + '\n'
+    try:
+        json.loads(text)
+    except ValueError:
+        return None
+    return text
+
+
+def registry_resolver(path):
+    """The resolver for a registry path, or None."""
+    if path == 'dub.sdl':
+        return merge_subpackages
+    if path == 'policy/framework.json':
+        return merge_section_additions
+    if re.fullmatch(r'api/[^/]+/mapping\.json', path):
+        return merge_element_rows
+    return None
 # Files the regeneration may also rewrite; staged with the pages so `rebase --continue` does not stop on them (sol-web).
 # Both ratchets shrink on --write.
 REGENERATED_ALSO = ('api/dependency-baseline.json', 'api/kind-baseline.json')
@@ -812,11 +940,15 @@ class Train:
         continue. Returns the last git result (returncode 0 when the rebase completed)."""
         for _ in range(50):
             conflicted = git(['diff', '--name-only', '--diff-filter=U'], self.worktree, check=False).stdout.split()
-            if not conflicted or any(path not in GENERATED_FILES and not is_set_file(path) for path in conflicted):
+            if not conflicted or any(path not in GENERATED_FILES and not is_set_file(path)
+                                     and registry_resolver(path) is None for path in conflicted):
                 return done
             for path in (p for p in conflicted if is_set_file(p)):
                 if not self.merge_set_file(path):
                     return done  # both sides changed one entry incompatibly: a real conflict
+            for path in (p for p in conflicted if registry_resolver(p) is not None):
+                if not self.merge_registry(path):
+                    return done
             regenerated = subprocess.run(REGENERATE, cwd=self.worktree, capture_output=True, text=True)
             if regenerated.returncode != 0:
                 return regenerated
@@ -832,6 +964,23 @@ class Train:
             if done.returncode == 0:
                 return done
         return done
+
+    def merge_registry(self, path):
+        """Resolve a conflicted registry (dub.sdl, policy/framework.json, api/*/mapping.json) with its resolver, write
+        it back and stage it. False on a real conflict."""
+        texts = []
+        for stage in (1, 2, 3):
+            shown = git(['show', f':{stage}:{path}'], self.worktree, check=False)
+            texts.append(shown.stdout if shown.returncode == 0 else '')
+        current = (self.worktree / path).read_text()
+        merged = registry_resolver(path)(texts[0], current if path == 'dub.sdl' else texts[1], texts[2])
+        if merged is None or '<<<<<<<' in merged:
+            self.store.event('train-registry-conflict', file=path)
+            return False
+        (self.worktree / path).write_text(merged)
+        git(['add', '--', path], self.worktree, check=False)
+        self.store.event('train-registry-merged', file=path)
+        return True
 
     def merge_set_file(self, path):
         """Resolve a conflicted SET_FILES path from its index stages (1 base, 2 the train, 3 the submission) with
