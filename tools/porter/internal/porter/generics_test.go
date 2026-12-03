@@ -93,6 +93,8 @@ public abstract class Box<E extends Comparable<? super E>> extends AbstractThing
 
     public <R> R map(Consumer<? super E> action) { return null; }
 
+    private static <S> S hidden(S s) { return s; }
+
     public abstract Comparable raw();
 }
 `
@@ -219,6 +221,8 @@ func TestGenericMethodsFollowR27(t *testing.T) {
 	if got := d.Pending["java.util.Box#raw()"]; got != "raw generic type java.lang.Comparable" {
 		t.Error(got)
 	}
+	// A private member template is derived but not probed: the probe module could not see it.
+	contains(t, d.Text, "    private static S hidden(S)(S s)\n")
 	if want := []probeMember{{"pair", 2}, {"apply", 1}}; !reflect.DeepEqual(d.probes, want) {
 		t.Error(d.probes)
 	}

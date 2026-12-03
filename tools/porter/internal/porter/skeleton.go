@@ -952,7 +952,9 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		if m.pending {
 			d.Bodies = append(d.Bodies, element)
 		}
-		if n := memberTemplateArity(method, scope); n > 0 && overloads[DName(method.Name)] == 1 {
+		// a private member template is invisible to the probe module; its callers instantiate it
+		if n := memberTemplateArity(method, scope); n > 0 && overloads[DName(method.Name)] == 1 &&
+			!has(method.Modifiers, "private") {
 			d.probes = append(d.probes, probeMember{DName(method.Name), n})
 		}
 	}

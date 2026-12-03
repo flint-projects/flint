@@ -721,6 +721,20 @@ func TestPackageModuleReExportsEachLeaf(t *testing.T) {
 	}
 }
 
+func TestPackageModuleSkipsLeavesOfOtherPackages(t *testing.T) {
+	leaves := []leaf{{"flint.java.a.x", "X"}, {"flint.java.a.y", "Y"}, {"flint.java.a.z", "Z"}}
+	places := map[string]string{"flint.java.a.x": "java", "flint.java.a.y": "java-a-pool"}
+	if got := ownLeaves(leaves, places, "java"); !reflect.DeepEqual(got, []leaf{leaves[0], leaves[2]}) {
+		t.Error(got)
+	}
+	if got := ownLeaves(leaves[1:2], places, "java"); len(got) != 0 {
+		t.Error(got)
+	}
+	if got := ownLeaves(leaves, places, ""); !reflect.DeepEqual(got, leaves) {
+		t.Error(got)
+	}
+}
+
 func TestATypeDeclaredByHandOutsideItsLeafIsRefused(t *testing.T) {
 	root := t.TempDir()
 	pkg, other := filepath.Join(root, "package.d"), filepath.Join(root, "other.d")
