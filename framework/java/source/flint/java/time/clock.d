@@ -77,8 +77,25 @@ Adapted: `Clock` doesn't implement `InstantSource` yet (not ported). `systemUTC`
 equal to every other UTC system clock, instead of one shared instance (no module-level mutable state). `ZoneId` and
 `Duration` are D values, so they can't be `null`; a `null` base clock throws `NullPointerException` as in Java.
 +/
+// port:generated port-skeleton/1 openjdk@21.0.13 java.time.Clock sha256:d2c4014b283076c17f0f405d80cb8d05751b7f4a38dd37a20cc36d962abb60b5
+/// A clock providing access to the current instant, date and time using a time-zone. Instances of this abstract class
+/// are used to access a pluggable representation of the current instant, which can be interpreted using the stored
+/// time-zone to find the current date and time. For example, `Clock` can be used instead of
+/// `System.currentTimeMillis()` and `TimeZone.getDefault()`. Use of a `Clock` is optional. All key date-time classes
+/// also have a `now()` factory method that uses the system clock in the default time zone. The primary purpose of this
+/// abstraction is to allow alternate clocks to be plugged in as and when required. Applications use an object to obtain
+/// the current time rather than a static method. This can simplify testing. As such, this abstract class does not
+/// guarantee the result actually represents the current instant on the time-line. Instead, it allows the application to
+/// provide a controlled view as to what the current instant and time-zone are. Best practice for applications is to
+/// pass a `Clock` into any method that requires the current instant and time-zone. A dependency injection framework is
+/// one way to achieve this: public class MyBean { private Clock clock; // dependency inject ... public void
+/// process(LocalDate eventDate) { if (eventDate.isBefore(LocalDate.now(clock)) { ... } } } This approach allows an
+/// alternative clock, such as `ZoneId) fixed` or `Duration) offset` to be used during testing. The `system` factory
+/// methods provide clocks based on the best available system clock. This may use `System.currentTimeMillis()`, or a
+/// higher resolution clock if one is available.
 abstract class Clock
 {
+    // port:hand java.time.Clock
     private enum long nanosPerMilli = 1_000_000, nanosPerSecond = 1_000_000_000, nanosPerMinute = 60 * nanosPerSecond;
 
     /// The system clock in UTC (`ZoneOffset.UTC`).
@@ -207,7 +224,25 @@ abstract class Clock
     {
         return cast(size_t) cast(uint) hashCode();
     }
+    // port:end-hand
+
+    // port:pending java.time.Clock#OFFSET_SEED: a constant whose initializer is not a literal
+
+    // port:pending java.time.Clock#currentInstant(): the body is not written yet (--strip-pending)
+
+    // port:pending java.time.Clock.FixedClock: a nested class (R13)
+
+    // port:pending java.time.Clock.OffsetClock: a nested class (R13)
+
+    // port:pending java.time.Clock.SourceClock: a nested class (R13)
+
+    // port:pending java.time.Clock.SystemClock: a nested class (R13)
+
+    // port:pending java.time.Clock.SystemInstantSource: a nested class (R13)
+
+    // port:pending java.time.Clock.TickClock: a nested class (R13)
 }
+// port:end
 
 private final class SystemClock : Clock
 {
