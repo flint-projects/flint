@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,119 | 1,348 | 178 | 1,963 | 11,991 |
+| framework | openjdk@21.0.13 | 3,135 | 1,350 | 178 | 1,963 | 11,973 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3673,6 +3673,8 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.concurrent.locks.LockSupport#setBlocker(Thread,Object)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.setBlocker` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.concurrent.locks.LockSupport#setCurrentBlocker(Object)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.setCurrentBlocker` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.concurrent.locks.ReadWriteLock` | `flint.java.util.concurrent.locks.ReadWriteLock` | [R1](api-mapping.md#r1-packages-and-names) | The canonical locks package re-exports this interface from the internal contracts leaf. |
+| `java.util.concurrent.locks.ReentrantLock` | `flint.java.util.concurrent.locks.reentrantlock.ReentrantLock` | [R1](api-mapping.md#r1-packages-and-names) | Written on flint.conc.parklock, not on AQS: the lock passes to the longest waiter on unlock, so it is fair in fact whatever isFair reports, and an untimed tryLock does not barge past queued waiters. Import it from flint.java.util.concurrent.locks.reentrantlock (flint:java-concurrent-locks). |
+| `java.util.concurrent.locks.ReentrantLock#tryLock()` | `flint.java.util.concurrent.locks.reentrantlock.ReentrantLock.tryLock` | [R8](api-mapping.md#r8-exceptions) | Takes the lock only when it is free and nobody waits for it (Java's nonfair tryLock barges past waiters). |
 
 #### java.util.function
 
@@ -12040,7 +12042,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util | 1,635 | 0 |
 | java.util.concurrent | 1,137 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
-| java.util.concurrent.locks | 187 | 0 |
+| java.util.concurrent.locks | 169 | 0 |
 | java.util.function | 32 | 0 |
 | java.util.jar | 32 | 2 |
 | java.util.random | 67 | 0 |
@@ -13248,6 +13250,10 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.util.concurrent.atomic.AtomicMarkableReference#get(boolean[])` | 2 | An empty markHolder throws Java's ArrayIndexOutOfBoundsException, which has no canonical Flint type yet; R26 covers only the null case. |
 | framework | `java.util.concurrent.atomic.AtomicReference#updateAndGet(UnaryOperator)` | 2 | The null callback check needs a separately linkable canonical NullPointerException (R8). The current constructor retains unrelated Java module records and the callback exceeds the AtomicReference leaf budget. |
 | framework | `java.util.concurrent.atomic.AtomicStampedReference#get(int[])` | 2 | An empty stampHolder throws Java's ArrayIndexOutOfBoundsException, which has no canonical Flint type yet; R26 covers only the null case. |
+| framework | `java.util.concurrent.locks.ReentrantLock#getOwner()` | 2 | the protected monitoring hook needs a Thread for the owner's Parker, which the engine does not keep |
+| framework | `java.util.concurrent.locks.ReentrantLock#getQueuedThreads()` | 2 | the protected monitoring hook returns a Collection<Thread>; the engine queues Parkers |
+| framework | `java.util.concurrent.locks.ReentrantLock#getWaitingThreads(Condition)` | 2 | the protected monitoring hook returns a Collection<Thread>; the engine queues Parkers |
+| framework | `java.util.concurrent.locks.ReentrantLock#toString()` | 2 | D's Object.toString is @system and the identity-hash helper is not ported |
 | framework | `java.util.function.BiConsumer#andThen(BiConsumer)` | 2 | The existing interface exposes accept and lacks Java's overridable composition default (R3). |
 | framework | `java.util.function.BiFunction#andThen(Function)` | 2 | The existing interface exposes apply and has no composition method. Java's default is overridable and rejects a null function before invocation (R3, R8). |
 | framework | `java.util.function.BiPredicate#and(BiPredicate)` | 2 | The existing interface lacks Java's short-circuiting conjunction default (R3). |
