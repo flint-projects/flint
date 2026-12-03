@@ -175,4 +175,7 @@ The order changed on 2026-11-27 18:45Z: skeleton mode moves ahead of M3, because
      - **Measured.**
        - `--body-yield`: 170 of 2,335 bodies translate. 2,165 are refused: 529 need only callees, and 1,636 also need other forms or signatures. Of those 1,636, 570 are signatures (182 type variables in erased generic types, 125 R23 `Object`), 135 calls on unresolvable receivers, 68 unresolved overloads and 57 varargs.
        - Whole-JDK emit with `--oracle`: 245 skeletons, 0 compile errors, and still 17 verified bodies. The new forms translate bodies only in types the emit can't land yet.
+       - After rebasing on fp/main `1a5fa0c399` (java-crypto, java-net-ssl, ADR-036):
+         - `--body-yield` gives 159 of 2,292 bodies, over 767 deferred types; 519 of the refused bodies need only callees.
+         - The whole-JDK emit with `--oracle` gives 286 skeletons in 316 modules, 0 compile errors, and 20 bodies translated and verified on DMD and LDC (B11 11, B1 8, B2 8, B3 5, B12 3, B5 2, B7 2). It adds `SSLEngine`'s goldens.
        - The unlock ranking is long-tailed: no single callee unlocks more than 4 bodies on its own (6 in combination); the top 40 unlock 93 bodies, and all 193 ranked callees together unlock 247.
