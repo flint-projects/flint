@@ -6,6 +6,7 @@ sourcePaths "source"
 importPaths "source"
 dflags "-preview=dip1000"
 dependency "flint:java" version="*"
+dependency "flint:java-locale" version="*"
 dependency "flint:java-text" version="*"
 
 configuration "library" {
@@ -15,4 +16,5 @@ configuration "unittest" {
     targetType "library"
     sourcePaths "source" "tests"
     importPaths "source" "tests"
+    stringImportPaths "../java-locale/tests/golden"
 }
