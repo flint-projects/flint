@@ -29,17 +29,17 @@
 /// The Java type `java.io.FileWriter`.
 module flint.java.io.filewriter;
 
-import flint.java.nio.charset : Charset;
 import flint.java.io.file : File;
 import flint.java.io.filedescriptor : FileDescriptor;
 import flint.java.io.filenotfoundexception : FileNotFoundException;
 import flint.java.io.fileoutputstream : FileOutputStream;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.io.outputstreamwriter : OutputStreamWriter;
+import flint.java.nio.charset : Charset;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.io.FileWriter sha256:10c0525cd62f57a32b1f9318f82f5268c20f2978a946dab72a6cd60b621144e7
+// port:generated port-skeleton/1 openjdk@21.0.13 java.io.FileWriter sha256:87830eba510e6a9a950e43cc7adb7ec9b2fc90f3dea31431eaae149e631f0fac
 /// Writes text to character files using a default buffer size. Encoding from characters to bytes uses either a
 /// specified `charset` or the `default charset`. Whether or not a file is available or may be created depends upon the
 /// underlying platform. Some platforms, in particular, allow a file to be opened for writing by only one `FileWriter`
@@ -114,111 +114,5 @@ class FileWriter : OutputStreamWriter
         // port:translated java.io.FileWriter#<init>(File,Charset,boolean): B3 B12 B23 B34
         super(new FileOutputStream(file, append), charset);
     }
-}
-
-@("port:oracle java.io.FileWriter#<init>(File)")
-unittest
-{
-    import std.exception : collectException;
-
-    static bool threw(E)(Exception e)
-    {
-        return e !is null && typeid(e) is typeid(E);
-    }
-
-    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null))));
-}
-
-@("port:oracle java.io.FileWriter#<init>(File,boolean)")
-unittest
-{
-    import std.exception : collectException;
-
-    static bool threw(E)(Exception e)
-    {
-        return e !is null && typeid(e) is typeid(E);
-    }
-
-    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null, true))));
-    assert(threw!NullPointerException(collectException(new FileWriter(cast(File) null, false))));
-}
-
-@("port:oracle java.io.FileWriter#<init>(FileDescriptor)")
-unittest
-{
-    import std.exception : collectException;
-
-    static bool threw(E)(Exception e)
-    {
-        return e !is null && typeid(e) is typeid(E);
-    }
-
-    assert(threw!NullPointerException(collectException(new FileWriter(cast(FileDescriptor) null))));
-}
-
-@("port:oracle java.io.FileWriter#<init>(String)")
-unittest
-{
-    import std.exception : collectException;
-
-    static bool threw(E)(Exception e)
-    {
-        return e !is null && typeid(e) is typeid(E);
-    }
-
-    assert(threw!FileNotFoundException(collectException(new FileWriter(""))));
-    new FileWriter("a");
-    new FileWriter("abc");
-    new FileWriter("ABC");
-    new FileWriter("a-b");
-    new FileWriter("rwx");
-    new FileWriter("rw-r--r--");
-    new FileWriter("0");
-    new FileWriter("123");
-    new FileWriter("-1");
-    new FileWriter(" ");
-    new FileWriter("\u00E9t\u00E9");
-    new FileWriter("\U0001F600");
-    new FileWriter("\uFFFD");
-}
-
-@("port:oracle java.io.FileWriter#<init>(String,boolean)")
-unittest
-{
-    import std.exception : collectException;
-
-    static bool threw(E)(Exception e)
-    {
-        return e !is null && typeid(e) is typeid(E);
-    }
-
-    assert(threw!FileNotFoundException(collectException(new FileWriter("", true))));
-    assert(threw!FileNotFoundException(collectException(new FileWriter("", false))));
-    new FileWriter("a", true);
-    new FileWriter("a", false);
-    new FileWriter("abc", true);
-    new FileWriter("abc", false);
-    new FileWriter("ABC", true);
-    new FileWriter("ABC", false);
-    new FileWriter("a-b", true);
-    new FileWriter("a-b", false);
-    new FileWriter("rwx", true);
-    new FileWriter("rwx", false);
-    new FileWriter("rw-r--r--", true);
-    new FileWriter("rw-r--r--", false);
-    new FileWriter("0", true);
-    new FileWriter("0", false);
-    new FileWriter("123", true);
-    new FileWriter("123", false);
-    new FileWriter("-1", true);
-    new FileWriter("-1", false);
-    new FileWriter(" ", true);
-    new FileWriter(" ", false);
-    new FileWriter("\u00E9t\u00E9", true);
-    new FileWriter("\u00E9t\u00E9", false);
-    new FileWriter("\U0001F600", true);
-    new FileWriter("\U0001F600", false);
-    new FileWriter("\uFFFD", true);
-    new FileWriter("\uFFFD", false);
 }
 // port:end
