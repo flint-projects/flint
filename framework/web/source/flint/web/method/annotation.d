@@ -21,6 +21,7 @@ import flint.core.convert : ConversionFailedException;
 import flint.web.bind.support : javaTypeName;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.mapping : ArgumentKind, ExceptionHandlerSpec;
+import flint.engine.aot.registry : canonicalClassName;
 import flint.jakarta.servlet.http : Cookie, HttpServletRequest;
 import flint.java.lang : IllegalStateException, RuntimeException;
 import flint.web : skipBacktrace;
@@ -432,7 +433,8 @@ class ExceptionHandlerMethodResolver
         size_t depth;
         for (auto info = typeid(exception); info !is null; info = info.base, depth++)
         {
-            if (info.name == typeName)
+            // Handler rows name a moved class (a JDK leaf) by its canonical name, Java's getName().
+            if (info.name == typeName || canonicalClassName(info) == typeName)
                 return depth;
             foreach (i; info.interfaces)
                 if (i.classinfo.name == typeName)

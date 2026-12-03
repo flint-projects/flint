@@ -142,7 +142,9 @@ unittest
     auto wrapped = StreamUtils.nonClosing(input);
     ubyte[2] buffer;
     assert(wrapped.read() == 1 && wrapped.read(buffer[]) == 2 && buffer == [2, 3]);
-    assert(wrapped.readAllBytes() == [4] && input.bulkReads == 3);
+    // Spring's NonClosingInputStream hands readAllBytes to the source, and ByteArrayInputStream (Java 9+) answers it
+    // from its buffer without a read call (4d5b45fe4b ported that override), so only read(buffer[]) counted.
+    assert(wrapped.readAllBytes() == [4] && input.bulkReads == 1);
     wrapped.close();
     assert(input.closes == 0 && StreamUtils.nonClosing(wrapped) is wrapped);
 }

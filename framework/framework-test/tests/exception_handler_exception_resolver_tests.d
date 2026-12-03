@@ -21,6 +21,7 @@ version.
 +/
 module flint.web.exception_handler_exception_resolver_tests;
 
+import flint.test.canonical_names; // the moved JDK classes' canonical names, as an application installs them
 import flint.core.annotation : Order;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : MethodDescriptor, findAnnotation, mergedAnnotations;

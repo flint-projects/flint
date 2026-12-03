@@ -30,6 +30,7 @@ import flint.core.annotation : ClassRef;
 import flint.engine.aot.bean : BeanFactory;
 import flint.engine.aot.descriptor : Descriptor, MethodDescriptor;
 import flint.engine.aot.proxy : Advisor, Invocation, Proceed;
+import flint.engine.aot.registry : canonicalClassName;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.reactor.local : FiberLocal;
 import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException, javaToString;
@@ -200,7 +201,13 @@ class RollbackRuleAttribute
     /// The rollback rule for `RuntimeException`, as for EJB.
     static RollbackRuleAttribute ROLLBACK_ON_RUNTIME_EXCEPTIONS()
     {
-        return new RollbackRuleAttribute(typeid(RuntimeException));
+        import flint.engine.aot.name : typeNameOf;
+
+        auto rule = new RollbackRuleAttribute(typeid(RuntimeException));
+        // Java's `RuntimeException.class.getName()`: the canonical name, not the leaf module's `typeid` name, even
+        // before an application's registry is installed.
+        rule.exceptionPattern = typeNameOf!RuntimeException;
+        return rule;
     }
 
     /// The rollback rule for all exceptions, checked or unchecked.
@@ -225,7 +232,7 @@ class RollbackRuleAttribute
         if (exceptionType !is typeid(Throwable) && !typeid(Throwable).isBaseOf(exceptionType))
             throw new IllegalArgumentException(
                     "Cannot construct rollback rule from [" ~ exceptionType.name ~ "]: it's not a Throwable");
-        exceptionPattern = exceptionType.name;
+        exceptionPattern = canonicalClassName(exceptionType); // Java's getName(): a moved class's canonical name
         this.exceptionType = exceptionType;
     }
 
@@ -269,8 +276,11 @@ class RollbackRuleAttribute
         int depth = 0;
         for (TypeInfo_Class type = typeid(exception); type !is null; type = type.base)
         {
+            // Java matches getName(): a moved class (a JDK leaf) by its canonical name too.
+            const canonical = canonicalClassName(type);
             const found = exceptionType !is null ? type is exceptionType : exactTypeName !is null
-                ? type.name == exactTypeName : contains(type.name, exceptionPattern);
+                ? type.name == exactTypeName || canonical == exactTypeName
+                : contains(type.name, exceptionPattern) || contains(canonical, exceptionPattern);
             if (found)
                 return depth; // Found it!
             // If we've gone as far as we can go and haven't found it...
