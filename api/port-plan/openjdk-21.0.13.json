@@ -822,6 +822,19 @@
 "d": "Wrapper",
 "status": "ported"
 },
+"java.text.Collator": {
+"kind": "abstract class",
+"module": "flint.java.text.collator",
+"d": "Collator",
+"status": "adapted",
+"rules": [
+"R11",
+"D-JDK-12"
+],
+"interfaces": [
+"java.util.Comparator<String>"
+]
+},
 "java.text.ParseException": {
 "kind": "class",
 "module": "flint.java.text",
@@ -868,6 +881,16 @@
 "@nogc"
 ]
 }
+},
+"java.text.RuleBasedCollator": {
+"kind": "class",
+"module": "flint.java.text.collator",
+"d": "RuleBasedCollator",
+"status": "adapted",
+"rules": [
+"R14"
+],
+"state": "hand"
 },
 "java.time.Clock": {
 "kind": "abstract class",
