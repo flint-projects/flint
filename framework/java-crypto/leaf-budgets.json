@@ -1,10 +1,10 @@
 {
   "flint.javax.crypto.aeadbadtagexception": {
-    "incremental_linked_bytes": 18289,
+    "incremental_linked_bytes": 18809,
     "template_instances": 270
   },
   "flint.javax.crypto.badpaddingexception": {
-    "incremental_linked_bytes": 17761,
+    "incremental_linked_bytes": 18281,
     "template_instances": 270
   },
   "flint.javax.crypto.cipherspi": {
@@ -12,11 +12,11 @@
     "template_instances": 305
   },
   "flint.javax.crypto.decapsulateexception": {
-    "incremental_linked_bytes": 17713,
+    "incremental_linked_bytes": 18233,
     "template_instances": 270
   },
   "flint.javax.crypto.exemptionmechanismexception": {
-    "incremental_linked_bytes": 17849,
+    "incremental_linked_bytes": 18369,
     "template_instances": 270
   },
   "flint.javax.crypto.exemptionmechanismspi": {
@@ -24,7 +24,7 @@
     "template_instances": 2
   },
   "flint.javax.crypto.illegalblocksizeexception": {
-    "incremental_linked_bytes": 17777,
+    "incremental_linked_bytes": 18297,
     "template_instances": 270
   },
   "flint.javax.crypto.interfaces.dhkey": {
@@ -48,7 +48,7 @@
     "template_instances": 305
   },
   "flint.javax.crypto.nosuchpaddingexception": {
-    "incremental_linked_bytes": 17777,
+    "incremental_linked_bytes": 18297,
     "template_instances": 270
   },
   "flint.javax.crypto.secretkeyfactoryspi": {
@@ -56,11 +56,11 @@
     "template_instances": 2
   },
   "flint.javax.crypto.shortbufferexception": {
-    "incremental_linked_bytes": 17761,
+    "incremental_linked_bytes": 18281,
     "template_instances": 270
   },
   "flint.javax.crypto.spec.psource": {
-    "incremental_linked_bytes": 12889,
+    "incremental_linked_bytes": 13425,
     "template_instances": 3
   },
   "flint.javax.crypto.cipherinputstream": {
@@ -74,7 +74,7 @@
     "template_instances": 91
   },
   "flint.javax.crypto.exemptionmechanism": {
-    "incremental_linked_bytes": 13492,
+    "incremental_linked_bytes": 13553,
     "template_instances": 41
   },
   "flint.javax.crypto.interfaces.dhprivatekey": {
@@ -93,7 +93,7 @@
     "template_instances": 0
   },
   "flint.javax.crypto.keygenerator": {
-    "incremental_linked_bytes": 13624,
+    "incremental_linked_bytes": 13657,
     "template_instances": 53
   },
   "flint.javax.crypto.nullcipher": {
@@ -102,22 +102,22 @@
     "template_instances": 40
   },
   "flint.javax.crypto.secretkeyfactory": {
-    "incremental_linked_bytes": 13483,
+    "incremental_linked_bytes": 13529,
     "template_instances": 51
   },
   "flint.javax.crypto.spec.chacha20parameterspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.chacha20parameterspec.d",
-    "incremental_linked_bytes": 13237,
+    "incremental_linked_bytes": 13313,
     "template_instances": 66
   },
   "flint.javax.crypto.spec.desedekeyspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.desedekeyspec.d",
-    "incremental_linked_bytes": 13527,
+    "incremental_linked_bytes": 13641,
     "template_instances": 93
   },
   "flint.javax.crypto.spec.deskeyspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.deskeyspec.d",
-    "incremental_linked_bytes": 13510,
+    "incremental_linked_bytes": 13569,
     "template_instances": 96
   },
   "flint.javax.crypto.spec.dhgenparameterspec": {
@@ -127,42 +127,42 @@
   },
   "flint.javax.crypto.spec.dhparameterspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.dhparameterspec.d",
-    "incremental_linked_bytes": 13466,
+    "incremental_linked_bytes": 13521,
     "template_instances": 4
   },
   "flint.javax.crypto.spec.dhprivatekeyspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.dhprivatekeyspec.d",
-    "incremental_linked_bytes": 13492,
+    "incremental_linked_bytes": 13553,
     "template_instances": 4
   },
   "flint.javax.crypto.spec.dhpublickeyspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.dhpublickeyspec.d",
-    "incremental_linked_bytes": 13474,
+    "incremental_linked_bytes": 13537,
     "template_instances": 4
   },
   "flint.javax.crypto.spec.gcmparameterspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.gcmparameterspec.d",
-    "incremental_linked_bytes": 13501,
+    "incremental_linked_bytes": 13553,
     "template_instances": 69
   },
   "flint.javax.crypto.spec.ivparameterspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.ivparameterspec.d",
-    "incremental_linked_bytes": 13457,
+    "incremental_linked_bytes": 13513,
     "template_instances": 71
   },
   "flint.javax.crypto.spec.oaepparameterspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.oaepparameterspec.d",
-    "incremental_linked_bytes": 13483,
+    "incremental_linked_bytes": 13537,
     "template_instances": 37
   },
   "flint.javax.crypto.spec.pbekeyspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.pbekeyspec.d",
-    "incremental_linked_bytes": 13228,
+    "incremental_linked_bytes": 13313,
     "template_instances": 118
   },
   "flint.javax.crypto.spec.pbeparameterspec": {
     "control": "framework/java-crypto/closure/generated/controls/flint.javax.crypto.spec.pbeparameterspec.d",
-    "incremental_linked_bytes": 13668,
+    "incremental_linked_bytes": 13705,
     "template_instances": 65
   },
   "flint.javax.crypto.spec.rc2parameterspec": {
@@ -191,7 +191,7 @@
     "control": "framework/java-crypto/closure/controls/mac.d"
   },
   "flint.javax.crypto.keyagreement": {
-    "incremental_linked_bytes": 13554,
+    "incremental_linked_bytes": 13593,
     "template_instances": 72
   },
   "flint.javax.crypto.secretkey": {
@@ -199,7 +199,7 @@
     "template_instances": 0
   },
   "flint.javax.crypto.spec.psourcepspecified": {
-    "incremental_linked_bytes": 13756,
+    "incremental_linked_bytes": 13785,
     "template_instances": 69
   },
   "flint.javax.crypto.parameters": {
