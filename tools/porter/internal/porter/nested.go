@@ -40,6 +40,9 @@ func nestedPlan(u *Universe, outer *Item, decl *TypeDecl) string {
 	if !ok || (str(entry.T.Visibility) != "public" && str(entry.T.Visibility) != "protected") {
 		return "not public API"
 	}
+	if row := u.Rows[id]; row != nil && (row.Status == "ported" || row.Status == "adapted") && row.Generated == nil {
+		return "ported by hand" // Provider.Service, PSource.PSpecified: hoisted by hand, their rows map them
+	}
 	switch decl.Kind {
 	case "class", "interface":
 	case "enum":
