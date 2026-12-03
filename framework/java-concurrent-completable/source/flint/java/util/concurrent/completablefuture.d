@@ -1743,6 +1743,9 @@ the Java functional interface or the D delegate it stands for (R9), and is a fin
 +/
 class CompletableFuture(T) : ErasedCompletableFuture, Future!T, CompletionStage!T
 {
+    /// Java's nested `CompletableFuture.AsynchronousCompletionTask`, hoisted out of the template (R13).
+    alias AsynchronousCompletionTask = .AsynchronousCompletionTask;
+
     /// A new incomplete future.
     this() pure nothrow @nogc
     {
