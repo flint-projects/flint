@@ -5,6 +5,7 @@ package porter
 
 import (
 	"fmt"
+	"os"
 	"reflect"
 	"sort"
 	"strings"
@@ -172,5 +173,52 @@ func TestNestedCulpritsAreFoundByLine(t *testing.T) {
 	diagnostics := fmt.Sprintf("/tmp/x/flint/example/outer.d(%d): Error: boom\n/tmp/x/other.d(3): Error: elsewhere", at)
 	if got := nestedCulprits(diagnostics, d.Text, d); len(got) != 1 || got["org.example.Outer.Cursor"] != "Error: boom" {
 		t.Error(got)
+	}
+}
+
+const rulesJava = `package org.example;
+
+public class Rules extends Base {
+    private Tables tables;
+    private int strength;
+    public int getStrength() { return this.strength; }
+}
+`
+
+// TestAHandDesignedStateLeavesUnresolvablePrivateFieldsPending: Java's package-private RBCollationTables has no
+// pinned type, so RuleBasedCollator's private `tables` field refused the whole type; with the plan's "state":
+// "hand" (E2 keeps the tables in the collation engine), the field is pending and the API derives.
+func TestAHandDesignedStateLeavesUnresolvablePrivateFieldsPending(t *testing.T) {
+	helper := helperPath(t)
+	ex := "org.example"
+	types := map[string]*TypeEntry{
+		ex + ".Rules": {"example", "1", manifestType(ex+".Rules", "class", ex, []string{"Base"})},
+		ex + ".Base":  {"example", "1", manifestType(ex+".Base", "class", ex, nil)},
+	}
+	rows := map[string]*Row{ex + ".Base": row("flint.example.base.Base")}
+	u := newFakeUniverse(types, rows, map[string]*Plan{ex + ".Rules": kindPlan("class")})
+	path := t.TempDir() + "/Rules.java"
+	if err := os.WriteFile(path, []byte(rulesJava), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	u.Sources[ex+".Rules"] = path
+	p := &Porter{U: u, Helper: NewHelper(helper)}
+	item, err := p.Read("example", "1", ex+".Rules", "class")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Derive(item, u, Facts{}, nil, false); err == nil || !strings.Contains(err.Error(), "Tables") {
+		t.Fatal("an unresolvable private field refuses the type without a plan:", err)
+	}
+	u.Plans[ex+".Rules"].State = "hand"
+	d, err := Derive(item, u, Facts{}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	contains(t, d.Text, "class Rules : Base\n")
+	contains(t, d.Text, "    private int strength;\n")
+	contains(t, d.Text, "// port:pending org.example.Rules#tables: type Tables does not resolve to a pinned type")
+	if _, ok := d.Rows[ex+".Rules#getStrength()"]; !ok {
+		t.Error("the API derives")
 	}
 }

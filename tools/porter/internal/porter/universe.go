@@ -137,6 +137,9 @@ type Plan struct {
 	// types (`Comparator<String>`), where the hand-designed D port chose other ones: none for Clock, which doesn't
 	// implement the unported InstantSource (P4). Absent is Java's list.
 	Interfaces *[]string `json:"interfaces"`
+	// State "hand" says the D port's private state is hand-designed (an engine's), so a private instance field the
+	// porter can't declare is pending instead of refusing the type (P4).
+	State string `json:"state"`
 }
 
 // KindText is str(plan.get('kind')): "None" when absent.
