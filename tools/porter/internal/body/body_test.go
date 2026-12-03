@@ -92,9 +92,16 @@ func (fakeEnv) Delegations(self bool) ([]*Callee, func([]string) ([]string, erro
 func (fakeEnv) ValueType(typeID string) bool { return false }
 
 func (fakeEnv) Bound(receiver, name string) ([]*Callee, error) {
-	if receiver == "U" && name == "park" {
-		return []*Callee{{D: "parkCurrent", Template: "parkCurrent($0, $1)", Params: []JType{TBoolean, TLong},
+	switch {
+	case receiver == "U" && name == "park":
+		return []*Callee{{D: "parkCurrent", Template: "parkCurrent($1, $2)", Params: []JType{TBoolean, TLong},
 			Returns: TVoid, Static: true}}, nil
+	case receiver == "java.lang.Object" && name == "wait":
+		return []*Callee{{D: "monitorWait", Template: "monitorWait($0, $1)", Params: []JType{TLong},
+			Returns: TVoid, Static: true, Element: "java.lang.Object#wait(long)"}}, nil
+	case receiver == "java.lang.Object" && name == "notifyAll":
+		return []*Callee{{D: "monitorNotifyAll", Template: "monitorNotifyAll($0)", Returns: TVoid, Static: true,
+			Element: "java.lang.Object#notifyAll()"}}, nil
 	}
 	return nil, nil
 }
@@ -489,6 +496,29 @@ func TestEngineBindingsResolveAsMappedCallees(t *testing.T) {
 	// the receiver (Unsafe's U, a field with no D declaration) is never evaluated
 	if got := strings.Join(r.Lines, "\n"); got != "parkCurrent(false, (nanos + 1));" || r.Receiver {
 		t.Fatalf("%q receiver %v", got, r.Receiver)
+	}
+}
+
+func TestEngineBindingsNameTheReceiver(t *testing.T) {
+	r, err := translate(t, "awaitHere", Member{Params: []Param{{Name: "ms", D: "ms", Type: TLong}}, Returns: TVoid})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// $0 is the receiver: `this` for an unqualified call of Object's wait(long)
+	if got := strings.Join(r.Lines, "\n"); got != "monitorWait(this, ms);" || !r.Receiver {
+		t.Fatalf("%q receiver %v", got, r.Receiver)
+	}
+	r, err = translate(t, "wake", Member{Params: []Param{{Name: "other", D: "other",
+		Type: JType{Kind: Ref, Name: "p.Sample"}}}, Returns: TVoid, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(r.Lines, "\n"); got != "monitorNotifyAll(other);" {
+		t.Fatalf("%q", got)
+	}
+	if _, err := translate(t, "awaitHere", Member{Params: []Param{{Name: "ms", D: "ms", Type: TLong}},
+		Returns: TVoid, Static: true}); err == nil {
+		t.Fatal("a static member's unqualified wait(long) has no receiver to bind")
 	}
 }
 

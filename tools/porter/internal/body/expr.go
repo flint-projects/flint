@@ -853,22 +853,42 @@ func (t *translator) call(n *Node) expr {
 	return expr{text: c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
 }
 
+// objectFinal are java.lang.Object's final monitor methods: a binding of java.lang.Object#<name> serves every
+// receiver.
+var objectFinal = map[string]bool{"wait": true, "notify": true, "notifyAll": true}
+
 // boundCall is B12 through an engine binding: a call of a JDK-internal method that api/port-plan/engine-bindings.json
-// binds to a Flint engine function. The Java receiver (a type, or a field such as Unsafe's U) is not evaluated; the
-// binding's argument template takes the translated arguments.
+// binds to a Flint engine function. The binding's argument template takes the translated arguments as $1..$N. The
+// Java receiver (a type, or a field such as Unsafe's U) is not evaluated unless the template names it as $0: then
+// it is `this` for an unqualified or `this.` call, else the receiver variable or field (Object.wait/notify bound to
+// a per-object monitor).
 func (t *translator) boundCall(object *Node, name string, n *Node) (expr, bool) {
-	receiver := ""
+	receiver, self := "", object == nil
+	var variable *local
 	if object != nil {
-		if object.K != "identifier" && object.K != "field_access" && object.K != "scoped_identifier" {
+		switch object.K {
+		case "this":
+			self = true
+		case "identifier", "field_access", "scoped_identifier":
+			receiver = dotted(object)
+			if v := t.lookup(receiver); v != nil {
+				if v.t.Kind != Ref || v.t.IsAny() {
+					return expr{}, false
+				}
+				variable = v
+				receiver = v.t.Name // a local or parameter: its declared type owns the binding
+			}
+		default:
 			return expr{}, false
 		}
-		if t.lookup(dotted(object)) != nil {
-			return expr{}, false
-		}
-		receiver = dotted(object)
 	}
 	callees, err := t.env.Bound(receiver, name)
 	must(err)
+	if len(callees) == 0 && objectFinal[name] && (self || variable != nil || receiver != "") {
+		// Object's final monitor methods, which every class inherits unchanged
+		callees, err = t.env.Bound("java.lang.Object", name)
+		must(err)
+	}
 	if len(callees) == 0 {
 		return expr{}, false
 	}
@@ -884,7 +904,27 @@ func (t *translator) boundCall(object *Node, name string, n *Node) (expr, bool) 
 	}
 	text := c.Template
 	for i := len(texts) - 1; i >= 0; i-- { // $10 before $1
-		text = strings.ReplaceAll(text, "$"+strconv.Itoa(i), texts[i])
+		text = strings.ReplaceAll(text, "$"+strconv.Itoa(i+1), texts[i])
+	}
+	if strings.Contains(text, "$0") {
+		var self string
+		switch {
+		case variable != nil:
+			self = variable.d
+		case object == nil || object.K == "this":
+			if t.member.Static || t.member.This == "" {
+				refuse("engine binding", "%s names the receiver ($0) in a static member", c.Element)
+			}
+			t.receiver = true
+			self = "this"
+		default:
+			recv := t.expr(object)
+			if recv.t.Kind != Ref || recv.t.IsAny() {
+				refuse("engine binding", "%s names the receiver ($0) of a %s", c.Element, recv.t)
+			}
+			self = paren(recv)
+		}
+		text = strings.ReplaceAll(text, "$0", self)
 	}
 	t.attrs = t.attrs.Meet(c.Attrs)
 	t.stmt.effects = true

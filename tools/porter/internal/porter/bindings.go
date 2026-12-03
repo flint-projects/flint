@@ -25,9 +25,11 @@ import (
 //   - "module" is one D module of the tree; "d" is a function it declares, by its name or fully qualified
 //     (`flint.os.file.closeFile`), or a member of a type it declares (`WeakHandle.refersTo`), or a literal the call
 //     becomes (`true`, `null`).
-//   - "args" is the D argument list: `$N` is the N-th Java argument (the Java receiver is never evaluated: bindings
-//     are for JDK-internal singletons such as Unsafe's U and for static helpers), with literals, `cast(T) item`, and
-//     names or calls of what the module declares (`LocaleId.of($1)`). "" passes nothing.
+//   - "args" is the D argument list: `$N` is the N-th Java argument, counted from 1, and `$0` is the Java receiver
+//     (`this` for an unqualified call), with literals, `cast(T) item`, and names or calls of what the module declares
+//     (`LocaleId.of($1)`). "" passes nothing. A receiver the template doesn't name is never evaluated: bindings fit
+//     JDK-internal singletons such as Unsafe's U, static helpers, and per-object engines through $0
+//     (`java.lang.Object#wait()` -> `monitorWait($0)`).
 //   - "throws" lists what the engine function throws; a binding that throws makes the body not nothrow.
 // A row whose module or function the tree lacks, or whose "args" is prose rather than a template, is refused with
 // that reason, so a body never calls a function that doesn't exist.
@@ -313,7 +315,7 @@ func (e *typeEnv) Bound(receiver, name string) ([]*body.Callee, error) {
 		c := &body.Callee{D: r.template, Template: r.template, Params: e.bindingParams(key[len(owner)+1:]),
 			Returns: r.returns, Static: true, Element: key}
 		for _, m := range placeholderAnyRe.FindAllStringSubmatch(r.template, -1) {
-			if n, _ := strconv.Atoi(m[1]); n >= len(c.Params) {
+			if n, _ := strconv.Atoi(m[1]); n > len(c.Params) {
 				return nil, body.Refuse("engine binding", "%s: args name $%d of %d Java arguments", key, n,
 					len(c.Params))
 			}

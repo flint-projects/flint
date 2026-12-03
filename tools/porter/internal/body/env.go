@@ -47,7 +47,7 @@ type Callee struct {
 	// Inherited marks a supertype's method called unqualified (B30).
 	Inherited bool
 	// Template, when set, is an engine binding's D call (B12, docs/spring/phase2/jdk-engines.md): `$N` stands for
-	// the N-th Java argument, and the Java receiver is not evaluated.
+	// the N-th Java argument (from 1), and `$0` for the Java receiver, which is evaluated only when named.
 	Template string
 	// Access, when set, is the static function that reaches a Java protected member from a same-package class that
 	// D's protected doesn't admit (R28): `Access(receiver, args)`, or `Access(args)` for a static member.
