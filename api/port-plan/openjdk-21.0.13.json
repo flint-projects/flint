@@ -612,7 +612,15 @@
 "forName(\"UTF-8\")",
 "forName(\"ISO-8859-1\")",
 "forName(\"UTF-16\")"
+],
+"accessors": {
+"getter": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
 ]
+}
 },
 "java.nio.charset.CoderResult": {
 "kind": "struct",

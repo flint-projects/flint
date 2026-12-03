@@ -5,7 +5,7 @@
 /// directory of its own.
 module flint.java.internal.oraclesandbox;
 
-import flint.java.internal.sys.scratchdir : Scratch, enterScratch, leaveScratch;
+import flint.java.lang.sys.scratchdir : Scratch, enterScratch, leaveScratch;
 
 @safe:
 

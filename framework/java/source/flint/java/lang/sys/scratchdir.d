@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
 /// The working-directory primitives of `flint.java.internal.oraclesandbox`: a fresh private directory under /tmp,
 /// entered with chdir and left with fchdir, then removed with everything a replay created in it.
-module flint.java.internal.sys.scratchdir;
+module flint.java.lang.sys.scratchdir;
 
 @safe:
 
@@ -23,9 +23,8 @@ private extern (C) @system nothrow @nogc int openat(int, const scope char*, int,
 private extern (C) @system nothrow @nogc void* fdopendir(int);
 private enum atRemoveDir = 0x200;
 
-// SAFETY: mkdtemp writes only inside `s.path`, a NUL-terminated template in the caller's own fixed buffer; open and
-// chdir read that buffer while it is alive; the descriptor `open` returns is owned by `s` and closed by leaveScratch
-// (or here, on the failure path). rmdir undoes mkdtemp when the descriptor cannot be opened or chdir fails.
+// SAFETY: mkdtemp, chdir and rmdir only touch `s.path`, a NUL-terminated template in `s`'s fixed buffer; the
+// descriptor `open` returns is owned by `s` (closed by leaveScratch, or here when chdir fails).
 package(flint) @trusted bool enterScratch(ref Scratch s) nothrow @nogc
 {
     import core.sys.posix.fcntl : O_CLOEXEC, O_DIRECTORY, O_RDONLY, open;
@@ -46,10 +45,8 @@ package(flint) @trusted bool enterScratch(ref Scratch s) nothrow @nogc
     return false;
 }
 
-// SAFETY: `dir` is a directory descriptor this module opened; fdopendir takes ownership of a dup of it and closedir
-// releases that copy. Each entry's NUL-terminated d_name is read only before the next readdir. A subdirectory is
-// opened relative to `dir` without following symbolic links (O_NOFOLLOW), so the walk never leaves the tree, and its
-// descriptor is closed before the entry is removed.
+// SAFETY: fdopendir owns a dup of `dir` until closedir; d_name is NUL-terminated and read before the next readdir;
+// subdirectories open relative to `dir` with O_NOFOLLOW (the walk never leaves the tree) and are closed here.
 private @trusted void removeEntries(int dir) nothrow @nogc
 {
     import core.sys.posix.dirent : DIR, closedir, readdir;
@@ -83,9 +80,8 @@ private @trusted void removeEntries(int dir) nothrow @nogc
     closedir(stream);
 }
 
-// SAFETY: `s.previous` is the descriptor enterScratch opened and still owns; fchdir restores that directory before the
-// private one is removed, and close releases the descriptor exactly once (previous is reset to -1). The private
-// directory is opened by its NUL-terminated path in `s.path`, emptied through its own descriptor, then removed.
+// SAFETY: `s.previous` is enterScratch's descriptor, closed exactly once here (then -1); `s.path` is NUL-terminated
+// in `s`'s buffer, opened with O_NOFOLLOW, emptied through its own descriptor and then removed.
 package(flint) @trusted void leaveScratch(ref Scratch s) nothrow @nogc
 {
     import core.sys.posix.fcntl : O_CLOEXEC, O_DIRECTORY, O_NOFOLLOW, O_RDONLY, open;
@@ -105,8 +101,7 @@ package(flint) @trusted void leaveScratch(ref Scratch s) nothrow @nogc
     rmdir(s.path.ptr);
 }
 
-// SAFETY: the test owns every buffer it passes to libc (string literals and `s.path`), checks each call's result,
-// and leaves the sandbox before reading the outcome; access only tests paths for existence.
+// SAFETY: every buffer passed to libc is a string literal or `s.path`; each result is checked.
 @trusted unittest
 {
     import core.stdc.stdio : fclose, fopen;
