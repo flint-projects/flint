@@ -44,7 +44,7 @@
     "template_instances": 269
   },
   "flint.javax.crypto.macspi": {
-    "incremental_linked_bytes": 4660,
+    "incremental_linked_bytes": 4716,
     "template_instances": 305
   },
   "flint.javax.crypto.nosuchpaddingexception": {
