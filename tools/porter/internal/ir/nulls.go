@@ -25,6 +25,7 @@ const (
 	checkB26        = "B26"       // the object of another object's field
 	checkB29        = "B29"       // a call's result a call is made on: a temporary, then its check
 	checkB29Value   = "B29 value" // the same on a D value type: a temporary, no check
+	checkB27        = "B27"       // a synchronized statement's lock (on the statement)
 	nullsFact       = NullsName
 	nullHelper      = "throwNullPointerException"
 	nullHelperQuals = "flint.java.internal.nullcheck"
@@ -68,6 +69,14 @@ func (u *nulls) stmt(n *Node) *Node {
 			n.setChild(ch, u.stmt(c))
 		}
 	}
+	if n.K == "Synchronized" {
+		// B27: Java throws NullPointerException for a null lock before it enters the monitor
+		l := n.Lock
+		if l.K != "This" && l.K != "Refused" && classType(l.T) && !u.decls.ValueType(l.T) &&
+			!(l.K == "Local" && u.nonNull[l.Local]) {
+			mark(n, checkB27)
+		}
+	}
 	if n.K == "If" && n.Else == nil && jumps(n.Then) {
 		cond := n.Cond
 		if cond.K == "Unary" && cond.Op == "!" && cond.X.K == "InstanceOf" && cond.X.Var != nil {
@@ -91,6 +100,7 @@ func jumps(s *Node) bool {
 }
 
 func (u *nulls) expr(n *Node) *Node {
+	tested := testedBindings(n)
 	return rewrite(n, func(x *Node) *Node {
 		if refusedChild(x) {
 			return x
@@ -99,7 +109,7 @@ func (u *nulls) expr(n *Node) *Node {
 		case "DCall", "Access":
 			switch {
 			case contains(x.Rules, "B22") && x.Recv != nil:
-				if !u.decls.ValueType(x.Recv.T) {
+				if !u.decls.ValueType(x.Recv.T) && !tested[x] {
 					mark(x, checkB22)
 				}
 			case contains(x.Rules, "B29") && x.Recv != nil:
@@ -110,7 +120,7 @@ func (u *nulls) expr(n *Node) *Node {
 				}
 			}
 		case "GetField":
-			if contains(x.Rules, "B26") && !(x.Recv.K == "Local" && u.nonNull[x.Recv.Local]) {
+			if contains(x.Rules, "B26") && !(x.Recv.K == "Local" && u.nonNull[x.Recv.Local]) && !tested[x] {
 				mark(x, checkB26)
 			}
 		case "InstanceOf":
@@ -126,6 +136,62 @@ func (u *nulls) expr(n *Node) *Node {
 		}
 		return x
 	})
+}
+
+// testedBindings are the check points a pattern binding's own test proves non-null (B25): in `x instanceof T t && e`,
+// t is non-null wherever e reads it, unless e assigns it. These are only ever in a conditionally evaluated operand,
+// which the body translator refuses whole.
+func testedBindings(n *Node) map[*Node]bool {
+	var safe map[*Node]bool
+	Walk(n, "", func(_ string, x *Node) bool {
+		if x.K == "Lambda" || x.K == "Type" || x.K == "Refused" {
+			return false
+		}
+		if x.K != "Binary" || x.Op != "&&" {
+			return true
+		}
+		vars := map[string]bool{}
+		conjunctBindings(x.L, vars)
+		Walk(x.R, "", func(_ string, y *Node) bool {
+			switch y.K {
+			case "Assign", "CompoundAssign":
+				if y.Lhs.K == "Local" {
+					delete(vars, y.Lhs.Local)
+				}
+			case "IncDec":
+				if y.X.K == "Local" {
+					delete(vars, y.X.Local)
+				}
+			}
+			return true
+		})
+		if len(vars) == 0 {
+			return true
+		}
+		Walk(x.R, "", func(_ string, y *Node) bool {
+			if (y.K == "DCall" || y.K == "Access" || y.K == "GetField") && y.Recv != nil && y.Recv.K == "Local" &&
+				vars[y.Recv.Local] {
+				if safe == nil {
+					safe = map[*Node]bool{}
+				}
+				safe[y] = true
+			}
+			return y.K != "Lambda" && y.K != "Type"
+		})
+		return true
+	})
+	return safe
+}
+
+// conjunctBindings are the pattern bindings declared by the instanceof tests an && operand is a conjunction of.
+func conjunctBindings(n *Node, vars map[string]bool) {
+	switch {
+	case n.K == "InstanceOf" && n.Var != nil:
+		vars[n.Var.Local] = true
+	case n.K == "Binary" && n.Op == "&&":
+		conjunctBindings(n.L, vars)
+		conjunctBindings(n.R, vars)
+	}
 }
 
 // mark records a check point on a node.

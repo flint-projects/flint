@@ -207,7 +207,54 @@ func (o *order) statement(s *Node, noHoist bool) []*Node {
 			s.Args[i] = o.expr(s.Args[i])
 		}
 	case "Block":
+		if contains(s.Rules, "B27") && s.By == ControlName {
+			// B27 through the bindings: the lock is the synchronized statement's expression, and its check goes
+			// before the block
+			if len(s.Stmts) > 0 && s.Stmts[0].K == "Hoist" {
+				h := s.Stmts[0]
+				h.Init = o.expr(h.Init)
+				o.lockCheck(s, h.Init)
+			}
+		}
 		o.block(s)
+	case "DSynchronized":
+		s.Lock = o.expr(s.Lock)
+		o.lockCheck(s, s.Lock)
+		o.block(s.Body)
+	case "Try":
+		o.block(s.Body)
+		for _, c := range s.Catches {
+			o.push()
+			o.declare(c.Var.DName)
+			o.block(c.Body)
+			o.pop()
+		}
+		if s.Finally != nil {
+			o.block(s.Finally)
+		}
+	case "Switch":
+		s.X = o.expr(s.X)
+		for _, c := range s.Cases {
+			o.push()
+			var out []*Node
+			for _, st := range c.Stmts {
+				out = append(out, o.statement(st, false)...)
+			}
+			c.Stmts = out
+			o.pop()
+		}
+	case "Hoist":
+		o.declare(s.DName)
+	case "DForeach":
+		s.X = o.expr(s.X) // evaluated once, before the loop
+		o.push()
+		o.declare(s.Var.DName)
+		s.Body = o.nested(s.Body)
+		o.pop()
+	case "Labeled":
+		list := o.statement(s.Body, false)
+		s.Body = list[len(list)-1]
+		o.pre = append(o.pre, list[:len(list)-1]...) // what goes before a labelled switch goes before its label
 	}
 	if len(o.pre) == 0 {
 		return []*Node{s}
@@ -216,6 +263,19 @@ func (o *order) statement(s *Node, noHoist bool) []*Node {
 		p.Line = s.Line
 	}
 	return append(o.pre, s)
+}
+
+// lockCheck is B27's NullPointerException check of a synchronized statement's lock, in front of the statement, where
+// nulls marked it.
+func (o *order) lockCheck(s, lock *Node) {
+	if s.Facts[nullsFact] != checkB27 {
+		return
+	}
+	delete(s.Facts, nullsFact)
+	if len(s.Facts) == 0 {
+		s.Facts = nil
+	}
+	o.check(lock)
 }
 
 // loopPart is a for's initializer or update: evaluated with the loop, so nothing can go before it.
@@ -249,6 +309,25 @@ func (o *order) movable(what string) *Refusal {
 func (o *order) check(x *Node) {
 	addImport(o.cd.owner, nullHelper, nullHelperQuals)
 	o.pre = append(o.pre, &Node{K: "NullCheck", X: implicitCopy(x), Callee: nullHelper, Implicit: true, By: OrderName})
+}
+
+// inPlace is B36: a check point that can't go in front of its statement (in a conditionally evaluated operand, a
+// loop's condition or update, a constructor call's arguments) is checked where Java evaluates it, when its receiver
+// is a variable (a local, a field of this object or a static field, read twice with nothing between):
+// `((x is null) ? throwNullPointerException() : x).m()`. D's noreturn helper makes the conditional the receiver's type.
+func (o *order) inPlace(n *Node) bool {
+	recv := n.Recv
+	if recv == nil || !variable(recv) || recv.Parens > 0 {
+		return false
+	}
+	addImport(o.cd.owner, nullHelper, nullHelperQuals)
+	null := &Node{K: "Lit", T: sigNull, Implicit: true, By: OrderName}
+	test := &Node{K: "Is", L: implicitCopy(recv), R: null, T: "Z", Implicit: true, By: OrderName}
+	throw := &Node{K: "DCall", Callee: nullHelper, T: recv.T, Implicit: true, By: OrderName}
+	check := &Node{K: "Cond", Cond: test, Then: throw, Else: recv, T: recv.T, P: recv.P, Implicit: true, By: OrderName}
+	tag(check, "B36")
+	n.Recv = check
+	return true
 }
 
 // frame is an expression being walked: its operand slots in Java's order, and how many are evaluated.
@@ -380,7 +459,10 @@ func (o *order) expr(n *Node) *Node {
 	switch {
 	case rule == checkB22:
 		if r := o.movable(symName(n.Sym)); r != nil {
-			return o.refuse(n, r)
+			if !o.inPlace(n) {
+				return o.refuse(n, r)
+			}
+			break
 		}
 		if before || o.effects {
 			if r := o.spill(n); r != nil {
@@ -390,7 +472,10 @@ func (o *order) expr(n *Node) *Node {
 		o.check(n.Recv)
 	case rule == checkB26:
 		if r := o.movable(symName(n.Sym)); r != nil {
-			return o.refuse(n, r)
+			if !o.inPlace(n) {
+				return o.refuse(n, r)
+			}
+			break
 		}
 		if o.effects {
 			if r := o.spill(n); r != nil {
@@ -429,6 +514,8 @@ func effect(n *Node) bool {
 		}
 	case "Access", "New", "DNew", "Assign", "CompoundAssign", "IncDec", "CheckedIndex", "ArrayGet":
 		return true
+	case "NewArray":
+		return len(n.Dims) > 0 // B31's checkSize
 	}
 	return false
 }

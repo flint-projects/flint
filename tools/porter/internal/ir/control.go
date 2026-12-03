@@ -19,7 +19,7 @@ const ControlName = "control"
 // (switch, try, synchronized, labels, for-each, assert, local classes): until then they are refused with the rule
 // that will take them.
 var ControlPass = &Pass{Name: ControlName, Version: 1, Stage: StageJL, Needs: []string{"fir", "calls"},
-	Gives: []string{"control"}, After: []string{CallsName}, Run: func(s *State) error {
+	Gives: []string{"control"}, After: []string{CallsName, ArraysName}, Run: func(s *State) error {
 		decls := s.decls()
 		eachCode(s.Corpus, func(cd code) { controlCode(cd, decls) })
 		return nil
@@ -28,7 +28,7 @@ var ControlPass = &Pass{Name: ControlName, Version: 1, Stage: StageJL, Needs: []
 func controlCode(cd code, decls Decls) {
 	sc := &scopes{decls: decls, cd: cd}
 	sc.walk(func(n *Node, _ *scopes) *Node { return n })
-	c := &control{cd: cd, decls: decls, names: sc.names}
+	c := &control{cd: cd, decls: decls, names: sc.names, monitors: sc.monitors}
 	switch m := cd.member; m.K {
 	case "Method":
 		if m.Body == nil {
@@ -41,8 +41,8 @@ func controlCode(cd code, decls Decls) {
 			}
 		}
 		if contains(m.Mods, "synchronized") {
-			m.Body.Stmts = append([]*Node{refused(m.Body, Defer("B6", "B27", "synchronized method", ""),
-				ControlName)}, m.Body.Stmts...)
+			c.synchronizedMethod(m)
+			return
 		}
 		c.list(m.Body)
 	case "Init":
@@ -53,9 +53,11 @@ func controlCode(cd code, decls Decls) {
 }
 
 type control struct {
-	cd    code
-	decls Decls
-	names map[string]string // each local's D name
+	cd       code
+	decls    Decls
+	names    map[string]string // each local's D name
+	monitors map[*Node]string  // B27: the D name of each synchronized block's monitor local
+	next     int               // the next free local symbol, once one is needed
 }
 
 func (c *control) refuse(n *Node, r *Refusal) *Node { return refused(n, r, ControlName) }
@@ -132,7 +134,7 @@ func (c *control) stmt(n *Node) *Node {
 		n.Body = c.stmt(n.Body)
 	case "Break", "Continue":
 		if n.Label != "" {
-			return c.refuse(n, Defer("B6", "B10", "labeled "+lower(n.K), "%s", n.Label))
+			tag(n, "B38") // its label names a loop or a switch, or the Labeled was refused
 		}
 		tag(n, "B10")
 	case "Return":
@@ -155,18 +157,25 @@ func (c *control) stmt(n *Node) *Node {
 		}
 		return c.throw(n)
 	case "Try":
-		return c.refuse(n, Defer("B6", "B28", "try", ""))
+		return c.try(n)
 	case "Switch":
-		return c.refuse(n, Defer("B6", "B15", "switch", "%s", n.Kind))
+		switch n.Kind {
+		case "int", "char":
+			return c.switchInt(n)
+		case "string", "enum":
+			return c.switchOn(n)
+		}
+		return c.refuse(n, keep6("switch", "%s", n.Kind))
 	case "Synchronized":
-		return c.refuse(n, Defer("B6", "B27", "synchronized", ""))
+		return c.synchronized(n)
 	case "Labeled":
-		return c.refuse(n, Defer("B6", "B10", "labeled statement", "%s", n.Label))
+		return c.labeled(n)
 	case "ForEach":
-		return c.refuse(n, Defer("B6", "B10", "for-each", ""))
-	case "Assert":
-		return c.refuse(n, Defer("B6", "B16", "assert", ""))
+		return c.forEach(n)
 	case "LocalClass":
+		if r := supertypesD(c.cd, c.decls, n.Decl); r != nil {
+			return c.refuse(n, r)
+		}
 		return c.refuse(n, Defer("B6", "R13", "local class", ""))
 	case "Yield":
 		return c.refuse(n, Defer("B6", "B15", "yield", ""))
@@ -190,13 +199,6 @@ func (c *control) throw(n *Node) *Node {
 	return n
 }
 
-func lower(s string) string {
-	if s == "Break" {
-		return "break"
-	}
-	return "continue"
-}
-
 // local is B8: one D declaration per Java declarator, named as the scopes named it, typed from the facts.
 func (c *control) local(n *Node) *Node {
 	tag(n, "B8")
@@ -218,12 +220,14 @@ func (c *control) local(n *Node) *Node {
 // names visible at each expression are the translator's: D forbids a local to shadow another in an enclosing
 // scope, so a clash (with a parameter R11 or R19 renamed) takes a trailing underscore.
 type scopes struct {
-	decls   Decls
-	cd      code
-	stack   []map[string]string // per scope: local symbol -> D name
-	names   map[string]string   // every local's D name
-	targets map[*Node]bool      // assignment targets: written, not read (no B3)
-	f       func(*Node, *scopes) *Node
+	decls    Decls
+	cd       code
+	stack    []map[string]string // per scope: local symbol -> D name
+	names    map[string]string   // every local's D name
+	targets  map[*Node]bool      // assignment targets: written, not read (no B3)
+	monitors map[*Node]string    // B27: each synchronized block's monitor local, through the bindings
+	bound    int                 // 1 when the monitor bindings exist, -1 when not, 0 before the first question
+	f        func(*Node, *scopes) *Node
 }
 
 // visible reports whether a local or parameter in scope has the D name d.
@@ -271,7 +275,7 @@ func patternVars(n *Node) []*Node {
 
 // walk runs f over every expression of the member, children first, in the translator's statement order.
 func (s *scopes) walk(f func(*Node, *scopes) *Node) {
-	s.f, s.names, s.targets = f, map[string]string{}, map[*Node]bool{}
+	s.f, s.names, s.targets, s.monitors = f, map[string]string{}, map[*Node]bool{}, map[*Node]string{}
 	m := s.cd.member
 	s.push()
 	switch m.K {
@@ -347,7 +351,8 @@ func (s *scopes) expr(n *Node) *Node {
 		if spec == nil || spec.Category != Expr {
 			return c
 		}
-		if refusedChild(c) && !(c.K == "New" && localClass(c.Sym)) { // calls refuses a local class's new whole
+		if refusedChild(c) && !((c.K == "New" || c.K == "Call") && localClass(c.Sym)) {
+			// calls refuses a local class's new and calls whole
 			return c
 		}
 		out := s.f(c, s)
@@ -394,6 +399,49 @@ func (s *scopes) stmt(n *Node) *Node {
 		}
 		n.Body = s.nested(n.Body)
 		s.pop()
+	case "Synchronized":
+		n.Lock = s.expr(n.Lock)
+		s.push()
+		if n.Lock.K != "This" && s.monitorBound() {
+			// B27 through the bindings evaluates the lock once into a local the block's locals can't shadow
+			d := "monitor"
+			for s.visible(d) {
+				d += "_"
+			}
+			s.stack[len(s.stack)-1][" monitor"] = d
+			s.monitors[n] = d
+		}
+		n.Body = s.nested(n.Body)
+		s.pop()
+	case "Try":
+		n.Body = s.nested(n.Body)
+		for _, c := range n.Catches {
+			s.push()
+			s.declare(c.Var)
+			c.Body = s.nested(c.Body)
+			s.pop()
+		}
+		n.Finally = s.nested(n.Finally)
+	case "ForEach":
+		n.X = s.expr(n.X)
+		s.push()
+		s.declare(n.Var)
+		n.Body = s.nested(n.Body)
+		s.pop()
+	case "Switch":
+		n.X = s.expr(n.X)
+		for _, c := range n.Cases {
+			for i, l := range c.Labels {
+				if spec := Spec(l.K); spec != nil && spec.Category == Expr {
+					c.Labels[i] = s.expr(l)
+				}
+			}
+			s.push()
+			for i, st := range c.Stmts {
+				c.Stmts[i] = s.stmt(st)
+			}
+			s.pop()
+		}
 	case "Refused":
 	default:
 		// the forms control refuses: their expressions lower in place, so the first refusal is in source order
@@ -406,6 +454,17 @@ func (s *scopes) stmt(n *Node) *Node {
 		}
 	}
 	return n
+}
+
+// monitorBound reports whether B27 enters the monitor through the engine bindings (asked once per member).
+func (s *scopes) monitorBound() bool {
+	if s.bound == 0 {
+		s.bound = -1
+		if enter, _, _ := monitorBound(s.cd.owner, s.decls); enter != nil {
+			s.bound = 1
+		}
+	}
+	return s.bound > 0
 }
 
 func sortStrings(s []string) { sort.Strings(s) }

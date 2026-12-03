@@ -14,8 +14,8 @@ const (
 	Schema = "flint.fir/1"
 	// Minor 1: the stage-L declaration and printing fields (B8); 2: element IDs and world statuses (B1); 3: an
 	// expression's Java parentheses (parens) and the transitional stage JL (B4); 4: a DCall's Java method (sym) and
-	// binding template (text), DMember (B5); 5: a field's storage (B3)
-	Minor = 5
+	// binding template (text), DMember (B5); 5: a field's storage (B3); 6: DForeach (B6)
+	Minor = 6
 )
 
 // Stages of the IR.

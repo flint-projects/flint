@@ -19,9 +19,9 @@ import (
 )
 
 // The body comparison bridge (ADR-037 Phase B, B4). Every body the body translator considers is also lowered
-// through the FIR body passes (convert, operators, calls, control; ir.LowerMember) from the same javac tree, with
-// the declaration facts the translator's environment gives (B3's passes will give them from the IR), printed by
-// the stage-L printer and laid out by the same dfmt. The report compares the two: a body both translate must come
+// through the FIR body passes (desugar, convert, operators, calls, nulls, arrays, control, order; ir.LowerMember)
+// from the same javac tree, with the declaration facts the translator's environment gives (B3's passes will give
+// them from the IR), printed by the stage-L printer and laid out by the same dfmt. The report compares the two: a body both translate must come
 // out byte for byte the same, rule line included; where one refuses, the report says which form and which slice
 // takes it. Nothing it does reaches the emitted tree.
 

@@ -44,4 +44,13 @@ const (
 	// B35: only the FIR body passes apply it (ADR-037 Phase B, B4: tools/porter/internal/ir/convert.go); this
 	// translator refuses the forms.
 	B35 = "B35"
+	// B36-B42 are B6's statement forms (ADR-037 Phase B: tools/porter/internal/ir desugar.go, statements.go,
+	// order.go; titles in api/compiler/rules.json). Only the FIR body passes apply them; this translator refuses the forms.
+	B36 = "B36"
+	B37 = "B37"
+	B38 = "B38"
+	B39 = "B39"
+	B40 = "B40"
+	B41 = "B41"
+	B42 = "B42"
 )

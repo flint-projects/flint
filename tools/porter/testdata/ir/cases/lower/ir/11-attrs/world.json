@@ -1,0 +1,13 @@
+{"schema":"flint.fir/1","symbols":[
+{"element":"java.lang.IllegalArgumentException#<init>(String)","kind":"method","status":"unmapped","sym":"M:java.lang.IllegalArgumentException.<init>(Ljava/lang/String;)V"},
+{"element":"java.lang.Object#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Object.<init>()V"},
+{"element":"java.lang.String#length()","kind":"method","status":"unmapped","sym":"M:java.lang.String.length()I"},
+{"element":"java.util.ArrayList#<init>()","kind":"method","status":"unmapped","sym":"M:java.util.ArrayList.<init>()V"},
+{"element":"java.util.List#get(int)","kind":"method","mods":["interface"],"status":"unmapped","sym":"M:java.util.List.get(I)Ljava/lang/Object;"},
+{"element":"java.lang.IllegalArgumentException","kind":"type","status":"unmapped","sym":"T:java.lang.IllegalArgumentException"},
+{"element":"java.lang.Integer","kind":"type","status":"unmapped","sym":"T:java.lang.Integer"},
+{"element":"java.lang.Object","kind":"type","status":"unmapped","sym":"T:java.lang.Object"},
+{"element":"java.lang.String","kind":"type","status":"unmapped","sym":"T:java.lang.String"},
+{"element":"java.util.ArrayList","kind":"type","status":"unmapped","sym":"T:java.util.ArrayList"},
+{"element":"java.util.List","kind":"type","status":"unmapped","sym":"T:java.util.List"}
+]}

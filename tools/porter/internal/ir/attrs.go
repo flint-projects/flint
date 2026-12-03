@@ -44,6 +44,9 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 		}
 	}
 	Walk(m.Body, "", func(_ string, n *Node) bool {
+		if contains(n.Rules, "B27") {
+			pure, nothrow = false, false // a monitor is state, and entering it may throw
+		}
 		switch n.K {
 		case "DCall":
 			switch n.Callee {
@@ -68,6 +71,13 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 			}
 		case "Throw", "NullCheck":
 			nothrow, nogc = false, false
+		case "CheckedIndex":
+			nothrow, nogc = false, false // B31: ArrayIndexOutOfBoundsException
+		case "NewArray":
+			nogc = false
+			if len(n.Dims) > 0 {
+				nothrow = false // B31: NegativeArraySizeException
+			}
 		case "Dup":
 			nogc = false
 		case "Cat":

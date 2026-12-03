@@ -125,7 +125,7 @@ Expressions also carry `t`, their Java type, and `c`, their constant value when 
 | Stage | Kinds |
 |---|---|
 | J | `Block`, `Local` (`local`, `type`, `init`), `ExprStmt`, `If`, `While`, `DoWhile`, `For`, `ForEach` (with javac's `iterator()`/`hasNext()`/`next()` symbols, or the array), `Labeled`, `Break` (label), `Continue` (label), `Return`, `Throw`, `Try` (`resources[]`, `body`, `catches[]` of `{local, types[], body}`, `finally`), `Switch` (`selector`, `kind`: int, char, string, enum, pattern; `cases[]` of `{labels[], guard, body, arrow}`; `isExpr`), `Yield`, `Synchronized`, `Assert`, `LocalClass`, `CtorCall` (this or super, `ctor`, `args`, `outer`), `Empty` |
-| L adds | `NullCheck` (B22, R8: `expr`, `helper`), `Hoist` (an evaluation-order temporary: `local`, `init`), `ScopeExit`, `GotoCase`, `GotoDefault` (B15), `DSynchronized` (the B27 fallback) |
+| L adds | `NullCheck` (B22, R8: `expr`, `helper`), `Hoist` (an evaluation-order temporary: `local`, `init`), `ScopeExit`, `GotoCase`, `GotoDefault` (B15), `DSynchronized` (the B27 fallback), `DForeach` (B37: `var`, `x`, `body`; B6) |
 | J only | `ForEach`, `Labeled` with a jump, string and enum `Switch`, `Try` with resources, `Synchronized`, `Assert` |
 
 **Expressions**
@@ -700,6 +700,60 @@ plugin), each with its dumps and `decls.expected` (every element's declaration, 
 **Not done in B3:** R13's hoisted nested types beside a generic outer type are named but not moved to module level;
 R2, R12, R15–R18, R20–R22 and R25's own test are B10's; `@disable this()` and the computed `this()` region, R8's
 `typeof(null)` overloads and the R28 forwarders are text the printer doesn't get from B3 yet; the jtree items above.
+
+### 1.12 Statements and new forms, as built in B6 (`tools/porter/internal/ir`: `desugar.go`, `arrays.go`, `statements.go`)
+
+B6 lowers the statements the body translator writes (B15, B16, B27, B28, B31) and adds the forms it refuses, each
+under a new rule (B36–B42, api-mapping.md "Body forms"). Where it differs from 1.2, 2.1 and 2.3, this section is
+normative. `Porter.Emit` stays the only emit path; nothing generated changes.
+
+**Passes** (`--passes load,world,desugar,convert,operators,calls,nulls,arrays,control,order,pending,attrs`):
+- **`desugar`** (L7), first: B16 drops `assert` with its condition and message, which Java never evaluates (an
+  `Empty` keeps the rule); B39 splits a multi-catch into one clause per class, each with a copy of the block whose
+  variables get fresh local symbols (I3); B41 turns a switch statement's arrow cases into case groups ending in
+  `break` unless the case always jumps.
+- **`arrays`** (L12), after `nulls`: B31's `a[i]` on a variable is `CheckedIndex` (`checkIndex`, R26 on the row);
+  `new T[n]` gets `checkSize` and its D element type (refused for `char`, `float`, `double`, whose D default differs,
+  and for several dimensions); an initializer is a D array literal, an empty one `null` (R26); a store or compound
+  store whose value has an effect is refused (the index check moves). `calls` no longer refuses arrays.
+- **`control`** (L13) gains B27, B28, B15 and the new statements:
+  - B27: through the engine-binding rows `java.lang.Object#monitorenter()`/`#monitorexit()` (asked as
+    `Decls.Callee` of `M:java.lang.Object.monitorenter()V`), a block is `Block{Hoist monitor = x;
+    enterSynchronized(monitor); ScopeExit{exitSynchronized(monitor)}; ...}` and a synchronized method's body starts
+    with the two calls on `this`; without the rows, `DSynchronized`. `nulls` marks the lock's check on the statement
+    (`facts.nulls = B27`) and `order` places it before the block. The scopes name the monitor local (`monitor`, a
+    suffix when visible) so a Java local of that name inside takes `monitor_`, as the translator names it. A row that
+    doesn't resolve refuses; a static synchronized method and an R23 `Any` lock are refused (B6 keeps them).
+  - B28: a catch's D type from the facts (`Exception` for Java's), its variable named by the scopes; `Error`,
+    `Throwable` and a jump out of `finally` are refused; try-with-resources waits (no rule yet).
+  - B15: an int, short, byte or char selector (cast to `int` when narrower), labels as decimal ints (`DSym`), Java's
+    fall-through as `GotoCase`/`GotoDefault`, a default `break` when Java has none; B40 (String) and B42 (an enum whose
+    D type is a value type) are the same switch on D's string or enum; a local declared in a case group is refused.
+  - B37: a for-each over an array is `DForeach` (new kind, stage L; the variable's D type from the facts); a
+    conversion per element and an `Iterable` are refused. B38: a label on a loop or switch, and labelled jumps; a label
+    on another statement is refused.
+- **`order`** places what goes before the new statements (a switch's selector, a foreach's array, a synchronized
+  lock) and walks their blocks and case groups in their scopes. **B36:** a check point that can't go in front of its
+  statement (a conditionally evaluated operand, a loop's condition or update, constructor-call arguments) is now made
+  in place when its receiver is a variable: `Cond{Is(x, null), throwNullPointerException(), x}`.
+- **`nulls`**: a pattern binding the left operand of `&&` tested is non-null in the right operand (no check), unless
+  the right operand assigns it.
+- **`attrs`**: B27's nodes drop `pure` and `nothrow`; `CheckedIndex` and `new T[n]` drop `nothrow` and `@nogc`, an
+  array literal `@nogc`.
+
+**Lambdas, method references, local and anonymous classes (R9, R13)** stay refused, now after their interface or
+supertypes' D declarations are checked (`Decls.TypeD`): a missing or generic declaration is the first refusal (B3's
+facts, B7). Lowering them needs the declaration passes (B3) to declare a local class's members and R9's delegate
+overloads; B6 records the forms. A call of a local class's method is refused with its declaration (I3).
+Switch expressions, pattern switches, guarded cases and try-with-resources also wait.
+
+**Schema (`flint.fir/1` minor 6):** `DForeach`. The `lower` and `calls` cases run the new pass list; new case
+`statements` (Statements: positive and hazard forms; Refusals: one pending member per refused form).
+
+**Translator fix (same slice):** an unbraced if, else or loop body whose statement needs something in front of it
+gets braces in `body/translate.go` too (B5's finding 1).
+
+Whole-JDK result: `coordination/notes/engine-reports/compiler-b6.md`.
 
 ## 2. Rule inventory
 

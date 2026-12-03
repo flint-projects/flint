@@ -81,6 +81,7 @@ var kindRows = [][5]string{
 	{"GotoCase", "stmt", "LO", "", "x"},
 	{"GotoDefault", "stmt", "LO", "", ""},
 	{"DSynchronized", "stmt", "LO", "lock body", ""},
+	{"DForeach", "stmt", "LO", "var x body", ""}, // B37: D's foreach over an array (B6)
 
 	// Expressions, stage J.
 	{"Lit", "expr", "JLO", "", ""},
