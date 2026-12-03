@@ -456,7 +456,16 @@
 "kind": "class",
 "module": "flint.aop.support.annotation",
 "d": "AnnotationMatchingPointcut",
-"status": "ported"
+"status": "ported",
+"methods": {
+"hashCode()": [
+"const",
+"nothrow"
+],
+"toString()": [
+"const"
+]
+}
 },
 "org.springframework.aop.target.PoolingConfig": {
 "kind": "interface",
@@ -759,6 +768,14 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"isLazyInit()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+]
 }
 },
 "org.springframework.beans.factory.support.BeanDefinitionOverrideException": {
@@ -1017,6 +1034,10 @@
 "d": "NoOpCacheManager",
 "status": "ported",
 "methods": {
+"getCacheNames()": [
+"nothrow",
+"@nogc"
+],
 "resetCaches()": [
 "nothrow",
 "@nogc"
@@ -1969,7 +1990,15 @@
 "kind": "class",
 "module": "flint.dao",
 "d": "IncorrectUpdateSemanticsDataAccessException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"wasDataUpdated()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.dao.InvalidDataAccessApiUsageException": {
 "kind": "class",
@@ -2538,7 +2567,10 @@
 "kind": "class",
 "module": "flint.jdbc",
 "d": "UncategorizedSQLException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"<init>(String,String,SQLException)": []
+}
 },
 "org.springframework.jdbc.core.ArgumentPreparedStatementSetter": {
 "kind": "class",
@@ -2730,7 +2762,12 @@
 "kind": "class",
 "module": "flint.jdbc.core.namedparam",
 "d": "ParsedSql",
-"status": "ported"
+"status": "ported",
+"methods": {
+"toString()": [
+"const"
+]
+}
 },
 "org.springframework.jdbc.core.namedparam.SqlParameterSource": {
 "kind": "interface",
@@ -4383,7 +4420,19 @@
 "d": "NoHandlerFoundException",
 "status": "ported",
 "methods": {
+"getHttpMethod()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
 "getRequestHeaders()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"getRequestURL()": [
+"const",
 "pure",
 "nothrow",
 "@nogc"
@@ -4638,7 +4687,21 @@
 "kind": "class",
 "module": "flint.web.servlet.resource",
 "d": "NoResourceFoundException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getHttpMethod()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"getResourcePath()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "org.springframework.web.servlet.resource.ResourceHttpRequestHandler": {
 "kind": "class",

@@ -271,6 +271,89 @@
 "nothrow",
 "@nogc"
 ]
+},
+"methods": {
+"bitCount()": [
+"scope",
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"bitLength()": [
+"scope",
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"byteValueExact()": [
+"const"
+],
+"doubleValue()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"floatValue()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"getLowestSetBit()": [
+"scope",
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"hashCode()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"intValue()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"intValueExact()": [
+"const"
+],
+"longValue()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"longValueExact()": [
+"const"
+],
+"shortValueExact()": [
+"const"
+],
+"testBit(int)": [
+"const"
+],
+"toByteArray()": [
+"const",
+"pure",
+"nothrow"
+],
+"toString()": [
+"const",
+"pure",
+"nothrow"
+],
+"toString(int)": [
+"const",
+"pure",
+"nothrow"
+]
 }
 },
 "java.math.RoundingMode": {
@@ -553,7 +636,14 @@
 "kind": "class",
 "module": "flint.java.sql",
 "d": "BatchUpdateException",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getUpdateCounts()": [
+"const",
+"pure",
+"nothrow"
+]
+}
 },
 "java.sql.Connection": {
 "kind": "interface",
@@ -731,6 +821,13 @@
 "accessors": {
 "getter": [
 "const",
+"pure",
+"nothrow",
+"@nogc"
+]
+},
+"methods": {
+"<init>(String,int)": [
 "pure",
 "nothrow",
 "@nogc"
@@ -1038,11 +1135,56 @@
 ]
 },
 "methods": {
+"hashCode()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"isUpperCase()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
 "of()": [
 "pure",
 "nothrow"
 ],
+"ofDelimiter(String)": [
+"pure",
+"nothrow"
+],
+"toHighHexDigit(int)": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"toLowHexDigit(int)": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"toString()": [
+"const",
+"pure",
+"nothrow"
+],
+"withDelimiter(String)": [
+"pure",
+"nothrow"
+],
 "withLowerCase()": [
+"pure",
+"nothrow"
+],
+"withPrefix(String)": [
+"pure",
+"nothrow"
+],
+"withSuffix(String)": [
 "pure",
 "nothrow"
 ],
@@ -1134,7 +1276,18 @@
 "status": "adapted",
 "rules": [
 "R1"
+],
+"methods": {
+"length()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"toString()": [
+"const"
 ]
+}
 },
 "java.util.TimeZone": {
 "kind": "abstract class",

@@ -60,7 +60,12 @@
 "kind": "final class",
 "module": "flint.slf4j.event",
 "d": "KeyValuePair",
-"status": "ported"
+"status": "ported",
+"methods": {
+"toString()": [
+"const"
+]
+}
 },
 "org.slf4j.event.Level": {
 "kind": "enum",

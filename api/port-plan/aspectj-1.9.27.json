@@ -27,7 +27,12 @@
 "kind": "interface",
 "module": "flint.aspectj.lang",
 "d": "Signature",
-"status": "ported"
+"status": "ported",
+"methods": {
+"toString()": [
+"const"
+]
+}
 },
 "org.aspectj.lang.SoftException": {
 "kind": "class",

@@ -99,7 +99,57 @@
 "kind": "abstract class",
 "module": "flint.jackson.core",
 "d": "TokenStreamContext",
-"status": "ported"
+"status": "ported",
+"methods": {
+"getCurrentIndex()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"getEntryCount()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"hasCurrentIndex()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"hasCurrentName()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"hasPathSegment()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"inArray()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"inObject()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+],
+"inRoot()": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
+]
+}
 },
 "tools.jackson.core.TokenStreamLocation": {
 "kind": "final class",
