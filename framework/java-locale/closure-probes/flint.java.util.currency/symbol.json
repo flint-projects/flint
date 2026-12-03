@@ -9,6 +9,7 @@
     "flint.java.lang.unsupportedoperationexception",
     "flint.java.lang.autocloseable",
     "flint.java.util",
+    "flint.java.util.locale",
     "flint.java.util.internal.locale.provider"
   ],
   "data": [
