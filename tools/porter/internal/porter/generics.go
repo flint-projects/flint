@@ -142,6 +142,9 @@ func dTemplateArity(u *Universe, typeID string, row *Row) (int, int, bool) {
 		n := len(javaTypeParameters(u, typeID))
 		return n, n, true
 	}
+	if u.shared != nil && u.shared.Root == u.Root {
+		return u.shared.templates.arity(u.shared, row.DName())
+	}
 	return u.templates.arity(u, row.DName())
 }
 

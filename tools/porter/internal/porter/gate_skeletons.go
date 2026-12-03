@@ -425,32 +425,61 @@ func (g *Gate) compareSkeletonPackage(pkg string, group []*SkeletonItem, derived
 		}
 		if splicedErr != nil {
 			// Bisect: halves that compile are described together, so one broken skeleton costs log2(n) probes.
+			// Each level's halves are probed concurrently, each in an overlay of its own; the results are then
+			// taken in the order the one-at-a-time bisection (a stack, right half first) takes them.
 			spliced = map[string]string{}
-			pending := [][]*SkeletonItem{live[:len(live)/2], live[len(live)/2:]}
+			type half struct {
+				subset []*SkeletonItem
+				found  map[string]string
+				err    error
+				parts  []*half
+			}
+			split := func(subset []*SkeletonItem) []*half {
+				return []*half{{subset: subset[:len(subset)/2]}, {subset: subset[len(subset)/2:]}}
+			}
+			top := split(live)
+			level := top
+			for len(level) > 0 {
+				parallel(len(level), func(i int) {
+					h := level[i]
+					if len(h.subset) == 0 {
+						return
+					}
+					dir := fmt.Sprintf("%s-%d", alone, overlayCounter.Add(1))
+					t, o, err := g.spliceAll(h.subset, places, derived)
+					if err != nil {
+						panic(err)
+					}
+					writePlaces(dir, t, o)
+					subsetSymbols := map[string]bool{}
+					for _, i := range h.subset {
+						subsetSymbols[i.Job.Symbol] = true
+					}
+					h.found, h.err = g.P.Describer.Describe(compiler, dir, uniqueKey(dir), roots, sortedKeys(subsetSymbols))
+				})
+				var next []*half
+				for _, h := range level {
+					if h.err != nil && len(h.subset) > 1 {
+						h.parts = split(h.subset)
+						next = append(next, h.parts...)
+					}
+				}
+				level = next
+			}
+			pending := append([]*half(nil), top...)
 			for len(pending) > 0 {
-				subset := pending[len(pending)-1]
+				h := pending[len(pending)-1]
 				pending = pending[:len(pending)-1]
-				if len(subset) == 0 {
+				if len(h.subset) == 0 {
 					continue
 				}
-				os.RemoveAll(alone)
-				t, o, err := g.spliceAll(subset, places, derived)
-				if err != nil {
-					panic(err)
-				}
-				writePlaces(alone, t, o)
-				subsetSymbols := map[string]bool{}
-				for _, i := range subset {
-					subsetSymbols[i.Job.Symbol] = true
-				}
-				found, err := g.P.Describer.Describe(compiler, alone, uniqueKey(alone), roots, sortedKeys(subsetSymbols))
-				if err != nil {
-					if len(subset) > 1 {
-						pending = append(pending, subset[:len(subset)/2], subset[len(subset)/2:])
+				if h.err != nil {
+					if len(h.subset) > 1 {
+						pending = append(pending, h.parts...)
 						continue
 					}
-					item := subset[0]
-					reason := fmt.Sprintf("%s: the spliced :%s does not compile: %s", compiler, pkg, FirstError(err.Error()))
+					item := h.subset[0]
+					reason := fmt.Sprintf("%s: the spliced :%s does not compile: %s", compiler, pkg, FirstError(h.err.Error()))
 					types.Diverge(item.Type, "compile", reason)
 					for _, element := range derived[item.Type].RowKeys {
 						if element != item.Type {
@@ -459,7 +488,7 @@ func (g *Gate) compareSkeletonPackage(pkg string, group []*SkeletonItem, derived
 					}
 					continue
 				}
-				for k, v := range found {
+				for k, v := range h.found {
 					spliced[k] = v
 				}
 			}
@@ -692,8 +721,9 @@ func (g *Gate) regenerateFile(text string, typeIDs []string, translated map[stri
 	translate bool) (*EmitResult, *Porter) {
 	filled, open := WrittenBodies(text)
 	// Each file gets its own universe and porter: Emit sets the universe's batch (as Python's regenerate does on
-	// its own Universe), which must not leak into the comparison shapes or another file.
-	p := &Porter{U: NewUniverse(g.Repo.Root, g.Cache), Helper: g.P.Helper, Repo: g.Repo,
+	// its own Universe), which must not leak into the comparison shapes or another file. The clone shares only
+	// what nothing changes (Universe.Clone).
+	p := &Porter{U: g.U.Clone(), Helper: g.P.Helper, Repo: g.Repo,
 		Describer: g.P.Describer, NestedDropped: CommittedNestedDrops(text)}
 	shared := g.P.Index()
 	p.indexOnce.Do(func() { p.index = shared })

@@ -193,6 +193,23 @@ type Universe struct {
 	index        map[string]*sourceIndex
 	matrix       map[string]map[string]any
 	templates    templateIndex // R27: hand-ported D templates' parameters
+	// shared, when set, is the universe this one was cloned from: the pinned source index and the template index,
+	// both read-only views of files nothing changes during a run, come from it (Clone).
+	shared *Universe
+}
+
+// Clone is a universe over the same loaded data as u (pins, mappings, manifests, plans, rows and bindings, which
+// nothing changes after NewUniverse) and the same source and template indexes, with its own batch, prediction,
+// project, body translator and lazy package and matrix tables, as a fresh NewUniverse of the same checkout and cache
+// starts with: RegenerateSkeletons gives each file one instead of loading and walking everything again.
+func (u *Universe) Clone() *Universe {
+	base := u
+	if u.shared != nil {
+		base = u.shared
+	}
+	return &Universe{Root: u.Root, Cache: u.Cache, Pins: u.Pins, Repos: u.Repos, Classifiers: u.Classifiers,
+		Manifests: u.Manifests, Types: u.Types, BySimple: u.BySimple, Plans: u.Plans, Rows: u.Rows, RowOrder: u.RowOrder,
+		Bindings: u.Bindings, index: map[string]*sourceIndex{}, shared: base}
 }
 
 type sourceIndex struct {
@@ -467,6 +484,9 @@ func (u *Universe) Row(project, tag, element string) *Row {
 func (u *Universe) Source(project, tag, typeID string) (string, []string, error) {
 	if u.Sources != nil {
 		return u.Sources[typeID], nil, nil
+	}
+	if u.shared != nil && u.shared.Sources == nil && u.shared.Cache == u.Cache {
+		return u.shared.Source(project, tag, typeID)
 	}
 	root := filepath.Join(u.Cache, project+"-"+tag)
 	u.indexMu.Lock()

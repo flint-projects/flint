@@ -5,10 +5,10 @@ package porter
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"flint/tools/porter/internal/py"
@@ -245,8 +245,10 @@ func (g *Gate) compareAccessorPackage(pkg string, group []*AccessorEntry, derive
 	}
 	handAttributes := map[string][]string{}
 
+	var attributesMu sync.Mutex
 	attempt := func(edits []*AccessorEntry, useSafe bool) map[string]outcome {
-		os.RemoveAll(overlay)
+		// Each attempt splices into an overlay of its own: the halves of a bisection run concurrently.
+		overlay := fmt.Sprintf("%s-%d", overlay, overlayCounter.Add(1))
 		inEdits := map[*AccessorEntry]bool{}
 		for _, e := range edits {
 			inEdits[e] = true
@@ -328,7 +330,9 @@ func (g *Gate) compareAccessorPackage(pkg string, group []*AccessorEntry, derive
 				}
 				before := MemberLines(text, lastPart(symbol), d.Name)
 				if ci == 0 && len(before) == 1 {
+					attributesMu.Lock()
 					handAttributes[item.Element] = AttributesOf(before[0])
+					attributesMu.Unlock()
 				}
 				after := MemberLines(spliced[ci][symbol], lastPart(symbol), d.Name)
 				if _, done := out[item.Element]; !sameStrings(before, after) && !done {
@@ -353,8 +357,17 @@ func (g *Gate) compareAccessorPackage(pkg string, group []*AccessorEntry, derive
 			return map[string]outcome{edits[0].Element: {boolp(false), "does not compile"}}
 		}
 		middle := len(edits) / 2
-		merged := settle(edits[:middle], useSafe)
-		for k, v := range settle(edits[middle:], useSafe) {
+		// The halves hold different elements, so they settle concurrently and merge as the sequential walk did.
+		halves := make([]map[string]outcome, 2)
+		parallel(2, func(i int) {
+			if i == 0 {
+				halves[0] = settle(edits[:middle], useSafe)
+			} else {
+				halves[1] = settle(edits[middle:], useSafe)
+			}
+		})
+		merged := halves[0]
+		for k, v := range halves[1] {
 			merged[k] = v
 		}
 		return merged
