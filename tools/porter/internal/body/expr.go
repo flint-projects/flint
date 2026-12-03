@@ -262,6 +262,10 @@ func (t *translator) coerce(e expr, target JType, context string) string {
 		if target.Kind == Str {
 			refuse("null String", "R26: a null String %s", context)
 		}
+		if target.IsAny() {
+			t.env.Import(anyModule, "Any") // R23: Java's null Object is Any.init
+			return "Any.init"
+		}
 		return "null"
 	}
 	refuse("conversion", "%s to %s in %s", e.t, target, context)
@@ -397,6 +401,17 @@ func (t *translator) equality(op string, l, r expr) expr {
 			dop = "!is"
 		}
 		return expr{text: paren(x) + " " + dop + " null", t: TBoolean}
+	case l.t.IsAny() && r.t.Kind == Null, r.t.IsAny() && l.t.Kind == Null:
+		x := l // R23: Any is a struct; Java's null test is isNull()
+		if l.t.Kind == Null {
+			x = r
+		}
+		if op == "!=" {
+			return expr{text: "!" + paren(x) + ".isNull()", t: TBoolean}
+		}
+		return expr{text: paren(x) + ".isNull()", t: TBoolean}
+	case l.t.IsAny() || r.t.IsAny():
+		refuse("R23 Any comparison", "%s %s %s", l.t, op, r.t)
 	case (l.t.Kind == Ref || l.t.Kind == Null) && (r.t.Kind == Ref || r.t.Kind == Null):
 		if l.t.Kind == Null && r.t.Kind == Null {
 			refuse("null == null", "")
@@ -807,6 +822,9 @@ func (t *translator) call(n *Node) expr {
 // call may not sit in a conditionally evaluated operand.
 func (t *translator) referenceCall(object *Node, name string, n *Node) expr {
 	recv := t.expr(object)
+	if recv.t.IsAny() {
+		refuse("call on an R23 Any", "%s.%s", object.Text(), name)
+	}
 	switch recv.t.Kind {
 	case Ref:
 	case Array:
@@ -1008,7 +1026,7 @@ func (t *translator) instanceOf(n *Node) expr {
 		refuse("instanceof", "%s", n.Text())
 	}
 	x := t.expr(left)
-	if x.t.Kind != Ref {
+	if x.t.Kind != Ref || x.t.IsAny() {
 		refuse("instanceof", "of %s", x.t)
 	}
 	target, err := t.env.Type(right.Text())

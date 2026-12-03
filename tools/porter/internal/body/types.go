@@ -41,6 +41,16 @@ var (
 	TNull    = JType{Kind: Null}
 )
 
+// AnyName names R23's flint.engine.aot.Any as a reference type: the D storage of a Java Object-typed field. It is
+// a struct, so null is Any.init, a null test is isNull(), and it has no members a Java call could reach.
+const AnyName = "flint.engine.aot.Any"
+
+// anyModule declares Any.
+const anyModule = "flint.engine.aot.any"
+
+// IsAny reports whether a type is R23's Any.
+func (t JType) IsAny() bool { return t.Kind == Ref && t.Name == AnyName }
+
 // PrimD is the D spelling of each Java primitive (R14 for char).
 var PrimD = map[string]string{"boolean": "bool", "byte": "byte", "short": "short", "char": "wchar", "int": "int",
 	"long": "long", "float": "float", "double": "double"}

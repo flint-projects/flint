@@ -860,7 +860,7 @@ func (t *translator) synchronizedStatement(n *Node) {
 		text = "this"
 	case t.variable(lock):
 		e := t.expr(lock)
-		if e.t.Kind != Ref {
+		if e.t.Kind != Ref || e.t.IsAny() {
 			refuse("synchronized", "on %s", e.t)
 		}
 		if !t.env.ValueType(e.t.Name) && !t.nonNull[e.text] {

@@ -97,4 +97,8 @@ public class Sample {
         if (s == null) throw new NullPointerException("s");
         assert o != null;
     }
+
+    void clearValue() { value = null; }
+
+    boolean hasValue() { return value != null; }
 }

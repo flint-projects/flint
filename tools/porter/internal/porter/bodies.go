@@ -223,6 +223,9 @@ func (e *typeEnv) Field(name string) (*body.Var, error) {
 	if err != nil {
 		return nil, err
 	}
+	if jt.Kind == body.Ref && jt.Name == "java.lang.Object" {
+		jt = body.JType{Kind: body.Ref, Name: body.AnyName} // R23: the field is declared Any
+	}
 	static := e.ctx.javaInterface || has(f.Modifiers, "static")
 	if static {
 		if name == "serialVersionUID" {
