@@ -1,0 +1,347 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package body
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"flint/tools/porter/internal/tables"
+)
+
+// The oracle's sampling and comparison rows beyond primitives and Strings (api/compiler/oracle.json): arrays, results
+// compared through their accessors, and generic interface parameters sampled from a fixed menu of constructions.
+
+// A sample of a generic interface parameter (api/compiler/oracle.json "interfaces"): `iface:<type>#<java>`, where the
+// type is the parameter's id with its type arguments' ids (`java.util.List<java.lang.String>`) and java is the row's
+// Java construction, which also finds its D spelling.
+const ifacePrefix = "iface:"
+
+// ArrayValue is the canonical value of an array of the given element values.
+func ArrayValue(elems []Value) Value { return "[" + strings.Join(elems, ",") + "]" }
+
+// ParseArray reads an array's canonical value into its elements' values.
+func ParseArray(v Value) ([]Value, bool) {
+	if !strings.HasPrefix(v, "[") || !strings.HasSuffix(v, "]") {
+		return nil, false
+	}
+	if v == "[]" {
+		return []Value{}, true
+	}
+	return strings.Split(v[1:len(v)-1], ","), true
+}
+
+// arraySamples are an array type's samples (api/compiler/oracle.json "arrays"): null, then each shape over the element
+// type's own samples (a reference element type's are null, so only its referenceShapes' lengths count).
+func arraySamples(t JType) []Value {
+	rules := tables.ArraySampling()
+	var out []Value
+	if rules.Null {
+		out = append(out, "null")
+	}
+	elems, shapes := Samples(*t.Elem), rules.Shapes
+	if t.Elem.Kind == Ref {
+		elems, shapes = []Value{"null"}, rules.ReferenceShapes
+	}
+	if len(elems) == 0 {
+		return out
+	}
+	for _, shape := range shapes {
+		values := make([]Value, len(shape))
+		for i, at := range shape {
+			values[i] = elems[at%len(elems)]
+		}
+		out = merge(out, []Value{ArrayValue(values)})
+	}
+	return out
+}
+
+// javaElemName is a primitive or String element type as Java source spells it.
+func javaElemName(t JType) string {
+	if t.Kind == Str {
+		return "String"
+	}
+	return t.Name
+}
+
+// rawName is a reference type's id without the type arguments a generic interface parameter carries
+// ("java.util.List<java.lang.String>" is java.util.List).
+func rawName(name string) string {
+	raw, _, _ := strings.Cut(name, "<")
+	return raw
+}
+
+// InterfaceValue is the canonical form of a generic interface sample.
+func InterfaceValue(typeName, java string) Value { return ifacePrefix + typeName + "#" + java }
+
+func interfaceSample(v Value) (string, string, bool) {
+	rest, ok := strings.CutPrefix(v, ifacePrefix)
+	if !ok {
+		return "", "", false
+	}
+	return strings.Cut(rest, "#")
+}
+
+// GenericName is the id the oracle gives a generic interface parameter type: its raw id and its type arguments' ids.
+func GenericName(raw string, args []string) string { return raw + "<" + strings.Join(args, ",") + ">" }
+
+// SplitGeneric splits a GenericName into its raw id and its type arguments (nil for a plain id).
+func SplitGeneric(name string) (string, []string) {
+	raw, rest, ok := strings.Cut(name, "<")
+	if !ok || !strings.HasSuffix(rest, ">") {
+		return name, nil
+	}
+	return raw, topLevel(rest[:len(rest)-1])
+}
+
+// topLevel splits a type-argument list at the commas outside brackets.
+func topLevel(list string) []string {
+	var out []string
+	depth, start := 0, 0
+	for i, r := range list {
+		switch r {
+		case '<', '(', '[':
+			depth++
+		case '>', ')', ']':
+			depth--
+		case ',':
+			if depth == 0 {
+				out = append(out, strings.TrimSpace(list[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	return append(out, strings.TrimSpace(list[start:]))
+}
+
+// InterfaceSamples are a generic interface parameter type's constructions (oracle.json "interfaces") that fit its
+// type arguments; nil when the interface has no row.
+func InterfaceSamples(name string) []Value {
+	raw, args := SplitGeneric(name)
+	row := tables.InterfaceRow(raw)
+	if row == nil || len(args) != row.Arity {
+		return nil
+	}
+	var out []Value
+	for _, sample := range row.Samples {
+		if sample.Fits(args) {
+			out = append(out, InterfaceValue(name, sample.Java))
+		}
+	}
+	return out
+}
+
+// interfaceD spells a generic interface sample in D, given the parameter's D type (`List!(string)`): the row's D
+// construction with {type} and its type arguments {1}..{N}.
+func interfaceD(v Value, dType string) (string, error) {
+	name, java, _ := interfaceSample(v)
+	raw, _ := SplitGeneric(name)
+	row := tables.InterfaceRow(raw)
+	if row == nil || dType == "" {
+		return "", fmt.Errorf("no D spelling of the sampled %s", name)
+	}
+	for _, sample := range row.Samples {
+		if sample.Java != java {
+			continue
+		}
+		args := dTypeArguments(dType)
+		if len(args) != row.Arity {
+			return "", fmt.Errorf("the D type %s has no %d type arguments", dType, row.Arity)
+		}
+		d := strings.ReplaceAll(sample.D, "{type}", dType)
+		for i, a := range args {
+			d = strings.ReplaceAll(d, fmt.Sprintf("{%d}", i+1), a)
+		}
+		return d, nil
+	}
+	return "", fmt.Errorf("oracle.json has no %s construction %s", raw, java)
+}
+
+// sampleImports are the import declarations the generic interface samples of the cases' inputs need in D (each
+// row sample's "imports"), one per line, in a stable order.
+func sampleImports(cases []Case) string {
+	seen := map[string]bool{}
+	var lines []string
+	for _, c := range cases {
+		for _, v := range append(append([]Value{}, c.Ctor...), c.Args...) {
+			name, java, ok := interfaceSample(v)
+			if !ok {
+				continue
+			}
+			raw, _ := SplitGeneric(name)
+			row := tables.InterfaceRow(raw)
+			if row == nil {
+				continue
+			}
+			for _, sample := range row.Samples {
+				if sample.Java != java {
+					continue
+				}
+				for _, imp := range sample.Imports {
+					line := "    import " + imp[1] + " : " + imp[0] + ";\n"
+					if !seen[line] {
+						seen[line] = true
+						lines = append(lines, line)
+					}
+				}
+			}
+		}
+	}
+	sort.Strings(lines)
+	if len(lines) == 0 {
+		return ""
+	}
+	return strings.Join(lines, "") + "\n"
+}
+
+// dTypeArguments are a D template instance's arguments (`BiFunction!(SSLEngine, List!(string), string)`).
+func dTypeArguments(d string) []string {
+	bang := strings.Index(d, "!")
+	if bang < 0 {
+		return nil
+	}
+	rest := d[bang+1:]
+	if strings.HasPrefix(rest, "(") && strings.HasSuffix(rest, ")") {
+		return topLevel(rest[1 : len(rest)-1])
+	}
+	return []string{rest}
+}
+
+// floatingIn reports whether a result type's comparison needs std.math: a float or double, an array of one, or a
+// result compared through a float or double accessor.
+func floatingIn(t JType) bool {
+	switch {
+	case t.Floating():
+		return true
+	case t.Kind == Array:
+		return t.Elem != nil && t.Elem.Floating()
+	case t.Kind == Ref:
+		if row := tables.ResultRow(t.Name); row != nil {
+			for _, o := range row.Observers {
+				if o.Returns == "float" || o.Returns == "double" {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// elemD is the D spelling of an array's primitive or String element type ("" for a reference).
+func elemD(t JType) string {
+	if t.Kind == Str {
+		return "string"
+	}
+	return PrimD(t.Name)
+}
+
+// arrayD spells an array sample in D: a typed literal of its elements (an array of references is only ever sampled
+// empty, so it is a typed null).
+func arrayD(v Value, t JType, names map[string]string) (string, error) {
+	elems, ok := ParseArray(v)
+	if !ok || t.Elem == nil {
+		return "", fmt.Errorf("an array value %q", head(v, 40))
+	}
+	if t.Elem.Kind == Ref {
+		if len(elems) > 0 {
+			return "", fmt.Errorf("a non-empty array of %s", t.Elem)
+		}
+		element := names[t.Elem.Name]
+		if element == "" || element == "Any" {
+			element = nullOf(*t.Elem, names)
+			element = strings.TrimSuffix(strings.TrimPrefix(element, "cast("), ") null")
+		}
+		if element == "null" || element == "Any.init" {
+			return "", fmt.Errorf("no D spelling of the array element %s", t.Elem)
+		}
+		return "cast(" + element + "[]) null", nil
+	}
+	parts := make([]string, len(elems))
+	for i, e := range elems {
+		if e == "null" {
+			parts[i] = "null" // a null String element is "" in D (R26)
+			continue
+		}
+		d, err := DValue(e, *t.Elem)
+		if err != nil {
+			return "", err
+		}
+		parts[i] = d
+	}
+	return "cast(" + elemD(*t.Elem) + "[]) [" + strings.Join(parts, ", ") + "]", nil
+}
+
+func head(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n]
+}
+
+// arrayExpectation is the assertion that a call yields an array value, as one statement (a block for elements
+// compared one by one).
+func arrayExpectation(invoke, r string, returns JType) (string, error) {
+	elems, ok := ParseArray(r)
+	if r == "null" {
+		elems, ok = []Value{}, true // R26: a null D array is empty
+	}
+	if !ok || returns.Elem == nil {
+		return "", fmt.Errorf("an array result %q", head(r, 40))
+	}
+	if len(elems) == 0 {
+		return fmt.Sprintf("assert(%s.length == 0);", invoke), nil
+	}
+	if returns.Elem.Kind != Ref && !returns.Elem.Floating() {
+		d, err := arrayD(r, returns, nil)
+		if err != nil {
+			return "", err
+		}
+		return fmt.Sprintf("assert(%s == %s);", invoke, d), nil
+	}
+	lines := []string{"auto elements = " + invoke + ";", fmt.Sprintf("assert(elements.length == %d);", len(elems))}
+	for i, e := range elems {
+		at := fmt.Sprintf("elements[%d]", i)
+		switch {
+		case returns.Elem.Kind == Ref && e == "null":
+			lines = append(lines, "assert("+at+" is null);")
+		case returns.Elem.Kind == Ref:
+			return "", fmt.Errorf("an array result holding an object")
+		default:
+			d, err := DValue(e, *returns.Elem)
+			if err != nil {
+				return "", err
+			}
+			if strings.HasSuffix(d, ".nan") {
+				lines = append(lines, "assert(isNaN("+at+"));")
+			} else {
+				lines = append(lines, "assert(isIdentical("+at+", "+d+"));")
+			}
+		}
+	}
+	return "{ " + strings.Join(lines, " ") + " }", nil
+}
+
+// observedExpectation is the assertion that a call yields a result compared through its accessors (oracle.json
+// "results"): a block binding the result, then one assertion per accessor.
+func observedExpectation(invoke, r string, returns JType, exception func(string) (string, error)) (string, error) {
+	row := tables.ResultRow(returns.Name)
+	parts := strings.Split(strings.TrimPrefix(r, "val:"), "|")
+	if row == nil || len(parts) != len(row.Observers) {
+		return "", fmt.Errorf("a %s result observed as %q", returns, head(r, 40))
+	}
+	lines := []string{"auto value = " + invoke + ";"}
+	for i, o := range row.Observers {
+		t := TString
+		if o.Returns != "java.lang.String" {
+			t = JType{Kind: Prim, Name: o.Returns}
+		}
+		line, _, err := expectation("value."+dName(o.Method)+"()", parts[i], t, exception)
+		if err != nil {
+			return "", err
+		}
+		lines = append(lines, line)
+	}
+	return "{ " + strings.Join(lines, " ") + " }", nil
+}

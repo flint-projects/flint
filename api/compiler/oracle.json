@@ -33,5 +33,216 @@
   "fileStreams": ["FileOutputStream", "FileWriter", "RandomAccessFile", "FileInputStream", "FileReader", "PrintWriter", "PrintStream"],
   "fileOperations": ["createNewFile", "mkdir", "mkdirs", "delete", "deleteOnExit", "renameTo", "createTempFile", "setLastModified", "setReadOnly", "setWritable", "setReadable", "setExecutable"],
   "reason": "a body that constructs one of these java.io file classes, or calls one of these java.io.File operations, records on Temurin in a JVM of its own in a fresh working directory, and its replay runs in flint.java.internal.oraclesandbox's private directory (body.Sandboxed): the names it samples are files"
+ },
+ "arrays": {
+  "shapes": [[], [1], [0, 1, 2], [6, 7]],
+  "referenceShapes": [[]],
+  "null": true,
+  "reason": "An array parameter of primitives or Strings is sampled as null and as each shape: the element type's own samples at the shape's indices (wrapping), so empty, one element, several, and a pair of boundary values. An array of a reference type is sampled as null and as each referenceShapes length (empty). A null array is recorded on Temurin but not replayed, as a null String isn't: D can't tell it from an empty one (R26). An array result is compared element by element; a null one is compared as empty (R26), and one holding a non-null object isn't compared."
+ },
+ "results": [
+  {
+   "java": "java.util.OptionalInt",
+   "observers": [
+    {
+     "method": "isPresent",
+     "returns": "boolean"
+    },
+    {
+     "method": "getAsInt",
+     "returns": "int"
+    }
+   ]
+  },
+  {
+   "java": "java.util.OptionalLong",
+   "observers": [
+    {
+     "method": "isPresent",
+     "returns": "boolean"
+    },
+    {
+     "method": "getAsLong",
+     "returns": "long"
+    }
+   ]
+  },
+  {
+   "java": "java.util.OptionalDouble",
+   "observers": [
+    {
+     "method": "isPresent",
+     "returns": "boolean"
+    },
+    {
+     "method": "getAsDouble",
+     "returns": "double"
+    }
+   ]
+  }
+ ],
+ "resultsReason": "A non-null result of one of these types is compared through its observers, in order: each one's value, or the exception it throws (getAsInt on an empty OptionalInt). They are the accessors that define the value in Java and that its D port declares; toString and equals are listed only where the D port defines them as Java does.",
+ "interfaces": [
+  {
+   "java": "java.util.List",
+   "arity": 1,
+   "samples": [
+    {
+     "java": "java.util.List.of()",
+     "d": "{type}.of()"
+    },
+    {
+     "when": ["java.lang.String"],
+     "java": "java.util.List.of(\"a\")",
+     "d": "{type}.of(\"a\")"
+    },
+    {
+     "when": ["java.lang.String"],
+     "java": "java.util.List.of(\"\", \"a\", \"abc\")",
+     "d": "{type}.of(\"\", \"a\", \"abc\")"
+    },
+    {
+     "when": ["java.lang.Integer"],
+     "java": "java.util.List.of(1, -1)",
+     "d": "{type}.of(1, -1)"
+    }
+   ]
+  },
+  {
+   "java": "java.util.Collection",
+   "arity": 1,
+   "samples": [
+    {
+     "java": "java.util.List.of()",
+     "d": "List!({1}).of()",
+     "imports": [["List", "flint.java.util.list"]]
+    },
+    {
+     "when": ["java.lang.String"],
+     "java": "java.util.List.of(\"a\", \"abc\")",
+     "d": "List!({1}).of(\"a\", \"abc\")",
+     "imports": [["List", "flint.java.util.list"]]
+    }
+   ]
+  },
+  {
+   "java": "java.util.Set",
+   "arity": 1,
+   "samples": [
+    {
+     "java": "java.util.Set.of()",
+     "d": "{type}.of()"
+    },
+    {
+     "when": ["java.lang.String"],
+     "java": "java.util.Set.of(\"a\")",
+     "d": "{type}.of(\"a\")"
+    }
+   ]
+  },
+  {
+   "java": "java.util.Map",
+   "arity": 2,
+   "samples": [
+    {
+     "java": "java.util.Map.of()",
+     "d": "{type}.of()"
+    },
+    {
+     "when": ["java.lang.String", "java.lang.String"],
+     "java": "java.util.Map.of(\"a\", \"b\")",
+     "d": "{type}.of(\"a\", \"b\")"
+    }
+   ]
+  },
+  {
+   "java": "java.util.function.Function",
+   "arity": 2,
+   "samples": [
+    {
+     "when": ["*", "java.lang.String"],
+     "java": "(java.util.function.Function<Object, String>) x -> \"a\"",
+     "d": "{type}.of(({1} x) => \"a\")"
+    },
+    {
+     "when": ["java.lang.String", "java.lang.String"],
+     "java": "(java.util.function.Function<String, String>) x -> x",
+     "d": "{type}.of(({1} x) => x)"
+    }
+   ]
+  },
+  {
+   "java": "java.util.function.BiFunction",
+   "arity": 3,
+   "samples": [
+    {
+     "when": ["*", "*", "java.lang.String"],
+     "java": "(java.util.function.BiFunction<Object, Object, String>) (a, b) -> \"a\"",
+     "d": "{type}.of(({1} a, {2} b) => \"a\")"
+    }
+   ]
+  },
+  {
+   "java": "java.util.function.Supplier",
+   "arity": 1,
+   "samples": [
+    {
+     "when": ["java.lang.String"],
+     "java": "(java.util.function.Supplier<String>) () -> \"a\"",
+     "d": "{type}.of(() => \"a\")"
+    }
+   ]
+  },
+  {
+   "java": "java.util.function.Predicate",
+   "arity": 1,
+   "samples": [
+    {
+     "java": "(java.util.function.Predicate<Object>) x -> true",
+     "d": "{type}.of(({1} x) => true)"
+    },
+    {
+     "java": "(java.util.function.Predicate<Object>) x -> false",
+     "d": "{type}.of(({1} x) => false)"
+    }
+   ]
+  },
+  {
+   "java": "java.util.Comparator",
+   "arity": 1,
+   "samples": [
+    {
+     "java": "(java.util.Comparator<Object>) (a, b) -> 0",
+     "d": "{type}.of(({1} a, {1} b) => 0)"
+    }
+   ]
+  },
+  {
+   "java": "java.util.function.Consumer",
+   "arity": 1,
+   "samples": [
+    {
+     "java": "(java.util.function.Consumer<Object>) x -> {}",
+     "d": "{type}.of(({1} x) {})"
+    }
+   ]
+  },
+  {
+   "java": "java.util.function.BiConsumer",
+   "arity": 2,
+   "samples": [
+    {
+     "java": "(java.util.function.BiConsumer<Object, Object>) (a, b) -> {}",
+     "d": "{type}.of(({1} a, {2} b) {})"
+    }
+   ]
+  }
+ ],
+ "interfacesReason": "A parameter of one of these generic interfaces is sampled as null and as each construction whose when fits its type arguments (\"*\" fits any; no when fits all): a small concrete instance, built the same way on both sides. Java's is the expression as written; D's spells {type} as the parameter's D type and {1}..{N} as its type arguments'. Sets and maps hold at most one element, since Java's Set.of and Map.of iterate in a per-run order. A function returns a String constant or its argument, never null, which D can't tell from \"\" (R26).",
+ "receivers": {
+  "abstractSubclass": true,
+  "unimplemented": "java.lang.AbstractMethodError",
+  "skipUnmade": true,
+  "reason": "An abstract class's body that reads its object runs on an instance of a minimal concrete subclass made through the class's own constructor with the most sampleable parameters: on Temurin a generated subclass whose only constructor calls it, in D std.typecons.BlackHole of the class, which inherits its constructors and implements each abstract method as doing nothing (typed as the class itself, so the replay reaches its package members). Neither implements an abstract method as Java would, so a case that calls one (AbstractMethodError on Temurin) leaves the body without an oracle. With skipUnmade, a case whose receiver isn't made, because the constructor of an abstract class's subclass or a constructor that takes an array throws on Temurin, is left out: it tests that constructor, whose own oracle covers it, and a body none of whose receivers is made has no oracle."
  }
 }

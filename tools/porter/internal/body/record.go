@@ -141,7 +141,7 @@ private string toLowerAscii(string s) @safe pure
 // constructor). The oracle's sandbox (compiler Phase A round 2: ReplayTarget.Sandbox, a private working directory
 // for a body that creates files) belongs here too, so a record enters the same directory its replay does.
 func recordPrologue(target ReplayTarget) string {
-	return target.Setup
+	return target.prologue() + target.Setup
 }
 
 // DRecord is a body's record unittest over the given cases' inputs (their Ctor and Args; results are ignored): each
@@ -156,6 +156,7 @@ func DRecord(element string, target ReplayTarget, params []JType, cases []Case) 
 	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n    import %s : record;\n\n", stringD("port:record "+element), attr,
 		RecordModule)
 	b.WriteString(recordPrologue(target))
+	b.WriteString(sampleImports(cases))
 	label := stringD(element)
 	for i, c := range cases {
 		if nullString(c, params, target.CtorParams) {
@@ -168,13 +169,13 @@ func DRecord(element string, target ReplayTarget, params []JType, cases []Case) 
 		var invoke string
 		switch {
 		case target.New != "" && target.Call == "":
-			invoke = "new " + target.New + "(" + strings.Join(args, ", ") + ")"
+			invoke = target.construct(strings.Join(args, ", "))
 		case target.New != "":
 			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names, target.Values)
 			if err != nil {
 				return "", err
 			}
-			invoke = "new " + target.New + "(" + strings.Join(cargs, ", ") + ")." + target.Call + "(" +
+			invoke = target.construct(strings.Join(cargs, ", ")) + "." + target.Call + "(" +
 				strings.Join(args, ", ") + ")"
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"

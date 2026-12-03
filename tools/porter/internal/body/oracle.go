@@ -35,7 +35,8 @@ func CallTimeoutMillis() int { return tables.CallTimeoutMillis() }
 // Value is one sampled or recorded value in its canonical text: integral and char values in decimal (a char is its
 // UTF-16 unit), booleans as true/false, float and double as their canonical bit pattern ("f:" or "d:" and decimal
 // Float.floatToIntBits / Double.doubleToLongBits), strings as "s:" and their UTF-16 units in lower-case hex joined by
-// spaces, "null", or "void".
+// spaces, an array as "[" and its elements' values joined by "," and "]", a result compared through its accessors
+// (api/compiler/oracle.json "results") as "val:" and their values joined by "|", "null", or "void".
 type Value = string
 
 // Case is one oracle case: the arguments and the result or the thrown exception's Java class.
@@ -147,14 +148,19 @@ func SourceDigest(ast *Node, more ...string) string {
 	return fmt.Sprintf("%x", sum[:])
 }
 
-// Sampleable reports whether the oracle can sample a parameter of this type, and compare a result of it.
+// Sampleable reports whether the oracle can sample a parameter of this type, and compare a result of it: a primitive,
+// a String, a reference, or a one-dimensional array of any of them (api/compiler/oracle.json "arrays").
 func Sampleable(t JType) bool {
+	if t.Kind == Array {
+		return t.Elem != nil && (t.Elem.Kind == Prim || t.Elem.Kind == Str || t.Elem.Kind == Ref)
+	}
 	return t.Kind == Prim || t.Kind == Str || t.Kind == Ref
 }
 
-// Comparable reports whether a result of this type can be compared (a reference only as null).
+// Comparable reports whether a result of this type can be compared (a reference only as null, or through its
+// accessors when oracle.json's "results" lists it; an array of references only when it holds no object).
 func Comparable(t JType) bool {
-	return t.Kind == Prim || t.Kind == Str || t.Kind == Void || t.Kind == Ref
+	return t.Kind == Void || Sampleable(t)
 }
 
 func ints(vs ...int64) []Value {
@@ -207,6 +213,11 @@ func Samples(t JType) []Value {
 		return append(s, StringValue([]uint16{0xd800}))
 	case Ref:
 		return []Value{"null"}
+	case Array:
+		if !Sampleable(t) {
+			return nil
+		}
+		return arraySamples(t)
 	}
 	switch t.Name {
 	case "boolean":
@@ -328,8 +339,16 @@ func JavaClassLiteral(t JType) string {
 		return "String.class"
 	case Ref:
 		// load() tries the binary names a dotted id can have, so a nested parameter type
-		// (java.security.Provider.Service) loads as java.security.Provider$Service
-		return "load(\"" + t.Name + "\")"
+		// (java.security.Provider.Service) loads as java.security.Provider$Service; a generic interface parameter
+		// (oracle.json "interfaces") is its erasure
+		return "load(\"" + rawName(t.Name) + "\")"
+	case Array:
+		if t.Elem != nil && t.Elem.Kind == Ref {
+			return JavaClassLiteral(*t.Elem) + ".arrayType()"
+		}
+		if t.Elem != nil && (t.Elem.Kind == Prim || t.Elem.Kind == Str) {
+			return javaElemName(*t.Elem) + "[].class"
+		}
 	}
 	return "Object.class"
 }
@@ -429,6 +448,22 @@ func JavaValue(v Value, t JType) string {
 		}
 		return "built(() -> " + typeID + "." + member + ")"
 	}
+	if elems, ok := ParseArray(v); ok && t.Kind == Array && t.Elem != nil {
+		// an array is passed as one Object, never spread into the driver's varargs
+		if t.Elem.Kind == Ref {
+			return "(Object) java.lang.reflect.Array.newInstance(" + JavaClassLiteral(*t.Elem) + ", " +
+				strconv.Itoa(len(elems)) + ")"
+		}
+		parts := make([]string, len(elems))
+		for i, e := range elems {
+			parts[i] = JavaValue(e, *t.Elem)
+		}
+		return "(Object) new " + javaElemName(*t.Elem) + "[] {" + strings.Join(parts, ", ") + "}"
+	}
+	if raw, java, ok := interfaceSample(v); ok {
+		_ = raw
+		return "(Object) (" + java + ")"
+	}
 	if n, ok := ParseNew(v); ok {
 		// built by reflection inside a guard: a constructor that throws, or a class that turns out abstract, skips
 		// the case (S) instead of losing the body
@@ -492,6 +527,11 @@ type OracleBody struct {
 	Ctor []JType
 	// Observers are the zero-argument methods a constructor body's cases call.
 	Observers []string
+	// Abstract makes the receiver (or a constructor body's object) as an instance of a minimal concrete subclass
+	// whose constructor calls Ctor (oracle.json "receivers").
+	Abstract bool
+	// SkipUnmade leaves out a case whose receiver's constructor throws (oracle.json "receivers").
+	SkipUnmade bool
 }
 
 // JavaDriver is a single-file Java program (run with `java --add-opens ... Driver.java`) printing one line per case:
@@ -551,6 +591,75 @@ public class Driver {
         for (Object x : args) if (x == UNBUILT) return true;
         return false;
     }
+    // An abstract class's object, for a body that reads it: a generated subclass whose only constructor calls the
+    // class's own constructor with these parameter types (oracle.json "receivers"), and implements nothing else.
+    static int made = 0;
+    static Constructor<?> concreteWith(Class<?> c, Class<?>... params) throws Exception {
+        String self = c.getName().replace('.', '/') + "$FlintPortOracle" + (made++);
+        String descriptor = java.lang.invoke.MethodType.methodType(void.class, params).toMethodDescriptorString();
+        java.io.ByteArrayOutputStream code = new java.io.ByteArrayOutputStream();
+        code.write(0x2a);
+        int slot = 1;
+        for (Class<?> p : params) {
+            int op = p == long.class ? 0x16 : p == float.class ? 0x17 : p == double.class ? 0x18
+                : p.isPrimitive() ? 0x15 : 0x19;
+            code.write(op);
+            code.write(slot);
+            slot += p == long.class || p == double.class ? 2 : 1;
+        }
+        code.write(0xb7);
+        code.write(0);
+        code.write(8);
+        code.write(0xb1);
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+        out.writeInt(0xCAFEBABE);
+        out.writeShort(0);
+        out.writeShort(52);
+        out.writeShort(10);
+        out.writeByte(1);
+        out.writeUTF(self);
+        out.writeByte(7);
+        out.writeShort(1);
+        out.writeByte(1);
+        out.writeUTF(c.getName().replace('.', '/'));
+        out.writeByte(7);
+        out.writeShort(3);
+        out.writeByte(1);
+        out.writeUTF("<init>");
+        out.writeByte(1);
+        out.writeUTF(descriptor);
+        out.writeByte(12);
+        out.writeShort(5);
+        out.writeShort(6);
+        out.writeByte(10);
+        out.writeShort(4);
+        out.writeShort(7);
+        out.writeByte(1);
+        out.writeUTF("Code");
+        out.writeShort(0x1031);
+        out.writeShort(2);
+        out.writeShort(4);
+        out.writeShort(0);
+        out.writeShort(0);
+        out.writeShort(1);
+        out.writeShort(0x0001);
+        out.writeShort(5);
+        out.writeShort(6);
+        out.writeShort(1);
+        out.writeShort(9);
+        out.writeInt(12 + code.size());
+        out.writeShort(slot);
+        out.writeShort(slot);
+        out.writeInt(code.size());
+        out.write(code.toByteArray());
+        out.writeShort(0);
+        out.writeShort(0);
+        out.writeShort(0);
+        Class<?> sub = java.lang.invoke.MethodHandles.privateLookupIn(c, java.lang.invoke.MethodHandles.lookup())
+            .defineClass(bytes.toByteArray());
+        return sub.getDeclaredConstructor(params);
+    }
     static Object receiver(Class<?> c) throws Exception {
         c = concrete(c);
         Field f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
@@ -558,6 +667,7 @@ public class Driver {
         Object u = f.get(null);
         return u.getClass().getMethod("allocateInstance", Class.class).invoke(u, c);
     }
+    static final java.util.Map<String, String[]> observed = new java.util.HashMap<>();
     static String canon(Object v, Class<?> t) {
         if (t == void.class) return "void";
         if (v == null) return "null";
@@ -573,6 +683,36 @@ public class Driver {
             return b.toString();
         }
         if (v instanceof Number || v instanceof Boolean) return v.toString();
+        if (v.getClass().isArray()) {
+            // element by element; an array holding an object (or another array) isn't compared
+            StringBuilder b = new StringBuilder("[");
+            for (int i = 0; i < Array.getLength(v); i++) {
+                String e = canon(Array.get(v, i), v.getClass().getComponentType());
+                if (e.equals("ref") || e.startsWith("[") || e.startsWith("val:")) return "ref";
+                if (i > 0) b.append(',');
+                b.append(e);
+            }
+            return b.append(']').toString();
+        }
+        String[] accessors = observed.get(t.getName());
+        if (accessors != null) {
+            // a value-like result (oracle.json "results"): its accessors' values, or what they throw
+            StringBuilder b = new StringBuilder("val:");
+            for (int i = 0; i < accessors.length; i++) {
+                if (i > 0) b.append('|');
+                try {
+                    Method o = t.getMethod(accessors[i]);
+                    String e = canon(o.invoke(v), o.getReturnType());
+                    if (e.equals("ref") || e.startsWith("[") || e.startsWith("val:")) return "ref";
+                    b.append(e);
+                } catch (InvocationTargetException e) {
+                    b.append('!').append(e.getCause().getClass().getName());
+                } catch (Exception e) {
+                    return "ref";
+                }
+            }
+            return b.toString();
+        }
         return "ref";
     }
     // Every call runs on a daemon worker with a time limit: a body that blocks (a park with no permit, a wait)
@@ -621,11 +761,21 @@ public class Driver {
         });
     }
     static void make(int body, int index, Constructor<?> k, Object[] cargs, Method m, Object... args) {
+        make(body, index, k, cargs, false, m, args);
+    }
+    // skip: a case whose receiver isn't made (its constructor throws) is left out (oracle.json "receivers")
+    static void make(int body, int index, Constructor<?> k, Object[] cargs, boolean skip, Method m, Object... args) {
         timed(body, index, () -> {
         if (unbuilt(cargs) || unbuilt(args)) return "S\tunbuilt";
         String out;
         try {
-            Object self = k.newInstance(cargs);
+            Object self;
+            try {
+                self = k.newInstance(cargs);
+            } catch (InvocationTargetException e) {
+                if (skip) return "S\tunmade";
+                throw e;
+            }
             out = "R\t" + canon(m.invoke(self, args), m.getReturnType());
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
@@ -661,6 +811,13 @@ public class Driver {
     }
     public static void main(String[] a) throws Exception {
 `)
+	for _, r := range tables.ResultRows() {
+		names := make([]string, len(r.Observers))
+		for i, o := range r.Observers {
+			names[i] = strconv.Quote(o.Method)
+		}
+		fmt.Fprintf(&b, "        observed.put(%q, new String[] {%s});\n", r.Java, strings.Join(names, ", "))
+	}
 	for i := range bodies {
 		fmt.Fprintf(&b, "        try { body%d(); } catch (Throwable e) { System.out.println(\"%d\\t-1\\tX\\t\" + e); }\n", i, i)
 	}
@@ -677,7 +834,11 @@ public class Driver {
 			for j, p := range body.Ctor {
 				kc[j] = JavaClassLiteral(p)
 			}
-			fmt.Fprintf(&b, "        Constructor<?> k = c.getDeclaredConstructor(%s);\n", strings.Join(kc, ", "))
+			if body.Abstract {
+				fmt.Fprintf(&b, "        Constructor<?> k = concreteWith(c%s);\n", prefixed(kc))
+			} else {
+				fmt.Fprintf(&b, "        Constructor<?> k = c.getDeclaredConstructor(%s);\n", strings.Join(kc, ", "))
+			}
 			b.WriteString("        k.setAccessible(true);\n")
 		}
 		if body.Name == "<init>" {
@@ -700,8 +861,12 @@ public class Driver {
 		if body.Ctor != nil {
 			n := len(body.Ctor)
 			for k, in := range body.Inputs {
-				fmt.Fprintf(&b, "        make(%d, %d, k, new Object[] {%s}, m%s);\n", i, k,
-					strings.Join(javaArgs(in[:n], body.Ctor), ", "), prefixed(javaArgs(in[n:], body.Params)))
+				skip := ""
+				if body.SkipUnmade {
+					skip = "true, "
+				}
+				fmt.Fprintf(&b, "        make(%d, %d, k, new Object[] {%s}, %sm%s);\n", i, k,
+					strings.Join(javaArgs(in[:n], body.Ctor), ", "), skip, prefixed(javaArgs(in[n:], body.Params)))
 			}
 			b.WriteString("    }\n")
 			continue
@@ -854,11 +1019,42 @@ type ReplayTarget struct {
 	Spread bool
 	// Sandbox runs the replay in a fresh private directory (Sandboxed): its cases create files.
 	Sandbox bool
+	// Abstract makes New's objects as std.typecons.BlackHole!(New), a minimal concrete subclass with New's
+	// constructors, for an abstract class's body that reads its object (oracle.json "receivers").
+	Abstract bool
 }
 
-// NullStrings counts the cases that pass a null String (as a receiver constructor's or the body's argument): R26
-// makes a null D string the empty string, so they are not replayed. npe reports whether Temurin threw
-// NullPointerException for any of them, the difference the body's row then cites as R26.
+// statement is an expression written as a statement: a minimal subclass's object made only for its constructor's
+// effects is not cast to its class, a cast D rejects as having no effect.
+func statement(expression string) string {
+	if strings.HasPrefix(expression, "(cast(") && strings.Contains(expression, ") new BlackHole!(") &&
+		strings.HasSuffix(expression, ")") {
+		return expression[strings.Index(expression, ") new BlackHole!(")+2 : len(expression)-1]
+	}
+	return expression
+}
+
+// construct is the expression that makes New's object from the arguments' D text: an abstract class's through
+// its minimal concrete subclass, typed as the class itself (whose package and private members the subclass, declared
+// in std.typecons, doesn't reach).
+func (t ReplayTarget) construct(args string) string {
+	if t.Abstract {
+		return "(cast(" + t.New + ") new BlackHole!(" + t.New + ")(" + args + "))"
+	}
+	return "new " + t.New + "(" + args + ")"
+}
+
+// prologue is what a replay and a record import before their cases.
+func (t ReplayTarget) prologue() string {
+	if t.Abstract {
+		return "    import std.typecons : BlackHole;\n\n"
+	}
+	return ""
+}
+
+// NullStrings counts the cases that pass a null String or array (as a receiver constructor's or the body's argument):
+// R26 makes a null D string the empty string and a null D array the empty array, so they are not replayed. npe
+// reports whether Temurin threw NullPointerException for any of them, the difference the body's row then cites as R26.
 func NullStrings(cases []Case, params, ctorParams []JType) (n int, npe bool) {
 	for _, c := range cases {
 		if nullString(c, params, ctorParams) {
@@ -869,14 +1065,30 @@ func NullStrings(cases []Case, params, ctorParams []JType) (n int, npe bool) {
 	return n, npe
 }
 
+// nullArrays counts the cases NullStrings skips that pass a null array.
+func nullArrays(cases []Case, params, ctorParams []JType) int {
+	n := 0
+	for _, c := range cases {
+		if nullSlice(c, params, ctorParams, Array) {
+			n++
+		}
+	}
+	return n
+}
+
 func nullString(c Case, params, ctorParams []JType) bool {
+	return nullSlice(c, params, ctorParams, Str) || nullSlice(c, params, ctorParams, Array)
+}
+
+// nullSlice reports whether a case passes null for a parameter of a kind D spells as a slice.
+func nullSlice(c Case, params, ctorParams []JType, kind Kind) bool {
 	for i, v := range c.Args {
-		if v == "null" && i < len(params) && params[i].Kind == Str {
+		if v == "null" && i < len(params) && params[i].Kind == kind {
 			return true
 		}
 	}
 	for i, v := range c.Ctor {
-		if v == "null" && i < len(ctorParams) && ctorParams[i].Kind == Str {
+		if v == "null" && i < len(ctorParams) && ctorParams[i].Kind == kind {
 			return true
 		}
 	}
@@ -942,6 +1154,22 @@ func dArgs(in []Value, types []JType, names map[string]string, values map[string
 		if v == "null" && types[i].Kind == Ref && values[types[i].Name] {
 			return nil, fmt.Errorf("a null %s, a D value type", types[i].Name)
 		}
+		if _, _, ok := interfaceSample(v); ok {
+			d, err := interfaceD(v, names[types[i].Name])
+			if err != nil {
+				return nil, err
+			}
+			out[i] = d
+			continue
+		}
+		if types[i].Kind == Array {
+			d, err := arrayD(v, types[i], names)
+			if err != nil {
+				return nil, err
+			}
+			out[i] = d
+			continue
+		}
 		if v == "null" && types[i].Kind != Str {
 			out[i] = nullOf(types[i], names)
 			continue
@@ -995,8 +1223,18 @@ func expectation(invoke, r string, returns JType, exception func(string) (string
 			nil
 	case returns.Kind == Void:
 		return invoke + ";", nil, nil
+	case returns.Kind == Array:
+		line, err := arrayExpectation(invoke, r, returns)
+		if err != nil {
+			return "", nil, err
+		}
+		bound, err := arrayExpectation("got", r, returns)
+		return line, []string{got, bound}, err
 	case r == "null":
 		return fmt.Sprintf("assert(%s is null);", invoke), []string{got, "assert(got is null);"}, nil
+	case returns.Kind == Ref && strings.HasPrefix(r, "val:"):
+		line, err := observedExpectation(invoke, r, returns, exception)
+		return line, nil, err
 	case returns.Kind == Ref:
 		return "", nil, fmt.Errorf("a non-null %s result", returns)
 	case returns.Floating():
@@ -1032,7 +1270,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	}
 	label := stringD("port:oracle " + element)
 	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", strings.TrimSuffix(fitted("@(", label+")"), ")"), attr)
-	needsFloat := returns.Floating()
+	needsFloat := floatingIn(returns)
 	thrown := false
 	for _, t := range target.ObserverTypes {
 		needsFloat = needsFloat || t.Floating()
@@ -1045,6 +1283,9 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		for _, o := range c.Observed {
 			thrown = thrown || strings.HasPrefix(o, "!")
 		}
+		if c.Result != nil && strings.HasPrefix(*c.Result, "val:") {
+			thrown = thrown || strings.Contains(*c.Result, "|!") || strings.HasPrefix(*c.Result, "val:!")
+		}
 	}
 	if needsFloat {
 		b.WriteString("    import std.math : isIdentical, isNaN;\n\n")
@@ -1055,6 +1296,8 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		b.WriteString("    import std.exception : collectException;\n\n" +
 			"    static bool threw(E)(Exception e)\n    {\n        return e !is null && typeid(e) is typeid(E);\n    }\n\n")
 	}
+	b.WriteString(target.prologue())
+	b.WriteString(sampleImports(cases))
 	if target.Sandbox {
 		b.WriteString("    import flint.java.internal.oraclesandbox : OracleSandbox;\n\n" +
 			"    auto sandbox = OracleSandbox.enter(); // the files the cases create go in a private directory\n" +
@@ -1062,7 +1305,11 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	}
 	b.WriteString(target.Setup)
 	if n, _ := NullStrings(cases, params, target.CtorParams); n > 0 {
-		fmt.Fprintf(&b, "    // R26: %d recorded case(s) with a null String argument are not replayed (a null D string is \"\").\n", n)
+		if nullArrays(cases, params, target.CtorParams) == 0 {
+			fmt.Fprintf(&b, "    // R26: %d recorded case(s) with a null String argument are not replayed (a null D string is \"\").\n", n)
+		} else {
+			fmt.Fprintf(&b, "    // R26: %d recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).\n", n)
+		}
 	}
 	for _, c := range cases {
 		if nullString(c, params, target.CtorParams) {
@@ -1075,13 +1322,13 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		var invoke, receiver string
 		switch {
 		case target.New != "" && target.Call == "": // a constructor body
-			invoke = "new " + target.New + "(" + strings.Join(args, ", ") + ")"
+			invoke = target.construct(strings.Join(args, ", "))
 		case target.New != "":
 			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names, target.Values)
 			if err != nil {
 				return "", err
 			}
-			receiver = "new " + target.New + "(" + strings.Join(cargs, ", ") + ")"
+			receiver = target.construct(strings.Join(cargs, ", "))
 			invoke = receiver + "." + target.Call + "(" + strings.Join(args, ", ") + ")"
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
@@ -1104,7 +1351,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 				return "", fmt.Errorf("observations do not match the observers")
 			}
 			if len(c.Observed) == 0 {
-				fmt.Fprintf(&b, "    %s\n", fitted("    ", invoke+";"))
+				fmt.Fprintf(&b, "    %s\n", fitted("    ", statement(invoke)+";"))
 				continue
 			}
 			fmt.Fprintf(&b, "    {\n        %s\n", fitted("        ", "auto made = "+invoke+";"))
@@ -1212,7 +1459,7 @@ func spreadCase(b *strings.Builder, c Case, args, cargs []string, target ReplayT
 	}
 	switch {
 	case ctorBody && c.Throws == "":
-		lines = append(lines, "auto made = new "+target.New+"("+strings.Join(anames, ", ")+");")
+		lines = append(lines, "auto made = "+target.construct(strings.Join(anames, ", "))+";")
 		for i, o := range c.Observed {
 			if i >= len(target.Observers) {
 				return false, fmt.Errorf("observations do not match the observers")
@@ -1228,11 +1475,11 @@ func spreadCase(b *strings.Builder, c Case, args, cargs []string, target ReplayT
 		call := target.Call + "(" + strings.Join(anames, ", ") + ")"
 		switch {
 		case ctorBody:
-			call = "new " + target.New + "(" + strings.Join(anames, ", ") + ")"
+			call = target.construct(strings.Join(anames, ", "))
 		case target.New != "" && c.Throws != "":
-			call = "new " + target.New + "(" + strings.Join(cnames, ", ") + ")." + call
+			call = target.construct(strings.Join(cnames, ", ")) + "." + call
 		case target.New != "":
-			lines = append(lines, "auto receiver = new "+target.New+"("+strings.Join(cnames, ", ")+");")
+			lines = append(lines, "auto receiver = "+target.construct(strings.Join(cnames, ", "))+";")
 			call = "receiver." + call
 		}
 		switch {
@@ -1246,7 +1493,7 @@ func spreadCase(b *strings.Builder, c Case, args, cargs []string, target ReplayT
 		case c.Result == nil:
 			return false, fmt.Errorf("a case with neither result nor exception")
 		case returns.Kind == Void:
-			lines = append(lines, call+";")
+			lines = append(lines, statement(call)+";")
 		default:
 			lines = append(lines, "auto got = "+call+";")
 			line, err := want(*c.Result, returns, "got", "want")

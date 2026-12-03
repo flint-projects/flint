@@ -219,6 +219,73 @@ type Oracle struct {
 		FileOperations []string `json:"fileOperations"`
 		Reason         string   `json:"reason"`
 	} `json:"sandbox"`
+	// Arrays says how an array parameter is sampled and an array result compared.
+	Arrays OracleArrays `json:"arrays"`
+	// Results are the reference result types compared through their accessors.
+	Results       []*OracleResult `json:"results"`
+	ResultsReason string          `json:"resultsReason"`
+	// Interfaces are the generic interface parameter types sampled from a fixed menu of constructions.
+	Interfaces       []*OracleInterface `json:"interfaces"`
+	InterfacesReason string             `json:"interfacesReason"`
+	// Receivers says how the object of a body that reads it is made when the class is abstract.
+	Receivers OracleReceivers `json:"receivers"`
+}
+
+// OracleArrays is oracle.json's "arrays": an array of primitives or Strings is sampled as null (when Null) and as each
+// shape, the element type's own samples at the shape's indices (wrapping); an array of a reference type as null and
+// each of ReferenceShapes, whose lengths are all that count (its elements are null).
+type OracleArrays struct {
+	Shapes          [][]int `json:"shapes"`
+	ReferenceShapes [][]int `json:"referenceShapes"`
+	Null            bool    `json:"null"`
+	Reason          string  `json:"reason"`
+}
+
+// OracleObserver is one zero-argument accessor a result row compares through, with its Java result type (a primitive
+// keyword or java.lang.String).
+type OracleObserver struct {
+	Method  string `json:"method"`
+	Returns string `json:"returns"`
+}
+
+// OracleResult is one oracle.json "results" row: a non-null result of the Java type is compared through each
+// observer's value (or the exception it throws) in order.
+type OracleResult struct {
+	Java      string            `json:"java"`
+	Observers []*OracleObserver `json:"observers"`
+}
+
+// OracleInterfaceSample is one construction of a generic interface: its Java expression and its D expression, where
+// {type} is the parameter's D type and {1}..{N} its type arguments' D spellings. When lists the Java type arguments it
+// needs ("*" for any); an empty When fits any arguments.
+type OracleInterfaceSample struct {
+	When []string `json:"when"`
+	Java string   `json:"java"`
+	D    string   `json:"d"`
+	// Imports are the (name, module) pairs D needs beyond the parameter's own type, which the module imports already.
+	Imports [][2]string `json:"imports"`
+}
+
+// OracleInterface is one oracle.json "interfaces" row: a parameter of the interface is sampled as null and each
+// sample whose When fits its type arguments.
+type OracleInterface struct {
+	Java    string                   `json:"java"`
+	Arity   int                      `json:"arity"`
+	Samples []*OracleInterfaceSample `json:"samples"`
+}
+
+// OracleReceivers is oracle.json's "receivers": an abstract class's body that reads its object runs on an instance
+// of a minimal concrete subclass made through one of the class's constructors (Java: a generated subclass whose
+// constructor calls it; D: std.typecons.BlackHole of the class). A case where the subclass's missing method is called
+// (Unimplemented on Temurin) leaves the body without an oracle.
+type OracleReceivers struct {
+	AbstractSubclass bool   `json:"abstractSubclass"`
+	Unimplemented    string `json:"unimplemented"`
+	// SkipUnmade leaves out a case whose receiver's constructor throws on Temurin, for a receiver made through an
+	// abstract class's subclass or a constructor that takes an array: the case tests the constructor, which its own
+	// oracle covers.
+	SkipUnmade bool   `json:"skipUnmade"`
+	Reason     string `json:"reason"`
 }
 
 // ControlFlowExceptions is control-flow-exceptions.json (O5's table; no pass reads it yet).
@@ -410,6 +477,52 @@ func (t *Tables) index() error {
 	for id, h := range t.Helpers.Helpers {
 		if h.Module == "" || h.Function == "" {
 			return fmt.Errorf("tables: helpers.json: %s needs a module and a function", id)
+		}
+	}
+	return t.checkOracle()
+}
+
+// checkOracle checks what the oracle relies on in oracle.json's sampling and comparison rows.
+func (t *Tables) checkOracle() error {
+	o := &t.Oracle
+	for _, shapes := range [][][]int{o.Arrays.Shapes, o.Arrays.ReferenceShapes} {
+		for _, shape := range shapes {
+			for _, i := range shape {
+				if i < 0 {
+					return fmt.Errorf("tables: oracle.json: an array shape has a negative index")
+				}
+			}
+		}
+	}
+	seen := map[string]bool{}
+	for _, r := range o.Results {
+		if seen[r.Java] || len(r.Observers) == 0 {
+			return fmt.Errorf("tables: oracle.json: result %s repeats or has no observers", r.Java)
+		}
+		seen[r.Java] = true
+		for _, ob := range r.Observers {
+			if ob.Method == "" || (t.types[ob.Returns] == nil || !t.types[ob.Returns].Primitive) &&
+				ob.Returns != "java.lang.String" {
+				return fmt.Errorf("tables: oracle.json: result %s: an observer must name a method returning a "+
+					"primitive or java.lang.String", r.Java)
+			}
+		}
+	}
+	for _, r := range o.Interfaces {
+		if seen[r.Java] || r.Arity < 1 {
+			return fmt.Errorf("tables: oracle.json: interface %s repeats or has no arity", r.Java)
+		}
+		seen[r.Java] = true
+		for _, sample := range r.Samples {
+			if len(sample.When) != 0 && len(sample.When) != r.Arity || sample.Java == "" || sample.D == "" {
+				return fmt.Errorf("tables: oracle.json: interface %s: a sample needs Java and D and a When of "+
+					"its arity", r.Java)
+			}
+			for n := r.Arity + 1; n <= 9; n++ {
+				if strings.Contains(sample.D, fmt.Sprintf("{%d}", n)) {
+					return fmt.Errorf("tables: oracle.json: interface %s: {%d} is past its arity", r.Java, n)
+				}
+			}
 		}
 	}
 	return nil
@@ -680,6 +793,51 @@ func FileOperation(name string) bool { return T().sets["fileOperations"][name] }
 
 // BlockingRows are the calls the oracle never runs on Temurin.
 func BlockingRows() []*Blocking { return T().Oracle.Blocking }
+
+// ArraySampling is how the oracle samples arrays.
+func ArraySampling() OracleArrays { return T().Oracle.Arrays }
+
+// ResultRows are oracle.json's "results" rows.
+func ResultRows() []*OracleResult { return T().Oracle.Results }
+
+// ResultRow is the oracle.json "results" row of a Java type, or nil.
+func ResultRow(java string) *OracleResult {
+	for _, r := range T().Oracle.Results {
+		if r.Java == java {
+			return r
+		}
+	}
+	return nil
+}
+
+// InterfaceRow is the oracle.json "interfaces" row of a Java interface, or nil.
+func InterfaceRow(java string) *OracleInterface {
+	for _, r := range T().Oracle.Interfaces {
+		if r.Java == java {
+			return r
+		}
+	}
+	return nil
+}
+
+// Fits reports whether a sample's When fits the Java type arguments.
+func (s *OracleInterfaceSample) Fits(args []string) bool {
+	if len(s.When) == 0 {
+		return true
+	}
+	if len(s.When) != len(args) {
+		return false
+	}
+	for i, w := range s.When {
+		if w != "*" && w != args[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// ReceiverRules is how the oracle makes an abstract class's object.
+func ReceiverRules() OracleReceivers { return T().Oracle.Receivers }
 
 // Matches reports whether a call (method name, receiver spelling, "" when unqualified, and argument count) is one of
 // the row's.

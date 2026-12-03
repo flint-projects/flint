@@ -37,9 +37,11 @@ type oracleInfo struct {
 	params                        []body.JType
 	returns                       body.JType
 	digest                        string
-	// set per oracle round: the constructor that makes a receiver, or a constructor body's observers
+	// set per oracle round: the constructor that makes a receiver, or a constructor body's observers; abstract
+	// when the class is abstract and the object is a minimal concrete subclass's (oracle.json "receivers")
 	maker     *classMember
 	observers []*classMember
+	abstract  bool
 	hand      bool // a lane wrote it (a port:body region): never refused, reported
 	literals  map[string][]body.Value
 	extra     [][]body.Value    // a lane's own inputs from the golden file
@@ -55,11 +57,25 @@ type classMember struct {
 	element, name, dName string
 	params               []body.JType
 	returns              body.JType
+	private              bool // a private constructor, which a subclass can't call
+}
+
+// arrays reports whether a constructor takes an array: such a constructor makes a receiver only when no other does,
+// so the receivers recorded before arrays were sampled stay the same.
+func (c *classMember) arrays() bool {
+	for _, p := range c.params {
+		if p.Kind == body.Array {
+			return true
+		}
+	}
+	return false
 }
 
 // classInfo is what the oracle needs of a type to make objects and look at them.
 type classInfo struct {
 	abstract, noCtors bool
+	javaInterface     bool
+	generic           bool // a generic class (R27): its D class is a template no minimal subclass names
 	inner             bool // an inner (non-static) class (R13): made only through an outer object
 	ctors, observers  []*classMember
 	names             map[string]string // the D spelling of the constructors' reference parameter types
@@ -68,8 +84,9 @@ type classInfo struct {
 // noteClass records a type's constructors and observers whose types the oracle can sample and compare.
 func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
 	info := &classInfo{abstract: has(ctx.decl.Modifiers, "abstract") || ctx.javaInterface,
-		noCtors: len(ctx.decl.Constructors) == 0, names: map[string]string{},
-		inner: ctx.item.Outer != nil && !javaStatic(ctx.item.Outer.Class, ctx.decl)}
+		javaInterface: ctx.javaInterface, noCtors: len(ctx.decl.Constructors) == 0, names: map[string]string{},
+		generic: str(ctx.decl.TypeParameters) != "" || ctx.item.Outer != nil && str(ctx.item.Outer.Class.TypeParameters) != "",
+		inner:   ctx.item.Outer != nil && !javaStatic(ctx.item.Outer.Class, ctx.decl)}
 	typed := func(params []Param) ([]body.JType, bool) {
 		var out []body.JType
 		for _, p := range params {
@@ -82,6 +99,9 @@ func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
 			}
 			out = append(out, t)
 			referenceName(env, t, info.names, false)
+			if t.Kind == body.Array && t.Elem != nil {
+				referenceName(env, *t.Elem, info.names, false)
+			}
 		}
 		return out, true
 	}
@@ -91,7 +111,7 @@ func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
 		}
 		if params, ok := typed(c.Parameters); ok {
 			info.ctors = append(info.ctors, &classMember{element: ctx.typeID + "#" + ctorSignature(c), name: "<init>",
-				params: params})
+				params: params, private: has(c.Modifiers, "private")})
 		}
 	}
 	if info.noCtors {
@@ -133,16 +153,20 @@ func (b *BodyTranslator) plan(info *oracleInfo, d *Derived) string {
 	b.mu.Lock()
 	class := b.classes[info.typeID]
 	b.mu.Unlock()
-	info.maker, info.observers = nil, nil
+	info.maker, info.observers, info.abstract = nil, nil, false
 	if why := oracleable(info); why != "" {
 		return why
 	}
 	if !info.ctor && (info.static || !info.receiver) {
 		return ""
 	}
-	if class == nil || class.abstract {
+	if class == nil || class.javaInterface || class.abstract && !tables.ReceiverRules().AbstractSubclass {
 		return "an abstract class's body that reads its object"
 	}
+	if class.abstract && class.generic {
+		return "an abstract generic class's body that reads its object (no minimal subclass of a D template)"
+	}
+	info.abstract = class.abstract
 	if class.inner {
 		return "an inner class's body: its object needs an outer object (R13)"
 	}
@@ -158,16 +182,36 @@ func (b *BodyTranslator) plan(info *oracleInfo, d *Derived) string {
 		}
 		return ""
 	}
-	for _, c := range class.ctors {
-		usable := have[c.element] || (class.noCtors && !strings.Contains(d.Text, "@disable this();"))
-		if usable && (info.maker == nil || len(c.params) > len(info.maker.params)) {
-			info.maker = c
+	if info.ctor && info.abstract && class.privateCtor(info.element) {
+		return "an abstract class's private constructor, which no subclass can call"
+	}
+	for _, arrays := range []bool{false, true} {
+		for _, c := range class.ctors {
+			usable := have[c.element] || (class.noCtors && !strings.Contains(d.Text, "@disable this();"))
+			if usable && c.arrays() == arrays && !(info.abstract && c.private) &&
+				(info.maker == nil || len(c.params) > len(info.maker.params)) {
+				info.maker = c
+			}
+		}
+		if info.maker != nil {
+			return ""
 		}
 	}
-	if info.maker == nil {
-		return "no declared constructor with sampleable parameters to make the receiver"
+	if len(class.ctors) > 0 && !class.noCtors {
+		return "no declared constructor with sampleable parameters to make the receiver (the D port leaves " +
+			"its constructors pending)"
 	}
-	return ""
+	return "no declared constructor with sampleable parameters to make the receiver"
+}
+
+// privateCtor reports whether a constructor body is a private constructor's.
+func (c *classInfo) privateCtor(element string) bool {
+	for _, k := range c.ctors {
+		if k.element == element {
+			return k.private
+		}
+	}
+	return false
 }
 
 type replayText struct {
@@ -186,9 +230,83 @@ func (b *BodyTranslator) remember(ctx *context, s *sibling, res *body.Result, fi
 		literals: body.Literals(ast), blocks: body.Blocking(ast), sandbox: body.Sandboxed(ast),
 		names: map[string]string{}}
 	info.names = paramNames(ctx, s)
+	info.params = genericParams(ctx, s, info.params, info.names)
 	b.mu.Lock()
 	b.info[s.element] = info
 	b.mu.Unlock()
+}
+
+// genericParams types each parameter of a generic interface that oracle.json's "interfaces" lists (List<String>,
+// BiFunction<SSLEngine, List<String>, String>) as body.GenericName, its raw id with its type arguments' ids, and
+// records its D spelling in names: the oracle samples it from the row's constructions. Other parameters are kept.
+func genericParams(ctx *context, s *sibling, params []body.JType, names map[string]string) []body.JType {
+	if s.method == nil || len(s.method.Parameters) != len(params) {
+		return params
+	}
+	var out []body.JType
+	for i, p := range s.method.Parameters {
+		text, _ := StripAnnotations(p.TypeText())
+		text = strings.TrimSpace(text)
+		if p.Variadic || !strings.Contains(text, "<") || strings.HasSuffix(text, "]") {
+			continue
+		}
+		name, ok := javaTypeID(ctx, text)
+		raw, _ := body.SplitGeneric(name)
+		if !ok || tables.InterfaceRow(raw) == nil {
+			continue
+		}
+		scope := *ctx.scope
+		scope.Used = newUsed() // the signature already imports what the spelling names
+		d, err := DType(text, false, &scope, Rules{}, false, false)
+		if err != nil {
+			continue
+		}
+		if out == nil {
+			out = append([]body.JType{}, params...)
+		}
+		out[i] = body.JType{Kind: body.Ref, Name: name}
+		names[name] = d
+	}
+	if out == nil {
+		return params
+	}
+	return out
+}
+
+// javaTypeID is a Java type text's id as the oracle's interface rows match it: a class's qualified name, a generic
+// type's body.GenericName, a wildcard's bound (an unbounded one is java.lang.Object), a type variable's own name.
+func javaTypeID(ctx *context, text string) (string, bool) {
+	text, _ = StripAnnotations(text)
+	text = strings.TrimSpace(wildcardRe.ReplaceAllString(strings.TrimSpace(text), ""))
+	switch {
+	case text == "?":
+		return "java.lang.Object", true
+	case strings.HasSuffix(text, "[]"):
+		inner, ok := javaTypeID(ctx, text[:len(text)-2])
+		return inner + "[]", ok
+	case ctx.scope.TypeVariables[text] || ctx.scope.Params[text]:
+		return text, true
+	}
+	base, arguments, generic := strings.Cut(text, "<")
+	full, err := ctx.scope.Resolve(strings.TrimSpace(base))
+	if err != nil {
+		if t, ok := body.ParsePrimitive(base); ok {
+			return t.Name, true
+		}
+		return "", false
+	}
+	if !generic {
+		return full, true
+	}
+	var args []string
+	for _, a := range SplitArguments(strings.TrimSuffix(strings.TrimSpace(arguments), ">")) {
+		id, ok := javaTypeID(ctx, a)
+		if !ok {
+			return "", false
+		}
+		args = append(args, id)
+	}
+	return body.GenericName(full, args), true
 }
 
 // referenceName records how the type's module spells a reference type (a nested type through its outer one, a
@@ -240,6 +358,8 @@ func (p *Porter) objectSamples(info *oracleInfo, types []body.JType) string {
 		switch {
 		case info.names[t.Name] == "Any":
 			samples = []body.Value{body.Samples(body.TString)[2]}
+		case strings.Contains(t.Name, "<"):
+			samples = body.InterfaceSamples(t.Name) // oracle.json "interfaces", beside null
 		case env.ValueType(t.Name):
 			if info.values == nil {
 				info.values = map[string]bool{}
@@ -681,13 +801,14 @@ func (p *Porter) replayTarget(info *oracleInfo) body.ReplayTarget {
 	target := body.ReplayTarget{Call: info.dClass + "." + info.dMember}
 	switch {
 	case info.ctor:
-		target = body.ReplayTarget{New: info.dClass}
+		target = body.ReplayTarget{New: info.dClass, Abstract: info.abstract}
 		for _, o := range info.observers {
 			target.Observers = append(target.Observers, o.dName)
 			target.ObserverTypes = append(target.ObserverTypes, o.returns)
 		}
 	case info.maker != nil:
-		target = body.ReplayTarget{Call: info.dMember, New: info.dClass, CtorParams: info.maker.params}
+		target = body.ReplayTarget{Call: info.dMember, New: info.dClass, CtorParams: info.maker.params,
+			Abstract: info.abstract}
 	case !info.static:
 		// a non-virtual call: LDC leaves an abstract class's vtable empty
 		target.Call = "self." + lastPart(info.dClass) + "." + info.dMember // qualified by the class's own name
@@ -866,6 +987,7 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 		call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
 			Params: info.params, Returns: info.returns,
 			Inputs: append(body.InputsOf(info.element, info.params, info.values, info.literals), info.extra...)}
+		call.Abstract = info.abstract
 		switch {
 		case info.ctor:
 			call.Name, call.Ctor, call.Observers = "<init>", info.params, info.observerNames()
@@ -874,6 +996,7 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			}
 		case info.maker != nil:
 			call.Ctor = info.maker.params
+			call.SkipUnmade = tables.ReceiverRules().SkipUnmade && (info.abstract || info.maker.arrays())
 			if call.Ctor == nil {
 				call.Ctor = []body.JType{}
 			}
@@ -1026,6 +1149,19 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			continue
 		}
 		in := calls[bi].Inputs[ci]
+		if unimplemented := tables.ReceiverRules().Unimplemented; calls[bi].Abstract && unimplemented != "" &&
+			(parts[2] == "E" && parts[3] == unimplemented || strings.Contains(parts[3], "!"+unimplemented)) {
+			// the minimal subclass implements nothing: Java threw where D's empty slot would crash
+			if why[el] == "" {
+				why[el] = "a case calls a method the oracle's minimal subclass leaves abstract (" + unimplemented + ")"
+			}
+			bad[el] = true
+			continue
+		}
+		if parts[2] == "R" && parts[3] == "ref" {
+			bad[el] = true
+			continue
+		}
 		if calls[bi].Name != "<init>" && calls[bi].Ctor != nil {
 			n := len(calls[bi].Ctor)
 			c := body.Case{Ctor: in[:n], Args: in[n:]}
@@ -1077,7 +1213,10 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 		if n >= len(c.Inputs) || bad[c.Element] && why[c.Element] != "" {
 			done[c.Element] = true
 		}
-		if !bad[c.Element] && len(cases[c.Element])+skipped[c.Element] == len(c.Inputs) {
+		if c.SkipUnmade && !bad[c.Element] && len(cases[c.Element]) == 0 && skipped[c.Element] == len(c.Inputs) {
+			why[c.Element] = "no sampled receiver is made on Temurin (its constructor throws for every case)"
+			done[c.Element] = true
+		} else if !bad[c.Element] && len(cases[c.Element])+skipped[c.Element] == len(c.Inputs) {
 			out[c.Element] = cases[c.Element]
 		} else if done[c.Element] && why[c.Element] == "" {
 			why[c.Element] = "Temurin gave a result the oracle can't compare"
@@ -1134,15 +1273,17 @@ shared static this()
     Runtime.extendedModuleUnitTester = () => UnitTestResult(0, 0, true, false);
 }
 
-void main() @system
+void main(string[] args) @system
 {
     import core.stdc.stdio : printf;
 
+    // with an argument, only that body's replay runs: the porter isolates a replay that crashes the runner
     static foreach (test; __traits(getUnitTests, target))
     {{
         static foreach (uda; __traits(getAttributes, test))
         {
             static if (is(typeof(uda) == string) && uda.length > 12 && uda[0 .. 12] == "port:oracle ")
+            if (args.length < 2 || args[1] == uda[12 .. $])
             {
                 try
                 {
@@ -1178,23 +1319,41 @@ void main() @system
 	if err := cmd.Run(); err != nil {
 		return fail("the runner does not build: " + FirstError(stderr.String()))
 	}
-	run := exec.Command(filepath.Join(dir, "runner"))
-	// replays that create files (FileWriter(String), B34) create them in the scratch directory, as Temurin's
-	// driver does, never in the checkout
-	run.Dir = dir
-	var stdout bytes.Buffer
-	run.Stdout, run.Stderr = &stdout, &stderr
-	if err := run.Run(); err != nil {
-		return fail("the runner failed: " + tail(stderr.String(), 300))
+	runOnce := func(only ...string) (string, string, error) {
+		run := exec.Command(filepath.Join(dir, "runner"), only...)
+		// replays that create files (FileWriter(String), B34) create them in the scratch directory, as
+		// Temurin's driver does, never in the checkout
+		run.Dir = dir
+		var stdout, stderr bytes.Buffer
+		run.Stdout, run.Stderr = &stdout, &stderr
+		err := run.Run()
+		return stdout.String(), stderr.String(), err
 	}
-	for _, line := range strings.Split(stdout.String(), "\n") {
-		parts := strings.SplitN(line, "\t", 3)
-		switch {
-		case len(parts) >= 2 && parts[0] == "PASS":
-			out[parts[1]] = ""
-		case len(parts) == 3 && parts[0] == "FAIL":
-			out[parts[1]] = parts[2]
+	read := func(stdout string) {
+		for _, line := range strings.Split(stdout, "\n") {
+			parts := strings.SplitN(line, "\t", 3)
+			switch {
+			case len(parts) >= 2 && parts[0] == "PASS":
+				out[parts[1]] = ""
+			case len(parts) == 3 && parts[0] == "FAIL":
+				out[parts[1]] = parts[2]
+			}
 		}
+	}
+	stdout, runErr, err := runOnce()
+	if err == nil {
+		read(stdout)
+		return out
+	}
+	// a replay crashed the runner (a null dereference D can't catch): each body runs alone, so the crash fails only
+	// its own
+	for _, el := range elements {
+		stdout, runErr, err = runOnce(el)
+		if err != nil {
+			out[el] = "the runner failed: " + tail(runErr, 300)
+			continue
+		}
+		read(stdout)
 	}
 	return out
 }

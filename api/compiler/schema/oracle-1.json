@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://flint.dev/schema/flint.compiler.oracle/1",
  "title": "Oracle limits",
- "description": "api/compiler/oracle.json: case limits, the call timeout, VM-limit throwables, blocking calls and the file-system sandbox.",
+ "description": "api/compiler/oracle.json: case limits, the call timeout, VM-limit throwables, blocking calls, the file-system sandbox, and the sampling and comparison rows (arrays, results compared through accessors, generic interface parameters, abstract receivers).",
  "type": "object",
  "properties": {
   "schema": {
@@ -110,6 +110,180 @@
    "required": [
     "fileStreams",
     "fileOperations",
+    "reason"
+   ]
+  },
+  "arrays": {
+   "type": "object",
+   "properties": {
+    "shapes": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "referenceShapes": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "null": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "shapes",
+    "referenceShapes",
+    "null",
+    "reason"
+   ]
+  },
+  "results": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "java": {
+      "type": "string",
+      "minLength": 1
+     },
+     "observers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "method": {
+         "type": "string",
+         "minLength": 1
+        },
+        "returns": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "method",
+        "returns"
+       ]
+      },
+      "minItems": 1
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "java",
+     "observers"
+    ]
+   }
+  },
+  "resultsReason": {
+   "type": "string",
+   "minLength": 1
+  },
+  "interfaces": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "java": {
+      "type": "string",
+      "minLength": 1
+     },
+     "arity": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "samples": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "when": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "java": {
+         "type": "string",
+         "minLength": 1
+        },
+        "d": {
+         "type": "string",
+         "minLength": 1
+        },
+        "imports": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "java",
+        "d"
+       ]
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "java",
+     "arity",
+     "samples"
+    ]
+   }
+  },
+  "interfacesReason": {
+   "type": "string",
+   "minLength": 1
+  },
+  "receivers": {
+   "type": "object",
+   "properties": {
+    "abstractSubclass": {
+     "type": "boolean"
+    },
+    "unimplemented": {
+     "type": "string",
+     "minLength": 1
+    },
+    "skipUnmade": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "abstractSubclass",
+    "unimplemented",
+    "skipUnmade",
     "reason"
    ]
   }

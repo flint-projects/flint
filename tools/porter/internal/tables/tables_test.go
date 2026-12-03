@@ -151,3 +151,43 @@ func TestALoadRefusesWhatThePorterWouldMisread(t *testing.T) {
 		}
 	}
 }
+
+// TestOracleSamplingRowsAreChecked: oracle.json's array shapes, accessor rows and interface menu load, and a row the
+// oracle couldn't apply is refused when the tables load.
+func TestOracleSamplingRowsAreChecked(t *testing.T) {
+	if a := ArraySampling(); !a.Null || len(a.Shapes) == 0 || len(a.ReferenceShapes) == 0 {
+		t.Error("oracle.json samples arrays", a)
+	}
+	if r := ResultRow("java.util.OptionalInt"); r == nil || r.Observers[1].Method != "getAsInt" {
+		t.Error("OptionalInt is compared through getAsInt")
+	}
+	list := InterfaceRow("java.util.List")
+	if list == nil || list.Arity != 1 || !list.Samples[1].Fits([]string{"java.lang.String"}) ||
+		list.Samples[1].Fits([]string{"java.lang.Integer"}) || !list.Samples[0].Fits([]string{"java.lang.Integer"}) {
+		t.Error("List's menu fits its type argument")
+	}
+	if r := ReceiverRules(); !r.AbstractSubclass || r.Unimplemented != "java.lang.AbstractMethodError" {
+		t.Error(r)
+	}
+	for name, bad := range map[string]func(o *Oracle){
+		"negative shape": func(o *Oracle) { o.Arrays.Shapes = [][]int{{-1}} },
+		"object accessor": func(o *Oracle) {
+			o.Results = []*OracleResult{{Java: "p.V", Observers: []*OracleObserver{{Method: "get", Returns: "p.W"}}}}
+		},
+		"past the arity": func(o *Oracle) {
+			o.Interfaces = []*OracleInterface{{Java: "p.I", Arity: 1, Samples: []*OracleInterfaceSample{
+				{Java: "x", D: "{type}.of({2})"}}}}
+		},
+		"when of another arity": func(o *Oracle) {
+			o.Interfaces = []*OracleInterface{{Java: "p.I", Arity: 2, Samples: []*OracleInterfaceSample{
+				{When: []string{"*"}, Java: "x", D: "y"}}}}
+		},
+	} {
+		tb := *T()
+		tb.Oracle = T().Oracle
+		bad(&tb.Oracle)
+		if err := tb.checkOracle(); err == nil {
+			t.Errorf("%s: loads", name)
+		}
+	}
+}
