@@ -54,6 +54,7 @@ class RandomAccessFile : DataOutput, DataInput, Closeable
     private bool rw_;
     private string path_;
     private bool closed_;
+    private Closeable channel_;
     private ubyte[8] buffer_;
 
     /// Java's `RandomAccessFile(String name, String mode)`.
@@ -102,6 +103,34 @@ class RandomAccessFile : DataOutput, DataInput, Closeable
         fd_.attach(this);
         path_ = name;
         openInto(fd_, name, openMode);
+    }
+
+    /++
+    Flint-internal: the stream's `FileChannel` (the `getChannel` of `flint.java.nio.channels.filechannel`, which
+    `flint:java` can't depend on), created once by `create` and closed with the stream. `closed` says whether the
+    stream was already closed when the channel was made, so the caller closes the new channel at once, as Java does.
+    +/
+    package(flint.java) Closeable channel(scope Closeable delegate() @safe create, out bool closed)
+    {
+        synchronized (this)
+        {
+            if (channel_ is null)
+                channel_ = create();
+            closed = closed_;
+            return channel_;
+        }
+    }
+
+    private Closeable attachedChannel()
+    {
+        synchronized (this)
+            return channel_;
+    }
+
+    /// Flint-internal: whether the file was opened for writing ("rw", "rws" or "rwd"), as `FileChannelImpl` asks.
+    package(flint.java) bool writableMode() const pure nothrow @nogc
+    {
+        return rw_;
     }
 
     /// The descriptor of the open file.
@@ -271,6 +300,8 @@ class RandomAccessFile : DataOutput, DataInput, Closeable
                 return;
             closed_ = true;
         }
+        if (auto channel = attachedChannel())
+            channel.close();
         fd_.closeAll(() => fd_.close());
     }
 
