@@ -47,6 +47,7 @@ public import flint.java.lang.throwable : addSuppressed, collateralNext, getSupp
 public import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 public import flint.java.lang.inheritablethreadlocal : InheritableThreadLocal;
 public import flint.java.lang.threadlocal : ThreadLocal;
+public import flint.java.lang.clonenotsupportedexception : CloneNotSupportedException;
 
 public import flint.java.classref : ClassRef, classOf; // a leaf, so annotation-only clients skip this module
 
