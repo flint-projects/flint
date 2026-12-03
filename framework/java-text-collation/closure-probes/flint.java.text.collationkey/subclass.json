@@ -11,6 +11,7 @@
     "flint.java.text.internal.collation.data.combiningclasses",
     "flint.java.text.internal.collation.data.decompositions",
     "flint.java.text.internal.collation.data.rules",
+    "flint.java.util.internal.locale.data.base.available",
     "flint.java.util.internal.locale.data.base.currencynames",
     "flint.java.util.internal.locale.data.base.currencysymbols",
     "flint.java.util.internal.locale.data.base.dates",
