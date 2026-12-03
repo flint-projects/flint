@@ -31,7 +31,7 @@ const (
 	B24 = "B24" // String.length() in UTF-16 units through flint.java.internal.integers.javaLength (R14; R26 for null)
 	B25 = "B25" // instanceof on a class reference variable: D's dynamic cast; a pattern binding is declared first
 	B26 = "B26" // a field of another object of the class (other.x), with B22's null check unless it is known non-null
-	B27 = "B27" // synchronized (this or a class reference) as D's synchronized on the object's monitor
+	B27 = "B27" // synchronized (this or a class reference) on the monitorenter/exit bindings, else D's synchronized
 	B28 = "B28" // try, catch of one mapped exception class, finally without jumps; rethrow of a caught exception
 	B29 = "B29" // a call on a call's result: the receiver call moves first into a local, with B22's check
 	B30 = "B30" // inherited members: methods and fields of the pinned supertypes, through their mapped D symbols

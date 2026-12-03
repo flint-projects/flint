@@ -99,6 +99,12 @@ func (fakeEnv) Bound(receiver, name string) ([]*Callee, error) {
 	case receiver == "java.lang.Object" && name == "wait":
 		return []*Callee{{D: "monitorWait", Template: "monitorWait($0, $1)", Params: []JType{TLong},
 			Returns: TVoid, Static: true, Element: "java.lang.Object#wait(long)"}}, nil
+	case receiver == "java.lang.Object" && name == "monitorenter":
+		return []*Callee{{D: "enterSynchronized", Template: "enterSynchronized($0)", Returns: TVoid, Static: true,
+			Element: "java.lang.Object#monitorenter()"}}, nil
+	case receiver == "java.lang.Object" && name == "monitorexit":
+		return []*Callee{{D: "exitSynchronized", Template: "exitSynchronized($0)", Returns: TVoid, Static: true,
+			Element: "java.lang.Object#monitorexit()"}}, nil
 	case receiver == "java.lang.Object" && name == "notifyAll":
 		return []*Callee{{D: "monitorNotifyAll", Template: "monitorNotifyAll($0)", Returns: TVoid, Static: true,
 			Element: "java.lang.Object#notifyAll()"}}, nil
@@ -520,6 +526,54 @@ func TestEngineBindingsNameTheReceiver(t *testing.T) {
 	if _, err := translate(t, "awaitHere", Member{Params: []Param{{Name: "ms", D: "ms", Type: TLong}},
 		Returns: TVoid, Static: true}); err == nil {
 		t.Fatal("a static member's unqualified wait(long) has no receiver to bind")
+	}
+}
+
+// dMonitorEnv is fakeEnv without the monitorenter and monitorexit bindings.
+type dMonitorEnv struct{ fakeEnv }
+
+func (e dMonitorEnv) Bound(receiver, name string) ([]*Callee, error) {
+	if name == "monitorenter" || name == "monitorexit" {
+		return nil, nil
+	}
+	return e.fakeEnv.Bound(receiver, name)
+}
+
+func TestSynchronizedEntersTheBoundMonitor(t *testing.T) {
+	r, err := translate(t, "bump", Member{Returns: TInt, Synchronized: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "enterSynchronized(this);\nscope (exit)\n    exitSynchronized(this);\ncount += 1;\nreturn count;"
+	if got := strings.Join(r.Lines, "\n"); got != want || !r.Receiver || r.Attrs.Nothrow || r.Attrs.NoGC {
+		t.Fatalf("%q receiver %v %+v", got, r.Receiver, r.Attrs)
+	}
+	// the lock is evaluated once, into a local the exit reads, after B22's null check
+	r, err = translate(t, "bumpOther", Member{Params: []Param{{Name: "other", D: "other",
+		Type: JType{Kind: Ref, Name: "p.Sample"}}}, Returns: TVoid, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(r.Lines, "\n")
+	if !strings.Contains(got, "{\n    auto monitor = other;\n    enterSynchronized(monitor);\n    scope (exit)\n"+
+		"        exitSynchronized(monitor);\n") || !strings.Contains(got, "throwNullPointerException") ||
+		strings.Contains(got, "synchronized (") {
+		t.Fatalf("%q", got)
+	}
+	if !strings.Contains(strings.Join(r.Rules, " "), B27) {
+		t.Fatal(r.Rules)
+	}
+	// without the rows, D's synchronized
+	for _, b := range sample(t).Bodies {
+		if b.Name == "bump" {
+			r, err = Translate(dMonitorEnv{}, b.AST, Member{Returns: TInt, Synchronized: true, This: "p.Sample"})
+		}
+	}
+	if err != nil || strings.Join(r.Lines, "\n") != "synchronized (this)\n{\n    count += 1;\n    return count;\n}" {
+		t.Fatalf("%v %q", err, r.Lines)
+	}
+	if _, err := translate(t, "bump", Member{Returns: TInt, Synchronized: true, Static: true}); err == nil {
+		t.Fatal("a static synchronized method locks its Class object, which has no binding")
 	}
 }
 

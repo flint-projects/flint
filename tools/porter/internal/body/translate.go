@@ -119,18 +119,23 @@ func Translate(env Env, ast *Node, m Member) (res *Result, err error) {
 	if ast == nil || (ast.K != "block" && ast.K != "constructor_body") {
 		refuse("body", "no block")
 	}
-	if m.Synchronized {
-		if m.Static {
-			refuse("static synchronized method", "")
-		}
+	switch {
+	case !m.Synchronized:
+		t.block(ast, false)
+	case m.Static:
+		refuse("static synchronized method", "")
+	default:
 		t.use(B27)
 		t.attrs.Pure, t.attrs.Nothrow = false, false
+		if t.enterMonitor("this") {
+			t.receiver = true
+			t.block(ast, false)
+			break
+		}
 		t.emit("synchronized (this)")
 		t.emit("{")
 		t.depth++
-	}
-	t.block(ast, false)
-	if m.Synchronized {
+		t.block(ast, false)
 		t.depth--
 		t.emit("}")
 	}
@@ -856,12 +861,15 @@ func (t *translator) visibleD(d string) bool {
 	return false
 }
 
-// synchronizedStatement is B27: Java's `synchronized (x) { ... }` is D's `synchronized (x)` on the object's monitor,
-// as the JDK hand ports write it (ExecutionException, DatagramPacket, ExecutorService). The lock is `this` or a
-// class reference variable, which gets B22's null check first. Monitors are not pure and may throw.
+// synchronizedStatement is B27: Java's `synchronized (x) { ... }` enters x's Flint monitor through the monitorenter
+// and monitorexit engine bindings (monitorBound), so Object.wait and notify in the block find it; without those rows
+// it is D's `synchronized (x)`, as the JDK hand ports write it (ExecutionException, DatagramPacket,
+// ExecutorService). The lock is `this` or a class reference variable, which gets B22's null check first. Monitors
+// are not pure and may throw.
 func (t *translator) synchronizedStatement(n *Node) {
 	lock := firstKind(n, "parenthesized_expression").Kids()[0]
 	var text string
+	var lockType JType
 	switch {
 	case lock.K == "this" && !t.member.Static:
 		text = "this"
@@ -873,14 +881,65 @@ func (t *translator) synchronizedStatement(n *Node) {
 		if !t.env.ValueType(e.t.Name) && !t.nonNull[e.text] {
 			t.stmt.pre = append(t.stmt.pre, "?"+e.text)
 		}
-		text = e.text
+		text, lockType = e.text, e.t
 	default:
 		refuse("synchronized", "on %s", lock.Text())
 	}
 	t.use(B27)
 	t.attrs.Pure, t.attrs.Nothrow = false, false
+	if t.monitorBound() {
+		t.emit("{")
+		t.depth++
+		t.push()
+		if text != "this" {
+			// Java evaluates the lock once: the exit must leave the object the block entered. The local's Java name
+			// is no Java identifier, so no Java local can clash with it; a later one named monitor gets a suffix.
+			d := "monitor"
+			for t.visibleD(d) {
+				d += "_"
+			}
+			t.used[d] = true
+			t.scopes[len(t.scopes)-1][" monitor"] = &local{d: d, t: lockType, java: " monitor"}
+			t.emit("auto " + d + " = " + text + ";")
+			text = d
+		}
+		t.enterMonitor(text)
+		t.block(n.Field("body"), false)
+		t.pop()
+		t.depth--
+		t.emit("}")
+		return
+	}
 	t.emit("synchronized (" + text + ")")
 	t.block(n.Field("body"), true)
+}
+
+// monitorBound is whether api/port-plan/engine-bindings.json binds the JVM's monitorenter and monitorexit
+// (`java.lang.Object#monitorenter()`, `#monitorexit()`, each taking the object as $0): then B27 enters the object's
+// Flint monitor, the one Object.wait and notify bind to, instead of D's synchronized monitor.
+func (t *translator) monitorBound() bool {
+	enter, err := t.env.Bound("java.lang.Object", "monitorenter")
+	must(err)
+	exit, err := t.env.Bound("java.lang.Object", "monitorexit")
+	must(err)
+	return len(enter) == 1 && len(exit) == 1
+}
+
+// enterMonitor writes B27 through the monitor bindings: enter the object, and leave it when the scope exits,
+// however it exits. False, writing nothing, without the bindings.
+func (t *translator) enterMonitor(object string) bool {
+	if !t.monitorBound() {
+		return false
+	}
+	enter, _ := t.env.Bound("java.lang.Object", "monitorenter")
+	exit, _ := t.env.Bound("java.lang.Object", "monitorexit")
+	t.attrs = t.attrs.Meet(enter[0].Attrs).Meet(exit[0].Attrs)
+	t.emit(strings.ReplaceAll(enter[0].Template, "$0", object) + ";")
+	t.emit("scope (exit)")
+	t.depth++
+	t.emit(strings.ReplaceAll(exit[0].Template, "$0", object) + ";")
+	t.depth--
+	return true
 }
 
 // tryStatement is B28: try, catch and finally as D writes them. A catch names one mapped Throwable class (no

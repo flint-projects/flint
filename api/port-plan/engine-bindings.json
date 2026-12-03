@@ -213,6 +213,24 @@
       },
       "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
     },
+    "java.lang.Object#monitorenter()": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.enterSynchronized",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$0",
+      "throws": {
+        "null": "NullPointerException for a null object (B27 checks it first, B22)"
+      },
+      "note": "Not a Java method: the JVM's monitorenter, which B27 writes at the start of a synchronized block or method, with monitorexit in a scope (exit). Enters the object's flint.conc.monitor entry, the monitor Object.wait and notify bind to; waits without a limit and ignores interrupts, as Java does. A task fiber suspends without blocking its worker."
+    },
+    "java.lang.Object#monitorexit()": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.exitSynchronized",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$0",
+      "throws": {
+        "owner": "IllegalMonitorStateException \"current thread is not owner\" when the calling thread does not hold the monitor (never after a B27 monitorenter)"
+      },
+      "note": "Not a Java method: the JVM's monitorexit, which B27 writes in a scope (exit) after monitorenter, so every exit of the block leaves the monitor once."
+    },
     "java.lang.Object#notify()": {
       "d": "flint.java.util.concurrent.locks.internal.monitor.objectNotify",
       "module": "flint.java.util.concurrent.locks.internal.monitor",
