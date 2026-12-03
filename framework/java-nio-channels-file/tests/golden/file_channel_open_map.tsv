@@ -1,0 +1,80 @@
+open missing	!NoSuchFileException: $DIR/a.bin
+open missing write	!NoSuchFileException: $DIR/a.bin
+open READ APPEND	!IllegalArgumentException: READ + APPEND not allowed
+open APPEND TRUNCATE	!IllegalArgumentException: APPEND + TRUNCATE_EXISTING not allowed
+create new	0 true
+create new write	11 11
+create new read	!NonReadableChannelException: null
+close	false
+closed size	!ClosedChannelException: null
+closed close	ok
+create new exists	!FileAlreadyExistsException: $DIR/a.bin
+create new no write	!NoSuchFileException: $DIR/b.bin
+create new dot	!FileAlreadyExistsException: $DIR/.
+create existing	11
+default read	hello 5
+default not writable	!NonWritableChannelException: null
+write not readable	!NonReadableChannelException: null
+append	11 1 12 hello world!
+append write position	13 hello world!?
+read write	world Jello world!?
+sparse sync dsync	!NoSuchFileException: $DIR/b.bin
+truncate existing	!NoSuchFileException: $DIR/b.bin
+truncate existing read	3
+directory read	!IOException: Is a directory
+directory write	!FileSystemException: $DIR/d: Is a directory
+directory create new	!FileAlreadyExistsException: $DIR/d
+missing parent	!NoSuchFileException: $DIR/nope/x
+not a directory	!FileSystemException: $DIR/a.bin/x: Not a directory
+symlink	13
+symlink nofollow	!IOException: Too many levels of symbolic links (NOFOLLOW_LINKS specified)
+symlink delete on close	!IOException: Too many levels of symbolic links (NOFOLLOW_LINKS specified)
+delete on close	true still
+map open	13
+map read only	java.nio.DirectByteBufferR[pos=0 lim=12 cap=12] Jello world!
+map read only flags	true true false true
+map read only put	!ReadOnlyBufferException: null
+map read only array	!UnsupportedOperationException: null
+map read only arrayOffset	!UnsupportedOperationException: null
+map read only compact	!ReadOnlyBufferException: null
+map read only force	true
+map get	74 119 1701604463 1
+map slice	java.nio.DirectByteBufferR[pos=0 lim=11 cap=11] ello world! true
+map slice range	java.nio.DirectByteBufferR[pos=0 lim=5 cap=5] world
+map slice range bad	!IndexOutOfBoundsException: Range [10, 10 + 5) out of bounds for length 12
+map duplicate	java.nio.DirectByteBufferR[pos=3 lim=12 cap=12] 3
+map read only view	java.nio.DirectByteBufferR[pos=3 lim=12 cap=12]
+map char view	19045
+map alignment	0 5 1
+map write	java.nio.DirectByteBuffer[pos=0 lim=5 cap=5] world
+map write alignment	6 8
+map write put	5 Jello WORLD!?
+map write seen by read only	Jello WORLD!
+map write force	true
+map write force range	true
+map write force bad	!IndexOutOfBoundsException: Range [-1, -1 + 2) out of bounds for length 5
+map write force past	!IndexOutOfBoundsException: Range [3, 3 + 5) out of bounds for length 5
+map write load	true
+map write compact	3 5 Jello RLDLD!?
+map write array	!UnsupportedOperationException: null
+map write read only view	java.nio.DirectByteBufferR[pos=3 lim=5 cap=5] true true
+map private	java.nio.DirectByteBuffer[pos=0 lim=5 cap=5] X Jello RLDLD!?
+map extend	24 tail
+map read only extend writable	32
+map empty	java.nio.DirectByteBuffer[pos=0 lim=0 cap=0] true true true
+map empty read only	java.nio.DirectByteBufferR[pos=0 lim=0 cap=0]
+map negative position	!IllegalArgumentException: Negative position
+map negative size	!IllegalArgumentException: Negative size
+map overflow	!IllegalArgumentException: Position + size overflow
+map too big	!IllegalArgumentException: Size exceeds Integer.MAX_VALUE
+map read channel write	!NonWritableChannelException: null
+map read channel private	!NonWritableChannelException: null
+map read channel extend	!IOException: Channel not open for writing - cannot extend file to required size
+map read channel	java.nio.DirectByteBufferR[pos=0 lim=5 cap=5] Jello
+map write channel	!NonReadableChannelException: null
+map raf	java.nio.DirectByteBuffer[pos=2 lim=2 cap=2] ok
+map fis	java.nio.DirectByteBufferR[pos=0 lim=2 cap=2] ok
+map closed	!ClosedChannelException: null
+map survives close	RLDLD 76
+map mode names	READ_ONLY READ_WRITE PRIVATE
+map null mode	!NullPointerException: Mode is null

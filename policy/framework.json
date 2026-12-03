@@ -1401,6 +1401,8 @@
     "java-nio-buffers",
     "java-nio-channels",
     "java-nio-channels-spi",
+    "java-nio-file",
+    "java-nio-file-files",
     "os"
    ],
    "bench": {

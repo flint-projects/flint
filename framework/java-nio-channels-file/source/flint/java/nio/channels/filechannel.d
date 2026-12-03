@@ -24,7 +24,7 @@
  */
 
 // Ported from openjdk 21.0.13: src/java.base/share/classes/java/nio/channels/FileChannel.java
-// Modified by the Flint authors: a flint:java-nio-channels-file leaf; getChannel is a UFCS function over the java.io streams; open and map are not declared; shared is shared_ (R19).
+// Modified by the Flint authors: a flint:java-nio-channels-file leaf; getChannel is a UFCS function over the java.io streams; open takes StandardOpenOption and LinkOption values (R7, R18); MapMode is a struct (R15); map(MapMode, long, long, Arena) and open(Path, Set, FileAttribute...) are not declared; shared is shared_ (R19).
 module flint.java.nio.channels.filechannel;
 
 import flint.java.io.fileinputstream : FileInputStream;
@@ -38,8 +38,22 @@ import flint.java.nio.channels.scatteringbytechannel : ScatteringByteChannel;
 import flint.java.nio.channels.seekablebytechannel : SeekableByteChannel;
 import flint.java.nio.channels.spi.abstractinterruptiblechannel : AbstractInterruptibleChannel;
 import flint.java.nio.channels.writablebytechannel : WritableByteChannel;
+import flint.java.nio.file.linkoption : LinkOption;
+import flint.java.nio.file.path : Path;
+import flint.java.nio.file.standardopenoption : StandardOpenOption;
+import flint.java.nio.mappedbytebuffer : MappedByteBuffer;
 
 @safe:
+
+// Whether every type is an open option FileChannel.open accepts.
+private template allOpenOptions(Options...)
+{
+    static if (Options.length == 0)
+        enum allOpenOptions = true;
+    else
+        enum allOpenOptions = (is(Options[0] == StandardOpenOption) || is(Options[0] == LinkOption))
+            && allOpenOptions!(Options[1 .. $]);
+}
 
 /++
 Java's `FileChannel`: reads, writes, maps and locks a file at a position it shares with the stream it came from.
@@ -50,15 +64,65 @@ Leaf of `flint:java-nio-channels-file` (coordinator's package decision, 2026-12-
 `stream.getChannel()` (UFCS) once this module is imported: `flint:java`, which declares the streams, can't depend on
 this package. Each stream gets one channel, closed with it.
 
-Not declared yet: `open` (no `OpenOption`/`StandardOpenOption`), `map` and `FileChannel.MapMode` (no
-`MappedByteBuffer`), and `map(MapMode, long, long, Arena)` (no `MemorySegment`).
+`open` opens a file by path (over `flint.os.channel`); its options are `StandardOpenOption` and `LinkOption` values,
+since those D enums can't implement Java's `OpenOption` interface. `map` maps a region of the file into a
+`MappedByteBuffer`.
+
+Not declared yet: `open(Path, Set, FileAttribute...)` (no `FileAttribute`; a `Set` can't hold the option enums) and
+`map(MapMode, long, long, Arena)` (no `MemorySegment`).
 +/
 abstract class FileChannel : AbstractInterruptibleChannel, SeekableByteChannel,
     GatheringByteChannel, ScatteringByteChannel
 {
+    /++
+    Java's `FileChannel.MapMode`, a typesafe enum: a struct with `static immutable` constants and value equality
+    (R15). `MapMode.init` stands for Java's `null`.
+    +/
+    static struct MapMode
+    {
+        private string name_;
+
+        /// Read-only mapping; writing the buffer throws `ReadOnlyBufferException`.
+        static immutable MapMode READ_ONLY = MapMode("READ_ONLY");
+        /// Read-write mapping; changes reach the file, and other mappings of it, eventually.
+        static immutable MapMode READ_WRITE = MapMode("READ_WRITE");
+        /// Private (copy-on-write) mapping; changes never reach the file.
+        static immutable MapMode PRIVATE = MapMode("PRIVATE");
+
+        /// The constant's name.
+        string toString() const pure nothrow @nogc
+        {
+            return name_;
+        }
+    }
+
     /// Java's protected constructor.
     protected this()
     {
+    }
+
+    /++
+    Java's `open(Path, OpenOption...)`: open or create the file at `path`. With neither `READ` nor `WRITE`, the file is
+    opened for reading, or for writing with `APPEND`. Throws `IllegalArgumentException` for `READ` with `APPEND` or
+    `APPEND` with `TRUNCATE_EXISTING`, and `NoSuchFileException`, `FileAlreadyExistsException`,
+    `AccessDeniedException` or `FileSystemException` (with the system's reason) when the file can't be opened. New
+    files get mode 0666 less the umask.
+    +/
+    static FileChannel open(Options...)(Path path, Options options) if (allOpenOptions!Options)
+    {
+        import flint.java.nio.channels.internal.filechannelimpl : openFileChannel;
+
+        StandardOpenOption[Options.length] standard;
+        size_t count;
+        bool noFollowLinks;
+        static foreach (i, Option; Options)
+        {
+            static if (is(Option == LinkOption))
+                noFollowLinks = true;
+            else
+                standard[count++] = options[i];
+        }
+        return openFileChannel(path, standard[0 .. count], noFollowLinks);
     }
 
     /// Read into `dst` at the channel's position, advancing both; -1 at the end of the file.
@@ -130,6 +194,15 @@ abstract class FileChannel : AbstractInterruptibleChannel, SeekableByteChannel,
     {
         return tryLock(0L, long.max, false);
     }
+
+    /++
+    Map `size` bytes of the file from `position` into memory. A `READ_ONLY` buffer is read-only; `READ_WRITE` and
+    `PRIVATE` need a writable channel (`NonWritableChannelException`), every mode a readable one
+    (`NonReadableChannelException`). A file shorter than `position + size` is extended, which needs a writable
+    channel. The mapping outlives the channel. Throws `IllegalArgumentException` for a negative position or size,
+    an overflowing sum or a size above `int.max`, and `NullPointerException` ("Mode is null") for `MapMode.init`.
+    +/
+    abstract MappedByteBuffer map(MapMode mode, long position, long size);
 }
 
 /// Java's `FileInputStream.getChannel` (UFCS): the stream's read-only channel, made on the first call.
