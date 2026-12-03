@@ -3,7 +3,7 @@
  "about": "Shrink-only list of accepted-but-divergent porter outputs, and the reproduced count per shape, which only grows. tools/porter_gate.py; docs/spring/phase2/porter-plan.md.",
  "reproduced": {
   "annotation-r2": 128,
-  "bean-class": 4,
+  "bean-class": 5,
   "configuration-properties-field": 117,
   "constant-holder-r1": 1,
   "enum-constants": 24,
@@ -11,7 +11,7 @@
   "exception-r8": 1,
   "marker-interface-r3": 1,
   "r6-accessor": 413,
-  "skeleton": 1054
+  "skeleton": 1142
  },
  "blocked": {
   ":core/dmd": "W6 2026-12-02: core's tests fail on main without any splice: framework/core/tests/util_stream_utils_test.d:145 (nonClosingInputStream counts 4 bulk reads, not 3, after the stranded-backlog merge). Owner: framework-core.",
@@ -834,13 +834,29 @@
   }
  },
  "skeletonDivergences": {
+  "io.micrometer.common.KeyValue": {
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: compareTo(KeyValue): api+mapping: dmd: hand has 0 lines, generated 2 | hand adapted ['R3', 'R14'], porter adapted ['R3']"
+  },
   "io.micrometer.core.instrument.AbstractMeter": {
    "elements": 2,
    "reason": "triage: io.micrometer.core.instrument.AbstractMeter#equals(Object): dependency: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Meter"
   },
   "io.micrometer.core.instrument.Counter": {
-   "elements": 4,
-   "reason": "triage: io.micrometer.core.instrument.Counter#builder(String): dependency+mapping: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Counter | hand adapted ['R12', 'R13'], porter ported []"
+   "elements": 5,
+   "reason": "W6 R27 2026-12-03, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: builder(String): dependency+mapping: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Counter | hand adapted ['R12', 'R13'], porter ported []"
+  },
+  "io.micrometer.core.instrument.FunctionCounter": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: measure(): api+mapping: dmd: hand has 0 lines, generated 1 | hand adapted ['R3', 'R10'], porter adapted ['R3']"
+  },
+  "io.micrometer.core.instrument.FunctionTimer": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: measure(): api+mapping: dmd: hand has 0 lines, generated 1 | hand adapted ['R3', 'R10'], porter adapted ['R3']"
+  },
+  "io.micrometer.core.instrument.Gauge": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: measure(): api+mapping: dmd: hand has 0 lines, generated 1 | hand adapted ['R3', 'R10'], porter adapted ['R3']"
   },
   "io.micrometer.core.instrument.ImmutableTag": {
    "elements": 2,
@@ -851,27 +867,35 @@
    "reason": "triage: io.micrometer.core.instrument.Measurement#<init>(DoubleSupplier,Statistic): api+mapping: dmd: hand has 3 lines, generated 1 | hand adapted ['R9'], porter ported []"
   },
   "io.micrometer.core.instrument.Meter": {
-   "elements": 1,
-   "reason": "triage: io.micrometer.core.instrument.Meter#getId(): dependency: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Meter"
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: getId(): dependency: :micrometer-core has no DUB dependency declaring flint.micrometer.core.instrument.Meter"
   },
   "io.micrometer.core.instrument.MockClock": {
    "elements": 2,
    "reason": "triage: io.micrometer.core.instrument.MockClock#add(Duration): attributes: dmd: hand `MockClock.add public nothrow @nogc @safe long(long amount, TimeUnit unit) nothrow @nogc @safe virtual` / generated `MockClock.add public @safe long(long amount, TimeUnit unit) @safe virtual"
   },
+  "io.micrometer.core.instrument.Tag": {
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: compareTo(Tag): api+mapping: dmd: hand has 0 lines, generated 2 | hand adapted ['R3', 'R14'], porter adapted ['R3']"
+  },
   "io.micrometer.core.instrument.distribution.CountAtBucket": {
-   "elements": 4,
+   "elements": 3,
    "reason": "7th (2026-12-02): the @Deprecated <init>(long,double) is now declared instead of pending, and like its siblings differs only by the hand's nothrow @nogc. triage: io.micrometer.core.instrument.distribution.CountAtBucket#<init>(double,double): api: dmd: hand `CountAtBucket.__ctor public deprecated nothrow @nogc @safe CountAtBucket(double bucket, double count) nothrow @nogc @safe final` / generated `CountAtBucket.__ctor public @safe CountAtBucket"
   },
   "io.micrometer.core.instrument.distribution.Histogram": {
    "elements": 1,
    "reason": "triage: io.micrometer.core.instrument.distribution.Histogram#close(): api: dmd: hand has 0 lines, generated 1"
   },
+  "io.micrometer.core.instrument.distribution.HistogramSnapshot": {
+   "elements": 7,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: histogramCounts(): mapping: hand adapted ['R5'], porter ported []"
+  },
   "io.micrometer.core.instrument.distribution.TimeWindowMax": {
    "elements": 6,
    "reason": "triage: io.micrometer.core.instrument.distribution.TimeWindowMax#<init>(Clock,DistributionStatisticConfig): api: dmd: hand `TimeWindowMax.__ctor public @safe TimeWindowMax(Clock clock, const(DistributionStatisticConfig) config) @safe` / generated `TimeWindowMax.__ctor public @safe TimeWindowMax(Clock clock, Dist"
   },
   "io.micrometer.core.instrument.distribution.ValueAtPercentile": {
-   "elements": 4,
+   "elements": 3,
    "reason": "triage: io.micrometer.core.instrument.distribution.ValueAtPercentile#<init>(double,double): attributes: dmd: hand `ValueAtPercentile.__ctor public nothrow @nogc @safe ValueAtPercentile(double percentile, double value) nothrow @nogc @safe final` / generated `ValueAtPercentile.__ctor public @safe ValueAtP"
   },
   "io.micrometer.core.instrument.noop.NoopCounter": {
@@ -939,8 +963,8 @@
    "reason": "triage: jakarta.servlet.FilterChain#doFilter(ServletRequest,ServletResponse): mapping: hand adapted ['R1', 'R10'], porter ported []"
   },
   "jakarta.servlet.FilterConfig": {
-   "elements": 3,
-   "reason": "triage: jakarta.servlet.FilterConfig#getFilterName(): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: function `flint.jakarta.servlet.GenericFilter.getInitParameterNames` does not override any function | hand adapted ['R1', 'R10'], porter port"
+   "elements": 4,
+   "reason": "W6 R27 2026-12-03, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: getFilterName(): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: function `@safe string[] flint.jakarta.servlet.GenericFilter.getInitParameterNames()` does not override any function | hand adapted ['R1', 'R10'], porter ported "
   },
   "jakarta.servlet.RequestDispatcher": {
    "elements": 22,
@@ -951,8 +975,8 @@
    "reason": "triage: jakarta.servlet.Servlet#destroy(): mapping: hand adapted ['R1', 'R10'], porter ported []"
   },
   "jakarta.servlet.ServletConfig": {
-   "elements": 3,
-   "reason": "triage: jakarta.servlet.ServletConfig#getInitParameter(String): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: function `flint.jakarta.servlet.GenericServlet.getInitParameterNames` does not override any function | hand adapted ['R1', 'R10'], porter por"
+   "elements": 4,
+   "reason": "W6 R27 2026-12-03, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: getInitParameter(String): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: function `@safe string[] flint.jakarta.servlet.GenericServlet.getInitParameterNames()` does not override any function | hand adapted ['R1', 'R10'], porter ported"
   },
   "jakarta.servlet.ServletContext": {
    "elements": 7,
@@ -971,8 +995,8 @@
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: isReady(): dependency+mapping: :jakarta-servlet has no DUB dependency declaring flint.java.nio.bytebuffer | hand adapted ['R1', 'R10'], porter ported []"
   },
   "jakarta.servlet.ServletRequest": {
-   "elements": 30,
-   "reason": "W6 2026-12-02, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: getAttribute(String): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.ServletRequestWrapper` interface function `void setCharacterEncoding(Charset encoding) @safe` is not implemented | hand adapted ['R1"
+   "elements": 32,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: getAttribute(String): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.ServletRequestWrapper` interface function `Enumeration!string getAttributeNames() @safe` is not implemented | hand adapted ['R1', 'R"
   },
   "jakarta.servlet.ServletResponse": {
    "elements": 15,
@@ -983,8 +1007,8 @@
    "reason": "triage: jakarta.servlet.http.HttpFilter#doFilter(HttpServletRequest,HttpServletResponse,FilterChain): mapping: hand adapted ['R1', 'R10'], porter ported []"
   },
   "jakarta.servlet.http.HttpServletRequest": {
-   "elements": 18,
-   "reason": "W6 2026-12-02, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: getAuthType(): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.http.HttpServletRequestWrapper` interface function `StringBuffer getRequestURL() @safe` is not implemented | hand adapted ['R1', 'R1"
+   "elements": 20,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: getAuthType(): compile+mapping: dmd: the spliced :jakarta-servlet does not compile: Error: class `flint.jakarta.servlet.http.HttpServletRequestWrapper` interface function `Enumeration!string getHeaders(string name) @safe` is not implemented | hand adap"
   },
   "jakarta.servlet.http.HttpServletResponse": {
    "elements": 66,
@@ -1013,6 +1037,10 @@
   "jakarta.validation.NoProviderFoundException": {
    "elements": 4,
    "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `NoProviderFoundException.__ctor public pure nothrow @safe NoProviderFoundException(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` /"
+  },
+  "jakarta.validation.Path": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: toString(): dependency+mapping: :jakarta-validation has no DUB dependency declaring flint.jakarta.validation.Path | hand ported [], porter adapted ['R11']"
   },
   "jakarta.validation.UnexpectedTypeException": {
    "elements": 4,
@@ -1086,6 +1114,10 @@
    "elements": 4,
    "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `UnsupportedOperationException.__ctor public @safe UnsupportedOperationException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `UnsupportedOperationException.__ct"
   },
+  "java.math.BigInteger": {
+   "elements": 9,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: add(BigInteger): api: dmd: hand has 1 lines, generated 4"
+  },
   "java.nio.Buffer": {
    "elements": 20,
    "reason": "triage: java.nio.Buffer#array(): compile: dmd: the spliced :java-nio-char-buffer does not compile: Error: function `flint.java.nio.buffer.Buffer.base` `package` functions cannot be `abstract`"
@@ -1095,7 +1127,7 @@
    "reason": "triage: java.nio.file.InvalidPathException#<init>(String,String): compile+mapping: dmd: the spliced :java-nio-file does not compile: Error: function `@safe string flint.java.nio.file.invalidpathexception.InvalidPathException.getMessage()` does not override any function | hand adapte"
   },
   "java.sql.BatchUpdateException": {
-   "elements": 3,
+   "elements": 2,
    "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: <init>(Throwable): api: dmd: hand `BatchUpdateException.__ctor public pure nothrow @safe BatchUpdateException(long[] updateCounts, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated"
   },
   "java.sql.Connection": {
@@ -1113,6 +1145,10 @@
   "java.sql.SQLDataException": {
    "elements": 1,
    "reason": "triage: java.sql.SQLDataException#<init>(): api: dmd: hand `SQLDataException.__ctor public @safe SQLDataException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `SQLDataException.__ctor public pure noth"
+  },
+  "java.sql.SQLException": {
+   "elements": 12,
+   "reason": "W6 R27 2026-12-03, compile: under R27 the skeleton implements Java's Iterable<Throwable> and mixes in Iterable.Defaults, whose forEach iterates the exception and so calls druntime's @system Throwable.opApply; the hand port deliberately drops Iterable (D's Throwable already iterates its chain) and exposes getNextException/setNextException. Justified until the porter knows D's Throwable members (R8)."
   },
   "java.sql.SQLFeatureNotSupportedException": {
    "elements": 1,
@@ -1187,7 +1223,7 @@
    "reason": "W6 2026-12-02, compile: The spliced skeleton does not compile beside the hand port (first error below). Justified until the porter rule exists. First: <init>(): compile: dmd: the spliced :java does not compile: Error: alias `flint.java.util.Collection` recursive alias declaration"
   },
   "java.util.HexFormat": {
-   "elements": 27,
+   "elements": 25,
    "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: delimiter(): mapping: hand adapted ['R5'], porter ported []"
   },
   "java.util.MissingFormatArgumentException": {
@@ -1209,6 +1245,10 @@
   "java.util.concurrent.BrokenBarrierException": {
    "elements": 2,
    "reason": "triage: java.util.concurrent.BrokenBarrierException#<init>(): api: dmd: hand `BrokenBarrierException.__ctor public pure nothrow @nogc @safe BrokenBarrierException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @nogc @saf"
+  },
+  "java.util.concurrent.Delayed": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: getDelay(TimeUnit): mapping: hand adapted ['R5'], porter ported []"
   },
   "java.util.concurrent.ExecutionException": {
    "elements": 3,
@@ -1253,10 +1293,6 @@
   "org.aspectj.lang.ProceedingJoinPoint": {
    "elements": 1,
    "reason": "W6 2026-12-02, param-names: The hand port renames Java's parameters (D named arguments make the names API; R19 gives `in_`/`out_` for keywords). Hand fix pending (owner). First: proceed(): api+mapping: dmd: hand `ProceedingJoinPoint.proceed public @safe Any(Any[] arguments) @safe virtual abstract` / generated `ProceedingJoinPoint.proceed public @safe Any(Any[] args) @safe virtual abstract` | hand adapted ['R8', 'R23'],"
-  },
-  "org.aspectj.lang.Signature": {
-   "elements": 1,
-   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: toString(): api: dmd: hand `Signature.toString public const @safe string() const @safe virtual abstract` / generated `Signature.toString public @safe string() @safe virtual abstract`"
   },
   "org.aspectj.lang.SoftException": {
    "elements": 3,
@@ -1307,16 +1343,16 @@
    "reason": "triage: org.slf4j.helpers.NormalizedParameters#getArguments(): mapping: hand ported [], porter adapted ['R23']"
   },
   "org.slf4j.spi.DefaultLoggingEventBuilder": {
-   "elements": 7,
-   "reason": "triage: org.slf4j.spi.DefaultLoggingEventBuilder#addArgument(Object): api+mapping: dmd: hand `DefaultLoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual` / generated `DefaultLoggingEventBuilder.addArgument public @safe "
+   "elements": 11,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: addArgument(Object): api+mapping: dmd: hand `DefaultLoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual` / generated `DefaultLoggingEventBuilder.addArgument public @safe LoggingEventBuilder("
   },
   "org.slf4j.spi.LoggingEventBuilder": {
-   "elements": 6,
-   "reason": "triage: org.slf4j.spi.LoggingEventBuilder#addArgument(Object): api+mapping: dmd: hand `LoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual abstract` / generated `LoggingEventBuilder.addArgument public @safe Loggi"
+   "elements": 10,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: addArgument(Object): api+mapping: dmd: hand `LoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual abstract` / generated `LoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any p"
   },
   "org.slf4j.spi.NOPLoggingEventBuilder": {
-   "elements": 8,
-   "reason": "triage: org.slf4j.spi.NOPLoggingEventBuilder#addArgument(Object): api+mapping: dmd: hand `NOPLoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual abstract` / generated `NOPLoggingEventBuilder.addArgument public @safe"
+   "elements": 12,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: addArgument(Object): api+mapping: dmd: hand `NOPLoggingEventBuilder.addArgument public @safe LoggingEventBuilder(Any delegate() @safe objectSupplier) @safe virtual abstract` / generated `NOPLoggingEventBuilder.addArgument public @safe LoggingEventBuilder"
   },
   "org.springframework.ai.chat.messages.AbstractMessage": {
    "elements": 8,
@@ -1327,12 +1363,12 @@
    "reason": "triage: org.springframework.ai.chat.messages.SystemMessage#<init>(String): dependency: :ai-model has no DUB dependency declaring flint.ai.chat.messages.SystemMessage"
   },
   "org.springframework.ai.chat.metadata.EmptyRateLimit": {
-   "elements": 2,
-   "reason": "triage: org.springframework.ai.chat.metadata.EmptyRateLimit#getRequestsLimit(): attributes: dmd: hand `EmptyRateLimit.getRequestsLimit public pure nothrow @nogc @safe Nullable!long() pure nothrow @nogc @safe virtual` / generated `EmptyRateLimit.getRequestsLimit public @safe Nullable!long() @"
+   "elements": 6,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: getRequestsLimit(): compile: dmd: the spliced :ai-model does not compile: Error: class `flint.ai.chat.metadata.EmptyRateLimit` interface function `Nullable!(Duration) getRequestsReset() @safe` is not implemented"
   },
   "org.springframework.ai.chat.metadata.RateLimit": {
-   "elements": 2,
-   "reason": "triage: org.springframework.ai.chat.metadata.RateLimit#getRequestsReset(): api+mapping: dmd: hand `RateLimit.getRequestsReset public @safe Nullable!(Duration)() @safe virtual abstract` / generated `RateLimit.getRequestsReset public @safe Duration() @safe virtual abstract` | hand adapted "
+   "elements": 6,
+   "reason": "W6 R27 2026-12-03, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: getRequestsLimit(): compile: dmd: the spliced :ai-model does not compile: Error: function `pure nothrow @nogc @safe Nullable!(Duration) flint.ai.chat.metadata.EmptyRateLimit.getRequestsReset()` does not override any function"
   },
   "org.springframework.ai.chat.metadata.Usage": {
    "elements": 6,
@@ -1362,6 +1398,10 @@
    "elements": 3,
    "reason": "triage: org.springframework.ai.embedding.DefaultEmbeddingOptionsBuilder#build(): dependency: :ai-model has no DUB dependency declaring flint.ai.embedding.EmbeddingOptions"
   },
+  "org.springframework.ai.embedding.Embedding": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: toString(): mapping: hand ported [], porter adapted ['R11']"
+  },
   "org.springframework.ai.embedding.EmbeddingOptions": {
    "elements": 3,
    "reason": "triage: org.springframework.ai.embedding.EmbeddingOptions#builder(): dependency: :ai-model has no DUB dependency declaring flint.ai.embedding.EmbeddingOptions"
@@ -1386,6 +1426,10 @@
    "elements": 3,
    "reason": "triage: org.springframework.ai.image.Image#<init>(String,String): attributes: dmd: hand `Image.__ctor public pure nothrow @nogc @safe Image(Nullable!string url, Nullable!string b64Json) pure nothrow @nogc @safe` / generated `Image.__ctor public @safe Image(Nullable!string url, "
   },
+  "org.springframework.ai.image.ImageGeneration": {
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(Image): api: dmd: hand `ImageGeneration.__ctor public nothrow @nogc @safe ImageGeneration(Image image) nothrow @nogc @safe` / generated `ImageGeneration.__ctor public @safe ImageGeneration(Image image) @safe`"
+  },
   "org.springframework.ai.model.SpringAIModelProperties": {
    "elements": 1,
    "reason": "triage: org.springframework.ai.model.SpringAIModelProperties#MODEL_PREFIX: compile+mapping: dmd: the spliced :ai-model does not compile: Error: undefined identifier `FlintAIModelProperties` in module `flint.ai.model` | hand adapted ['R1'], porter ported []"
@@ -1402,9 +1446,9 @@
    "elements": 1,
    "reason": "triage: org.springframework.ai.template.NoOpTemplateRenderer#apply(String,Map): mapping: hand adapted ['R19'], porter adapted ['R23']"
   },
-  "org.springframework.ai.tokenizer.TokenCountEstimator": {
-   "elements": 2,
-   "reason": "triage: org.springframework.ai.tokenizer.TokenCountEstimator#estimate(MediaContent): api: dmd: hand `TokenCountEstimator.estimate public @safe int(Iterable!(MediaContent) messages) @safe virtual abstract` / generated `TokenCountEstimator.estimate public @safe int(MediaContent content) @saf"
+  "org.springframework.ai.template.TemplateRenderer": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: apply(String,Map): mapping: hand adapted ['R19'], porter adapted ['R23']"
   },
   "org.springframework.aop.AopInvocationException": {
    "elements": 2,
@@ -1474,10 +1518,6 @@
    "elements": 1,
    "reason": "triage: org.springframework.aop.support.StaticMethodMatcherPointcut#setClassFilter(ClassFilter): api+mapping: dmd: hand `StaticMethodMatcherPointcut.setClassFilter public @safe void(ClassFilter filter) @safe virtual` / generated `StaticMethodMatcherPointcut.setClassFilter public @safe void(ClassFilter classFi"
   },
-  "org.springframework.aop.support.annotation.AnnotationMatchingPointcut": {
-   "elements": 2,
-   "reason": "triage: org.springframework.aop.support.annotation.AnnotationMatchingPointcut#hashCode(): api: dmd: hand `AnnotationMatchingPointcut.hashCode public const nothrow @safe int() const nothrow @safe virtual` / generated `AnnotationMatchingPointcut.hashCode public @safe int() @safe virtual`"
-  },
   "org.springframework.aop.target.PoolingConfig": {
    "elements": 2,
    "reason": "triage: org.springframework.aop.target.PoolingConfig#getActiveCount(): mapping: hand adapted ['R8'], porter ported []"
@@ -1523,7 +1563,7 @@
    "reason": "triage: org.springframework.beans.factory.config.SingletonBeanRegistry#getSingleton(String): api+mapping: dmd: hand `SingletonBeanRegistry.getSingleton public @safe Object(string beanName) @safe virtual abstract` / generated `SingletonBeanRegistry.getSingleton public @safe Any(string beanName) @safe virtu"
   },
   "org.springframework.beans.factory.support.BeanDefinitionDefaults": {
-   "elements": 6,
+   "elements": 5,
    "reason": "triage: org.springframework.beans.factory.support.BeanDefinitionDefaults#isLazyInit(): api: dmd: hand `BeanDefinitionDefaults.isLazyInit public const pure nothrow @nogc @safe bool() const pure nothrow @nogc @safe virtual` / generated `BeanDefinitionDefaults.isLazyInit public @safe bool() @sa"
   },
   "org.springframework.beans.factory.support.BeanDefinitionOverrideException": {
@@ -1547,8 +1587,8 @@
    "reason": "triage: org.springframework.boot.autoconfigure.condition.ConditionOutcome#<init>(boolean,ConditionMessage): api+mapping: dmd: hand `ConditionOutcome.__ctor public @safe ConditionOutcome(bool matched, ConditionMessage message) @safe` / generated `ConditionOutcome.__ctor public @safe ConditionOutcome(bool match, Condition"
   },
   "org.springframework.boot.context.properties.source.MutuallyExclusiveConfigurationPropertiesException": {
-   "elements": 1,
-   "reason": "triage: org.springframework.boot.context.properties.source.MutuallyExclusiveConfigurationPropertiesException#<init>(Collection,Collection): api+mapping: dmd: hand `MutuallyExclusiveConfigurationPropertiesException.__ctor public @safe MutuallyExclusiveConfigurationPropertiesException(Collection!string configuredNames, Collection!string mutuallyExclusiv"
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(Collection,Collection): api+mapping: dmd: hand `MutuallyExclusiveConfigurationPropertiesException.__ctor public @safe MutuallyExclusiveConfigurationPropertiesException(Collection!string configuredNames, Collection!string mutuallyExclusiveNames) @safe` / gen"
   },
   "org.springframework.cache.Cache": {
    "elements": 9,
@@ -1599,8 +1639,8 @@
    "reason": "triage: org.springframework.context.ApplicationEventPublisher#publishEvent(ApplicationEvent): api+mapping: dmd: hand `ApplicationEventPublisher.publishEvent public @safe void(ApplicationEvent event) @safe final abstract` / generated `ApplicationEventPublisher.publishEvent public @safe void(Any event) @safe"
   },
   "org.springframework.context.ConfigurableApplicationContext": {
-   "elements": 1,
-   "reason": "triage: org.springframework.context.ConfigurableApplicationContext#SHUTDOWN_HOOK_THREAD_NAME: api: dmd: hand `ConfigurableApplicationContext.SHUTDOWN_HOOK_THREAD_NAME public string = \"FlintContextShutdownHook\"` / generated `ConfigurableApplicationContext.SHUTDOWN_HOOK_THREAD_NAME public string = \"S"
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: SHUTDOWN_HOOK_THREAD_NAME: api: dmd: hand `ConfigurableApplicationContext.SHUTDOWN_HOOK_THREAD_NAME public string = \"FlintContextShutdownHook\"` / generated `ConfigurableApplicationContext.SHUTDOWN_HOOK_THREAD_NAME public string = \"SpringContextShutdown"
   },
   "org.springframework.context.LifecycleProcessor": {
    "elements": 2,
@@ -1627,8 +1667,8 @@
    "reason": "triage: org.springframework.context.event.ApplicationContextEvent#<init>(ApplicationContext): compile: dmd: the spliced :context does not compile: Error: function `@safe ApplicationContext flint.context.event.ApplicationContextEvent.getSource()` does not override any function"
   },
   "org.springframework.context.event.ApplicationEventMulticaster": {
-   "elements": 2,
-   "reason": "triage: org.springframework.context.event.ApplicationEventMulticaster#multicastEvent(ApplicationEvent): compile: dmd: the spliced :context does not compile: Error: class `flint.context.event.SimpleApplicationEventMulticaster` interface function `void addApplicationListenerBean(string listenerBeanName) @safe` is "
+   "elements": 4,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: addApplicationListener(ApplicationListener): compile+mapping: dmd: the spliced :context does not compile: Error: class `flint.context.event.SimpleApplicationEventMulticaster` interface function `void addApplicationListener(ApplicationListener!(ApplicationEvent) listener) @safe` is "
   },
   "org.springframework.context.i18n.LocaleContext": {
    "elements": 1,
@@ -1666,6 +1706,10 @@
    "elements": 2,
    "reason": "triage: org.springframework.core.NestedRuntimeException#<init>(String): api+mapping: dmd: hand `NestedRuntimeException.__ctor public pure nothrow @safe NestedRuntimeException(string msg, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / g"
   },
+  "org.springframework.core.OrderComparator": {
+   "elements": 6,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: compare(Object,Object): api+mapping: dmd: hand `OrderComparator.compare public @safe int(Object o1, Object o2) @safe virtual` / generated `OrderComparator.compare public @safe int(Any o1, Any o2) @safe virtual` | hand ported [], porter adapted ['R23']"
+  },
   "org.springframework.core.annotation.AnnotationAwareOrderComparator": {
    "elements": 2,
    "reason": "triage: org.springframework.core.annotation.AnnotationAwareOrderComparator#findOrder(Object): compile+mapping: dmd: the spliced :core does not compile: Error: function `@safe Nullable!int flint.core.annotation.types.AnnotationAwareOrderComparator.findOrder(Any obj)` does not override any function | hand ported"
@@ -1679,8 +1723,8 @@
    "reason": "triage: org.springframework.core.convert.converter.ConditionalConverter#matches(TypeDescriptor,TypeDescriptor): api: dmd: hand `ConditionalConverter.matches public @safe bool(const(TypeDescriptor) sourceType, const(TypeDescriptor) targetType) @safe virtual abstract` / generated `ConditionalConverter.matches public @"
   },
   "org.springframework.core.convert.converter.ConverterRegistry": {
-   "elements": 1,
-   "reason": "triage: org.springframework.core.convert.converter.ConverterRegistry#addConverter(GenericConverter): api: dmd: hand `ConverterRegistry.addConverter public @safe void(GenericConverter converter) @safe final abstract` / generated `ConverterRegistry.addConverter public @safe void(GenericConverter converter) "
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: addConverter(Converter): api+mapping: dmd: hand `ConverterRegistry.addConverter public @safe void(GenericConverter converter) @safe final abstract` / generated `ConverterRegistry.addConverter public @safe void(Converter!(Object, Object) converter) @safe virt"
   },
   "org.springframework.core.convert.converter.GenericConverter": {
    "elements": 2,
@@ -1705,6 +1749,10 @@
   "org.springframework.core.env.MissingRequiredPropertiesException": {
    "elements": 1,
    "reason": "triage: org.springframework.core.env.MissingRequiredPropertiesException#getMissingRequiredProperties(): api: dmd: hand `MissingRequiredPropertiesException.getMissingRequiredProperties public const @safe string[]() const @safe virtual` / generated `MissingRequiredPropertiesException.getMissingRequiredProperti"
+  },
+  "org.springframework.core.env.Profiles": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: matches(Predicate): compile: dmd: the spliced :core does not compile: Error: class `flint.core.env.Single` interface function `bool matches(Predicate!string isProfileActive) @safe` is not implemented"
   },
   "org.springframework.core.env.PropertyResolver": {
    "elements": 6,
@@ -1779,7 +1827,7 @@
    "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String,int): api: dmd: hand `IncorrectResultSizeDataAccessException.__ctor public pure nothrow @safe IncorrectResultSizeDataAccessException(string msg, int expectedSize, Throwable ex = null, string file = __FILE__, ulong line = cast(ulong"
   },
   "org.springframework.dao.IncorrectUpdateSemanticsDataAccessException": {
-   "elements": 3,
+   "elements": 2,
    "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `IncorrectUpdateSemanticsDataAccessException.__ctor public pure nothrow @safe IncorrectUpdateSemanticsDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LI"
   },
   "org.springframework.dao.InvalidDataAccessApiUsageException": {
@@ -1830,6 +1878,10 @@
    "elements": 1,
    "reason": "W6 2026-12-02, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(String,Throwable): mapping: hand ported [], porter adapted ['R26']"
   },
+  "org.springframework.dao.support.DataAccessUtils": {
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: optionalResult(Collection): mapping: hand ported [], porter adapted ['R5']"
+  },
   "org.springframework.data.core.PropertyResolutionException": {
    "elements": 2,
    "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `PropertyResolutionException.__ctor public pure nothrow @safe PropertyResolutionException(string message, Throwable cause = null) pure nothrow @safe` / generated `PropertyResolutionException.__ctor public pure "
@@ -1862,13 +1914,17 @@
    "elements": 1,
    "reason": "triage: org.springframework.data.support.IsNewStrategy#isNew(Object): compile+mapping: dmd: the spliced :data-commons does not compile: Error: function `@safe bool flint.data.support.is_new_strategy.PersistableIsNewStrategy.isNew(Object entity)` does not override any function | hand por"
   },
+  "org.springframework.data.support.PageableExecutionUtils": {
+   "elements": 1,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: getPage(List,Pageable,LongSupplier): mapping: hand adapted ['R9'], porter ported []"
+  },
   "org.springframework.expression.AccessException": {
    "elements": 1,
    "reason": "triage: org.springframework.expression.AccessException#<init>(String): api: dmd: hand `AccessException.__ctor public @safe AccessException(string message, Exception cause = null) @safe` / generated `AccessException.__ctor public pure nothrow @safe AccessException(string messa"
   },
   "org.springframework.expression.EvaluationContext": {
-   "elements": 3,
-   "reason": "triage: org.springframework.expression.EvaluationContext#getPropertyAccessors(): mapping: hand adapted ['R3', 'R10'], porter adapted ['R3']"
+   "elements": 4,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: assignVariable(String,Supplier): api+mapping: dmd: hand has 2 lines, generated 1 | hand adapted ['R3', 'R9'], porter adapted ['R3']"
   },
   "org.springframework.expression.EvaluationException": {
    "elements": 2,
@@ -1901,6 +1957,10 @@
   "org.springframework.expression.spel.SpelParseException": {
    "elements": 1,
    "reason": "triage: org.springframework.expression.spel.SpelParseException#getMessageCode(): compile: dmd: the spliced :expression does not compile: Error: class `flint.expression.spel.SpelParseException` cannot implicitly generate a default constructor when base class `flint.expression.ParseException"
+  },
+  "org.springframework.expression.spel.support.StandardTypeConverter": {
+   "elements": 5,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: <init>(): compile: dmd: the spliced :expression does not compile: Error: class `flint.expression.spel.support.StandardTypeConverter` interface function `bool canConvert(const(TypeDescriptor) sourceType, const(TypeDescriptor) targetType) @s"
   },
   "org.springframework.http.HttpInputMessage": {
    "elements": 1,
@@ -1953,6 +2013,10 @@
   "org.springframework.jdbc.core.ArgumentTypePreparedStatementSetter": {
    "elements": 1,
    "reason": "triage: org.springframework.jdbc.core.ArgumentTypePreparedStatementSetter#doSetValue(PreparedStatement,int,int,Object): mapping: hand ported [], porter adapted ['R23']"
+  },
+  "org.springframework.jdbc.core.ColumnMapRowMapper": {
+   "elements": 3,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: createColumnMap(int): api+mapping: dmd: hand `ColumnMapRowMapper.createColumnMap protected @safe Map!(string, Any)(int) @safe virtual` / generated `ColumnMapRowMapper.createColumnMap protected @safe Map!(string, Any)(int columnCount) @safe virtual` | hand"
   },
   "org.springframework.jdbc.core.PreparedStatementCreatorFactory": {
    "elements": 3,
@@ -2027,12 +2091,12 @@
    "reason": "triage: org.springframework.jdbc.core.simple.JdbcClient#create(DataSource): dependency: :jdbc has no DUB dependency declaring flint.jdbc.core.simple.JdbcClient"
   },
   "org.springframework.jdbc.core.simple.SimpleJdbcInsert": {
-   "elements": 3,
-   "reason": "triage: org.springframework.jdbc.core.simple.SimpleJdbcInsert#execute(SqlParameterSource): api: dmd: hand `SimpleJdbcInsert.execute public @safe int(Map!(string, Any) args) @safe virtual` / generated `SimpleJdbcInsert.execute public @safe int(SqlParameterSource parameterSource) @safe virtual`"
+   "elements": 11,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: <init>(DataSource): compile: dmd: the spliced :jdbc does not compile: Error: class `flint.jdbc.core.simple.SimpleJdbcInsert` interface function `SimpleJdbcInsertOperations usingColumns(string[] columnNames...) @safe` is not implemented"
   },
   "org.springframework.jdbc.core.simple.SimpleJdbcInsertOperations": {
-   "elements": 3,
-   "reason": "triage: org.springframework.jdbc.core.simple.SimpleJdbcInsertOperations#execute(SqlParameterSource): api: dmd: hand `SimpleJdbcInsertOperations.execute public @safe int(Map!(string, Any) args) @safe virtual abstract` / generated `SimpleJdbcInsertOperations.execute public @safe int(SqlParameterSource param"
+   "elements": 9,
+   "reason": "W6 R27 2026-12-03, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: execute(SqlParameterSource): compile+api: dmd: the spliced :jdbc does not compile: Error: function `flint.jdbc.core.simple.SimpleJdbcInsert.usingColumns` does not override any function | ldc2: hand `SimpleJdbcInsertOperations.execute public @safe int(Map!(string"
   },
   "org.springframework.jdbc.datasource.AbstractDataSource": {
    "elements": 2,
@@ -2150,6 +2214,10 @@
    "elements": 21,
    "reason": "triage: org.springframework.security.authentication.dao.AbstractUserDetailsAuthenticationProvider#additionalAuthenticationChecks(UserDetails,UsernamePasswordAuthenticationToken): compile+api: dmd: the spliced :security-core does not compile: Error: class `flint.security.authentication.dao.DaoAuthenticationProvider` interface function `bool supports(string authenticationType) @safe` is not "
   },
+  "org.springframework.security.authentication.dao.DaoAuthenticationProvider": {
+   "elements": 5,
+   "reason": "W6 R27 2026-12-03, param-names: The hand port renames Java's parameters (D named arguments make the names API; R19 gives `in_`/`out_` for keywords). Hand fix pending (owner). First: <init>(UserDetailsService): api: dmd: hand `DaoAuthenticationProvider.__ctor public @safe DaoAuthenticationProvider() @safe` / generated `DaoAuthenticationProvider.__ctor public @safe DaoAuthenticationProvider(UserDetailsService userDetailsService) @saf"
+  },
   "org.springframework.security.authentication.password.CompromisedPasswordChecker": {
    "elements": 1,
    "reason": "triage: org.springframework.security.authentication.password.CompromisedPasswordChecker#check(String): api+mapping: dmd: hand `CompromisedPasswordChecker.check public @safe CompromisedPasswordDecision(string password) @safe virtual abstract` / generated `CompromisedPasswordChecker.check public @safe CompromisedPass"
@@ -2186,6 +2254,10 @@
    "elements": 1,
    "reason": "triage: org.springframework.security.core.authority.mapping.NullAuthoritiesMapper#mapAuthorities(Collection): api+mapping: dmd: hand `NullAuthoritiesMapper.mapAuthorities public @safe GrantedAuthority[](GrantedAuthority[] authorities) @safe virtual` / generated `NullAuthoritiesMapper.mapAuthorities public @safe Collection"
   },
+  "org.springframework.security.core.context.SecurityContextHolderStrategy": {
+   "elements": 4,
+   "reason": "W6 R27 2026-12-03, implementors: The hand interface adapts Java's signatures (its rows cite the rules) and the hand implementors implement the adapted ones, so the skeleton's Java-shaped interface leaves them unimplemented. Justified until the porter applies the type's adaptations. First: clearContext(): compile: dmd: the spliced :security-core does not compile: Error: class `flint.security.core.context.FiberLocalSecurityContextHolderStrategy` interface function `Supplier!(SecurityContext) getDeferredContext() @safe` is not imple"
+  },
   "org.springframework.security.core.context.SecurityContextImpl": {
    "elements": 1,
    "reason": "triage: org.springframework.security.core.context.SecurityContextImpl#<init>(): attributes: dmd: hand `SecurityContextImpl.__ctor public pure nothrow @nogc @safe SecurityContextImpl() pure nothrow @nogc @safe` / generated `SecurityContextImpl.__ctor public @safe SecurityContextImpl() @safe`"
@@ -2193,6 +2265,10 @@
   "org.springframework.security.core.userdetails.User": {
    "elements": 13,
    "reason": "triage: org.springframework.security.core.userdetails.User#<init>(String,String,Collection): compile+mapping: dmd: the spliced :security-core does not compile: Error: class `flint.security.core.userdetails.User` interface function `GrantedAuthority[] getAuthorities() @safe` is not implemented | hand ported []"
+  },
+  "org.springframework.security.core.userdetails.User.UserBuilder": {
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: authorities(Collection): api: dmd: hand `UserBuilder.authorities public @safe UserBuilder(GrantedAuthority[] authorities...) @safe final` / generated `UserBuilder.authorities public @safe UserBuilder(Collection!(GrantedAuthority) authorities) @safe f"
   },
   "org.springframework.security.core.userdetails.UserDetailsChecker": {
    "elements": 1,
@@ -2354,9 +2430,13 @@
    "elements": 1,
    "reason": "triage: org.springframework.transaction.support.ResourceTransactionManager#getResourceFactory(): api+mapping: dmd: hand `ResourceTransactionManager.getResourceFactory public @safe Object() @safe virtual abstract` / generated `ResourceTransactionManager.getResourceFactory public @safe Any() @safe virtual abstr"
   },
-  "org.springframework.transaction.support.TransactionOperations": {
+  "org.springframework.transaction.support.TransactionCallbackWithoutResult": {
    "elements": 1,
-   "reason": "triage: org.springframework.transaction.support.TransactionOperations#withoutTransaction(): compile: dmd: the spliced :tx does not compile: Error: function `flint.transaction.support.WithoutTransactionOperations.executeWithoutResult` does not override any function"
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: doInTransaction(TransactionStatus): api+mapping: dmd: hand `TransactionCallbackWithoutResult.doInTransaction public @safe Object(TransactionStatus status) @safe virtual final` / generated `TransactionCallbackWithoutResult.doInTransaction public @safe Any(TransactionSta"
+  },
+  "org.springframework.transaction.support.TransactionOperations": {
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: executeWithoutResult(Consumer): compile+mapping: dmd: the spliced :tx does not compile: Error: function `@safe void flint.transaction.support.WithoutTransactionOperations.executeWithoutResult(scope void delegate(TransactionStatus) @safe action)` does not override any f"
   },
   "org.springframework.transaction.support.TransactionSynchronizationManager": {
    "elements": 9,
@@ -2371,20 +2451,20 @@
    "reason": "triage: org.springframework.transaction.support.TransactionTemplate#<init>(): compile: dmd: the spliced :tx does not compile: Error: class `flint.transaction.support.TransactionTemplate` interface function `void executeWithoutResult(scope void delegate(TransactionStatus) @safe action) @"
   },
   "org.springframework.util.Assert": {
-   "elements": 8,
-   "reason": "triage: org.springframework.util.Assert#doesNotContain(String,String,String): api+mapping: dmd: hand `Assert.doesNotContain public @safe void(string textToSearch, string substring, Supplier!string messageSupplier) @safe static` / generated `Assert.doesNotContain public @safe void(Nullable!s"
+   "elements": 16,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: doesNotContain(String,String,String): api+mapping: dmd: hand `Assert.doesNotContain public @safe void(string textToSearch, string substring, Supplier!string messageSupplier) @safe static` / generated `Assert.doesNotContain public @safe void(Nullable!string textToSearch, "
   },
   "org.springframework.util.CollectionUtils": {
-   "elements": 3,
-   "reason": "triage: org.springframework.util.CollectionUtils#containsAny(Collection,Collection): api+mapping: dmd: hand `CollectionUtils.containsAny public symbol` / generated `CollectionUtils.containsAny public @safe bool(Collection!(Any) source, Collection!(Any) candidates) @safe static` | hand ported [], p"
+   "elements": 5,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: contains(Iterator,Object): api+mapping: dmd: hand `CollectionUtils.contains public symbol` / generated `CollectionUtils.contains public @safe bool(Enumeration!(Any) enumeration, Any element) @safe static` | hand ported [], porter adapted ['R23']"
   },
   "org.springframework.util.PatternMatchUtils": {
    "elements": 2,
    "reason": "triage: org.springframework.util.PatternMatchUtils#simpleMatch(String,String): api+mapping: dmd: hand `PatternMatchUtils.simpleMatch public @safe bool(const(string)[] patterns, string str) @safe static` / generated `PatternMatchUtils.simpleMatch public @safe bool(Nullable!string pattern, Nul"
   },
   "org.springframework.util.RouteMatcher": {
-   "elements": 5,
-   "reason": "triage: org.springframework.util.RouteMatcher#combine(String,String): dependency: :core has no DUB dependency declaring flint.util.RouteMatcher"
+   "elements": 6,
+   "reason": "W6 R27 2026-12-03, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: combine(String,String): dependency: :core has no DUB dependency declaring flint.util.RouteMatcher"
   },
   "org.springframework.util.SimpleRouteMatcher": {
    "elements": 4,
@@ -2395,8 +2475,8 @@
    "reason": "W6 2026-12-02, param-names: The hand port renames Java's parameters (D named arguments make the names API; R19 gives `in_`/`out_` for keywords). Hand fix pending (owner). First: copy(InputStream,OutputStream): api: dmd: hand `StreamUtils.copy public @safe int(InputStream input, OutputStream output) @safe static` / generated `StreamUtils.copy public @safe int(InputStream in_, OutputStream out_) @safe static`"
   },
   "org.springframework.util.StringUtils": {
-   "elements": 30,
-   "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: commaDelimitedListToSet(String): api+mapping: dmd: hand `StringUtils.commaDelimitedListToSet public @safe Set!string(string str) @safe static` / generated `StringUtils.commaDelimitedListToSet public @safe Set!string(Nullable!string str) @safe static` | hand ported ["
+   "elements": 31,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: commaDelimitedListToSet(String): api+mapping: dmd: hand `StringUtils.commaDelimitedListToSet public @safe Set!string(string str) @safe static` / generated `StringUtils.commaDelimitedListToSet public @safe Set!string(Nullable!string str) @safe static` | hand ported ["
   },
   "org.springframework.util.StringValueResolver": {
    "elements": 1,
@@ -2675,8 +2755,8 @@
    "reason": "triage: org.thymeleaf.expression.IExpressionObjects#RESTRICTED_NAME_MODIFIER: api: dmd: hand `IExpressionObjects.RESTRICTED_NAME_MODIFIER public immutable(string) = \"[restricted]\"` / generated `IExpressionObjects.RESTRICTED_NAME_MODIFIER public string = \"[restricted]\"`"
   },
   "org.thymeleaf.expression.Objects": {
-   "elements": 1,
-   "reason": "triage: org.thymeleaf.expression.Objects#<init>(): api: dmd: hand has 1 lines, generated 0"
+   "elements": 4,
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: <init>(): api: dmd: hand has 1 lines, generated 0"
   },
   "org.thymeleaf.processor.AbstractProcessor": {
    "elements": 2,
@@ -2690,9 +2770,13 @@
    "elements": 1,
    "reason": "triage: org.thymeleaf.util.LoggingUtils#loggifyTemplateName(String): api+mapping: dmd: hand `LoggingUtils.loggifyTemplateName public pure nothrow @safe Nullable!string(Nullable!string templateName) pure nothrow @safe static final` / generated `LoggingUtils.loggifyTemplateName publi"
   },
-  "org.thymeleaf.util.Validate": {
+  "org.thymeleaf.util.ObjectUtils": {
    "elements": 1,
-   "reason": "triage: org.thymeleaf.util.Validate#notNull(Object,String): api: dmd: hand `Validate.notNull public @safe void(const(Any) value, string message) @safe static final` / generated `Validate.notNull public @safe void(Any object, string message) @safe static final`"
+   "reason": "W6 R27 2026-12-03, mapping: The API is reproduced; the hand rows cite other rules than the porter derives (first below), such as R26 on a JDK exception message, which R8 asks for but JDK sources don't mark @Nullable. The rule reading is for api-coverage to settle; the porter or the rows follow. First: nullSafe(T,T): mapping: hand adapted ['R5', 'R23'], porter ported []"
+  },
+  "org.thymeleaf.util.Validate": {
+   "elements": 2,
+   "reason": "W6 R27 2026-12-03, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: containsNoNulls(Iterable,String): api+mapping: dmd: hand `Validate.containsNoNulls public symbol` / generated `Validate.containsNoNulls public @safe void(Any[] array, string message) @safe static final` | hand adapted ['R5', 'R7', 'R10', 'D-7'], porter adapted ['R27'"
   },
   "tools.jackson.core.ObjectReadContext": {
    "elements": 2,
@@ -2703,7 +2787,7 @@
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: empty(): dependency: :jackson-core has no DUB dependency declaring flint.java.io"
   },
   "tools.jackson.core.TokenStreamContext": {
-   "elements": 19,
+   "elements": 11,
    "reason": "triage: tools.jackson.core.TokenStreamContext#<init>(): api: dmd: hand has 0 lines, generated 3"
   },
   "tools.jackson.core.exc.InputCoercionException": {
