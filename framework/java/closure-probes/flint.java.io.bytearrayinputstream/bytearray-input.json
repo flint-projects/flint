@@ -1,0 +1,13 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.inputstream",
+    "flint.java.io.internal.checks",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
+  ],
+  "source": "closure/bytearray-input.d"
+}

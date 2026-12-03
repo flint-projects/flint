@@ -1,0 +1,8 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.io.ioexception",
+    "flint.java.lang.runtimeexception"
+  ],
+  "source": "closure/io-utfdataformatexception.d"
+}

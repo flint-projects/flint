@@ -1,0 +1,20 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.io.bufferedwriter",
+    "flint.java.io.closeable",
+    "flint.java.io.filteroutputstream",
+    "flint.java.io.flushable",
+    "flint.java.io.internal.text",
+    "flint.java.io.ioexception",
+    "flint.java.io.outputstream",
+    "flint.java.io.outputstreamwriter",
+    "flint.java.io.writer",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.nio.charset"
+  ],
+  "source": "closure/io-printstream.d"
+}

@@ -49,25 +49,6 @@
         "source": "closure/classref.d"
       }
     },
-    "flint.java.io": {
-      "bytearray-input": {
-        "data": [],
-        "leaves": [
-          "flint.java.io.closeable",
-          "flint.java.io.flushable",
-          "flint.java.lang",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.system",
-          "flint.java.nio.charset",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
-        ],
-        "source": "closure/bytearray-input.d"
-      }
-    },
     "flint.java.lang": {
       "double": {
         "data": [],

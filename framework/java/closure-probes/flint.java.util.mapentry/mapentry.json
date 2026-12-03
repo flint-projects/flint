@@ -30,7 +30,8 @@
     "flint.java.util.rawcollection",
     "flint.java.util.rawmap",
     "flint.java.util.set",
-    "flint.java.util.timezone"
+    "flint.java.util.timezone",
+    "flint.java.lang.string"
   ],
   "source": "closure/mapentry.d"
 }

@@ -27,7 +27,7 @@ private final class ProbeCollection : AbstractCollection!int
     }
 }
 
-int main(string[] args)
+int main()
 {
     AbstractCollection!int collection = new ProbeCollection;
     return (collection.isEmpty() ? 0 : 1) & 127;

@@ -36,7 +36,7 @@ private final class ProbeRawCollection : RawCollection
     }
 }
 
-int main(string[] args)
+int main()
 {
     RawCollection collection = new ProbeRawCollection;
     return (collection.size() + (collection.isSet() ? 1 : 0)) & 127;

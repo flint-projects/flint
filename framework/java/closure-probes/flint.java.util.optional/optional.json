@@ -30,7 +30,9 @@
     "flint.java.util.rawcollection",
     "flint.java.util.rawmap",
     "flint.java.util.set",
-    "flint.java.util.timezone"
+    "flint.java.util.timezone",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
   ],
   "source": "closure/optional.d"
 }

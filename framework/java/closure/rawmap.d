@@ -42,7 +42,7 @@ private final class ProbeRawMap : RawMap
     }
 }
 
-int main(string[] args)
+int main()
 {
     RawMap map = new ProbeRawMap;
     return (map.size() + cast(int) map.keyTypeName().length) & 127;

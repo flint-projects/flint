@@ -1,0 +1,16 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.dataoutput",
+    "flint.java.io.filteroutputstream",
+    "flint.java.io.flushable",
+    "flint.java.io.ioexception",
+    "flint.java.io.outputstream",
+    "flint.java.io.utfdataformatexception",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.runtimeexception"
+  ],
+  "source": "closure/io-dataoutputstream.d"
+}
