@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","element":"b3.Odd","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[105,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[105,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Odd#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[105,-1],"role":"ctor","sym":"M:b3.Odd.<init>()V"},
+{"element":"b3.Odd.Mark","interfaces":["Ljava/lang/annotation/Annotation;"],"javaKind":"annotation","k":"Type","line":7,"mods":["abstract","static"],"name":"b3.Odd.Mark","nesting":"static","p":[121,144],"sym":"T:b3.Odd$Mark"}
+],"mods":["public"],"name":"b3.Odd","nesting":"top","p":[88,146],"super":"Ljava/lang/Object;","sym":"T:b3.Odd"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Odd.java","unit":"b3.Odd"}

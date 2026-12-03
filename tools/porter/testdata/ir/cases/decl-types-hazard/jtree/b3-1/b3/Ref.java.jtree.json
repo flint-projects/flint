@@ -1,0 +1,61 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Ref.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Ref",
+   "binary": "b3/Ref",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 125],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "R", "bounds": ["b3.Money"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [95, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [95, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [95, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [95, -1],
+         "implicit": true,
+         "n": 95,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

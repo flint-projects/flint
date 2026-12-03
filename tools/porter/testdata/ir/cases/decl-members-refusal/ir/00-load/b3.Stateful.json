@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Stateful.<init>()V"},
+{"k":"Field","line":6,"mods":["private"],"name":"in","p":[116,145],"sym":"F:b3.Stateful.in:Ljava/util/Scanner;","type":"Ljava/util/Scanner;"}
+],"mods":["public"],"name":"b3.Stateful","nesting":"top","p":[88,147],"super":"Ljava/lang/Object;","sym":"T:b3.Stateful"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Stateful.java","unit":"b3.Stateful"}

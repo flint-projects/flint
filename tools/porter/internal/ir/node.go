@@ -13,8 +13,8 @@ package ir
 const (
 	Schema = "flint.fir/1"
 	// Minor 1: the stage-L declaration and printing fields (B8); 2: element IDs and world statuses (B1); 3: an
-	// expression's Java parentheses (parens) and the transitional stage JL (B4)
-	Minor = 3
+	// expression's Java parentheses (parens) and the transitional stage JL (B4); 4: a field's storage (B3)
+	Minor = 4
 )
 
 // Stages of the IR.
@@ -135,18 +135,21 @@ type Node struct {
 	Rule string `json:"rule,omitempty"`
 
 	// Stage L: what the D printer reads (Minor 1, B8; compiler-ir.md 1.6 "Stage L as printed").
-	Element     string   `json:"element,omitempty"`     // the element ID: the mapping row, region and pending key
-	DName       string   `json:"dName,omitempty"`       // the D name (R19), or the D member a reference names
-	DType       string   `json:"dType,omitempty"`       // the D type spelling: a field's, a parameter's, a result
-	DKind       string   `json:"dKind,omitempty"`       // a Type's D aggregate: class, interface, struct, enum
-	DMods       []string `json:"dMods,omitempty"`       // the D words before a declaration, in order
-	Attrs       []string `json:"attrs,omitempty"`       // the D attributes after a function's parameters
-	Bases       []string `json:"bases,omitempty"`       // a Type's D base list
-	Mixins      []string `json:"mixins,omitempty"`      // a Type's mixed-in templates, in order
-	Doc         string   `json:"doc,omitempty"`         // the D documentation text, before wrapping
-	Imports     []string `json:"imports,omitempty"`     // a Type's NAME=D symbol imports, sorted by name
-	Origin      string   `json:"origin,omitempty"`      // a Method's origin: implicit (D supplies it; nothing printed)
-	Annotations []*Node  `json:"annotations,omitempty"` // UDAs and annotations, in source order
+	Element string   `json:"element,omitempty"` // the element ID: the mapping row, region and pending key
+	DName   string   `json:"dName,omitempty"`   // the D name (R19), or the D member a reference names
+	DType   string   `json:"dType,omitempty"`   // the D type spelling: a field's, a parameter's, a result
+	DKind   string   `json:"dKind,omitempty"`   // a Type's D aggregate: class, interface, struct, enum
+	DMods   []string `json:"dMods,omitempty"`   // the D words before a declaration, in order
+	Attrs   []string `json:"attrs,omitempty"`   // the D attributes after a function's parameters
+	Bases   []string `json:"bases,omitempty"`   // a Type's D base list
+	Mixins  []string `json:"mixins,omitempty"`  // a Type's mixed-in templates, in order
+	Doc     string   `json:"doc,omitempty"`     // the D documentation text, before wrapping
+	Imports []string `json:"imports,omitempty"` // a Type's NAME=D symbol imports, sorted by name
+	Origin  string   `json:"origin,omitempty"`  // a Method's origin: implicit (D supplies it; nothing printed)
+	// Storage is a lowered Field's D storage (B3): plain, accessor (R24), constant (B33), atomic (decision 4) or
+	// skipped (serialVersionUID: no declaration).
+	Storage     string  `json:"storage,omitempty"`
+	Annotations []*Node `json:"annotations,omitempty"` // UDAs and annotations, in source order
 }
 
 // Unit is one top-level Java type with everything nested in it: <unit>.json.

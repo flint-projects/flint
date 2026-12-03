@@ -1,0 +1,12 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Nullable.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {"k": "annotation_type", "name": "b3.Nullable", "binary": "b3/Nullable", "nesting": "top_level", "line": 5, "p": [88, 194], "flags": ["public", "abstract"], "interfaces": ["java.lang.annotation.Annotation"], "members": []}
+ ]
+}

@@ -1,0 +1,3 @@
+{"decls":[
+{"by":"load","element":"b3.Mismatch","javaKind":"interface","k":"Type","line":5,"mods":["public","abstract"],"name":"b3.Mismatch","nesting":"top","p":[88,117],"sym":"T:b3.Mismatch"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Mismatch.java","unit":"b3.Mismatch"}

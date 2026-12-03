@@ -1,0 +1,26 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b3.Bad": {
+   "d": "flint.b3.Bad",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "java.applet.Applet": {
+   "excluded": "jvm-platform"
+  },
+  "java.util.Scanner": {
+   "d": ""
+  },
+  "java.util.concurrent.Future": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.java.util.concurrent.future.Future",
+   "jdk": true
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Circle.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Circle",
+   "binary": "b3/Circle",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [116, 242],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "interfaces": ["b3.Shape", "java.io.Serializable", "java.lang.Cloneable"],
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [123, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [123, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [123, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [123, -1],
+         "implicit": true,
+         "n": 123,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "area",
+     "line": 7,
+     "p": [192, 240],
+     "flags": ["public"],
+     "desc": "()D",
+     "sig": "()double",
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [213, 240],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [223, 234],
+        "x": {"k": "literal", "p": [230, 233], "lit": "double", "t": "double", "const": "3.0"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

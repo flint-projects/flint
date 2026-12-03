@@ -1,0 +1,6 @@
+{"schema":"flint.fir/1","symbols":[
+{"element":"java.lang.Object#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Object.<init>()V"},
+{"element":"java.lang.String#valueOf(int)","kind":"method","mods":["static"],"status":"unmapped","sym":"M:java.lang.String.valueOf(I)Ljava/lang/String;"},
+{"element":"java.lang.Object","kind":"type","status":"unmapped","sym":"T:java.lang.Object"},
+{"element":"java.lang.String","kind":"type","status":"unmapped","sym":"T:java.lang.String"}
+]}

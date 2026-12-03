@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","javaKind":"interface","k":"Type","line":6,"members":[
+{"k":"Method","line":7,"mods":["public","abstract"],"name":"name","p":[146,160],"returns":"Ljava/lang/String;","role":"method","sym":"M:b3.Named.name()Ljava/lang/String;"},
+{"body":{"k":"Block","p":[188,218],"stmts":[{"k":"Return","p":[198,212],"x":{"dispatch":"interface","k":"Call","p":[205,211],"recv":{"implicit":true,"k":"This","p":[205,211],"t":"Lb3/Named;"},"sym":"M:b3.Named.name()Ljava/lang/String;","t":"Ljava/lang/String;"}}]},"k":"Method","line":8,"mods":["public","default"],"name":"label","p":[165,218],"returns":"Ljava/lang/String;","role":"method","sym":"M:b3.Named.label()Ljava/lang/String;"}
+],"mods":["public","abstract"],"name":"b3.Named","nesting":"top","p":[117,220],"sym":"T:b3.Named"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Named.java","unit":"b3.Named"}

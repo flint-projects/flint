@@ -65,6 +65,20 @@ type IRBodyResult struct {
 	MissingInFIR bool     `json:"missingInFIR,omitempty"`
 	// Dropped marks a body the translator translated in a type the emit then rejected (not in the written tree).
 	Dropped bool `json:"dropped,omitempty"`
+	// The outcome with the IR's own declaration facts (B3: the declaration passes over the emit's final batch, and
+	// DeclFacts), when --ir-decls runs too: "" lowered, else the first refusal, as IR.
+	IRDecl      string   `json:"irDecl,omitempty"`
+	IRDeclSlice string   `json:"irDeclSlice,omitempty"`
+	IRDeclForm  string   `json:"irDeclForm,omitempty"`
+	IRDeclLines []string `json:"irDeclLines,omitempty"`
+	IRDeclRules []string `json:"irDeclRules,omitempty"`
+	IRDeclSame  bool     `json:"irDeclSame,omitempty"`
+	declDone    bool
+	typeID      string
+	name        string
+	line        int
+	transLines  []string
+	transRules  []string
 }
 
 // NewIRBodies loads the jtree corpus (load and world) the comparison lowers from.
@@ -115,7 +129,10 @@ func NewIRBodies(root, jtreeDir string) (*IRBodies, error) {
 // compare lowers one candidate through the IR and records it against the translator's outcome: res when it
 // translated the body, else refusal.
 func (b *IRBodies) compare(env *typeEnv, c *sibling, res *body.Result, refusal string) {
-	r := &IRBodyResult{Element: c.element, Translator: refusal}
+	r := &IRBodyResult{Element: c.element, Translator: refusal, typeID: env.ctx.typeID, name: c.name(), line: c.line()}
+	if res != nil {
+		r.transLines, r.transRules = res.Lines, res.Rules
+	}
 	if res == nil && refusal == "" {
 		r.Translator = "no outcome"
 	}
@@ -186,6 +203,117 @@ func (b *IRBodies) compare(env *typeEnv, c *sibling, res *body.Result, refusal s
 	}
 }
 
+// LowerWithDecls lowers every candidate again with the IR's own declaration facts: the declaration passes ran over
+// the emit's final batch (st, DeclareCorpus), so a member whose signature the IR declares has its body lowered with
+// DeclFacts, and one the IR leaves pending stops at that declaration refusal (B3's census).
+func (b *IRBodies) LowerWithDecls(st *ir.State) {
+	facts := st.Facts()
+	byElem, byPlace := map[string]irMember{}, map[string]irMember{}
+	var typeDecl func(t *ir.Node)
+	typeDecl = func(t *ir.Node) {
+		canonical := strings.ReplaceAll(strings.TrimPrefix(t.Sym, "T:"), "$", ".")
+		for _, m := range t.Members {
+			switch m.K {
+			case "Type":
+				typeDecl(m)
+			case "Refused":
+				if m.Element != "" && strings.HasPrefix(m.Sym, "M:") {
+					byElem[m.Element] = irMember{t, m} // a pending member: its signature's refusal
+				}
+			case "Method":
+				if m.Element != "" {
+					byElem[m.Element] = irMember{t, m}
+				}
+				name := m.Name
+				if m.Role == "ctor" {
+					name = lastPart(strings.ReplaceAll(canonical, "$", "."))
+				}
+				byPlace[canonical+"\x00"+name+"\x00"+strconv.Itoa(m.Line)] = irMember{t, m}
+			}
+		}
+	}
+	for _, u := range st.Corpus.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				typeDecl(d)
+			}
+		}
+	}
+	for _, r := range b.results {
+		r.declDone = true
+		member, ok := byElem[r.Element]
+		if !ok {
+			member, ok = byPlace[r.typeID+"\x00"+r.name+"\x00"+strconv.Itoa(r.line)]
+		}
+		set := func(slice, form, detail string) {
+			r.IRDeclSlice, r.IRDeclForm = slice, form
+			r.IRDecl = form + " [" + slice + "]"
+			if detail != "" {
+				r.IRDecl += ": " + detail
+			}
+		}
+		switch {
+		case !ok:
+			if why, refused := st.Declared.Refused[r.typeID]; refused {
+				set(declSlice(why), "type", why)
+			} else {
+				set("B3", "no FIR method", "")
+			}
+			continue
+		case member.owner.DKind == "":
+			set(declSlice(st.Declared.Refused[r.typeID]), "type", st.Declared.Refused[r.typeID])
+			continue
+		case member.method.K == "Refused":
+			set(declSlice(member.method.Why), "signature", member.method.Why)
+			continue
+		case member.method.Body == nil:
+			set("B3", "no body", "")
+			continue
+		}
+		owner := *member.owner
+		owner.Imports = nil
+		method := ir.CopyNode(member.method)
+		if first := ir.LowerMember(&owner, method, facts); first != nil {
+			ref := ir.RefusalOf(first)
+			set(ref.Slice, ref.Form, strings.TrimSpace(ref.Rule+" "+ref.Detail))
+			continue
+		}
+		lines, err := b.printer.BodyLines(method)
+		if err == nil {
+			lines, err = formatFitted(b.root, lines)
+		}
+		if err != nil {
+			set("B4", "print", err.Error())
+			continue
+		}
+		r.IRDeclLines, r.IRDeclRules = lines, BodyRules(method.Body)
+		want, wantRules := r.transLines, r.transRules
+		if r.Lines != nil {
+			want, wantRules = r.Lines, r.Rules
+		}
+		r.IRDeclSame = r.Translator == "" && strings.Join(lines, "\n") == strings.Join(want, "\n") &&
+			strings.Join(r.IRDeclRules, " ") == strings.Join(wantRules, " ")
+	}
+}
+
+// signatureForm is the translator's signature refusal's form: "signature [B3/B7]: generic type: ..." -> "generic
+// type".
+func signatureForm(ir string) string {
+	_, rest, _ := strings.Cut(ir, "]: ")
+	form, _, _ := strings.Cut(rest, ":")
+	return form
+}
+
+// declSlice is the slice a declaration refusal belongs to: B7 for R27's generic forms, else B3.
+func declSlice(why string) string {
+	for _, generic := range []string{"R27", "type variable", "generic", "templated storage", "raw generic"} {
+		if strings.Contains(why, generic) {
+			return "B7"
+		}
+	}
+	return "B3"
+}
+
 // Emitted reads the translated bodies the emit wrote (the `// port:translated` regions of every module under dir):
 // element -> the body's lines, unindented, and its rules. These are the bodies the summary counts.
 func Emitted(dir string) (map[string]*IRBodyResult, error) {
@@ -253,9 +381,16 @@ type IRBodiesReport struct {
 	// IRRefusals: the first refusal of each body the translator translated and the IR refused, by slice and form.
 	IRRefusals map[string]int `json:"irRefusals"`
 	// FirstRefusal of every body each path refuses: translator form -> count, and IR "<slice>: <form>" -> count.
-	TranslatorForms map[string]int  `json:"translatorForms"`
-	IRForms         map[string]int  `json:"irForms"`
-	Bodies          []*IRBodyResult `json:"bodies"`
+	TranslatorForms map[string]int `json:"translatorForms"`
+	// With the IR's own declaration facts (B3, --ir-decls): every body's first refusal ("lowered" when none), the
+	// bodies the translator translated that come out the same, and, for B4's declaration refusals (the member's
+	// signature, "B3/B7", and the facts, "facts"), where each body now stops, by B4's form.
+	IRDeclForms      map[string]int            `json:"irDeclForms,omitempty"`
+	IRDeclSame       int                       `json:"irDeclSame,omitempty"`
+	IRDeclTranslated int                       `json:"irDeclTranslated,omitempty"`
+	Unblocked        map[string]map[string]int `json:"unblocked,omitempty"`
+	IRForms          map[string]int            `json:"irForms"`
+	Bodies           []*IRBodyResult           `json:"bodies"`
 }
 
 // Report summarizes the comparison. emitted, when set, are the bodies the emit wrote (Emitted): those are the
@@ -322,8 +457,39 @@ func (b *IRBodies) Report(emitted map[string]*IRBodyResult) *IRBodiesReport {
 		if r.IR != "" {
 			rep.IRForms[r.IRSlice+": "+r.IRForm]++
 		}
+		if r.declDone {
+			if rep.IRDeclForms == nil {
+				rep.IRDeclForms, rep.Unblocked = map[string]int{}, map[string]map[string]int{}
+			}
+			now := "lowered"
+			if r.IRDecl != "" {
+				now = r.IRDeclSlice + ": " + r.IRDeclForm
+			}
+			rep.IRDeclForms[now]++
+			if r.Translator == "" {
+				rep.IRDeclTranslated++
+				r.IRDeclSame = r.IRDecl == "" && strings.Join(r.IRDeclLines, "\n") == strings.Join(r.Lines, "\n") &&
+					strings.Join(r.IRDeclRules, " ") == strings.Join(r.Rules, " ")
+				if r.IRDeclSame {
+					rep.IRDeclSame++
+				}
+			}
+			if r.IRSlice == "B3/B7" || r.IRSlice == "facts" {
+				key := r.IRSlice + ": " + r.IRForm
+				if r.IRSlice == "B3/B7" {
+					key = "B3/B7: " + signatureForm(r.IR)
+				}
+				if rep.Unblocked[key] == nil {
+					rep.Unblocked[key] = map[string]int{}
+				}
+				rep.Unblocked[key][now]++
+			}
+		}
 		if r.Same || r.Translator != "" && r.IR != "" {
 			r.Lines, r.IRLines, r.Rules, r.IRRules = nil, nil, nil, nil // nothing to compare: keep the report small
+		}
+		if r.IRDeclSame || r.IRDecl != "" {
+			r.IRDeclLines, r.IRDeclRules = nil, nil
 		}
 		rep.Bodies = append(rep.Bodies, r)
 	}
@@ -437,7 +603,6 @@ func jtype(sig string) (body.JType, *ir.Refusal) {
 	return body.JType{}, &ir.Refusal{Form: "type", Detail: sig, Slice: "facts"}
 }
 
-// boxedD are R5's D spellings of the boxed classes (B35's locals hold Nullable).
 // boxedD is R5's D spelling of a boxed primitive's descriptor (api/compiler/type-map.json).
 func boxedD(sig string) (string, bool) {
 	if !strings.HasPrefix(sig, "Ljava/lang/") || !strings.HasSuffix(sig, ";") {

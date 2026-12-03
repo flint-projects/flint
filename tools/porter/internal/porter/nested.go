@@ -247,6 +247,9 @@ func mergeNested(item *Item, d *Derived, used *Used) {
 		for _, k := range nd.pendingOrder {
 			d.setPending(k, nd.Pending[k])
 		}
+		for k, h := range nd.Heads {
+			d.setHead(k, h, nd.DeclRows[k])
+		}
 		d.Bodies = append(d.Bodies, nd.Bodies...)
 		d.replays += nd.replays
 		if nd.Imports != nil {

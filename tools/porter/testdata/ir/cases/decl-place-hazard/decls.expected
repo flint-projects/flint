@@ -1,0 +1,14 @@
+module b3.Box: flint.b3
+module b3.Crate: flint.b3
+row b3.Box: ported
+    class Box(T)
+row b3.Box.Lid: ported
+    static class BoxLid
+row b3.Box.Lid#size(): ported
+    int size()
+row b3.Crate: ported
+    class Crate
+row b3.Crate.Nail: ported
+    interface Nail
+row b3.Crate.Slat: ported
+    static class Slat

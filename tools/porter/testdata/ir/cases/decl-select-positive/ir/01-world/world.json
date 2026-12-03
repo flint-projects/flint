@@ -1,0 +1,6 @@
+{"schema":"flint.fir/1","symbols":[
+{"element":"java.lang.Object#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Object.<init>()V"},
+{"element":"java.io.Serializable","kind":"type","status":"unmapped","sym":"T:java.io.Serializable"},
+{"element":"java.lang.Cloneable","kind":"type","status":"unmapped","sym":"T:java.lang.Cloneable"},
+{"element":"java.lang.Object","kind":"type","status":"unmapped","sym":"T:java.lang.Object"}
+]}

@@ -1,0 +1,8 @@
+{"dModule":"flint.b3","decls":[
+{"by":"members","dKind":"class","dName":"Counter","element":"b3.Counter","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[121,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[121,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Counter#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[121,-1],"role":"ctor","sym":"M:b3.Counter.<init>()V"},
+{"dName":"size_","dType":"int","element":"b3.Counter#size","k":"Field","line":7,"mods":["public"],"name":"size","p":[141,157],"storage":"plain","sym":"F:b3.Counter.size:I","type":"I"},
+{"c":"7","dMods":["private"],"dName":"id_","dType":"long","element":"b3.Counter#id","init":{"callee":"7L","implicit":true,"k":"DSym","t":"J"},"k":"Field","line":8,"mods":["public","final"],"name":"id","p":[162,188],"rules":["R24"],"storage":"accessor","sym":"F:b3.Counter.id:J","type":"J"},
+{"body":{"k":"Block","p":[211,239],"stmts":[{"k":"Return","p":[221,233],"x":{"k":"GetField","p":[228,232],"recv":{"implicit":true,"k":"This","p":[228,232],"t":"Lb3/Counter;"},"sym":"F:b3.Counter.size:I","t":"I"}}]},"by":"members","dName":"size","dType":"int","element":"b3.Counter#size()","k":"Method","line":9,"mods":["public"],"name":"size","p":[193,239],"returns":"I","role":"method","sym":"M:b3.Counter.size()I"}
+],"mods":["public"],"name":"b3.Counter","nesting":"top","p":[114,241],"super":"Ljava/lang/Object;","sym":"T:b3.Counter"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Counter.java","unit":"b3.Counter"}

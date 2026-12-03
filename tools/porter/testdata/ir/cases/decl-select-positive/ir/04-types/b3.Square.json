@@ -1,0 +1,6 @@
+{"dModule":"flint.b3","decls":[
+{"by":"select","dKind":"class","dName":"Square","element":"b3.Square","interfaces":["Lb3/Shape;"],"javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Square#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Square.<init>()V"},
+{"body":{"k":"Block","p":[152,179],"stmts":[{"k":"Return","p":[162,173],"x":{"c":"d:4607182418800017408","k":"Lit","p":[169,172],"t":"D"}}]},"dName":"area","dType":"double","element":"b3.Square#area()","k":"Method","line":6,"mods":["public"],"name":"area","p":[131,179],"returns":"D","role":"method","sym":"M:b3.Square.area()D"}
+],"mods":["public"],"name":"b3.Square","nesting":"top","p":[88,181],"super":"Ljava/lang/Object;","sym":"T:b3.Square"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Square.java","unit":"b3.Square"}

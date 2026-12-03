@@ -1,0 +1,13 @@
+refused b3.Both: an interface ported as an abstract class (D-3) that extends interfaces
+refused b3.Odd: type annotation @Odd.Mark
+refused b3.Odd.Mark: the type has no port plan entry
+module b3.Base: flint.b3
+module b3.Leaf: flint.b3
+row b3.Base: ported
+    interface Base
+row b3.Base#run(): ported
+    void run()
+row b3.Leaf: ported
+    final class Leaf
+row b3.Leaf#size(): ported
+    int size()

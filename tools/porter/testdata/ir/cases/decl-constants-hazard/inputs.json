@@ -1,0 +1,31 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Other#LIMIT": {
+   "literal": "10"
+  },
+  "b3.Ratios#X": {
+   "literal": "'x'"
+  }
+ },
+ "types": {
+  "b3.Other": {
+   "d": "flint.b3.Other",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Ratios": {
+   "d": "flint.b3.Ratios",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "java.lang.Math": {
+   "d": "flint.java.lang.math.Math",
+   "jdk": true
+  }
+ }
+}

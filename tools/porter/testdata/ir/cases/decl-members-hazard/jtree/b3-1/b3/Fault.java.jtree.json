@@ -1,0 +1,118 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Fault.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Fault",
+   "binary": "b3/Fault",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [115, 326],
+   "flags": ["public"],
+   "super": "java.lang.RuntimeException",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [165, 235],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/String;)V",
+     "sig": "(java.lang.String)void",
+     "params": [
+      {"k": "var", "p": [178, 202], "name": "message", "t": "java.lang.String"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [204, 235],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [214, 229],
+        "x": {
+         "k": "call",
+         "p": [214, 228],
+         "n": 214,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.RuntimeException", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+         "dispatch": "special",
+         "itype": "(java.lang.String)void",
+         "args": [
+          {
+           "k": "ident",
+           "p": [220, 227],
+           "name": "message",
+           "n": 220,
+           "sym": {"kind": "parameter", "name": "message", "t": "java.lang.String", "decl": 178},
+           "t": "java.lang.String"
+          }
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 10,
+     "p": [240, 324],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/String;Ljava/lang/Throwable;)V",
+     "sig": "(java.lang.String,java.lang.Throwable)void",
+     "params": [
+      {"k": "var", "p": [253, 267], "name": "message", "t": "java.lang.String"},
+      {"k": "var", "p": [269, 284], "name": "cause", "t": "java.lang.Throwable"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [286, 324],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [296, 318],
+        "x": {
+         "k": "call",
+         "p": [296, 317],
+         "n": 296,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.RuntimeException", "name": "<init>", "desc": "(Ljava/lang/String;Ljava/lang/Throwable;)V", "params": ["java.lang.String", "java.lang.Throwable"]},
+         "dispatch": "special",
+         "itype": "(java.lang.String,java.lang.Throwable)void",
+         "args": [
+          {
+           "k": "ident",
+           "p": [302, 309],
+           "name": "message",
+           "n": 302,
+           "sym": {"kind": "parameter", "name": "message", "t": "java.lang.String", "decl": 253},
+           "t": "java.lang.String"
+          },
+          {
+           "k": "ident",
+           "p": [311, 316],
+           "name": "cause",
+           "n": 311,
+           "sym": {"kind": "parameter", "name": "cause", "t": "java.lang.Throwable", "decl": 269},
+           "t": "java.lang.Throwable"
+          }
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

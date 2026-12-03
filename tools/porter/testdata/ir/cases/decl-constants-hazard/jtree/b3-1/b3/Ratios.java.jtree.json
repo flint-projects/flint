@@ -1,0 +1,164 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Ratios.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Ratios",
+   "binary": "b3/Ratios",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 303],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [95, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [95, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [95, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [95, -1],
+         "implicit": true,
+         "n": 95,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "THIRD",
+     "line": 6,
+     "p": [114, 157],
+     "flags": ["public", "static", "final"],
+     "t": "float",
+     "desc": "F",
+     "const": "0.33333334",
+     "init": {
+      "k": "binary",
+      "p": [148, 156],
+      "op": "/",
+      "opClass": "numeric",
+      "opType": "float",
+      "l": {"k": "literal", "p": [148, 152], "lit": "float", "t": "float", "const": "1.0"},
+      "r": {"k": "literal", "p": [155, 156], "lit": "int", "t": "int", "const": "3", "conv": ["widen:float"]},
+      "t": "float",
+      "const": "0.33333334"
+     }
+    },
+    {
+     "k": "field",
+     "name": "TWO_PI",
+     "line": 7,
+     "p": [162, 210],
+     "flags": ["public", "static", "final"],
+     "t": "double",
+     "desc": "D",
+     "const": "6.283185307179586",
+     "init": {
+      "k": "binary",
+      "p": [198, 209],
+      "op": "*",
+      "opClass": "numeric",
+      "opType": "double",
+      "l": {"k": "literal", "p": [198, 199], "lit": "int", "t": "int", "const": "2", "conv": ["widen:double"]},
+      "r": {
+       "k": "select",
+       "p": [202, 209],
+       "name": "PI",
+       "n": 207,
+       "x": {
+        "k": "ident",
+        "p": [202, 206],
+        "name": "Math",
+        "n": 202,
+        "sym": {"kind": "class", "name": "java.lang.Math"},
+        "t": "java.lang.Math"
+       },
+       "sym": {"kind": "field", "owner": "java.lang.Math", "name": "PI", "t": "double", "desc": "D", "static": true, "final": true},
+       "t": "double",
+       "const": "3.141592653589793"
+      },
+      "t": "double",
+      "const": "6.283185307179586"
+     }
+    },
+    {
+     "k": "field",
+     "name": "BELOW",
+     "line": 8,
+     "p": [215, 263],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "9",
+     "init": {
+      "k": "binary",
+      "p": [247, 262],
+      "op": "-",
+      "opClass": "numeric",
+      "opType": "int",
+      "l": {
+       "k": "select",
+       "p": [247, 258],
+       "name": "LIMIT",
+       "n": 253,
+       "x": {
+        "k": "ident",
+        "p": [247, 252],
+        "name": "Other",
+        "n": 247,
+        "sym": {"kind": "class", "name": "b3.Other"},
+        "t": "b3.Other"
+       },
+       "sym": {"kind": "field", "owner": "b3.Other", "name": "LIMIT", "t": "int", "desc": "I", "static": true, "final": true},
+       "t": "int",
+       "const": "10"
+      },
+      "r": {"k": "literal", "p": [261, 262], "lit": "int", "t": "int", "const": "1"},
+      "t": "int",
+      "const": "9"
+     }
+    },
+    {
+     "k": "field",
+     "name": "X",
+     "line": 9,
+     "p": [268, 301],
+     "flags": ["public", "static", "final"],
+     "t": "char",
+     "desc": "C",
+     "const": "120",
+     "init": {"k": "literal", "p": [297, 300], "lit": "char", "t": "char", "const": "120"}
+    }
+   ]
+  }
+ ]
+}

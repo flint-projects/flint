@@ -1,0 +1,9 @@
+module b3.Holder: flint.b3
+row b3.Holder: ported
+    class Holder
+pending b3.Holder#COMPUTED: a constant whose initializer is not a literal
+pending b3.Holder#LOCK: a constant whose initializer is not a literal
+pending b3.Holder#TEXT: a constant whose initializer is not a literal
+row b3.Holder#compute(): ported
+    package static int compute()
+pending b3.Holder#counter: mutable static state

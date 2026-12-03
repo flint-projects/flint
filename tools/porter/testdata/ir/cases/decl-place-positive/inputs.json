@@ -1,0 +1,13 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b3.Widget": {
+   "d": "flint.b3.widget.Widget",
+   "jdk": true,
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

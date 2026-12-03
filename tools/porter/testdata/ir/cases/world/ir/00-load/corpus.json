@@ -1,1 +1,1 @@
-{"inputs":[{"path":"w-1/w/World.java.jtree.json","sha256":"20748bd66c356dcb352bcf5c0ce0d3797b2fa0854c2a18e3a433600d414b2426"}],"minor":3,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["w.Named","w.World"]}
+{"inputs":[{"path":"w-1/w/World.java.jtree.json","sha256":"20748bd66c356dcb352bcf5c0ce0d3797b2fa0854c2a18e3a433600d414b2426"}],"minor":4,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["w.Named","w.World"]}

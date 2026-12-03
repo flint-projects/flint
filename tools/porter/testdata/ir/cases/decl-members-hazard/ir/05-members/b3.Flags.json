@@ -1,0 +1,11 @@
+{"dModule":"flint.b3","decls":[
+{"by":"members","dKind":"class","dName":"Flags","element":"b3.Flags","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Flags#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Flags.<init>()V"},
+{"dMods":["package"],"dName":"state","dType":"shared ProcessWord","element":"b3.Flags#state","k":"Field","line":6,"mods":["volatile"],"name":"state","p":[113,132],"storage":"atomic","sym":"F:b3.Flags.state:I","type":"I"},
+{"dMods":["package"],"dName":"ready","dType":"shared ProcessWord","element":"b3.Flags#ready","k":"Field","line":7,"mods":["volatile"],"name":"ready","p":[137,160],"storage":"atomic","sym":"F:b3.Flags.ready:Z","type":"Z"},
+{"dMods":["package"],"dName":"owner","dType":"shared ProcessSlot!(Any)","element":"b3.Flags#owner","k":"Field","line":8,"mods":["volatile"],"name":"owner","p":[165,187],"rules":["R23"],"storage":"atomic","sym":"F:b3.Flags.owner:Ljava/lang/Object;","type":"Ljava/lang/Object;"},
+{"dName":"keep","dType":"int","element":"b3.Flags#keep","k":"Field","line":10,"mods":["public"],"name":"keep","p":[216,232],"storage":"plain","sym":"F:b3.Flags.keep:I","type":"I"},
+{"body":{"k":"Block","p":[289,296]},"by":"members","dName":"touch","dType":"void","element":"b3.Flags#touch()","k":"Method","line":13,"mods":["public"],"name":"touch","p":[269,296],"returns":"V","role":"method","sym":"M:b3.Flags.touch()V"},
+{"by":"members","digest":"51c05204ae3e4b2a6cf2ab6fb0ff210c5a501e57bcb4c5640d950ba1a197c6bf","implicit":true,"k":"HandBlock","names":["reset"],"text":"void reset()\u000a{\u000a}","type":"Lb3/Flags;"}
+],"mods":["public"],"name":"b3.Flags","nesting":"top","p":[88,298],"super":"Ljava/lang/Object;","sym":"T:b3.Flags"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Flags.java","unit":"b3.Flags"}

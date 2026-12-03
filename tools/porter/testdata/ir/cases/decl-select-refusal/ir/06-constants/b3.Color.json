@@ -1,0 +1,9 @@
+{"decls":[
+{"by":"load","element":"b3.Color","javaKind":"enum","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[122,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[122,-1],"sym":"M:java.lang.Enum.<init>(Ljava/lang/String;I)V"}]},"element":"b3.Color#<init>()","implicit":true,"k":"Method","line":6,"mods":["private"],"name":"<init>","origin":"mandated","p":[122,-1],"role":"ctor","sym":"M:b3.Color.<init>()V"},
+{"element":"b3.Color#RED","init":{"implicit":true,"k":"New","p":[139,-1],"sym":"M:b3.Color.<init>()V","t":"Lb3/Color;"},"k":"EnumConstant","line":7,"name":"RED","p":[139,142],"sym":"F:b3.Color.RED:Lb3/Color;"},
+{"element":"b3.Color#GREEN","init":{"implicit":true,"k":"New","p":[144,-1],"sym":"M:b3.Color.<init>()V","t":"Lb3/Color;"},"k":"EnumConstant","line":7,"name":"GREEN","p":[144,149],"sym":"F:b3.Color.GREEN:Lb3/Color;"},
+{"element":"b3.Color#values()","implicit":true,"k":"Method","line":6,"mods":["public","static"],"name":"values","origin":"mandated","returns":"[Lb3/Color;","role":"method","sym":"M:b3.Color.values()[Lb3/Color;"},
+{"element":"b3.Color#valueOf(String)","implicit":true,"k":"Method","line":6,"mods":["public","static"],"name":"valueOf","origin":"mandated","params":[{"implicit":true,"k":"Param","local":"L0","name":"name","type":"Ljava/lang/String;"}],"returns":"Lb3/Color;","role":"method","sym":"M:b3.Color.valueOf(Ljava/lang/String;)Lb3/Color;"}
+],"mods":["public","final"],"name":"b3.Color","nesting":"top","p":[115,151],"super":"Ljava/lang/Enum<Lb3/Color;>;","sym":"T:b3.Color"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Color.java","unit":"b3.Color"}

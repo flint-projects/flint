@@ -1,0 +1,115 @@
+{
+ "emit": true,
+ "facts": {
+  "b3.Fault": {
+   "hasOverloads": true,
+   "overloads": [
+    [
+     "string msg",
+     "string file = __FILE__",
+     "ulong line = cast(ulong)__LINE__",
+     "Throwable nextInChain = null"
+    ]
+   ]
+  },
+  "b3.Stream": {
+   "bases": {
+    "flint.b3.Sink": {
+     "write": [
+      {
+       "params": [
+        "scope const(ubyte)[] b"
+       ],
+       "returns": "void"
+      },
+      {
+       "params": [
+        "ubyte[] b",
+        "int n"
+       ],
+       "returns": "void"
+      }
+     ]
+    }
+   },
+   "hasMembers": true,
+   "members": [
+    "write"
+   ],
+   "methods": {
+    "write": [
+     {
+      "params": [
+       "scope const(ubyte)[] b"
+      ],
+      "returns": "void"
+     }
+    ]
+   }
+  }
+ },
+ "hands": {
+  "b3.Flags": {
+   "lines": [
+    "void reset()",
+    "{",
+    "}"
+   ],
+   "names": [
+    "reset"
+   ]
+  }
+ },
+ "overrides": [
+  "b3.Stream#write(byte[])"
+ ],
+ "schema": "flint.fir-decl-inputs/1",
+ "sources": {
+  "b3.Fault#<init>(String)": {
+   "params": [
+    {
+     "annotations": [
+      "Nullable"
+     ],
+     "nullable": true
+    }
+   ]
+  }
+ },
+ "types": {
+  "b3.Fault": {
+   "d": "flint.b3.Fault",
+   "parent": "java.lang.RuntimeException",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true,
+   "throwable": true
+  },
+  "b3.Flags": {
+   "d": "flint.b3.Flags",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b3.Nullable": {
+   "d": ""
+  },
+  "b3.Sink": {
+   "d": "flint.b3.Sink"
+  },
+  "b3.Stream": {
+   "d": "flint.b3.Stream",
+   "parent": "b3.Sink",
+   "plan": {
+    "kind": "abstract class"
+   },
+   "predicted": true
+  },
+  "java.lang.RuntimeException": {
+   "d": "flint.java.lang.RuntimeException",
+   "jdk": true
+  }
+ }
+}

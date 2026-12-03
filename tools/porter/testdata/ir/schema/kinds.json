@@ -1,7 +1,7 @@
 {"common":["k","by","rules","line","p","implicit","facts"],"kinds":[
 {"category":"decl","kind":"Type","optional":["name","mods","typeParams","super","interfaces","members","captures","capturesThis","annotations","element","dName","dKind","dMods","bases","mixins","doc","imports"],"required":["sym","javaKind","nesting"],"stages":"JLO"},
 {"category":"decl","kind":"Method","optional":["name","mods","typeParams","params","returns","throws","varargs","body","annotations","element","dName","dType","dMods","attrs","doc","origin"],"required":["sym","role"],"stages":"JLO"},
-{"category":"decl","kind":"Field","optional":["name","mods","c","init","annotations","element","dName","dType","dMods","doc"],"required":["sym","type"],"stages":"JLO"},
+{"category":"decl","kind":"Field","optional":["name","mods","c","init","annotations","element","dName","dType","dMods","doc","storage"],"required":["sym","type"],"stages":"JLO"},
 {"category":"decl","kind":"EnumConstant","optional":["name","init","element","dName","doc"],"required":["sym"],"stages":"JLO"},
 {"category":"decl","kind":"Init","optional":["static"],"required":["body"],"stages":"JLO"},
 {"category":"decl","kind":"Param","optional":["mods","varargs","annotations","dName","dType","dMods","init"],"required":["local","name","type"],"stages":"JLO"},
@@ -78,4 +78,4 @@
 {"category":"expr","kind":"Delegate","optional":["c","parens"],"required":["t","x"],"stages":"LO"},
 {"category":"expr","kind":"Access","optional":["c","parens","recv","args","callee"],"required":["t","sym"],"stages":"LO"},
 {"category":"expr","kind":"DSym","optional":["c","parens"],"required":["t","callee"],"stages":"LO"}
-],"minor":3,"schema":"flint.fir/1"}
+],"minor":4,"schema":"flint.fir/1"}

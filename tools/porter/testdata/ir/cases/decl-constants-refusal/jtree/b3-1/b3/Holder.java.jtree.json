@@ -1,0 +1,148 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Holder.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Holder",
+   "binary": "b3/Holder",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [118, 382],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [125, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [125, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [125, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [125, -1],
+         "implicit": true,
+         "n": 125,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "LOCK",
+     "line": 7,
+     "p": [144, 191],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.Object",
+     "desc": "Ljava/lang/Object;",
+     "init": {
+      "k": "new",
+      "p": [178, 190],
+      "n": 182,
+      "class": "java.lang.Object",
+      "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "java.lang.Object"
+     }
+    },
+    {
+     "k": "field",
+     "name": "COMPUTED",
+     "line": 8,
+     "p": [196, 241],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "init": {
+      "k": "call",
+      "p": [231, 240],
+      "n": 231,
+      "via": "static",
+      "name": "compute",
+      "callee": {"owner": "b3.Holder", "name": "compute", "desc": "()I", "params": [], "static": true},
+      "dispatch": "static",
+      "itype": "()int",
+      "t": "int"
+     }
+    },
+    {"k": "field", "name": "counter", "line": 9, "p": [246, 272], "flags": ["public", "static"], "t": "int", "desc": "I"},
+    {
+     "k": "field",
+     "name": "TEXT",
+     "line": 10,
+     "p": [277, 329],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "init": {
+      "k": "call",
+      "p": [311, 328],
+      "n": 318,
+      "recv": {
+       "k": "ident",
+       "p": [311, 317],
+       "name": "String",
+       "n": 311,
+       "sym": {"kind": "class", "name": "java.lang.String"},
+       "t": "java.lang.String"
+      },
+      "name": "valueOf",
+      "callee": {"owner": "java.lang.String", "name": "valueOf", "desc": "(I)Ljava/lang/String;", "params": ["int"], "static": true},
+      "dispatch": "static",
+      "itype": "(int)java.lang.String",
+      "args": [
+       {"k": "literal", "p": [326, 327], "lit": "int", "t": "int", "const": "1"}
+      ],
+      "t": "java.lang.String"
+     }
+    },
+    {
+     "k": "method",
+     "name": "compute",
+     "line": 11,
+     "p": [334, 380],
+     "flags": ["static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [355, 380],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [365, 374],
+        "x": {"k": "literal", "p": [372, 373], "lit": "int", "t": "int", "const": "4"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{"decls":[
+{"by":"select","dKind":"class","element":"b3.Flags","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b3.Flags#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b3.Flags.<init>()V"},
+{"element":"b3.Flags#state","k":"Field","line":6,"mods":["volatile"],"name":"state","p":[113,132],"sym":"F:b3.Flags.state:I","type":"I"},
+{"element":"b3.Flags#ready","k":"Field","line":7,"mods":["volatile"],"name":"ready","p":[137,160],"sym":"F:b3.Flags.ready:Z","type":"Z"},
+{"element":"b3.Flags#owner","k":"Field","line":8,"mods":["volatile"],"name":"owner","p":[165,187],"sym":"F:b3.Flags.owner:Ljava/lang/Object;","type":"Ljava/lang/Object;"},
+{"element":"b3.Flags#hidden","k":"Field","line":9,"mods":["private"],"name":"hidden","p":[192,211],"sym":"F:b3.Flags.hidden:I","type":"I"},
+{"element":"b3.Flags#keep","k":"Field","line":10,"mods":["public"],"name":"keep","p":[216,232],"sym":"F:b3.Flags.keep:I","type":"I"},
+{"body":{"k":"Block","p":[257,264]},"element":"b3.Flags#reset()","k":"Method","line":11,"mods":["public"],"name":"reset","p":[237,264],"returns":"V","role":"method","sym":"M:b3.Flags.reset()V"},
+{"body":{"k":"Block","p":[289,296]},"element":"b3.Flags#touch()","k":"Method","line":13,"mods":["public"],"name":"touch","p":[269,296],"returns":"V","role":"method","sym":"M:b3.Flags.touch()V"}
+],"mods":["public"],"name":"b3.Flags","nesting":"top","p":[88,298],"super":"Ljava/lang/Object;","sym":"T:b3.Flags"}
+],"package":"b3","schema":"flint.fir/1","source":"b3-1/b3/Flags.java","unit":"b3.Flags"}

@@ -1,0 +1,1 @@
+{"inputs":[{"path":"b3-1/b3/Named.java.jtree.json","sha256":"d7e307bb387eb7497951b462ebd8a9de1f12ef7038badd3c12385ec507201e4b"},{"path":"b3-1/b3/Part.java.jtree.json","sha256":"2342e695950d827cf770b21ffa3bcd8ea2c654ea7dbe01441b7fb3e3da5243ea"}],"minor":4,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b3.Named","b3.Part"]}

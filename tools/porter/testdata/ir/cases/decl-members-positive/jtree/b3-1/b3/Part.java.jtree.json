@@ -1,0 +1,310 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b3-1/b3/Part.java",
+ "module": "",
+ "package": "b3",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b3.Part",
+   "binary": "b3/Part",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 811],
+   "flags": ["public", "abstract"],
+   "super": "java.lang.Object",
+   "interfaces": ["b3.Named"],
+   "members": [
+    {"k": "field", "name": "weight", "line": 6, "p": [138, 163], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "field",
+     "name": "code",
+     "line": 7,
+     "p": [168, 199],
+     "flags": ["public", "final"],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "const": "p",
+     "init": {"k": "literal", "p": [195, 198], "lit": "string", "t": "java.lang.String", "const": "p"}
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [205, 269],
+     "flags": ["protected"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [220, 230], "name": "weight", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [232, 269],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [232, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [232, -1],
+         "implicit": true,
+         "n": 232,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [242, 263],
+        "x": {
+         "k": "assign",
+         "p": [242, 262],
+         "lhs": {
+          "k": "select",
+          "p": [242, 253],
+          "name": "weight",
+          "n": 247,
+          "x": {"k": "this", "p": [242, 246], "t": "b3.Part"},
+          "sym": {"kind": "field", "owner": "b3.Part", "name": "weight", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [256, 262],
+          "name": "weight",
+          "n": 256,
+          "sym": {"kind": "parameter", "name": "weight", "t": "int", "decl": 220},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "getWeight",
+     "line": 13,
+     "p": [275, 333],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [298, 333],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [308, 327],
+        "x": {
+         "k": "select",
+         "p": [315, 326],
+         "name": "weight",
+         "n": 320,
+         "x": {"k": "this", "p": [315, 319], "t": "b3.Part"},
+         "sym": {"kind": "field", "owner": "b3.Part", "name": "weight", "t": "int", "desc": "I", "final": true},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "name",
+     "line": 17,
+     "p": [339, 390],
+     "flags": ["public"],
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [360, 390],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [370, 384],
+        "x": {"k": "literal", "p": [377, 383], "lit": "string", "t": "java.lang.String", "const": "part"}
+       }
+      ]
+     }
+    },
+    {"k": "method", "name": "check", "line": 21, "p": [396, 428], "flags": ["protected", "abstract"], "desc": "()V", "sig": "()void", "ret": "void"},
+    {
+     "k": "method",
+     "name": "twice",
+     "line": 23,
+     "p": [434, 493],
+     "flags": ["public", "final"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [457, 462], "name": "x", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [464, 493],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [474, 487],
+        "x": {
+         "k": "binary",
+         "p": [481, 486],
+         "op": "*",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [481, 482],
+          "name": "x",
+          "n": 481,
+          "sym": {"kind": "parameter", "name": "x", "t": "int", "decl": 457},
+          "t": "int"
+         },
+         "r": {"k": "literal", "p": [485, 486], "lit": "int", "t": "int", "const": "2"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "count",
+     "line": 27,
+     "p": [499, 543],
+     "flags": ["static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [518, 543],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [528, 537],
+        "x": {"k": "literal", "p": [535, 536], "lit": "int", "t": "int", "const": "0"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "reset",
+     "line": 31,
+     "p": [549, 577],
+     "flags": ["private"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {"k": "block", "p": [570, 577], "stmts": []}
+    },
+    {
+     "k": "method",
+     "name": "equals",
+     "line": 34,
+     "p": [583, 662],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "p": [619, 627], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [629, 662],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [639, 656],
+        "x": {
+         "k": "binary",
+         "p": [646, 655],
+         "op": "==",
+         "opClass": "reference",
+         "opType": "java.lang.Object",
+         "l": {
+          "k": "ident",
+          "p": [646, 647],
+          "name": "o",
+          "n": 646,
+          "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 619},
+          "t": "java.lang.Object"
+         },
+         "r": {"k": "this", "p": [651, 655], "t": "b3.Part"},
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "hashCode",
+     "line": 39,
+     "p": [668, 734],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [704, 734],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [714, 728],
+        "x": {
+         "k": "ident",
+         "p": [721, 727],
+         "name": "weight",
+         "n": 721,
+         "sym": {"kind": "field", "owner": "b3.Part", "name": "weight", "t": "int", "desc": "I", "final": true},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "toString",
+     "line": 44,
+     "p": [740, 809],
+     "flags": ["public"],
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [779, 809],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [789, 803],
+        "x": {"k": "literal", "p": [796, 802], "lit": "string", "t": "java.lang.String", "const": "Part"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
