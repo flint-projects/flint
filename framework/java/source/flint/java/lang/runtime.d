@@ -41,8 +41,8 @@ heap limit. The shutdown hooks live in `flint.os.shutdown`'s process-wide regist
 returns (after every non-daemon thread has ended) or on `exit`, each hook thread started before any is joined, as
 Java's `ApplicationShutdownHooks` does. `exit` then leaves through C `exit` (its `atexit` handlers run) without waiting
 for daemon threads; `halt` runs no hooks. A hook whose `start` fails (it was started meanwhile) is skipped, where Java
-abandons the hooks not yet started. `exec` (no `Process` yet), `version` (`Runtime.Version`), `load` and
-`loadLibrary` (JNI, excluded) are not declared.
+abandons the hooks not yet started. `exec` takes a command array (`ProcessBuilder`); `exec(String)` (its
+`StringTokenizer` split), `version` (`Runtime.Version`), `load` and `loadLibrary` (JNI, excluded) are not declared.
 +/
 final class Runtime
 {
@@ -120,6 +120,27 @@ final class Runtime
         import flint.os.runtime : haltProcess;
 
         haltProcess(status);
+    }
+
+    /// Start `cmdarray` in a new process: `new ProcessBuilder(cmdarray).start()`.
+    imported!"flint.java.lang.process".Process exec()(string[] cmdarray)
+    {
+        return exec(cmdarray, null, null);
+    }
+
+    /// Start `cmdarray` with `envp` (`NAME=value` entries; null to inherit) as its whole environment.
+    imported!"flint.java.lang.process".Process exec()(string[] cmdarray, string[] envp)
+    {
+        return exec(cmdarray, envp, null);
+    }
+
+    /// Start `cmdarray` with `envp` (null to inherit) in `dir` (null for this process's working directory).
+    imported!"flint.java.lang.process".Process exec()(string[] cmdarray, string[] envp,
+            imported!"flint.java.io.file".File dir)
+    {
+        import flint.java.lang.processbuilder : ProcessBuilder;
+
+        return new ProcessBuilder(cmdarray).environment(envp).directory(dir).start();
     }
 
     /// The number of processors this process may run on, at least 1.

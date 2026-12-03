@@ -107,6 +107,15 @@ final class FileDescriptor
         return append_;
     }
 
+    /// Flint-internal: a descriptor that owns `fd`, closed with its streams or when the collector finalizes it (a
+    /// child process's pipe end, as Java's `ProcessImpl` wraps it).
+    package(flint.java) static FileDescriptor adopt()(int fd) pure nothrow
+    {
+        auto descriptor = new FileDescriptor(fd);
+        descriptor.owned_ = true;
+        return descriptor;
+    }
+
     /// Flint-internal: take ownership of a descriptor a file stream opened (`fileOpen` and `FileCleanable.register`).
     package(flint.java.io) void open(int fd, bool append) pure nothrow @nogc
     {
