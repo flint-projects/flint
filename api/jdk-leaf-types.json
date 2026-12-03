@@ -117,6 +117,7 @@
   "java.text.DateFormatSymbols": "flint.java.text.dateformatsymbols",
   "java.text.DecimalFormat": "flint.java.text.decimalformat",
   "java.text.DecimalFormatSymbols": "flint.java.text.decimalformatsymbols",
+  "java.text.Normalizer": "flint.java.text.normalizer",
   "java.text.RuleBasedCollator": "flint.java.text.collator",
   "java.text.StringCharacterIterator": "flint.java.text.stringcharacteriterator",
   "java.time.MonthDay": "flint.java.time.monthday",

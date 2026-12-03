@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,272 | 1,600 | 1,048 | 2,000 | 10,549 |
+| framework | openjdk@21.0.13 | 4,277 | 1,603 | 1,048 | 2,000 | 10,541 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -308,6 +308,7 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.nio.file.InvalidPathException` | `flint.java.nio.file.InvalidPathException` | Null input and reason strings count as empty under R26. |
 | framework | `java.nio.file.LinkOption` | `flint.java.nio.file.linkoption.LinkOption` | A plain D enum. The OpenOption and CopyOption marker interfaces are deferred until those types are ported. |
 | framework | `java.nio.file.Path` | `flint.java.nio.file.Path` | Lexical path and provider-specific value contract. Iterable<Path> and Watchable inheritance and their operations remain deferred. Null strings and an array of additional parts that is null count as empty under R26. |
+| framework | `java.text.Normalizer.Form` | `flint.java.text.normalizer.Normalizer.Form` | values(), valueOf(String), name() and ordinal() are the module functions of flint.java.text.normalizer (R20). |
 | framework | `java.time.Clock#systemUTC()` | `flint.java.time.Clock.systemUTC` | A new clock per call (no module-level mutable state); equals, hashCode and toString are those of the shared instance Java returns. |
 | framework | `java.time.zone.ZoneOffsetTransitionRule.TimeDefinition` | `flint.java.time.zone.zoneoffsettransitionrule.ZoneOffsetTransitionRule.TimeDefinition` | A null name counts as empty (R26). Java throws NullPointerException. |
 | framework | `java.util.ArrayDeque#peek()` | `flint.java.util.arraydeque.ArrayDeque.peek` | An empty deque yields T.init. |
@@ -3350,6 +3351,9 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.text.DecimalFormatSymbols#hashCode()` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) | Objects.hash over Java's fields; Java's Currency term is its identity hash, which varies per run, so Flint uses the currency's table index. |
 | `java.text.DecimalFormatSymbols#setCurrency(Currency)` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.setCurrency` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Currency is a value type, so the null Java rejects with NullPointerException does not compile. |
 | `java.text.DecimalFormatSymbols#setInternationalCurrencySymbol(String)` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.setInternationalCurrencySymbol` | [D-JDK-11](api-mapping.md#deviations) | A valid code sets the symbol in Locale.getDefault() (D-JDK-11), where Java uses the DISPLAY category default. |
+| `java.text.Normalizer` | `flint.java.text.normalizer.Normalizer` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.text.normalizer : Normalizer. A hand port (the porter refuses the nested enum Form, R13) over utf8proc, answering with Java 21's Unicode 15.0 data: characters Java 21 leaves undefined pass through as there. Checked against Unicode 15.0's NormalizationTest (19,074 lines without lone surrogates and the 1,095,035 other code points) and Temurin 21.0.13+9 cases. Needs the pinned utf8proc linked (FlintNativeUtf8proc). |
+| `java.text.Normalizer#isNormalized(CharSequence,Form)` | `flint.java.text.normalizer.Normalizer.isNormalized` | [R14](api-mapping.md#r14-strings-and-text) | Also takes a string (Java's String); a lone surrogate is U+FFFD (R14), which every form keeps, as Java keeps the surrogate. |
+| `java.text.Normalizer#normalize(CharSequence,Form)` | `flint.java.text.normalizer.Normalizer.normalize` | [R14](api-mapping.md#r14-strings-and-text) | Also takes a string (Java's String); a lone surrogate is U+FFFD (R14), which every form keeps, as Java keeps the surrogate. |
 | `java.text.ParseException` | `flint.java.text.ParseException` | [R26](api-mapping.md#r26-null-arrays) | An empty detail is absent in Flint. Java preserves an explicitly empty String. |
 | `java.text.ParseException#<init>(String,int)` | `flint.java.text.ParseException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.text.RuleBasedCollator` | `flint.java.text.collator.RuleBasedCollator` | [R14](api-mapping.md#r14-strings-and-text) | Declared in flint.java.text.collator with Collator and CollationElementIterator (Java's classes refer to each other; leaves may not import in a cycle). Ported with RBCollationTables, RBTableBuilder, MergeCollation and PatternEntry; strings compare as Java's UTF-16. |
@@ -12377,7 +12381,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.security.interfaces | 0 | 2 |
 | java.security.spec | 0 | 52 |
 | java.sql | 1,005 | 0 |
-| java.text | 344 | 0 |
+| java.text | 336 | 0 |
 | java.text.spi | 0 | 27 |
 | java.time | 443 | 0 |
 | java.time.chrono | 405 | 0 |
