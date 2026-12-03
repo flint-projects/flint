@@ -714,6 +714,34 @@ Discarded input sections
                     self.assertTrue(any(profile in problem for problem in result['problems']))
 
 
+class CommittedBlobsTests(unittest.TestCase):
+    def test_batched_lookups_read_what_git_show_reads(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+            (root / 'dir').mkdir()
+            (root / 'dir/a.json').write_bytes('{"x": "\u00e9"}\r\nend\n'.encode())
+            (root / 'b.txt').write_text('')
+            subprocess.run(['git', 'add', '.'], cwd=root, check=True)
+            subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'one'], cwd=root,
+                           check=True)
+            head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
+            blobs = closure.CommittedBlobs()
+            try:
+                for commit, path in ((head, 'dir/a.json'), (head, 'b.txt'), (head, 'missing'), (head + '^', 'b.txt'),
+                                     (head, 'dir'), ('HEAD', 'dir/a.json')):
+                    shown = subprocess.run(['git', 'show', f'{commit}:{path}'], cwd=root, capture_output=True,
+                                           text=True)
+                    self.assertEqual(blobs.text(root, commit, path), shown.stdout if shown.returncode == 0 else None,
+                                     (commit, path))
+                (root / 'b.txt').write_text('two')
+                subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'two'], cwd=root,
+                               check=True)
+                self.assertEqual(blobs.text(root, 'HEAD', 'b.txt'), 'two')  # a moving name is never cached
+            finally:
+                blobs.close()
+
+
 class ParallelProbeBuildTests(unittest.TestCase):
     """FLINT_PROBE_JOBS > 1 builds probes on workers with workspaces of their own (coordinator, 2026-12-03)."""
 

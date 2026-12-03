@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Audit JDK public API probes under the canonical O3 and Oz ThinLTO profiles."""
 import argparse
+import atexit
 import collections
+import functools
 import json
 import os
 import re
@@ -382,9 +384,58 @@ def baseline_group_counts(root):
     return dict(sorted(counts.items()))
 
 
+class CommittedBlobs:
+    """`<commit>:<path>` contents from one `git cat-file --batch` process per checkout. The ratchet reads about 11,000
+    of them (each baseline version, and the probe records before and after each row it admits): one `git show` each
+    took 40 of the link-closure step's seconds on 2026-12-03."""
+
+    def __init__(self):
+        self.processes = {}
+        self.texts = {}
+        self.lock = threading.Lock()
+
+    def text(self, root, commit, path):
+        key = (str(root), f'{commit}:{path}')
+        with self.lock:
+            if not re.fullmatch(r'[0-9a-f]{40}\^?', str(commit)):
+                return self.read(root, key[1])  # HEAD and other names can move: never cached
+            if key not in self.texts:
+                self.texts[key] = self.read(root, key[1])
+            return self.texts[key]
+
+    def read(self, root, revision):
+        process = self.processes.get(str(root))
+        if process is None or process.poll() is not None:
+            process = subprocess.Popen(['git', 'cat-file', '--batch'], cwd=root, stdin=subprocess.PIPE,
+                                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            self.processes[str(root)] = process
+        process.stdin.write(revision.encode() + b'\n')
+        process.stdin.flush()
+        header = process.stdout.readline().decode().split()
+        if len(header) != 3:  # '<revision> missing' or 'ambiguous'
+            return None
+        content = process.stdout.read(int(header[2]))
+        process.stdout.read(1)
+        if header[1] != 'blob':
+            result = git(root, 'show', revision, check=False)
+            return result.stdout if result.returncode == 0 else None
+        # As `git show` read in text mode: UTF-8, universal newlines.
+        return content.decode().replace('\r\n', '\n').replace('\r', '\n')
+
+    def close(self):
+        for process in self.processes.values():
+            if process.poll() is None:
+                process.stdin.close()
+                process.wait()
+        self.processes.clear()
+
+
+BLOBS = CommittedBlobs()
+atexit.register(BLOBS.close)
+
+
 def committed_text(root, commit, path):
-    result = git(root, 'show', f'{commit}:{path}', check=False)
-    return result.stdout if result.returncode == 0 else None
+    return BLOBS.text(root, commit, path)
 
 
 def probe_record(root, commit, package, leaf, probe):
@@ -427,6 +478,7 @@ def may_seed_module_record(root, commit, row, existing_modules):
     return module not in leaves if placement else 'flint.java.lang' in leaves
 
 
+@functools.lru_cache(maxsize=None)
 def decision_in_history(root, decision):
     return git(root, 'merge-base', '--is-ancestor', decision, 'HEAD', check=False).returncode == 0
 
