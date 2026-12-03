@@ -16,22 +16,30 @@ $(UL
 module flint.java.lang;
 
 public import flint.java.lang.appendable : Appendable;
+public import flint.java.lang.arithmeticexception : ArithmeticException;
 public import flint.java.lang.autocloseable : AutoCloseable;
 public import flint.java.lang.boolean : Boolean;
 public import flint.java.lang.charsequence : CharSequence;
+public import flint.java.lang.classcastexception : ClassCastException;
+public import flint.java.lang.comparable : Comparable;
 public import flint.java.lang.double_ : Double;
 public import flint.java.lang.error : AssertionError, Error_;
 public import flint.java.lang.float_ : Float;
 public import flint.java.lang.illegalmonitorstateexception : IllegalMonitorStateException;
 public import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+public import flint.java.lang.instantiationexception : InstantiationException;
 public import flint.java.lang.integer : Integer;
 public import flint.java.lang.interruptedexception : InterruptedException;
+public import flint.java.lang.iterable : Iterable;
 public import flint.java.lang.long_ : Long;
 public import flint.java.lang.nullpointerexception : NullPointerException;
+public import flint.java.lang.numberformatexception : NumberFormatException;
 public import flint.java.lang.javaobject : JavaObject;
+public import flint.java.lang.objectmethods : equals, hashCode, javaEquals, javaHashCode;
 public import flint.java.lang.runnable : Runnable;
 public import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
     JavaExceptionConstructors, RuntimeException, javaToString;
+public import flint.java.lang.string : String, decimal, doubleToString, floatToString, stringHashCode, valueOf;
 public import flint.java.lang.stringbuffer : StringBuffer;
 public import flint.java.lang.system : System;
 public import flint.java.lang.thread : Thread;
@@ -40,342 +48,19 @@ public import flint.java.lang.unsupportedoperationexception : UnsupportedOperati
 public import flint.java.lang.inheritablethreadlocal : InheritableThreadLocal;
 public import flint.java.lang.threadlocal : ThreadLocal;
 
-import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
 public import flint.java.classref : ClassRef, classOf; // a leaf, so annotation-only clients skip this module
-import flint.java.util.iterator : Iterator; // module scope: a template-scoped import breaks -i builds (forward references)
-import flint.java.util.function_.consumer : Consumer;
-import flint.engine.aot.any : Any;
 
 @safe:
 package(flint) import flint.java.lang.character.decimaldigits : javaDecimalDigit;
 
-// ---------------------------------------------------------------------------------------------------------------
-// Exceptions (R8)
-
-/// Thrown when a cast is not possible.
-class ClassCastException : RuntimeException
-{
-    mixin JavaExceptionConstructors;
-}
-
-/// Thrown on an exceptional arithmetic condition, such as integer division by zero.
-class ArithmeticException : RuntimeException
-{
-    mixin JavaExceptionConstructors;
-}
-
-/// Thrown when a string cannot be converted to a number.
-class NumberFormatException : IllegalArgumentException
-{
-    mixin JavaExceptionConstructors;
-
-    /// Java's message for unparsable input: `For input string: "s"`.
-    static NumberFormatException forInputString(string s, string file = __FILE__, size_t line = __LINE__) pure nothrow
-    {
-        return new NumberFormatException("For input string: \"" ~ s ~ "\"", file, line);
-    }
-}
-
-/// Thrown when an instance of an abstract class or an interface would be created.
-class InstantiationException : RuntimeException
-{
-    mixin JavaExceptionConstructors;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Core interfaces
-
-/// Reject a null action passed to `Iterable.forEach`.
-pragma(inline, false) package(flint.java) noreturn throwIterableNullAction() pure
-{
-    throw new NullPointerException();
-}
-
-/// Java's `Iterable`: a source of an `Iterator`, usable in `foreach`.
-interface Iterable(T)
-{
-
-    /// An iterator over the elements.
-    Iterator!T iterator();
-
-    /// Call `action` for each element, in iteration order (R9 delegate overload).
-    void forEach(void delegate(T) @safe action);
-
-    /// Call `action` for each element, in iteration order (`java.lang.Iterable.forEach`).
-    void forEach(Consumer!T action);
-
-    /// `foreach (e; iterable)`.
-    int opApply(scope int delegate(T) @safe dg);
-
-    /// Default `forEach` implementations over `opApply` (R3).
-    mixin template Defaults(Element = T, alias Action = Consumer!T, alias rejectNull = throwIterableNullAction)
-    {
-        override void forEach(void delegate(Element) @safe action)
-        {
-            if (action is null)
-                rejectNull();
-            foreach (element; this)
-                action(element);
-        }
-
-        override void forEach(Action action)
-        {
-            if (action is null)
-                rejectNull();
-            foreach (element; this)
-                action.accept(element);
-        }
-    }
-}
-
-/// Java's `Comparable`: a natural ordering.
-interface Comparable(T)
-{
-    /// Negative, zero or positive as this is less than, equal to or greater than `other`.
-    int compareTo(T other);
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Object methods (R11)
-
-/// Java's `a.equals(b)` for any class or interface reference through UFCS: the class's `opEquals` (identity
-/// unless overridden). Interfaces do not convert to `Object` implicitly in D, hence the template.
-bool equals(A, B)(A a, B b)
-        if ((is(A == class) || is(A == interface)) && (is(B == class) || is(B == interface)))
-{
-    return objectEquals(cast(Object) a, cast(Object) b);
-}
-
-/// Java's `o.hashCode()` for any class or interface reference through UFCS: its `toHash`, folded to an `int`.
-int hashCode(T)(T o) nothrow if (is(T == class) || is(T == interface))
-{
-    return cast(int) objectToHash(cast(Object) o);
-}
-
-/// Java's `Objects.equals` semantics for any `T`: `objectEquals` for references, `==` for values.
-bool javaEquals(T)(T a, T b)
-{
-    static if (is(T == class) || is(T == interface))
-        return objectEquals(cast(Object) a, cast(Object) b);
-    else
-        return a == b;
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// String.valueOf and boxed-number statics
-
 /++
-Java's `String` statics that have no D counterpart: `String.format`. A `string` is Java's `String` (R14); this
-struct only namespaces the static methods, so `String.format(template, name)` reads as in Java.
+`std.conv`'s text for a value no Flint path formats (`flint.java.lang.string.valueOf`'s last resort: pointers,
+non-string arrays, non-integral enums). It stays here because the closure baseline admits `std.conv` in this module
+only (rule 5 debt); `valueOf` reaches it through a static import in that branch alone.
 +/
-struct String
+package(flint.java.lang) string conventionalText(T)(T value)
 {
-    @disable this();
+    import std.conv : to;
 
-    /// `String.format(format, args...)`: Java's `Formatter` syntax (`flint.java.util.formatter`). The arguments
-    /// are boxed on the stack and formatted by one non-template engine (rule R7), not by `std.format`.
-    static string format(Args...)(string format, Args args)
-    {
-        import flint.java.util.formatter : formatJava;
-
-        Any[Args.length] boxed;
-        static foreach (i; 0 .. Args.length)
-            boxed[i] = Any.of(args[i]);
-        return formatJava(format, boxed[]);
-    }
-}
-
-/// Java's `String.valueOf`: `"null"` for null, decimal numbers, `true`/`false`, and `toString()` otherwise.
-string valueOf(T)(T value)
-{
-    static if (is(T == class) || is(T == interface))
-        return objectToString(cast(Object) value);
-    else static if (is(T : const(char)[]))
-        return value is null ? "null" : value.idup;
-    else static if (is(T == bool))
-        return value ? "true" : "false";
-    else static if (is(T == float))
-        return floatToString(value);
-    else static if (__traits(isFloating, T))
-        return doubleToString(value);
-    else static if (is(T == struct) && is(typeof(value.toString()) : string))
-        return value.toString(); // not std.conv, whose struct path instantiates all of std.format
-    else static if (is(T : const(string)[]))
-    {
-        import flint.java.internal.stringliteral : stringArrayLiteral;
-
-        // Keep the compiler's idup instance in the caller so it does not pull unrelated Java archive members.
-        return stringArrayLiteral(value).idup;
-    }
-    else
-        return scalarValueOf(value);
-}
-
-// `valueOf` for the remaining scalars, through flint.engine.aot.text rather than std.conv (ADR-030 section 5).
-private string scalarValueOf(T)(T value)
-{
-    import flint.engine.aot.text : decimal, enumName, utf8;
-
-    static if (is(T Base == enum) && __traits(isIntegral, Base))
-        return enumName(value);
-    else static if (is(immutable T == immutable char))
-    {
-        string unit = [value]; // the code unit as it is, as std.conv appends it
-        return unit;
-    }
-    else static if (is(immutable T == immutable wchar) || is(immutable T == immutable dchar))
-    {
-        const text = utf8(value);
-        return text is null ? "\uFFFD" : text;
-    }
-    else static if (__traits(isIntegral, T) && __traits(isUnsigned, T))
-        return decimal(cast(ulong) value);
-    else static if (__traits(isIntegral, T))
-        return decimal(cast(long) value);
-    else
-    {
-        import std.conv : to;
-
-        return value.to!string;
-    }
-}
-
-/// Java's `Double.toString` (JDK 19 and later): the shortest round-trip digits in the JDK's layout, from
-/// `flint.serde.java_number` (checked against OpenJDK 21).
-string doubleToString(double value) pure nothrow
-{
-    import flint.serde.java_number : javaDoubleString;
-
-    return javaDoubleString(value);
-}
-
-/// Java's `Float.toString`.
-string floatToString(float value) pure nothrow
-{
-    import flint.serde.java_number : javaFloatString;
-
-    return javaFloatString(value);
-}
-
-package(flint) string decimal(long value) pure nothrow
-{
-    if (value == 0)
-        return "0";
-    const negative = value < 0;
-    ulong magnitude = negative ? -(cast(ulong) value) : cast(ulong) value;
-    char[20] buffer;
-    size_t position = buffer.length;
-    while (magnitude)
-    {
-        buffer[--position] = cast(char)('0' + magnitude % 10);
-        magnitude /= 10;
-    }
-    return (negative ? "-" : "") ~ buffer[position .. $].idup;
-}
-/// Java's `String.hashCode`: `s[0]*31^(n-1) + ... + s[n-1]` over UTF-16 code units.
-int stringHashCode(scope const(char)[] s) pure nothrow @nogc
-{
-    int h;
-    size_t i;
-    while (i < s.length)
-    {
-        dchar c = s[i];
-        size_t width = 1;
-        if (c >= 0x80)
-        {
-            if ((c & 0xE0) == 0xC0 && i + 1 < s.length)
-            {
-                c = ((c & 0x1F) << 6) | (s[i + 1] & 0x3F);
-                width = 2;
-            }
-            else if ((c & 0xF0) == 0xE0 && i + 2 < s.length)
-            {
-                c = ((c & 0x0F) << 12) | ((s[i + 1] & 0x3F) << 6) | (s[i + 2] & 0x3F);
-                width = 3;
-            }
-            else if ((c & 0xF8) == 0xF0 && i + 3 < s.length)
-            {
-                c = ((c & 0x07) << 18) | ((s[i + 1] & 0x3F) << 12) | ((s[i + 2] & 0x3F) << 6) | (s[i + 3] & 0x3F);
-                width = 4;
-            }
-        }
-        if (c >= 0x10000)
-        {
-            h = 31 * h + cast(int)(0xD800 + ((c - 0x10000) >> 10));
-            h = 31 * h + cast(int)(0xDC00 + ((c - 0x10000) & 0x3FF));
-        }
-        else
-            h = 31 * h + cast(int) c;
-        i += width;
-    }
-    return h;
-}
-
-/// Java's `hashCode()` of a value: `String.hashCode` for strings, the boxed type's rule for scalars,
-/// `hashCode()` for classes that declare it, and `toHash` otherwise.
-int javaHashCode(T)(T value)
-{
-    static if (is(T : const(char)[]))
-        return stringHashCode(value);
-    else static if (is(T == bool))
-    {
-        // A runtime call retains the Boolean leaf in probes that use the erased Formatter.
-        enum trueHash = Boolean.hashCode(true);
-        enum falseHash = Boolean.hashCode(false);
-        return value ? trueHash : falseHash;
-    }
-    else static if (is(T == long) || is(T == ulong))
-        return Long.hashCode(cast(long) value);
-    else static if (__traits(isIntegral, T) || is(T == char) || is(T == wchar) || is(T == dchar))
-        return cast(int) value;
-    else static if (is(T == float))
-        return floatHashBits(value);
-    else static if (__traits(isFloating, T))
-    {
-        const bits = doubleBits(cast(double) value);
-        return cast(int)(bits ^ (bits >>> 32));
-    }
-    else static if (is(T == class) || is(T == interface))
-    {
-        if (value is null)
-            return 0;
-        static if (__traits(hasMember, T, "hashCode") && is(typeof(value.hashCode()) : int))
-            return value.hashCode();
-        else
-            return cast(int) objectToHash(cast(Object) value);
-    }
-    else static if (__traits(hasMember, T, "hashCode"))
-        return value.hashCode();
-    else
-        return cast(int) hashOf(value);
-}
-
-private int floatHashBits(float value) pure nothrow @nogc
-{
-    if (value != value)
-        return 0x7fc00000; // Java's canonical Float NaN
-    union Bits
-    {
-        float f;
-        int i;
-    }
-
-    Bits bits;
-    bits.f = value;
-    return bits.i;
-}
-
-private ulong doubleBits(double value) pure nothrow @nogc
-{
-    if (value != value)
-        return 0x7ff8000000000000UL; // Java's canonical NaN
-    union Bits
-    {
-        double d;
-        ulong u;
-    }
-
-    Bits bits;
-    bits.d = value;
-    return bits.u;
+    return value.to!string;
 }
