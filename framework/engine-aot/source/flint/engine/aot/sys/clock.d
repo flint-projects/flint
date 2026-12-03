@@ -6,6 +6,17 @@ module flint.engine.aot.sys.clock;
 
 @safe:
 
+/// A wall-clock reading split into seconds and nanoseconds since 1970-01-01T00:00Z.
+struct EpochTime
+{
+    /// Whole seconds, floor-split.
+    long seconds;
+    /// Nanoseconds within the second, 0..999_999_999.
+    long nanos;
+    /// Whether the clock could be read.
+    bool valid;
+}
+
 version (Windows)
 {
     import core.sys.windows.winbase : FILETIME;
@@ -33,6 +44,16 @@ version (Windows)
     long epochMillis() nothrow @nogc
     {
         return millisFromFileTime(readFileTime());
+    }
+
+    /// The wall clock as whole seconds since 1970-01-01T00:00Z and nanoseconds 0..999_999_900 (floor split, so a
+    /// time before the epoch has negative seconds).
+    EpochTime epochSecondsNanos() nothrow @nogc
+    {
+        const ticks = cast(long) readFileTime() - cast(long) fileTimeUnixEpoch;
+        const remainder = ticks % 10_000_000;
+        const borrow = remainder < 0 ? 1 : 0;
+        return EpochTime(ticks / 10_000_000 - borrow, (remainder + borrow * 10_000_000) * 100, true);
     }
 
     private long millisFromFileTime(ulong ticks) pure nothrow @nogc
@@ -136,6 +157,16 @@ else
         if (!readRealtime(clock) || clock.tv_sec < 0)
             return -1;
         return cast(long) clock.tv_sec * 10_000_000 + cast(long) clock.tv_nsec / 100;
+    }
+
+    /// The wall clock (CLOCK_REALTIME) as whole seconds since 1970-01-01T00:00Z and nanoseconds 0..999_999_999, as
+    /// HotSpot's `os::javaTimeSystemUTC`; not `valid` if it can't be read.
+    EpochTime epochSecondsNanos() nothrow @nogc
+    {
+        timespec clock;
+        if (!readRealtime(clock))
+            return EpochTime.init;
+        return EpochTime(clock.tv_sec, clock.tv_nsec, true);
     }
 
     /// Signed milliseconds since 1970-01-01T00:00Z, or 0 if the clock is unavailable.
