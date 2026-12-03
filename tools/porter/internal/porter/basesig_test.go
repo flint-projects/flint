@@ -108,3 +108,17 @@ func TestTheCompileCheckKeepsConcreteJavaClassesConcrete(t *testing.T) {
 		t.Error(string(text), at)
 	}
 }
+
+// TestAnOverrideTakesTheResultItsBaseNarrowsObjectTo: RuleBasedCollator.clone() returns Object in Java (R23's Any),
+// but E2's D Collator declares `Collator clone()`, so only that result overrides it.
+func TestAnOverrideTakesTheResultItsBaseNarrowsObjectTo(t *testing.T) {
+	base := []DSig{{Returns: "Collator", Params: nil}}
+	if r, _, ok := baseSignature(base, "Any", nil); !ok || r != "Collator" {
+		t.Error(r, ok)
+	}
+	for _, other := range []string{"int", "Any", "string[]", "Nullable!Collator"} {
+		if _, _, ok := baseSignature([]DSig{{Returns: other}}, "Any", nil); ok && other != "Any" {
+			t.Error("narrowed to", other)
+		}
+	}
+}

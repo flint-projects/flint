@@ -176,7 +176,21 @@
 "status": "adapted",
 "rules": [
 "R1"
+],
+"methods": {
+"exit(int)": [
+"nothrow",
+"@nogc"
+],
+"halt(int)": [
+"nothrow",
+"@nogc"
+],
+"getRuntime()": [
+"pure",
+"nothrow"
 ]
+}
 },
 "java.lang.RuntimeException": {
 "kind": "class",
@@ -822,19 +836,6 @@
 "d": "Wrapper",
 "status": "ported"
 },
-"java.text.Collator": {
-"kind": "abstract class",
-"module": "flint.java.text.collator",
-"d": "Collator",
-"status": "adapted",
-"rules": [
-"R11",
-"D-JDK-12"
-],
-"interfaces": [
-"java.util.Comparator<String>"
-]
-},
 "java.text.ParseException": {
 "kind": "class",
 "module": "flint.java.text",
@@ -890,7 +891,14 @@
 "rules": [
 "R14"
 ],
-"state": "hand"
+"state": "hand",
+"methods": {
+"getRules()": [
+"const",
+"pure",
+"nothrow"
+]
+}
 },
 "java.time.Clock": {
 "kind": "abstract class",
@@ -900,7 +908,38 @@
 "rules": [
 "R1"
 ],
-"interfaces": []
+"interfaces": [],
+"methods": {
+"<init>()": [
+"pure",
+"nothrow",
+"@nogc"
+],
+"fixed(Instant,ZoneId)": [
+"nothrow"
+],
+"system(ZoneId)": [
+"nothrow"
+],
+"systemDefaultZone()": [
+"nothrow"
+],
+"systemUTC()": [
+"nothrow"
+],
+"tickMillis(ZoneId)": [
+"nothrow"
+],
+"tickMinutes(ZoneId)": [
+"nothrow"
+],
+"tickSeconds(ZoneId)": [
+"nothrow"
+],
+"hashCode()": [
+"nothrow"
+]
+}
 },
 "java.time.DateTimeException": {
 "kind": "class",
@@ -1161,7 +1200,15 @@
 "getInstance(\"EUR\")",
 "getInstance(\"JPY\")",
 "getInstance(\"XXX\")"
+],
+"accessors": {
+"getter": [
+"const",
+"pure",
+"nothrow",
+"@nogc"
 ]
+}
 },
 "java.util.Date": {
 "kind": "class",
