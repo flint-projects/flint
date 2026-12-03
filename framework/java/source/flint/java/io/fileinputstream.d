@@ -28,6 +28,7 @@
 module flint.java.io.fileinputstream;
 
 import flint.engine.aot.name : CanonicalName;
+import flint.java.io.closeable : Closeable;
 import flint.java.io.file : File;
 
 import flint.java.io.inputstream : InputStream;
@@ -52,6 +53,7 @@ class FileInputStream : InputStream
     private FileDescriptor fd_;
     private string path_;
     private bool closed_;
+    private Closeable channel_;
 
     /++
     Java's `FileInputStream(File file)`: open `file` for reading. Throws `NullPointerException` for a `null` file,
@@ -234,7 +236,31 @@ class FileInputStream : InputStream
                 return;
             closed_ = true;
         }
+        if (auto channel = attachedChannel())
+            channel.close();
         fd_.closeAll(() => fd_.close());
+    }
+
+    /++
+    Flint-internal: the stream's `FileChannel` (the `getChannel` of `flint.java.nio.channels.filechannel`, which
+    `flint:java` can't depend on), created once by `create` and closed with the stream. `closed` says whether the
+    stream was already closed when the channel was made, so the caller closes the new channel at once, as Java does.
+    +/
+    package(flint.java) Closeable channel(scope Closeable delegate() @safe create, out bool closed)
+    {
+        synchronized (this)
+        {
+            if (channel_ is null)
+                channel_ = create();
+            closed = closed_;
+            return channel_;
+        }
+    }
+
+    private Closeable attachedChannel()
+    {
+        synchronized (this)
+            return channel_;
     }
 
     /// The descriptor this stream reads through.

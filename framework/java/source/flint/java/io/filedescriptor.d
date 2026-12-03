@@ -96,13 +96,13 @@ final class FileDescriptor
     }
 
     /// Flint-internal: the native descriptor, -1 once closed (Java's `JavaIOFileDescriptorAccess.get`).
-    package(flint.java.io) int descriptor() const pure nothrow @nogc
+    package(flint.java) int descriptor() const pure nothrow @nogc
     {
         return fd_;
     }
 
     /// Flint-internal: whether writes append (`JavaIOFileDescriptorAccess.getAppend`).
-    package(flint.java.io) bool appending() const pure nothrow @nogc
+    package(flint.java) bool appending() const pure nothrow @nogc
     {
         return append_;
     }
