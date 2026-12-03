@@ -1,0 +1,6 @@
+# index	Locale.getAvailableLocales()	DecimalFormatSymbols.getAvailableLocales() (NumberFormat, DateFormat, DateFormatSymbols and Calendar alike)
+0		
+1	en_US_POSIX	en_US_POSIX
+2	en	en
+3	en_US_#Latn	en_US_#Latn
+4	en_US	en_US

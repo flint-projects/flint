@@ -40,6 +40,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Calendar;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -90,6 +91,9 @@ public class GenLocaleData {
         handleGetObject = ResourceBundle.class.getDeclaredMethod("handleGetObject", String.class);
         handleGetObject.setAccessible(true);
 
+        // Before anything reads them: the sort below reorders the CLDR adapter's own array, from which Java's
+        // available-locale lists are built.
+        availableLists = availableLists();
         Locale[] available = adapter.getAvailableLocales();
         Arrays.sort(available, (a, b) -> a.toLanguageTag().compareTo(b.toLanguageTag()));
 
@@ -170,6 +174,7 @@ public class GenLocaleData {
         if (!base)
             new Partitions(new Category[] {numbers, dates, symbols, currencyNames, localeNames, jreNumbers, jreDates,
                 jreSymbols, jreCurrencyNames, jreLocaleNames}).run(root, checked);
+        write(data.resolve("available.d"), availableModule());
 
         // A java.base-only runtime answers every other locale from root, so its goldens sample the corpus.
         List<String> rows = base ? sampled(corpus) : corpus;
@@ -180,6 +185,7 @@ public class GenLocaleData {
         write(golden.resolve("currencies.tsv"), currenciesGolden(rows));
         write(golden.resolve("dates.tsv"), datesGolden(rows));
         write(golden.resolve("names.tsv"), namesGolden(rows));
+        write(golden.resolve("available.tsv"), availableGolden());
     }
 
     static List<String> sampled(List<String> corpus) {
@@ -1377,6 +1383,72 @@ public class GenLocaleData {
     }
 
     // ---------------------------------------------------------------------------------------------------------
+    // Available locales
+
+    // Locale.getAvailableLocales() (LocaleServiceProviderPool.getAllAvailableLocales) and the format services' pool
+    // list, which every java.text format type and Calendar share: the same locales in another HashSet order.
+    static Locale[][] availableLists;
+
+    static Locale[][] availableLists() {
+        Locale[] all = Locale.getAvailableLocales();
+        Locale[] formats = DecimalFormatSymbols.getAvailableLocales();
+        for (Locale[] other : List.of(NumberFormat.getAvailableLocales(), DateFormat.getAvailableLocales(),
+                DateFormatSymbols.getAvailableLocales(), Calendar.getAvailableLocales()))
+            if (!Arrays.equals(formats, other))
+                throw new IllegalStateException("the format services' available locales differ");
+        if (all.length != formats.length || !new HashSet<>(Arrays.asList(all)).equals(
+                new HashSet<>(Arrays.asList(formats))))
+            throw new IllegalStateException("the format services' available locales are not Locale's");
+        return new Locale[][] {all, formats};
+    }
+
+    // A language tag Locale.forLanguageTag reads back to l: toLanguageTag, or x-lvariant for no_NO_NY (nn-NO).
+    static String availableTag(Locale l) {
+        String tag = l.toLanguageTag();
+        if (!Locale.forLanguageTag(tag).equals(l))
+            tag = l.getLanguage() + "-" + l.getCountry() + "-x-lvariant-" + l.getVariant();
+        if (!Locale.forLanguageTag(tag).equals(l))
+            throw new IllegalStateException("no language tag for " + l);
+        return tag;
+    }
+
+    static String availableModule() {
+        Locale[][] lists = availableLists;
+        StringBuilder b = new StringBuilder(HEADER);
+        b.append("/// Java's available-locale lists (`Locale.getAvailableLocales()` and the format services' pool), in\n")
+            .append("/// Java's array order.\n");
+        b.append("module ").append(PACKAGE).append(".available;\n\n");
+        b.append("import ").append(LAYOUT).append(" : AvailableLocales, joined;\n\n@safe:\n\n");
+        Pool pool = new Pool();
+        List<Integer> refs = new ArrayList<>();
+        Map<Locale, Integer> position = new HashMap<>();
+        for (Locale l : lists[0]) {
+            position.put(l, refs.size());
+            refs.add(pool.ref(availableTag(l)));
+        }
+        List<Integer> order = new ArrayList<>();
+        for (Locale l : lists[1])
+            order.add(position.get(l));
+        b.append("/// The lists.\nimmutable AvailableLocales available = AvailableLocales(tagPool, tagRefs,")
+            .append(" formatOrder);\n\n");
+        pool(b, "tagPool", pool, false);
+        array(b, "uint", "tagRefs", refs, false);
+        array(b, "ushort", "formatOrder", order, false);
+        return b.toString();
+    }
+
+    // index, then Locale.toString() of that element of Locale.getAvailableLocales() and of the format services' list.
+    static String availableGolden() {
+        Locale[][] lists = availableLists;
+        StringBuilder b = new StringBuilder("# index\tLocale.getAvailableLocales()\tDecimalFormatSymbols"
+            + ".getAvailableLocales() (NumberFormat, DateFormat, DateFormatSymbols and Calendar alike)\n");
+        for (int i = 0; i < lists[0].length; i++)
+            b.append(i).append('\t').append(esc(lists[0][i].toString())).append('\t')
+                .append(esc(lists[1][i].toString())).append('\n');
+        return b.toString();
+    }
+
+    // ---------------------------------------------------------------------------------------------------------
     // Oracle goldens
 
     static final String[] SYNTHETIC = {"", "xx", "en-XX", "fr-US", "fr-CA", "de-CH-1996", "zh-TW", "zh-HK", "zh-SG",
@@ -1551,7 +1623,9 @@ public class GenLocaleData {
     }
 
     static final String[] PROBE_DISPLAY = {"en", "en-US", "fr-CA", "zh-Hant-TW", "sr-Latn-RS", "de-CH-1996", "xx-YY",
-        "nb", "und-419", "es-419", "en-US-POSIX", "ja-JP-u-ca-japanese", "en-Qaaa"};
+        "nb", "und-419", "es-419", "en-US-POSIX", "ja-JP-u-ca-japanese", "en-Qaaa", "en-u-cu-eur", "en-u-cu-xyz",
+        "en-GB-u-rg-uszzzz", "en-u-rg-zzzz", "de-u-co-phonebk-ka-shifted", "en-u-attr-ca-gregory", "en-u-ca",
+        "@ja_JP_JP", "sl-rozaj-biske", "und-u-ca-japanese", "und-Latn", "@__POSIX", "fr-x-private"};
 
     // For the display tags whose name bundle is root or English, for each probe locale: getDisplayName, getDisplayLanguage, getDisplayScript,
     // getDisplayCountry and getDisplayVariant in the display locale.
