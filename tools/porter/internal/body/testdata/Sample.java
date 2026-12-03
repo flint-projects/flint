@@ -105,4 +105,6 @@ public class Sample {
     static void parkIt(Object blocker) { LockSupport.park(blocker); }
 
     void parkU(long nanos) { U.park(false, nanos + 1); }
+
+    void setCount(int count) { this.count = count + this.count; }
 }

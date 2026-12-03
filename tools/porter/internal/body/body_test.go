@@ -428,6 +428,13 @@ func TestNullIntoAnObjectFieldIsAnyInit(t *testing.T) {
 	}
 }
 
+func TestAFieldHiddenByAParameterKeepsThis(t *testing.T) {
+	r, err := translate(t, "setCount", Member{Params: ints1("count"), Returns: TVoid})
+	if err != nil || strings.Join(r.Lines, "\n") != "this.count = count + this.count;" {
+		t.Fatalf("%v %v", r, err)
+	}
+}
+
 func TestOracleSkipsNullStringsAndRecordsR26Once(t *testing.T) {
 	for _, v := range Samples(TString) {
 		if v == "null" {
