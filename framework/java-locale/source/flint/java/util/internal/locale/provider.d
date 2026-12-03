@@ -31,8 +31,8 @@ when the chain reaches a bundle Java has and the store omits, instead of answeri
 module flint.java.util.internal.locale.provider;
 
 import flint.conc.slot : ProcessSlot;
-import flint.java.util.internal.locale.data.layout : AvailableLocales, BundleIndex, BundleStore, LocaleTables, TagSet,
-    rootBundle;
+import flint.java.util.internal.locale.data.layout : AvailableLocales, BundleIndex, BundleStore,
+    LocaleTables, TagSet, rootBundle;
 
 @safe:
 
@@ -380,20 +380,13 @@ bool formatAdapterIsCompat(scope const LocaleId locale) nothrow @nogc
     return baseAdapterIsCompat(locale);
 }
 
-/// Java's available-locale lists (`LocaleServiceProviderPool`).
-enum AvailableList : ubyte
-{
-    all, /// `Locale.getAvailableLocales()`: every locale service's locales.
-    /// `DecimalFormatSymbols`, `NumberFormat`, `DateFormat`, `DateFormatSymbols` and `Calendar.getAvailableLocales()`.
-    formatServices,
-}
-
-/// One available-locale list of the active data set, in Java's array order: language tags that
-/// `Locale.forLanguageTag` reads back to Java's locales.
+/// Java's available locales in the active data set, as language tags that `Locale.forLanguageTag` reads back to
+/// them: `Locale.getAvailableLocales()`, which the format services' pool (`DecimalFormatSymbols`, `NumberFormat`,
+/// `DateFormat`, `DateFormatSymbols`, `Calendar`) also returns. Java's array order comes from hash sets and varies
+/// between runs; this list is sorted by language tag.
 struct LocaleTagList
 {
     private immutable(AvailableLocales)* data;
-    private bool formatOrder;
 
     /// The number of locales.
     size_t length() const pure nothrow @nogc
@@ -405,18 +398,18 @@ struct LocaleTagList
     string opIndex(size_t index) const pure nothrow @nogc
     in (index < length)
     {
-        return pooled(data.tagPool, data.tags[formatOrder ? data.formatOrder[index] : index]);
+        return pooled(data.tagPool, data.tags[index]);
     }
 }
 
-/// The `which` list of the active data set: java.base's (root and English) until the application registers the
+/// The available locales of the active data set: java.base's (root and English) until the application registers the
 /// complete set (D-JDK-12).
-LocaleTagList availableLocaleTags(AvailableList which) nothrow @nogc
+LocaleTagList availableLocaleTags() nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.available;
 
     const set = activeTables();
-    return LocaleTagList(set && set.available ? set.available : &base.available, which == AvailableList.formatServices);
+    return LocaleTagList(set && set.available ? set.available : &base.available);
 }
 
 /++
@@ -1566,7 +1559,6 @@ unittest
     assert(formatAdapterIsCompat(LocaleId(null, "Latn")));
     assert(decimalFormatSymbolsData(LocaleId(null, "Latn"), null)[10] == "\uFFFD");
     // Java's available locales without jdk.localedata: root, en, en_US, en_US_POSIX and en_US_#Latn.
-    const all = availableLocaleTags(AvailableList.all);
-    assert(all.length == 5 && all[0] == "und");
-    assert(availableLocaleTags(AvailableList.formatServices)[4] == "en-US");
+    const all = availableLocaleTags();
+    assert(all.length == 5 && all[0] == "en" && all[4] == "und");
 }

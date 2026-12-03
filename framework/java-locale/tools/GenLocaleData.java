@@ -91,9 +91,9 @@ public class GenLocaleData {
         handleGetObject = ResourceBundle.class.getDeclaredMethod("handleGetObject", String.class);
         handleGetObject.setAccessible(true);
 
-        // Before anything reads them: the sort below reorders the CLDR adapter's own array, from which Java's
-        // available-locale lists are built.
-        availableLists = availableLists();
+        // Before anything reads them: the sort below reorders the CLDR adapter's own array, from which Java builds
+        // its available-locale lists.
+        availableLocales = availableLocales();
         Locale[] available = adapter.getAvailableLocales();
         Arrays.sort(available, (a, b) -> a.toLanguageTag().compareTo(b.toLanguageTag()));
 
@@ -1457,20 +1457,20 @@ public class GenLocaleData {
     // Available locales
 
     // Locale.getAvailableLocales() (LocaleServiceProviderPool.getAllAvailableLocales) and the format services' pool
-    // list, which every java.text format type and Calendar share: the same locales in another HashSet order.
-    static Locale[][] availableLists;
+    // list, which every java.text format type and Calendar share, hold the same locales. Java's array order comes
+    // from hash sets and varies between runs, so the tables keep them sorted by language tag.
+    static Locale[] availableLocales;
 
-    static Locale[][] availableLists() {
+    static Locale[] availableLocales() {
         Locale[] all = Locale.getAvailableLocales();
-        Locale[] formats = DecimalFormatSymbols.getAvailableLocales();
-        for (Locale[] other : List.of(NumberFormat.getAvailableLocales(), DateFormat.getAvailableLocales(),
-                DateFormatSymbols.getAvailableLocales(), Calendar.getAvailableLocales()))
-            if (!Arrays.equals(formats, other))
-                throw new IllegalStateException("the format services' available locales differ");
-        if (all.length != formats.length || !new HashSet<>(Arrays.asList(all)).equals(
-                new HashSet<>(Arrays.asList(formats))))
-            throw new IllegalStateException("the format services' available locales are not Locale's");
-        return new Locale[][] {all, formats};
+        Set<Locale> set = new HashSet<>(Arrays.asList(all));
+        for (Locale[] other : List.of(DecimalFormatSymbols.getAvailableLocales(), NumberFormat.getAvailableLocales(),
+                DateFormat.getAvailableLocales(), DateFormatSymbols.getAvailableLocales(), Calendar.getAvailableLocales()))
+            if (other.length != all.length || !set.equals(new HashSet<>(Arrays.asList(other))))
+                throw new IllegalStateException("the format services' available locales are not Locale's");
+        Locale[] sorted = all.clone();
+        Arrays.sort(sorted, (a, b) -> availableTag(a).compareTo(availableTag(b)));
+        return sorted;
     }
 
     // A language tag Locale.forLanguageTag reads back to l: toLanguageTag, or x-lvariant for no_NO_NY (nn-NO).
@@ -1484,38 +1484,31 @@ public class GenLocaleData {
     }
 
     static String availableModule() {
-        Locale[][] lists = availableLists;
         StringBuilder b = new StringBuilder(HEADER);
-        b.append("/// Java's available-locale lists (`Locale.getAvailableLocales()` and the format services' pool), in\n")
-            .append("/// Java's array order.\n");
+        b.append("/// Java's available locales (`Locale.getAvailableLocales()` and the format services' pool), sorted by\n")
+            .append("/// language tag.\n");
         b.append("module ").append(PACKAGE).append(".available;\n\n");
         b.append("import ").append(LAYOUT).append(" : AvailableLocales, joined;\n\n@safe:\n\n");
         Pool pool = new Pool();
         List<Integer> refs = new ArrayList<>();
-        Map<Locale, Integer> position = new HashMap<>();
-        for (Locale l : lists[0]) {
-            position.put(l, refs.size());
+        for (Locale l : availableLocales)
             refs.add(pool.ref(availableTag(l)));
-        }
-        List<Integer> order = new ArrayList<>();
-        for (Locale l : lists[1])
-            order.add(position.get(l));
-        b.append("/// The lists.\nimmutable AvailableLocales available = AvailableLocales(tagPool, tagRefs,")
-            .append(" formatOrder);\n\n");
+        b.append("/// The locales.\nimmutable AvailableLocales available = AvailableLocales(tagPool, tagRefs);\n\n");
         pool(b, "tagPool", pool, false);
         array(b, "uint", "tagRefs", refs, false);
-        array(b, "ushort", "formatOrder", order, false);
         return b.toString();
     }
 
-    // index, then Locale.toString() of that element of Locale.getAvailableLocales() and of the format services' list.
+    // Each available locale's Locale.toString(), sorted (Java's order is unspecified and varies between runs).
     static String availableGolden() {
-        Locale[][] lists = availableLists;
-        StringBuilder b = new StringBuilder("# index\tLocale.getAvailableLocales()\tDecimalFormatSymbols"
-            + ".getAvailableLocales() (NumberFormat, DateFormat, DateFormatSymbols and Calendar alike)\n");
-        for (int i = 0; i < lists[0].length; i++)
-            b.append(i).append('\t').append(esc(lists[0][i].toString())).append('\t')
-                .append(esc(lists[1][i].toString())).append('\n');
+        StringBuilder b = new StringBuilder("# Locale.toString() of each of Locale.getAvailableLocales(), which "
+            + "DecimalFormatSymbols, NumberFormat, DateFormat, DateFormatSymbols and Calendar.getAvailableLocales() "
+            + "also return, sorted\n");
+        TreeSet<String> names = new TreeSet<>();
+        for (Locale l : availableLocales)
+            names.add(l.toString());
+        for (String name : names)
+            b.append(name.isEmpty() ? "\\N" : esc(name)).append('\n');
         return b.toString();
     }
 

@@ -71,16 +71,15 @@ struct TagSet
 }
 
 /++
-Java's available-locale lists: `Locale.getAvailableLocales()` (`LocaleServiceProviderPool.getAllAvailableLocales`)
-and the format services' pool list (`DecimalFormatSymbols`, `NumberFormat`, `DateFormat`, `DateFormatSymbols` and
-`Calendar.getAvailableLocales()`), which holds the same locales in another order. Both keep Java's array order (a
-`HashSet`'s, fixed for a runtime). Each locale is a language tag `Locale.forLanguageTag` reads back to it.
+Java's available locales: `Locale.getAvailableLocales()` (`LocaleServiceProviderPool.getAllAvailableLocales`), which
+the format services' pool (`DecimalFormatSymbols`, `NumberFormat`, `DateFormat`, `DateFormatSymbols` and
+`Calendar.getAvailableLocales()`) also returns. Java's array order comes from hash sets and varies between runs;
+the tables keep them sorted by language tag. Each locale is a language tag `Locale.forLanguageTag` reads back to it.
 +/
 struct AvailableLocales
 {
     string tagPool; ///
-    immutable(uint)[] tags; /// String references, in `Locale.getAvailableLocales()` order.
-    immutable(ushort)[] formatOrder; /// The format services' list, as indexes into `tags`.
+    immutable(uint)[] tags; /// String references, sorted.
 }
 
 /// One data set: its index, the CLDR and COMPAT stores of each category, the adapters' tag sets and the
