@@ -1,5 +1,20 @@
 {
   "source": "closure/piped-reader-read.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.interruptedioexception",
+    "flint.java.io.ioexception",
+    "flint.java.io.reader",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.internal.threadcontrol",
+    "flint.java.lang.internal.threadlifecycle",
+    "flint.java.lang.interruptedexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.thread",
+    "flint.java.nativethreadidentity",
+    "flint.java.nativethreadlifecycle"
+  ],
   "data": []
 }
