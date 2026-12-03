@@ -1,9 +1,10 @@
 /++
 The process's exit hooks: Java's `Runtime.addShutdownHook` registry and the order in which a normal exit runs it.
-The hooks run once, on a normal exit: when `main` returns (this module's destructor, after druntime has joined every
-non-daemon thread) or through `exitAfterHooks` (Java's `Runtime.exit`). Every hook's `start` runs first, then every
-hook's `finish`, so Java's hook threads all start before any is joined. Then the daemon threads are settled
-(`flint.conc.threadexit`) and the process ends without waiting for them.
+The hooks run once, on a normal exit: when `main` returns (`flint.conc.threadexit`'s exit handler on glibc, this
+module's destructor elsewhere, after every non-daemon thread has ended) or through `exitAfterHooks` (Java's
+`Runtime.exit`). Every hook's `start` runs first, then every hook's `finish`, so Java's hook threads all start before
+any is joined. Then the daemon threads are settled (`flint.conc.threadexit`) and the process ends without waiting for
+them.
 
 Registration closes when the hooks begin: `addExitHook` and `removeExitHook` answer `closed` from then on. A second
 caller of `runExitHooks` while the hooks run parks for good, as Java's `exit` blocks during shutdown; `halt`
@@ -121,16 +122,31 @@ void runExitHooks() nothrow
     atomicStore(phase, cast(uint) Phase.done);
 }
 
-/// Java's `Runtime.exit`: run the hooks, settle the daemon threads, then leave the process with `status` through C
-/// `exit`.
+/// Java's `Runtime.exit`: run the hooks, then leave the process with `status` through C `exit`, whose handler
+/// (`flint.conc.threadexit`) flushes the C streams and ends the process at once (`_exit` with `status`) when a daemon
+/// thread is still running.
 noreturn exitAfterHooks(int status) nothrow
 {
-    import flint.conc.threadexit : settleThreads;
+    import flint.conc.threadexit : markExplicitExit, settleThreads;
     import flint.os.runtime : exitProcess;
 
+    markExplicitExit();
     runExitHooks();
-    settleThreads();
+    version (CRuntime_Glibc)
+    {
+    }
+    else
+        cast(void) settleThreads();
     exitProcess(status);
+}
+
+// The exit handler in flint.conc.threadexit runs the hooks when main returns; this module's destructor runs them where
+// that handler is missing.
+shared static this() nothrow @nogc
+{
+    import flint.conc.threadexit : installExitRunner;
+
+    installExitRunner(&runExitHooks);
 }
 
 shared static ~this() nothrow

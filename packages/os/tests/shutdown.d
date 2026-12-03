@@ -170,3 +170,80 @@ version (Posix)
         assert(seen[0 .. length] == "sf");
     }
 }
+
+version (CRuntime_Glibc)
+{
+    // Exit scenarios in a child (this test binary with FLINT_SHUTDOWN_SCENARIO set): a hook that writes "hook", a
+    // daemon thread that never stops running, then main's return (status 1: the tester reports a failure) or an
+    // explicit exit with status 9.
+    private __gshared const(char)* scenario;
+    private shared uint spins;
+
+    shared static this() @system
+    {
+        import core.runtime : Runtime;
+        import core.stdc.stdlib : getenv;
+
+        scenario = getenv("FLINT_SHUTDOWN_SCENARIO");
+        if (scenario !is null)
+            Runtime.extendedModuleUnitTester = &runScenario;
+    }
+
+    private final class PrintHook
+    {
+        void start() @trusted nothrow
+        {
+            import core.stdc.stdio : printf;
+
+            printf("hook\n");
+        }
+    }
+
+    private void spin() @safe nothrow
+    {
+        import core.atomic : atomicOp;
+
+        for (;;)
+            atomicOp!"+="(spins, 1u);
+    }
+
+    private imported!"core.runtime".UnitTestResult runScenario() @system
+    {
+        import core.atomic : atomicLoad;
+        import core.runtime : UnitTestResult;
+        import core.stdc.string : strcmp;
+        import flint.conc.threadexit : startDaemonThread;
+        import flint.os.shutdown : exitAfterHooks;
+
+        auto hook = new PrintHook;
+        addExitHook(hook, ExitHook(&hook.start, null));
+        cast(void) startDaemonThread(() @safe nothrow => spin());
+        while (atomicLoad(spins) == 0)
+        {
+        }
+        if (strcmp(scenario, "explicit") == 0)
+            exitAfterHooks(9);
+        return UnitTestResult(1, 0, false, false);
+    }
+
+    private int runChild(string name, out string output) @system
+    {
+        import std.file : thisExePath;
+        import std.process : execute;
+
+        auto child = execute([thisExePath], ["FLINT_SHUTDOWN_SCENARIO": name]);
+        output = child.output;
+        return child.status;
+    }
+
+    @("exit hooks run, then a busy daemon thread makes the process leave with main's status or exit's")
+    @system unittest
+    {
+        foreach (_; 0 .. 20)
+        {
+            string output;
+            assert(runChild("return", output) == 1 && output == "hook\n", output);
+            assert(runChild("explicit", output) == 9 && output == "hook\n", output);
+        }
+    }
+}

@@ -1,23 +1,25 @@
 /++
-Process exit and the daemon threads nobody joins. druntime's termination (module destructors, the final collection,
-then the collector's destruction, which unmaps the heap) must not overlap a thread that is inside druntime's
-per-thread start-up or teardown, or that still runs D code: such a thread crashes, as background workers did before
-`flint.conc.Background` joined them.
+Process exit and the daemon threads nobody joins, with Java's semantics: the process never waits for a daemon thread.
+druntime's termination (module destructors, the final collection, then the collector's destruction, which unmaps the
+heap) must not overlap a thread that is inside druntime's per-thread start-up or teardown, or that still runs D code:
+such a thread crashes, as background workers did before `flint.conc.Background` joined them.
 
 A daemon thread (`startDaemonThread`) counts as running except while it waits in a wait that brackets itself with
 `beginDaemonWait` and `endDaemonWait`, and it brackets its start-up and teardown with transitions. `settleThreads`
-marks the process as exiting, refuses new transitions and waits, for a bounded time, until no transition is in flight
-and no daemon thread runs. From then on a daemon thread whose wait ends, or that reaches its teardown, parks in
-`parkUntilExit` instead of touching the runtime again; the process ends around it, as Java's does around its daemon
-threads. This module's destructor settles on a normal return from `main`, after druntime joined every non-daemon
-thread; an explicit exit (`flint.os.shutdown`) settles before it leaves.
+marks the process as exiting and refuses new transitions; from then on a daemon thread whose wait ends, or that
+reaches its teardown, parks for good instead of touching the runtime again.
 
-Limit: a daemon thread still running D code outside such a wait when the bound passes (one second by default) is not
-stopped, and may crash once druntime destroys the collector.
+On glibc this module holds druntime's termination (one more `rt_init`) and takes over the exit in an `on_exit`
+handler, which knows the exit status. When `main` returns: join the user threads, run the shutdown hooks
+(`installExitRunner`, `flint.os.shutdown`), flush the C streams, then settle. If every daemon thread is parked in a
+Flint wait and none is starting or ending, druntime terminates normally (`rt_term`) and `exit` goes on; otherwise the
+process leaves at once with `_exit` and the program's own status, so a busy daemon thread can never crash it. An
+explicit exit (`markExplicitExit`, Java's `Runtime.exit`) skips the join and druntime's termination, as before. Where
+`on_exit` is missing, this module's destructor settles on a normal return from `main` instead, without the `_exit`.
 +/
 module flint.conc.threadexit;
 
-import core.atomic : atomicLoad, atomicOp, cas;
+import core.atomic : atomicLoad, atomicOp, atomicStore, cas;
 import flint.arena : Error;
 
 @safe:
@@ -31,6 +33,22 @@ private shared uint runningDaemons;
 private shared uint forever;
 // Whether the calling thread is a daemon thread `startDaemonThread` started.
 private bool daemonThread;
+// The shutdown hooks' runner (flint.os.shutdown) and whether the exit is an explicit one.
+private shared void function() @safe nothrow exitRunner;
+private shared bool explicitExit;
+
+/// Install the function the exit handler runs before it settles: `flint.os.shutdown`'s hook runner.
+void installExitRunner(void function() @safe nothrow runner) nothrow @nogc
+{
+    atomicStore(exitRunner, runner);
+}
+
+/// Record that the process leaves through an explicit exit (Java's `Runtime.exit`): the exit handler neither joins
+/// the user threads nor runs druntime's termination.
+void markExplicitExit() nothrow @nogc
+{
+    atomicStore(explicitExit, true);
+}
 
 /// Start `entry` on a new daemon thread: druntime never waits for it at exit, and it never overlaps the exit (see
 /// the module comment). Returns once the thread is registered with druntime and has begun `entry`; fails once the
@@ -91,15 +109,22 @@ void leaveTransition() nothrow @nogc
     atomicOp!"-="(transitions, 1u);
 }
 
+/// Whether no daemon thread runs and none is starting or ending: the state in which an exit shuts down normally.
+bool daemonThreadsIdle() nothrow @nogc
+{
+    return (atomicLoad(transitions) & ~exitingBit) == 0 && atomicLoad(runningDaemons) == 0;
+}
+
 /// Whether `settleThreads` has begun: the process is exiting and only its exit path should keep running.
 bool processExiting() nothrow @nogc
 {
     return (atomicLoad(transitions) & exitingBit) != 0;
 }
 
-/// Mark the process as exiting and wait, at most `timeoutNanos`, until no transition is in flight and no daemon
-/// thread runs. Idempotent; returns whether both hold.
-bool settleThreads(long timeoutNanos = 1_000_000_000) nothrow @nogc
+/// Mark the process as exiting and wait, at most `timeoutNanos` (by default 1 ms: only the moment a daemon thread
+/// needs to see the mark after a wait), until no transition is in flight and no daemon thread runs. Idempotent;
+/// returns whether both hold.
+bool settleThreads(long timeoutNanos = 1_000_000) nothrow @nogc
 {
     import flint.conc.park : park;
     import flint.conc.parklock : monotonicNow;
@@ -108,12 +133,12 @@ bool settleThreads(long timeoutNanos = 1_000_000_000) nothrow @nogc
     const started = monotonicNow();
     for (;;)
     {
-        if (atomicLoad(transitions) == exitingBit && atomicLoad(runningDaemons) == 0)
+        if (daemonThreadsIdle())
             return true;
         const left = timeoutNanos - (monotonicNow() - started);
         if (left <= 0)
             return false;
-        park(forever, 0, left < 1_000_000 ? left : 1_000_000);
+        park(forever, 0, left < 100_000 ? left : 100_000);
     }
 }
 
@@ -144,9 +169,40 @@ package(flint.conc) void markDaemonThread() nothrow @nogc
     daemonThread = true;
 }
 
+shared static this() nothrow
+{
+    version (CRuntime_Glibc)
+    {
+        import flint.conc.sys.daemon : holdTermination;
+
+        cast(void) holdTermination(&atExit);
+    }
+}
+
 shared static ~this() nothrow @nogc
 {
     cast(void) settleThreads();
+}
+
+version (CRuntime_Glibc)
+{
+    // The on_exit handler (see the module comment).
+    private void atExit(int status) nothrow
+    {
+        import flint.conc.sys.daemon : finishTermination, flushStreams, joinUserThreads, leaveNow, onMainThread;
+
+        const normal = !atomicLoad(explicitExit) && onMainThread();
+        if (normal)
+            joinUserThreads();
+        auto runner = atomicLoad(exitRunner);
+        if (runner !is null)
+            runner();
+        flushStreams();
+        if (!settleThreads())
+            leaveNow(status);
+        if (normal)
+            finishTermination();
+    }
 }
 
 @("threadexit: transitions count in and out while the process runs; waits do nothing off daemon threads")
