@@ -18,6 +18,7 @@ gives the units attributed with and without errors per job.
 
 import argparse
 import collections
+import hashlib
 import json
 import os
 import re
@@ -57,8 +58,9 @@ def list_sources(args):
     return rows
 
 
-def jdk_jobs(rows, cache, scratch):
-    """One job per (module, package): the package's every source file, patched into its module."""
+def jdk_packages(rows, cache):
+    """The (module, package) groups of the listed OpenJDK sources, each with every source file of the package:
+    (release, module, package path) -> [(file, recorded path)]."""
     packages = collections.OrderedDict()
     for project, _tag, _package, _type, path in rows:
         if project != 'openjdk':
@@ -68,7 +70,7 @@ def jdk_jobs(rows, cache, scratch):
         if not m:
             continue
         packages.setdefault((m['release'], m['module'], m['path']), None)
-    jobs = []
+    out = collections.OrderedDict()
     for (release, module, pkg_path) in sorted(packages):
         files = []
         for platform in PLATFORM_ROOTS:
@@ -78,6 +80,14 @@ def jdk_jobs(rows, cache, scratch):
             for name in sorted(os.listdir(d)):
                 if name.endswith('.java') and name not in ('package-info.java', 'module-info.java'):
                     files.append((os.path.join(d, name), f'{release}/src/{module}/{platform}/classes/{pkg_path}/{name}'))
+        out[(release, module, pkg_path)] = files
+    return out
+
+
+def jdk_jobs(rows, cache, scratch):
+    """One job per (module, package): the package's every source file, patched into its module."""
+    jobs = []
+    for (_release, module, pkg_path), files in jdk_packages(rows, cache).items():
         name = module + '/' + pkg_path.replace('/', '.')
         patch = os.path.join(scratch, 'patch', module, pkg_path.replace('/', '.'))
         target = os.path.join(patch, pkg_path)
@@ -242,26 +252,60 @@ def build_plugin(jdk):
     return os.path.join(out, 'jtree.jar')
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--out', required=True, help='the jtree directory')
-    ap.add_argument('--cache', default=CACHE)
-    ap.add_argument('--jdk', default=JDK)
-    ap.add_argument('--helper', default=HELPER)
-    ap.add_argument('--porter', help='flint-porter binary (default .flint/bin/flint-porter)')
-    ap.add_argument('--sources', help='a --list-sources output to use instead of running the porter')
-    ap.add_argument('--project', action='append', help='only these projects (openjdk, spring-framework, ...)')
-    ap.add_argument('--threads', type=int, default=8)
-    ap.add_argument('--summary', help='write the run summary (flint.jtree-run/1) here')
-    args = ap.parse_args(argv)
-    cache = os.path.realpath(args.cache)
-    args.cache = cache
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def jdk_digest(rows, cache, jdk):
+    """The cache key of an OpenJDK corpus run: every compiled source, the plugin's sources and the pinned JDK."""
+    h = hashlib.sha256(b'flint.jtree/1 openjdk corpus\n')
+    for files in jdk_packages(rows, cache).values():
+        for src, recorded in files:
+            h.update(f'{recorded} {sha256_file(src)}\n'.encode())
+    plugin = os.path.join(ROOT, 'tools', 'porter', 'javac-plugin')
+    for dirpath, dirnames, names in os.walk(plugin):
+        dirnames[:] = sorted(d for d in dirnames if d != 'testdata')
+        for name in sorted(names):
+            path = os.path.join(dirpath, name)
+            h.update(f'{os.path.relpath(path, plugin)} {sha256_file(path)}\n'.encode())
+    h.update(f"jtree_corpus.py {sha256_file(os.path.abspath(__file__))}\n".encode())
+    for name in ('release', os.path.join('lib', 'modules')):
+        h.update(f'{name} {sha256_file(os.path.join(jdk, name))}\n'.encode())
+    return h.hexdigest()
+
+
+def cached_jdk(cache_root, cache=CACHE, jdk=JDK, sources=None, porter_path=None, helper=HELPER, threads=8):
+    """The OpenJDK corpus's jtree directory under cache_root/<digest>, built once per digest (the porter gate's
+    input): the same sources, plugin and JDK always give the same directory and the same bytes. Other digests'
+    directories are removed. Returns the directory, or raises RuntimeError."""
+    cache = os.path.realpath(cache)
+    args = argparse.Namespace(cache=cache, sources=sources, porter=porter_path, helper=helper)
     rows = list_sources(args)
-    jar = build_plugin(args.jdk)
-    projects = set(args.project or [])
-    os.makedirs(args.out, exist_ok=True)
+    digest = jdk_digest(rows, cache, jdk)
+    out = os.path.join(cache_root, digest)
+    if os.path.exists(os.path.join(out, '.complete')):
+        return out
+    shutil.rmtree(out, ignore_errors=True)
+    status = run(rows, cache, jdk, {'openjdk'}, out, threads, None, quiet=True)
+    if status != 0:
+        raise RuntimeError(f'the javac plugin failed on the OpenJDK corpus (status {status})')
+    with open(os.path.join(out, '.complete'), 'w', encoding='utf-8') as f:
+        f.write(digest + '\n')
+    for other in os.listdir(cache_root):
+        if other != digest and len(other) == 64:
+            shutil.rmtree(os.path.join(cache_root, other), ignore_errors=True)
+    return out
+
+
+def run(rows, cache, jdk, projects, out, threads, summary, quiet=False):
+    jar = build_plugin(jdk)
+    os.makedirs(out, exist_ok=True)
     # hard links need the scratch directory on the cache's file system; the output's parent usually is
-    scratch = tempfile.mkdtemp(prefix='flint-jtree-', dir=os.path.dirname(os.path.abspath(args.out)))
+    scratch = tempfile.mkdtemp(prefix='flint-jtree-', dir=os.path.dirname(os.path.abspath(out)))
     try:
         jobs = []
         if not projects or 'openjdk' in projects:
@@ -271,26 +315,53 @@ def main(argv=None):
         jobs_file = os.path.join(scratch, 'jobs.txt')
         with open(jobs_file, 'w', encoding='utf-8') as f:
             f.write('\n\n'.join(jobs) + '\n')
-        summary = args.summary or os.path.join(scratch, 'summary.json')
-        cmd = [os.path.join(args.jdk, 'bin', 'java'), '-Xss16m', '-Xmx16g', '-cp', jar, 'flint.jtree.Main',
-               '--out', args.out, '--root', cache, '--threads', str(args.threads), '--summary', summary, jobs_file]
-        status = subprocess.run(cmd).returncode
+        summary = summary or os.path.join(scratch, 'summary.json')
+        cmd = [os.path.join(jdk, 'bin', 'java'), '-Xss16m', '-Xmx16g', '-cp', jar, 'flint.jtree.Main',
+               '--out', out, '--root', cache, '--threads', str(threads), '--summary', summary, jobs_file]
+        status = subprocess.run(cmd, stdout=subprocess.DEVNULL if quiet else None).returncode
         if status == 0:
-            report = coverage(jobs_file, args.out)
+            report = coverage(jobs_file, out)
             with open(summary, encoding='utf-8') as f:
                 s = json.load(f)
             s['coverage'] = report
             with open(summary, 'w', encoding='utf-8') as f:
                 json.dump(s, f, indent=1, sort_keys=True)
                 f.write('\n')
-            for job, c in report['projects'].items():
-                print(f"{job}: {c['clean']} clean, {c['errors']} with errors, {c['missing']} not written "
-                      f"of {c['units']}")
-            t = report['total']
-            print(f"total: {t['clean']} clean, {t['errors']} with errors, {t['missing']} not written of {t['units']}")
+            if not quiet:
+                for job, c in report['projects'].items():
+                    print(f"{job}: {c['clean']} clean, {c['errors']} with errors, {c['missing']} not written "
+                          f"of {c['units']}")
+                t = report['total']
+                print(f"total: {t['clean']} clean, {t['errors']} with errors, {t['missing']} not written "
+                      f"of {t['units']}")
         return status
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out', help='the jtree directory')
+    ap.add_argument('--cache', default=CACHE)
+    ap.add_argument('--jdk', default=JDK)
+    ap.add_argument('--helper', default=HELPER)
+    ap.add_argument('--porter', help='flint-porter binary (default .flint/bin/flint-porter)')
+    ap.add_argument('--sources', help='a --list-sources output to use instead of running the porter')
+    ap.add_argument('--project', action='append', help='only these projects (openjdk, spring-framework, ...)')
+    ap.add_argument('--threads', type=int, default=8)
+    ap.add_argument('--summary', help='write the run summary (flint.jtree-run/1) here')
+    ap.add_argument('--cached', metavar='ROOT', help='OpenJDK only: reuse or build ROOT/<digest> of the sources, '
+                    'plugin and JDK, and print that directory (the porter gate does this)')
+    args = ap.parse_args(argv)
+    if args.cached:
+        print(cached_jdk(args.cached, args.cache, args.jdk, args.sources, args.porter, args.helper, args.threads))
+        return 0
+    if not args.out:
+        ap.error('--out is required without --cached')
+    cache = os.path.realpath(args.cache)
+    args.cache = cache
+    rows = list_sources(args)
+    return run(rows, cache, args.jdk, set(args.project or []), args.out, args.threads, args.summary)
 
 
 if __name__ == '__main__':

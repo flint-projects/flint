@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 )
 
@@ -415,3 +416,64 @@ var primitive = map[string]bool{"boolean": true, "byte": true, "short": true, "c
 
 // Primitive reports whether a schema type is a primitive type.
 func Primitive(t string) bool { return primitive[t] }
+
+var qualifiedRe = regexp.MustCompile(`[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+`)
+
+// DeclaredNames maps every spelling a unit's declarations could write a type with (its simple name, and each
+// partly qualified suffix: Entry, Map.Entry) to the qualified type javac resolved, from the declared types, their
+// supertypes and their members' signatures. A spelling two different types share maps to "" (ambiguous).
+func DeclaredNames(u *Unit) map[string]string {
+	out := map[string]string{}
+	add := func(t string) {
+		for _, q := range qualifiedRe.FindAllString(t, -1) {
+			parts := strings.Split(q, ".")
+			for i := len(parts) - 1; i >= 1; i-- {
+				key := strings.Join(parts[i:], ".")
+				if prev, ok := out[key]; ok && prev != q {
+					out[key] = ""
+				} else if !ok {
+					out[key] = q
+				}
+			}
+		}
+	}
+	var walk func(ns []*Node)
+	walk = func(ns []*Node) {
+		for _, n := range ns {
+			switch {
+			case n.IsClass():
+				if n.Nesting == "anonymous" || n.Nesting == "local" {
+					continue
+				}
+				add(n.Name)
+				add(n.Super)
+				for _, i := range n.Interfaces {
+					add(i)
+				}
+				for _, tp := range n.TypeParams {
+					for _, b := range tp.Bounds {
+						add(b)
+					}
+				}
+				walk(n.Members)
+			case n.K == "method" || n.K == "ctor":
+				add(n.Ret)
+				for _, p := range n.Params {
+					add(p.T)
+				}
+				for _, t := range n.Throws {
+					add(t)
+				}
+				for _, tp := range n.TypeParams {
+					for _, b := range tp.Bounds {
+						add(b)
+					}
+				}
+			case n.K == "field" || n.K == "enum_constant":
+				add(n.T)
+			}
+		}
+	}
+	walk(u.Types)
+	return out
+}

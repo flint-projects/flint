@@ -19,6 +19,7 @@ import (
 
 // accessNeed is one forwarder: the protected member of owner a body calls.
 type accessNeed struct {
+	element string // the protected member's element id
 	class   string // the private subclass: "<Owner>Access"
 	owner   string // the owner's D type as the module spells it
 	name    string // the member's D name
@@ -57,7 +58,7 @@ func (e *typeEnv) protectedAccess(owner string, m Member, c *body.Callee) *acces
 	e.ctx.scope.Used = saved.clone()
 	defer func() { e.ctx.scope.Used = saved }()
 	spelled, name, imported := NestedRef(e.u, owner, row)
-	need := &accessNeed{class: strings.ReplaceAll(spelled, ".", "") + "Access", owner: spelled,
+	need := &accessNeed{element: c.Element, class: strings.ReplaceAll(spelled, ".", "") + "Access", owner: spelled,
 		name: lastPart(c.D), static: c.Static, returns: "void"}
 	if c.Returns.Kind != body.Void {
 		d, err := e.D(c.Returns)

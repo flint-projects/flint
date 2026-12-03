@@ -235,3 +235,21 @@ func TestPluginReproducesGolden(t *testing.T) {
 		t.Fatal("the plugin's output differs from the golden Sample.java.jtree.json; rerun it and review the diff")
 	}
 }
+
+func TestDeclaredNames(t *testing.T) {
+	u, _ := golden(t)
+	names := DeclaredNames(u)
+	for in, want := range map[string]string{"List": "java.util.List", "Base": "sample.Base",
+		"Comparable": "java.lang.Comparable", "Sample": "sample.Sample", "Integer": "java.lang.Integer"} {
+		if got := names[in]; got != want {
+			t.Errorf("DeclaredNames[%q] = %q, want %q", in, got, want)
+		}
+	}
+	// a spelling two declared types share is ambiguous
+	amb := DeclaredNames(&Unit{Types: []*Node{{K: "class", Name: "p.A", Members: []*Node{
+		{K: "field", Name: "x", T: "java.security.Certificate"},
+		{K: "field", Name: "y", T: "java.security.cert.Certificate"}}}}})
+	if q, ok := amb["Certificate"]; !ok || q != "" {
+		t.Errorf("ambiguous Certificate = %q, %v", q, ok)
+	}
+}

@@ -47,6 +47,8 @@ type Gate struct {
 	P                    *Porter
 	Locator              *Locator
 	Log                  func(string)
+	// Jtree, when set, is shared by every regeneration (B34 and the signature types javac resolves).
+	Jtree *JtreeStore
 
 	blockedMu   sync.Mutex
 	Blocked     map[string]string
@@ -60,7 +62,10 @@ type Gate struct {
 
 // GateOptions are `flint-porter gate`'s options (porter_gate.py's).
 type GateOptions struct {
-	Flint, Helper, Cache, Report, Keep  string
+	Flint, Helper, Cache, Report, Keep string
+	// Jtree is the OpenJDK corpus's typed trees (tools/porter/jtree_corpus.py --cached): committed regions
+	// regenerate with --jtree --typed, as the pipeline emits them.
+	Jtree                               string
 	Jobs, TestJobs                      int
 	NoTests, DigestsOnly, WriteBaseline bool
 	Seed                                bool
@@ -970,14 +975,14 @@ func GateMain(args []string, root string, stdout, stderr io.Writer) (status int)
 	usage := func(msg string) int {
 		fmt.Fprintln(stderr, "usage: flint-porter gate [--flint F] [--helper H] [--cache C] [--jobs N] [--test-jobs N] "+
 			"[--no-tests] [--only TYPE]... [--digests-only] [--write-baseline [--seed]] [--keep DIR] [--report JSON] "+
-			"[--result-cache DIR | --no-result-cache] [--cache-max-mb N]")
+			"[--result-cache DIR | --no-result-cache] [--cache-max-mb N] [--jtree DIR]")
 		fmt.Fprintln(stderr, "flint-porter gate: error: "+msg)
 		return 2
 	}
 	for i := 0; i < len(args); i++ {
 		name, value, inline := strings.Cut(args[i], "=")
 		takes := map[string]*string{"--flint": &opts.Flint, "--helper": &opts.Helper, "--cache": &opts.Cache,
-			"--keep": &opts.Keep, "--report": &opts.Report, "--result-cache": &opts.ResultCache}
+			"--keep": &opts.Keep, "--report": &opts.Report, "--result-cache": &opts.ResultCache, "--jtree": &opts.Jtree}
 		ints := map[string]*int{"--jobs": &opts.Jobs, "--test-jobs": &opts.TestJobs, "--cache-max-mb": &opts.CacheMaxMB}
 		if ptr, ok := takes[name]; ok || ints[name] != nil || name == "--only" {
 			if !inline {
@@ -1062,6 +1067,10 @@ func GateMain(args []string, root string, stdout, stderr io.Writer) (status int)
 		Tests: !opts.NoTests, Repo: repo, U: u, P: p,
 		Locator: &Locator{Repo: repo, Scratch: filepath.Join(scratch, "locate"), Cache: cache},
 		Blocked: map[string]string{}, Log: func(m string) { fmt.Fprintln(stderr, m) }, Results: cache}
+	if opts.Jtree != "" {
+		g.Jtree = NewJtreeStore(abs(opts.Jtree), abs(opts.Cache))
+		g.Jtree.Typed = true
+	}
 	report, failures := g.Run(opts, scratch)
 	if cache != nil && !opts.DigestsOnly {
 		kept, err := cache.Prune()

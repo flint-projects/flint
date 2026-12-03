@@ -930,6 +930,7 @@ func (t *translator) call(n *Node) expr {
 	}
 	t.stmt.effects = true
 	if c.Access != "" {
+		t.accessed[c.Element] = true
 		return expr{text: c.Access + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
 	}
 	return expr{text: c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
@@ -1116,6 +1117,7 @@ func (t *translator) referenceCall(object *Node, name string, n *Node) expr {
 	}
 	t.stmt.effects = true
 	if c.Access != "" {
+		t.accessed[c.Element] = true
 		return expr{text: c.Access + "(" + strings.Join(append([]string{recv.text}, texts...), ", ") + ")",
 			t: c.Returns, atom: true}
 	}
@@ -1472,6 +1474,7 @@ func (t *translator) chainedCall(object *Node, name string, n *Node) expr {
 	}
 	t.stmt.effects = true
 	if c.Access != "" {
+		t.accessed[c.Element] = true
 		return expr{text: c.Access + "(" + strings.Join(append([]string{local}, texts...), ", ") + ")",
 			t: c.Returns, atom: true}
 	}

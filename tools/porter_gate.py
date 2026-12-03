@@ -1034,10 +1034,36 @@ def main(argv=None):
         return legacy_main([a for a in argv if a != '--legacy-python'])
     try:
         build_porter()
+        if not any(a == '--jtree' or a.startswith('--jtree=') for a in argv):
+            argv += ['--jtree', jtree_trees(argv)]
     except EnvironmentProblem as problem:
         print('PORTER GATE ERROR:', problem, file=sys.stderr)
         return 2
     return subprocess.run([str(PORTER), 'gate', *argv], cwd=ROOT, check=False).returncode
+
+
+def jtree_trees(argv):
+    """The OpenJDK corpus's typed trees (ADR-037, flint.jtree/1), built by the pinned javac once per digest of the
+    sources, the plugin and the JDK under .flint/cache/jtree: committed regions regenerate with them."""
+    sys.path.insert(0, str(ROOT / 'tools' / 'porter'))
+    import jtree_corpus
+    cache = ROOT / '.flint' / 'cache' / 'api'
+    helper = ROOT / '.flint' / 'port-spring' / 'flint-port-spring'
+    for i, a in enumerate(argv):
+        if a == '--cache' and i + 1 < len(argv):
+            cache = Path(argv[i + 1])
+        elif a.startswith('--cache='):
+            cache = Path(a.split('=', 1)[1])
+        elif a == '--helper' and i + 1 < len(argv):
+            helper = Path(argv[i + 1])
+    jdk = Path(os.path.realpath(cache)) / 'temurin-jdk-21.0.13+9'
+    if not (jdk / 'bin' / 'javac').is_file():
+        raise EnvironmentProblem(f'the pinned Temurin javac is missing: {jdk} (flint api fetch)')
+    try:
+        return jtree_corpus.cached_jdk(str(ROOT / '.flint' / 'cache' / 'jtree'), str(cache), str(jdk),
+                                       porter_path=str(PORTER), helper=str(helper))
+    except (RuntimeError, subprocess.CalledProcessError) as problem:
+        raise EnvironmentProblem(f'typed trees: {problem}') from problem
 
 
 def legacy_main(argv=None):
