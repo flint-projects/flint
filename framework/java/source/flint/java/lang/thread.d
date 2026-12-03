@@ -71,6 +71,9 @@ package(flint.java) final class ThreadState
     private ulong lastToken;
     private ulong activeToken;
     private InterruptSink sink;
+    // `java.util.concurrent.locks`' per-thread park state (its permit and Java's `parkBlocker`), attached on
+    // first use. Erased, so this package depends on neither flint:conc nor the locks package.
+    private Object parking_;
 
     this()
     {
@@ -121,6 +124,18 @@ package(flint.java) final class ThreadState
         activeToken = ++lastToken;
         sink = candidate;
         return activeToken;
+    }
+
+    /// The logical thread's park state, attaching `candidate` if none is attached yet; null when none is attached
+    /// and `candidate` is null.
+    package(flint.java) Object attachParking(Object candidate) nothrow @nogc
+    {
+        gate.lock_nothrow();
+        scope (exit)
+            gate.unlock_nothrow();
+        if (parking_ is null)
+            parking_ = candidate;
+        return parking_;
     }
 
     /// Retire the wait named by `token`; a stale or empty token changes nothing.
