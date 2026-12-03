@@ -733,6 +733,55 @@
         "failed": "IOException: fileErrorText(error), or \"madvise failed\""
       },
       "note": "madvise(MADV_WILLNEED), then one read per page, as MappedMemoryUtils.load."
+    },
+    "java.lang.ApplicationShutdownHooks#add(Thread)": {
+      "d": "flint.os.shutdown.addExitHook",
+      "module": "flint.os.shutdown",
+      "args": "key: the hook Thread ($1); ExitHook(start: Thread.start, finish: join ignoring interrupts)",
+      "throws": {
+        "closed": "IllegalStateException \"Shutdown in progress\"",
+        "duplicate": "IllegalArgumentException \"Hook previously registered\""
+      },
+      "note": "Runtime.addShutdownHook checks null and isAlive (\"Hook already running\") first. Documentation row: Runtime.addShutdownHook is a hand port."
+    },
+    "java.lang.ApplicationShutdownHooks#remove(Thread)": {
+      "d": "flint.os.shutdown.removeExitHook",
+      "module": "flint.os.shutdown",
+      "args": "key: the hook Thread ($1)",
+      "throws": {
+        "closed": "IllegalStateException \"Shutdown in progress\""
+      },
+      "note": "done is true, absent false. Documentation row: Runtime.removeShutdownHook is a hand port."
+    },
+    "java.lang.Shutdown#exit(int)": {
+      "d": "flint.os.shutdown.exitAfterHooks",
+      "module": "flint.os.shutdown",
+      "args": "status ($1)",
+      "throws": {},
+      "note": "Runs the hooks once, settles the daemon threads (flint.conc.threadexit), then C exit; a second caller while the hooks run parks for good. A normal return from main runs the hooks from flint.os.shutdown's module destructor. Documentation row: Runtime.exit is a hand port."
+    },
+    "java.lang.ProcessImpl#forkAndExec(int,byte[],byte[],byte[],int,byte[],int,byte[],int[],boolean)": {
+      "d": "flint.os.spawn.spawnChild",
+      "module": "flint.os.spawn",
+      "args": "SpawnRequest: command (prog and argBlock), environment (envBlock; inheritEnvironment when ProcessBuilder.environment was never asked for), directory (dir), streams and descriptors (fds: -1 pipe, 0/1/2 inherit, else a descriptor the parent opened), errorToOutput (redirectErrorStream); out ChildProcess",
+      "throws": {
+        "failed": "IOException \"Exec failed, error: N (strerror) \" (errorText), wrapped by ProcessBuilder.start as \"Cannot run program ...\""
+      },
+      "note": "posix_spawnp, no jspawnhelper: PATH from this process, descriptors from 3 up closed (glibc), empty signal mask, SIGPIPE default. Documentation row: ProcessBuilder.start is a hand port."
+    },
+    "java.lang.ProcessHandleImpl#waitForProcessExit0(long,boolean)": {
+      "d": "flint.os.spawn.ChildProcess.waitFor",
+      "module": "flint.os.spawn",
+      "args": "receiver: the ChildProcess for pid ($1); timeout nanoseconds (long.max: none); then exitValue",
+      "throws": {},
+      "note": "Reaps once (whichever thread asks first), on a pidfd where Linux has one; Java's exit value is the code or 0x80 + the signal. Documentation row: ProcessImpl.waitFor is a hand port."
+    },
+    "java.lang.ProcessHandleImpl#destroy0(long,long,boolean)": {
+      "d": "flint.os.spawn.ChildProcess.terminate",
+      "module": "flint.os.spawn",
+      "args": "receiver: the ChildProcess for pid ($1); force ($3)",
+      "throws": {},
+      "note": "SIGTERM or SIGKILL through the pidfd, nothing once reaped (no pid reuse). Documentation row: ProcessImpl.destroy is a hand port."
     }
   }
 }
