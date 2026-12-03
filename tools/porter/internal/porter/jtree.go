@@ -65,6 +65,30 @@ type jtreeFile struct {
 	unit   *jtree.Unit
 	tokens []jtree.Token
 	err    error
+	names  map[string]string // simple or partly qualified type name -> javac's qualified name ("" when ambiguous)
+}
+
+// Resolve is javac's reading of a type name written in typeID's source: the qualified type the unit's declarations
+// name with that simple (or partly qualified) spelling. known is false without a clean typed tree or when the unit
+// never names it, or names two types with that spelling; the caller keeps its own lookup then.
+func (s *JtreeStore) Resolve(u *Universe, typeID, text string) (string, bool) {
+	if s == nil {
+		return "", false
+	}
+	entry, ok := u.Types[typeID]
+	if !ok {
+		return "", false
+	}
+	path, _, err := u.Source(entry.Project, entry.Tag, typeID)
+	if err != nil || path == "" {
+		return "", false
+	}
+	f := s.file(path)
+	if f.err != nil || !f.unit.Clean() {
+		return "", false
+	}
+	q := f.names[strings.TrimSpace(text)]
+	return q, q != ""
 }
 
 // NewJtreeStore reads units under dir for sources under cache.
@@ -96,6 +120,7 @@ func (s *JtreeStore) file(source string) *jtreeFile {
 			return
 		}
 		f.tokens = jtree.Lex(src, 0, 1<<62)
+		f.names = jtree.DeclaredNames(f.unit)
 	})
 	return f
 }
