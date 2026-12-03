@@ -6,7 +6,8 @@
 /// Entries use the bundle store layout of flint.java.util.internal.locale.data.layout.
 module flint.java.util.internal.locale.data.lang.el;
 
-import flint.java.util.internal.locale.data.layout : BundleIndex, BundleStore, LocaleTables, TagSet, joined;
+import flint.java.util.internal.locale.data.layout : AvailableLocales, BundleIndex, BundleStore,
+    LocaleTables, TagSet, joined;
 import root = flint.java.util.internal.locale.data.lang.root;
 
 @safe:
@@ -15,7 +16,8 @@ import root = flint.java.util.internal.locale.data.lang.root;
 immutable LocaleTables tables = LocaleTables(&index, &numbers, &dates, &currencySymbols, &currencyNames,
         &localeNames, &compatNumbers, &compatDates, &compatCurrencySymbols,
         &compatCurrencyNames, &compatLocaleNames,
-        &cldrTags, &compatFormatTags, &compatCurrencyTags, &compatLocaleNameTags, languages[]);
+        &cldrTags, &compatFormatTags, &compatCurrencyTags, &compatLocaleNameTags, languages[],
+        &available, &compatCollation, &compatCollationTags, collationTexts[]);
 
 private immutable string[1] languages = ["el",];
 
@@ -369,6 +371,58 @@ private immutable BundleStore compatLocaleNames = BundleStore(true, compatLocale
         compatLocaleNamesValuePool, compatLocaleNamesValueRefs, compatLocaleNamesSelfStarts,
         compatLocaleNamesSelfKeys, null);
 
+private immutable ushort[1] compatCollationBundleLocales = [2,];
+
+private immutable ushort[1] compatCollationBundleParents = [65_535,];
+
+private immutable uint[2] compatCollationBundleStarts = [0, 1,];
+
+private immutable ushort[0] compatCollationOmittedLocales = [];
+
+private immutable string compatCollationKeyPool = joined(["Rule"]);
+
+private immutable uint[1] compatCollationKeyRefs = [4,];
+
+private immutable ushort[1] compatCollationEntryKeys = [0,];
+
+private immutable uint[1] compatCollationEntryValues = [1,];
+
+private immutable string compatCollationValuePool = joined(["1"]);
+
+private immutable uint[1] compatCollationValueRefs = [1,];
+
+private immutable uint[0] compatCollationSelfStarts = [];
+
+private immutable ushort[0] compatCollationSelfKeys = [];
+
+private immutable BundleStore compatCollation = BundleStore(true, compatCollationBundleLocales,
+        compatCollationBundleParents, compatCollationBundleStarts,
+        compatCollationOmittedLocales, compatCollationKeyPool, compatCollationKeyRefs,
+        compatCollationEntryKeys,
+        compatCollationEntryValues,
+        compatCollationValuePool, compatCollationValueRefs,
+        compatCollationSelfStarts, compatCollationSelfKeys, &root.compatCollation);
+
+private immutable AvailableLocales available = AvailableLocales(availableTagPool, availableTags);
+
+private immutable string availableTagPool = joined(["elel-CYel-GRel-Grek-GRel-POLYTON"]);
+
+private immutable uint[5] availableTags = [2, 517, 1797, 3082, 5642,];
+
+private immutable string[2] collationTexts = [collationText0, collationText1];
+
+private immutable string collationText0 = joined([""]);
+
+private immutable string collationText1 = joined(
+        [
+    "& ͡ = · = ϳ & µ < ʹ < ͵ < ͺ < ; < ΄ < ΅ & Z < α , Α ; ά , Ά < β , Β ; ϐ < γ , ",
+    "Γ < δ , Δ < ε , Ε ; έ , Έ < ζ , Ζ < η , Η ; ή , Ή < θ , Θ ; ϑ < ι , Ι ; ί , ",
+    "Ί ; ϊ , Ϊ ; ΐ < κ , Κ ; ϰ < λ , Λ < μ , Μ < ν , Ν < ξ , Ξ < ο , Ο ; ό , Ό < ",
+    "π , Π ; ϖ < ρ , Ρ ; ϱ < σ , ς , Σ ; ϲ < τ , Τ < υ , Υ ; ύ , Ύ ; ϋ , Ϋ = ϔ ; ",
+    "ΰ ; ϒ ; ϓ < φ , Φ ; ϕ < χ , Χ < ψ , Ψ < ω , Ω ; ώ , Ώ , Ϛ , Ϝ , Ϟ , Ϡ < ϣ , ",
+    "Ϣ < ϥ , Ϥ < ϧ , Ϧ < ϩ , Ϩ < ϫ , Ϫ < ϭ , Ϭ < ϯ , Ϯ & μ = µ "
+]);
+
 private immutable TagSet cldrTags = TagSet(cldrTagsPool, cldrTagsRefs);
 
 private immutable string cldrTagsPool = joined(["elel-CYel-GRel-Grek-GRel-POLYTON"]);
@@ -392,3 +446,9 @@ private immutable TagSet compatLocaleNameTags = TagSet(compatLocaleNameTagsPool,
 private immutable string compatLocaleNameTagsPool = joined(["elel-CY"]);
 
 private immutable uint[3] compatLocaleNameTagsRefs = [0, 2, 517,];
+
+private immutable TagSet compatCollationTags = TagSet(compatCollationTagsPool, compatCollationTagsRefs);
+
+private immutable string compatCollationTagsPool = joined(["el"]);
+
+private immutable uint[2] compatCollationTagsRefs = [0, 2,];

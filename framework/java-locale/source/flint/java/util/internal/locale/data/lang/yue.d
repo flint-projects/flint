@@ -6,7 +6,8 @@
 /// Entries use the bundle store layout of flint.java.util.internal.locale.data.layout.
 module flint.java.util.internal.locale.data.lang.yue;
 
-import flint.java.util.internal.locale.data.layout : BundleIndex, BundleStore, LocaleTables, TagSet, joined;
+import flint.java.util.internal.locale.data.layout : AvailableLocales, BundleIndex, BundleStore,
+    LocaleTables, TagSet, joined;
 import root = flint.java.util.internal.locale.data.lang.root;
 
 @safe:
@@ -14,8 +15,9 @@ import root = flint.java.util.internal.locale.data.lang.root;
 /// The partition's tables.
 immutable LocaleTables tables = LocaleTables(&index, &numbers, &dates, &currencySymbols,
         &currencyNames, &localeNames, &root.empty, &root.empty,
-        &root.compatCurrencySymbolsRoot, &root.empty, &root.empty, &cldrTags,
-        &compatFormatTags, &compatCurrencyTags, &compatLocaleNameTags, languages[]);
+        &root.compatCurrencySymbolsRoot, &root.empty, &root.empty, &cldrTags, &compatFormatTags,
+        &compatCurrencyTags, &compatLocaleNameTags, languages[], &available,
+        &root.compatCollationRoot, &compatCollationTags, collationTexts[]);
 
 private immutable string[1] languages = ["yue",];
 
@@ -211,6 +213,18 @@ private immutable BundleStore localeNames = BundleStore(false, localeNamesBundle
         localeNamesKeyRefs, localeNamesEntryKeys, localeNamesEntryValues,
         localeNamesValuePool, localeNamesValueRefs, localeNamesSelfStarts, localeNamesSelfKeys, null);
 
+private immutable AvailableLocales available = AvailableLocales(availableTagPool, availableTags);
+
+private immutable string availableTagPool = joined([
+    "yueyue-CNyue-HKyue-Hansyue-Hans-CNyue-Hantyue-Hant-HK"
+]);
+
+private immutable uint[7] availableTags = [3, 774, 2310, 3848, 5899, 8712, 10_763,];
+
+private immutable string[1] collationTexts = [collationText0];
+
+private immutable string collationText0 = joined([""]);
+
 private immutable TagSet cldrTags = TagSet(cldrTagsPool, cldrTagsRefs);
 
 private immutable string cldrTagsPool = joined([
@@ -236,3 +250,9 @@ private immutable TagSet compatLocaleNameTags = TagSet(compatLocaleNameTagsPool,
 private immutable string compatLocaleNameTagsPool = joined([""]);
 
 private immutable uint[1] compatLocaleNameTagsRefs = [0,];
+
+private immutable TagSet compatCollationTags = TagSet(compatCollationTagsPool, compatCollationTagsRefs);
+
+private immutable string compatCollationTagsPool = joined([""]);
+
+private immutable uint[1] compatCollationTagsRefs = [0,];

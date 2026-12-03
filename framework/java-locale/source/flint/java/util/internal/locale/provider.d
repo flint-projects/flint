@@ -402,14 +402,15 @@ struct LocaleTagList
     }
 }
 
-/// The available locales of the active data set: java.base's (root and English) until the application registers the
-/// complete set (D-JDK-12).
+/// The available locales of the registered data: java.base's (root and English) until the application registers
+/// some (D-JDK-12); the complete set's; or with language partitions, java.base's and the partitions' locales, as one
+/// set sorted by language tag.
 LocaleTagList availableLocaleTags() nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.available;
 
-    const set = activeTables();
-    return LocaleTagList(set && set.available ? set.available : &base.available);
+    auto handle = registered.get();
+    return LocaleTagList(handle && handle.available ? handle.available : &base.available);
 }
 
 /++
@@ -474,15 +475,17 @@ private struct Registration
     immutable(LocaleResolver)* resolver;
 }
 
-/// The handle the registration functions publish: the registered sets, in registration order. Never changed once
-/// published.
+/// The handle the registration functions publish: the registered sets, in registration order, and the
+/// available-locale lists they give. Never changed once published.
 private final class TablesHandle
 {
     immutable(Registration)[] sets;
+    immutable(AvailableLocales)* available; // null: java.base's
 
-    this(immutable(Registration)[] sets) pure nothrow @nogc
+    this(immutable(Registration)[] sets, immutable(AvailableLocales)* available) pure nothrow @nogc
     {
         this.sets = sets;
+        this.available = available;
     }
 }
 
@@ -492,16 +495,16 @@ private shared ProcessSlot!TablesHandle registered;
 /// composition root, before any locale-sensitive work.
 void registerLocaleTables(immutable(LocaleTables)* tables, immutable(LocaleResolver)* resolver = null) nothrow
 {
-    registered.set(tables is null || resolver is null ? null : new TablesHandle([
-        immutable Registration(tables, resolver)
-    ]));
+    registered.set(tables is null || resolver is null
+            ? null : new TablesHandle([immutable Registration(tables, resolver)], tables.available));
 }
 
 /++
 Add a language partition (`LocaleTables.languages` set) to the engine's data, read by the complete resolver: from
 then on the locales of its languages answer from it, and every other locale as before. A registered set that
 answers for every locale (the complete set) already covers it, so the call then changes nothing; registering a
-partition twice is one registration. Call it from the composition root, before any locale-sensitive work.
+partition twice is one registration. The available locales become java.base's and the registered partitions'
+locales, as one set sorted by language tag. Call it from the composition root, before any locale-sensitive work.
 +/
 void registerLocalePartition(immutable(LocaleTables)* partition) nothrow
 in (partition !is null && partition.languages.length)
@@ -517,10 +520,56 @@ in (partition !is null && partition.languages.length)
                     return;
             sets = current.sets;
         }
-        if (registered.compareAndSet(current,
-                new TablesHandle(sets ~ immutable Registration(partition, &completeResolver))))
+        sets ~= immutable Registration(partition, &completeResolver);
+        if (registered.compareAndSet(current, new TablesHandle(sets, joinedAvailable(sets))))
             return;
     }
+}
+
+/// java.base's available locales and those of the language partitions `sets`, as one set sorted by language tag,
+/// whatever the registration order: each list is sorted and no locale is in two of them, so each step takes the
+/// least tag after the previous one.
+private immutable(AvailableLocales)* joinedAvailable(scope immutable(Registration)[] sets) pure nothrow
+{
+    import base = flint.java.util.internal.locale.data.base.available;
+
+    string pool;
+    immutable(uint)[] tags;
+    string last;
+    while (true)
+    {
+        string next;
+        void consider(immutable(AvailableLocales)* list)
+        {
+            size_t low;
+            size_t high = list.tags.length;
+            while (low < high)
+            {
+                const middle = (low + high) / 2;
+                if (pooled(list.tagPool, list.tags[middle]) <= last)
+                    low = middle + 1;
+                else
+                    high = middle;
+            }
+            if (low < list.tags.length)
+            {
+                const tag = pooled(list.tagPool, list.tags[low]);
+                if (next is null || tag < next)
+                    next = tag;
+            }
+        }
+
+        consider(&base.available);
+        foreach (entry; sets)
+            if (entry.set.available !is null)
+                consider(entry.set.available);
+        if (next is null)
+            break;
+        tags ~= cast(uint)(pool.length << 8 | next.length);
+        pool ~= next;
+        last = next;
+    }
+    return new immutable AvailableLocales(pool, tags);
 }
 
 /// The first registered data set (the complete set, or the first language partition registered), or null for the

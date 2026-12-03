@@ -6,7 +6,8 @@
 /// Entries use the bundle store layout of flint.java.util.internal.locale.data.layout.
 module flint.java.util.internal.locale.data.lang.ff;
 
-import flint.java.util.internal.locale.data.layout : BundleIndex, BundleStore, LocaleTables, TagSet, joined;
+import flint.java.util.internal.locale.data.layout : AvailableLocales, BundleIndex, BundleStore,
+    LocaleTables, TagSet, joined;
 import root = flint.java.util.internal.locale.data.lang.root;
 
 @safe:
@@ -14,8 +15,9 @@ import root = flint.java.util.internal.locale.data.lang.root;
 /// The partition's tables.
 immutable LocaleTables tables = LocaleTables(&index, &numbers, &dates, &currencySymbols,
         &currencyNames, &localeNames, &root.empty, &root.empty, &root.compatCurrencySymbolsRoot,
-        &root.compatCurrencyNamesRoot, &root.compatLocaleNamesRoot, &cldrTags,
-        &compatFormatTags, &compatCurrencyTags, &compatLocaleNameTags, languages[]);
+        &root.compatCurrencyNamesRoot, &root.compatLocaleNamesRoot, &cldrTags, &compatFormatTags,
+        &compatCurrencyTags, &compatLocaleNameTags, languages[], &available,
+        &root.compatCollationRoot, &compatCollationTags, collationTexts[]);
 
 private immutable string[1] languages = ["ff",];
 
@@ -302,6 +304,25 @@ private immutable BundleStore localeNames = BundleStore(false, localeNamesBundle
         localeNamesKeyRefs, localeNamesEntryKeys, localeNamesEntryValues, localeNamesValuePool,
         localeNamesValueRefs, localeNamesSelfStarts, localeNamesSelfKeys, &root.localeNames);
 
+private immutable AvailableLocales available = AvailableLocales(availableTagPool, availableTags);
+
+private immutable string availableTagPool = joined(
+        [
+    "ffff-Adlmff-Adlm-BFff-Adlm-CMff-Adlm-GHff-Adlm-GMff-Adlm-GNff-Adlm-GWff-Adlm-LRff-Adlm-MRff-Adlm",
+    "-NEff-Adlm-NGff-Adlm-SLff-Adlm-SNff-GNff-Latnff-Latn-BFff-Latn-CMff-Latn-GHff-Latn-GMff-Latn-GNf",
+    "f-Latn-GWff-Latn-LRff-Latn-MRff-Latn-NEff-Latn-NGff-Latn-SLff-Latn-SNff-SN"
+]);
+
+private immutable uint[29] availableTags = [
+    2, 519, 2314, 4874, 7434, 9994, 12_554, 15_114, 17_674, 20_234, 22_794, 25_354, 27_914, 30_474,
+    33_029, 34_311, 36_106, 38_666, 41_226, 43_786, 46_346, 48_906, 51_466, 54_026, 56_586,
+    59_146, 61_706, 64_266, 66_821,
+];
+
+private immutable string[1] collationTexts = [collationText0];
+
+private immutable string collationText0 = joined([""]);
+
 private immutable TagSet cldrTags = TagSet(cldrTagsPool, cldrTagsRefs);
 
 private immutable string cldrTagsPool = joined(
@@ -334,3 +355,9 @@ private immutable TagSet compatLocaleNameTags = TagSet(compatLocaleNameTagsPool,
 private immutable string compatLocaleNameTagsPool = joined([""]);
 
 private immutable uint[1] compatLocaleNameTagsRefs = [0,];
+
+private immutable TagSet compatCollationTags = TagSet(compatCollationTagsPool, compatCollationTagsRefs);
+
+private immutable string compatCollationTagsPool = joined([""]);
+
+private immutable uint[1] compatCollationTagsRefs = [0,];

@@ -6,7 +6,8 @@
 /// Entries use the bundle store layout of flint.java.util.internal.locale.data.layout.
 module flint.java.util.internal.locale.data.lang.en;
 
-import flint.java.util.internal.locale.data.layout : BundleIndex, BundleStore, LocaleTables, TagSet, joined;
+import flint.java.util.internal.locale.data.layout : AvailableLocales, BundleIndex, BundleStore,
+    LocaleTables, TagSet, joined;
 import root = flint.java.util.internal.locale.data.lang.root;
 
 @safe:
@@ -15,7 +16,8 @@ import root = flint.java.util.internal.locale.data.lang.root;
 immutable LocaleTables tables = LocaleTables(&index, &numbers, &dates, &currencySymbols, &currencyNames,
         &localeNames, &compatNumbers, &compatDates, &compatCurrencySymbols,
         &compatCurrencyNames, &compatLocaleNames,
-        &cldrTags, &compatFormatTags, &compatCurrencyTags, &compatLocaleNameTags, languages[]);
+        &cldrTags, &compatFormatTags, &compatCurrencyTags, &compatLocaleNameTags, languages[],
+        &available, &compatCollation, &compatCollationTags, collationTexts[]);
 
 private immutable string[2] languages = ["en", "hi",];
 
@@ -1760,6 +1762,78 @@ private immutable BundleStore compatLocaleNames = BundleStore(true, compatLocale
         compatLocaleNamesValuePool,
         compatLocaleNamesValueRefs, compatLocaleNamesSelfStarts, compatLocaleNamesSelfKeys, &root.compatLocaleNames);
 
+private immutable ushort[1] compatCollationBundleLocales = [97,];
+
+private immutable ushort[1] compatCollationBundleParents = [65_535,];
+
+private immutable uint[2] compatCollationBundleStarts = [0, 1,];
+
+private immutable ushort[0] compatCollationOmittedLocales = [];
+
+private immutable string compatCollationKeyPool = joined(["Rule"]);
+
+private immutable uint[1] compatCollationKeyRefs = [4,];
+
+private immutable ushort[1] compatCollationEntryKeys = [0,];
+
+private immutable uint[1] compatCollationEntryValues = [1,];
+
+private immutable string compatCollationValuePool = joined(["1"]);
+
+private immutable uint[1] compatCollationValueRefs = [1,];
+
+private immutable uint[0] compatCollationSelfStarts = [];
+
+private immutable ushort[0] compatCollationSelfKeys = [];
+
+private immutable BundleStore compatCollation = BundleStore(true, compatCollationBundleLocales,
+        compatCollationBundleParents, compatCollationBundleStarts,
+        compatCollationOmittedLocales, compatCollationKeyPool, compatCollationKeyRefs,
+        compatCollationEntryKeys,
+        compatCollationEntryValues,
+        compatCollationValuePool, compatCollationValueRefs,
+        compatCollationSelfStarts, compatCollationSelfKeys, &root.compatCollation);
+
+private immutable AvailableLocales available = AvailableLocales(availableTagPool, availableTags);
+
+private immutable string availableTagPool = joined(
+        [
+    "en-001en-150en-AEen-AGen-AIen-ASen-ATen-AUen-BBen-BEen-BIen-BMen-BSen-BWen-BZen-CAen-CCen-CHen-C",
+    "Ken-CMen-CXen-CYen-DEen-DGen-DKen-DMen-ERen-FIen-FJen-FKen-FMen-GBen-GDen-GGen-GHen-GIen-GMen-GU",
+    "en-GYen-HKen-IEen-ILen-IMen-INen-IOen-JEen-JMen-KEen-KIen-KNen-KYen-LCen-LRen-LSen-MGen-MHen-MOe",
+    "n-MPen-MSen-MTen-MUen-MVen-MWen-MYen-NAen-NFen-NGen-NLen-NRen-NUen-NZen-PGen-PHen-PKen-PNen-PRen",
+    "-PWen-RWen-SBen-SCen-SDen-SEen-SGen-SHen-SIen-SLen-SSen-SXen-SZen-TCen-TKen-TOen-TTen-TVen-TZen-",
+    "UGen-UMen-VCen-VGen-VIen-VUen-WSen-ZAen-ZMen-ZWhihi-Deva-INhi-INhi-Latnhi-Latn-IN"
+]);
+
+private immutable uint[110] availableTags = [
+    6, 1542, 3077, 4357, 5637, 6917, 8197, 9477, 10_757, 12_037, 13_317, 14_597, 15_877, 17_157,
+    18_437, 19_717, 20_997, 22_277, 23_557, 24_837, 26_117, 27_397, 28_677, 29_957, 31_237,
+    32_517, 33_797, 35_077, 36_357, 37_637, 38_917, 40_197, 41_477, 42_757, 44_037, 45_317, 46_597,
+    47_877, 49_157, 50_437, 51_717, 52_997, 54_277, 55_557, 56_837, 58_117, 59_397, 60_677,
+    61_957, 63_237, 64_517, 65_797, 67_077, 68_357, 69_637, 70_917, 72_197, 73_477, 74_757, 76_037,
+    77_317, 78_597, 79_877, 81_157, 82_437, 83_717, 84_997, 86_277, 87_557, 88_837, 90_117,
+    91_397, 92_677, 93_957, 95_237, 96_517, 97_797, 99_077, 100_357, 101_637, 102_917, 104_197,
+    105_477, 106_757, 108_037, 109_317, 110_597, 111_877, 113_157, 114_437, 115_717, 116_997,
+    118_277, 119_557, 120_837, 122_117, 123_397, 124_677, 125_957, 127_237, 128_517, 129_797,
+    131_077, 132_357, 133_637, 134_914, 135_434, 137_989, 139_271, 141_066,
+];
+
+private immutable string[2] collationTexts = [collationText0, collationText1];
+
+private immutable string collationText0 = joined([""]);
+
+private immutable string collationText1 = joined(
+        [
+    "< ँ < ं < ः < अ< आ < इ < ई < उ< ऊ < ऋ < ॠ < ऎ< ए < ऌ < ॡ < ऐ< ",
+    "ऍ < ऒ < ओ < औ< ऑ < क < क़ < ख< ख़ < ग < ग़ < घ< ङ < च < छ < ज< ज़ ",
+    "< झ < ञ < ट< ठ < ड < ड़ < ढ< ढ़ < ण < त < थ< द < ध < न < ऩ< प < ",
+    "फ < फ़ < ब< भ < म < य < य़< र < ऱ < ल < ळ< ऴ < व < श < ष< स < ह ",
+    "< ा < ि< ी < ु < ू < ृ< ॄ < ॆ < े < ै< ॅ < ॊ < ो < ौ< ॉ < ् < ",
+    "़ < ऽ< ॐ < ॑ < ॒ < ॓< ॔ < ॢ < ॣ < ।< ॥ < ० < १ < २< ३ < ४ < ५ ",
+    "< ६< ७ < ८ < ९ < ॰"
+]);
+
 private immutable TagSet cldrTags = TagSet(cldrTagsPool, cldrTagsRefs);
 
 private immutable string cldrTagsPool = joined(
@@ -1810,3 +1884,9 @@ private immutable TagSet compatLocaleNameTags = TagSet(compatLocaleNameTagsPool,
 private immutable string compatLocaleNameTagsPool = joined(["enen-MTen-PHen-SGhi"]);
 
 private immutable uint[6] compatLocaleNameTagsRefs = [0, 2, 517, 1797, 3077, 4354,];
+
+private immutable TagSet compatCollationTags = TagSet(compatCollationTagsPool, compatCollationTagsRefs);
+
+private immutable string compatCollationTagsPool = joined(["hi"]);
+
+private immutable uint[2] compatCollationTagsRefs = [0, 2,];
