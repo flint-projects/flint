@@ -1,0 +1,16 @@
+{
+"schema":"flint.port-oracle/1",
+"java":"temurin-jdk-21.0.13+9",
+"type":"javax.net.ssl.SSLEngine",
+"bodies":{
+"javax.net.ssl.SSLEngine#getApplicationProtocol()":{"source":"9be92ea2b70d7d8b7405bd6f31c46e92dbe2e182087ec5e07a7a33d2d9d85b9f","cases":[
+{"args":[],"throws":"java.lang.UnsupportedOperationException"}
+]},
+"javax.net.ssl.SSLEngine#getHandshakeApplicationProtocol()":{"source":"9be92ea2b70d7d8b7405bd6f31c46e92dbe2e182087ec5e07a7a33d2d9d85b9f","cases":[
+{"args":[],"throws":"java.lang.UnsupportedOperationException"}
+]},
+"javax.net.ssl.SSLEngine#getHandshakeSession()":{"source":"9be92ea2b70d7d8b7405bd6f31c46e92dbe2e182087ec5e07a7a33d2d9d85b9f","cases":[
+{"args":[],"throws":"java.lang.UnsupportedOperationException"}
+]}
+}
+}
