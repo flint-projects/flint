@@ -46,6 +46,9 @@ type Callee struct {
 	Element string
 	// Inherited marks a supertype's method called unqualified (B30).
 	Inherited bool
+	// Template, when set, is an engine binding's D call (B12, docs/spring/phase2/jdk-engines.md): `$N` stands for
+	// the N-th Java argument, and the Java receiver is not evaluated.
+	Template string
 	// Access, when set, is the static function that reaches a Java protected member from a same-package class that
 	// D's protected doesn't admit (R28): `Access(receiver, args)`, or `Access(args)` for a static member.
 	Access string
@@ -75,6 +78,10 @@ type Env interface {
 	ValueType(typeID string) bool
 	// NullCheck is R8's shared helper that throws NullPointerException: (module, function).
 	NullCheck() (string, string)
+	// Bound are the engine bindings (api/port-plan/engine-bindings.json) a call of name on receiver (a type or a
+	// field of the class as Java writes it, "" for an unqualified call) resolves to; none when no binding names it.
+	// A binding that names a D function the tree lacks is a Refusal.
+	Bound(receiver, name string) ([]*Callee, error)
 	// Delegations resolves a constructor's this(...) (self) or super(...): the overloads, and a function that
 	// completes the D argument texts (R8's file and line for a Throwable's base).
 	Delegations(self bool) ([]*Callee, func([]string) ([]string, error), error)

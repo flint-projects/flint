@@ -170,6 +170,8 @@ type Universe struct {
 	Sources map[string]string
 	// Bodies translates method bodies in Derive when set (porter-plan M5).
 	Bodies *BodyTranslator
+	// Bindings are api/port-plan/engine-bindings.json's rows, by internal Java method id (bindings.go).
+	Bindings map[string]*Binding
 
 	packagesOnce sync.Once
 	packages     map[string]string
@@ -304,6 +306,7 @@ func NewUniverse(root, cache string) *Universe {
 			}
 		}
 	}
+	u.Bindings = LoadBindings(filepath.Join(api, "port-plan", "engine-bindings.json"))
 	for _, path := range sortedGlob(filepath.Join(api, "port-plan"), ".json") {
 		var plan struct {
 			Types map[string]*Plan `json:"types"`

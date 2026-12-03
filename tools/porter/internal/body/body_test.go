@@ -91,6 +91,14 @@ func (fakeEnv) Delegations(self bool) ([]*Callee, func([]string) ([]string, erro
 
 func (fakeEnv) ValueType(typeID string) bool { return false }
 
+func (fakeEnv) Bound(receiver, name string) ([]*Callee, error) {
+	if receiver == "U" && name == "park" {
+		return []*Callee{{D: "parkCurrent", Template: "parkCurrent($0, $1)", Params: []JType{TBoolean, TLong},
+			Returns: TVoid, Static: true}}, nil
+	}
+	return nil, nil
+}
+
 func (fakeEnv) NullCheck() (string, string) {
 	return "flint.java.internal.nullcheck", "throwNullPointerException"
 }
@@ -445,11 +453,22 @@ func TestOracleSkipsNullStringsAndRecordsR26Once(t *testing.T) {
 func TestBlockingCallsAreNeverMadeOnTemurin(t *testing.T) {
 	for _, b := range sample(t).Bodies {
 		why := Blocking(b.AST)
-		if (b.Name == "parkIt") != (why != "") {
+		if (b.Name == "parkIt" || b.Name == "parkU") != (why != "") {
 			t.Errorf("%s: %q", b.Name, why)
 		}
 		if b.Name == "parkIt" && !strings.Contains(why, "LockSupport.park") {
 			t.Error(why)
 		}
+	}
+}
+
+func TestEngineBindingsResolveAsMappedCallees(t *testing.T) {
+	r, err := translate(t, "parkU", Member{Params: []Param{{Name: "nanos", D: "nanos", Type: TLong}}, Returns: TVoid})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the receiver (Unsafe's U, a field with no D declaration) is never evaluated
+	if got := strings.Join(r.Lines, "\n"); got != "parkCurrent(false, (nanos + 1));" || r.Receiver {
+		t.Fatalf("%q receiver %v", got, r.Receiver)
 	}
 }
