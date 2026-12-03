@@ -50642,7 +50642,7 @@
 "javax.crypto.Cipher#init(int,Key,AlgorithmParameters,SecureRandom)":{"d":"flint.javax.crypto.cipher.Cipher.init","status":"adapted","rules":["R5"],"note":"Only null AlgorithmParameters are accepted until AlgorithmParameters has an engine; pass a parameter spec."},
 "javax.crypto.Cipher#init(int,Key,SecureRandom)":{"d":"flint.javax.crypto.cipher.Cipher.init","status":"ported"},
 "javax.crypto.Cipher#toString()":{"d":"flint.javax.crypto.cipher.Cipher.toString","status":"ported"},
-"javax.crypto.Cipher#unwrap(byte[],String,int)":{"d":"flint.javax.crypto.cipher.Cipher.unwrap","status":"adapted","note":"Unwraps secret keys; public and private key types throw NoSuchAlgorithmException until the key factories take raw encodings."},
+"javax.crypto.Cipher#unwrap(byte[],String,int)":{"d":"flint.javax.crypto.cipher.Cipher.unwrap","status":"adapted","rules":["R8"],"note":"Unwraps secret keys; public and private key types throw NoSuchAlgorithmException until the key factories take raw encodings."},
 "javax.crypto.Cipher#update(ByteBuffer,ByteBuffer)":{"d":"flint.javax.crypto.cipher.Cipher.update","status":"ported"},
 "javax.crypto.Cipher#update(byte[])":{"d":"flint.javax.crypto.cipher.Cipher.update","status":"ported"},
 "javax.crypto.Cipher#update(byte[],int,int)":{"d":"flint.javax.crypto.cipher.Cipher.update","status":"ported"},
