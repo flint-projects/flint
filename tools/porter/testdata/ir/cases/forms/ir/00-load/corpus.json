@@ -1,0 +1,1 @@
+{"inputs":[{"path":"forms/Forms.java.jtree.json","sha256":"ab46911e6300b7d181660377f791e56ce044ba22278247ce5bab90fce8625978"}],"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["forms.Color","forms.Forms","forms.Point","forms.Shape"]}

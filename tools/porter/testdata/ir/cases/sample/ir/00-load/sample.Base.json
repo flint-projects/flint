@@ -1,0 +1,7 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":122,"members":[
+{"body":{"implicit":true,"k":"Block","p":[3190,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[3190,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":122,"name":"<init>","p":[3190,-1],"role":"ctor","sym":"M:sample.Base.<init>()V"},
+{"k":"Field","line":123,"mods":["protected"],"name":"inherited","p":[3207,3231],"sym":"F:sample.Base.inherited:I","type":"I"},
+{"body":{"k":"Block","p":[3249,3256]},"k":"Method","line":125,"name":"hook","p":[3237,3256],"returns":"V","role":"method","sym":"M:sample.Base.hook()V"}
+],"name":"sample.Base","nesting":"top","p":[3190,3258],"super":"Ljava/lang/Object;","sym":"T:sample.Base"}
+],"package":"sample","schema":"flint.fir/1","source":"sample/Sample.java","unit":"sample.Base"}

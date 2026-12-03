@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","javaKind":"interface","k":"Type","line":89,"members":[
+{"k":"Method","line":90,"mods":["public","abstract"],"name":"area","p":[2142,2156],"returns":"D","role":"method","sym":"M:forms.Shape.area()D"},
+{"body":{"k":"Block","p":[2186,2221],"stmts":[{"k":"Return","p":[2196,2215],"x":{"k":"Binary","l":{"dispatch":"interface","k":"Call","p":[2203,2209],"recv":{"implicit":true,"k":"This","p":[2203,2209],"t":"Lforms/Shape;"},"sym":"M:forms.Shape.area()D","t":"D"},"op":"==","opType":"D","p":[2203,2214],"r":{"implicit":true,"k":"Conv","kind":"widen","p":[2213,2214],"t":"D","x":{"c":"0","k":"Lit","p":[2213,2214],"t":"I"}},"t":"Z"}}]},"k":"Method","line":92,"mods":["public","default"],"name":"empty","p":[2162,2221],"returns":"Z","role":"method","sym":"M:forms.Shape.empty()Z"}
+],"mods":["abstract"],"name":"forms.Shape","nesting":"top","p":[2120,2223],"sym":"T:forms.Shape"}
+],"package":"forms","schema":"flint.fir/1","source":"forms/Forms.java","unit":"forms.Shape"}

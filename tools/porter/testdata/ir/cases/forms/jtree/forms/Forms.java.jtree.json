@@ -1,0 +1,1473 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms/Forms.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Forms",
+   "binary": "forms/Forms",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [233, 2118],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "interfaces": ["forms.Shape"],
+   "members": [
+    {
+     "k": "field",
+     "name": "HALF",
+     "line": 9,
+     "p": [281, 312],
+     "flags": ["static", "final"],
+     "t": "double",
+     "const": "0.5",
+     "init": {"k": "literal", "p": [308, 311], "lit": "double", "t": "double", "const": "0.5"}
+    },
+    {
+     "k": "field",
+     "name": "THIRD",
+     "line": 10,
+     "p": [317, 351],
+     "flags": ["static", "final"],
+     "t": "float",
+     "const": "0.33333334",
+     "init": {
+      "k": "binary",
+      "p": [344, 350],
+      "op": "/",
+      "opClass": "numeric",
+      "opType": "float",
+      "l": {"k": "literal", "p": [344, 346], "lit": "float", "t": "float", "const": "1.0"},
+      "r": {"k": "literal", "p": [349, 350], "lit": "int", "t": "int", "const": "3", "conv": ["widen:float"]},
+      "t": "float",
+      "const": "0.33333334"
+     }
+    },
+    {
+     "k": "field",
+     "name": "SIGMA",
+     "line": 11,
+     "p": [356, 386],
+     "flags": ["static", "final"],
+     "t": "char",
+     "const": "931",
+     "init": {"k": "literal", "p": [382, 385], "lit": "char", "t": "char", "const": "931"}
+    },
+    {
+     "k": "field",
+     "name": "GREEK",
+     "line": 12,
+     "p": [391, 424],
+     "flags": ["static", "final"],
+     "t": "java.lang.String",
+     "const": "\u03b1\u03b2",
+     "init": {"k": "literal", "p": [419, 423], "lit": "string", "t": "java.lang.String", "const": "\u03b1\u03b2"}
+    },
+    {"k": "field", "name": "created", "line": 13, "p": [429, 448], "flags": ["static"], "t": "int"},
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 15,
+     "p": [454, 490],
+     "body": {
+      "k": "block",
+      "p": [454, 490],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [471, 484],
+        "x": {
+         "k": "assign",
+         "p": [471, 483],
+         "lhs": {
+          "k": "ident",
+          "p": [471, 478],
+          "name": "created",
+          "n": 471,
+          "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "static": true},
+          "via": "static",
+          "t": "int"
+         },
+         "rhs": {"k": "literal", "p": [481, 483], "lit": "int", "t": "int", "const": "-1"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "cells", "line": 19, "p": [496, 522], "flags": ["private", "final"], "t": "int[]"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 21,
+     "p": [528, 696],
+     "flags": ["public"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [541, 546], "name": "n", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [548, 696],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [548, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [548, -1],
+         "implicit": true,
+         "n": 548,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "if",
+        "p": [558, 643],
+        "c": {
+         "k": "parens",
+         "p": [561, 568],
+         "x": {
+          "k": "binary",
+          "p": [562, 567],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [562, 563],
+           "name": "n",
+           "n": 562,
+           "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 541},
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [566, 567], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [569, 643],
+         "stmts": [
+          {
+           "k": "throw",
+           "p": [583, 633],
+           "x": {
+            "k": "new",
+            "p": [589, 632],
+            "n": 593,
+            "class": "java.lang.IllegalArgumentException",
+            "callee": {"owner": "java.lang.IllegalArgumentException", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+            "dispatch": "special",
+            "args": [
+             {
+              "k": "binary",
+              "p": [618, 631],
+              "op": "+",
+              "opClass": "string",
+              "l": {"k": "literal", "p": [618, 627], "lit": "string", "t": "java.lang.String", "const": "n < 0: "},
+              "r": {
+               "k": "ident",
+               "p": [630, 631],
+               "name": "n",
+               "n": 630,
+               "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 541},
+               "t": "int",
+               "conv": ["string"]
+              },
+              "t": "java.lang.String"
+             }
+            ],
+            "t": "java.lang.IllegalArgumentException"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "expr",
+        "p": [652, 671],
+        "x": {
+         "k": "assign",
+         "p": [652, 670],
+         "lhs": {
+          "k": "ident",
+          "p": [652, 657],
+          "name": "cells",
+          "n": 652,
+          "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "final": true},
+          "via": "this",
+          "t": "int[]"
+         },
+         "rhs": {
+          "k": "new_array",
+          "p": [660, 670],
+          "dims": [
+           {
+            "k": "ident",
+            "p": [668, 669],
+            "name": "n",
+            "n": 668,
+            "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 541},
+            "t": "int"
+           }
+          ],
+          "t": "int[]"
+         },
+         "t": "int[]"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [680, 690],
+        "x": {
+         "k": "unary",
+         "p": [680, 689],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [680, 687],
+          "name": "created",
+          "n": 680,
+          "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "static": true},
+          "via": "static",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "area",
+     "line": 29,
+     "p": [702, 966],
+     "flags": ["public"],
+     "desc": "()D",
+     "sig": "()double",
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [737, 966],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [747, 764],
+        "name": "total",
+        "t": "double",
+        "init": {"k": "literal", "p": [762, 763], "lit": "int", "t": "int", "const": "0", "conv": ["widen:double"]}
+       },
+       {
+        "k": "local",
+        "p": [773, 783],
+        "name": "i",
+        "t": "int",
+        "init": {"k": "literal", "p": [781, 782], "lit": "int", "t": "int", "const": "0"}
+       },
+       {
+        "k": "while",
+        "p": [792, 883],
+        "c": {
+         "k": "parens",
+         "p": [798, 816],
+         "x": {
+          "k": "binary",
+          "p": [799, 815],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [799, 800],
+           "name": "i",
+           "n": 799,
+           "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 773},
+           "t": "int"
+          },
+          "r": {
+           "k": "select",
+           "p": [803, 815],
+           "name": "length",
+           "n": 809,
+           "x": {
+            "k": "ident",
+            "p": [803, 808],
+            "name": "cells",
+            "n": 803,
+            "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "final": true},
+            "via": "this",
+            "t": "int[]"
+           },
+           "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "final": true},
+           "t": "int"
+          },
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "body": {
+         "k": "block",
+         "p": [817, 883],
+         "stmts": [
+          {
+           "k": "expr",
+           "p": [831, 856],
+           "x": {
+            "k": "compound",
+            "p": [831, 855],
+            "op": "+",
+            "opClass": "numeric",
+            "lhs": {
+             "k": "ident",
+             "p": [831, 836],
+             "name": "total",
+             "n": 831,
+             "sym": {"kind": "local_variable", "name": "total", "t": "double", "decl": 747},
+             "t": "double"
+            },
+            "rhs": {
+             "k": "binary",
+             "p": [840, 855],
+             "op": "*",
+             "opClass": "numeric",
+             "opType": "double",
+             "l": {
+              "k": "index",
+              "p": [840, 848],
+              "a": {
+               "k": "ident",
+               "p": [840, 845],
+               "name": "cells",
+               "n": 840,
+               "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "final": true},
+               "via": "this",
+               "t": "int[]"
+              },
+              "i": {
+               "k": "ident",
+               "p": [846, 847],
+               "name": "i",
+               "n": 846,
+               "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 773},
+               "t": "int"
+              },
+              "t": "int",
+              "conv": ["widen:double"]
+             },
+             "r": {
+              "k": "ident",
+              "p": [851, 855],
+              "name": "HALF",
+              "n": 851,
+              "sym": {"kind": "field", "owner": "forms.Forms", "name": "HALF", "t": "double", "static": true, "final": true},
+              "via": "static",
+              "t": "double",
+              "const": "0.5"
+             },
+             "t": "double"
+            },
+            "opType": "double",
+            "t": "double"
+           }
+          },
+          {
+           "k": "expr",
+           "p": [869, 873],
+           "x": {
+            "k": "unary",
+            "p": [869, 872],
+            "op": "post++",
+            "x": {
+             "k": "ident",
+             "p": [869, 870],
+             "name": "i",
+             "n": 869,
+             "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 773},
+             "t": "int"
+            },
+            "t": "int"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "do",
+        "p": [892, 938],
+        "body": {
+         "k": "block",
+         "p": [895, 923],
+         "stmts": [
+          {
+           "k": "expr",
+           "p": [909, 913],
+           "x": {
+            "k": "unary",
+            "p": [909, 912],
+            "op": "post--",
+            "x": {
+             "k": "ident",
+             "p": [909, 910],
+             "name": "i",
+             "n": 909,
+             "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 773},
+             "t": "int"
+            },
+            "t": "int"
+           }
+          }
+         ]
+        },
+        "c": {
+         "k": "parens",
+         "p": [930, 937],
+         "x": {
+          "k": "binary",
+          "p": [931, 936],
+          "op": ">",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [931, 932],
+           "name": "i",
+           "n": 931,
+           "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 773},
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [935, 936], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "t": "boolean"
+        }
+       },
+       {
+        "k": "return",
+        "p": [947, 960],
+        "x": {
+         "k": "ident",
+         "p": [954, 959],
+         "name": "total",
+         "n": 954,
+         "sym": {"kind": "local_variable", "name": "total", "t": "double", "decl": 747},
+         "t": "double"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "find",
+     "line": 43,
+     "p": [972, 1413],
+     "desc": "([[II)I",
+     "sig": "(int[][],int)int",
+     "params": [
+      {"k": "var", "p": [981, 993], "name": "grid", "t": "int[][]"},
+      {"k": "var", "p": [995, 1003], "name": "want", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1005, 1413],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1015, 1028],
+        "name": "hits",
+        "t": "int",
+        "init": {"k": "literal", "p": [1026, 1027], "lit": "int", "t": "int", "const": "0"}
+       },
+       {
+        "k": "labeled",
+        "p": [1037, 1386],
+        "label": "outer",
+        "body": {
+         "k": "for",
+         "p": [1052, 1386],
+         "inits": [
+          {
+           "k": "local",
+           "p": [1057, 1067],
+           "name": "r",
+           "t": "int",
+           "init": {"k": "literal", "p": [1065, 1066], "lit": "int", "t": "int", "const": "0"}
+          },
+          {
+           "k": "local",
+           "p": [1057, 1073],
+           "name": "c",
+           "t": "int",
+           "init": {"k": "literal", "p": [1072, 1073], "lit": "int", "t": "int", "const": "0"}
+          }
+         ],
+         "c": {
+          "k": "binary",
+          "p": [1075, 1090],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [1075, 1076],
+           "name": "r",
+           "n": 1075,
+           "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 1057},
+           "t": "int"
+          },
+          "r": {
+           "k": "select",
+           "p": [1079, 1090],
+           "name": "length",
+           "n": 1084,
+           "x": {
+            "k": "ident",
+            "p": [1079, 1083],
+            "name": "grid",
+            "n": 1079,
+            "sym": {"kind": "parameter", "name": "grid", "t": "int[][]", "decl": 981},
+            "t": "int[][]"
+           },
+           "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "final": true},
+           "t": "int"
+          },
+          "t": "boolean"
+         },
+         "update": [
+          {
+           "k": "expr",
+           "p": [1092, 1095],
+           "x": {
+            "k": "unary",
+            "p": [1092, 1095],
+            "op": "post++",
+            "x": {
+             "k": "ident",
+             "p": [1092, 1093],
+             "name": "r",
+             "n": 1092,
+             "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 1057},
+             "t": "int"
+            },
+            "t": "int"
+           }
+          }
+         ],
+         "body": {
+          "k": "block",
+          "p": [1097, 1386],
+          "stmts": [
+           {
+            "k": "for",
+            "p": [1111, 1376],
+            "inits": [
+             {
+              "k": "expr",
+              "p": [1116, 1121],
+              "x": {
+               "k": "assign",
+               "p": [1116, 1121],
+               "lhs": {
+                "k": "ident",
+                "p": [1116, 1117],
+                "name": "c",
+                "n": 1116,
+                "sym": {"kind": "local_variable", "name": "c", "t": "int", "decl": 1057},
+                "t": "int"
+               },
+               "rhs": {"k": "literal", "p": [1120, 1121], "lit": "int", "t": "int", "const": "0"},
+               "t": "int"
+              }
+             }
+            ],
+            "c": {
+             "k": "binary",
+             "p": [1123, 1141],
+             "op": "<",
+             "opClass": "numeric",
+             "opType": "int",
+             "l": {
+              "k": "ident",
+              "p": [1123, 1124],
+              "name": "c",
+              "n": 1123,
+              "sym": {"kind": "local_variable", "name": "c", "t": "int", "decl": 1057},
+              "t": "int"
+             },
+             "r": {
+              "k": "select",
+              "p": [1127, 1141],
+              "name": "length",
+              "n": 1135,
+              "x": {
+               "k": "index",
+               "p": [1127, 1134],
+               "a": {
+                "k": "ident",
+                "p": [1127, 1131],
+                "name": "grid",
+                "n": 1127,
+                "sym": {"kind": "parameter", "name": "grid", "t": "int[][]", "decl": 981},
+                "t": "int[][]"
+               },
+               "i": {
+                "k": "ident",
+                "p": [1132, 1133],
+                "name": "r",
+                "n": 1132,
+                "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 1057},
+                "t": "int"
+               },
+               "t": "int[]"
+              },
+              "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "final": true},
+              "t": "int"
+             },
+             "t": "boolean"
+            },
+            "update": [
+             {
+              "k": "expr",
+              "p": [1143, 1146],
+              "x": {
+               "k": "unary",
+               "p": [1143, 1146],
+               "op": "post++",
+               "x": {
+                "k": "ident",
+                "p": [1143, 1144],
+                "name": "c",
+                "n": 1143,
+                "sym": {"kind": "local_variable", "name": "c", "t": "int", "decl": 1057},
+                "t": "int"
+               },
+               "t": "int"
+              }
+             }
+            ],
+            "body": {
+             "k": "block",
+             "p": [1148, 1376],
+             "stmts": [
+              {
+               "k": "if",
+               "p": [1166, 1273],
+               "c": {
+                "k": "parens",
+                "p": [1169, 1189],
+                "x": {
+                 "k": "binary",
+                 "p": [1170, 1188],
+                 "op": "==",
+                 "opClass": "numeric",
+                 "opType": "int",
+                 "l": {
+                  "k": "index",
+                  "p": [1170, 1180],
+                  "a": {
+                   "k": "index",
+                   "p": [1170, 1177],
+                   "a": {
+                    "k": "ident",
+                    "p": [1170, 1174],
+                    "name": "grid",
+                    "n": 1170,
+                    "sym": {"kind": "parameter", "name": "grid", "t": "int[][]", "decl": 981},
+                    "t": "int[][]"
+                   },
+                   "i": {
+                    "k": "ident",
+                    "p": [1175, 1176],
+                    "name": "r",
+                    "n": 1175,
+                    "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 1057},
+                    "t": "int"
+                   },
+                   "t": "int[]"
+                  },
+                  "i": {
+                   "k": "ident",
+                   "p": [1178, 1179],
+                   "name": "c",
+                   "n": 1178,
+                   "sym": {"kind": "local_variable", "name": "c", "t": "int", "decl": 1057},
+                   "t": "int"
+                  },
+                  "t": "int"
+                 },
+                 "r": {
+                  "k": "ident",
+                  "p": [1184, 1188],
+                  "name": "want",
+                  "n": 1184,
+                  "sym": {"kind": "parameter", "name": "want", "t": "int", "decl": 995},
+                  "t": "int"
+                 },
+                 "t": "boolean"
+                },
+                "t": "boolean"
+               },
+               "then": {
+                "k": "block",
+                "p": [1190, 1273],
+                "stmts": [
+                 {
+                  "k": "expr",
+                  "p": [1212, 1219],
+                  "x": {
+                   "k": "unary",
+                   "p": [1212, 1218],
+                   "op": "post++",
+                   "x": {
+                    "k": "ident",
+                    "p": [1212, 1216],
+                    "name": "hits",
+                    "n": 1212,
+                    "sym": {"kind": "local_variable", "name": "hits", "t": "int", "decl": 1015},
+                    "t": "int"
+                   },
+                   "t": "int"
+                  }
+                 },
+                 {"k": "continue", "p": [1240, 1255], "label": "outer"}
+                ]
+               }
+              },
+              {
+               "k": "if",
+               "p": [1290, 1362],
+               "c": {
+                "k": "parens",
+                "p": [1293, 1309],
+                "x": {
+                 "k": "binary",
+                 "p": [1294, 1308],
+                 "op": "<",
+                 "opClass": "numeric",
+                 "opType": "int",
+                 "l": {
+                  "k": "index",
+                  "p": [1294, 1304],
+                  "a": {
+                   "k": "index",
+                   "p": [1294, 1301],
+                   "a": {
+                    "k": "ident",
+                    "p": [1294, 1298],
+                    "name": "grid",
+                    "n": 1294,
+                    "sym": {"kind": "parameter", "name": "grid", "t": "int[][]", "decl": 981},
+                    "t": "int[][]"
+                   },
+                   "i": {
+                    "k": "ident",
+                    "p": [1299, 1300],
+                    "name": "r",
+                    "n": 1299,
+                    "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 1057},
+                    "t": "int"
+                   },
+                   "t": "int[]"
+                  },
+                  "i": {
+                   "k": "ident",
+                   "p": [1302, 1303],
+                   "name": "c",
+                   "n": 1302,
+                   "sym": {"kind": "local_variable", "name": "c", "t": "int", "decl": 1057},
+                   "t": "int"
+                  },
+                  "t": "int"
+                 },
+                 "r": {"k": "literal", "p": [1307, 1308], "lit": "int", "t": "int", "const": "0"},
+                 "t": "boolean"
+                },
+                "t": "boolean"
+               },
+               "then": {
+                "k": "block",
+                "p": [1310, 1362],
+                "stmts": [
+                 {"k": "break", "p": [1332, 1344], "label": "outer"}
+                ]
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       },
+       {
+        "k": "return",
+        "p": [1395, 1407],
+        "x": {
+         "k": "ident",
+         "p": [1402, 1406],
+         "name": "hits",
+         "n": 1402,
+         "sym": {"kind": "local_variable", "name": "hits", "t": "int", "decl": 1015},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "kind",
+     "line": 60,
+     "p": [1419, 1743],
+     "flags": ["static"],
+     "desc": "(Ljava/lang/String;Lforms/Color;)Ljava/lang/String;",
+     "sig": "(java.lang.String,forms.Color)java.lang.String",
+     "params": [
+      {"k": "var", "p": [1438, 1446], "name": "s", "t": "java.lang.String"},
+      {"k": "var", "p": [1448, 1459], "name": "color", "t": "forms.Color"}
+     ],
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [1461, 1743],
+      "stmts": [
+       {
+        "k": "switch",
+        "p": [1471, 1591],
+        "x": {
+         "k": "parens",
+         "p": [1478, 1481],
+         "x": {
+          "k": "ident",
+          "p": [1479, 1480],
+          "name": "s",
+          "n": 1479,
+          "sym": {"kind": "parameter", "name": "s", "t": "java.lang.String", "decl": 1438},
+          "t": "java.lang.String"
+         },
+         "t": "java.lang.String"
+        },
+        "cases": [
+         {
+          "k": "case",
+          "p": [1496, 1537],
+          "labels": [
+           {"k": "literal", "p": [1501, 1504], "lit": "string", "t": "java.lang.String", "const": "a"}
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "return",
+            "p": [1522, 1537],
+            "x": {"k": "literal", "p": [1529, 1536], "lit": "string", "t": "java.lang.String", "const": "first"}
+           }
+          ]
+         },
+         {
+          "k": "case",
+          "p": [1550, 1581],
+          "labels": [
+           {"k": "default", "p": [1550, 1557]}
+          ],
+          "arrow": false,
+          "stmts": [
+           {"k": "break", "p": [1575, 1581]}
+          ]
+         }
+        ]
+       },
+       {
+        "k": "switch",
+        "p": [1600, 1737],
+        "x": {
+         "k": "parens",
+         "p": [1607, 1614],
+         "x": {
+          "k": "ident",
+          "p": [1608, 1613],
+          "name": "color",
+          "n": 1608,
+          "sym": {"kind": "parameter", "name": "color", "t": "forms.Color", "decl": 1448},
+          "t": "forms.Color"
+         },
+         "t": "forms.Color"
+        },
+        "cases": [
+         {
+          "k": "case",
+          "p": [1629, 1669],
+          "labels": [
+           {
+            "k": "ident",
+            "p": [1634, 1637],
+            "name": "RED",
+            "n": 1634,
+            "sym": {"kind": "enum_constant", "owner": "forms.Color", "name": "RED", "t": "forms.Color", "static": true, "final": true},
+            "via": "static",
+            "t": "forms.Color"
+           }
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "return",
+            "p": [1655, 1669],
+            "x": {"k": "literal", "p": [1662, 1668], "lit": "string", "t": "java.lang.String", "const": "warm"}
+           }
+          ]
+         },
+         {
+          "k": "case",
+          "p": [1682, 1727],
+          "labels": [
+           {"k": "default", "p": [1682, 1689]}
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "return",
+            "p": [1707, 1727],
+            "x": {
+             "k": "call",
+             "p": [1714, 1726],
+             "n": 1720,
+             "recv": {
+              "k": "ident",
+              "p": [1714, 1719],
+              "name": "color",
+              "n": 1714,
+              "sym": {"kind": "parameter", "name": "color", "t": "forms.Color", "decl": 1448},
+              "t": "forms.Color"
+             },
+             "name": "name",
+             "callee": {"owner": "java.lang.Enum", "name": "name", "desc": "()Ljava/lang/String;", "params": []},
+             "dispatch": "virtual",
+             "itype": "()java.lang.String",
+             "t": "java.lang.String"
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "guarded",
+     "line": 75,
+     "p": [1749, 2116],
+     "flags": ["static"],
+     "desc": "(Ljava/lang/Object;)I",
+     "sig": "(java.lang.Object)int",
+     "params": [
+      {"k": "var", "p": [1768, 1776], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "int",
+     "throws": ["java.io.IOException"],
+     "body": {
+      "k": "block",
+      "p": [1797, 2116],
+      "stmts": [
+       {
+        "k": "try",
+        "p": [1807, 2110],
+        "body": {
+         "k": "block",
+         "p": [1811, 1977],
+         "stmts": [
+          {
+           "k": "if",
+           "p": [1825, 1923],
+           "c": {
+            "k": "parens",
+            "p": [1828, 1852],
+            "x": {
+             "k": "unary",
+             "p": [1829, 1851],
+             "op": "!",
+             "x": {
+              "k": "parens",
+              "p": [1830, 1851],
+              "x": {
+               "k": "instanceof",
+               "p": [1831, 1850],
+               "x": {
+                "k": "ident",
+                "p": [1831, 1832],
+                "name": "o",
+                "n": 1831,
+                "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 1768},
+                "t": "java.lang.Object"
+               },
+               "type": "java.lang.Number",
+               "t": "boolean"
+              },
+              "t": "boolean"
+             },
+             "t": "boolean"
+            },
+            "t": "boolean"
+           },
+           "then": {
+            "k": "block",
+            "p": [1853, 1923],
+            "stmts": [
+             {
+              "k": "throw",
+              "p": [1871, 1909],
+              "x": {
+               "k": "new",
+               "p": [1877, 1908],
+               "n": 1881,
+               "class": "java.io.IOException",
+               "callee": {"owner": "java.io.IOException", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+               "dispatch": "special",
+               "args": [
+                {"k": "literal", "p": [1893, 1907], "lit": "string", "t": "java.lang.String", "const": "not a number"}
+               ],
+               "t": "java.io.IOException"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "k": "return",
+           "p": [1936, 1967],
+           "x": {
+            "k": "call",
+            "p": [1943, 1966],
+            "n": 1956,
+            "recv": {
+             "k": "parens",
+             "p": [1943, 1955],
+             "x": {
+              "k": "cast",
+              "p": [1944, 1954],
+              "n": 1945,
+              "type": "java.lang.Number",
+              "cast": "downcast",
+              "x": {
+               "k": "ident",
+               "p": [1953, 1954],
+               "name": "o",
+               "n": 1953,
+               "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 1768},
+               "t": "java.lang.Object"
+              },
+              "t": "java.lang.Number"
+             },
+             "t": "java.lang.Number"
+            },
+            "name": "intValue",
+            "callee": {"owner": "java.lang.Number", "name": "intValue", "desc": "()I", "params": []},
+            "dispatch": "virtual",
+            "itype": "()int",
+            "t": "int"
+           }
+          }
+         ]
+        },
+        "catches": [
+         {
+          "k": "catch",
+          "p": [1978, 2065],
+          "param": {"k": "var", "p": [1985, 2029], "name": "e", "t": "java.lang.IllegalStateException|java.lang.ClassCastException", "flags": ["final"]},
+          "body": {
+           "k": "block",
+           "p": [2031, 2065],
+           "stmts": [
+            {
+             "k": "return",
+             "p": [2045, 2055],
+             "x": {"k": "literal", "p": [2052, 2054], "lit": "int", "t": "int", "const": "-1"}
+            }
+           ]
+          }
+         }
+        ],
+        "finally": {
+         "k": "block",
+         "p": [2074, 2110],
+         "stmts": [
+          {
+           "k": "expr",
+           "p": [2088, 2100],
+           "x": {
+            "k": "assign",
+            "p": [2088, 2099],
+            "lhs": {
+             "k": "ident",
+             "p": [2088, 2095],
+             "name": "created",
+             "n": 2088,
+             "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "static": true},
+             "via": "static",
+             "t": "int"
+            },
+            "rhs": {"k": "literal", "p": [2098, 2099], "lit": "int", "t": "int", "const": "0"},
+            "t": "int"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "k": "interface",
+   "name": "forms.Shape",
+   "binary": "forms/Shape",
+   "nesting": "top_level",
+   "line": 89,
+   "p": [2120, 2223],
+   "flags": ["abstract"],
+   "members": [
+    {"k": "method", "name": "area", "line": 90, "p": [2142, 2156], "flags": ["public", "abstract"], "desc": "()D", "sig": "()double", "ret": "double"},
+    {
+     "k": "method",
+     "name": "empty",
+     "line": 92,
+     "p": [2162, 2221],
+     "flags": ["public", "default"],
+     "default": true,
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [2186, 2221],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [2196, 2215],
+        "x": {
+         "k": "binary",
+         "p": [2203, 2214],
+         "op": "==",
+         "opClass": "numeric",
+         "opType": "double",
+         "l": {
+          "k": "call",
+          "p": [2203, 2209],
+          "n": 2203,
+          "via": "this",
+          "name": "area",
+          "callee": {"owner": "forms.Shape", "name": "area", "desc": "()D", "params": [], "interface": true},
+          "dispatch": "interface",
+          "itype": "()double",
+          "t": "double"
+         },
+         "r": {"k": "literal", "p": [2213, 2214], "lit": "int", "t": "int", "const": "0", "conv": ["widen:double"]},
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "k": "enum",
+   "name": "forms.Color",
+   "binary": "forms/Color",
+   "nesting": "top_level",
+   "line": 97,
+   "p": [2225, 2403],
+   "flags": ["final"],
+   "super": "java.lang.Enum<forms.Color>",
+   "members": [
+    {
+     "k": "enum_constant",
+     "name": "RED",
+     "line": 98,
+     "p": [2242, 2250],
+     "flags": ["public", "static", "final"],
+     "t": "forms.Color",
+     "init": {
+      "k": "new",
+      "p": [2245, 2250],
+      "n": 2242,
+      "class": "forms.Color",
+      "callee": {"owner": "forms.Color", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+      "dispatch": "special",
+      "args": [
+       {"k": "literal", "p": [2246, 2249], "lit": "string", "t": "java.lang.String", "const": "r"}
+      ],
+      "t": "forms.Color"
+     }
+    },
+    {
+     "k": "enum_constant",
+     "name": "GREEN",
+     "line": 98,
+     "p": [2252, 2262],
+     "flags": ["public", "static", "final"],
+     "t": "forms.Color",
+     "init": {
+      "k": "new",
+      "p": [2257, 2262],
+      "n": 2252,
+      "class": "forms.Color",
+      "callee": {"owner": "forms.Color", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+      "dispatch": "special",
+      "args": [
+       {"k": "literal", "p": [2258, 2261], "lit": "string", "t": "java.lang.String", "const": "g"}
+      ],
+      "t": "forms.Color"
+     }
+    },
+    {"k": "field", "name": "code", "line": 100, "p": [2269, 2295], "flags": ["private", "final"], "t": "java.lang.String"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 102,
+     "p": [2301, 2353],
+     "flags": ["private"],
+     "desc": "(Ljava/lang/String;)V",
+     "sig": "(java.lang.String)void",
+     "params": [
+      {"k": "var", "p": [2307, 2318], "name": "code", "t": "java.lang.String"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [2320, 2353],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [2320, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [2320, -1],
+         "implicit": true,
+         "n": 2320,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Enum", "name": "<init>", "desc": "(Ljava/lang/String;I)V", "params": ["java.lang.String", "int"]},
+         "dispatch": "special",
+         "itype": "(java.lang.String,int)void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [2330, 2347],
+        "x": {
+         "k": "assign",
+         "p": [2330, 2346],
+         "lhs": {
+          "k": "select",
+          "p": [2330, 2339],
+          "name": "code",
+          "n": 2335,
+          "x": {"k": "this", "p": [2330, 2334], "t": "forms.Color"},
+          "sym": {"kind": "field", "owner": "forms.Color", "name": "code", "t": "java.lang.String", "final": true},
+          "t": "java.lang.String"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [2342, 2346],
+          "name": "code",
+          "n": 2342,
+          "sym": {"kind": "parameter", "name": "code", "t": "java.lang.String", "decl": 2307},
+          "t": "java.lang.String"
+         },
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "code",
+     "line": 106,
+     "p": [2359, 2401],
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [2373, 2401],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [2383, 2395],
+        "x": {
+         "k": "ident",
+         "p": [2390, 2394],
+         "name": "code",
+         "n": 2390,
+         "sym": {"kind": "field", "owner": "forms.Color", "name": "code", "t": "java.lang.String", "final": true},
+         "via": "this",
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "k": "record",
+   "name": "forms.Point",
+   "binary": "forms/Point",
+   "nesting": "top_level",
+   "line": 111,
+   "p": [2405, 2579],
+   "flags": ["final"],
+   "super": "java.lang.Record",
+   "members": [
+    {"k": "field", "name": "x", "line": 111, "p": [2418, 2423], "flags": ["private", "final"], "t": "int"},
+    {"k": "field", "name": "y", "line": 111, "p": [2425, 2430], "flags": ["private", "final"], "t": "int"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 112,
+     "p": [2438, 2532],
+     "desc": "(II)V",
+     "sig": "(int,int)void",
+     "params": [
+      {"k": "var", "p": [2418, -1], "implicit": true, "name": "x", "t": "int"},
+      {"k": "var", "p": [2425, -1], "implicit": true, "name": "y", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [2444, 2532],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [2444, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [2444, -1],
+         "implicit": true,
+         "n": 2444,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Record", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "if",
+        "p": [2454, 2526],
+        "c": {
+         "k": "parens",
+         "p": [2457, 2464],
+         "x": {
+          "k": "binary",
+          "p": [2458, 2463],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [2458, 2459],
+           "name": "x",
+           "n": 2458,
+           "sym": {"kind": "parameter", "name": "x", "t": "int", "decl": 2418},
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [2462, 2463], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [2465, 2526],
+         "stmts": [
+          {
+           "k": "throw",
+           "p": [2479, 2516],
+           "x": {
+            "k": "new",
+            "p": [2485, 2515],
+            "n": 2489,
+            "class": "java.lang.IllegalArgumentException",
+            "callee": {"owner": "java.lang.IllegalArgumentException", "name": "<init>", "desc": "()V", "params": []},
+            "dispatch": "special",
+            "t": "java.lang.IllegalArgumentException"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "sum",
+     "line": 118,
+     "p": [2538, 2577],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [2548, 2577],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [2558, 2571],
+        "x": {
+         "k": "binary",
+         "p": [2565, 2570],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [2565, 2566],
+          "name": "x",
+          "n": 2565,
+          "sym": {"kind": "field", "owner": "forms.Point", "name": "x", "t": "int", "final": true},
+          "via": "this",
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [2569, 2570],
+          "name": "y",
+          "n": 2569,
+          "sym": {"kind": "field", "owner": "forms.Point", "name": "y", "t": "int", "final": true},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

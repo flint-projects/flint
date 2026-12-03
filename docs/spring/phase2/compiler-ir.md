@@ -1,0 +1,1085 @@
+# The Flint IR, its passes, and the port to Flint (ADR-037, Phases B and C)
+
+**Status:** design. Coordinator workstream `coordinator/compiler-ir-design`, 2026-12-03.
+**Decides nothing on its own.** It fills in [ADR-037](../../adr/ADR-037-java-to-d-compiler.md). Any change it implies
+to a rule, a gate or a budget goes through its own decision.
+
+**Inputs read:**
+- ADR-037 (fp/main `11f5d1c9d7`) and ADR-036;
+- the Go porter at that commit, plus porter round 4 on `fp/coordinator/porter-fixes-4-train` (tip `f953725d28`,
+  not on main yet). Round 4 adds R13 nested types (`nested.go`), `port:hand` blocks (`hand.go`), overload aliases
+  (`overloads.go`) and four plan options;
+- the rulebook ([api-mapping.md](../api-mapping.md), R1–R28 and B1–B33), [jdk-port.md](jdk-port.md),
+  [porter-plan.md](porter-plan.md), [jdk-engines.md](jdk-engines.md) and `api/port-plan/engine-bindings.json`;
+- the round 4 refusal tables (coordination `notes/engine-reports/porter-p4.md`);
+- the performance playbook and the size and allocation lessons recorded in memory.
+
+Phase A, the javac plugin that emits `flint.jtree/1`, is being built in parallel on `coordinator/compiler-phase-a`.
+This document assumes jtree carries what ADR-037 lists. Section 1.3 lists what else the IR needs from it.
+
+**Contents**
+1. [The Flint IR](#1-the-flint-ir)
+2. [Rule inventory](#2-rule-inventory)
+3. [Data, not code](#3-data-not-code)
+4. [Optimizer passes](#4-optimizer-passes)
+5. [Translation validation and golden data](#5-translation-validation-and-golden-data)
+6. [The Go→Flint port](#6-the-goflint-port)
+7. [Phase B work breakdown](#7-phase-b-work-breakdown)
+8. [Findings in today's porter](#8-findings-in-todays-porter)
+
+## 0. Overview
+
+```
+ .java ──javac + plugin──▶ flint.jtree/1 ──load──▶ FIR stage J ──lowering passes──▶ FIR stage L
+                                                    (Java-typed)   R/B rules, tables     (D-shaped)
+                                                                                            │
+     D modules, rows, probes, budgets ◀──emit (existing back end)── FIR stage O ◀──optimizer passes
+```
+
+The compiler has one IR, the **Flint IR (FIR)**, in three stages that share one node set:
+- **Stage J** is what the loader builds from jtree. It holds Java declarations, statements and expressions, every
+  one typed and resolved, with javac's implicit conversions written out as nodes.
+- **Stage L** is what the lowering passes leave. It holds D-shaped declarations, statements and calls. Every node
+  records the R or B rules that made it.
+- **Stage O** is stage L after the optimizer passes. Each optimizer fact a pass relied on is recorded with it.
+
+The design follows six principles. Each one answers a failure in today's porter.
+
+1. **Facts, not guesses.** Every Java type question is answered by javac, through jtree. Every D question is
+   answered by the world (mapping rows, plans, D facts of hand-written code). No pass parses Java or D source
+   text. Today, overload choice, inheritance, generics, nested-type lookup, constant folding and the
+   accessor and constructor shapes are all heuristics over tree-sitter text and regular expressions. Section 2
+   marks each one the front end retires.
+2. **Every rule is a pass or a table.** A pass declares the node kinds it consumes and produces, the rule IDs it
+   applies, and the tables it reads.
+3. **Refusal is data.** A form without a rule becomes a `Refused` node, which the policy turns into a pending
+   member or a refused type. Today a Go `panic` is recovered (`body.Translate`).
+4. **Deterministic and language-neutral.** The serialized IR is canonical JSON with no floats, no
+   map-iteration order and no host-language text semantics. It is designed so a Flint implementation reproduces it
+   byte for byte. Section 1.5 gives the rules.
+5. **The IR is the D symbol table for generated code.** Today `Porter.Emit` re-derives the whole batch in passes,
+   and each pass compiles a D overlay to describe the bases it just generated (`Porter.baseFacts`). FIR stage L
+   already knows every declaration it will emit. Only hand-written D is described.
+6. **Optimizer facts are assumptions with a digest.** A whole-corpus fact (no subclass, no escape, no identity
+   use) is recorded with the corpus digest it was computed under. Emission rechecks it (section 5.3).
+
+## 1. The Flint IR
+
+### 1.1 Corpus, units, world and symbols
+
+A **corpus** is what one compiler run sees:
+- **Units:** one per top-level Java type in the batch. Nested, inner, local and anonymous classes live inside
+  their top-level unit, as in javac's compilation unit.
+- **The world:** everything the batch refers to but doesn't compile.
+  - external symbols, as jtree records them: owner, name, erased descriptor, flags and kind;
+  - their mapping rows (`api/*/mapping.json` through the `Classifier`, today `universe.go`);
+  - the port plans and the manifests, which give element IDs;
+  - the **D facts** of hand-written D: a base's constructor overloads, members, mixin defaults and value kind. Today
+    `Porter.baseFacts`, `basesig.go`'s `describedSignatures` and `BodyTranslator.valueKind` produce these;
+  - the engine bindings and the rule tables (section 3).
+
+  It is serialized once per run with a digest of every input file.
+
+**Symbols** are strings derived from the JVM, so they are stable across javac, Go and Flint:
+
+| Symbol | Form | Example |
+|---|---|---|
+| type | `T:` + binary name | `T:java.util.HashMap$Node` |
+| field | `F:` + binary owner `.` name `:` descriptor | `F:java.util.HashMap.table:[Ljava/util/HashMap$Node;` |
+| method | `M:` + binary owner `.` name + erased descriptor | `M:java.util.HashMap.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;` |
+| type variable | `V:` + owner symbol `/` index | `V:T:java.util.HashMap/0` |
+| local | `L` + index in the method, `L0` = `this` for an instance member, then parameters, then locals in declaration order | `L3` |
+
+Every declaration symbol also carries its **element ID**, the key of `mapping.json` and the manifests
+(`java.util.HashMap#put(K,V)`). The loader takes it from the manifest member with the same owner, name and erased
+descriptor. It never re-spells it. The spelling rule is today's `accessors.go` `Signature`/`SignatureType`: erased
+source names, with `[]` and `...` kept. That rule is used only for members the manifest doesn't list (private and
+synthetic ones), and a mismatch is a load error.
+
+### 1.2 Node set
+
+Every node is a JSON object with a kind `k`. These fields are common to all nodes and optional:
+- `line`, the source line;
+- `r`, the rule IDs that produced the node (stage L);
+- `x`, pass facts, keyed by pass name.
+
+Expressions also carry `t`, their Java type, and `c`, their constant value when javac folded one.
+
+**Declarations**
+
+| Kind | Fields (stage J) | Added by lowering (stage L) |
+|---|---|---|
+| `Type` | `sym`, `element`, `javaKind` (class, interface, enum, record, annotation), `nesting` (top, static, inner, local, anonymous), `modifiers`, `typeParams[]`, `superclass`, `interfaces[]`, `permits[]`, `components[]` (record), `constants[]` (enum), `members[]`, `inits[]` (static and instance, in textual order), `annotations[]`, `javadoc`, `span` | `dKind` (class, final class, abstract class, interface, struct, enum, uda, static struct, module functions), `dModule`, `dName`, `bases[]` (marker interfaces dropped), `mixins[]`, `plan`, `rules[]`, `refused` |
+| `Field` | `sym`, `element`, `type`, `modifiers` (static, final, volatile, transient, visibility), `constant` (javac's ConstantValue), `init`, `annotations[]`, `javadoc` | `dName`, `storage` (plain, R24 accessor, enum constant, static immutable, atomic word), `default` |
+| `Method` | `sym`, `element`, `role` (method, ctor), `typeParams[]`, `params[]`, `returns`, `throws[]`, `modifiers` (incl. synchronized, native, default, abstract), `overrides[]` (javac's overridden methods), `body`, `bodyDigest`, `annotations[]`, `javadoc` | `dName`, `dHead`, `dispatch` (virtual, final, static, member template), `attrs` (pure, nothrow, nogc), `origin` (java, or synthetic: R7 façade, R8 null-cause, R28 forwarder, overload alias), `rules[]` |
+| `Param` | `local`, `name`, `type`, `final`, `varargs`, `annotations[]` | `dName` (R19), `dType` |
+| `EnumConstant` | `name`, `ordinal`, `args[]`, `body` (an anonymous `Type`) | — |
+| `TypeParam` | `sym`, `name`, `bounds[]` | `dName` |
+| `Annotation` | `type`, `values` (element values as constants, from javac) | `effect` (from the annotation table) |
+| `HandBlock` | `type`, `names[]` (members it declares), `text`, `digest` | unchanged: opaque (`port:hand`) |
+| `Alias` | — | `name`, `target` (R13 hoisting, overload aliases) |
+| `Refused` | `form`, `detail`, `rule` | — |
+
+**Statements**
+
+| Stage | Kinds |
+|---|---|
+| J | `Block`, `Local` (`local`, `type`, `init`), `ExprStmt`, `If`, `While`, `DoWhile`, `For`, `ForEach` (with javac's `iterator()`/`hasNext()`/`next()` symbols, or the array), `Labeled`, `Break` (label), `Continue` (label), `Return`, `Throw`, `Try` (`resources[]`, `body`, `catches[]` of `{local, types[], body}`, `finally`), `Switch` (`selector`, `kind`: int, char, string, enum, pattern; `cases[]` of `{labels[], guard, body, arrow}`; `isExpr`), `Yield`, `Synchronized`, `Assert`, `LocalClass`, `CtorCall` (this or super, `ctor`, `args`, `outer`), `Empty` |
+| L adds | `NullCheck` (B22, R8: `expr`, `helper`), `Hoist` (an evaluation-order temporary: `local`, `init`), `ScopeExit`, `GotoCase`, `GotoDefault` (B15), `DSynchronized` (the B27 fallback) |
+| J only | `ForEach`, `Labeled` with a jump, string and enum `Switch`, `Try` with resources, `Synchronized`, `Assert` |
+
+**Expressions**
+
+| Stage | Kinds |
+|---|---|
+| J | `Lit`, `Local`, `This` (`outer` depth), `Field` (`recv`, `sym`), `Static` (`sym`), `ArrayGet`, `ArrayLen`, `Call` (`recv`, `sym`, `dispatch`: static, virtual, interface, special, super; `args[]`, `typeArgs[]`, `varargs`), `New` (`ctor`, `args`, `outer`, `body`), `NewArray` (`elem`, `dims[]`, `init`), `ArrayLit`, `Unary`, `Binary` (`op`, `opType`, the promoted type), `Assign`, `CompoundAssign` (`op`, `opType`, `narrow`), `IncDec`, `Cond`, `InstanceOf` (`type`, `binding`), `Cast` (checked or primitive), `Conv` (`kind`: box, unbox, widen, narrow, string, unchecked; `from`, `to`), `Concat` (an n-ary string `+`), `Lambda` (`iface`, `method`, `params`, `body`, `captures[]`), `MethodRef` (`iface`, `method`, `impl`, `kind`, `recv`), `ClassLit`, `SwitchExpr` |
+| L adds | `DCall` (`callee`: a D symbol, a `helper` ID from `helpers.json`, or a `binding` key; `args`), `DNew`, `Is` (identity, `neg`), `SliceIsNull` (B32), `AnyOf`, `AnyIsNull` (R23), `DynCast` (B25), `Cat` (`~`), `CheckedIndex` (B31), `Dup`, `Delegate` (R9), `Access` (R28 forwarder call) |
+| J only | `Concat`, `Conv` of kind box, unbox or string, `Lambda`, `MethodRef`, `CompoundAssign` with `narrow` |
+
+**Types.** A Java type is its JVM generic signature string (JVMS 4.7.9.1). Examples: `I`, `J`, `Z`, `C`,
+`Ljava/lang/String;`, `Ljava/util/List<Ljava/lang/String;>;`, `TK;` (a type variable), `[I`, and wildcards `*`,
+`+Ljava/lang/Number;`, `-TT;`. Two more forms are added: `N` for the null type, and `&A&B` for an intersection. The
+syntax is an existing, language-neutral specification, so neither the Go nor the Flint implementation invents
+one.
+
+The `types` pass gives every type node a **D type** `d`. It holds:
+- `spell`, the canonical D spelling the emitter writes: `string`, `Nullable!long`, `List!(Map!(K, V))`, `wchar`,
+  `Any`;
+- `kind`: prim, slice, string, class, interface, struct, enum, nullable, any, tparam;
+- `imports[]`;
+- `rules[]` (R5, R10, R14, R23, R26, R27).
+
+### 1.3 Building FIR from `flint.jtree/1` (pass `load`)
+
+**What the loader does with each item jtree carries:**
+1. **Each jtree compilation unit** becomes one FIR unit, and resolved symbols become symbol references. The loader
+   keeps no jtree node IDs.
+2. **javac's chosen method** goes on `Call.sym` and `Call.dispatch` unchanged: owner, name, erased descriptor, and
+   static, virtual, super or interface dispatch. No pass resolves an overload again.
+3. **Implicit conversions** become `Conv` nodes around the operand, in javac's order (unboxing, then widening).
+   Compound assignment's implicit narrowing (JLS 15.26.2) is `CompoundAssign.narrow`.
+4. **Inferred type arguments** go on `Call.typeArgs` and `New.typeArgs`.
+5. **Lambdas and method references** get their target functional interface and method in `iface` and `method`.
+   Their captured variables go in `captures`.
+6. **Constant values** become `c` on the expression, and the ConstantValue of a `static final` field becomes
+   `Field.constant`. B33 then reads javac's verdict on JLS 15.29 and no longer computes it.
+7. **Each expression's type** becomes `t`.
+8. **String `+` chains** that javac types `String` become one n-ary `Concat`, with a `Conv` of kind string on each
+   non-String operand (JLS 15.18.1). A chain javac folded to a constant stays a `Lit`.
+9. **Lines** stay on each node, so refusals and region keys keep today's `(line, name)` key
+   (`body.File.Find`).
+10. **`bodyDigest`** is sha256 of the Java body's source text, exactly as `body.SourceDigest` computes it today.
+    The existing goldens in `api/port-oracle/` therefore keep their keys and are not recorded again.
+
+**What else the loader needs from jtree.** ADR-037 doesn't list these. Phase A should confirm them or add them:
+- **Each method's overridden methods** (javac's `Elements.overrides`). They replace `accessors.go` `Overrides`
+  and `ThrowableChainDeclares`.
+- **Binary names** for nested, local and anonymous classes, and their enclosing-instance captures (R13).
+- **Annotations with their element values,** for R2, R5's `@Nullable`, the `NO_EFFECT` table and `@ValueBased`
+  (O2).
+- **Source spans (offsets) of each declaration and body,** for digests, Javadoc and line keys.
+- **Record components, enum constants with their arguments and bodies, the kind of each switch, and
+  try-with-resources resources.**
+- **The scope of each pattern binding** (flow scoping, JLS 6.3.1). It replaces `translator.bindingGuard`'s
+  reasoning about `if (!(x instanceof T t)) return`.
+- **Each method's declared and inferred thrown types.** O5 needs them.
+- **`synthetic` and `mandated` flags:** the implicit constructor, enum `values`/`valueOf`, and record accessors, so
+  the IR never emits a javac-synthesized member as a Java one.
+- **The textual order of static field initializers and static blocks** (`<clinit>` order, JLS 12.4.2).
+
+### 1.4 Invariants
+
+`flint-porter --verify-ir` checks these after every pass. A pass that breaks one fails the run and is never
+emitted.
+
+1. **I1, typed.** Every expression has `t`, and every reference has a resolved symbol. No name-only node exists at
+   any stage.
+2. **I2, explicit conversions.** In an assignment, invocation, return, numeric or string context, an
+   expression's `t` equals the context type, or a `Conv` is present. The verifier compares types; it never infers
+   them.
+3. **I3, closed symbols.** Every symbol is declared in the corpus or in the world. After `world`, every external
+   symbol has a status: mapped, predicted (R1), unmapped or excluded.
+4. **I4, stage purity.** Each stage admits a fixed set of node kinds (section 1.2). No J-only kind survives
+   lowering, and no L kind appears before it.
+5. **I5, evaluation order.** After `order`, every statement's effects appear in Java's evaluation order
+   (JLS 15.7): receiver, then arguments left to right, then the call. No `Hoist` moves one effect across another.
+   The verifier checks this through the effect summaries (section 4.1, A3).
+6. **I6, provenance.** Every node a rule creates carries its rule ID. A body's rule list is the union of its
+   nodes' rules (today's `// port:translated` line). A row's rules are the union of the R rules on its
+   declaration.
+7. **I7, refusals.** A `Refused` node appears only where policy allows one:
+   - in a body, it makes the member pending;
+   - in a signature, it makes the member pending;
+   - in a type header, it refuses the type.
+
+   The "first refusal" is the first `Refused` in pre-order source traversal, so refusal tables stay comparable with
+   today's.
+8. **I8, opaque overlays.** A `HandBlock` is byte-identical on the way in and out of every pass. Passes read only
+   its `names` list, which the loader takes from `hand.go`'s `HandBlocks`/`memberNamesOf`.
+9. **I9, determinism.** Lists are in source order or sorted by symbol. No value depends on map iteration, locale,
+   time zone, clock or worker schedule. Floats are carried as bit patterns.
+10. **I10, assumptions.** An optimizer fact that depends on the whole corpus carries the corpus digest it was
+    computed under (`assume[]` per unit). Emission refuses a fact whose digest isn't the run's.
+11. **I11, no silent Java difference.** A lowering whose observable behaviour differs from Java's records its R
+    rule on the member's row, as `body.Result.Adapted` does today for R26.
+
+### 1.5 Serialized form, `flint.fir/1`
+
+**Files.** `--dump-ir <pass>|all` writes `<out>/fir/<NN>-<pass>/`, holding:
+- `corpus.json`, the header: schema, compiler version, the pass list with versions, the digest of every input, and
+  the unit list;
+- `world.json`;
+- one `<binary name of the top-level type>.json` per unit.
+
+**Canonical JSON.** Both implementations must write exactly these bytes.
+- UTF-8, and object keys sorted by code point.
+- A field equal to its default (`false`, `0`, `""`, `[]`, absent) is omitted. The schema names each node kind's
+  defaults.
+- No insignificant whitespace, except one `\n` after each element of a unit's `decls` array and of `members`, so
+  diffs show one declaration per line.
+- Escaping: only `"`, `\` and control characters (as `\u00xx`, lower case). No HTML escaping (Go's
+  `SetEscapeHTML(false)`, as `body.GoldenFile.Marshal` already uses). Non-ASCII is written as literal UTF-8.
+- Integers are decimal int64. **No JSON numbers with a fraction or exponent.** A Java `float` or `double` is a
+  string, `f:<int bits>` or `d:<long bits>`. A Java string (stage J) is `s:` followed by its UTF-16 units in
+  lower-case hex. Both are the oracle's `body.Value` convention, so lone surrogates survive. A D string (stage L)
+  is a JSON string of valid UTF-8, with R14's U+FFFD already applied.
+- Symbols, types and element IDs are plain strings (sections 1.1 and 1.2).
+
+**Schema and versions.** `api/compiler/schema/fir-1.json` is the JSON Schema. Adding an optional field raises
+`"minor"` in the header. Removing or renaming a field, or changing a default, is `flint.fir/2`.
+
+**For people.** `--dump-ir … --format text` prints an S-expression view for review. It is derived, not normative,
+and not golden-tested.
+
+### 1.6 As built in B0 (`tools/porter/internal/ir`)
+
+B0 fixed the node set and the serialized form. Where it differs from 1.2 and 1.5, this section is normative.
+
+**Package and command.**
+- The package is `tools/porter/internal/ir`, not `internal/fir`.
+- It runs beside the existing pipeline. Nothing in `internal/porter` reads it, and the porter's output is unchanged.
+- The command is `flint-porter ir --jtree DIR [--passes P,...] [--stop-after P] [--disable-pass P]... [--verify-ir]
+  [--dump-ir P|all]... [--output DIR]`, plus `flint-porter ir --golden [DIR] [--update]`.
+
+**Node set.** The kinds, their stages and their required and optional fields are the table in `kinds.go`. Its
+language-neutral copy is `tools/porter/testdata/ir/schema/kinds.json`, and the golden runner keeps the two equal.
+It changes 1.2 in these ways:
+- **Names in one namespace.** Every kind has one name, and every field has one meaning across kinds:
+  - the local-declaration statement is `Var`; `Local` is only the expression;
+  - field reads are `GetField` and `GetStatic`, because `Field` is the declaration;
+  - the common fields are `k`, `by`, `rules`, `line`, `p`, `implicit` and `facts`. `r` and `x` (1.2's rule IDs and
+    pass facts) are free for operands;
+  - `If`, `While`, `DoWhile`, `For` and `Cond` use `cond`, `then` and `else`, because `c` is an expression's
+    constant;
+  - operands are `x`, `i`, `l`, `r`, `lhs`, `rhs`, `recv` and `outer`.
+- **Provenance.** `by` names the pass that produced a node. When it is absent, the node takes its parent's value. A
+  unit's declaration always has one, and the checker requires every `by` to name a pass that ran. Rule IDs go in
+  `rules`.
+- **Positions.** `p` is `[start, end]` in UTF-16 offsets, as jtree gives them, with -1 for an unknown end. Every
+  node has `p` unless it, or an ancestor, is `implicit`. Declarations also have `line`.
+- **Members.** A `Type`'s `members` hold every member in source order: types, fields, enum constants (`EnumConstant`),
+  methods, and static and instance initializers (`Init`). Class-initialization order is therefore kept (1.3). 1.2's
+  separate `constants[]` and `inits[]` lists are not used.
+- **Variables.** `ForEach`, `Catch` and a pattern `InstanceOf` declare their variable as a `var` field, a `Var`
+  without `init`. `Catch` also lists its `types`. A multi-catch variable's type is a union, `|A|B`.
+- **Captures.** A lambda shares its method's locals, so its `captures` are `L<n>`. A local or anonymous class lists
+  the enclosing locals it captures in `captures`, and its bodies refer to the n-th one as `K<n>`.
+- **Constructor calls.** `this(...)` and `super(...)` are `CtorCall` statements: `kind` is this or super, and
+  `outer` is set for `outer.super(...)`.
+- **Inferred type arguments.** `inferred` holds `NAME=signature` entries, sorted by name. Explicit ones go in
+  `typeArgs`, in order.
+- **Compound assignment.** `CompoundAssign.conv` lists javac's conversions as `kind:signature`, for example
+  `widen:I narrow:C`. That replaces 1.2's `narrow` flag.
+- **Types.** JVM signatures, plus `N` (null), `&A&B`, `|A|B`, and `!*`, `!+X`, `!-X` for javac's captured
+  wildcards.
+- **Constants.** `c` is a string in the oracle's `body.Value` text:
+  - integral and `char` values in decimal;
+  - `true` or `false`;
+  - `f:`/`d:` with the decimal `floatToIntBits`/`doubleToLongBits`;
+  - `s:` with UTF-16 units in hex.
+
+**Files.** A dump is `NN-<pass>/` holding:
+- `corpus.json`: `schema`, `minor`, `stage`, `passes` (name and version), `inputs` (path and sha256 of each jtree
+  file) and `units`;
+- `world.json`: the external symbols with `kind` (type, field, method) and sorted `mods`;
+- one `<binary name>.json` per top-level type: `schema`, `unit`, `source`, `package`, `module` and `decls`.
+
+**Canonical bytes.**
+- Keys are sorted by code point. A field equal to its default is omitted.
+- An array named `decls`, `members`, `symbols` or `kinds` is written as `[` + `\n` + elements joined by `,\n` + `\n` +
+  `]`. Nothing else has whitespace.
+- Strings escape `"`, `\` and U+0000–U+001F (as `\u00xx`, lower-case hex), and nothing else.
+- Numbers are decimal integers.
+- Each file ends with `\n`.
+- The reader rejects any file whose bytes differ from what the writer writes for the same content.
+
+**Invariants checked** (`--verify-ir`, `ir.Verify`):
+- **schema:** known kinds, allowed fields, required fields, and one `Type` per unit;
+- **pos:** positions, as above;
+- **I1:** expressions typed; calls, field accesses and method references resolved to M:/F: symbols;
+- **I3:** no dangling symbol:
+  - every T:/F:/M: symbol, and every class a signature names, is declared in the corpus or the world;
+  - every local is declared in its method, and every `K<n>` is a capture of its class;
+- **I4:** stage purity, including 1.2's conditional J-only forms (box, unbox and string `Conv`; resource `Try`;
+  string, enum and pattern switches; narrowing `CompoundAssign`);
+- **I6:** provenance;
+- **I9:** sorted, unique units and world symbols, and no symbol declared twice.
+
+The checks still missing:
+- I2 needs the context types (B4);
+- I5 needs effect summaries (B5);
+- I7's policy comes with B8;
+- I8 with B3's hand blocks;
+- I10 in Phase C;
+- I11 with B3.
+
+**Passes.**
+- A `Pass` declares its `Needs` and `Gives` artifacts (`jtree`, `fir`, and later facts such as `world`), the
+  passes it must run `After`, its `Stage`, and a version stamped into `corpus.json`.
+- The manager checks the pipeline before running anything:
+  - every pass is known and listed once;
+  - `After` constraints hold;
+  - every need is given by an earlier enabled pass.
+- It stops after `--stop-after`, skips `--disable-pass` passes, runs the checker after each pass with
+  `--verify-ir`, and dumps after the passes named by `--dump-ir`.
+
+**Load (L0) as built.** The pass is called `load`. It loads only units that javac attributed cleanly.
+- A form it has no node for becomes `Refused`: record patterns, a static member read through an expression, and
+  unknown jtree kinds.
+- It drops `parens`. It writes javac's `conv` as `Conv` nodes, which are `implicit`.
+- It flattens a left-nested string `+` into one `Concat`. A folded chain stays a `Lit`.
+- It records every external symbol in the world.
+
+It needs these from jtree, for B1:
+- **binary names** of external owners and types. A nested type outside the corpus is spelled as if it were top-level
+  until then;
+- **external fields' descriptors.** A field typed by a bounded type variable erases to Object;
+- **javac-synthesized members:** enum `values`/`valueOf`, and record accessors, `equals`, `hashCode` and `toString`.
+  A call to one is reported as dangling (I3);
+- **lone surrogates:** Go's JSON decoding of jtree strings loses them;
+- element IDs, `overrides`, annotations, Javadoc and `bodyDigest` (1.3).
+
+**Golden data.** It lives in `tools/porter/testdata/ir/`, not `api/compiler/golden/`:
+- `schema/kinds.json`;
+- `cases/<case>/case.json`, schema `flint.fir-case/1`, which lists the passes;
+- `cases/<case>/java/` and `cases/<case>/jtree/`;
+- `cases/<case>/ir/NN-<pass>/`.
+
+There are two seed cases:
+- `sample` is Phase A's golden `Sample.java`;
+- `forms` adds enums, records, an interface default method, try/multi-catch/finally, labelled loops, string and
+  enum switches, and float, double, char and non-ASCII constants. Its jtree was recorded with the Phase A plugin on
+  Temurin 21.0.13.
+
+## 2. Rule inventory
+
+### 2.1 The passes, in order
+
+Declarations go through stage J. Each pass lists what it applies.
+
+| # | Pass | Applies | Tables |
+|---|---|---|---|
+| L0 | `load` | jtree → FIR J (section 1.3) | — |
+| L1 | `world` | rows, `Classifier`, R1 prediction (`Universe.Predicted`), D facts of hand D, bindings | mapping, plans, manifests, D facts |
+| L2 | `select` | the D kind per type: R3 D-3, R11 and R16 records, R15/R18/R20 enums, R25, R2 UDA, R1 static-only, R22 split | plans |
+| L3 | `place` | module and names: R1, jdk-port rules 1 and 2, R13, R19, R22 `_runtime`, leaf imports | areas, identifiers |
+| L4 | `types` | the Java → D type map: R4, R5, R8, R10, R14, R23, R26, R27 references | type map |
+| L5 | `members` | declaration shapes: R3, R6, R7, R8, R11, R12, R17, R21, R24, R26 base signatures, R27 generic members, annotations, field defaults, overload aliases, `port:hand` merge | annotations, java-object, plans |
+| L6 | `constants` | B33, from javac's constant values; R17 | — |
+
+Bodies then go through these passes, from stage J to stage L:
+
+| # | Pass | Applies |
+|---|---|---|
+| L7 | `desugar` | new forms: for-each, labelled jumps, try-with-resources, multi-catch, string and enum switch, lambdas and method references (R9), local and anonymous classes (R13), static initializers. B16 drops `assert`. |
+| L8 | `convert` | `Conv` nodes: boxing and unboxing (R5), widening, string conversion (B19), B14 |
+| L9 | `operators` | B2, B4, B5, B6, B9, B13, B17, B19, B20, B21, B24, B32 |
+| L10 | `calls` | B11, B12 with engine bindings, B18, B23, B26, B30, R28, R7 varargs packing, R8 |
+| L11 | `nulls` | R8/B22 `NullCheck` at Java's check points, B25, R26 slice rules |
+| L12 | `arrays` | B31 |
+| L13 | `control` | B1, B7, B8, B10, B15, B27, B28 |
+| L14 | `order` | evaluation-order temporaries (B22, B25 and B29's hoists, generalized) |
+| L15 | `attrs` | `pure nothrow @nogc` inference: today's per-class greatest fixpoint |
+| L16 | `settle` | batch fixpoint: bodies over pending members drop, `--strip-pending`, R8's "Throwable constructor needs B23", R28 forwarders, final attribute suffixes |
+| — | optimizer O1–O12 | stage L → O (section 4) |
+| E | `emit` | the existing back end: layout and dfmt, regions and digests, rows, oracle replays, closure probes, leaf budgets (ADR-036) |
+
+**Ordering constraints.**
+- The declaration passes L0–L6 run in order. `place` precedes `types`, because types are spelled by module and
+  name. `members` precedes the body passes, because bodies need every D signature.
+- The body passes run in the order given. Two of them feed back into declarations:
+  - `attrs` sets the attribute suffixes;
+  - `calls` decides which R28 forwarders exist.
+
+  `settle` applies both, as today's `Derive` does: it appends `accessText` after the members, and puts the
+  translated attributes into `deriveMethod`.
+- `settle` iterates across the whole batch until nothing changes. This replaces both today's per-class 32-round
+  loop (`BodyTranslator.translateBodies`) and most of `Porter.Emit`'s batch passes. Generated D facts come from the
+  IR (principle 5), so the only compile left is the final check (`Porter.CompileCheck`).
+
+### 2.2 Declaration rules R1–R28
+
+The "Front end" column says what javac's typed tree retires. "Not in Go" means the rule is applied only by hand
+today: `Derive` refuses a Java enum, record or annotation (`"a Java %s"`), and `CheckAnnotations` refuses unknown
+annotations.
+
+| Rule | Today (Go file: function) | Becomes | Order | Front end |
+|---|---|---|---|---|
+| R1 names | `universe.go`: `Universe.Predicted`, `headPart`; `accessors.go`: `IsJDK`, `JDKLeaf`, `NestedRef`, `Scope.Resolve`; `leafimports.go`: `LeafResolver.Resolve`; `newpackages.go`: `AreaOf`, `AreaModule`; `emit.go`: `BatchItems`, `PlaceOf`, `PackageModuleText` | `place` + `areas.json`; package cycles become a plan `module` choice | after `select` | **Retired:** `Scope.Resolve`'s import-based name resolution. Prediction stays, computed from the IR. |
+| R2 annotations as UDAs | not in Go; `skeleton.go` `deprecation` handles `@Deprecated` | `select` (kind `uda`) + `members` (elements as fields with javac's defaults) + `annotations.json` | `members` | element values and defaults come from javac as constants |
+| R3 interfaces and defaults | `skeleton.go`: `Derive` (D-3 by plan kind), `deriveMethod` (`mixin template Defaults`), `context.defaultsOf` | `members` | needs the D facts of bases (`world`) | **Retired:** `defaultsOf`'s manifest scan for `default`; javac gives the flags |
+| R4 `Class<T>` | `accessors.go` `DType` refuses Class ("needs a plan choice") | type-map entry with a per-member plan choice (`ClassRef`/`RuntimeClassRef`); `ClassLit` lowers to `classOf!T`/`runtimeClassOf!T` | `types` | — |
+| R5 nullable | `accessors.go` `DType` (`Nullable!string`, boxed, `Optional`, structured plan kinds); `skeleton.go` `nullableDecl` | type map + `annotations.json` (`Nullable` effect) | `types` | type-use annotations exact |
+| R6 accessors | `accessors.go`: `AccessorsOf` (`getterRe`, `setterRe` on body text), `DeriveAccessor`; plan `accessors`; `jdkGetter` | `members`: recognized on IR shape (`return this.f;`, `this.f = p;`) | `members` | **Retired:** regular expressions over body text |
+| R7 overloads, varargs | `skeleton.go` `parametersOf` refuses varargs; `beans.go` `DeriveConstructor`; `bodies.go` `typeEnv.mapped`; body `translator.choose` refuses varargs calls | `members` (variadic façade over `Any[]`), `calls` (javac's varargs flag, packing) | `members`, then `calls` | **Retired:** overload choice. The D-side `null` test (R7) stays. |
+| R8 exceptions, NPE | `accessors.go`: `dThrowables`, `ThrowableChainDeclares`; `beans.go`: `Throwable`, `ConstructorParameters`, `FileLineAt`, `SuperArguments`; `r8null.go`: `r8NullText`, `r8NullOverloads`; body: `requireNonNull`, `nullThrow`, `delegation`; `bodies.go` `translateBodies` (constructor needs B23) | `members` (families, null-cause overload), `nulls` (`NullCheck`), helper `nullcheck` | `members`, then `nulls` | **Retired:** `ThrowableChainDeclares`; javac's `overrides` decides |
+| R9 functional interfaces | not in Go: a lambda is an unknown expression and refuses its body | `desugar` (`Lambda`/`MethodRef` → `Delegate`, or an anonymous class) + `members` (delegate overloads) | `desugar` | needs javac's targets and captures (ADR-037 list) |
+| R10 collections | `accessors.go` `DType` (`collections`, Map) | type map | `types` | — |
+| R11 identity, equality | `skeleton.go`: `javaObject`, `Derive` (`mixin JavaObject`), `deriveMethod`; `bodies.go` `derive` (`equals(Object)` takes D `Object`); `translate.go` `declare` (`other`) | `members` + `java-object.json`; records go to `select` | `members` | — |
+| R12 builders | not in Go | `members` (`ref return` setters by plan kind) | `members` | — |
+| R13 nested types | main: `Derive` marks every nested type pending. P4 train: `nested.go` `NestItems`, `DeriveTree`, `deriveEnum`, `embedNested`, `mergeNested`, `CommittedNestedDrops`; `Universe.Predicted` | `place` (names, `<Outer><Name>` hoisting, `Alias`) + `members`; anonymous and local classes in `desugar`; plan `nested` | `place` | **Retired:** "inherited member types (JLS 8.5) resolve in emit mode only". javac gives binary names. |
+| R14 strings, `char` | `DType` (`char` → `wchar` in `java.*`/`javax.*` only); `literal.go`: `javaString`, `utf8Of`, `charD`; B24 | type map + one literal printer (`operators`) | `types` | — |
+| R15 enums with fields | `gate_configprops.go` `cpDeriveEnum` (config properties only); P4 `nested.go` `deriveEnum` (constants-only nested enums) | `select` (the enum decision of R15/R18/R20, including the private-fixed-field allowance) + `members` | `select` | javac gives fields, interfaces and constant bodies |
+| R16 sealed and records | not in Go | `select` (a record implementing an interface → final class + `JavaObject`, else struct) + `members` | `select` | `permits` from javac |
+| R17 shared generic constants | not in Go (P4: `Spliterator.SIZED` bodies refuse) | `constants` + `members` (`statelessInstance` for fieldless classes, per-instantiation otherwise) | after `members` | — |
+| R18 enums with interfaces | not in Go | `select` | `select` | — |
+| R19 D keywords | `accessors.go` `DName`, `dKeywords`; **duplicated** in `body/expr.go` `dName`, `dKeywords` | `identifiers.json`, one function | `place` | — |
+| R20 enums with methods | not in Go | `select` + `members` (UFCS free functions) | `select` | — |
+| R21 return-only type parameters | not in Go (`generics.go` `genericMethod` makes the caller give it) | `members` (bound return + checked `m!T`) | `members` | javac's inferred type arguments at call sites |
+| R22 annotation/runtime split | not in Go | `place` (`_runtime` sibling module) | `place` | — |
+| R23 `Object` → `Any` | `DType`; body `coerce`, `equality`, `referenceCall`; oracle `dArgs`, `nullOf` | type map + `convert` (`AnyOf`) + `operators` (`AnyIsNull`) | `types` | — |
+| R24 final fields | `skeleton.go`: `Derive` (`name_`), `deriveFields`; `accessors.go` `DeriveAccessor`; `bodies.go` `inheritedField` | `members` (`Field.storage = accessor`) | `members` | — |
+| R25 library-only interfaces | plan kind `final class`, applied in `Derive` | `select` (the R25 test recorded in the plan) | `select` | — |
+| R26 null arrays and strings | `basesig.go`: `describedSignatures`, `baseSignature`; `skeleton.go` `deriveMethod`; `beans.go` `DeriveConstructor`; body: `nullGuard`, `requireNonNull`, `stringCall`, `equality`, `arrayElement`; `bodies.go` `adaptedByOracle` | type map (slices) + `members` (base-signature conformance) + `nulls` (dropped checks recorded on the row) | `types`, `members`, `nulls` | — |
+| R27 generics | `generics.go` (all of it: `genericReference`, `wildcardBound`, `resolveIn`, `rawGeneric`, `GenericBaseName`, `templatedStorage`, `genericMethod`, `instantiationProbe`, `probeCulprits`); `Derive`; `Plan.erased`; `emit.go` `baseFacts` | `types` (references, wildcards, raw types) + `members` (templates, member templates, erased storage); generic bodies get a Phase B slice (B7); O4 later | `types`, `members` | **Retired:** `wildcardBound`/`resolveIn` bound lookup and raw-use detection; javac gives declared bounds and flags raw types |
+| R28 protected in package | `access.go`: `protectedAccess`, `accessText`; `bodies.go` `record` | `calls` (`Access`) + `settle` (forwarder class) | after `calls` | — |
+
+### 2.3 Body rules B1–B33
+
+All of these live in `tools/porter/internal/body` today, as a recursive translator over tree-sitter nodes
+(`translate.go`, `expr.go`). It refuses by panicking with a `*Refusal`, which `Translate` recovers.
+
+| Rule | Today (`body/`: function) | Becomes | Order | Front end |
+|---|---|---|---|---|
+| B1 return | `translate.go` `statementBody` (`convert` to the return type) | `control` | — | assignment conversion comes from jtree |
+| B2 literals | `literal.go`: `integral`, `intD`, `groupDigits`, `floating`, `floatD`, `javaString`, `stringD`, `charD`; `expr.go` `expr`, `unary`. **Second speller:** `porter/beans.go` `LiteralText`, `groupDigits` (declarations; decimal literals only) | one literal printer in `operators`, over javac's constant values | — | **Retired:** text parsing of literals |
+| B3 names and fields | `expr.go`: `name`, `fieldRead`, `fieldAccess`, `dotted`; `bodies.go` `typeEnv.Field`, `StaticField`, `TypeName` | `Field`/`Static`/`Local` in `load`; spelling in `calls` | — | **Retired:** name resolution |
+| B4 arithmetic | `expr.go` `arithmetic`, `unary`; `types.go` `Promote`, `Unary` | `operators` | after `convert` | **Retired:** promotion (javac's `opType`) |
+| B5 comparison, identity | `expr.go` `binary`, `equality` | `operators` (`Is`; `==` on String still refused) | — | — |
+| B6 conditional | `expr.go` `ternary`, `narrowConstant` | `operators` | — | **Retired:** JLS 15.25 typing |
+| B7 if/else | `translate.go` `statementBody` | `control` | — | — |
+| B8 locals | `translate.go` `local`, `declare` | `control` (D shadowing renames instead of refusals) | — | — |
+| B9 assignment | `expr.go` `assignment`, `update`; `translate.go` `expressionStatement` | `operators` | after `convert` | **Retired:** compound narrowing deduced from text |
+| B10 loops | `translate.go` `statementBody`, `forStatement`, `loop` | `control`; labelled jumps and multiple initializers in `desugar` | — | — |
+| B11 throw new | `translate.go` `throw`; `expr.go` `newObject`, `choose` | `calls` | — | **Retired:** constructor choice |
+| B12 calls, bindings | `expr.go`: `call`, `args`, `choose`, `invocable`, `arrayWidens`, `boundCall`; `bodies.go` `typeEnv.Methods`, `callee`, `supertypes`; `porter/bindings.go` | `calls`: map javac's method to a row, an engine binding or a helper | — | **Retired:** `choose`, `invocable`, `arrayWidens` (overload resolution) |
+| B13 shifts | `expr.go` `shift` | `operators` | — | — |
+| B14 primitive casts | `expr.go` `cast`, `assignment`; helper `flint.java.internal.primitives` | `convert` (`d2i`, `d2l` from `helpers.json`) | — | — |
+| B15 switch | `translate.go` `switchStatement`, `defaultFirst`, `jumps` | `control`; string, enum and arrow switches in `desugar` | — | — |
+| B16 assert | `translate.go` `statementBody` | `desugar` (dropped) | first | — |
+| B17 bitwise | `expr.go` `binary`, `unary`, `assignment` | `operators` | — | — |
+| B18 requireNonNull | `translate.go` `requireNonNull`, `nullCheck`, `nullGuard` | `nulls` | — | the callee is identified by symbol, not by name |
+| B19 string concatenation | `expr.go` `concat`, `equality` | `operators` (`Cat`), with each conversion in `convert`; O6 later | after `convert` | **Retired:** the "operand isn't a String" refusal; javac's string conversion is explicit |
+| B20 division | `expr.go` `arithmetic`, `assignment`; helper `division` | `operators` (helpers from `helpers.json`) | — | — |
+| B21 String isEmpty/equals | `expr.go` `stringCall`, `charValue` | `calls` (symbol-keyed: `M:java.lang.String.isEmpty()Z`) | — | **Retired:** "on a String variable" text checks |
+| B22 call through a reference | `expr.go` `referenceCall`, `nullThrow`; `translate.go` `statement` (the `pre` hoists), `stmtState`, `hoistable` | `nulls` (`NullCheck`) + `order` (temporaries keep Java's order instead of refusing) | `nulls`, then `order` | **Retired:** the "check may not move" refusal. The typed IR always introduces temporaries in Java order. |
+| B23 this()/super() | `translate.go` `delegation`, `noEffect`; `bodies.go` `typeEnv.Delegations`; `beans.go` `SuperArguments` | `calls` | — | **Retired:** constructor choice and `SuperCallFits` text matching |
+| B24 String.length | `expr.go` `stringCall`; helper `integers.javaLength` | `calls` (symbol-keyed helper) | — | — |
+| B25 instanceof | `expr.go` `instanceOf`; `translate.go` `bindingGuard` | `nulls` (`DynCast`, binding `Hoist`); O1 turns a test on a final class into an exact type check | — | **Retired:** binding flow scoping (javac) |
+| B26 other.x | `expr.go` `otherField` | `calls` + `nulls` | — | — |
+| B27 synchronized | `translate.go`: `Translate` (synchronized methods), `synchronizedStatement`, `monitorBound`, `enterMonitor`; the `java.lang.Object#monitorenter()`/`monitorexit()` binding rows | `control` (`ScopeExit` over the binding calls; `DSynchronized` fallback) | — | — |
+| B28 try/catch/finally | `translate.go` `tryStatement` | `control`; multi-catch and resources in `desugar` | — | catch types are symbols |
+| B29 chained calls | `expr.go` `chainedCall` | `order` (a general temporary) | `order` | **Retired:** the "must be the first effect" refusal |
+| B30 inherited members | `expr.go` `call`, `fieldRead`; `bodies.go` `typeEnv.Methods`, `supertypes`, `inheritedField`, `unlockPass` | `calls` (the owner is javac's symbol owner) | — | **Retired:** walking the supertypes |
+| B31 arrays | `expr.go`: `arrayElement`, `newArray`, `arrayLiteral`, `zeroInit`, `referenceCall` (`clone` → `dup`) | `arrays` (`CheckedIndex`, helpers) | — | — |
+| B32 slice null | `expr.go` `equality` | `operators` (`SliceIsNull`) | — | — |
+| B33 constant expressions | `body/constant.go` `TranslateConstant`, `constantEnv`; `porter/constants.go` `constantInitializers` (fixpoint); `skeleton.go` `deriveFields` | `constants` reads `Field.constant` | `constants` | **Retired:** the fixpoint and the "floating arithmetic refused" rule. javac folds in IEEE double (JLS 15.29), and the D enum is written from the folded value, so precision can no longer drift. |
+
+### 2.4 The other mechanisms
+
+| Mechanism | Today | Becomes | Order |
+|---|---|---|---|
+| Engine bindings | `porter/bindings.go`: `LoadBindings`, `resolveBinding`, `argument`, `typeEnv.Bound`, `bindingParams`, `bindingOwner`; body `boundCall`; `Callee.Template` | the `bindings` table, schema v2 (section 3); `calls` treats a bound call as a `DCall` to an intrinsic; O8 extends it | `calls` |
+| R13 nested types | P4 train `nested.go` (see R13) | `place` + `members` | `place` |
+| Overload aliases | P4 train `overloads.go`: `baseChainSignatures`, `declaredParams`, `overloadAliases`, `objectForParams` | `members` emits `Alias` from the base chain's signatures: IR facts for generated bases, world D facts for hand ones | after `members`, within `settle` |
+| `port:hand` overlays | P4 train `hand.go`: `HandBlocks`, `memberNamesOf`, `withHand`, `UnmarkedHandMembers`, `carryUnmarked`; `adopt.go` `Gate.Adopt` | `HandBlock` declaration (opaque, I8). `members` drops the Java members it names and the private instance fields beside it. | `load` (read), `members` (shadow), `emit` (verbatim) |
+| Plan options | `universe.go` `Plan` (`kind`, `storage`, `accessors`, `methods`; P4 adds `oracleSamples`, `interfaces`, `state`, `nested`); `planattrs.go` `withCtorAttributes`; `tools/port_plan.py --seed/--check` | the plan table, schema v2 (section 3) | `select`, `members` |
+| `NO_EFFECT` and inline annotations | `skeleton.go`: `Ignored`, `Inline`, `CheckAnnotations`; body `noEffect` (annotated locals) | `annotations.json` | `members`, `desugar` |
+| Field defaults | `skeleton.go` `javaDefault` (`float`, `double` and `char` fields start at 0, as in Java) | `members` (a named rule, porter-plan M5 part 4) | `members` |
+| Marker interfaces | `skeleton.go` `markerInterfaces` (`Serializable`, `Cloneable`) | type map (`base: drop`) | `select` |
+| `port:body` regions and `--strip-pending` | `emit.go`: `WrittenBodies`, `Placeholders`; `skeleton.go`: `bodyRegion`, `Stripped` | retired in Phase B (B11). A body the compiler can't translate becomes a `port:hand` member with a reason, or a recorded compiler gap. | — |
+| `--body-yield --unlock` | `bodies_cli.go`: `BodyYield`, `UnlockRanking`; `bodies.go` `unlockPass` (`Member.Assume`) | an IR query: for each refused body, the missing symbols it needs | after `settle` |
+| Oracle | `porter/oracle.go`, `body/oracle.go` | section 5 | after `emit` |
+
+## 3. Data, not code
+
+Each table below moves out of Go into `api/compiler/` (or stays in `api/port-plan/`) with a JSON schema under
+`api/compiler/schema/`. `tools/port_plan.py --check` grows a `--tables` mode that validates them all.
+
+**What stays code:** the rules of Java and D themselves. Examples are `body/types.go` `Promote`/`Widens`, the
+`compound` operator map, `hoistable` and `objectFinal`. Those are semantics, not policy, and most are retired
+anyway once javac types the tree.
+
+| File | Schema | Leaves Go from | Content |
+|---|---|---|---|
+| `api/compiler/type-map.json` | `flint.compiler.type-map/1` | `accessors.go`: `primitives`, `boxed`, `collections`, the Map/Optional/String/Object/Class branches of `DType`, `dThrowables`, `structured`; `skeleton.go` `markerInterfaces`; `body/types.go` `PrimD`, `AnyName` | Java type → D spelling, rules, import, nullable form, element form, scope restriction |
+| `api/compiler/annotations.json` | `flint.compiler.annotations/1` | `skeleton.go` `Ignored` (with its `NO_EFFECT` comments), `Inline`; body `noEffect` | annotation → effect: `ignore` (reason required), `pragma`, `deprecated`, `nullable`, `uda`, `optimizer-fact`; anything absent is refused |
+| `api/compiler/identifiers.json` | `flint.compiler.identifiers/1` | `accessors.go` `dKeywords`, `DName`; `body/expr.go` `dKeywords`, `dName` (the duplicate) | D reserved words, `$` → `_`, module-segment rules (`function_`, `templates`) |
+| `api/compiler/areas.json` | `flint.compiler.areas/1` | `newpackages.go` `areaNames`, `AreaOf`'s default, `LicenceSibling` | Java package prefix → DUB package, default rule, licence sibling |
+| `api/compiler/helpers.json` | `flint.compiler.helpers/1` | names written into `expr.go`/`translate.go` (`flint.java.internal.division`, `.primitives`, `.arrays`, `.integers`, `.nullcheck`) | helper ID → D module, function, attributes, rule (`idiv`, `irem`, `ldiv`, `lrem`, `d2i`, `d2l`, `checkIndex`, `checkSize`, `javaLength`, `throwNullPointerException`) |
+| `api/compiler/java-object.json` | `flint.compiler.java-object/1` | `skeleton.go` `javaObject`, `dObject`; `body/expr.go` `objectFinal`, `arraySupertypes` | R11 heads, druntime classes never imported, the final `Object` methods, array supertypes |
+| `api/compiler/oracle.json` | `flint.compiler.oracle/1` | `body/oracle.go` `parkReceivers` (`Blocking`), `MaxCases`, `CallTimeoutMillis`; `porter/oracle.go` `vmLimits` | blocking methods **by symbol** (`M:java.util.concurrent.locks.LockSupport.park()V`), case limits, VM-limit exceptions |
+| `api/compiler/control-flow-exceptions.json` | `flint.compiler.cfe/1` | new (ADR-030 §4, R-11) | exception classes thrown and caught as control flow (O5) |
+| `api/compiler/rules.json` | `flint.compiler.rules/1` | `body/rules.go`; rule IDs scattered as strings | every R, B and O ID → rulebook anchor, pass, table, golden cases. The Phase B acceptance check reads it: every rule is a pass or a table, and has goldens. |
+| `api/port-plan/engine-bindings.json` | `flint.engine-bindings/2` | v1's prose `args` | structured arguments, below |
+| `api/port-plan/<upstream>.json` | `flint.port-plan/2` | `universe.go` `Plan`, `jdkGetter` | v1 plus the optimizer options, below |
+
+**The type map.** Each row describes one Java type:
+
+```json
+{"java": "java.lang.String", "d": "string", "nullable": {"d": "Nullable!string", "rules": ["R5"]},
+ "element": {"d": "string"}, "rules": [], "imports": []}
+{"java": "java.lang.Integer", "d": "Nullable!int", "rules": ["R5"], "element": {"d": "int", "rules": []},
+ "imports": [["Nullable", "std.typecons"]]}
+{"java": "java.util.List", "arity": 1, "d": "List!($1)", "imports": [["List", "flint.java.util"]]}
+{"java": "char", "d": "wchar", "rules": ["R14"], "scope": ["java.", "javax."], "outside": "refuse"}
+{"java": "java.lang.Class", "plan": ["ClassRef", "RuntimeClassRef"], "rules": ["R4"]}
+{"java": "java.io.Serializable", "base": "drop"}
+```
+
+**Engine bindings v2.** v1 has 76 rows. 20 of them carry prose `"args"`, which `resolveBinding` refuses, so today
+they only document the engine call. v2 makes the arguments structured:
+
+```json
+"java.io.FileInputStream#available0()": {
+  "d": "flint.os.file.fileAvailable", "module": "flint.os.file",
+  "args": [{"field": "fd"}],
+  "result": {"clamp": [0, 2147483647]},
+  "throws": [{"java": "java.io.IOException", "when": "failed", "message": {"call": "fileErrorText", "args": ["error"]}},
+             {"java": "java.io.IOException", "when": "closed", "before": true, "message": "Stream Closed"}],
+  "receiver": "ignore", "attrs": [], "note": "..."
+}
+```
+
+An argument item is one of:
+- `"$N"`;
+- a literal;
+- `{"cast": T, "of": item}`;
+- `{"call": name, "args": [...]}`;
+- `{"field": name}`, a field of the receiver.
+
+A row whose v1 arguments can't be expressed this way keeps `"status": "doc"`. It still documents the engine call,
+but nothing translates through it.
+
+**Port plan v2.** It keeps every v1 key (`kind`, `module`, `d`, `status`, `rules`, `storage`, `accessors`,
+`methods`, `oracleSamples`, `interfaces`, `state`, `nested`) and adds the optimizer options:
+- `"extensible": true | false` (O1). The default is derived: a class is closed when it is Java `final`, has no
+  public or protected constructor, is private or package-private, is in `sun.*` or `jdk.internal.*`, or is an R25
+  type. Otherwise it is open.
+- `"value": true` (O2), which allows a final, identity-free class to become a struct.
+- `"optimize": {"O3": false, ...}`, a per-type opt-out, like P4's `"nested": "pending"` cap opt-out.
+- `"overlay"`: the reasons for a type's `port:hand` members (section 7, B11).
+
+**The rule against new Go tables.** A Go test (`tools/porter/internal/lint_test.go`) fails on a package-level
+composite literal of strings in a pass package, unless it is on a small allowlist of language-semantics tables.
+That keeps the Go→Flint port mechanical (section 6).
+
+## 4. Optimizer passes
+
+Each pass lands alone, with:
+- a measured gain on its gate;
+- translation validation green (section 5);
+- the oracle, porter, size and template gates green (ADR-037).
+
+A pass's gain is measured by **A/B of the compiler with and without the pass** (`--disable-pass Ox`), on the same
+tree, toolchain and native providers:
+- size, on the LDC release and size profiles. DMD links without `--gc-sections` and adds `--export-dynamic`, so
+  dead-code levers barely move it: about 2 % against 80 % (memory, *dmd-link-keeps-every-symbol*);
+- templates, on DMD's `-vtemplates` count;
+- allocations, with the apps' request-allocation gates on both compilers;
+- time, on the bench runner with `tools/spring_binary_ab.py`, whose two variants are built from the same tree.
+
+### 4.1 Shared analyses
+
+| Analysis | What it computes | Inputs | Used by |
+|---|---|---|---|
+| A1 hierarchy and extensibility | Every class's subclasses and every method's overriders, over the corpus, the hand-written D tree (class bases from `dmd -X` over each framework package; `-X` lacks UDAs but has bases), and any class Flint AOT generates from a corpus class (to be confirmed with flint-aot). Each class is closed or open (plan v2 `extensible`). | FIR, world | O1, O2, O3, O7 |
+| A2 call graph | Call edges, with devirtualized edges after O1 | FIR, A1 | A3–A5, O7 |
+| A3 effects and purity | Per method: reads or writes of static state, writes through parameters, allocation, monitors, throws, I/O through bindings. Computed bottom-up over strongly connected components. | A2, binding and helper attributes | `order` (I5), O3, O5, O7 |
+| A4 escape | Per allocation site: does not escape, escapes to the caller (returned), or escapes globally. Method summaries are per parameter (captured, returned, stored), as the compiler's DIP1000 `scope`/`return` model. | A2, A3 | O3, O6 |
+| A5 exception flow | Per throw site, the handlers that can catch it, and whether the exception object escapes the handler (logged, stored, rethrown, its stack trace read) | A2, javac's thrown types | O5 |
+| A6 identity use | Per class: `==`/`!=` on its references, `synchronized` on it, `System.identityHashCode`, use as an `IdentityHashMap`/`WeakHashMap` key or as a weak referent, `null` flows | FIR | O2, O3 |
+| A7 instance accounting | Template instances each emitted form costs: a struct's `RTInfo` (+1, +2 with pointers), `_d_cast!T` for `cast(T)`, `_d_arrayappendT` per `~=` site, `new T[n]`, `core.atomic` ops (about 77 instances each) | stage O, the emitter | O4, O6, O8, O10, O11 |
+
+### 4.2 The passes
+
+**O1. Class hierarchy analysis: final classes and methods, devirtualized calls.**
+- **Analysis:** A1, A2.
+- **Transformation:**
+  - a closed class with no subclass in the corpus or the hand D tree becomes `final`;
+  - in a closed class, a method no subclass overrides becomes `final` (or non-virtual). A D `final` method that
+    overrides nothing has no vtable slot, so an unused one drops at link (`--gc-sections`);
+  - a call whose receiver's static type has exactly one implementation among closed types is devirtualized, so
+    ThinLTO can inline it;
+  - `instanceof`/`cast` on a final class becomes an exact `typeid` comparison. That removes a `_d_cast!T` instance
+    and the shared cast thunk that pulled UUID's metadata into HexFormat (playbook S-49).
+- **Legal when:**
+  - the class is closed (plan v2);
+  - no hand D class and no Flint AOT class derives from it;
+  - for a method, nothing overrides it and the plan doesn't keep it open.
+
+  An open public Spring or JDK class is never finalized, because applications may subclass it. Making methods
+  `final` there needs the plan's explicit "upstream allows" decision (S-1).
+- **Java hazards:**
+  - reflection is out of scope (jdk-port.md);
+  - devirtualizing changes no class-initialization trigger. The call still names the same class, and a static
+    target already triggers initialization;
+  - a later hand D subclass invalidates the fact. I10 and the assumption check (section 5.3) catch it.
+- **Metric and gate:** binary size and templates.
+  - `python3 tools/gates.py --module framework/<pkg> --definition-of-done --step link-closure`: leaf
+    `incremental_linked_bytes` in O3 and Oz, and joint DMD templates (ADR-036);
+  - `python3 tools/measure_builds.py --app-sizes`: LDC O3 and Oz app sizes;
+  - the merge train's flint budget.
+- **Size:** about 1,200 Go lines with tests. The A1 D-side scan is the risky part.
+
+**O2. Records and identity-free value classes become structs.**
+- **Analysis:** A6, A1.
+- **Transformation:** a final, identity-free class becomes an R11 struct. That covers records with no interface
+  (R16 already says so), `@jdk.internal.ValueBased` classes (today `NO_EFFECT`; they become an optimizer fact),
+  and plan `"value": true` classes. Its nullable uses get R5's `Nullable!T`.
+- **Legal when:**
+  - the class is final and its fields are final;
+  - `equals` and `hashCode` are value-based;
+  - A6 finds no identity use anywhere in the corpus or in hand D;
+  - it isn't stored as R23 `Any` in a hot path. `Any` keeps small structs inline but boxes larger ones, which would
+    **add** allocations.
+- **Java hazards:**
+  - identity: `==`, `synchronized`, `identityHashCode`, `IdentityHashMap` and weak references;
+  - `null` has no struct form;
+  - aliasing of mutable referents (R24: `final` fixes the reference, not the object);
+  - each new struct costs an `RTInfo!T` template, plus an `RTInfoImpl` when it holds pointers. A cap that was
+    707 became 709 for one helper struct (memory, *struct-rtinfo-template-cost*).
+- **Metric and gate:** allocations and RSS.
+  - `flint test -C benchmarks/spring/flint/<app> --compiler ldc2` and `--compiler dmd` for gs-rest-service and
+    petclinic-rest (memory, *run-app-allocation-gates*);
+  - the DoD `apps` step;
+  - `spring_binary_ab.py` `peak_rss_bytes`;
+  - the template count must not regress past caps.
+- **Size:** about 900 lines.
+
+**O3. Escape analysis: short-lived objects become `scope` or stack values.**
+- **Analysis:** A4, A3, A6.
+- **Transformation:**
+  - a local `new C(...)` that doesn't escape becomes `scope C c = new C(...)`, allocated on the stack. The likely
+    first targets are `StringBuilder` in `toString()`, iterators in for-each loops, and temporary arrays and
+    boxes;
+  - parameters that don't escape get `scope`, and returned ones `return scope`. The D compiler then checks the
+    claim under `-preview=dip1000` and `@safe`, so legality is checked twice.
+- **Legal when:**
+  - no escape through return, field, static, lambda capture, exception, or a call A4 can't summarize;
+  - the object isn't a monitor (B27);
+  - its size is under a threshold set from the fiber stack size, so a fiber's stack can't overflow.
+- **Java hazards:**
+  - Flint's monitor is a side table keyed by object identity. A stack object that is ever synchronized would leave
+    an entry for a reused address, so monitors exclude the object;
+  - weak references to it;
+  - finalizers (`Object.finalize` is out of scope);
+  - an exception carrying the object out.
+- **Metric and gate:**
+  - allocations per request (the apps' allocation gates, both compilers);
+  - RSS and p99 with `spring_binary_ab.py` on the bench runner (`peak_rss_bytes`, `p99_ms`).
+
+  Evidence that allocation drives the tail: at 31 allocations per request, gs-rest-service ran about 90
+  stop-the-world collections a second, with 7–11 % of wall time paused and the GC at 39 % of user CPU (playbook
+  intro, R-1). R-1 took /greeting from 50 to 16 GC allocations per request.
+- **Size:** about 1,500 lines. A4 is half of it.
+
+**O4. Generic types become an erased engine under a thin template façade.**
+- **Analysis:** per generic type, which uses of each type variable are storage-only (stored, loaded, passed,
+  compared through `equals`/`hashCode`/`compareTo`) and which are operational; plus A7.
+- **Transformation:**
+  - a generic class `C<T>` with no hand engine becomes a non-template `CEngine` over erased storage: `Object` for a
+    reference bound, R23 `Any` when `T` may be a D value, or a descriptor (jdk-port.md rule 3);
+  - a façade `C!T` of a few lines holds the casts;
+  - public members of the façade become `()`-templates where that doesn't change conversions (S-156), so merely
+    naming `C!T` analyses no bodies.
+
+  It also unlocks bodies: 251 bodies refuse first on "generic type", and 10 types on "templated storage"
+  (porter-p4). R27 refuses private generic fields today.
+- **Legal when:** every operational use of `T` goes through its bound's methods. Java erases generics too, so for
+  references the semantics are the same by construction.
+- **Java hazards:**
+  - D value instantiations (R15 enums, structs such as `Locale`, R5's `Nullable!long`) box into `Any` and may
+    allocate;
+  - a virtual call through the descriptor costs CPU against an inlined template, so time is measured too;
+  - identity is kept: `Any.of` stores the class reference.
+- **Metric and gate:**
+  - DMD template instances (the link-closure step's joint count, and `dmd -o- -c -preview=dip1000 -vtemplates`);
+  - leaf bytes;
+  - compile time (the `dmd_cold_seconds` series in `tools/gates.py`).
+
+  Evidence: importing `flint.java.lang` cost about 440 templates (jdk-port.md). One `core.atomic` op costs about
+  77, and a `Striped64` over `core.atomic` took java-concurrent-sync from 449 to 747 against a 490 cap (memory,
+  *core-atomic-template-cost*). S-117's executor service owns 1,321 templates.
+- **Size:** about 2,500 lines. It is the largest pass, and hand engines stay where they exist.
+
+**O5. Control-flow exceptions become results or skip backtraces.**
+- **Analysis:** A5, A3, and the `control-flow-exceptions.json` table.
+- **Transformation:**
+  1. A listed control-flow exception that no handler reads a trace from is thrown through the no-trace path R-11
+     prescribes.
+  2. Where every caller of a method catches exception `E` at once and uses at most its message, a result-returning
+     variant (`tryX`) is generated next to the throwing one, and those callers call it.
+  3. A `throw` and `catch` in the same method become a branch.
+- **Legal when:**
+  - the exception object doesn't escape the handler;
+  - no `finally`, monitor or `scope(exit)` between throw and catch observes the difference;
+  - the throwing variant stays for every other caller.
+- **Java hazards:**
+  - `getStackTrace`, `printStackTrace` and logging. Spring logs stack traces on error paths, so a logged
+    exception never qualifies;
+  - `addSuppressed` and `initCause` state;
+  - exception identity;
+  - the order of `finally` blocks.
+- **Metric and gate:**
+  - p99 on error paths: the R-11 error-path p99 entries (for example `error-404-p99`) through
+    `spring_binary_ab.py`;
+  - instructions per error request under callgrind (memory, *servlet-callgrind-recipe*). A D throw costs about
+    17,000 instructions of DWARF unwinding for a dozen frames, with or without a backtrace (playbook R-34).
+- **Size:** about 1,200 lines.
+
+**O6. String concatenation and boxing lowered.**
+- **Analysis:** A4, A7.
+- **Transformation:**
+  - an n-ary `Concat` becomes one presized build through a single non-template helper per module, instead of a `~`
+    chain or a `~=` per site. Each `string ~= string` site is its own `_d_arrayappendT` instance (memory,
+    *jvm-format-object-no-fast-path*);
+  - `StringBuilder` chains that A4 proves local become a stack buffer (with O3);
+  - boxing into R23 `Any` stays inline for scalars;
+  - `Integer.valueOf` on a known-small constant folds.
+- **Legal when:**
+  - evaluation order and `toString()` calls stay as written, with each operand converted once, left to right;
+  - `==` on boxed references stays refused (Java's `Integer` cache makes `127 == 127` true and `128 == 128` false).
+- **Java hazards:** the order of side effects in operands; String identity (`intern`, `==`) stays refused (B5).
+- **Metric and gate:** allocations per request (the allocation gates), CPU per request (`cpu_ns_per_request` in
+  `spring_binary_ab.py`), and the template count.
+- **Size:** about 600 lines.
+
+**O7. `nothrow`, `@nogc` and `pure` inferred over the whole corpus.**
+- **Analysis:** A2, A3.
+- **Transformation:** extends `attrs` from a per-class greatest fixpoint to whole-corpus strongly connected
+  components. Members O1 made final can now be attributed (today `virtualIn` blocks every virtual member). It adds
+  `scope` and `return` to parameters from A4.
+- **Legal when:** the member is not overridable. An attribute on a virtual method binds every override, including
+  users'.
+- **Java hazards:**
+  - D `pure` permits writes through parameters (weak purity), which matches Java;
+  - `@nogc` excludes `throw new`, as `Attrs.orThrowing` already models.
+- **Metric and gate:**
+  - AGENTS.md's hot-path rule. No gate counts generated `nothrow @nogc` functions today, so the porter summary
+    reports the count per package;
+  - `nothrow` removes landing pads and unwind entries, measured as LDC leaf bytes in the link-closure step.
+- **Size:** about 500 lines on top of `attrs`.
+
+**O8. Intrinsic substitution.**
+- **Analysis:** none beyond `calls`.
+- **Transformation:** engine bindings plus these intrinsics, routed through `flint:conc`'s `ProcessWord` and
+  `ProcessSlot` instead of `core.atomic`:
+  - `@IntrinsicCandidate` methods to `core.bitop`/`core.math`;
+  - `Unsafe` and `VarHandle` atomics, `java.util.concurrent.atomic` and `volatile` fields;
+  - `System.arraycopy` to a checked slice copy.
+- **Legal when:** the intrinsic's semantics are Java's, which the oracle verifies. Memory ordering may only get
+  stronger, never weaker: Java `volatile` and VarHandle acquire/release map to sequentially consistent or
+  stronger.
+- **Java hazards:** the memory model (JLS 17.4). Today `volatile` fields come out as plain D fields (section 8).
+- **Metric and gate:** templates (about 77 per `core.atomic` op avoided) and cycles per operation in the package's
+  bench.
+- **Size:** about 400 lines plus table rows.
+
+**O9. Cold throws shared per module.**
+- **Transformation:** every `throw new X(literal message)` in a function that A3 marks hot becomes a call to one
+  `noreturn`, `pragma(inline, false)` helper per module and exception shape. R8 already says one shared cold
+  null-check helper.
+- **Legal when:** always. The exception and its message are identical.
+- **Metric and gate:** leaf bytes. S-132's shared Stream guards cost +40/+88 B (O3/Oz) for all stages together.
+- **Size:** about 300 lines.
+
+**O10. Template-instance economy at emit.** These rules come from the memory files. A7 checks each one, and the
+emitter applies it:
+- no new struct for transient state in a capped package (flag words or locals);
+- appends routed through one helper;
+- façade members as `()`-templates (S-156);
+- **no batch-scope instance that names a new type** (`cast(NewClass)`, `new NewType[n]`, `ProcessSlot!NewClass`)
+  in a leaf that may sort first in its archive. LDC emits every batch template instance into the first-sorted
+  object, which then drags the leaf into unrelated probes (memory, *first-object-shift-new-module*,
+  *core-atomic-template-cost*);
+- `pragma(inline, false)` on a wrapper that shrinks. ThinLTO otherwise inlines it into every caller, and gs-rest
+  Oz grew by 904 B (memory, *weak-instance-resolution-and-lto-inlining*).
+
+**Metric and gate:** the template count and leaf budgets, plus app Oz (`--app-sizes`). **Size:** about 800 lines.
+
+**O11. Module-record and first-object placement.** This is a report, not a transformation, until the per-source
+compile scope returns (ADR-036 consequences).
+- For each new leaf, the pass predicts whether it sorts first in its archive. Such a leaf costs +16 B in every
+  probe that already links the archive, and a new module +40 B (memory, *first-object-shift-new-module*).
+- It names the probes that grow, so the `--pipeline` settle step asks for an `api-growth-rule` raise in its own
+  commit.
+
+**Gate:** link-closure. **Size:** about 300 lines.
+
+**O12. Thunk outlining only when duplicated** (post-link feedback).
+- **Analysis:** the LDC O3 probe's `nm -S`, for `_DThn<N>_X` thunks whose target `_DX` is also linked and larger
+  than 16 B.
+- **Transformation:** `pragma(inline, false)` on those interface overrides only.
+- **Evidence:** on ErasedListMethods, 29 such pairs saved 5,208 B at O3. On OffloadExecutorService, where the thunk
+  was the only copy, the same lever added 80 B (memory, *thunk-outline-only-when-duplicated*).
+- **Gate:** link-closure. **Size:** about 400 lines plus the probe build loop. It needs a link, so it runs in
+  `--pipeline` only.
+
+**O13. Class-initialization guards.** This is new, and needed once Phase B translates static initializers.
+- **The lowering:** a class with a non-constant `<clinit>` gets a lazy-initialization guard at each active use
+  (JLS 12.4.1). Constant initializers are D enums or `static immutable`.
+- **The transformation:** remove guards that a dominating guard already ran, and make provably order-independent,
+  effect-free initializers eager.
+- **Hazards:** JLS 12.4.2's initialization lock (a `ProcessWord` once-flag) and initialization cycles. Recursive
+  initialization observes default values in Java and must here too.
+- **Gate:** CPU per request and leaf bytes. **Size:** about 500 lines.
+
+### 4.3 Ranking by expected payoff against the gates
+
+| Rank | Pass | Gate it moves | Measured evidence | Expected payoff |
+|---:|---|---|---|---|
+| 1 | O1 CHA, final, devirtualize | size (leaf and app, LDC), templates | S-1: Jackson's Date went from +80 KB (+16 %) to +2.6 % on its probe; every app paid about 70 KB before and 9–17 KB after, once unused virtual paths stopped being reachable. S-49: the exact type check removed a cast thunk. | high, on every closed class the compiler emits. Bounded by how much of the API is open. |
+| 2 | O4 erased generics | templates, size, compile time; **unlocks bodies** | 440 templates to import `flint.java.lang`; 449 → 747 templates (cap 490) from one atomic-heavy generic; 251 bodies and 10 types refused on generics in round 4 | high. It is also the largest yield lever for Phase B. |
+| 3 | O3 escape → `scope` or stack | allocations, RSS, p99 | 31 allocations per request → about 90 GCs per second, 7–11 % paused, GC 39 % of user CPU; R-1 took 50 → 16 allocations per request | high on request paths, once the generated code is on them |
+| 4 | O5 control-flow exceptions | p99 on error paths, CPU | about 17,000 instructions per D throw (R-34); R-11 | medium to high on error paths, none elsewhere |
+| 5 | O6 concatenation and boxing | allocations, CPU, templates | one `_d_arrayappendT` instance per `~=` site; `StringBuilder` per `toString` | medium |
+| 6 | O8 intrinsics | templates, CPU | about 77 templates per `core.atomic` op; `ProcessWord` brought 747 → 460 | medium. Mandatory wherever atomics appear. |
+| 7 | O7 attribute inference | AGENTS.md hot-path rule, unwind bytes | — | medium for correctness, low for size |
+| 8 | O9 shared cold throws | leaf bytes | S-132: +40/+88 B for all guards | low to medium, on many leaves |
+| 9 | O2 value structs | allocations; **costs** templates | +1/+2 `RTInfo` templates per struct; `Any` boxing of large structs | uncertain. Measure per type. |
+| 10 | O10 instance economy | templates, app Oz | +904 B gs-rest Oz from one inlined wrapper; first-object cascades | low per site, needed to stay under caps |
+| 11 | O13 initialization guards | CPU, bytes | — (new code) | needed once static initializers translate |
+| 12 | O12 thunks | O3 bytes | −5,208 B on one engine, +80 B misapplied | low, post-link only |
+| — | O11 placement | link-closure (report) | +16 B and +40 B per shift (ADR-036) | process, not bytes |
+
+The top five are O1, O4, O3, O5 and O6, which matches ADR-037's own table. O2 is the most likely to cost more than
+it saves under the template caps.
+
+## 5. Translation validation and golden data
+
+### 5.1 The oracle against optimized and unoptimized output
+
+`--pipeline --oracle --tv` builds **two trees** of the same batch in scratch:
+- **base**, with `--opt=none`: lowering only;
+- **opt**, with `--opt=all`, or with the pass list under test.
+
+Then:
+1. **Both trees replay the same goldens.** The goldens are recorded once on the pinned Temurin
+   (`api/port-oracle/<upstream>-<tag>/<type>.json`, schema `flint.port-oracle/2`, keyed by `bodyDigest`). Each tree
+   runs its `@("port:oracle …") unittest`s on DMD and LDC, as `Porter.runReplays` does today. That makes four
+   runs. A body passes TV only if both trees pass on both compilers.
+2. **D against D.** Each replay also runs in *record mode*. It prints every case's observed result or exception
+   (class and message) in the canonical `body.Value` text. The base and opt records must be equal. This covers
+   what Temurin can't sample or compare today: in round 4, 13 bodies had "array results", and the 36 bodies with
+   "no constructor to make the receiver" can still be compared where D can build the receiver.
+3. **Bisection.** On a mismatch, the pass manager rebuilds the affected package with growing prefixes of the pass
+   list (`--opt=O1,…,Ok`), at most log₂(passes) rebuilds, and names the first pass that breaks the body.
+4. **What the oracle cannot see** is covered elsewhere:
+   - allocation, timing and concurrency by the gates in section 4;
+   - cross-class initialization order, identity and stack traces by the per-pass hazard corpora (5.4);
+   - the rest by the ported jtreg and Spring tests (DoD `tests` and `upstream-tests` steps), which run on the
+     optimized build.
+
+### 5.2 What a pass may not do to a golden
+
+A pass never changes a golden. The goldens are Java's behaviour. If a pass makes a body disagree with Temurin, the
+pass is wrong for that body. Its legality check must exclude the body, or the pass doesn't land.
+
+### 5.3 Assumption check
+
+Each optimizer fact recorded under I10 (closed class, no subclass, no escape, no identity use) is written to
+`api/compiler/assumptions/<upstream>.json` when its region is committed. The structural gate then fails a hand D
+change that breaks one, for example a new subclass of a class O1 finalized. The message says to re-run the
+compiler, which drops the fact and regenerates the region.
+
+### 5.4 Golden test layout
+
+The tests are data, so the Go compiler and the later Flint compiler run the same suite and must produce the same
+bytes. They live under `api/compiler/golden/`:
+
+```
+api/compiler/golden/
+  cases/<case-id>/
+    case.json                 flint.compiler-case/1: passes, options (strip, opt list), expected exit status
+    java/*.java               original Apache-2.0 tests, or Classpath-exception OpenJDK excerpts (licence rule)
+    jtree/*.jtree.json        recorded by the javac plugin and checked in, so tests need no JDK
+    world.json                the rows, plans, D facts, bindings and table subset the case sees
+    ir/00-load.json … ir/NN-<pass>.json      canonical FIR after each pass (1.5)
+    d/<module path>.d         expected D output
+    rows.json                 expected mapping rows
+    summary.json              refusals, pending members, rules by body
+    oracle/<type>.json        goldens, when the case replays
+  passes/<pass>/<case>.in.json, <case>.out.json    per-pass unit goldens: minimal FIR in and out
+  corpus/<upstream>-<tag>.digests.json             whole-corpus digests: every emitted file, every unit's FIR per pass
+```
+
+**The runner** is `flint-porter --golden api/compiler/golden [--update]`, and later `flint port golden`. Each case
+runs the pipeline with `--dump-ir all` and compares bytes. `--update` rewrites the expected files for review. It is
+never run by the gate.
+
+**The rules:**
+- **Every pass has at least three cases:** positive, refusal and hazard. `rules.json` names them, and a test
+  checks the names resolve.
+- **jtree recordings stay current.** A change to a case's Java sources without re-recording its jtree fails
+  (`flint-porter --golden --check-jtree` compares `case.json`'s recorded source digest).
+- **The whole corpus is checked by digest.** The full output (412 modules at round 4) is not checked in.
+  `corpus/*.digests.json` is regenerated by `--pipeline` and compared by the porter gate's determinism check (a).
+- **Existing data is reused.** `body/testdata/Sample.java` and its trees, and `porter/testdata`, become the first
+  cases.
+- **B0's location.** B0 keeps the per-pass IR goldens in `tools/porter/testdata/ir/` (1.6). The cases that add D
+  output, rows and oracle goldens may move to `api/compiler/golden/` when B8 and B9 need them.
+
+## 6. The Go→Flint port
+
+### 6.1 Trigger
+
+ADR-037 says the compiler is ported "once its pass set has been stable for a set period (about Phase C)". This
+document makes that concrete. The port starts when **all** of these hold:
+1. **Phase B is accepted, and the first three Phase C passes have landed** (O1, O4, O3), so the pass interfaces have
+   been exercised by real optimizers.
+2. **Four weeks of stability:** no new pass, no change to the `flint.fir` major version, and no table schema change.
+   Bug fixes don't count.
+3. **No Go rule tables.** The lint test of section 3 is green with an empty allowlist outside semantics tables.
+4. **No text parsing in passes.** Tree-sitter is retired (Phase A). D facts come from structured describe output,
+   not from regular expressions over D source. Today those regular expressions are `basesig.go`
+   `describedSignatures`, `generics.go` `declaredArity` and `bodies.go` `valueDeclRe`.
+5. **Goldens complete:** every pass has its three cases (5.4), and the corpus digests are committed.
+6. **Flint is ready:**
+   - `flint:serde` has a canonical JSON writer and a streaming reader fast enough for the whole-JDK FIR;
+   - `flint:cli` command tables;
+   - `flint:conc`'s `WorkerPool` for subprocess-bound jobs;
+   - process spawning for dmd, ldc2, dfmt and java, through the CLI's existing support (`flint_tool.support.process`).
+
+### 6.2 Module mapping
+
+The compiler becomes the `flint port` subcommand of `apps/flint`, beside today's `port-spring`
+(`flint_tool.api.portspring`, wired in `app.d` `portSpringCommand`). It reuses the CLI's API modules.
+
+| Go | Flint | Built on |
+|---|---|---|
+| `main.go`, `porter/cli.go` (`Main`, `EmitMain`, flags) | `flint_tool.port.command` | `flint:cli` command tables (ADR-020) |
+| `internal/py` | **dropped.** Python byte-parity ends with the Python reference (`difftest.py` compares Python with Go today). After Phase A, no output depends on Python string semantics; a golden case pins any residue. | — |
+| new `internal/fir` (IR, canonical writer, verifier, pass manager) | `flint_tool.port.ir`, `.ir.json`, `.ir.verify`, `.passes` | `flint:serde` (`json_write`, `json_read`) |
+| jtree loader | `flint_tool.port.load` | `flint:serde` streaming reader |
+| `universe.go` (`Universe`, `Classifier`, `Pin`, `Manifest`, `Row`) | reuse `flint_tool.api.manifest`, `.coverage` (`Classifier`), `.upstreams`; tables as serde structs | `flint:serde` |
+| lowering passes (from `skeleton.go`, `accessors.go`, `beans.go`, `generics.go`, `constants.go`, `access.go`, `r8null.go`, `basesig.go`, `body/*`) | `flint_tool.port.lower.<pass>`, one module per pass | — |
+| optimizer passes | `flint_tool.port.opt.<pass>` | — |
+| `emit.go` (`Render`, `Merged`, `RegionOf`, imports), `wrap.go` (`LayOut`), dfmt runner | `flint_tool.port.emit` | process (dfmt) |
+| `porter/oracle.go`, `body/oracle.go` (`JavaDriver`, `DReplay`, goldens) | `flint_tool.port.oracle` | process (java, dmd, ldc2) |
+| `pipeline.go`, `probes.go`, `newpackages.go` | `flint_tool.port.pipeline` | process (`tools/*.py` stay Python) |
+| `gate*.go` (the porter gate) | `flint_tool.port.gate` | — |
+| `parallel`, `Workers` | `flint.conc` `WorkerPool` | `flint:conc` |
+| `crypto/sha256` | `std.digest.sha`, as `flint_tool.toolchain` already uses it (not a new algorithm; AGENTS.md) | Phobos |
+| `regexp` | none in passes. The emitter's region scanning uses the token lexer `gate_splice.go` already has. | — |
+
+The Flint code follows AGENTS.md: `@safe:`, explicit selective imports, no `std.regex`. Reflection stays inside
+`flint:serde`'s approved internals.
+
+### 6.3 Acceptance
+
+The Flint compiler replaces the Go one when all of these are true on the same pinned inputs:
+1. **The whole corpus is byte-identical.** `flint port --emit <every OpenJDK package> --strip-pending --oracle
+   --output DIR` produces the same tree, summary JSON and pass log as the Go binary. `tools/porter/difftest.py`
+   generalizes from "Python against Go" to `--reference go --candidate flint`. The Spring emits are compared too.
+2. **Every pass is byte-identical:** `--dump-ir all` digests over the whole corpus are equal.
+3. **The goldens pass:** every golden case passes on both binaries.
+4. **The gates agree:** `python3 tools/gates.py --gate porter` with the Flint binary gives the same report as with
+   Go, and the oracle and `--tv` runs agree.
+5. **Performance:** the whole-JDK emit (excluding D compiles) takes no more than 1.5× the Go wall time on venus.
+   This is a proposed bound, for the coordinator to set.
+
+Then the Go tree is deleted in one commit, and `difftest.py` goes with it.
+
+## 7. Phase B work breakdown
+
+Each slice is one session's branch with Go unit tests and golden cases. B0 lands first, in about a day, because it
+fixes the IR. After that, B1, B2, B8 and B9 run in parallel, then B3–B7 and B10, then B11. "Byte-identical" means
+the **superset check**:
+- every region the pre-IR porter emits is emitted byte for byte by the IR path;
+- the IR path may add bodies, each one oracle-verified.
+
+`--ir` selects the IR path until B11 makes it the only one.
+
+| Slice | Inputs | Outputs | Done when |
+|---|---|---|---|
+| **B0 FIR core** | this doc §1; jtree schema draft from Phase A | `tools/porter/internal/fir` (nodes, canonical writer and reader, `--verify-ir` for I1–I11, pass manager with `--opt`, `--disable-pass`, `--stop-after`, `--dump-ir`); `api/compiler/schema/fir-1.json`; the golden runner (`--golden`) | round-trip goldens are byte-stable; negative tests for each invariant; the runner passes on two seed cases |
+| **B1 Loader and world** | jtree recordings of the whole JDK corpus (Phase A); `universe.go` | the `load` and `world` passes; element IDs from manifests | the whole JDK corpus loads with 0 verifier errors; 100 % of manifest members match an element ID (a report lists any synthetic or private ones); world digests are stable across runs |
+| **B2 Tables to data** | §3; today's Go tables | the `api/compiler/*.json` tables with schemas; loaders; `port_plan.py --check --tables`; bindings v2 with v1 rows converted; plan v2 | the pre-IR porter reads the tables, and its whole-corpus output is byte-identical to before; the lint test is green |
+| **B3 Declaration passes** | B0, B1, B2 | `select`, `place`, `types`, `members`, `constants` (R1–R28 except R9's and R13's body parts), overload aliases, `HandBlock`, plan options | superset check on the whole-JDK emit and on `difftest.py`'s Spring emits (`SPRING_EMITS`), for declarations and rows; three goldens per pass |
+| **B4 Expressions and conversions** | B0, B1, B3's declaration facts (or fixtures) | `convert`, `operators`, `attrs`, and the one literal printer | the 176 bodies translated in round 4 come out byte-identical, with their rule lines; boxing and unboxing translate (a new rule ID, docs entry); goldens |
+| **B5 Calls, nulls and order** | B4 | `calls` (B11, B12 with bindings v2, B18, B21, B23, B24, B26, B30, R28, R7 varargs), `nulls`, `order` | byte-identical on the existing bodies; the 158 "instance call on a reference", 37 "call on super", 36 "unresolved call" and 31 "reference cast" refusals re-measured, and each body that now translates is oracle-verified |
+| **B6 Statements and new forms** | B4 | `desugar`, `arrays`, `control`: for-each, labels, try-with-resources, multi-catch, string and enum switch, lambdas and method references (R9), local and anonymous classes (R13), static initializers with O13's lowering half, B27 | the 36 "synchronized" refusals and the try/switch/for-each refusals re-measured; every new form has a rule ID in api-mapping.md and goldens |
+| **B7 Generic bodies** | B5, B6 | R27 bodies over type variables, member templates, raw types; `"storage": "erased"` engines declared through the plan | the 251 "generic type" refusals re-measured; type-variable bodies in erased engines' façades translate and verify |
+| **B8 Emitter and batch fixpoint** | B0; `emit.go`, `pipeline.go`, `probes.go` | the FIR-L printer; `Derived` built from FIR; `settle` across the batch; D facts of generated types from the IR (no describe rounds for them) | a printer golden for every L node kind; whole-JDK emit wall time measured against `Porter.Emit`'s passes |
+| **B9 Oracle and TV on FIR** | B0, B8 | sampling from FIR types; record mode; `--tv`; bisection; the fix for `buildable()` reading constructor rows (porter-p4's finding) | TV runs green on the round-4 corpus with `--opt=none` against itself; a seeded broken pass is caught and bisected |
+| **B10 Missing declaration rules** | B3 | R2 UDAs, R12, R15/R16/R18/R20 enums and records, R17, R21, R22, R25 through `select` and `members` | each rule reproduces at least the hand ports it describes (gate (b) corpus reproduction), with goldens |
+| **B11 Corpus run and `port:body` retirement** | B3–B10 | the whole-JDK and Spring `--pipeline --oracle`; filled `port:body` regions migrate to translated bodies or to `port:hand` members with a reason (plan v2 `overlay`) | ADR-037's Phase B acceptance: most of the ~4,700 remaining bodies translate and verify; `rules.json` shows every rule as a pass or a table; refusal counts re-measured and published; the IR path is the only path |
+
+**Phase C** then lands O1–O13 one at a time, in the order of section 4.3. Each pass gets its own slice with its
+A/B measurement, TV run and gates.
+
+## 8. Findings in today's porter
+
+The design fixes these, found while mapping the rules. None of them is changed here.
+
+1. **`volatile` is ignored.** `skeleton.go` `deriveFields` has no case for it, so a Java `volatile` field becomes
+   a plain D field, and translated bodies read and write it without atomics. That is a memory-model difference
+   (JLS 17.4). Phase B's `members` must map it to `ProcessWord`/`ProcessSlot` storage (O8's table) or refuse it.
+2. **Duplicated tables:**
+   - D keywords: `accessors.go` `dKeywords` and `body/expr.go` `dKeywords`;
+   - digit grouping: `beans.go` `groupDigits` and `body/literal.go` `groupDigits`;
+   - primitive spellings: `accessors.go` `primitives` and `body/types.go` `PrimD`.
+
+   Section 3 makes each one a single table.
+3. **Two literal spellers.** Declarations go through `beans.go` `LiteralText`, which takes decimal literals only and
+   copies string literals' escapes as written. Bodies go through `body/literal.go`, which re-spells from the value.
+   FIR prints both from javac's constant values.
+4. **20 of 76 binding rows carry prose arguments,** so `resolveBinding` refuses them. Bindings v2 (§3) gives them
+   structure.
+5. **`buildable()` reads constructor rows from the type-row map, which holds no member rows** (porter-p4, left
+   alone). Outside a batch, a hand-ported class is therefore never built as an oracle sample. B9 fixes this, and
+   its goldens are recorded again in their own commit.
+6. **The batch fixpoint compiles D to learn what it just generated.** `Porter.Emit` re-derives and `baseFacts`
+   describes generated bases through an overlay. porter-plan M3 measured 37 minutes for a whole Spring upstream,
+   "mostly the compile-check rounds that regenerate the batch", and the Go port keeps those rounds. B8 takes the
+   facts from the IR.
+7. **B25 lowers `instanceof` to `cast(T) x`.** Each target type is a `_d_cast!T` instance, and for a new type in a
+   first-sorted leaf that is the first-object hazard. O1 and O10 replace it with an exact check on final classes.
+
+## Coordinator decisions (2026-12-03)
+
+1. **O1 in library mode never finalizes open public API.** A public or protected class or method that Java leaves
+   non-final stays virtual, because Spring users subclass framework types (ADR-030, drop-in). O1 finalizes only:
+   - what Java makes `final`;
+   - private and package-private members;
+   - effectively final classes (no constructor reachable outside their package).
+
+   Closed-world finalization and devirtualization run in **app mode** at `flint build`, where Flint AOT knows every
+   subclass.
+2. **Flint AOT generates subclasses** (AOP proxies for `@Transactional`, `@Cacheable`, `@Async`, `@Retryable`,
+   `@PreAuthorize` and `@Validated`; plan section 1). App-mode O1 counts them as part of the closed world. Library
+   mode is unaffected under decision 1.
+3. **The Flint port's wall-time bound is ≤ 1.0× the Go compiler's whole-JDK time.** The port is a showcase of
+   Flint against Go, so it may not be slower.
+4. **`volatile` is a Phase B priority.** Java `volatile` fields come out as plain D fields today (`deriveFields`,
+   skeleton.go). Eight generated JDK types are affected, all publish-once or benign-race patterns:
+   - the `spi` holders of KeyFactory, KeyPairGenerator, KeyGenerator and SecretKeyFactory;
+   - PermissionCollection.readOnly;
+   - SSLContext.defaultContext;
+   - DateFormatSymbols.cachedHashCode;
+   - KeyStore.
+
+   Practical risk is low, but it doesn't match the memory model. B3 declares them on conc's
+   ProcessSlot/ProcessWord, B4 lowers their reads and writes to atomic loads and stores, and the eight types
+   regenerate.

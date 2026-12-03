@@ -1,0 +1,1 @@
+{"inputs":[{"path":"sample/Sample.java.jtree.json","sha256":"c8c96f5b858403f2ce85d6d4565e7d21156a0118b3eb815db3cce457685a99f8"}],"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["sample.Base","sample.Sample"]}
