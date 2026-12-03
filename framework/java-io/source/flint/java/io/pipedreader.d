@@ -41,7 +41,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.io.PipedReader sha256:402ba38c283cd51f185cd9c41fd5fddf2772c565ab7d3ff3e3266b990140943d
+// port:generated port-skeleton/1 openjdk@21.0.13 java.io.PipedReader sha256:21d158783394d80fb21786bf3e4966d3f1c32d83e9596115a1d82ba68ad2d683
 /// Piped character-input streams.
 class PipedReader : Reader
 {
@@ -61,6 +61,8 @@ class PipedReader : Reader
     /// The index of the position in the circular buffer at which the next character of data will be read by this piped
     /// reader.
     package int out_ = 0;
+
+    alias read = Reader.read;
 
     /// Creates a `PipedReader` so that it is connected to the piped writer `src`. Data written to `src` will then be
     /// available as input from this stream.
