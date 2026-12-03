@@ -25,7 +25,7 @@
 
 // Ported from openjdk 21.0.13: src/java.base/share/classes/java/io/Reader.java
 // Modified by the Flint authors: a java-io leaf; char[] is a D wchar[] (R26: null is empty); not Readable, and
-// read(CharBuffer) is not declared; the lock is an Object monitor.
+// read(CharBuffer) is not declared; synchronized (lock) is the Flint per-object monitor.
 module flint.java.io.reader;
 
 import flint.java.io.closeable : Closeable;
@@ -39,8 +39,9 @@ re-exported by `flint.java.io` (which `flint:java` owns): import `flint.java.io.
 
 A hand port: `Readable` and `read(CharBuffer)` stay deferred, as `Readable` is a `java.lang` type that names a
 `java.nio` buffer (the compile-scope placement question), so the porter can't map the base. Subclasses implement
-`read(wchar[], int, int)` and `close`; the others have Java's defaults. `skip` locks `lock`, the reader itself unless
-a subclass passed another object.
+`read(wchar[], int, int)` and `close`; the others have Java's defaults. `skip` enters `lock`'s Flint monitor
+(`enterSynchronized`, the one Java's `synchronized`, `wait` and `notify` ports share), the reader itself unless a
+subclass passed another object.
 +/
 abstract class Reader : Closeable
 {
@@ -102,8 +103,12 @@ abstract class Reader : Closeable
 
         if (n < 0L)
             throw new IllegalArgumentException("skip value is negative");
-        synchronized (lock)
-            return implSkip(n);
+        import flint.java.util.concurrent.locks.internal.monitor : enterSynchronized, exitSynchronized;
+
+        enterSynchronized(lock);
+        scope (exit)
+            exitSynchronized(lock);
+        return implSkip(n);
     }
 
     private long implSkip(long n)

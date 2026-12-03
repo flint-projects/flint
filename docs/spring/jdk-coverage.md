@@ -7,7 +7,7 @@ Overall: types 690/1269 (54%), members 5708/15146 (38%); 1086 of the done elemen
 | Package | Owners | Types done / in scope | Members done / in scope | Members % | By porter | Unconfirmed | Leaf only |
 |---|---|---|---|---|---|---|---|
 | `java.io` | sol-test | 40 / 69 | 448 / 734 | 61% |  | 2 | 7 |
-| `java.lang` | sol-framework, sol-boot, sol-jdk-math-regex (Character) | 44 / 118 | 630 / 1919 | 33% | 3 |  | 9 |
+| `java.lang` | sol-framework, sol-boot, sol-jdk-math-regex (Character) | 44 / 118 | 630 / 1919 | 33% | 3 |  | 11 |
 | `java.lang.annotation` | sol-framework | 9 / 12 | 21 / 31 | 68% | 4 |  |  |
 | `java.lang.ref` | sol-boot | 7 / 7 | 20 / 22 | 91% |  |  |  |
 | `java.math` | sol-jdk-math-regex | 4 / 4 | 82 / 173 | 47% |  | 1 | 1 |
@@ -74,6 +74,8 @@ Each is adapted R1 with a note naming its leaf module until the JDK aggregate re
 - `java.lang.Math`: declared in `flint.java.lang.math`
 - `java.lang.NegativeArraySizeException`: declared in `flint.java.lang.negativearraysizeexception`
 - `java.lang.Number`: declared in `flint.java.lang.number`
+- `java.lang.Process`: declared in `flint.java.lang.process`
+- `java.lang.ProcessBuilder`: declared in `flint.java.lang.processbuilder`
 - `java.lang.Short`: declared in `flint.java.lang.short_`
 - `java.lang.StrictMath`: declared in `flint.java.lang.strictmath`
 - `java.lang.VirtualMachineError`: declared in `flint.java.lang.virtualmachineerror`
