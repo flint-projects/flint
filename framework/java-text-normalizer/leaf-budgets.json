@@ -1,0 +1,7 @@
+{
+  "flint.java.text.normalizer": {
+    "incremental_linked_bytes": 12536,
+    "template_instances": 93,
+    "control": "framework/java-text-normalizer/closure/controls/normalize.d"
+  }
+}
