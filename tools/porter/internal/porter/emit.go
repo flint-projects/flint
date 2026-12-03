@@ -34,6 +34,8 @@ type Porter struct {
 	Repo      *Repo
 	Describer *Describer
 	Log       func(string)
+	// NestedDropped are nested types (R13) the compile check pointed into, refused with the reason.
+	NestedDropped map[string]string
 
 	indexOnce sync.Once
 	index     Index
@@ -78,7 +80,7 @@ func (p *Porter) Read(project, tag, typeID, kind string) (*Item, error) {
 		chain = append(chain, ChainLink{id, decl})
 	}
 	return &Item{Type: typeID, Project: project, Tag: tag, Kind: kind, Class: decl,
-		Scope: NewScope(p.U, tree, chain)}, nil
+		Scope: NewScope(p.U, tree, chain), Tree: tree, Chain: chain}, nil
 }
 
 // PrefetchSources runs the helper over the source files of several types concurrently.
@@ -840,6 +842,10 @@ func (p *Porter) BatchItems(typeIDs []string, index Index) (map[string]*Item, []
 		}
 		items[typeID] = item
 		order = append(order, typeID)
+		p.NestItems(item) // R13
+		for _, n := range item.Descendants() {
+			u.Batch[n.Type] = true
+		}
 	}
 	return items, order, rejected
 }
@@ -1129,6 +1135,14 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 	for i, t := range order {
 		all[i] = items[t]
 	}
+	// the base facts of the nested types (R13) are read with their outer types'
+	factGroups := make([]packageGroup, len(groups))
+	for i, g := range groups {
+		factGroups[i] = packageGroup{g.pkg, nil, g.roots}
+		for _, item := range g.items {
+			factGroups[i].items = append(append(factGroups[i].items, item), item.Descendants()...)
+		}
+	}
 	overlay := filepath.Join(scratch, "emit-overlay")
 	var files Files
 	derived, reasons := map[string]*Derived{}, map[string]string{}
@@ -1141,33 +1155,40 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 		if number > 0 {
 			ov, key = overlay, overlayContent
 		}
-		facts := p.baseFacts(groups, Compilers[0], ov, key)
+		facts := p.baseFacts(factGroups, Compilers[0], ov, key)
 		for gi, g := range groups {
+			reach := reachable[gi]
+			check := func(d *Derived, own string) error {
+				modules := map[string]bool{}
+				for name, s := range d.Imports.M {
+					// druntime's Throwable, Exception, Error and Object need no import, nor does a nested type's
+					// own module (its outer types, R13)
+					if !dObject[name] && !strings.HasPrefix(s, own+".") {
+						modules[headPart(s)] = true
+					}
+				}
+				for _, entry := range beanImports { // rulebook types the module imports when it renders
+					if !strings.HasPrefix(entry[1], "std.") && py.ContainsWord(d.Text, entry[0]) {
+						modules[entry[1]] = true
+					}
+				}
+				var unreachable []string
+				for m := range modules {
+					if !reach[m] {
+						unreachable = append(unreachable, m)
+					}
+				}
+				sort.Strings(unreachable)
+				if len(unreachable) > 0 {
+					return Unsupportedf(":%s has no DUB dependency declaring %s", g.pkg, strings.Join(unreachable, ", "))
+				}
+				return nil
+			}
 			for _, item := range g.items {
 				f := facts[gi][item.Type]
-				d, err := Derive(item, p.U, f, filled, strip)
+				d, err := DeriveTree(item, p.U, facts[gi], filled, strip, p.NestedDropped, check)
 				if err == nil {
-					modules := map[string]bool{}
-					for name, s := range d.Imports.M {
-						if !dObject[name] { // druntime's Throwable, Exception, Error and Object need no import
-							modules[headPart(s)] = true
-						}
-					}
-					for _, entry := range beanImports { // rulebook types the module imports when it renders
-						if !strings.HasPrefix(entry[1], "std.") && py.ContainsWord(d.Text, entry[0]) {
-							modules[entry[1]] = true
-						}
-					}
-					var unreachable []string
-					for m := range modules {
-						if !reachable[gi][m] {
-							unreachable = append(unreachable, m)
-						}
-					}
-					sort.Strings(unreachable)
-					if len(unreachable) > 0 {
-						err = Unsupportedf(":%s has no DUB dependency declaring %s", g.pkg, strings.Join(unreachable, ", "))
-					}
+					err = check(d, item.Module)
 				}
 				if err != nil {
 					if AsUnsupported(err) == nil {
@@ -1193,8 +1214,11 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 		// from the union of the repeating sets and from then on only shrinks: it settles in finitely many passes
 		// (skeletons.py's emit, the same rule).
 		current := map[string]bool{}
-		for t := range derived {
+		for t, d := range derived {
 			current[t] = true
+			for _, n := range d.NestedTypes() { // R13: a nested type keeps its predicted row while it derives
+				current[n] = true
+			}
 		}
 		batch := map[string]bool{}
 		if shrinking {
@@ -1309,8 +1333,11 @@ func (p *Porter) CompileCheck(result *EmitResult, scratch string) []Problem {
 			typeID     string
 		}
 		var spans []span
+		var nested []nestedSpan
 		for _, r := range mustRegions(text) {
 			spans = append(spans, span{r.Line, r.Line + len(py.SplitLines(r.Body, false)), r.Type})
+			nested = append(nested, nestedSpans(text, r.Line, r.Line+len(py.SplitLines(r.Body, false)),
+				result.Derived[r.Type])...)
 		}
 		problem := &Problem{Module: jobs[i].module, Compiler: jobs[i].compiler, First: FirstError(diagnostics)}
 		seen := map[string]bool{}
@@ -1327,6 +1354,13 @@ func (p *Porter) CompileCheck(result *EmitResult, scratch string) []Problem {
 					}
 					continue diagnostic
 				}
+			}
+			if id := innermostNested(nested, n); id != "" { // R13: the nested type, not its outer one
+				if !seen[id] {
+					seen[id] = true
+					problem.Culprits = append(problem.Culprits, [2]string{id, py.Strip(m[2])})
+				}
+				continue
 			}
 			for _, s := range spans {
 				if s.start < n && n <= s.end && !seen[s.typeID] {
@@ -1409,11 +1443,7 @@ func (p *Porter) RowsOf(result *EmitResult) map[string]*py.Dict {
 			}
 			rs := d.Rows[element]
 			row := py.NewDict().Set("status", rs.Status)
-			if element == typeID {
-				row.Set("d", item.Symbol)
-			} else {
-				row.Set("d", MemberSymbol(item.Symbol, element))
-			}
+			row.Set("d", d.SymbolOf(item.Symbol, typeID, element))
 			if len(rs.Rules) > 0 {
 				rules := make([]any, len(rs.Rules))
 				for i, r := range rs.Rules {

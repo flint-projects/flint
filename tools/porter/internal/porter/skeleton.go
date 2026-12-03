@@ -179,6 +179,15 @@ type Item struct {
 	Module, Symbol, Package string
 	Place                   Place
 	JDK                     bool
+	// R13 (emit mode): the file's tree and the chain of declarations down to this type, the public and protected
+	// nested types emitted inside it (or hoisted beside it, when it is generic), and this pass's derivations of them.
+	Tree    *Tree
+	Chain   []ChainLink
+	Outer   *Item
+	Nested  []*Item
+	Hoisted bool
+	nested  map[string]*Derived
+	refused map[string]string
 }
 
 // Place is (root, path) of a D source file.
@@ -692,6 +701,10 @@ type Derived struct {
 	Imports      *Used
 	// Inputs is what base_facts gave the derivation (kept for --compare).
 	Inputs [3]any
+	// Symbols are the D symbols of the nested types emitted inside or beside the type (R13), by type id; replays
+	// are a nested type's port:oracle unittests, which its outermost type writes at module level.
+	Symbols map[string]string
+	replays string
 	// TypeParams are the D template parameters of a generic type (R27), and probes the member templates the
 	// compile check instantiates.
 	TypeParams []string
@@ -844,10 +857,6 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if u.Bodies != nil && !iface {
 		ctx.generated = u.Bodies.derive(ctx, plan, names, fieldPending, computed)
 	}
-	type lined struct {
-		line int // -1 is None
-		text string
-	}
 	var members []lined
 	for _, m := range fieldMembers {
 		d.setRow(m.element, m.row)
@@ -858,9 +867,8 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if len(decl.Initializers) > 0 {
 		computed = true
 	}
-	for _, nested := range decl.Types {
-		d.setPending(typeID+"."+nested.Name, "a nested "+nested.Kind+" (R13)")
-	}
+	nestedMembers, hoisted := embedNested(item, d) // R13
+	members = append(members, nestedMembers...)
 	constructors, stripped := 0, false
 	ctorTexts := map[*Callable]string{}
 	for _, ctor := range decl.Constructors {
@@ -966,9 +974,15 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		modifiers = append(modifiers, "final")
 	}
 	name := DName(decl.Name)
+	if item.Hoisted {
+		name = lastPart(item.Symbol) // R13: hoisted out of a generic type's template under <Outer><Name>
+	}
 	kindWord := "class"
 	if iface {
 		kindWord = "interface"
+	}
+	if item.Outer != nil && !item.Hoisted && !iface && javaStatic(item.Outer.Class, decl) {
+		modifiers = append([]string{"static"}, modifiers...) // R13: a static nested class
 	}
 	headParts := append(append(deprecation(decl.Annotations), modifiers...), kindWord,
 		name+templateParameterList(typeParams))
@@ -1019,12 +1033,30 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	d.Text = LayOut(u.Root, joinLines(ddoc(decl.Javadoc, 0), []string{body}))
 	d.Text += accessText(ctx) // R28
 	if u.Bodies != nil {
-		d.Text += u.Bodies.replays(ctx)
+		if item.Outer != nil {
+			d.replays = u.Bodies.replays(ctx) // R13: written after the outermost type, where the runner finds them
+		} else {
+			d.Text += u.Bodies.replays(ctx)
+		}
 		u.Bodies.noteDeclared(item.Symbol, d)
+	}
+	for _, h := range hoisted {
+		d.Text += "\n\n" + h // R13: a generic type's nested types, hoisted out of its template
+	}
+	mergeNested(item, d, scope.Used)
+	if item.Outer == nil {
+		d.Text += d.replays
+		d.replays = ""
 	}
 	d.Name = name
 	d.Imports = scope.Used.clone()
 	return d, nil
+}
+
+// lined is a member's text and its Java line (-1 is None), for source order.
+type lined struct {
+	line int
+	text string
 }
 
 // ---- small caches ----

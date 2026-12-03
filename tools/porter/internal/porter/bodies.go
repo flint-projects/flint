@@ -99,6 +99,7 @@ type BodyTranslator struct {
 	// DeclaredKind returns the D source of a module ("" when unknown), for value-type detection.
 	DeclaredKind func(module string) string
 	kinds        map[string]bool
+	kindFound    map[string]bool
 	batch        map[string]*Row // element -> the row a batch type's derivation gives it
 	Unlock       map[string][]string
 	UnlockOther  map[string]string // why an --unlock translation failed anyway
@@ -129,7 +130,7 @@ type bodyFile struct {
 func NewBodyTranslator(helper string) *BodyTranslator {
 	return &BodyTranslator{Helper: helper, files: map[string]*bodyFile{}, refused: map[string]string{},
 		info: map[string]*oracleInfo{}, classes: map[string]*classInfo{}, hand: map[string]*oracleInfo{},
-		HandReport: map[string]string{}, handDone: map[string]bool{}, kinds: map[string]bool{}, batch: map[string]*Row{}, replay: map[string]*replayText{}, passed: map[string]bool{},
+		HandReport: map[string]string{}, handDone: map[string]bool{}, kinds: map[string]bool{}, kindFound: map[string]bool{}, batch: map[string]*Row{}, replay: map[string]*replayText{}, passed: map[string]bool{},
 		Outcome: map[string]string{}, Shape: map[string]string{},
 		Forms: map[string][]string{}, nullR26: map[string]bool{}, NoOracle: map[string]string{}}
 }
@@ -580,8 +581,23 @@ func (e *typeEnv) ValueType(typeID string) bool {
 	}
 	row := MappedRow(e.u, typeID)
 	b := e.u.Bodies
-	return row != nil && row.DName() != "" && b != nil && b.DeclaredKind != nil &&
-		b.valueKind(b.DeclaredKind, row.DName())
+	if row != nil && row.DName() != "" && b != nil && b.DeclaredKind != nil {
+		if value, found := b.declaredKind(b.DeclaredKind, row.DName()); found {
+			return value
+		}
+	}
+	return javaValueEnum(e.u, typeID)
+}
+
+// javaValueEnum reports whether a Java enum the tree doesn't declare yet becomes a D value type: a D enum (R15's
+// constants-only and R20 cases, R18's option values) or an R15 struct. Only R18's singleton strategy enum that
+// implements an interface is a class.
+func javaValueEnum(u *Universe, typeID string) bool {
+	entry, ok := u.Types[typeID]
+	if !ok || entry.T.Kind != "enum" {
+		return false
+	}
+	return len(entry.T.Extends) == 0 || len(enumConstants(u, typeID)) > 1
 }
 
 var valueDeclRe = regexp.MustCompile(`(?m)^\s*(?:(?:public|private|package|protected|final|static)\s+)*(struct|enum|class|interface|union)\s+(\w+)\b`)
@@ -589,25 +605,32 @@ var valueDeclRe = regexp.MustCompile(`(?m)^\s*(?:(?:public|private|package|prote
 // valueKind reports whether the D declaration of a symbol is a struct, enum or union, reading its module's source
 // once (DeclaredKind finds the text of a module).
 func (b *BodyTranslator) valueKind(source func(module string) string, symbol string) bool {
+	value, _ := b.declaredKind(source, symbol)
+	return value
+}
+
+// declaredKind is valueKind, and whether the tree declares the symbol at all.
+func (b *BodyTranslator) declaredKind(source func(module string) string, symbol string) (bool, bool) {
 	b.mu.Lock()
 	if v, ok := b.kinds[symbol]; ok {
+		f := b.kindFound[symbol]
 		b.mu.Unlock()
-		return v
+		return v, f
 	}
 	b.mu.Unlock()
 	name := lastPart(symbol)
-	value := false
+	value, found := false, false
 	for _, module := range []string{headPart(symbol), symbol} {
 		for _, m := range valueDeclRe.FindAllStringSubmatch(source(module), -1) {
 			if m[2] == name {
-				value = m[1] == "struct" || m[1] == "enum" || m[1] == "union"
+				value, found = m[1] == "struct" || m[1] == "enum" || m[1] == "union", true
 			}
 		}
 	}
 	b.mu.Lock()
-	b.kinds[symbol] = value
+	b.kinds[symbol], b.kindFound[symbol] = value, found
 	b.mu.Unlock()
-	return value
+	return value, found
 }
 
 func (e *typeEnv) NullCheck() (string, string) {
@@ -1349,7 +1372,7 @@ func (b *BodyTranslator) rememberHand(ctx *context, hand []*sibling) {
 			continue
 		}
 		info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
-			name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
+			name: s.method.Name, dClass: replayClass(ctx.item), dMember: DName(s.method.Name), static: s.static,
 			receiver: readsReceiver(ctx, ast), ctor: s.ctor, params: s.params, returns: s.returns,
 			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast), blocks: body.Blocking(ast),
 			names: paramNames(ctx, s)}

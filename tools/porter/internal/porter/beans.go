@@ -47,8 +47,9 @@ func BaseName(java string, scope *Scope) (string, error) {
 	if err := rawGeneric(scope.U, full, row); err != nil {
 		return "", err
 	}
-	scope.Used.Set(lastPart(row.DName()), row.DName())
-	return lastPart(row.DName()), nil
+	spelled, name, symbol := NestedRef(scope.U, full, row) // R13: a nested base through its outer type
+	scope.Used.Set(name, symbol)
+	return spelled, nil
 }
 
 // Throwable is bean_types.throwable: whether a Java superclass chain reaches Throwable, Exception or
