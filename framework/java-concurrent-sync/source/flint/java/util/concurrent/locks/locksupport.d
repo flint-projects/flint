@@ -39,9 +39,13 @@
 /// The Java type `java.util.concurrent.locks.LockSupport`.
 module flint.java.util.concurrent.locks.locksupport;
 
+import flint.java.lang.thread : Thread;
+import flint.java.internal.nullcheck : throwNullPointerException;
+import flint.engine.aot.any : Any;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.locks.LockSupport sha256:5d0f4ecaedb4f74ec28aea8c0ab53969f4990d17c3df5b517d6d0842ca87b918
+// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.locks.LockSupport sha256:944ee29c56e8b869f4ce67b546086a9f8de781c0a851f1fa443bd564cf706969
 /// Basic thread blocking primitives for creating locks and other synchronization classes. This class associates, with
 /// each thread that uses it, a permit (in the sense of the `Semaphore` class). A call to `park` will return immediately
 /// if the permit is available, consuming it in the process; otherwise it may block. A call to `unpark` makes the permit
@@ -80,30 +84,186 @@ class LockSupport
     {
     }
 
+    private static void setBlocker(Thread t, Any arg)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#setBlocker(Thread,Object)
+        import flint.java.util.concurrent.locks.internal.parking : setBlockerOf;
+
+        setBlockerOf(t, arg);
+        // port:end-body
+    }
+
+    /// Sets the object to be returned by invocations of `getBlocker` for the current thread. This method may be used
+    /// before invoking the no-argument version of `park()` from non-public objects, allowing more helpful diagnostics,
+    /// or retaining compatibility with previous implementations of blocking methods. Previous values of the blocker are
+    /// not automatically restored after blocking. To obtain the effects of `park(b`}, use `setCurrentBlocker(b);
+    /// park(); setCurrentBlocker(null);`
+    static void setCurrentBlocker(Any blocker)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#setCurrentBlocker(Object)
+        import flint.java.util.concurrent.locks.internal.parking : setBlockerOf;
+
+        setBlockerOf(Thread.currentThread(), blocker);
+        // port:end-body
+    }
+
+    /// Makes available the permit for the given thread, if it was not already available. If the thread was blocked on
+    /// `park` then it will unblock. Otherwise, its next call to `park` is guaranteed not to block. This operation is
+    /// not guaranteed to have any effect at all if the given thread has not been started.
+    static void unpark(Thread thread)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#unpark(Thread)
+        import flint.java.util.concurrent.locks.internal.parking : unparkThread;
+
+        // A task fiber (Java's virtual thread) and a native thread share one permit engine.
+        if (thread !is null)
+            unparkThread(thread);
+        // port:end-body
+    }
+
+    /// Disables the current thread for thread scheduling purposes unless the permit is available. If the permit is
+    /// available then it is consumed and the call returns immediately; otherwise the current thread becomes disabled
+    /// for thread scheduling purposes and lies dormant until one of three things happens: Some other thread invokes
+    /// `unpark` with the current thread as the target; or Some other thread `interrupts` the current thread; or The
+    /// call spuriously (that is, for no reason) returns. This method does not report which of these caused the method
+    /// to return. Callers should re-check the conditions which caused the thread to park in the first place. Callers
+    /// may also determine, for example, the interrupt status of the thread upon return.
+    static void park(Any blocker)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#park(Object)
+        import flint.java.util.concurrent.locks.internal.parking : parkCurrent;
+
+        auto t = Thread.currentThread();
+        setBlocker(t, blocker);
+        scope (exit)
+            setBlocker(t, Any.init);
+        parkCurrent(false, 0L);
+        // port:end-body
+    }
+
+    /// Disables the current thread for thread scheduling purposes, for up to the specified waiting time, unless the
+    /// permit is available. If the specified waiting time is zero or negative, the method does nothing. Otherwise, if
+    /// the permit is available then it is consumed and the call returns immediately; otherwise the current thread
+    /// becomes disabled for thread scheduling purposes and lies dormant until one of four things happens: Some other
+    /// thread invokes `unpark` with the current thread as the target; or Some other thread `interrupts` the current
+    /// thread; or The specified waiting time elapses; or The call spuriously (that is, for no reason) returns. This
+    /// method does not report which of these caused the method to return. Callers should re-check the conditions which
+    /// caused the thread to park in the first place. Callers may also determine, for example, the interrupt status of
+    /// the thread, or the elapsed time upon return.
+    static void parkNanos(Any blocker, long nanos)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#parkNanos(Object,long)
+        import flint.java.util.concurrent.locks.internal.parking : parkCurrent;
+
+        if (nanos > 0)
+        {
+            auto t = Thread.currentThread();
+            setBlocker(t, blocker);
+            scope (exit)
+                setBlocker(t, Any.init);
+            parkCurrent(false, nanos);
+        }
+        // port:end-body
+    }
+
+    /// Disables the current thread for thread scheduling purposes, until the specified deadline, unless the permit is
+    /// available. If the permit is available then it is consumed and the call returns immediately; otherwise the
+    /// current thread becomes disabled for thread scheduling purposes and lies dormant until one of four things
+    /// happens: Some other thread invokes `unpark` with the current thread as the target; or Some other thread
+    /// `interrupts` the current thread; or The specified deadline passes; or The call spuriously (that is, for no
+    /// reason) returns. This method does not report which of these caused the method to return. Callers should re-check
+    /// the conditions which caused the thread to park in the first place. Callers may also determine, for example, the
+    /// interrupt status of the thread, or the current time upon return.
+    static void parkUntil(Any blocker, long deadline)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#parkUntil(Object,long)
+        import flint.java.util.concurrent.locks.internal.parking : parkCurrent;
+
+        auto t = Thread.currentThread();
+        setBlocker(t, blocker);
+        scope (exit)
+            setBlocker(t, Any.init);
+        parkCurrent(true, deadline);
+        // port:end-body
+    }
+
+    /// Returns the blocker object supplied to the most recent invocation of a park method that has not yet unblocked,
+    /// or null if not blocked. The value returned is just a momentary snapshot -- the thread may have since unblocked
+    /// or blocked on a different blocker object.
+    static Any getBlocker(Thread t)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#getBlocker(Thread)
+        import flint.java.util.concurrent.locks.internal.parking : blockerOf;
+
+        if (t is null)
+            throwNullPointerException();
+        return blockerOf(t);
+        // port:end-body
+    }
+
+    /// Disables the current thread for thread scheduling purposes unless the permit is available. If the permit is
+    /// available then it is consumed and the call returns immediately; otherwise the current thread becomes disabled
+    /// for thread scheduling purposes and lies dormant until one of three things happens: Some other thread invokes
+    /// `unpark` with the current thread as the target; or Some other thread `interrupts` the current thread; or The
+    /// call spuriously (that is, for no reason) returns. This method does not report which of these caused the method
+    /// to return. Callers should re-check the conditions which caused the thread to park in the first place. Callers
+    /// may also determine, for example, the interrupt status of the thread upon return.
+    static void park()
+    {
+        // port:body java.util.concurrent.locks.LockSupport#park()
+        import flint.java.util.concurrent.locks.internal.parking : parkCurrent;
+
+        parkCurrent(false, 0L);
+        // port:end-body
+    }
+
+    /// Disables the current thread for thread scheduling purposes, for up to the specified waiting time, unless the
+    /// permit is available. If the specified waiting time is zero or negative, the method does nothing. Otherwise, if
+    /// the permit is available then it is consumed and the call returns immediately; otherwise the current thread
+    /// becomes disabled for thread scheduling purposes and lies dormant until one of four things happens: Some other
+    /// thread invokes `unpark` with the current thread as the target; or Some other thread `interrupts` the current
+    /// thread; or The specified waiting time elapses; or The call spuriously (that is, for no reason) returns. This
+    /// method does not report which of these caused the method to return. Callers should re-check the conditions which
+    /// caused the thread to park in the first place. Callers may also determine, for example, the interrupt status of
+    /// the thread, or the elapsed time upon return.
+    static void parkNanos(long nanos)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#parkNanos(long)
+        import flint.java.util.concurrent.locks.internal.parking : parkCurrent;
+
+        if (nanos > 0)
+            parkCurrent(false, nanos);
+        // port:end-body
+    }
+
+    /// Disables the current thread for thread scheduling purposes, until the specified deadline, unless the permit is
+    /// available. If the permit is available then it is consumed and the call returns immediately; otherwise the
+    /// current thread becomes disabled for thread scheduling purposes and lies dormant until one of four things
+    /// happens: Some other thread invokes `unpark` with the current thread as the target; or Some other thread
+    /// `interrupts` the current thread; or The specified deadline passes; or The call spuriously (that is, for no
+    /// reason) returns. This method does not report which of these caused the method to return. Callers should re-check
+    /// the conditions which caused the thread to park in the first place. Callers may also determine, for example, the
+    /// interrupt status of the thread, or the current time upon return.
+    static void parkUntil(long deadline)
+    {
+        // port:body java.util.concurrent.locks.LockSupport#parkUntil(long)
+        import flint.java.util.concurrent.locks.internal.parking : parkCurrent;
+
+        parkCurrent(true, deadline);
+        // port:end-body
+    }
+
+    /// Returns the thread id for the given thread.
+    package static long getThreadId(Thread thread)
+    {
+        // port:translated java.util.concurrent.locks.LockSupport#getThreadId(Thread): B1 B3 B12 B22
+        if (thread is null)
+            throwNullPointerException();
+        return thread.threadId();
+    }
+
     // port:pending java.util.concurrent.locks.LockSupport#PARKBLOCKER: a constant whose initializer is not a literal
 
     // port:pending java.util.concurrent.locks.LockSupport#U: a constant whose initializer is not a literal
-
-    // port:pending java.util.concurrent.locks.LockSupport#getBlocker(Thread): type java.lang.Thread is not mapped to a D symbol
-
-    // port:pending java.util.concurrent.locks.LockSupport#getThreadId(Thread): type java.lang.Thread is not mapped to a D symbol
-
-    // port:pending java.util.concurrent.locks.LockSupport#park(): the body is not written yet (--strip-pending)
-
-    // port:pending java.util.concurrent.locks.LockSupport#park(Object): the body is not written yet (--strip-pending)
-
-    // port:pending java.util.concurrent.locks.LockSupport#parkNanos(Object,long): the body is not written yet (--strip-pending)
-
-    // port:pending java.util.concurrent.locks.LockSupport#parkNanos(long): the body is not written yet (--strip-pending)
-
-    // port:pending java.util.concurrent.locks.LockSupport#parkUntil(Object,long): the body is not written yet (--strip-pending)
-
-    // port:pending java.util.concurrent.locks.LockSupport#parkUntil(long): the body is not written yet (--strip-pending)
-
-    // port:pending java.util.concurrent.locks.LockSupport#setBlocker(Thread,Object): type java.lang.Thread is not mapped to a D symbol
-
-    // port:pending java.util.concurrent.locks.LockSupport#setCurrentBlocker(Object): the body is not written yet (--strip-pending)
-
-    // port:pending java.util.concurrent.locks.LockSupport#unpark(Thread): type java.lang.Thread is not mapped to a D symbol
 }
 // port:end
