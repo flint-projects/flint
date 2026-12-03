@@ -83,3 +83,24 @@ func TestJtreeCrossCheck(t *testing.T) {
 		t.Error("a checker for an anonymous class's method")
 	}
 }
+
+// TestJtreeResolvesKeyStoreSpi is the cross-check's KeyStore finding: KeyStoreSpi's Certificate is the imported
+// java.security.cert.Certificate, not the deprecated java.security.Certificate of its own package. It runs on the
+// OpenJDK corpus the porter gate caches (.flint/cache/jtree), when present.
+func TestJtreeResolvesKeyStoreSpi(t *testing.T) {
+	root := repoRoot(t)
+	dirs, _ := filepath.Glob(filepath.Join(root, ".flint", "cache", "jtree", "*", "openjdk-21.0.13"))
+	cache := filepath.Join(root, ".flint", "cache", "api")
+	if len(dirs) != 1 {
+		t.Skip("no cached OpenJDK typed trees (tools/porter/jtree_corpus.py --cached .flint/cache/jtree)")
+	}
+	resolved, err := filepath.EvalSymlinks(cache)
+	if err != nil {
+		t.Skip("no API cache")
+	}
+	store := NewJtreeStore(filepath.Dir(dirs[0]), resolved)
+	u := NewUniverse(root, resolved)
+	if q, ok := store.Resolve(u, "java.security.KeyStoreSpi", "Certificate"); !ok || q != "java.security.cert.Certificate" {
+		t.Fatalf("Resolve(KeyStoreSpi, Certificate) = %q, %v", q, ok)
+	}
+}

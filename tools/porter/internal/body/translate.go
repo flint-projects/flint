@@ -44,6 +44,8 @@ type Result struct {
 	Receiver bool
 	// Missing are the callees (element ids) an Assume translation went through without a D target.
 	Missing []string
+	// Accessed are the callees (element ids) the body calls through an R28 forwarder (Callee.Access).
+	Accessed []string
 }
 
 // AttrText is the attribute suffix for a declaration: "pure nothrow @nogc" or a subset, possibly "".
@@ -91,6 +93,7 @@ type translator struct {
 	chained    int
 	nonNull    map[string]bool
 	missing    map[string]bool // D locals known non-null (a binding after if (!(x instanceof T t)) return ...)
+	accessed   map[string]bool // callees reached through R28 forwarders
 	breaks     int             // switch nesting, where a bare break leaves the switch
 	inConstant bool            // a constant initializer (B33): no floating-point arithmetic
 }
@@ -114,7 +117,7 @@ func Translate(env Env, ast *Node, m Member) (res *Result, err error) {
 	}()
 	t := &translator{env: env, member: m, depth: 0, rules: map[string]bool{}, attrs: All, refs: map[string]bool{},
 		used: map[string]bool{}, adapted: map[string]bool{}, nonNull: map[string]bool{},
-		missing: map[string]bool{}}
+		missing: map[string]bool{}, accessed: map[string]bool{}}
 	t.push()
 	for _, p := range m.Params {
 		t.scopes[0][p.Name] = &local{d: p.D, t: p.Type, java: p.Name}
@@ -143,6 +146,10 @@ func Translate(env Env, ast *Node, m Member) (res *Result, err error) {
 		res.Missing = append(res.Missing, m)
 	}
 	sort.Strings(res.Missing)
+	for a := range t.accessed {
+		res.Accessed = append(res.Accessed, a)
+	}
+	sort.Strings(res.Accessed)
 	for r := range t.rules {
 		res.Rules = append(res.Rules, r)
 	}
