@@ -42,10 +42,11 @@ module flint.java.util.concurrent.locks.locksupport;
 import flint.java.lang.thread : Thread;
 import flint.java.internal.nullcheck : throwNullPointerException;
 import flint.engine.aot.any : Any;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.locks.LockSupport sha256:944ee29c56e8b869f4ce67b546086a9f8de781c0a851f1fa443bd564cf706969
+// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.locks.LockSupport sha256:de77de877489081e8c9d154257e3b4e81bdce2834d1cb3a0e1199e4acca35d2e
 /// Basic thread blocking primitives for creating locks and other synchronization classes. This class associates, with
 /// each thread that uses it, a permit (in the sense of the `Semaphore` class). A call to `park` will return immediately
 /// if the permit is available, consuming it in the process; otherwise it may block. A call to `unpark` makes the permit
@@ -265,5 +266,19 @@ class LockSupport
     // port:pending java.util.concurrent.locks.LockSupport#PARKBLOCKER: a constant whose initializer is not a literal
 
     // port:pending java.util.concurrent.locks.LockSupport#U: a constant whose initializer is not a literal
+}
+
+@("port:oracle java.util.concurrent.locks.LockSupport#getThreadId(Thread)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(LockSupport.getThreadId(null))) is typeid(NullPointerException));
+}
+
+@("port:oracle java.util.concurrent.locks.LockSupport#unpark(Thread)")
+unittest
+{
+    LockSupport.unpark(null);
 }
 // port:end

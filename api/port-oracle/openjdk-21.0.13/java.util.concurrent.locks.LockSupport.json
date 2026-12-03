@@ -1,0 +1,13 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.util.concurrent.locks.LockSupport",
+"bodies":{
+"java.util.concurrent.locks.LockSupport#getThreadId(Thread)":{"source":"f9c9b708e98e428df02ffe4a091b802b8683a2ae0539b0cfc34cdfa412a888a4","cases":[
+{"args":["null"],"throws":"java.lang.NullPointerException"}
+]},
+"java.util.concurrent.locks.LockSupport#unpark(Thread)":{"source":"b5e4287099a3132e0e973073deab28fe9ac6cf26b767b8a0df0db82ebf252409","cases":[
+{"args":["null"],"result":"void"}
+]}
+}
+}
