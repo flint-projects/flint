@@ -522,6 +522,13 @@
       "throws": {},
       "note": "For the java.text format providers (DecimalFormatSymbols, NumberFormat, DateFormatSymbols, DateFormat), which Temurin always resolves to the same adapter: true for COMPAT (JRE), false for CLDR. FALLBACK is never chosen (root is CLDR-supported). The numberStrings and formatDateBundle functions already apply it."
     },
+    "sun.util.locale.provider.LocaleResources#getCollationData()": {
+      "d": "flint.java.util.internal.locale.provider.collationRules",
+      "module": "flint.java.util.internal.locale.provider",
+      "args": "LocaleId.of(L), L.getUnicodeLocaleType(\"co\") (null when absent)",
+      "throws": {},
+      "note": "The tailoring Collator.getInstance(L) appends to CollationRules.DEFAULTRULES, from the adapter LocaleProviderAdapter.getAdapter(CollatorProvider.class, L) picks (COMPAT: CLDR has no collator provider): the Rule entry, or Rule.<co type> for a type other than standard (empty when the chain lacks it). Empty for every locale until the complete locale set is registered (java.base has only root's empty rules, D-JDK-12). UTF-8; the rules are valid UTF-16."
+    },
     "sun.util.locale.provider.LocaleResources#getCurrencyName(String)": {
       "d": "flint.java.util.internal.locale.provider.currencySymbol",
       "module": "flint.java.util.internal.locale.provider",

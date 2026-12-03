@@ -419,6 +419,21 @@ LocaleTagList availableLocaleTags(AvailableList which) nothrow @nogc
     return LocaleTagList(set && set.available ? set.available : &base.available, which == AvailableList.formatServices);
 }
 
+/++
+`LocaleResources.getCollationData` as `Collator.getInstance(locale)` reaches it: the tailoring rules that Java's
+COMPAT (JRE) adapter appends to the root rules (`CollationRules.DEFAULTRULES`). `type` is the locale's `co` Unicode
+extension type, or null; a type other than `standard` selects the `Rule.<type>` entry, and a bundle chain without it
+gives empty rules, as Java's does. The rules are OpenJDK's CollationData, which java.base has only for root (empty),
+so without a registered set every locale gets the root rules.
++/
+string collationRules(scope const LocaleId locale, scope const(char)[] type) nothrow @nogc
+{
+    const registration = registrationFor(locale);
+    if (registration.set && registration.set.compatCollation)
+        return registration.resolver.collationRules(registration.set, locale, type);
+    return null;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Data sets (D-JDK-12: locale data is opt-in at composition). Until the application's composition root registers
 // a set, such as flint.java.locale.all's complete one, the engine answers as a Java runtime without the
@@ -451,11 +466,13 @@ struct LocaleResolver
     LocaleStrings function(Tables, scope const LocaleId, scope Text) nothrow @nogc localeName;
     /// `formatAdapterIsCompat`.
     bool function(Tables, scope const LocaleId) nothrow @nogc formatAdapterIsCompat;
+    /// `collationRules`.
+    string function(Tables, scope const LocaleId, scope Text) nothrow @nogc collationRules;
 }
 
 /// The resolver for a complete set: Java's adapter choice, chains and provider pool over the set's tag sets.
 immutable LocaleResolver completeResolver = LocaleResolver(&setNumberStrings, &setFormatDateBundle,
-        &setCurrencySymbol, &setCurrencyDisplayName, &setLocaleName, &setAdapterIsCompat);
+        &setCurrencySymbol, &setCurrencyDisplayName, &setLocaleName, &setAdapterIsCompat, &setCollationRules);
 
 /// A registered set and the resolver that reads it.
 private struct Registration
@@ -724,6 +741,62 @@ private bool setAdapterIsCompat(immutable(LocaleTables)* set, scope const Locale
             return true;
     }
     return false;
+}
+
+/++
+`LocaleProviderAdapter.getAdapter(CollatorProvider.class, locale)` and the provider's `getCollationData`: CLDR has no
+collator provider, so the COMPAT adapter serves a locale it supports or whose other default candidates reach one it
+supports (root always is, so the FALLBACK adapter's root rules are never reached), and reads its bundle chain of the
+requested locale.
++/
+private string setCollationRules(Tables set, scope const LocaleId locale, scope Text type) nothrow @nogc
+{
+    if (set.compatCollation is null || !compatServes(Tags(set.compatCollationTags, set.index, Support.compat), locale))
+        return null;
+    char[48] buffer = void;
+    const key = !type.length || equalsIgnoreAsciiCase(type, "standard") ? "Rule" : dotted(buffer, "Rule", type);
+    if (!key.length)
+        return null;
+    const value = bundleOf(set.compatCollation, set.index, locale).get(key);
+    if (!value.found)
+        return null;
+    size_t index;
+    foreach (c; value[0])
+        index = index * 10 + (c - '0');
+    return index < set.collationTexts.length ? set.collationTexts[index] : null;
+}
+
+// Whether `getAdapter` picks the COMPAT adapter, whose provider supports `compat`'s locales: for `locale` itself or
+// for the first of its other default candidates that one of the adapters supports.
+private bool compatServes(const Tags compat, scope const LocaleId locale) nothrow @nogc
+{
+    if (compat.supports(locale))
+        return true;
+    Candidates lookup;
+    defaultCandidates(Key.of(locale.language, locale.script, locale.region, locale.variant), lookup);
+    foreach (ref candidate; lookup.items[0 .. lookup.length])
+    {
+        const id = candidate.id;
+        if (!locale.extensions && id == LocaleId(locale.language, locale.script, locale.region, locale.variant))
+            continue;
+        if (compat.supports(id))
+            return true;
+    }
+    return false;
+}
+
+private bool equalsIgnoreAsciiCase(scope const(char)[] a, scope const(char)[] b) pure nothrow @nogc
+{
+    if (a.length != b.length)
+        return false;
+    foreach (i; 0 .. a.length)
+    {
+        const x = a[i] >= 'A' && a[i] <= 'Z' ? a[i] | 0x20 : a[i];
+        const y = b[i] >= 'A' && b[i] <= 'Z' ? b[i] | 0x20 : b[i];
+        if (x != y)
+            return false;
+    }
+    return true;
 }
 
 /// `CalendarDataUtility.findRegionOverride`: the region of a well-formed `rg` type (two ASCII letters and
