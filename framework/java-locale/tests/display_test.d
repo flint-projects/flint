@@ -9,7 +9,7 @@ module flint.java.util.internal.locale.display_test;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.internal.locale.golden_support : array, corpusLocaleOf, field, inBothSets,
     rows, withAllLocales;
-import flint.java.util.internal.locale.provider : AvailableList, LocaleId, availableLocaleTags;
+import flint.java.util.internal.locale.provider : LocaleId, availableLocaleTags;
 import flint.java.util.locale : Locale;
 import flint.java.util.localedisplay : getAvailableLocales, getDisplayCountry, getDisplayLanguage,
     getDisplayName, getDisplayScript, getDisplayVariant;
@@ -111,18 +111,22 @@ unittest
     assert(Locale.forLanguageTag("en-u-tz").getDisplayName(Locale.US) == "English (Time Zone: )");
 }
 
+// Java's order is unspecified and varies between runs: the contents must match, each locale once.
 private void checkAvailable(string set)()
 {
+    bool[string] expected;
+    foreach (row; rows(import(set ~ "available.tsv")))
+        expected[field(row[0])] = false;
     const all = getAvailableLocales();
-    const formats = availableLocaleTags(AvailableList.formatServices);
-    const golden = rows(import(set ~ "available.tsv"));
-    assert(all.length == golden.length && formats.length == golden.length);
-    foreach (i, row; golden)
+    assert(all.length == expected.length && availableLocaleTags().length == expected.length);
+    foreach (locale; all)
     {
-        assert(all[i].toString() == field(row[1]), row[0]);
-        assert(Locale.forLanguageTag(formats[i]).toString() == field(row[2]), row[0]);
+        const name = locale.toString();
+        auto seen = name in expected;
+        assert(seen !is null && !*seen, name);
+        *seen = true;
     }
-    assert(golden.length > (set == "" ? 1000 : 4));
+    assert(expected.length > (set == "" ? 1000 : 4));
 }
 
 unittest

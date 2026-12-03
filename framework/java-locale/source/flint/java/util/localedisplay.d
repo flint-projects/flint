@@ -154,13 +154,14 @@ string getDisplayName(const Locale locale, const Locale inLocale)
     return mainName ~ " (" ~ (qualifiers is null ? "null" : qualifiers) ~ ")";
 }
 
-/// Java's `Locale.getAvailableLocales()`: every locale service's locales, in Java's order. Without the complete
-/// locale set (D-JDK-12) these are java.base's: root, en, en_US, en_US_POSIX and en_US_#Latn.
+/// Java's `Locale.getAvailableLocales()`: every locale service's locales. Java's order is unspecified and varies
+/// between runs; Flint's is by language tag. Without the complete locale set (D-JDK-12) these are java.base's: en,
+/// en_US_#Latn, en_US, en_US_POSIX and root.
 Locale[] getAvailableLocales()
 {
-    import flint.java.util.internal.locale.provider : AvailableList, availableLocaleTags;
+    import flint.java.util.internal.locale.provider : availableLocaleTags;
 
-    const tags = availableLocaleTags(AvailableList.all);
+    const tags = availableLocaleTags();
     auto result = new Locale[tags.length];
     foreach (i, ref locale; result)
         locale = Locale.forLanguageTag(tags[i]);

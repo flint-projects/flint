@@ -84,22 +84,26 @@ private size_t checkSymbols(string golden)()
     return checked;
 }
 
-@("getAvailableLocales lists Temurin's locales in Temurin's order, with and without the complete set") unittest
+@("getAvailableLocales lists Temurin's locales, with and without the complete set") unittest
 {
     import flint.java.locale.all : registerAllLocales;
     import flint.java.util.internal.locale.provider : registerLocaleTables;
 
-    // java-locale/tests/golden/available.tsv, third column: the format services' pool list.
+    // java-locale/tests/golden/available.tsv: Locale.toString() of each locale, sorted (\N for root). Java's order is
+    // unspecified and varies between runs, so the contents are compared, each locale once.
     static void check(string golden)(size_t minimum)
     {
-        const locales = DecimalFormatSymbols.getAvailableLocales();
-        size_t index;
+        bool[string] expected;
         foreach (line; lines(import(golden)))
+            expected[line == `\N` ? "" : line] = false;
+        const locales = DecimalFormatSymbols.getAvailableLocales();
+        assert(locales.length == expected.length && locales.length >= minimum);
+        foreach (locale; locales)
         {
-            assert(locales[index].toString() == split(line, '\t')[2], line);
-            ++index;
+            auto seen = locale.toString() in expected;
+            assert(seen !is null && !*seen, locale.toString());
+            *seen = true;
         }
-        assert(index == locales.length && index >= minimum);
     }
 
     registerAllLocales();
