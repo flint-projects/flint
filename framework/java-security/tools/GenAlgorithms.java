@@ -238,7 +238,19 @@ public class GenAlgorithms {
                 out.append(c);
             }
         }
-        return out.append('"').toString();
+        out.append('"');
+        // Long attribute values become "..." ~ "..." pieces, so the generated lines stay within 120 columns.
+        String text = out.toString();
+        StringBuilder wrapped = new StringBuilder();
+        while (text.length() > 62) {
+            int cut = 60;
+            while (text.charAt(cut - 1) == '\\') {
+                cut--;
+            }
+            wrapped.append(text, 0, cut).append("\" ~ \"");
+            text = text.substring(cut);
+        }
+        return wrapped.append(text).toString();
     }
 
     static String render(List<Row> rows) {
