@@ -49,7 +49,27 @@ func dName(name string) string {
 	return name
 }
 
+// expr translates an expression, reporting the static type of a name, field access, call or object creation to the
+// checker.
 func (t *translator) expr(n *Node) expr {
+	e := t.exprOf(n)
+	if t.member.Check != nil {
+		switch n.K {
+		case "identifier", "field_access", "method_invocation", "object_creation_expression":
+			t.member.Check.Expr(n, e.t)
+		}
+	}
+	return e
+}
+
+// checkName reports a name read as a field (v) or a local (v nil).
+func (t *translator) checkName(n *Node, v *Var) {
+	if t.member.Check != nil && n != nil {
+		t.member.Check.Name(n, v)
+	}
+}
+
+func (t *translator) exprOf(n *Node) expr {
 	switch n.K {
 	case "parenthesized_expression":
 		e := t.expr(n.Kids()[0])
@@ -100,7 +120,7 @@ func (t *translator) expr(n *Node) expr {
 		value := utf8Of(units)
 		return expr{text: stringD(value), t: TString, atom: true, lit: &value}
 	case "identifier":
-		return t.name(n.Text())
+		return t.name(n)
 	case "this":
 		t.use(B3)
 		if t.member.Static || t.member.This == "" {
@@ -139,13 +159,16 @@ func (t *translator) expr(n *Node) expr {
 }
 
 // name reads a simple name: a local or parameter, else a field of the class (B3).
-func (t *translator) name(java string) expr {
+func (t *translator) name(n *Node) expr {
+	java := n.Text()
 	t.use(B3)
 	if l := t.lookup(java); l != nil {
+		t.checkName(n, nil)
 		return expr{text: l.d, t: l.t, atom: true}
 	}
 	v, err := t.env.Field(java)
 	must(err)
+	t.checkName(n, v)
 	return t.fieldRead(v)
 }
 
@@ -203,6 +226,7 @@ func (t *translator) fieldAccess(n *Node) expr {
 		if v.Static {
 			refuse("this.static", "")
 		}
+		t.checkName(field, v)
 		return t.fieldRead(v)
 	case "identifier", "scoped_identifier", "field_access":
 		if t.variable(object) {
@@ -212,13 +236,14 @@ func (t *translator) fieldAccess(n *Node) expr {
 				return expr{text: "cast(int) " + paren(e) + ".length", t: TInt}
 			}
 			if e.t.Kind == Ref && e.t.Name == t.member.This {
-				return t.otherField(e, field.Text())
+				return t.otherField(e, field)
 			}
 			refuse("field of a reference", "%s.%s", object.Text(), field.Text())
 		}
 		if typeID, ok := t.env.TypeName(dotted(object)); ok {
 			v, err := t.env.StaticField(typeID, field.Text())
 			must(err)
+			t.checkName(field, v)
 			return t.fieldRead(v)
 		}
 	}
@@ -838,7 +863,7 @@ func (t *translator) call(n *Node) expr {
 	}
 	must(err)
 	args := t.args(n)
-	c := t.choose(name, callees, args)
+	c := t.choose(n, name, callees, args)
 	t.mapped(c, "unmapped callee")
 	if c.Inherited {
 		t.use(B30)
@@ -904,7 +929,7 @@ func (t *translator) boundCall(object *Node, name string, n *Node) (expr, bool) 
 		return expr{}, false
 	}
 	args := t.args(n)
-	c := t.choose(name, callees, args)
+	c := t.choose(n, name, callees, args)
 	t.mapped(c, "engine binding")
 	texts := make([]string, len(args))
 	for i, a := range args {
@@ -970,7 +995,7 @@ func (t *translator) referenceCall(object *Node, name string, n *Node) expr {
 	must(err)
 	before := t.stmt.effects
 	args := t.args(n)
-	c := t.choose(name, callees, args)
+	c := t.choose(n, name, callees, args)
 	t.mapped(c, "unmapped callee")
 	value := t.env.ValueType(recv.t.Name)
 	if !value {
@@ -1048,7 +1073,17 @@ func arrayWidens(a, p JType) bool {
 	return false
 }
 
-func (t *translator) choose(name string, callees []*Callee, args []expr) *Callee {
+// choose resolves the overload a call node takes; n is reported to the checker (nil for a call the translator
+// makes up).
+func (t *translator) choose(n *Node, name string, callees []*Callee, args []expr) *Callee {
+	c := t.chooseAmong(name, callees, args)
+	if t.member.Check != nil && n != nil {
+		t.member.Check.Call(n, c)
+	}
+	return c
+}
+
+func (t *translator) chooseAmong(name string, callees []*Callee, args []expr) *Callee {
 	var applicable []*Callee
 	for _, c := range callees {
 		if c.Varargs || len(c.Params) != len(args) {
@@ -1117,7 +1152,7 @@ func (t *translator) newObject(n *Node) expr {
 	callees, err := t.env.Constructors(typeID)
 	must(err)
 	args := t.args(n)
-	c := t.choose("new "+typeText, callees, args)
+	c := t.choose(n, "new "+typeText, callees, args)
 	t.mapped(c, "unmapped constructor")
 	t.attrs = t.attrs.Meet(c.Attrs)
 	t.attrs.NoGC = false
@@ -1209,9 +1244,11 @@ func (t *translator) instanceOf(n *Node) expr {
 // otherField is B26: a field of another object of the class (`other.x` in equals), read through its D storage.
 // Java throws NullPointerException for a null object, so the B22 check goes before the statement unless the
 // variable is a pattern binding the statement already tested.
-func (t *translator) otherField(recv expr, name string) expr {
+func (t *translator) otherField(recv expr, field *Node) expr {
+	name := field.Text()
 	v, err := t.env.Field(name)
 	must(err)
+	t.checkName(field, v)
 	if v.Static {
 		refuse("static field through a reference", "%s", name)
 	}
@@ -1258,7 +1295,7 @@ func (t *translator) chainedCall(object *Node, name string, n *Node) expr {
 	if t.stmt.effects {
 		refuse("chained call", "%s() with arguments that have an effect", name)
 	}
-	c := t.choose(name, callees, args)
+	c := t.choose(n, name, callees, args)
 	t.mapped(c, "unmapped callee")
 	if !t.env.ValueType(inner.t.Name) {
 		t.stmt.pre = append(t.stmt.pre, "?"+local)

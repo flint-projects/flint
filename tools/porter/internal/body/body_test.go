@@ -578,11 +578,11 @@ func TestArraysWidenToObjectInOverloadResolution(t *testing.T) {
 	copyAny := &Callee{D: "System.arraycopy", Params: []JType{object, TInt, object, TInt, TInt}, Static: true}
 	tr := &translator{}
 	args := []expr{{t: chars}, {t: TInt}, {t: chars}, {t: TInt}, {t: TInt}}
-	if got := tr.choose("arraycopy", []*Callee{copyAny}, args); got != copyAny {
+	if got := tr.choose(nil, "arraycopy", []*Callee{copyAny}, args); got != copyAny {
 		t.Fatal(got)
 	}
 	copyChars := &Callee{D: "copyChars", Params: []JType{chars, TInt, chars, TInt, TInt}, Static: true}
-	if got := tr.choose("arraycopy", []*Callee{copyAny, copyChars}, args); got != copyChars {
+	if got := tr.choose(nil, "arraycopy", []*Callee{copyAny, copyChars}, args); got != copyChars {
 		t.Fatal("the array overload is the most specific:", got.D)
 	}
 	if got := tr.coerce(expr{text: "cbuf", t: chars, atom: true}, object, "argument"); got != "cbuf" {

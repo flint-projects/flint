@@ -28,6 +28,8 @@ type Var struct {
 	Missing string
 	// Inherited marks a supertype's field (B30): read only.
 	Inherited bool
+	// Owner is the type id the porter found the field in (for the jtree cross-check; "" when unknown).
+	Owner string
 }
 
 // Callee is a method or constructor a call can resolve to.
@@ -85,6 +87,17 @@ type Env interface {
 	// Delegations resolves a constructor's this(...) (self) or super(...): the overloads, and a function that
 	// completes the D argument texts (R8's file and line for a Throwable's base).
 	Delegations(self bool) ([]*Callee, func([]string) ([]string, error), error)
+}
+
+// Checker observes the translator's type decisions without changing them (ADR-037 Phase A: the typed javac tree
+// cross-checks the tree-sitter heuristics). n is the tree-sitter node the decision is about.
+type Checker interface {
+	// Call is an overload the translator chose for a call, constructor or this(...)/super(...) node.
+	Call(n *Node, c *Callee)
+	// Expr is the static type the translator gave a name, field access, call or object creation.
+	Expr(n *Node, t JType)
+	// Name is a simple or qualified name the translator read as a field (v) or, with v nil, a local or parameter.
+	Name(n *Node, v *Var)
 }
 
 // Refusal is a body the translator does not translate: the form it lacks a rule for.
