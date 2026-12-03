@@ -19,7 +19,7 @@
 module flint.ai.image;
 
 import flint.ai.model : ModelOptions, ModelResult, ResultMetadata;
-import flint.java.lang : JavaObject;
+import flint.java.lang.javaobject : JavaObject;
 import std.typecons : Nullable;
 
 @safe:

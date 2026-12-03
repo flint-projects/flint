@@ -20,8 +20,8 @@ module flint.ai.embedding;
 
 import flint.ai.model : ModelOptions, ModelRequest, ModelResult, ResultMetadata;
 import flint.engine.aot.any : Any;
-import flint.java.lang : JavaObject;
-import flint.java.util : List;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.util.list : List;
 import flint.util : MimeType;
 import std.typecons : Nullable;
 
@@ -99,7 +99,8 @@ class Embedding : ModelResult!(float[])
     override string toString() const
     {
         import flint.ai.chat.messages.response_value : joinRecord;
-        import flint.java.lang : Integer, NullPointerException;
+        import flint.java.lang.integer : Integer;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         if (embedding_ is null)
             throw new NullPointerException();
@@ -346,7 +347,7 @@ class EmbeddingResultMetadata : ResultMetadata
         static ModalityType getModalityType(MimeType mimeType)
         {
             import flint.ai.chat.messages.response_value : joinRecord;
-            import flint.java.lang : IllegalArgumentException;
+            import flint.java.lang.runtimeexception : IllegalArgumentException;
 
             if (mimeType.isCompatibleWith(imageType))
                 return ModalityType.IMAGE;
@@ -388,7 +389,7 @@ class EmbeddingResultMetadata : ResultMetadata
     /// Rejects an absent modality or MIME type.
     this(string documentId, Nullable!ModalityType modalityType, Nullable!MimeType mimeType, Any documentData)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (modalityType.isNull)
             throw new IllegalArgumentException("ModalityType must not be null");

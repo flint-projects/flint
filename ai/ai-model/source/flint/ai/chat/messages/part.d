@@ -21,8 +21,13 @@ module flint.ai.chat.messages.part;
 import flint.ai.chat.messages.response_value : NullableText, ToolResponse, joinRecord,
     normalizeText, recordText, sameText, textHash;
 import flint.ai.chat.messages.tool_call_value : ToolCall;
-import flint.java.lang : IllegalArgumentException, JavaObject, NullPointerException, stringHashCode;
-import flint.java.util : LinkedHashMap, List, Map;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import std.typecons : Nullable;
 
 @safe:
@@ -161,7 +166,7 @@ final class StreamingParts
     /// Returns whether the part carries the partial flag.
     static bool isPartial(MessagePart part)
     {
-        import flint.java.lang : Boolean;
+        import flint.java.lang.boolean : Boolean;
 
         return Boolean.parseBoolean(part.attributes().get(PARTIAL_ATTRIBUTE));
     }
@@ -180,7 +185,7 @@ final class StreamingParts
 
     private static MessagePart stamp(MessagePart part, int index, bool partial)
     {
-        import flint.java.lang : Integer;
+        import flint.java.lang.integer : Integer;
 
         if (part is null)
             invalidArgument("part must not be null");

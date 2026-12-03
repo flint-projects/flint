@@ -226,7 +226,7 @@ final class HstsHeaderWriter : HeaderWriter
 
     private string value() const
     {
-        import flint.java.lang : valueOf;
+        import flint.java.lang.string : valueOf;
 
         return "max-age=" ~ valueOf(maxAgeInSeconds) ~ (includeSubDomains
                 ? " ; includeSubDomains" : "") ~ (preload ? " ; preload" : "");

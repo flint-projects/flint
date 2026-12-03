@@ -19,7 +19,8 @@
 module flint.ai.content;
 
 import flint.engine.aot.any : Any;
-import flint.java.util : List, Map;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import flint.util : MimeType;
 import std.typecons : Nullable;
 
@@ -38,7 +39,7 @@ interface Content
 // The common mutable snapshot used by documents and chat messages.
 package(flint.ai) Map!(string, Any) copyContentMetadata(Map!(string, Any) source)
 {
-    import flint.java.util : HashMap;
+    import flint.java.util.hashmap : HashMap;
 
     return new HashMap!(string, Any)(source);
 }

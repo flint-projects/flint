@@ -13,7 +13,7 @@ module flint.security.provisioning;
 import core.atomic : atomicLoad, atomicStore;
 import core.sync.mutex : Mutex;
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
 import flint.security.access : AccessDeniedException;
 import flint.security.authentication : AuthenticationManager, UsernamePasswordAuthenticationToken;
 import flint.security.core : GrantedAuthority;

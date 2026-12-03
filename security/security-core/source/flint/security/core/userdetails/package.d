@@ -18,7 +18,7 @@ module flint.security.core.userdetails;
 import flint.engine.aot.objects : statelessInstance;
 import std.typecons : Nullable;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.security.core : AuthenticationException, authoritiesText, CredentialsContainer,
     GrantedAuthority, SimpleGrantedAuthority;
 
@@ -219,7 +219,7 @@ class User : UserDetails, CredentialsContainer
         import flint.engine.aot.objects : statelessInstance;
         import std.typecons : Nullable;
 
-        import flint.java.lang : valueOf;
+        import flint.java.lang.string : valueOf;
 
         return canonicalTypeName(typeid(this).name) ~ " [Username=" ~ username
             ~ ", Password=[PROTECTED], Enabled=" ~ valueOf(enabled) ~ ", AccountNonExpired=" ~ valueOf(

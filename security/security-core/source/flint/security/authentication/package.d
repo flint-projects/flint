@@ -24,7 +24,9 @@ import flint.context.support : DelegatingMessageSource, MessageSourceAccessor;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : canonicalTypeName, simpleTypeName;
 import flint.engine.aot.objects : statelessInstance;
-import flint.java.lang : IllegalArgumentException, NullPointerException, valueOf;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : valueOf;
 import flint.security.authentication.event : AbstractAuthenticationFailureEvent,
     AuthenticationFailureBadCredentialsEvent,
     AuthenticationFailureCredentialsExpiredEvent, AuthenticationFailureDisabledEvent,
@@ -331,7 +333,7 @@ abstract class AbstractAuthenticationToken : Authentication, CredentialsContaine
     /// The hash of the authorities and principal.
     override size_t toHash()
     {
-        import flint.java.lang : javaHashCode;
+        import flint.java.lang.objectmethods : javaHashCode;
 
         size_t code = 31;
         foreach (authority; authorities)

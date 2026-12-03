@@ -20,8 +20,10 @@ module flint.ai.document;
 
 import flint.ai.content : copyContentMetadata;
 import flint.engine.aot.any : Any;
-import flint.java.lang : IllegalArgumentException, JavaObject;
-import flint.java.util : List, Map;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import flint.java.util.function_ : Consumer, Function, Supplier;
 import std.typecons : Nullable;
 
@@ -95,7 +97,8 @@ struct DocumentMetadata
     /// Looks up a constant by its exact declared name.
     static DocumentMetadata valueOf(string name)
     {
-        import flint.java.lang : IllegalArgumentException, NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (name is null)
             throw new NullPointerException("Name is null");
@@ -147,7 +150,7 @@ final class DefaultContentFormatter : ContentFormatter
     /// Starts a new formatter configuration.
     static Builder builder()
     {
-        import flint.java.util : ArrayList;
+        import flint.java.util.arraylist : ArrayList;
 
         return Builder(new ArrayList!string(), new ArrayList!string());
     }
@@ -161,7 +164,7 @@ final class DefaultContentFormatter : ContentFormatter
     /// Formats metadata in map traversal order, then inserts metadata and text.
     override string format(Document document, MetadataMode mode)
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         if (document is null)
             throw new NullPointerException();
@@ -215,7 +218,7 @@ final class DefaultContentFormatter : ContentFormatter
     /// Returns an unmodifiable view of the inference exclusions.
     MetadataKeys getExcludedInferenceMetadataKeys()
     {
-        import flint.java.util : Collections;
+        import flint.java.util.collections : Collections;
 
         return Collections.unmodifiableList!string(excludedInferenceMetadataKeys_);
     }
@@ -223,7 +226,7 @@ final class DefaultContentFormatter : ContentFormatter
     /// Returns an unmodifiable view of the embedding exclusions.
     MetadataKeys getExcludedEmbedMetadataKeys()
     {
-        import flint.java.util : Collections;
+        import flint.java.util.collections : Collections;
 
         return Collections.unmodifiableList!string(excludedEmbedMetadataKeys_);
     }
@@ -248,7 +251,7 @@ final class DefaultContentFormatter : ContentFormatter
         /// Uses the supplied formatter's settings.
         ref Builder from(DefaultContentFormatter formatter) return
         {
-            import flint.java.lang : NullPointerException;
+            import flint.java.lang.nullpointerexception : NullPointerException;
 
             if (formatter is null)
                 throw new NullPointerException();
@@ -295,7 +298,7 @@ final class DefaultContentFormatter : ContentFormatter
         /// Adds inference exclusions.
         ref Builder withExcludedInferenceMetadataKeys(string[] keys...) return
         {
-            import flint.java.util : Arrays;
+            import flint.java.util.arrays : Arrays;
 
             if (keys is null)
                 throw new IllegalArgumentException("Excluded inference metadata keys must not be null");
@@ -306,7 +309,7 @@ final class DefaultContentFormatter : ContentFormatter
         /// Adds an empty batch of inference exclusions.
         ref Builder withExcludedInferenceMetadataKeys() return
         {
-            import flint.java.util : Arrays;
+            import flint.java.util.arrays : Arrays;
 
             excludedInferenceMetadataKeys.addAll(Arrays.asList!string());
             return this;
@@ -324,7 +327,7 @@ final class DefaultContentFormatter : ContentFormatter
         /// Adds embedding exclusions.
         ref Builder withExcludedEmbedMetadataKeys(string[] keys...) return
         {
-            import flint.java.util : Arrays;
+            import flint.java.util.arrays : Arrays;
 
             if (keys is null)
                 throw new IllegalArgumentException("Excluded Embed metadata keys must not be null");
@@ -335,7 +338,7 @@ final class DefaultContentFormatter : ContentFormatter
         /// Adds an empty batch of embedding exclusions.
         ref Builder withExcludedEmbedMetadataKeys() return
         {
-            import flint.java.util : Arrays;
+            import flint.java.util.arrays : Arrays;
 
             excludedEmbedMetadataKeys.addAll(Arrays.asList!string());
             return this;
@@ -372,7 +375,8 @@ private string replacePlaceholder(string template_, string placeholder, string r
 private string metadataValueText(Any value)
 {
     import flint.engine.aot.objects : objectToString;
-    import flint.java.lang : doubleToString, floatToString, NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
+    import flint.java.lang.string : doubleToString, floatToString;
 
     if (value.isNull)
         throw new NullPointerException();
@@ -528,7 +532,7 @@ class Document
     /// Hashes the document fields in Java's order, including absent media and score.
     int hashCode()
     {
-        import flint.java.lang : stringHashCode;
+        import flint.java.lang.string : stringHashCode;
 
         int hash = 31 + stringHashCode(id_);
         hash = 31 * hash + (text_.isNull ? 0 : stringHashCode(text_.get()));
@@ -588,7 +592,7 @@ interface DocumentReader : Supplier!DocumentList
     mixin template Defaults()
     {
         import flint.ai.document : Document, DocumentReader;
-        import flint.java.util : List;
+        import flint.java.util.list : List;
 
         override List!Document read()
         {
@@ -608,7 +612,7 @@ interface DocumentWriter : Consumer!DocumentList
     mixin template Defaults()
     {
         import flint.ai.document : Document, DocumentWriter;
-        import flint.java.util : List;
+        import flint.java.util.list : List;
 
         override void write(List!Document documents)
         {
@@ -628,7 +632,7 @@ interface DocumentTransformer : Function!(DocumentList, DocumentList)
     mixin template Defaults()
     {
         import flint.ai.document : Document, DocumentTransformer;
-        import flint.java.util : List;
+        import flint.java.util.list : List;
 
         override List!Document transform(List!Document transform)
         {

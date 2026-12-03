@@ -20,7 +20,7 @@ module flint.ai.converter;
 
 import flint.core.convert.converter : Converter;
 import flint.core.convert.support : DefaultConversionService;
-import flint.java.util : List;
+import flint.java.util.list : List;
 import std.typecons : Nullable;
 
 @safe:
@@ -100,8 +100,8 @@ class ListOutputConverter : AbstractConversionServiceOutputConverter!(List!strin
     {
         import flint.engine.aot.any : Any, AnyTypeException;
         import flint.engine.aot.name : typeNameOf;
-        import flint.java.lang : NullPointerException;
-        import flint.java.util : Collections;
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        import flint.java.util.collections : Collections;
 
         auto service = getConversionService();
         if (service is null)

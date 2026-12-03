@@ -25,7 +25,7 @@ module flint.security.crypto.keygen;
 
 import core.atomic : MemoryOrder, atomicStore;
 import flint.conc : fillSecureRandom;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 
 @safe:
 

@@ -20,8 +20,8 @@ module flint.ai.chat.prompt;
 
 import flint.ai.chat.messages.response_value : NullableText;
 import flint.ai.model : ModelOptions;
-import flint.java.lang : JavaObject;
-import flint.java.util : List;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.util.list : List;
 import std.typecons : Nullable;
 
 @safe:
@@ -122,7 +122,7 @@ class DefaultChatOptions : ChatOptions
             StopSequences stopSequences, Ratio temperature, Count topK, Ratio topP)
     {
         import flint.ai.chat.messages.response_value : normalizeText;
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         model_ = normalizeText(model);
         frequencyPenalty_ = frequencyPenalty;
@@ -218,7 +218,7 @@ class DefaultChatOptions : ChatOptions
     /// Hashes the captured fields in Java constructor order.
     int hashCode()
     {
-        import flint.java.lang : stringHashCode;
+        import flint.java.lang.string : stringHashCode;
 
         uint hash = 31 + (model_.isNull ? 0 : cast(uint) stringHashCode(model_.get()));
         hash = 31 * hash + ratioHash(frequencyPenalty_);
@@ -374,7 +374,7 @@ private bool sameCount(Count left, Count right)
 
 private bool sameRatio(Ratio left, Ratio right)
 {
-    import flint.java.lang : javaHashCode;
+    import flint.java.lang.objectmethods : javaHashCode;
 
     if (left.isNull || right.isNull)
         return left.isNull == right.isNull;
@@ -392,7 +392,7 @@ private bool sameRatio(Ratio left, Ratio right)
 
 private uint ratioHash(Ratio ratio)
 {
-    import flint.java.lang : javaHashCode;
+    import flint.java.lang.objectmethods : javaHashCode;
 
     return ratio.isNull ? 0 : cast(uint) javaHashCode(ratio.get());
 }

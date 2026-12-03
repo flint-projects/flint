@@ -20,7 +20,9 @@
 /// Spring Security's time-stamped authentication factors.
 module flint.security.core.authority;
 
-import flint.java.lang : IllegalArgumentException, JavaObject, stringHashCode;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
 import flint.java.time : Instant;
 import flint.security.core : GrantedAuthority;
 import flint.util : StringUtils;

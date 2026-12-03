@@ -18,7 +18,8 @@
 // Modified by the Flint authors.
 module flint.ai.model;
 
-import flint.java.lang : JavaObject, stringHashCode;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.string : stringHashCode;
 import std.typecons : Nullable;
 
 @safe:
@@ -216,7 +217,7 @@ final class SimpleApiKey : ApiKey
     /// Creates a key whose value is present. The empty string is allowed.
     this(string value)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (value is null)
             throw new IllegalArgumentException("API key value must not be null");

@@ -21,7 +21,7 @@ module flint.ai.chat.messages.tool_call_value;
 
 import flint.ai.chat.messages.response_value : NullableText, joinRecord, normalizeText,
     recordText, sameText, textHash;
-import flint.java.lang : JavaObject;
+import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 

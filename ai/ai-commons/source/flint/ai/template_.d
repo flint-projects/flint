@@ -19,7 +19,7 @@
 module flint.ai.template_;
 
 import flint.engine.aot.any : Any;
-import flint.java.util : Map;
+import flint.java.util.map : Map;
 import flint.java.util.function_ : BiFunction;
 
 @safe:
@@ -50,7 +50,7 @@ class NoOpTemplateRenderer : TemplateRenderer
     /// Returns the original text after validating the template and variable names.
     override string apply(string template_, Variables variables)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
         import flint.util : StringUtils;
 
         if (!StringUtils.hasText(template_))

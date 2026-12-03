@@ -28,7 +28,8 @@ private struct ConventionEntry
 
 private int conventionOrdinal(string name, scope const(ConventionEntry)[] entries, string typeName)
 {
-    import flint.java.lang : IllegalArgumentException, NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     if (name is null)
         throw new NullPointerException("Name is null");

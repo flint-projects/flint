@@ -19,7 +19,7 @@
 module flint.security.authentication.event;
 
 import flint.context : ApplicationEvent;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.security.core : Authentication, AuthenticationException;
 
 @safe:

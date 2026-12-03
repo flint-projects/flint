@@ -19,8 +19,10 @@
 module flint.ai.observation;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : NullPointerException, stringHashCode;
-import flint.java.util : List, Map;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.string : stringHashCode;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import flint.util : Assert;
 
 @safe:
@@ -165,7 +167,7 @@ final class ObservabilityHelper
 private string observationValueText(Any value)
 {
     import flint.engine.aot.objects : objectToString;
-    import flint.java.lang : doubleToString, floatToString;
+    import flint.java.lang.string : doubleToString, floatToString;
 
     if (value.isNull)
         return "null";
