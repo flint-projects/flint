@@ -2445,9 +2445,12 @@
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
-   "unsafe": ["flint.java.security.ffi.digest", "flint.java.security.ffi.random"],
+   "unsafe": ["flint.java.security.ffi.crypto", "flint.java.security.ffi.digest", "flint.java.security.ffi.random"],
    "dependencies": [
+    "engine-aot",
     "java",
+    "java-math",
+    "java-nio-buffers",
     "java-util"
    ],
    "bench": {
@@ -2893,6 +2896,9 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
+    "engine-aot",
+    "java",
+    "java-math",
     "java-nio-buffers",
     "java-security"
    ],

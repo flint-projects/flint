@@ -1,0 +1,277 @@
+/*
+ * Copyright (c) 1997, 2022, Oracle and/or its affiliates. All rights reserved.
+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ *
+ * This code is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License version 2 only, as
+ * published by the Free Software Foundation.  Oracle designates this
+ * particular file as subject to the "Classpath" exception as provided
+ * by Oracle in the LICENSE file that accompanied this code.
+ *
+ * This code is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+ * version 2 for more details (a copy is included in the LICENSE file that
+ * accompanied this code).
+ *
+ * You should have received a copy of the GNU General Public License version
+ * 2 along with this work; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
+ *
+ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
+ * or visit www.oracle.com if you need additional information or have any
+ * questions.
+ */
+// Ported from openjdk 21.0.13: src/java.base/share/classes/java/security/
+// AlgorithmParameters.java
+// Modified by the Flint authors.
+
+/// The Java type `java.security.AlgorithmParameters`.
+module flint.java.security.algorithmparameters;
+
+import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
+import flint.java.security.algorithmparametersspi : AlgorithmParametersSpi;
+import flint.java.io : IOException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.security.spec.invalidparameterspecexception : InvalidParameterSpecException;
+import flint.java.security.provider : Provider;
+import flint.java.internal.nullcheck : throwNullPointerException;
+
+@safe:
+
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmParameters sha256:f11a05e29eb3cff6657ec94e30dc1898240c98197850171cfe3d0493a6e38b9d
+/// This class is used as an opaque representation of cryptographic parameters. An `AlgorithmParameters` object for
+/// managing the parameters for a particular algorithm can be obtained by calling one of the `getInstance` factory
+/// methods (static methods that return instances of a given class). Once an `AlgorithmParameters` object is obtained,
+/// it must be initialized via a call to `init`, using an appropriate parameter specification or parameter encoding. A
+/// transparent parameter specification is obtained from an `AlgorithmParameters` object via a call to
+/// `getParameterSpec`, and a byte encoding of the parameters is obtained via a call to `getEncoded`. Every
+/// implementation of the Java platform is required to support the following standard `AlgorithmParameters` algorithms:
+/// `AES` `DESede` `DiffieHellman` `DSA` These algorithms are described in the <a href=
+/// "{@docRoot}/../specs/security/standard-names.html#algorithmparameters-algorithms"> AlgorithmParameters section</a>
+/// of the Java Security Standard Algorithm Names Specification. Consult the release documentation for your
+/// implementation to see if any other algorithms are supported.
+class AlgorithmParameters
+{
+    private Provider provider;
+    private AlgorithmParametersSpi paramSpi;
+    private string algorithm;
+    private bool initialized = false;
+
+    /// Creates an `AlgorithmParameters` object.
+    protected this(AlgorithmParametersSpi paramSpi, Provider provider, string algorithm)
+    {
+        this.paramSpi = paramSpi;
+        this.provider = provider;
+        this.algorithm = algorithm;
+    }
+
+    /// Returns the name of the algorithm associated with this parameter object.
+    final string getAlgorithm() const pure nothrow @nogc
+    {
+        return this.algorithm;
+    }
+
+    /// Returns a parameter object for the specified algorithm. This method traverses the list of registered security
+    /// providers, starting with the most preferred provider. A new `AlgorithmParameters` object encapsulating the
+    /// `AlgorithmParametersSpi` implementation from the first provider that supports the specified algorithm is
+    /// returned. Note that the list of registered providers may be retrieved via the `Security.getProviders()` method.
+    /// The returned parameter object must be initialized via a call to `init`, using an appropriate parameter
+    /// specification or parameter encoding.
+    static AlgorithmParameters getInstance(string algorithm)
+    {
+        // port:body java.security.AlgorithmParameters#getInstance(String)
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        import flint.java.security.internal.algorithms : ServiceType;
+        import flint.java.security.internal.getinstance : getService;
+        import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+
+        if (algorithm is null)
+            throw new NullPointerException("null algorithm name");
+        // The pinned OpenSSL backs no AlgorithmParameters service yet: the build-time table lists none, so this throws Java's
+        // NoSuchAlgorithmException (or NoSuchProviderException) before an implementation would be constructed.
+        getService(ServiceType.algorithmParameters, algorithm);
+        throw new NoSuchAlgorithmException(algorithm ~ " AlgorithmParameters not available");
+        // port:end-body
+    }
+
+    /// Returns a parameter object for the specified algorithm. A new `AlgorithmParameters` object encapsulating the
+    /// `AlgorithmParametersSpi` implementation from the specified provider is returned. The specified provider must be
+    /// registered in the security provider list. Note that the list of registered providers may be retrieved via the
+    /// `Security.getProviders()` method. The returned parameter object must be initialized via a call to `init`, using
+    /// an appropriate parameter specification or parameter encoding.
+    static AlgorithmParameters getInstance(string algorithm, string provider)
+    {
+        // port:body java.security.AlgorithmParameters#getInstance(String,String)
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        import flint.java.security.internal.algorithms : ServiceType;
+        import flint.java.security.internal.getinstance : getService;
+        import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+
+        if (algorithm is null)
+            throw new NullPointerException("null algorithm name");
+        // The pinned OpenSSL backs no AlgorithmParameters service yet: the build-time table lists none, so this throws Java's
+        // NoSuchAlgorithmException (or NoSuchProviderException) before an implementation would be constructed.
+        getService(ServiceType.algorithmParameters, algorithm, provider);
+        throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider);
+        // port:end-body
+    }
+
+    /// Returns a parameter object for the specified algorithm. A new `AlgorithmParameters` object encapsulating the
+    /// `AlgorithmParametersSpi` implementation from the specified provider is returned. Note that the specified
+    /// provider does not have to be registered in the provider list. The returned parameter object must be initialized
+    /// via a call to `init`, using an appropriate parameter specification or parameter encoding.
+    static AlgorithmParameters getInstance(string algorithm, Provider provider)
+    {
+        // port:body java.security.AlgorithmParameters#getInstance(String,Provider)
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        import flint.java.security.internal.algorithms : ServiceType;
+        import flint.java.security.internal.getinstance : getService;
+        import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+
+        if (algorithm is null)
+            throw new NullPointerException("null algorithm name");
+        // The pinned OpenSSL backs no AlgorithmParameters service yet: the build-time table lists none, so this throws Java's
+        // NoSuchAlgorithmException (or NoSuchProviderException) before an implementation would be constructed.
+        getService(ServiceType.algorithmParameters, algorithm, provider);
+        throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider.getName());
+        // port:end-body
+    }
+
+    /// Returns the provider of this parameter object.
+    final Provider getProvider() pure nothrow @nogc
+    {
+        return this.provider;
+    }
+
+    /// Initializes this parameter object using the parameters specified in `paramSpec`.
+    final void init(AlgorithmParameterSpec paramSpec)
+    {
+        // port:body java.security.AlgorithmParameters#init(AlgorithmParameterSpec)
+        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
+        // reaches them, as Java's package does.
+        static abstract class Access : AlgorithmParametersSpi
+        {
+            static void call(AlgorithmParametersSpi spi, AlgorithmParameterSpec paramSpec)
+            {
+                spi.engineInit(paramSpec);
+            }
+        }
+
+        if (this.initialized)
+            throw new InvalidParameterSpecException("already initialized");
+        Access.call(paramSpi, paramSpec);
+        this.initialized = true;
+        // port:end-body
+    }
+
+    /// Imports the specified parameters and decodes them according to the primary decoding format for parameters. The
+    /// primary decoding format for parameters is ASN.1, if an ASN.1 specification for this type of parameters exists.
+    final void init(byte[] params)
+    {
+        // port:body java.security.AlgorithmParameters#init(byte)
+        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
+        // reaches them, as Java's package does.
+        static abstract class Access : AlgorithmParametersSpi
+        {
+            static void call(AlgorithmParametersSpi spi, byte[] params)
+            {
+                spi.engineInit(params);
+            }
+        }
+
+        if (this.initialized)
+            throw new IOException("already initialized");
+        Access.call(paramSpi, params);
+        this.initialized = true;
+        // port:end-body
+    }
+
+    /// Imports the parameters from `params` and decodes them according to the specified decoding scheme. If `format` is
+    /// `null`, the primary decoding format for parameters is used. The primary decoding format is ASN.1, if an ASN.1
+    /// specification for these parameters exists.
+    final void init(byte[] params, string format)
+    {
+        // port:body java.security.AlgorithmParameters#init(byte,String)
+        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
+        // reaches them, as Java's package does.
+        static abstract class Access : AlgorithmParametersSpi
+        {
+            static void call(AlgorithmParametersSpi spi, byte[] params, string format)
+            {
+                spi.engineInit(params, format);
+            }
+        }
+
+        if (this.initialized)
+            throw new IOException("already initialized");
+        Access.call(paramSpi, params, format);
+        this.initialized = true;
+        // port:end-body
+    }
+
+    /// Returns the parameters in their primary encoding format. The primary encoding format for parameters is ASN.1, if
+    /// an ASN.1 specification for this type of parameters exists.
+    final byte[] getEncoded()
+    {
+        // port:body java.security.AlgorithmParameters#getEncoded()
+        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
+        // reaches them, as Java's package does.
+        static abstract class Access : AlgorithmParametersSpi
+        {
+            static byte[] call(AlgorithmParametersSpi spi)
+            {
+                return spi.engineGetEncoded();
+            }
+        }
+
+        if (!this.initialized)
+            throw new IOException("not initialized");
+        return Access.call(paramSpi);
+        // port:end-body
+    }
+
+    /// Returns the parameters encoded in the specified scheme. If `format` is `null`, the primary encoding format for
+    /// parameters is used. The primary encoding format is ASN.1, if an ASN.1 specification for these parameters exists.
+    final byte[] getEncoded(string format)
+    {
+        // port:body java.security.AlgorithmParameters#getEncoded(String)
+        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
+        // reaches them, as Java's package does.
+        static abstract class Access : AlgorithmParametersSpi
+        {
+            static byte[] call(AlgorithmParametersSpi spi, string format)
+            {
+                return spi.engineGetEncoded(format);
+            }
+        }
+
+        if (!this.initialized)
+            throw new IOException("not initialized");
+        return Access.call(paramSpi, format);
+        // port:end-body
+    }
+
+    /// Returns a formatted string describing the parameters.
+    override final string toString()
+    {
+        // port:body java.security.AlgorithmParameters#toString()
+        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
+        // reaches them, as Java's package does.
+        static abstract class Access : AlgorithmParametersSpi
+        {
+            static string call(AlgorithmParametersSpi spi)
+            {
+                return spi.engineToString();
+            }
+        }
+
+        if (!this.initialized)
+            return null;
+        return Access.call(paramSpi);
+        // port:end-body
+    }
+
+    // port:pending java.security.AlgorithmParameters#getParameterSpec(Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
+}
+// port:end

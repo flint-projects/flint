@@ -30,10 +30,11 @@
 module flint.javax.net.ssl.snimatcher;
 
 import flint.javax.net.ssl.sniservername : SNIServerName;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIMatcher sha256:c370352e3d233c03d5868fa37da7457eab6129f9c93fbe8714e27077234830e0
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIMatcher sha256:a8595baa66bb0c9f3eccdab362f8eda9c875d3829fdc1dd45f30c00e2040ff3a
 /// Instances of this class represent a matcher that performs match operations on an `SNIServerName` instance. <P>
 /// Servers can use Server Name Indication (SNI) information to decide if specific `SSLSocket` or `SSLEngine` instances
 /// should accept a connection. For example, when multiple "virtual" or "name-based" servers are hosted on a single
@@ -45,7 +46,13 @@ abstract class SNIMatcher
 {
     private int type;
 
-    @disable this();
+    /// Creates an `SNIMatcher` using the specified server name type.
+    protected this(int type)
+    {
+        // port:body javax.net.ssl.SNIMatcher#<init>(int)
+        assert(0, "port:body javax.net.ssl.SNIMatcher#<init>(int)");
+        // port:end-body
+    }
 
     /// Returns the server name type of this `SNIMatcher` object.
     final int getType() const pure nothrow @nogc
@@ -55,7 +62,5 @@ abstract class SNIMatcher
 
     /// Attempts to match the given `SNIServerName`.
     abstract bool matches(SNIServerName serverName);
-
-    // port:pending javax.net.ssl.SNIMatcher#<init>(int): the body is not written yet (--strip-pending)
 }
 // port:end

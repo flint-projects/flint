@@ -29,9 +29,14 @@
 /// The Java type `javax.crypto.KeyAgreementSpi`.
 module flint.javax.crypto.keyagreementspi;
 
+import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
+import flint.java.security.key : Key;
+import flint.javax.crypto.secretkey : SecretKey;
+import flint.java.security.securerandom : SecureRandom;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.KeyAgreementSpi sha256:34a9c761c5f85ed3a23e57756c94d04c72d744ebe208aefcc0be5f7a7f19c89e
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.KeyAgreementSpi sha256:f6ab0ba8db8bc53c381204c598223a76c8ece9c96ce41307d0dee5b517b85221
 /// This class defines the Service Provider Interface (SPI) for the `KeyAgreement` class. All the abstract methods in
 /// this class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// particular key agreement algorithm. The keys involved in establishing a shared secret are created by one of the key
@@ -43,6 +48,19 @@ module flint.javax.crypto.keyagreementspi;
 /// time setting it to `true`. There may be any number of parties involved in a key exchange.
 abstract class KeyAgreementSpi
 {
+    /// Initializes this key agreement with the given key and source of randomness. The given key is required to contain
+    /// all the algorithm parameters required for this key agreement. If the key agreement algorithm requires random
+    /// bytes, it gets them from the given source of randomness, `random`. However, if the underlying algorithm
+    /// implementation does not require any random bytes, `random` is ignored.
+    protected abstract void engineInit(Key key, SecureRandom random);
+
+    /// Initializes this key agreement with the given key, set of algorithm parameters, and source of randomness.
+    protected abstract void engineInit(Key key, AlgorithmParameterSpec params, SecureRandom random);
+
+    /// Executes the next phase of this key agreement with the given key that was received from one of the other parties
+    /// involved in this key agreement.
+    protected abstract Key engineDoPhase(Key key, bool lastPhase);
+
     /// Generates the shared secret and returns it in a new buffer. This method resets this `KeyAgreementSpi` object to
     /// the state that it was in after the most recent call to one of the `init` methods. After a call to
     /// `generateSecret`, the object can be reused for further key agreement operations by calling `doPhase` to supply
@@ -61,12 +79,13 @@ abstract class KeyAgreementSpi
     /// can be called after `generateSecret` to change the private information used in subsequent operations.
     protected abstract int engineGenerateSecret(byte[] sharedSecret, int offset);
 
-    // port:pending javax.crypto.KeyAgreementSpi#engineDoPhase(Key,boolean): type java.security.Key is not mapped to a D symbol
-
-    // port:pending javax.crypto.KeyAgreementSpi#engineGenerateSecret(String): type javax.crypto.SecretKey is not mapped to a D symbol
-
-    // port:pending javax.crypto.KeyAgreementSpi#engineInit(Key,AlgorithmParameterSpec,SecureRandom): type java.security.Key is not mapped to a D symbol
-
-    // port:pending javax.crypto.KeyAgreementSpi#engineInit(Key,SecureRandom): type java.security.Key is not mapped to a D symbol
+    /// Creates the shared secret and returns it as a secret key object of the requested algorithm type. This method
+    /// resets this `KeyAgreementSpi` object to the state that it was in after the most recent call to one of the `init`
+    /// methods. After a call to `generateSecret`, the object can be reused for further key agreement operations by
+    /// calling `doPhase` to supply new keys, and then calling `generateSecret` to produce a new secret. In this case,
+    /// the private information and algorithm parameters supplied to `init` will be used for multiple key agreement
+    /// operations. The `init` method can be called after `generateSecret` to change the private information used in
+    /// subsequent operations.
+    protected abstract SecretKey engineGenerateSecret(string algorithm);
 }
 // port:end

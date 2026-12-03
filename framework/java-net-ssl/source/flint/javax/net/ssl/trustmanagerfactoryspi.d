@@ -31,15 +31,19 @@ module flint.javax.net.ssl.trustmanagerfactoryspi;
 
 import flint.javax.net.ssl.managerfactoryparameters : ManagerFactoryParameters;
 import flint.javax.net.ssl.trustmanager : TrustManager;
+import flint.java.security.keystore : KeyStore;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.TrustManagerFactorySpi sha256:6326664c77fa14427bc075ae51e072acae96a19fadd5cc409a7046555efc7846
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.TrustManagerFactorySpi sha256:a150c5587419d101db172ada7948bdd7434296f64d856e8aefc1f409738209b0
 /// This class defines the Service Provider Interface (SPI) for the TrustManagerFactory class. All the abstract methods
 /// in this class must be implemented by each cryptographic service provider who wishes to supply the implementation of
 /// a particular trust manager factory.
 abstract class TrustManagerFactorySpi
 {
+    /// Initializes this factory with a source of certificate authorities and related trust material.
+    protected abstract void engineInit(KeyStore ks);
+
     /// Initializes this factory with a source of provider-specific key material. <P> In some cases, initialization
     /// parameters other than a keystore may be needed by a provider. Users of that particular provider are expected to
     /// pass an implementation of the appropriate <CODE>ManagerFactoryParameters</CODE> as defined by the provider. The
@@ -49,7 +53,5 @@ abstract class TrustManagerFactorySpi
 
     /// Returns one trust manager for each type of trust material.
     protected abstract TrustManager[] engineGetTrustManagers();
-
-    // port:pending javax.net.ssl.TrustManagerFactorySpi#engineInit(KeyStore): type java.security.KeyStore is not mapped to a D symbol
 }
 // port:end

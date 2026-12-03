@@ -29,12 +29,15 @@
 /// The Java type `javax.crypto.interfaces.DHKey`.
 module flint.javax.crypto.interfaces.dhkey;
 
+import flint.javax.crypto.spec.dhparameterspec : DHParameterSpec;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.interfaces.DHKey sha256:7e6daa0441da7e96d8685199e2b733622b1724b5093404d5b7162b159f530a00
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.interfaces.DHKey sha256:2eb8a302a6286bbe4a90c276fae7260b9915241c3a3165caa42d7491e3e0c777
 /// The interface to a Diffie-Hellman key.
 interface DHKey
 {
-    // port:pending javax.crypto.interfaces.DHKey#getParams(): type javax.crypto.spec.DHParameterSpec is not mapped to a D symbol
+    /// Returns the key parameters.
+    DHParameterSpec getParams();
 }
 // port:end

@@ -30,10 +30,12 @@
 module flint.javax.crypto.keygeneratorspi;
 
 import flint.java.security.securerandom : SecureRandom;
+import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
+import flint.javax.crypto.secretkey : SecretKey;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.KeyGeneratorSpi sha256:b4bcdd623cfba648a5bcaa978241b8ed0490f70ad7111364caed3c129d628e9a
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.KeyGeneratorSpi sha256:efdcfa2695dbbd0722d5eb4d4808d0fd8c0a382c6fb36548204f786a438344e0
 /// This class defines the Service Provider Interface (SPI) for the `KeyGenerator` class. All the abstract methods in
 /// this class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// key generator for a particular algorithm. In case the client does not explicitly initialize the KeyGenerator (via a
@@ -47,11 +49,13 @@ abstract class KeyGeneratorSpi
     /// Initializes the key generator.
     protected abstract void engineInit(SecureRandom random);
 
+    /// Initializes the key generator with the specified parameter set and a user-provided source of randomness.
+    protected abstract void engineInit(AlgorithmParameterSpec params, SecureRandom random);
+
     /// Initializes this key generator for a certain keysize, using the given source of randomness.
     protected abstract void engineInit(int keysize, SecureRandom random);
 
-    // port:pending javax.crypto.KeyGeneratorSpi#engineGenerateKey(): type javax.crypto.SecretKey is not mapped to a D symbol
-
-    // port:pending javax.crypto.KeyGeneratorSpi#engineInit(AlgorithmParameterSpec,SecureRandom): type java.security.spec.AlgorithmParameterSpec is not mapped to a D symbol
+    /// Generates a secret key.
+    protected abstract SecretKey engineGenerateKey();
 }
 // port:end

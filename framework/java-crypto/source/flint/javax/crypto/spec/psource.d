@@ -31,7 +31,7 @@ module flint.javax.crypto.spec.psource;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.PSource sha256:3705398c8c0eb96a37963c1697781f4225c902088860ba6884258fb6f6ede708
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.PSource sha256:c9b547a839828323b9aa50325d1552b17aeab59b628b677e17a050651333fb15
 /// This class specifies the source for encoding input P in OAEP Padding, as defined in the <a
 /// href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. PSourceAlgorithm ::= AlgorithmIdentifier {
 /// {PKCS1PSourceAlgorithms} } where PKCS1PSourceAlgorithms ALGORITHM-IDENTIFIER ::= { { OID id-pSpecified PARAMETERS
@@ -40,15 +40,20 @@ class PSource
 {
     private string pSrcName;
 
-    @disable this();
+    /// Constructs a source of the encoding input P for OAEP padding as defined in the PKCS #1 standard using the
+    /// specified PSource algorithm.
+    protected this(string pSrcName)
+    {
+        // port:body javax.crypto.spec.PSource#<init>(String)
+        assert(0, "port:body javax.crypto.spec.PSource#<init>(String)");
+        // port:end-body
+    }
 
     /// Returns the PSource algorithm name.
     string getAlgorithm() const pure nothrow @nogc
     {
         return this.pSrcName;
     }
-
-    // port:pending javax.crypto.spec.PSource#<init>(String): the body is not written yet (--strip-pending)
 
     // port:pending javax.crypto.spec.PSource.PSpecified: a nested class (R13)
 }

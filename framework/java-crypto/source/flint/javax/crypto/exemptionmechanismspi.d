@@ -29,9 +29,13 @@
 /// The Java type `javax.crypto.ExemptionMechanismSpi`.
 module flint.javax.crypto.exemptionmechanismspi;
 
+import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
+import flint.java.security.algorithmparameters : AlgorithmParameters;
+import flint.java.security.key : Key;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanismSpi sha256:530d7163fcd891889d1563a37526ec7e479fcbcd6904632f9b2a651b4c208d76
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanismSpi sha256:0dadd334dee560a23c1972e8dd3339dd487d02a0ba6ba8e251bf29474a0bce8f
 /// This class defines the Service Provider Interface (SPI) for the `ExemptionMechanism` class. All the abstract methods
 /// in this class must be implemented by each cryptographic service provider who wishes to supply the implementation of
 /// a particular exemption mechanism.
@@ -42,6 +46,24 @@ abstract class ExemptionMechanismSpi
     /// next `int) engineGenExemptionBlob` call may be smaller than the length returned by this method.
     protected abstract int engineGetOutputSize(int inputLen);
 
+    /// Initializes this exemption mechanism with a key. If this exemption mechanism requires any algorithm parameters
+    /// that cannot be derived from the given `key`, the underlying exemption mechanism implementation is supposed to
+    /// generate the required parameters itself (using provider-specific default values); in the case that algorithm
+    /// parameters must be specified by the caller, an `InvalidKeyException` is raised.
+    protected abstract void engineInit(Key key);
+
+    /// Initializes this exemption mechanism with a key and a set of algorithm parameters. If this exemption mechanism
+    /// requires any algorithm parameters and `params` is null, the underlying exemption mechanism implementation is
+    /// supposed to generate the required parameters itself (using provider-specific default values); in the case that
+    /// algorithm parameters must be specified by the caller, an `InvalidAlgorithmParameterException` is raised.
+    protected abstract void engineInit(Key key, AlgorithmParameterSpec params);
+
+    /// Initializes this exemption mechanism with a key and a set of algorithm parameters. If this exemption mechanism
+    /// requires any algorithm parameters and `params` is null, the underlying exemption mechanism implementation is
+    /// supposed to generate the required parameters itself (using provider-specific default values); in the case that
+    /// algorithm parameters must be specified by the caller, an `InvalidAlgorithmParameterException` is raised.
+    protected abstract void engineInit(Key key, AlgorithmParameters params);
+
     /// Generates the exemption mechanism key blob.
     protected abstract byte[] engineGenExemptionBlob();
 
@@ -50,11 +72,5 @@ abstract class ExemptionMechanismSpi
     /// thrown. In this case, repeat this call with a larger output buffer. Use `engineGetOutputSize` to determine how
     /// big the output buffer should be.
     protected abstract int engineGenExemptionBlob(byte[] output, int outputOffset);
-
-    // port:pending javax.crypto.ExemptionMechanismSpi#engineInit(Key): type java.security.Key is not mapped to a D symbol
-
-    // port:pending javax.crypto.ExemptionMechanismSpi#engineInit(Key,AlgorithmParameterSpec): type java.security.Key is not mapped to a D symbol
-
-    // port:pending javax.crypto.ExemptionMechanismSpi#engineInit(Key,AlgorithmParameters): type java.security.Key is not mapped to a D symbol
 }
 // port:end

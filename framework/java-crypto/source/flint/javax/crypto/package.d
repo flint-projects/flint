@@ -15,7 +15,11 @@ public import flint.javax.crypto.keyagreementspi : KeyAgreementSpi;
 public import flint.javax.crypto.keygeneratorspi : KeyGeneratorSpi;
 public import flint.javax.crypto.macspi : MacSpi;
 public import flint.javax.crypto.nosuchpaddingexception : NoSuchPaddingException;
+public import flint.javax.crypto.secretkey : SecretKey;
 public import flint.javax.crypto.secretkeyfactoryspi : SecretKeyFactorySpi;
 public import flint.javax.crypto.shortbufferexception : ShortBufferException;
+public import flint.javax.crypto.exemptionmechanism : ExemptionMechanism;
+public import flint.javax.crypto.keygenerator : KeyGenerator;
+public import flint.javax.crypto.secretkeyfactory : SecretKeyFactory;
 
 @safe:

@@ -1,0 +1,96 @@
+/*
+ * Copyright (c) 2003, 2022, Oracle and/or its affiliates. All rights reserved.
+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ *
+ * This code is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License version 2 only, as
+ * published by the Free Software Foundation.  Oracle designates this
+ * particular file as subject to the "Classpath" exception as provided
+ * by Oracle in the LICENSE file that accompanied this code.
+ *
+ * This code is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+ * version 2 for more details (a copy is included in the LICENSE file that
+ * accompanied this code).
+ *
+ * You should have received a copy of the GNU General Public License version
+ * 2 along with this work; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA.
+ *
+ * Please contact Oracle, 500 Oracle Parkway, Redwood Shores, CA 94065 USA
+ * or visit www.oracle.com if you need additional information or have any
+ * questions.
+ */
+// Ported from openjdk 21.0.13: src/java.base/share/classes/java/security/spec/
+// MGF1ParameterSpec.java
+// Modified by the Flint authors.
+
+/// The Java type `java.security.spec.MGF1ParameterSpec`.
+module flint.java.security.spec.mgf1parameterspec;
+
+import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
+
+@safe:
+
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.MGF1ParameterSpec sha256:45dad695c0cbd87a1ef8d2cfd64cc725303bc1ca710a5646ec4fd3fa40ceb2f9
+/// This class specifies the set of parameters used with mask generation function MGF1 in OAEP Padding and RSASSA-PSS
+/// signature scheme, as defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. Its
+/// ASN.1 definition in PKCS#1 standard is described below: PKCS1MGFAlgorithms ALGORITHM-IDENTIFIER ::= { { OID id-mgf1
+/// PARAMETERS HashAlgorithm }, ... -- Allows for future expansion -- } where HashAlgorithm ::= AlgorithmIdentifier {
+/// {OAEP-PSSDigestAlgorithms} } OAEP-PSSDigestAlgorithms ALGORITHM-IDENTIFIER ::= { { OID id-sha1 PARAMETERS NULL }| {
+/// OID id-sha224 PARAMETERS NULL }| { OID id-sha256 PARAMETERS NULL }| { OID id-sha384 PARAMETERS NULL }| { OID
+/// id-sha512 PARAMETERS NULL }| { OID id-sha512-224 PARAMETERS NULL }| { OID id-sha512-256 PARAMETERS NULL }, ... --
+/// Allows for future expansion -- }
+class MGF1ParameterSpec : AlgorithmParameterSpec
+{
+    private string mdName;
+
+    /// Constructs a parameter set for mask generation function MGF1 as defined in the PKCS #1 standard.
+    this(string mdName)
+    {
+        // port:body java.security.spec.MGF1ParameterSpec#<init>(String)
+        import flint.java.lang.nullpointerexception : NullPointerException;
+
+        if (mdName is null)
+            throw new NullPointerException("digest algorithm is null");
+        this.mdName = mdName;
+        // port:end-body
+    }
+
+    /// Returns the algorithm name of the message digest used by the mask generation function.
+    string getDigestAlgorithm() const pure nothrow @nogc
+    {
+        return this.mdName;
+    }
+
+    override string toString()
+    {
+        // port:body java.security.spec.MGF1ParameterSpec#toString()
+        return "MGF1ParameterSpec[hashAlgorithm=" ~ mdName ~ "]";
+        // port:end-body
+    }
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA1: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA224: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA256: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA384: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA3_224: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA3_256: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA3_384: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA3_512: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA512: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA512_224: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.MGF1ParameterSpec#SHA512_256: a constant whose initializer is not a literal
+}
+// port:end

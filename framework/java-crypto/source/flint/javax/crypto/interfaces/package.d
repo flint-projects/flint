@@ -4,5 +4,8 @@
 module flint.javax.crypto.interfaces;
 
 public import flint.javax.crypto.interfaces.dhkey : DHKey;
+public import flint.javax.crypto.interfaces.dhprivatekey : DHPrivateKey;
+public import flint.javax.crypto.interfaces.dhpublickey : DHPublicKey;
+public import flint.javax.crypto.interfaces.pbekey : PBEKey;
 
 @safe:

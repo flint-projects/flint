@@ -29,9 +29,12 @@
 /// The Java type `javax.crypto.SecretKeyFactorySpi`.
 module flint.javax.crypto.secretkeyfactoryspi;
 
+import flint.java.security.spec.keyspec : KeySpec;
+import flint.javax.crypto.secretkey : SecretKey;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.SecretKeyFactorySpi sha256:7fecff3433d4a18ae78e526cfb68b6bb2b5bf6458d211ea5d3eebeea19a1470f
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.SecretKeyFactorySpi sha256:8cf8cc454f3df6c624f723ed870b4e56d40ee6e8a2d20a79be2bd2dca7d44597
 /// This class defines the Service Provider Interface (SPI) for the `SecretKeyFactory` class. All the abstract methods
 /// in this class must be implemented by each cryptographic service provider who wishes to supply the implementation of
 /// a secret-key factory for a particular algorithm. <P> A provider should document all the key specifications supported
@@ -40,10 +43,13 @@ module flint.javax.crypto.secretkeyfactoryspi;
 /// supports `DESedeKeySpec` as a transparent representation of Triple DES keys.
 abstract class SecretKeyFactorySpi
 {
-    // port:pending javax.crypto.SecretKeyFactorySpi#engineGenerateSecret(KeySpec): type javax.crypto.SecretKey is not mapped to a D symbol
+    /// Generates a `SecretKey` object from the provided key specification (key material).
+    protected abstract SecretKey engineGenerateSecret(KeySpec keySpec);
 
-    // port:pending javax.crypto.SecretKeyFactorySpi#engineGetKeySpec(SecretKey,Class): type java.security.spec.KeySpec is not mapped to a D symbol
+    /// Translates a key object, whose provider may be unknown or potentially untrusted, into a corresponding key object
+    /// of this secret-key factory.
+    protected abstract SecretKey engineTranslateKey(SecretKey key);
 
-    // port:pending javax.crypto.SecretKeyFactorySpi#engineTranslateKey(SecretKey): type javax.crypto.SecretKey is not mapped to a D symbol
+    // port:pending javax.crypto.SecretKeyFactorySpi#engineGetKeySpec(SecretKey,Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 }
 // port:end

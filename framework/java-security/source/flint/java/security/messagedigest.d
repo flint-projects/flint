@@ -32,9 +32,11 @@ import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.security.digestexception : DigestException;
 import flint.java.security.ffi.digest : DigestAlgorithm, DigestStatus, NativeDigest;
 import flint.java.security.messagedigestspi : MessageDigestSpi;
+import flint.java.security.internal.algorithms : ServiceType;
+import flint.java.security.internal.getinstance : getService, Service;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+import flint.java.security.provider : Provider;
 import flint.java.security.providerexception : ProviderException;
-import std.ascii : toLower;
 
 @safe:
 
@@ -42,19 +44,75 @@ import std.ascii : toLower;
 abstract class MessageDigest : MessageDigestSpi
 {
     private immutable string algorithm;
+    private Provider provider;
 
     protected this(string algorithm)
     {
         this.algorithm = algorithm;
     }
 
-    /// Create a digest for a standard Java algorithm name or a recognized alias.
+    /// Create a digest for a standard Java algorithm name or a recognized alias (names, aliases and OIDs as Temurin's
+    /// SUN provider accepts them).
     static MessageDigest getInstance(string algorithm)
     {
+        // A null name is an unknown name here (R26); the provider-qualified overloads throw as Java does.
+        return create(algorithm, getService(ServiceType.messageDigest, algorithm.length ? algorithm : ""));
+    }
+
+    /// Create a digest from the named provider: `IllegalArgumentException` for a missing provider name,
+    /// `NoSuchProviderException` for an unknown one, `NoSuchAlgorithmException` when it lacks the digest.
+    static MessageDigest getInstance(string algorithm, string provider)
+    {
+        import flint.java.lang.nullpointerexception : NullPointerException;
+
+        if (algorithm is null)
+            throw new NullPointerException("null algorithm name");
+        return create(algorithm, getService(ServiceType.messageDigest, algorithm, provider));
+    }
+
+    /// Create a digest from the specified provider object.
+    static MessageDigest getInstance(string algorithm, Provider provider)
+    {
+        import flint.java.lang.nullpointerexception : NullPointerException;
+
+        if (algorithm is null)
+            throw new NullPointerException("null algorithm name");
+        return create(algorithm, getService(ServiceType.messageDigest, algorithm, provider));
+    }
+
+    private static MessageDigest create(string algorithm, Service service)
+    {
         DigestAlgorithm selected;
-        if (!lookupAlgorithm(algorithm, selected))
+        if (!nativeDigest(service.entry.nativeName, selected))
             throw new NoSuchAlgorithmException(algorithm ~ " MessageDigest not available");
-        return new OpenSslMessageDigest(algorithm, selected);
+        auto digest = new OpenSslMessageDigest(algorithm, selected);
+        digest.provider = service.provider;
+        return digest;
+    }
+
+    /// The provider of this digest.
+    final Provider getProvider() pure nothrow @nogc
+    {
+        return provider;
+    }
+
+    /// Compares two digests for equality in time that depends only on the length of `digesta`, as Java's
+    /// `MessageDigest.isEqual` does. Two null arrays are equal; one null array equals nothing else.
+    static bool isEqual(scope const(byte)[] digesta, scope const(byte)[] digestb) pure nothrow @nogc
+    {
+        if (digesta is digestb)
+            return true;
+        if (digesta is null || digestb is null)
+            return false;
+        if (digestb.length == 0)
+            return digesta.length == 0;
+        int result = cast(int)(digesta.length - digestb.length);
+        foreach (i, value; digesta)
+        {
+            const indexB = i < digestb.length ? i : 0;
+            result |= value ^ digestb[indexB];
+        }
+        return result == 0;
     }
 
     void update(byte input)
@@ -187,56 +245,20 @@ private void requireProviderSuccess(DigestStatus status)
         throw new ProviderException("OpenSSL message digest operation failed");
 }
 
-private struct AlgorithmNames
+// The NativeDigest algorithm of a table row's OpenSSL digest name.
+private bool nativeDigest(scope const(char)[] name, out DigestAlgorithm selected) pure nothrow @nogc
 {
-    string name;
-    string aliasName;
-    string oid;
-    DigestAlgorithm algorithm;
-}
-
-private immutable AlgorithmNames[] standardNames = [
-    AlgorithmNames("MD5", null, "1.2.840.113549.2.5", DigestAlgorithm.md5),
-    AlgorithmNames("SHA-1", "SHA1", "1.3.14.3.2.26", DigestAlgorithm.sha1),
-    AlgorithmNames("SHA-224", "SHA224", "2.16.840.1.101.3.4.2.4", DigestAlgorithm.sha224),
-    AlgorithmNames("SHA-256", "SHA256", "2.16.840.1.101.3.4.2.1", DigestAlgorithm.sha256),
-    AlgorithmNames("SHA-384", "SHA384", "2.16.840.1.101.3.4.2.2", DigestAlgorithm.sha384),
-    AlgorithmNames("SHA-512", "SHA512", "2.16.840.1.101.3.4.2.3", DigestAlgorithm.sha512),
-    AlgorithmNames("SHA-512/224", "SHA512/224", "2.16.840.1.101.3.4.2.5",
-            DigestAlgorithm.sha512_224),
-    AlgorithmNames("SHA-512/256", "SHA512/256", "2.16.840.1.101.3.4.2.6", DigestAlgorithm.sha512_256),
-    AlgorithmNames("SHA3-224", null, "2.16.840.1.101.3.4.2.7", DigestAlgorithm.sha3_224),
-    AlgorithmNames("SHA3-256", null, "2.16.840.1.101.3.4.2.8", DigestAlgorithm.sha3_256),
-    AlgorithmNames("SHA3-384", null, "2.16.840.1.101.3.4.2.9", DigestAlgorithm.sha3_384),
-    AlgorithmNames("SHA3-512", null, "2.16.840.1.101.3.4.2.10", DigestAlgorithm.sha3_512),
-];
-
-private bool lookupAlgorithm(scope const(char)[] name, out DigestAlgorithm selected) pure nothrow @nogc
-{
-    if (equalsAscii(name, "SHA"))
+    static immutable string[DigestAlgorithm.max + 1] names = [
+        "MD5", "SHA1", "SHA2-224", "SHA2-256", "SHA2-384", "SHA2-512", "SHA2-512/224",
+        "SHA2-512/256", "SHA3-224", "SHA3-256", "SHA3-384", "SHA3-512",
+    ];
+    foreach (index, known; names)
     {
-        selected = DigestAlgorithm.sha1;
-        return true;
-    }
-    const oid = name.length > 4 && equalsAscii(name[0 .. 4], "OID.") ? name[4 .. $] : name;
-    foreach (entry; standardNames)
-    {
-        if (equalsAscii(name, entry.name) || (entry.aliasName !is null && equalsAscii(name,
-                entry.aliasName)) || oid == entry.oid)
+        if (known == name)
         {
-            selected = entry.algorithm;
+            selected = cast(DigestAlgorithm) index;
             return true;
         }
     }
     return false;
-}
-
-private bool equalsAscii(scope const(char)[] left, scope const(char)[] right) pure nothrow @nogc
-{
-    if (left.length != right.length)
-        return false;
-    foreach (i, ch; left)
-        if (toLower(ch) != toLower(right[i]))
-            return false;
-    return true;
 }

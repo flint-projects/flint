@@ -30,10 +30,13 @@
 module flint.javax.crypto.macspi;
 
 import flint.java.nio.bytebuffer : ByteBuffer;
+import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
+import flint.java.security.key : Key;
+import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.MacSpi sha256:e6677006db58b2d9836d0bcd0127774ff8defe00e8aa41bce15288c7b1f520b9
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.MacSpi sha256:a30fb68d52b4c9bdcdc05e0cdd0e333016568049c7882468bd2cab33088b5d76
 /// This class defines the Service Provider Interface (SPI) for the `Mac` class. All the abstract methods in this class
 /// must be implemented by each cryptographic service provider who wishes to supply the implementation of a particular
 /// MAC algorithm. Implementations are free to implement the Cloneable interface.
@@ -42,11 +45,48 @@ abstract class MacSpi
     /// Returns the length of the MAC in bytes.
     protected abstract int engineGetMacLength();
 
+    /// Initializes the MAC with the given (secret) key and algorithm parameters.
+    protected abstract void engineInit(Key key, AlgorithmParameterSpec params);
+
     /// Processes the given byte.
     protected abstract void engineUpdate(byte input);
 
     /// Processes the first `len` bytes in `input`, starting at `offset` inclusive.
     protected abstract void engineUpdate(byte[] input, int offset, int len);
+
+    /// Processes `input.remaining()` bytes in the ByteBuffer `input`, starting at `input.position()`. Upon return, the
+    /// buffer's position will be equal to its limit; its limit will not have changed. Subclasses should consider
+    /// overriding this method if they can process ByteBuffers more efficiently than byte arrays.
+    protected void engineUpdate(ByteBuffer input)
+    {
+        // port:body javax.crypto.MacSpi#engineUpdate(ByteBuffer)
+        import flint.javax.crypto.cipherspi : CipherSpi;
+
+        if (!input.hasRemaining())
+            return;
+        if (input.hasArray())
+        {
+            auto b = input.array();
+            const ofs = input.arrayOffset();
+            const pos = input.position();
+            const lim = input.limit();
+            engineUpdate(b, ofs + pos, lim - pos);
+            input.position(lim);
+        }
+        else
+        {
+            int len = input.remaining();
+            auto b = new byte[CipherSpi.getTempArraySize(len)];
+            while (len > 0)
+            {
+                const chunk = len < cast(int) b.length ? len : cast(int) b.length;
+                input.get(b, 0, chunk);
+                engineUpdate(b, 0, chunk);
+                len -= chunk;
+            }
+        }
+        // port:end-body
+    }
 
     /// Completes the MAC computation and resets the MAC for further use, maintaining the secret key that the MAC was
     /// initialized with.
@@ -55,10 +95,12 @@ abstract class MacSpi
     /// Resets the MAC for further use, maintaining the secret key that the MAC was initialized with.
     protected abstract void engineReset();
 
-    // port:pending javax.crypto.MacSpi#clone(): the body is not written yet (--strip-pending)
-
-    // port:pending javax.crypto.MacSpi#engineInit(Key,AlgorithmParameterSpec): type java.security.Key is not mapped to a D symbol
-
-    // port:pending javax.crypto.MacSpi#engineUpdate(ByteBuffer): the body is not written yet (--strip-pending)
+    /// Returns a clone if the implementation is cloneable.
+    Any clone()
+    {
+        // port:body javax.crypto.MacSpi#clone()
+        assert(0, "port:body javax.crypto.MacSpi#clone()");
+        // port:end-body
+    }
 }
 // port:end

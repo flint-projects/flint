@@ -29,15 +29,20 @@
 /// The Java type `javax.net.ssl.StandardConstants`.
 module flint.javax.net.ssl.standardconstants;
 
+import flint.java.lang.error : AssertionError;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.StandardConstants sha256:83fd0fafb35c5cb235c29b453d6d5b292c90bf96b9af69c87a43455b43bbe2cf
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.StandardConstants sha256:189ad1e54bffa71d4bf6fa3395466a1bc6146b57e09016fc1ccd40a9c4b7d6a9
 /// Standard constants definitions
 final class StandardConstants
 {
-    @disable this();
-
-    // port:pending javax.net.ssl.StandardConstants#<init>(): the body is not written yet (--strip-pending)
+    private this()
+    {
+        // port:body javax.net.ssl.StandardConstants#<init>()
+        assert(0, "port:body javax.net.ssl.StandardConstants#<init>()");
+        // port:end-body
+    }
 
     // port:pending javax.net.ssl.StandardConstants#SNI_HOST_NAME: a constant whose initializer is not a literal
 }

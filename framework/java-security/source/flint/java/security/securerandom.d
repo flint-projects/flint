@@ -29,7 +29,10 @@ module flint.java.security.securerandom;
 
 import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.security.ffi.random : NativeRandom, RandomStatus;
+import flint.java.security.internal.algorithms : ServiceType;
+import flint.java.security.internal.getinstance : getService, Service;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+import flint.java.security.provider : Provider;
 import flint.java.security.providerexception : ProviderException;
 import flint.java.util.random.random : Random;
 
@@ -40,6 +43,7 @@ class SecureRandom : Random
 {
     private NativeRandom random;
     private immutable string algorithm;
+    private Provider provider;
 
     this()
     {
@@ -67,11 +71,47 @@ class SecureRandom : Random
             requireRandomSuccess(random.supplement(seed));
     }
 
+    /// A `SecureRandom` for a standard name Temurin's SUN provider offers and the pinned OpenSSL backs (DRBG,
+    /// NativePRNG, NativePRNGBlocking, NativePRNGNonBlocking); each is OpenSSL's CTR-DRBG. A null name is an unknown
+    /// name here (R26).
     static SecureRandom getInstance(string algorithm)
     {
-        if (!equalsAlgorithm(algorithm, "drbg") && !equalsAlgorithm(algorithm, "nativeprng"))
-            rejectAlgorithm(algorithm);
-        return new SecureRandom(null, algorithm, true);
+        return fromService(algorithm, getService(ServiceType.secureRandom, algorithm.length ? algorithm : ""));
+    }
+
+    /// A `SecureRandom` from the named provider.
+    static SecureRandom getInstance(string algorithm, string provider)
+    {
+        import flint.java.lang.nullpointerexception : NullPointerException;
+
+        if (algorithm is null)
+            throw new NullPointerException("null algorithm name");
+        return fromService(algorithm, getService(ServiceType.secureRandom, algorithm, provider));
+    }
+
+    /// A `SecureRandom` from the specified provider object.
+    static SecureRandom getInstance(string algorithm, Provider provider)
+    {
+        import flint.java.lang.nullpointerexception : NullPointerException;
+
+        if (algorithm is null)
+            throw new NullPointerException("null algorithm name");
+        return fromService(algorithm, getService(ServiceType.secureRandom, algorithm, provider));
+    }
+
+    private static SecureRandom fromService(string algorithm, Service service)
+    {
+        auto created = new SecureRandom(null, algorithm, true);
+        created.provider = service.provider;
+        return created;
+    }
+
+    /// The provider of this `SecureRandom`: SUN.
+    final Provider getProvider()
+    {
+        if (provider is null)
+            provider = Provider.installed("SUN");
+        return provider;
     }
 
     string getAlgorithm()
@@ -137,17 +177,6 @@ private void requireRandomSuccess(RandomStatus status)
 {
     if (status != RandomStatus.ok)
         throw new ProviderException("OpenSSL SecureRandom provider failed");
-}
-
-// The built-in names contain only lowercase ASCII letters here.
-private bool equalsAlgorithm(scope const(char)[] left, scope const(char)[] lowercase) pure nothrow @nogc
-{
-    if (left.length != lowercase.length)
-        return false;
-    foreach (index, value; left)
-        if ((value | 0x20) != lowercase[index])
-            return false;
-    return true;
 }
 
 private void rejectAlgorithm(string name)

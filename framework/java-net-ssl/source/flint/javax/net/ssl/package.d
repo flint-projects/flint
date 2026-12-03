@@ -29,5 +29,9 @@ public import flint.javax.net.ssl.x509extendedkeymanager : X509ExtendedKeyManage
 public import flint.javax.net.ssl.x509extendedtrustmanager : X509ExtendedTrustManager;
 public import flint.javax.net.ssl.x509keymanager : X509KeyManager;
 public import flint.javax.net.ssl.x509trustmanager : X509TrustManager;
+public import flint.javax.net.ssl.keymanagerfactory : KeyManagerFactory;
+public import flint.javax.net.ssl.sslcontext : SSLContext;
+public import flint.javax.net.ssl.sslparameters : SSLParameters;
+public import flint.javax.net.ssl.trustmanagerfactory : TrustManagerFactory;
 
 @safe:
