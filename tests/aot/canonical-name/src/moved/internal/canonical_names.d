@@ -5,7 +5,15 @@ module moved.internal.canonical_names;
 @safe:
 
 /// [D name, canonical name] pairs.
+// dfmt off
 static immutable string[2][] canonicalNames = [
     ["moved.internal.leaf.MovedService", "moved.MovedService"],
     ["moved.internal.leaf.MovedService.Detail", "moved.MovedService.Detail"],
 ];
+
+/// [D name, canonical name] pairs of the moved templates, each followed by `!`: Flint AOT and `typeNameOf`
+/// spell their instances by the canonical name.
+static immutable string[2][] canonicalTemplates = [
+    ["moved.internal.leaf.Box!", "moved.Box!"],
+];
+// dfmt on

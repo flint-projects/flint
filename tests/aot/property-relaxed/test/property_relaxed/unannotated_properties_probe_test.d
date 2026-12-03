@@ -2,6 +2,7 @@ module property_relaxed.unannotated_properties_probe_test;
 
 import flint.boot : FlintApplication, WebApplicationType;
 import flint.boot.context.properties : ClassRef;
+import flint.engine.aot.registry : canonicalClassName;
 
 @safe:
 
@@ -21,7 +22,8 @@ unittest
     }
     catch (Exception e)
     {
-        assert(typeid(e).name == "flint.java.lang.IllegalStateException", typeid(e).name);
+        // IllegalStateException is declared in a leaf; it keeps its Java-facing name (@CanonicalName).
+        assert(canonicalClassName(typeid(e)) == "flint.java.lang.IllegalStateException", typeid(e).name);
         assert(e.msg == "No ConfigurationProperties annotation found on  "
                 ~ "'property_relaxed.unannotated_properties_probe.UnannotatedProperties'.", e.msg);
     }

@@ -451,6 +451,14 @@ claiming one canonical name stop the build (FLINT-E1144). `canonicalClassName` a
 name and every other class's `typeid(T).name`, also before installation. A closure that moves no class keeps the
 one-argument `installRegistry(&populate)`.
 
+A moved template declares `@CanonicalName` too (`@CanonicalName("flint.java.util.List") interface List(T)`, on each
+overload of a constrained template). The list's second table, `canonicalTemplates`, holds `["<D name>!",
+"<canonical name>!"]` rows. `typeNameOf` spells every instance of such a template by its canonical name, also inside
+arrays, maps and the arguments of other instances (`flint.java.util.List!(app.Owner)`), and the generator renames the
+template, spelling and canonical name of each instance in the extracted model before planning, since the compiler's
+extraction spells them by the declaring module. Template rows never reach `canonicalClassName`: a class template
+instance's `typeid(T).name` (`a.Box!(a.S).Box`) never matched `typeNameOf` anyway.
+
 ### 4.10 Contract 2 additions
 
 All are fields with defaults, so contract-1 code still compiles. The generator emits:

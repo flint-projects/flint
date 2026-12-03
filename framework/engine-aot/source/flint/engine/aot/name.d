@@ -63,8 +63,119 @@ template typeNameOf(T)
     }
     static if (is(typeof(declared) == string))
         enum string typeNameOf = declared;
+    else static if (namesInstance(__traits(fullyQualifiedName, T)))
+        enum string typeNameOf = renameTemplates(canonicalTypeName(__traits(fullyQualifiedName, T)), templateRenames!T);
     else
         enum string typeNameOf = canonicalTypeName(__traits(fullyQualifiedName, T));
+}
+
+/++
+The `@CanonicalName` of the template that `T` instantiates, or null (also for a `T` that is no template instance). A
+template declares it like a type does (`@CanonicalName("flint.java.util.List") interface List(T)`), and every instance
+then spells the template by that name: `typeNameOf!(List!Owner)` is `flint.java.util.List!(app.Owner)` wherever `List`
+is declared. The arguments keep the compiler's spelling, except that templates in them are renamed the same way. Each
+overload of a constrained template declares the same name. The attribute is read from the instance, which names one
+declaration, not from the template, which may be an overload set.
++/
+template canonicalTemplateNameOf(T)
+{
+    static if (is(T == X!Args, alias X, Args...) && (is(T == class) || is(T == struct) || is(T == interface)))
+    {
+        static foreach (attribute; __traits(getAttributes, T))
+        {
+            static assert(!is(attribute == CanonicalName), "@CanonicalName on " ~ __traits(fullyQualifiedName,
+                    X) ~ " needs the name: @CanonicalName(\"pkg.Type\")");
+            static if (is(typeof(attribute) == CanonicalName))
+            {
+                static assert(simpleTypeName(attribute.name) == __traits(identifier, X),
+                        "@CanonicalName(\"" ~ attribute.name ~ "\") must end with " ~ __traits(identifier, X));
+                static assert(isDottedName(attribute.name),
+                        "@CanonicalName(\"" ~ attribute.name ~ "\") on " ~ __traits(fullyQualifiedName,
+                            X) ~ " is not a dotted D name");
+                private enum string declared = attribute.name; // a second @CanonicalName fails here
+            }
+        }
+    }
+    static if (is(typeof(declared) == string))
+        enum string canonicalTemplateNameOf = declared;
+    else
+        enum string canonicalTemplateNameOf = null;
+}
+
+// The [declared, canonical] template names to rename in `T`'s spelling: its own template's and those of the templates
+// in its arguments, elements and qualifiers.
+private template templateRenames(T)
+{
+    static if (is(T == immutable U, U) || is(T == shared U, U) || is(T == const U, U) || is(T == inout U, U))
+        enum string[2][] templateRenames = templateRenames!U;
+    else static if (is(T == V[K], V, K))
+        enum string[2][] templateRenames = templateRenames!V ~ templateRenames!K;
+    else static if (is(T == E[], E) || is(T == E[n], E, size_t n) || (is(T == E*, E) && !is(T == function)))
+        enum string[2][] templateRenames = templateRenames!E;
+    else static if (is(T == X!Args, alias X, Args...))
+    {
+        static if (canonicalTemplateNameOf!T.length)
+        {
+            private enum declaredName = templateDeclarationName(__traits(fullyQualifiedName, X));
+            enum string[2][] own = [[declaredName, canonicalTemplateNameOf!T]];
+        }
+        else
+            enum string[2][] own = null;
+        enum string[2][] templateRenames = own ~ argumentRenames!Args;
+    }
+    else
+        enum string[2][] templateRenames = null;
+}
+
+private template argumentRenames(Args...)
+{
+    static if (Args.length == 0)
+        enum string[2][] argumentRenames = null;
+    else static if (is(Args[0]))
+        enum string[2][] argumentRenames = templateRenames!(Args[0]) ~ argumentRenames!(Args[1 .. $]);
+    else
+        enum string[2][] argumentRenames = argumentRenames!(Args[1 .. $]);
+}
+
+// A template's qualified name without its parameter list: DMD writes `a.b.T(U, V)`.
+private string templateDeclarationName(string name) pure nothrow @nogc
+{
+    foreach (i, c; name)
+    {
+        if (c == '(')
+            return name[0 .. i];
+    }
+    return name;
+}
+
+/++
+`name` with each template instance `from!` spelled `to!`, for each [from, to] pair: only where `from` starts a
+qualified name (not inside a longer identifier or after another qualifier). Used at compile time by `typeNameOf`.
++/
+string renameTemplates(string name, scope const string[2][] renames) pure nothrow
+{
+    foreach (ref rename; renames)
+    {
+        const from = rename[0];
+        string result;
+        size_t copied;
+        size_t i;
+        while (i + from.length < name.length)
+        {
+            const starts = i == 0 || !(isIdentifierChar(name[i - 1]) || name[i - 1] == '.');
+            if (starts && name[i + from.length] == '!' && name[i .. i + from.length] == from)
+            {
+                result ~= name[copied .. i] ~ rename[1];
+                i += from.length;
+                copied = i;
+            }
+            else
+                i++;
+        }
+        if (copied)
+            name = result ~ name[copied .. $];
+    }
+    return name;
 }
 
 /// Whether `name` is two or more D identifiers joined by dots: what a `@CanonicalName` must be.
@@ -108,7 +219,13 @@ template arguments as `typeNameOf` spells them. `simpleTypeName` keeps only the 
 +/
 template shortTypeNameOf(T)
 {
-    static if (typeNameOf!T != canonicalTypeName(__traits(fullyQualifiedName, T)))
+    static if (is(T == X!Args, alias X, Args...) && canonicalTemplateNameOf!T.length)
+    {
+        // The canonical template's own identifier starts the short name: its qualifier is all that is cut.
+        private enum size_t qualifier = canonicalTemplateNameOf!T.length - __traits(identifier, X).length;
+        enum string shortTypeNameOf = typeNameOf!T[qualifier .. $];
+    }
+    else static if (typeNameOf!T != canonicalTypeName(__traits(fullyQualifiedName, T)))
         enum string shortTypeNameOf = simpleTypeName(typeNameOf!T); // a @CanonicalName: its last segment
     else
         enum string shortTypeNameOf = typeNameOf!T[moduleNameOf!T.length + 1 .. $];
@@ -362,6 +479,42 @@ version (unittest)
     private struct CanonicalBox(T)
     {
     }
+
+    // A template as it would be after moving out of `flint.java.util` into its own leaf.
+    @CanonicalName("flint.java.util.MovedList")
+    private class MovedList(T)
+    {
+    }
+
+    @CanonicalName("flint.java.util.MovedOptional")
+    private struct MovedOptional(T)
+    {
+    }
+}
+
+@("@CanonicalName on a template: every instance spells the template by its canonical name, at any depth")
+unittest
+{
+    static assert(typeNameOf!(MovedList!int) == "flint.java.util.MovedList!int");
+    static assert(shortTypeNameOf!(MovedList!int) == "MovedList!int");
+    // The compiler spells a nested instance unqualified, so there is nothing to rename inside it.
+    static assert(typeNameOf!(MovedList!(MovedOptional!string)) == "flint.java.util.MovedList!(MovedOptional!string)");
+    // Arguments keep the compiler's spelling, not their own @CanonicalName.
+    static assert(typeNameOf!(MovedOptional!MovedRecord) == "flint.java.util.MovedOptional!(MovedRecord)");
+    static assert(typeNameOf!(CanonicalBox!(MovedList!int)) == "flint.engine.aot.name.CanonicalBox!(MovedList!int)");
+    static assert(typeNameOf!(const(MovedList!int)[]) == "const(flint.java.util.MovedList!int)[]");
+    static assert(typeNameOf!(MovedList!int[string]) == "flint.java.util.MovedList!int[string]");
+    static assert(canonicalTemplateNameOf!(MovedList!int) == "flint.java.util.MovedList");
+    static assert(canonicalTemplateNameOf!(CanonicalBox!int) is null);
+    static assert(canonicalTemplateNameOf!(int) is null);
+    // Only a whole qualified name is renamed.
+    static immutable string[2][] renames = [["a.b.List", "x.List"]];
+    assert(renameTemplates("a.b.List!int", renames) == "x.List!int");
+    assert(renameTemplates("m.Map!(a.b.List!int, a.b.List!(c.D))", renames) == "m.Map!(x.List!int, x.List!(c.D))");
+    assert(renameTemplates("aa.b.List!int", renames) == "aa.b.List!int");
+    assert(renameTemplates("c.a.b.List!int", renames) == "c.a.b.List!int");
+    assert(renameTemplates("a.b.Lists!int", renames) == "a.b.Lists!int");
+    assert(renameTemplates("a.b.List", renames) == "a.b.List");
 }
 
 @("@CanonicalName: a moved type keeps its name; subclasses and template instances keep their own")

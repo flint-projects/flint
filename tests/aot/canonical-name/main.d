@@ -4,7 +4,7 @@ module canonical_name_test;
 import aot_context : AotContext;
 import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.registry : canonicalClassName, installedRegistry;
-import moved : DerivedService, MovedService, Payload;
+import moved : Box, DerivedService, MovedService, Payload;
 
 @safe:
 
@@ -16,6 +16,9 @@ unittest
 {
     static assert(typeNameOf!MovedService == "moved.MovedService" && typeNameOf!Payload == "moved.Payload");
     static assert(typeNameOf!DerivedService == "moved.internal.leaf.DerivedService");
+    // A moved template's instances spell the template by its canonical name; the argument keeps its spelling.
+    static assert(typeNameOf!(Box!Payload) == "moved.Box!(Payload)");
+    static assert(typeNameOf!(Box!(Box!int)) == "moved.Box!(Box!int)");
     auto context = new AotContext(null, null);
     installedRegistry()(context);
     context.refresh();

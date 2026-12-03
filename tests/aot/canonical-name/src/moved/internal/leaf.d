@@ -14,6 +14,14 @@ final class Payload
     int level;
 }
 
+/// A moved template: its instances are named by the public module too.
+@CanonicalName("moved.Box")
+final class Box(T)
+{
+    /// A described field.
+    T item;
+}
+
 /// A scanned component.
 @CanonicalName("moved.MovedService")
 @Component
@@ -29,6 +37,12 @@ class MovedService
     Payload payload()
     {
         return new Payload;
+    }
+
+    /// The payload, boxed.
+    Box!Payload boxed()
+    {
+        return new Box!Payload;
     }
 }
 

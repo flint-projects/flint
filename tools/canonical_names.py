@@ -3,7 +3,10 @@
 
 A class or interface moved out of its public module keeps its Java name with `@CanonicalName("pkg.Type")`; at run
 time, `flint.engine.aot.registry.canonicalClassName` maps its `typeid(T).name` back to that name. The generated
-registry merges every closure package's list. This tool writes each framework package's list
+registry merges every closure package's list. A moved template (`@CanonicalName("flint.java.util.List") interface
+List(T)`) is listed in a second table, `canonicalTemplates`, as `["<D name>!", "<canonical name>!"]`: engine-aot's
+`typeNameOf` spells its instances by the canonical name, and Flint AOT renames them the same way in the extracted
+model, since the compiler's extraction spells them by the declaring module. This tool writes each framework package's list
 (`<package module>.internal.canonical_names`, policy/framework.json) and checks that the checked-in ones are
 current: the structural gate fails on drift (FLINT-E0537), as it does for stale platform-module outputs.
 
@@ -99,7 +102,7 @@ def opening(vals, i):
 
 
 def declarations(path):
-    """(D name, canonical name, kind, line) for each @CanonicalName in one module."""
+    """(D name, canonical name, kind, line) for each @CanonicalName in one module; kind 'template' for a template."""
     source = path.read_text(encoding='utf-8')
     if UDA not in source:
         return []
@@ -143,8 +146,11 @@ def declarations(path):
             if 'function' in scopes:
                 raise Problem(f'{path}:{annotation[1]}: @CanonicalName on {name}, which is declared inside a function')
             if i + 2 < len(vals) and vals[i + 2] == '(':
-                raise Problem(f'{path}:{annotation[1]}: @CanonicalName on the template {name}')
-            if value in LISTED:
+                if any(isinstance(s, tuple) for s in scopes):
+                    raise Problem(f'{path}:{annotation[1]}: @CanonicalName on the template {name}, which is nested '
+                                  'in another type')
+                found.append((f'{module}.{name}', annotation[0], 'template', annotation[1]))
+            elif value in LISTED:
                 real = '.'.join([module] + [s[1] for s in scopes if isinstance(s, tuple)] + [name])
                 found.append((real, annotation[0], value, annotation[1]))
             annotation = None
@@ -182,7 +188,7 @@ def list_path(source, module):
     return source.joinpath(*module.split('.'), 'internal', 'canonical_names.d')
 
 
-def render(package, module, entries):
+def render(package, module, entries, templates=()):
     lines = [f'{MARKER} from the @CanonicalName declarations of flint:{package}. Do not edit.',
              f'/// The moved classes of flint:{package}: each one\'s D name (`typeid(T).name`) and canonical name, '
              'sorted by D name.',
@@ -195,7 +201,17 @@ def render(package, module, entries):
         # The quality gate's 120-column limit: a longer pair takes one line per name. dfmt would reflow the nested
         # literals unevenly (it joins and splits pairs by their neighbours), so the list is excluded from it.
         lines += [row] if len(row) <= LINE_LIMIT else ['    [', f'        "{real}",', f'        "{canonical}"', '    ],']
-    lines += ['];', '// dfmt on', '']
+    lines += ['];']
+    if templates:
+        lines += ['', '/// [D name, canonical name] pairs of the moved templates, each followed by `!`: Flint AOT and '
+                  '`typeNameOf`', '/// spell their instances by the canonical name.',
+                  'static immutable string[2][] canonicalTemplates = [']
+        for real, canonical in templates:
+            row = f'    ["{real}!", "{canonical}!"],'
+            lines += [row] if len(row) <= LINE_LIMIT else ['    [', f'        "{real}!",', f'        "{canonical}!"',
+                                                            '    ],']
+        lines += ['];']
+    lines += ['// dfmt on', '']
     return '\n'.join(lines)
 
 
@@ -203,25 +219,29 @@ def expected(root=ROOT):
     """{list path: text} for every package with moved classes, and the problems found on the way."""
     files, problems, owners = {}, [], {}
     for package, module, source in packages(root):
-        entries = []
+        entries, templates = [], set()
         for path in sorted(source.rglob('*.d')):
             if path.name == 'canonical_names.d':
                 continue
             try:
-                for real, canonical, _kind, line in declarations(path):
-                    entries.append((real, canonical))
+                for real, canonical, kind, line in declarations(path):
+                    if kind == 'template':
+                        # Each overload of a constrained template repeats the same name.
+                        templates.add((real, canonical))
+                    else:
+                        entries.append((real, canonical))
                     previous = owners.setdefault(canonical, real)
                     if previous != real:
                         problems.append(f'FLINT-E0537: {canonical} is claimed by both {previous} and {real} '
                                         f'({path.relative_to(root)}:{line})')
             except (Problem, ValueError) as error:
                 problems.append(f'FLINT-E0537: {error}')
-        if entries and len(module.split('.')) > MAX_DEPTH:
+        if (entries or templates) and len(module.split('.')) > MAX_DEPTH:
             # The generator looks for lists at most MAX_DEPTH directories below each import path.
             problems.append(f'FLINT-E0537: flint:{package}\'s module {module} is more than {MAX_DEPTH} directories '
                             'below its source root, where the generator does not look for canonical-name lists')
-        elif entries:
-            files[list_path(source, module)] = render(package, module, sorted(entries))
+        elif entries or templates:
+            files[list_path(source, module)] = render(package, module, sorted(entries), sorted(templates))
     return files, problems
 
 
