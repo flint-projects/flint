@@ -444,6 +444,7 @@
    "dependencies": [
     "engine-aot",
     "java-sys",
+    "os",
     "serde"
    ],
    "bench": {

@@ -7,6 +7,7 @@ importPaths "source"
 dflags "-preview=dip1000"
 dependency "flint:engine-aot" version="*"
 dependency "flint:java-sys" version="*"
+dependency "flint:os" version="*"
 dependency "flint:serde" version="*"
 
 configuration "library" {
