@@ -300,7 +300,10 @@ func (p *Porter) valueSamples(typeID string) []body.Value {
 	self := lastPart(typeID)
 	var out []body.Value
 	mapped := func(element string) *Row {
-		row := p.U.Rows[element]
+		row := p.U.Rows[element] // the universe keeps type rows; a member's row comes from its repo's mapping
+		if row == nil {
+			row = p.U.Row(entry.Project, entry.Tag, element)
+		}
 		if row == nil || (row.Status != "ported" && row.Status != "adapted") {
 			return nil
 		}
