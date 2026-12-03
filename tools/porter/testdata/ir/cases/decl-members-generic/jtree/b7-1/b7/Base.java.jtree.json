@@ -1,0 +1,88 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Base.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b7.Base",
+   "binary": "b7/Base",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 252],
+   "flags": ["public", "abstract"],
+   "typeParams": [
+    {"name": "E", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "contains",
+     "line": 6,
+     "p": [124, 167],
+     "flags": ["public", "abstract"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "p": [157, 165], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "boolean"
+    },
+    {"k": "method", "name": "toArray", "line": 7, "p": [172, 207], "flags": ["public", "abstract"], "desc": "()[Ljava/lang/Object;", "sig": "()java.lang.Object[]", "ret": "java.lang.Object[]"},
+    {
+     "k": "method",
+     "name": "indexOf",
+     "line": 8,
+     "p": [212, 250],
+     "flags": ["public", "abstract"],
+     "desc": "(Ljava/lang/Object;)I",
+     "sig": "(java.lang.Object)int",
+     "params": [
+      {"k": "var", "p": [240, 248], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "int"
+    }
+   ]
+  }
+ ]
+}

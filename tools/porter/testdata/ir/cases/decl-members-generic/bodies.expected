@@ -1,0 +1,26 @@
+type b7.Bag
+  import Base=flint.b7.Base
+  b7.Bag#contains(Object) (row: R27)
+    // port:translated b7.Bag#contains(Object): B1 B2 B3 B5
+    return o is null;
+  b7.Bag#toArray() (row: R27)
+    // port:translated b7.Bag#toArray(): B1 B2
+    return null;
+  b7.Bag#indexOf(Object) (row: R27)
+    // port:translated b7.Bag#indexOf(Object): B1 B2 B3 B4 B6 B12
+    return contains(o) ? 0 : (-1);
+type b7.Base
+type b7.Names
+  import Base=flint.b7.Base
+  b7.Names#contains(Object) (row: R23)
+    // port:translated b7.Names#contains(Object): B1 B2 B3 B5
+    return o is null;
+  b7.Names#toArray() (row: R23)
+    // port:translated b7.Names#toArray(): B1 B2
+    return null;
+  b7.Names#indexOf(Object) (row: R23)
+    // port:translated b7.Names#indexOf(Object): B1 B2
+    return 0;
+type b7.Pile
+  import Source=flint.b7.Source
+type b7.Source

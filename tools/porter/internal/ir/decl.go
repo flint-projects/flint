@@ -106,7 +106,11 @@ type declType struct {
 	handNames map[string]bool
 	throwable bool
 	overloads [][]string // the D base constructors R8 forwards to (nil: unknown)
-	computed  bool       // a field initializer or initializer block runs in a constructor
+	// elementParam and elementMethods: a one-parameter generic type's parameter and the bases it instantiates with
+	// it (elementBaseMethods, R27's element signatures).
+	elementParam   string
+	elementMethods map[string][]DSig
+	computed       bool // a field initializer or initializer block runs in a constructor
 }
 
 func (s *State) declarer() *declarer {

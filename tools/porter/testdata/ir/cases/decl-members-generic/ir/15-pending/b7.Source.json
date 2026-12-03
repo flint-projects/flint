@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","element":"b7.Source","javaKind":"interface","k":"Type","line":5,"members":[
+{"element":"b7.Source#contains(Object)","k":"Method","line":6,"mods":["public","abstract"],"name":"contains","p":[121,148],"params":[{"k":"Param","local":"L1","name":"o","p":[138,146],"type":"Ljava/lang/Object;"}],"returns":"Z","role":"method","sym":"M:b7.Source.contains(Ljava/lang/Object;)Z"}
+],"mods":["public","abstract"],"name":"b7.Source","nesting":"top","p":[88,150],"sym":"T:b7.Source","typeParams":[{"bounds":["Ljava/lang/Object;"],"k":"TypeParam","name":"E","p":[88,150],"sym":"V:T:b7.Source/0"}]}
+],"package":"b7","schema":"flint.fir/1","source":"b7-1/b7/Source.java","unit":"b7.Source"}

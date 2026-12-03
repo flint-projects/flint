@@ -204,6 +204,10 @@ type context struct {
 	dDefaults     map[string]bool // nil is None
 	generated     map[string]*Translated
 	baseMethods   map[string][]DSig
+	// elementParam and elementMethods: a one-parameter generic type's parameter and the bases it instantiates with
+	// it (elementBaseMethods, R27's element signatures).
+	elementParam   string
+	elementMethods map[string][]DSig
 }
 
 func (c *context) body(element, indent string) (string, error) {
@@ -347,6 +351,13 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 			return memberText{}, err
 		}
 		if !static && len(templateParams) == 0 {
+			// only an override: an interface's redeclaration keeps R23's Any as an overload (hand implementers of
+			// BlockingQueue!E override remove(Any))
+			if r, p, ok := elementSignature(ctx.elementMethods[name], ctx.elementParam, returns, params); ok &&
+				has(prefix, "override") {
+				returns, params = r, p
+				elementRules(rules, returns, params)
+			}
 			if r, p, ok := baseSignature(ctx.baseMethods[name], returns, params); ok {
 				before := strings.Count(returns+strings.Join(params, ","), "ubyte")
 				returns, params = r, p
@@ -860,6 +871,10 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		accessors: map[*Callable]Accessor{}, finalClass: has(decl.Modifiers, "final"),
 		javaInterface: decl.Kind == "interface", dDefaults: facts.DDefaults, filled: filled, strip: strip,
 		baseMethods: facts.Methods}
+	ctx.elementMethods = elementBaseMethods(typeParams, bases, baseSymbols, facts.Methods, facts.Bases)
+	if ctx.elementMethods != nil {
+		ctx.elementParam = typeParams[0]
+	}
 	if !iface {
 		for _, a := range AccessorsOf(decl) {
 			ctx.accessors[a.Method] = a

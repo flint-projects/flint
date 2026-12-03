@@ -1,0 +1,220 @@
+{
+ "facts": {
+  "b7.Bag": {
+   "bases": {
+    "flint.b7.Base!(Object)": {
+     "contains": [
+      {
+       "params": [
+        "Object o"
+       ],
+       "returns": "bool"
+      }
+     ],
+     "indexOf": [
+      {
+       "params": [
+        "Object o"
+       ],
+       "returns": "int"
+      }
+     ],
+     "toArray": [
+      {
+       "returns": "Object[]"
+      }
+     ]
+    }
+   },
+   "hasMembers": true,
+   "members": [
+    "contains",
+    "indexOf",
+    "toArray"
+   ],
+   "methods": {
+    "contains": [
+     {
+      "params": [
+       "Object o"
+      ],
+      "returns": "bool"
+     }
+    ],
+    "indexOf": [
+     {
+      "params": [
+       "Object o"
+      ],
+      "returns": "int"
+     }
+    ],
+    "toArray": [
+     {
+      "returns": "Object[]"
+     }
+    ]
+   }
+  },
+  "b7.Names": {
+   "bases": {
+    "flint.b7.Base!(Object)": {
+     "contains": [
+      {
+       "params": [
+        "Object o"
+       ],
+       "returns": "bool"
+      }
+     ],
+     "indexOf": [
+      {
+       "params": [
+        "Object o"
+       ],
+       "returns": "int"
+      }
+     ],
+     "toArray": [
+      {
+       "returns": "Object[]"
+      }
+     ]
+    }
+   },
+   "hasMembers": true,
+   "members": [
+    "contains",
+    "indexOf",
+    "toArray"
+   ],
+   "methods": {
+    "contains": [
+     {
+      "params": [
+       "Object o"
+      ],
+      "returns": "bool"
+     }
+    ],
+    "indexOf": [
+     {
+      "params": [
+       "Object o"
+      ],
+      "returns": "int"
+     }
+    ],
+    "toArray": [
+     {
+      "returns": "Object[]"
+     }
+    ]
+   }
+  },
+  "b7.Pile": {
+   "bases": {
+    "flint.b7.Source!(Object)": {
+     "contains": [
+      {
+       "params": [
+        "Object o"
+       ],
+       "returns": "bool"
+      }
+     ]
+    }
+   },
+   "hasMembers": true,
+   "members": [
+    "contains"
+   ],
+   "methods": {
+    "contains": [
+     {
+      "params": [
+       "Object o"
+      ],
+      "returns": "bool"
+     }
+    ]
+   }
+  }
+ },
+ "overrides": [
+  "b7.Bag#contains(Object)",
+  "b7.Bag#indexOf(Object)",
+  "b7.Bag#toArray()",
+  "b7.Names#contains(Object)",
+  "b7.Names#indexOf(Object)",
+  "b7.Names#toArray()"
+ ],
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b7.Bag": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b7.Bag",
+   "params": [
+    {
+     "name": "E"
+    }
+   ],
+   "parent": "b7.Base",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b7.Base": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b7.Base",
+   "params": [
+    {
+     "name": "E"
+    }
+   ]
+  },
+  "b7.Names": {
+   "d": "flint.b7.Names",
+   "parent": "b7.Base",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b7.Pile": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b7.Pile",
+   "params": [
+    {
+     "name": "E"
+    }
+   ],
+   "plan": {
+    "kind": "interface"
+   },
+   "predicted": true
+  },
+  "b7.Source": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b7.Source",
+   "params": [
+    {
+     "name": "E"
+    }
+   ]
+  }
+ }
+}

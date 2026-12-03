@@ -1,0 +1,25 @@
+refused b7.Base: the type has no port plan entry
+refused b7.Source: the type has no port plan entry
+module b7.Bag: flint.b7
+module b7.Names: flint.b7
+module b7.Pile: flint.b7
+row b7.Bag: ported
+    class Bag(E) : Base!E
+row b7.Bag#contains(Object): adapted R27
+    override bool contains(E o)
+row b7.Bag#indexOf(Object): adapted R27
+    override int indexOf(E o)
+row b7.Bag#toArray(): adapted R27
+    override E[] toArray()
+row b7.Names: ported
+    class Names : Base!string
+row b7.Names#contains(Object): adapted R23
+    override bool contains(Any o)
+row b7.Names#indexOf(Object): adapted R23
+    override int indexOf(Any o)
+row b7.Names#toArray(): adapted R23
+    override Any[] toArray()
+row b7.Pile: ported
+    interface Pile(E) : Source!E
+row b7.Pile#contains(Object): adapted R23
+    bool contains(Any o)

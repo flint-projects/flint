@@ -1,0 +1,5 @@
+{"dModule":"flint.b7","decls":[
+{"by":"select","dKind":"interface","dName":"Pile","element":"b7.Pile","interfaces":["Lb7/Source<TE;>;"],"javaKind":"interface","k":"Type","line":5,"members":[
+{"dName":"contains","dType":"bool","element":"b7.Pile#contains(Object)","k":"Method","line":6,"mods":["public","abstract"],"name":"contains","p":[137,164],"params":[{"dName":"o","dType":"Any","k":"Param","local":"L1","name":"o","p":[154,162],"type":"Ljava/lang/Object;"}],"returns":"Z","role":"method","sym":"M:b7.Pile.contains(Ljava/lang/Object;)Z"}
+],"mods":["public","abstract"],"name":"b7.Pile","nesting":"top","p":[88,166],"sym":"T:b7.Pile","typeParams":[{"bounds":["Ljava/lang/Object;"],"k":"TypeParam","name":"E","p":[88,166],"sym":"V:T:b7.Pile/0"}]}
+],"package":"b7","schema":"flint.fir/1","source":"b7-1/b7/Pile.java","unit":"b7.Pile"}

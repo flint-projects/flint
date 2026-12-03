@@ -1,0 +1,173 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Bag.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b7.Bag",
+   "binary": "b7/Bag",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [116, 406],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "E", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "b7.Base<E>",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [123, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [123, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [123, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [123, -1],
+         "implicit": true,
+         "n": 123,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "b7.Base", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "contains",
+     "line": 7,
+     "p": [158, 239],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "p": [196, 204], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [206, 239],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [216, 233],
+        "x": {
+         "k": "binary",
+         "p": [223, 232],
+         "op": "==",
+         "opClass": "reference",
+         "opType": "java.lang.Object",
+         "l": {
+          "k": "ident",
+          "p": [223, 224],
+          "name": "o",
+          "n": 223,
+          "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 196},
+          "t": "java.lang.Object"
+         },
+         "r": {"k": "literal", "p": [228, 232], "lit": "null", "t": "null"},
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "toArray",
+     "line": 11,
+     "p": [244, 312],
+     "flags": ["public"],
+     "desc": "()[Ljava/lang/Object;",
+     "sig": "()java.lang.Object[]",
+     "ret": "java.lang.Object[]",
+     "body": {
+      "k": "block",
+      "p": [284, 312],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [294, 306],
+        "x": {"k": "literal", "p": [301, 305], "lit": "null", "t": "null"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "indexOf",
+     "line": 15,
+     "p": [317, 404],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)I",
+     "sig": "(java.lang.Object)int",
+     "params": [
+      {"k": "var", "p": [350, 358], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [360, 404],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [370, 398],
+        "x": {
+         "k": "cond",
+         "p": [377, 397],
+         "c": {
+          "k": "call",
+          "p": [377, 388],
+          "n": 377,
+          "via": "this",
+          "name": "contains",
+          "callee": {"owner": "b7.Bag", "name": "contains", "desc": "(Ljava/lang/Object;)Z", "params": ["java.lang.Object"]},
+          "dispatch": "virtual",
+          "itype": "(java.lang.Object)boolean",
+          "args": [
+           {
+            "k": "ident",
+            "p": [386, 387],
+            "name": "o",
+            "n": 386,
+            "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 350},
+            "t": "java.lang.Object"
+           }
+          ],
+          "t": "boolean"
+         },
+         "a": {"k": "literal", "p": [391, 392], "lit": "int", "t": "int", "const": "0"},
+         "b": {"k": "literal", "p": [395, 397], "lit": "int", "t": "int", "const": "-1"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

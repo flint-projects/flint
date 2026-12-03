@@ -4,6 +4,7 @@
 package ir
 
 import (
+	"regexp"
 	"sort"
 	"strings"
 
@@ -118,6 +119,14 @@ func (d *declarer) members(dt *declType) {
 	}
 	t.Bases = bases
 	t.Element = dt.id
+	var typeParams []string
+	for _, tp := range t.TypeParams {
+		typeParams = append(typeParams, body.DName(tp.Name))
+	}
+	dt.elementMethods = elementBaseMethods(typeParams, bases, baseSymbols, facts.Methods, facts.Bases)
+	if dt.elementMethods != nil {
+		dt.elementParam = typeParams[0]
+	}
 	// fields
 	for _, m := range append([]*Node(nil), t.Members...) {
 		if m.K != "Field" {
@@ -769,6 +778,19 @@ func (d *declarer) method(dt *declType, m *Node) string {
 			for i, p := range m.Params {
 				params[i] = p.DType + " " + p.DName
 			}
+			// only an override: an interface's redeclaration keeps R23's Any as an overload (the porter's rule)
+			if r, ps, ok := elementSignature(dt.elementMethods[name], dt.elementParam, m.DType, params); ok &&
+				contains(mods, "override") {
+				// R27: the base's type parameter where Java declares Object (R23's Any)
+				m.DType, params = r, ps
+				for i := range m.Params {
+					m.Params[i].DType, _ = splitDParam(ps[i])
+				}
+				if !anyWord.MatchString(r + " " + strings.Join(ps, ", ")) {
+					delete(rules, "R23")
+				}
+				rules["R27"] = true
+			}
 			before := strings.Count(m.DType+strings.Join(params, ","), "ubyte")
 			if r, ps, ok := baseSignature(facts.Methods[name], m.DType, params); ok {
 				m.DType = r
@@ -806,6 +828,8 @@ func (d *declarer) source(m *Node) *SourceInfo {
 	}
 	return src
 }
+
+var anyWord = regexp.MustCompile(`\bAny\b`)
 
 // filterTypeParams keeps a method's type parameters that are its own template's.
 func filterTypeParams(tps []*Node, own []string) []*Node {

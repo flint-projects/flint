@@ -1,0 +1,8 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[104,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[104,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[104,-1],"role":"ctor","sym":"M:b7.Base.<init>()V"},
+{"k":"Method","line":6,"mods":["public","abstract"],"name":"contains","p":[124,167],"params":[{"k":"Param","local":"L1","name":"o","p":[157,165],"type":"Ljava/lang/Object;"}],"returns":"Z","role":"method","sym":"M:b7.Base.contains(Ljava/lang/Object;)Z"},
+{"k":"Method","line":7,"mods":["public","abstract"],"name":"toArray","p":[172,207],"returns":"[Ljava/lang/Object;","role":"method","sym":"M:b7.Base.toArray()[Ljava/lang/Object;"},
+{"k":"Method","line":8,"mods":["public","abstract"],"name":"indexOf","p":[212,250],"params":[{"k":"Param","local":"L1","name":"o","p":[240,248],"type":"Ljava/lang/Object;"}],"returns":"I","role":"method","sym":"M:b7.Base.indexOf(Ljava/lang/Object;)I"}
+],"mods":["public","abstract"],"name":"b7.Base","nesting":"top","p":[88,252],"super":"Ljava/lang/Object;","sym":"T:b7.Base","typeParams":[{"bounds":["Ljava/lang/Object;"],"k":"TypeParam","name":"E","p":[88,252],"sym":"V:T:b7.Base/0"}]}
+],"package":"b7","schema":"flint.fir/1","source":"b7-1/b7/Base.java","unit":"b7.Base"}

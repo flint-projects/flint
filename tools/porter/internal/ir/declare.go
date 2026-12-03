@@ -273,3 +273,82 @@ func narrowedObject(ours, theirs string) bool {
 	first := theirs[0]
 	return first >= 'A' && first <= 'Z' && !strings.ContainsAny(theirs, "[]!*(")
 }
+
+// elementBaseMethods are the base signatures a one-parameter generic type's override reads for R27's element
+// signatures, by member name: every base is either instantiated with the type's own parameter (`Vector(E) :
+// AbstractList!E, List!E`), whose description instantiates the template with Object, so an `Object` there is the
+// base's type parameter, ours; or declares no member of the name. methods are the whole chain's signatures (a base's
+// description leaves out what its own interfaces declare: Collection!T's contains under List!T), described each
+// direct base's. A base without a described symbol leaves the rule out.
+func elementBaseMethods(typeParams, bases, baseSymbols []string, methods map[string][]DSig,
+	described map[string]map[string][]DSig) map[string][]DSig {
+	if len(typeParams) != 1 || len(bases) != len(baseSymbols) {
+		return nil
+	}
+	param := typeParams[0]
+	element, other := false, map[string]bool{}
+	for i, symbol := range baseSymbols {
+		switch {
+		case symbol == "":
+			return nil
+		case strings.HasSuffix(symbol, "!(Object)") && strings.HasSuffix(bases[i], "!"+param):
+			element = true
+		default:
+			for name := range described[symbol] {
+				other[name] = true
+			}
+		}
+	}
+	if !element {
+		return nil
+	}
+	out := map[string][]DSig{}
+	for name, sigs := range methods {
+		if !other[name] {
+			out[name] = sigs
+		}
+	}
+	return out
+}
+
+// elementSignature is R27's override of a generic base's element type (the porter's rule, basesig.go): where Java
+// declares Object and the D base its type parameter, the override takes the type parameter in place of R23's Any.
+func elementSignature(base []DSig, param, returns string, params []string) (string, []string, bool) {
+	match := func(ours, theirs string) (string, bool, bool) {
+		o, t := canonicalDType(ours), canonicalDType(theirs)
+		switch {
+		case o == t || replaceWord(o, param, "Object") == t:
+			return ours, true, false
+		case o == "Any" && t == "Object":
+			return param, true, true
+		case o == "Any[]" && t == "Object[]":
+			return param + "[]", true, true
+		}
+		return "", false, false
+	}
+	for _, b := range base {
+		if len(b.Params) != len(params) {
+			continue
+		}
+		r, same, replaced := match(returns, b.Returns)
+		if !same {
+			continue
+		}
+		out := make([]string, len(params))
+		for i, p := range params {
+			ours, name := splitDParam(p)
+			theirs, _ := splitDParam(b.Params[i])
+			t, ok, rep := match(ours, theirs)
+			if !ok {
+				same = false
+				break
+			}
+			replaced = replaced || rep
+			out[i] = t + " " + name
+		}
+		if same && replaced {
+			return r, out, true
+		}
+	}
+	return "", nil, false
+}

@@ -1,0 +1,38 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Source.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "b7.Source",
+   "binary": "b7/Source",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 150],
+   "flags": ["public", "abstract"],
+   "typeParams": [
+    {"name": "E", "bounds": ["java.lang.Object"]}
+   ],
+   "members": [
+    {
+     "k": "method",
+     "name": "contains",
+     "line": 6,
+     "p": [121, 148],
+     "flags": ["public", "abstract"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "p": [138, 146], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "boolean"
+    }
+   ]
+  }
+ ]
+}

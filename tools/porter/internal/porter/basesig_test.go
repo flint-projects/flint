@@ -122,3 +122,68 @@ func TestAnOverrideTakesTheResultItsBaseNarrowsObjectTo(t *testing.T) {
 		}
 	}
 }
+
+// TestOverridesTakeTheElementTypeParameter: R27's element signatures. A one-parameter generic type's base, described
+// as its Object instance, spells Object where the hand port declares its type parameter (Collection!T.contains(T),
+// T[] toArray()); the override takes our parameter where R23 would spell Any, and nothing else changes.
+func TestOverridesTakeTheElementTypeParameter(t *testing.T) {
+	collection := map[string][]DSig{
+		"contains": {{"bool", []string{"Object o"}}},
+		"toArray":  {{"Object[]", nil}},
+		"indexOf":  {{"int", []string{"Object o"}}},
+		"add":      {{"bool", []string{"Object e"}}},
+	}
+	described := map[string]map[string][]DSig{"flint.java.util.abstractlist.AbstractList!(Object)": collection,
+		"flint.java.util.randomaccess.RandomAccess": {"size": {{"int", nil}}}}
+	methods := map[string][]DSig{"size": {{"int", nil}}}
+	for name, sigs := range collection {
+		methods[name] = sigs
+	}
+	methods["isEmpty"] = []DSig{{"bool", nil}} // the chain's: an interface of a base (Collection!T under List!T)
+	element := elementBaseMethods([]string{"E"}, []string{"AbstractList!E", "RandomAccess"},
+		[]string{"flint.java.util.abstractlist.AbstractList!(Object)", "flint.java.util.randomaccess.RandomAccess"},
+		methods, described)
+	if len(element) != 5 || element["size"] != nil || element["isEmpty"] == nil {
+		t.Fatal(element) // RandomAccess, not an instance of ours, declares size: its Object would be Object
+	}
+	if r, p, ok := elementSignature(element["contains"], "E", "bool", []string{"Any o"}); !ok || r != "bool" ||
+		!reflect.DeepEqual(p, []string{"E o"}) {
+		t.Error(r, p, ok)
+	}
+	if r, p, ok := elementSignature(element["toArray"], "E", "Any[]", nil); !ok || r != "E[]" || len(p) != 0 {
+		t.Error(r, p, ok)
+	}
+	// already the parameter (add(E)), another arity, another type: left alone
+	if _, _, ok := elementSignature(element["add"], "E", "bool", []string{"E e"}); ok {
+		t.Error("add(E) already overrides")
+	}
+	if _, _, ok := elementSignature(element["indexOf"], "E", "int", []string{"Any o", "int from"}); ok {
+		t.Error("another arity")
+	}
+	if _, _, ok := elementSignature(element["contains"], "E", "bool", []string{"string o"}); ok {
+		t.Error("another type")
+	}
+	// two type parameters, or a base not instantiated with ours: no element rule
+	if elementBaseMethods([]string{"K", "V"}, []string{"AbstractList!K"},
+		[]string{"flint.java.util.abstractlist.AbstractList!(Object)"}, methods, described) != nil {
+		t.Error("two type parameters")
+	}
+	if elementBaseMethods([]string{"E"}, []string{"AbstractList!String"},
+		[]string{"flint.java.util.abstractlist.AbstractList!(Object)"}, methods, described) != nil {
+		t.Error("a base instantiated with another type")
+	}
+	if elementBaseMethods([]string{"E"}, []string{"AbstractList!E", "Unknown"},
+		[]string{"flint.java.util.abstractlist.AbstractList!(Object)", ""}, methods, described) != nil {
+		t.Error("a base without a description")
+	}
+	rules := Rules{"R23": true}
+	elementRules(rules, "bool", []string{"E o"})
+	if rules["R23"] || !rules["R27"] {
+		t.Error(rules)
+	}
+	rules = Rules{"R23": true}
+	elementRules(rules, "bool", []string{"E o", "Any other"})
+	if !rules["R23"] || !rules["R27"] {
+		t.Error(rules)
+	}
+}
