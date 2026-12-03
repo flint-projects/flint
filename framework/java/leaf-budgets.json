@@ -711,5 +711,9 @@
     "control": "framework/java/closure/generated/controls/flint.java.lang.clonenotsupportedexception.d",
     "incremental_linked_bytes": 4229,
     "template_instances": 3
+  },
+  "flint.java.lang.ref_.cleaner": {
+    "incremental_linked_bytes": 46546,
+    "template_instances": 201
   }
 }

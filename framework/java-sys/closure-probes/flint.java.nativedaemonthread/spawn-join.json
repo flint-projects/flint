@@ -1,0 +1,10 @@
+{
+  "source": "closure/daemon.d",
+  "leaves": [
+    "flint.java",
+    "flint.java.lang.sys.threadtable",
+    "flint.java.nativethreadidentity",
+    "flint.java.nativethreadlifecycle"
+  ],
+  "data": []
+}
