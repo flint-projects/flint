@@ -1,114 +1,654 @@
 {
   "classes": {
-    "java/security/MessageDigest/ArgumentSanity.java": {
+    "java/security/CodeSigner/Serialize.java": {
       "phase": "2",
       "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "exercises Java serialization (excluded by scope, jdk-port.md)"
+    },
+    "java/security/DigestInputStream/TestSkipAndReset.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyFactory/Failover.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyFactory/GenerateRSAPrivateCrtKey.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyFactory/KeyFactoryGetKeySpecForInvalidSpec.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyPairGenerator/Failover.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyPairGenerator/FinalizeHalf.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyPairGenerator/GenerateKeypair.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyPairGenerator/GenerateRSAKeyPair.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/KeyStore/CheckInputStream.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/CheckMacOSKeyChainTrust.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/DefaultEntryType.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/DisabledKnownType.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/EntryMethods.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/KeyStore/KeyStoreBuilder.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/OneProbeOneNot.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PBETest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/CheckDefaults.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/ConvertP12Test.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/EntryProtectionTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/KeytoolReaderP12Test.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/KeyStore/PKCS12/KeytoolWriteP12Test.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/MetadataEmptyTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/MetadataStoreLoadTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/ReadP12Test.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/KeyStore/PKCS12/StoreTrustedCertAPITest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/StoreTrustedCertKeytool.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/UnmodifiableAttributes.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/PKCS12/WriteP12Test.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/ProbeKeystores.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/TestDisabledAlgorithms.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/KeyStore/TestKeyStoreBasic.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/KeyStore/TestKeyStoreEntry.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "KeyStore has no Flint engine yet (no table row); deferred with the KeyStore engine"
+    },
+    "java/security/MessageDigest/ArgumentSanity.java": {
+      "phase": "2",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
     },
     "java/security/MessageDigest/ByteBuffers.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
     },
     "java/security/MessageDigest/TestCloneable.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
     },
     "java/security/MessageDigest/TestDigestIOStream.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
     },
     "java/security/MessageDigest/TestDisabledAlgorithms.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
     },
     "java/security/MessageDigest/TestSameLength.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
     },
     "java/security/MessageDigest/TestSameValue.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
     },
     "java/security/MessageDigest/ThreadSafetyTest.java": {
       "phase": "2",
+      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered",
+      "status": "deferred"
+    },
+    "java/security/Permission/NullName.java": {
+      "phase": "2",
       "status": "deferred",
-      "reason": "plain GPL-2.0 test source, not portable; not yet fully covered"
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/Permission/ToString.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/PermissionCollection/AddToReadOnlyPermissionCollection.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/PermissionCollection/Concurrent.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/PermissionCollection/PermissionCollectionStreamTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/Provider/CaseSensitiveServices.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/CertStoreConstructorParam.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/ChangeProviders.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/DefaultProviderList.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/Provider/Equals.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/GetInstance.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/GetServiceRace.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/InvalidServiceTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/NewInstance.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/ProviderInfoCheck.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "exercises Java serialization (excluded by scope, jdk-port.md)"
+    },
+    "java/security/Provider/ProviderVersionCheck.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/RemoveProvider.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/SecurityProviderModularTest.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/SupportsParameter.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Provider/Turkish.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
     },
     "java/security/SecureRandom/ApiTest.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case also exercises unsupported algorithms and DRBG instantiation parameters."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case also exercises unsupported algorithms and DRBG instantiation parameters.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/DefaultAlgo.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case changes the installed provider order and exercises third-party registrations."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case changes the installed provider order and exercises third-party registrations.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/DefaultProvider.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case checks named platform providers and provider inspection."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case checks named platform providers and provider inspection.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/DrbgParametersSpec.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case exercises the deferred DRBG parameter types and API."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case exercises the deferred DRBG parameter types and API.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/EnoughSeedTest.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The seed-length case also requires SHA1PRNG and selection among three DRBG mechanisms."
+      "reason": "plain GPL-2.0 without the Classpath exception; The seed-length case also requires SHA1PRNG and selection among three DRBG mechanisms.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/GetAlgorithm.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The draft covers the supported names and subclasses. The upstream case also covers SHA1PRNG and platform algorithms."
+      "reason": "plain GPL-2.0 without the Classpath exception; The draft covers the supported names and subclasses. The upstream case also covers SHA1PRNG and platform algorithms.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/GetInstanceTest.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case requires the named-provider, provider-object and parameterized factories."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case requires the named-provider, provider-object and parameterized factories.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/MacNativePRNGSetSeed.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case is tied to macOS NativePRNG and its EGD process-property behavior."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case is tied to macOS NativePRNG and its EGD process-property behavior.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/MultiThreadTest.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream multithreaded case exercises multiple provider algorithms beyond the initial scope."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream multithreaded case exercises multiple provider algorithms beyond the initial scope.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/NextBytesNull.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The draft covers R26 empty-slice behavior. The upstream case expects null-reference exceptions and a custom SPI provider."
+      "reason": "plain GPL-2.0 without the Classpath exception; The draft covers R26 empty-slice behavior. The upstream case expects null-reference exceptions and a custom SPI provider.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/NoSync.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case checks OpenJDK provider synchronization policy and property-selected mechanisms."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case checks OpenJDK provider synchronization policy and property-selected mechanisms.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/Serialize.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; Provider-specific serialized random state is deferred."
+      "reason": "plain GPL-2.0 without the Classpath exception; Provider-specific serialized random state is deferred.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/SerializedSeedTest.java": {
       "phase": "2",
-      "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case expects compatibility with serialized provider state."
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case expects compatibility with serialized provider state.",
+      "status": "deferred"
     },
     "java/security/SecureRandom/ThreadSafe.java": {
       "phase": "2",
+      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case inspects custom SPI thread-safety declarations and provider dispatch.",
+      "status": "deferred"
+    },
+    "java/security/Signature/ByteBuffers.java": {
+      "phase": "2",
       "status": "deferred",
-      "reason": "plain GPL-2.0 without the Classpath exception; The upstream case inspects custom SPI thread-safety declarations and provider dispatch."
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/NONEwithRSA.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/NoProvider.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/Offsets.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/ResetAfterException.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/Signature/SignWithOutputBuffer.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/SignatureGetAlgorithm.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/SignatureGetInstance.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/SignatureLength.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/Signature/TestCloneable.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/Signature/TestDisabledAlgorithms.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/TestInitSignWithMyOwnRandom.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/Signature/VerifyRangeCheckOverflow.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
+    },
+    "java/security/SignedObject/Chain.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/SignedObject/Copy.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "exercises Java serialization (excluded by scope, jdk-port.md)"
+    },
+    "java/security/SignedObject/Correctness.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "exercises Java serialization (excluded by scope, jdk-port.md)"
+    },
+    "java/security/UnresolvedPermission/AccessorMethods.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/UnresolvedPermission/Debug.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/UnresolvedPermission/Equals.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/cert/CertPath/Serialize.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "exercises Java serialization (excluded by scope, jdk-port.md)"
+    },
+    "java/security/cert/CertPathBuilder/GetInstance.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs the SecurityManager or the policy/permission APIs (excluded by scope, jdk-port.md)"
+    },
+    "java/security/cert/CertPathBuilder/NoExtensions.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathBuilder/akiExt/AKISerialNumber.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathBuilder/selfIssued/DisableRevocation.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathBuilder/selfIssued/KeyUsageMatters.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathBuilder/selfIssued/StatusLoopDependency.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathBuilder/targetConstraints/BuildEEBasicConstraints.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathBuilder/targetConstraints/BuildOddSel.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathBuilder/zeroLengthPath/ZeroLengthPath.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/OCSP/AIACheck.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/OCSP/FailoverToCRL.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/OCSP/GetAndPostTests.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/OCSP/OCSPTimeout.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/crlDP/CheckAllCRLs.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/indirectCRL/CircularCRLOneLevel.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/indirectCRL/CircularCRLOneLevelRevoked.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/indirectCRL/CircularCRLTwoLevel.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/indirectCRL/CircularCRLTwoLevelRevoked.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/nameConstraints/NameConstraintsWithRID.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/nameConstraints/NameConstraintsWithUnexpectedRID.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/nameConstraints/NameConstraintsWithoutRID.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/nameConstraintsRFC822/ValidateCertPath.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/targetConstraints/ValidateTargetConstraints.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/trustAnchor/ValWithAnchorByName.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertPathValidator/trustAnchor/ValidateNC.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertStore/NoLDAP.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertificateFactory/BadX509CertData.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertificateFactory/GenerateCertificatesEmptyCollection.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertificateFactory/ReturnStream.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/cert/CertificateFactory/SlowStream.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/cert/CertificateFactory/invalidEncodedCerts/DetectInvalidEncoding.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "needs a PKCS#11, MSCAPI or keychain provider that the build-time table has no counterpart for"
+    },
+    "java/security/cert/CertificateFactory/openssl/BadFooter.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/CertificateFactory/openssl/OpenSSLCert.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/cert/PolicyNode/GetPolicyQualifiers.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "java.security.cert (CertificateFactory, CertPath*, CertStore) has no Flint engine yet; deferred with the X.509 engine"
+    },
+    "java/security/spec/PKCS8EncodedKeySpec/Algorithm.java": {
+      "phase": "2",
+      "status": "deferred",
+      "reason": "plain-GPL test source (no Classpath exception): not copied (jdk-port.md licence rule); covered by original tests and the Temurin oracle goldens of the porter-generated facade"
     }
   },
   "module": "java-security",
