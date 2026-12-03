@@ -41,8 +41,18 @@ func (f *DeclFacts) fieldDecl(sym string) (*declType, *Node) {
 func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 	name := symName(sym)
 	if !own(owner, sym) {
-		if dt, m := f.fieldDecl(sym); dt != nil && m != nil && contains(m.Mods, "static") || dt != nil && m != nil &&
-			dt.javaIfc {
+		dt, m := f.fieldDecl(sym)
+		batchStatic := dt != nil && m != nil && (contains(m.Mods, "static") || dt.javaIfc)
+		if bridge, ok := f.calls.(interface {
+			Field(*Node, string) (*FieldFact, *Refusal)
+		}); ok && f.calls != nil {
+			// another type's field as the translator's environment spells it; what it can't, the IR may declare
+			fact, why := bridge.Field(owner, sym)
+			if why == nil || !batchStatic {
+				return fact, why
+			}
+		}
+		if batchStatic {
 			return f.otherStatic(dt, m, name)
 		}
 		if w := f.world(sym); w != nil && w.Status == StatusMapped && w.D != "" && contains(w.Mods, "static") {

@@ -91,7 +91,7 @@ type IRBodyResult struct {
 	IRDeclSame    bool     `json:"irDeclSame,omitempty"`
 	IRDeclAttrs   string   `json:"irDeclAttrs,omitempty"`
 	IRDeclAdapted []string `json:"irDeclAdapted,omitempty"`
-	declDone      bool
+	IRDeclDone    bool     `json:"irDeclDone,omitempty"` // lowered (or refused) with the IR's declaration facts
 	typeID        string
 	name          string
 	line          int
@@ -325,7 +325,7 @@ func (b *IRComparison) declared() (*ir.State, map[string]irMember) {
 // environment, records the outcome as irDecl, and under --ir-adopt adopts it where the translator refused.
 func (b *IRComparison) compareDecls(env *typeEnv, c *sibling, r *IRBodyResult, res *body.Result, refusal string,
 	adoptable bool, keep *[]string) *body.Result {
-	r.declDone = true
+	r.IRDeclDone = true
 	st, idx := b.declared()
 	member, ok := idx[c.element]
 	if !ok {
@@ -374,8 +374,12 @@ func (b *IRComparison) compareDecls(env *typeEnv, c *sibling, r *IRBodyResult, r
 	rules := BodyRules(method.Body)
 	attrs := strings.Join(ir.BodyAttrs(&owner, method, decls), " ")
 	var adapted []string
+	declared := map[string]bool{} // the row's rules the declaration passes gave: not the body's adaptation
+	for _, rule := range member.method.Rules {
+		declared[rule] = true
+	}
 	for _, rule := range method.Rules {
-		if strings.HasPrefix(rule, "R") {
+		if strings.HasPrefix(rule, "R") && !declared[rule] {
 			adapted = append(adapted, rule)
 		}
 	}
@@ -437,7 +441,7 @@ func (b *IRComparison) LowerWithDecls(st *ir.State) {
 		}
 	}
 	for _, r := range b.results {
-		r.declDone = true
+		r.IRDeclDone = true
 		member, ok := byElem[r.Element]
 		if !ok {
 			member, ok = byPlace[r.typeID+"\x00"+r.name+"\x00"+strconv.Itoa(r.line)]
@@ -667,7 +671,7 @@ func (b *IRComparison) Report(emitted map[string]*IRBodyResult) *IRBodiesReport 
 		if r.IR != "" {
 			rep.IRForms[r.IRSlice+": "+r.IRForm]++
 		}
-		if r.declDone {
+		if r.IRDeclDone {
 			if rep.IRDeclForms == nil {
 				rep.IRDeclForms, rep.Unblocked = map[string]int{}, map[string]map[string]int{}
 			}

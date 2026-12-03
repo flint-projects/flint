@@ -858,8 +858,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				// the body passes over the declared corpus, with the IR's invariants checked after each
 				start := time.Now()
 				_, err = ir.Default().Run(st, ir.Options{Passes: []string{ir.ConvertName, ir.OperatorsName,
-					ir.CallsName, ir.ControlName, ir.PendingName, ir.AttrsName}, Initial: []string{"jtree", "fir",
-					"world", "decls"}, Verify: true})
+					ir.CallsName, ir.NullsName, ir.ControlName, ir.OrderName, ir.PendingName, ir.AttrsName},
+					Initial: []string{"jtree", "fir",
+						"world", "decls"}, Verify: true})
 				if err != nil {
 					fmt.Fprintf(stderr, "ir-pipeline: %v\n", err)
 					return
