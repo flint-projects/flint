@@ -50525,7 +50525,6 @@
 "javax.net.ssl.SSLSessionContext#getSessionTimeout()":{"status":"ported","d":"flint.javax.net.ssl.sslsessioncontext.SSLSessionContext.getSessionTimeout","generated":"port-skeleton/1"},
 "javax.net.ssl.SSLSessionContext#setSessionCacheSize(int)":{"status":"ported","d":"flint.javax.net.ssl.sslsessioncontext.SSLSessionContext.setSessionCacheSize","generated":"port-skeleton/1"},
 "javax.net.ssl.SSLSessionContext#setSessionTimeout(int)":{"status":"ported","d":"flint.javax.net.ssl.sslsessioncontext.SSLSessionContext.setSessionTimeout","generated":"port-skeleton/1"},
-"javax.net.ssl.SSLSessionContext#getIds()":{"status":"ported","d":"flint.javax.net.ssl.sslsessioncontext.SSLSessionContext.getIds","generated":"port-skeleton/1"},
 "javax.net.ssl.StandardConstants":{"status":"ported","d":"flint.javax.net.ssl.standardconstants.StandardConstants","generated":"port-skeleton/1"},
 "javax.net.ssl.TrustManager":{"status":"ported","d":"flint.javax.net.ssl.trustmanager.TrustManager","generated":"port-skeleton/1"},
 "javax.net.ssl.TrustManagerFactorySpi":{"status":"ported","d":"flint.javax.net.ssl.trustmanagerfactoryspi.TrustManagerFactorySpi","generated":"port-skeleton/1"},
