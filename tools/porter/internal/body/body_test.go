@@ -46,6 +46,8 @@ func (fakeEnv) Type(text string) (JType, error) {
 		return TString, nil
 	case "Object":
 		return JType{Kind: Ref, Name: "java.lang.Object"}, nil
+	case "Sample":
+		return JType{Kind: Ref, Name: "p.Sample"}, nil
 	}
 	return JType{}, Refuse("unresolved type", "%s", text)
 }
@@ -56,11 +58,18 @@ func (fakeEnv) D(t JType) (string, error) {
 		return PrimD[t.Name], nil
 	case Str:
 		return "string", nil
+	case Ref:
+		if t.Name == "p.Sample" {
+			return "Sample", nil
+		}
 	}
 	return "", Refuse("type", "%s", t)
 }
 
 func (fakeEnv) Methods(typeID, name string, static bool) ([]*Callee, error) {
+	if typeID == "java.lang.Object" && name == "hashCode" && !static {
+		return []*Callee{{D: "hashCode", Returns: TInt, Attrs: All}}, nil
+	}
 	return nil, Refuse("unknown method", "%s", name)
 }
 
@@ -73,6 +82,16 @@ func (fakeEnv) Constructors(typeID string) ([]*Callee, error) {
 }
 
 func (fakeEnv) Import(module, name string) {}
+
+func (fakeEnv) Delegations(self bool) ([]*Callee, func([]string) ([]string, error), error) {
+	return nil, nil, Refuse("no constructor", "")
+}
+
+func (fakeEnv) ValueType(typeID string) bool { return false }
+
+func (fakeEnv) NullCheck() (string, string) {
+	return "flint.java.internal.nullcheck", "throwNullPointerException"
+}
 
 func sample(t *testing.T) *File {
 	t.Helper()
@@ -206,15 +225,15 @@ func TestInstanceStateIsTheReceiver(t *testing.T) {
 	}
 }
 
-func TestRefusals(t *testing.T) {
-	if _, err := translate(t, "divide", Member{Params: ints1("a", "b"), Returns: TInt, Static: true}); err == nil ||
-		!strings.Contains(err.Error(), "integer division by a variable") {
-		t.Fatalf("division by a variable: %v", err)
+func TestDivisionAndSaturatingCastsUseFlintsHelpers(t *testing.T) {
+	r, err := translate(t, "divide", Member{Params: ints1("a", "b"), Returns: TInt, Static: true})
+	if err != nil || strings.Join(r.Lines, "\n") != "return idiv(a, b);" || r.Attrs.Nothrow || !r.Attrs.Pure {
+		t.Fatalf("division by a variable: %v %v", r, err)
 	}
-	_, err := translate(t, "narrow", Member{Params: []Param{{Name: "d", D: "d", Type: TDouble}}, Returns: TInt,
+	r, err = translate(t, "narrow", Member{Params: []Param{{Name: "d", D: "d", Type: TDouble}}, Returns: TInt,
 		Static: true})
-	if err == nil || !strings.Contains(err.Error(), "floating to integral cast") {
-		t.Fatalf("saturating cast: %v", err)
+	if err != nil || strings.Join(r.Lines, "\n") != "return d2i(d);" || r.Attrs != All {
+		t.Fatalf("saturating cast: %v %v", r, err)
 	}
 }
 
@@ -303,7 +322,7 @@ func TestOracleValuesRoundTrip(t *testing.T) {
 		t.Errorf("java string: %s", j)
 	}
 	result := "true"
-	text, err := DReplay("p.Sample#f(int)", "Sample.f", "", []JType{TInt}, TBoolean,
+	text, err := DReplay("p.Sample#f(int)", ReplayTarget{Call: "Sample.f"}, []JType{TInt}, TBoolean,
 		[]Case{{Args: []Value{"1"}, Result: &result}, {Args: []Value{"2"}, Throws: "java.lang.IllegalStateException"}},
 		func(string) (string, error) { return "IllegalStateException", nil })
 	if err != nil {
@@ -325,5 +344,36 @@ func TestStringIsEmptyAndEqualsAreR26(t *testing.T) {
 	want := "int unused = 0;\nreturn (s.length == 0) || (s == \"x\");"
 	if got := strings.Join(r.Lines, "\n"); got != want || strings.Join(r.Adapted, " ") != "R26" {
 		t.Fatalf("got\n%s\nadapted %v", got, r.Adapted)
+	}
+}
+
+func TestReferenceCallsCheckNullFirst(t *testing.T) {
+	obj := JType{Kind: Ref, Name: "java.lang.Object"}
+	r, err := translate(t, "hash", Member{Params: []Param{{Name: "o", D: "o", Type: obj}, {Name: "k", D: "k",
+		Type: TInt}}, Returns: TInt, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "if (o is null)\n    throwNullPointerException();\nint n = o.hashCode();\nreturn n + k;"
+	if got := strings.Join(r.Lines, "\n"); got != want || r.Attrs.Nothrow || !r.Attrs.Pure {
+		t.Fatalf("got\n%s\nattrs %v", got, r.Attrs)
+	}
+	_, err = translate(t, "either", Member{Params: []Param{{Name: "b", D: "b", Type: TBoolean}, {Name: "o", D: "o",
+		Type: obj}}, Returns: TBoolean, Static: true})
+	if err == nil || !strings.Contains(err.Error(), "conditionally evaluated") {
+		t.Fatalf("a check moved out of &&: %v", err)
+	}
+}
+
+func TestEqualsBindsThePatternAndReadsTheOtherField(t *testing.T) {
+	r, err := translate(t, "equals", Member{Params: []Param{{Name: "obj", D: "other", Type: JType{Kind: Ref,
+		Name: "java.lang.Object"}}}, Returns: TBoolean})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "if (this is other)\n    return true;\nSample other_ = cast(Sample) other;\nif (other_ is null)\n" +
+		"    return false;\nreturn count == other_.count;"
+	if got := strings.Join(r.Lines, "\n"); got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
 }

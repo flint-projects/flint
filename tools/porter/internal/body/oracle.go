@@ -33,15 +33,23 @@ type Value = string
 
 // Case is one oracle case: the arguments and the result or the thrown exception's Java class.
 type Case struct {
+	Ctor   []Value `json:"ctor,omitempty"` // the receiver's constructor arguments, for a body that reads its object
 	Args   []Value `json:"args"`
 	Result *Value  `json:"result,omitempty"`
 	Throws string  `json:"throws,omitempty"`
+	// Observed are a constructor body's observer results, one per Golden.Observers entry: a value, or "!" and the
+	// thrown exception's Java class.
+	Observed []Value `json:"observed,omitempty"`
 }
 
 // Golden is one body's recorded behaviour.
 type Golden struct {
 	Source string `json:"source"` // sha256 of the Java body's text: a changed body records again
-	Cases  []Case `json:"cases"`
+	// Ctor is the constructor that makes the receiver of a body that reads its object; Observers are the
+	// zero-argument methods a constructor body's cases call on the new object.
+	Ctor      string   `json:"ctor,omitempty"`
+	Observers []string `json:"observers,omitempty"`
+	Cases     []Case   `json:"cases"`
 }
 
 // GoldenFile is api/port-oracle/<upstream>/<type>.json.
@@ -67,7 +75,15 @@ func (g *GoldenFile) Marshal() []byte {
 			b.WriteString(",")
 		}
 		body := g.Bodies[k]
-		fmt.Fprintf(&b, "\n%s:{\"source\":%s,\"cases\":[", q(k), q(body.Source))
+		fmt.Fprintf(&b, "\n%s:{\"source\":%s,", q(k), q(body.Source))
+		if body.Ctor != "" {
+			fmt.Fprintf(&b, "\"ctor\":%s,", q(body.Ctor))
+		}
+		if len(body.Observers) > 0 {
+			obs, _ := json.Marshal(body.Observers)
+			fmt.Fprintf(&b, "\"observers\":%s,", obs)
+		}
+		b.WriteString("\"cases\":[")
 		for j, c := range body.Cases {
 			if j > 0 {
 				b.WriteString(",")
@@ -82,8 +98,12 @@ func (g *GoldenFile) Marshal() []byte {
 }
 
 // SourceDigest is the golden's key for a Java body.
-func SourceDigest(ast *Node) string {
-	sum := sha256.Sum256([]byte(OracleVersion + "\n" + ast.Text()))
+func SourceDigest(ast *Node, more ...string) string {
+	text := OracleVersion + "\n" + ast.Text()
+	if len(more) > 0 {
+		text += "\n" + strings.Join(more, "\n")
+	}
+	sum := sha256.Sum256([]byte(text))
 	return fmt.Sprintf("%x", sum[:])
 }
 
@@ -296,11 +316,16 @@ func JavaValue(v Value, t JType) string {
 type OracleBody struct {
 	Element string
 	Type    string // the declaring type's id
-	Name    string // the Java method name
+	Name    string // the Java method name ("<init>" for a constructor body)
 	Static  bool
 	Params  []JType
 	Returns JType
 	Inputs  [][]Value
+	// Ctor types the constructor that makes the receiver (Inputs then start with its arguments); nil calls an
+	// instance member on an object made without a constructor.
+	Ctor []JType
+	// Observers are the zero-argument methods a constructor body's cases call.
+	Observers []string
 }
 
 // JavaDriver is a single-file Java program (run with `java --add-opens ... Driver.java`) printing one line per case:
@@ -386,6 +411,39 @@ public class Driver {
         }
         System.out.println(body + "\t" + index + "\t" + out);
     }
+    static void make(int body, int index, Constructor<?> k, Object[] cargs, Method m, Object... args) {
+        String out;
+        try {
+            Object self = k.newInstance(cargs);
+            out = "R\t" + canon(m.invoke(self, args), m.getReturnType());
+        } catch (InvocationTargetException e) {
+            out = "E\t" + e.getCause().getClass().getName();
+        } catch (Throwable e) {
+            out = "X\t" + e;
+        }
+        System.out.println(body + "\t" + index + "\t" + out);
+    }
+    static void observe(int body, int index, Constructor<?> k, Method[] observers, Object... cargs) {
+        String out;
+        try {
+            Object self = k.newInstance(cargs);
+            StringBuilder b = new StringBuilder("R\tobs:");
+            for (int i = 0; i < observers.length; i++) {
+                if (i > 0) b.append('|');
+                try {
+                    b.append(canon(observers[i].invoke(self), observers[i].getReturnType()));
+                } catch (InvocationTargetException e) {
+                    b.append('!').append(e.getCause().getClass().getName());
+                }
+            }
+            out = b.toString();
+        } catch (InvocationTargetException e) {
+            out = "E\t" + e.getCause().getClass().getName();
+        } catch (Throwable e) {
+            out = "X\t" + e;
+        }
+        System.out.println(body + "\t" + index + "\t" + out);
+    }
     public static void main(String[] a) throws Exception {
 `)
 	for i := range bodies {
@@ -399,8 +457,40 @@ public class Driver {
 		}
 		fmt.Fprintf(&b, "    static void body%d() throws Exception {\n", i)
 		fmt.Fprintf(&b, "        Class<?> c = load(%q);\n", body.Type)
+		if body.Ctor != nil {
+			kc := make([]string, len(body.Ctor))
+			for j, p := range body.Ctor {
+				kc[j] = JavaClassLiteral(p)
+			}
+			fmt.Fprintf(&b, "        Constructor<?> k = c.getDeclaredConstructor(%s);\n", strings.Join(kc, ", "))
+			b.WriteString("        k.setAccessible(true);\n")
+		}
+		if body.Name == "<init>" {
+			b.WriteString("        Method[] obs = new Method[] {")
+			for j, o := range body.Observers {
+				if j > 0 {
+					b.WriteString(", ")
+				}
+				fmt.Fprintf(&b, "c.getDeclaredMethod(%q)", o)
+			}
+			b.WriteString("};\n        for (Method o : obs) o.setAccessible(true);\n")
+			for k, in := range body.Inputs {
+				fmt.Fprintf(&b, "        observe(%d, %d, k, obs%s);\n", i, k, prefixed(javaArgs(in, body.Ctor)))
+			}
+			b.WriteString("    }\n")
+			continue
+		}
 		fmt.Fprintf(&b, "        Method m = c.getDeclaredMethod(%q%s);\n", body.Name, prefixed(classes))
 		b.WriteString("        m.setAccessible(true);\n")
+		if body.Ctor != nil {
+			n := len(body.Ctor)
+			for k, in := range body.Inputs {
+				fmt.Fprintf(&b, "        make(%d, %d, k, new Object[] {%s}, m%s);\n", i, k,
+					strings.Join(javaArgs(in[:n], body.Ctor), ", "), prefixed(javaArgs(in[n:], body.Params)))
+			}
+			b.WriteString("    }\n")
+			continue
+		}
 		if body.Static {
 			b.WriteString("        Object self = null;\n")
 		} else {
@@ -420,6 +510,17 @@ public class Driver {
 	}
 	b.WriteString("}\n")
 	return b.String()
+}
+
+func javaArgs(in []Value, types []JType) []string {
+	out := make([]string, len(in))
+	for j, v := range in {
+		out[j] = JavaValue(v, types[j])
+		if v == "null" {
+			out[j] = "(" + javaTypeName(types[j]) + ") null"
+		}
+	}
+	return out
 }
 
 func javaTypeName(t JType) string {
@@ -520,18 +621,88 @@ func floatExact(v float64, isFloat bool) string {
 // exception class to the D class to expect (and records its import); an unmapped class refuses the body.
 // setup, when not empty, makes the unittest @system and runs before the cases (an instance made without a
 // constructor).
-func DReplay(element, call, setup string, params []JType, returns JType, cases []Case,
+// ReplayTarget says how a replay reaches the body. Call is the callee ("C.m", "self.C.m", or the member name when
+// New constructs a receiver per case from Case.Ctor typed by CtorParams). A constructor body's replay sets New and
+// Observers (D member names, typed by ObserverTypes) and leaves Call empty.
+type ReplayTarget struct {
+	Call, New, Setup string
+	CtorParams       []JType
+	Observers        []string
+	ObserverTypes    []JType
+}
+
+func dArgs(in []Value, types []JType) ([]string, error) {
+	out := make([]string, len(in))
+	for i, v := range in {
+		d, err := DValue(v, types[i])
+		if err != nil {
+			return nil, err
+		}
+		out[i] = d
+	}
+	return out, nil
+}
+
+// expect writes the assertion that a call yields a canonical value.
+func expect(b *strings.Builder, indent, invoke, r string, returns JType,
+	exception func(string) (string, error)) error {
+	switch {
+	case strings.HasPrefix(r, "!"):
+		d, err := exception(r[1:])
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(b, "%sassert(typeid(collectException(%s)) is typeid(%s));\n", indent, invoke, d)
+	case returns.Kind == Void:
+		fmt.Fprintf(b, "%s%s;\n", indent, invoke)
+	case r == "null":
+		fmt.Fprintf(b, "%sassert(%s is null);\n", indent, invoke)
+	case returns.Kind == Ref:
+		return fmt.Errorf("a non-null %s result", returns)
+	case returns.Floating():
+		d, err := DValue(r, returns)
+		if err != nil {
+			return err
+		}
+		if strings.HasSuffix(d, ".nan") {
+			fmt.Fprintf(b, "%sassert(isNaN(%s));\n", indent, invoke)
+		} else {
+			fmt.Fprintf(b, "%sassert(isIdentical(%s, %s));\n", indent, invoke, d)
+		}
+	case returns.Bool() && r == "true":
+		fmt.Fprintf(b, "%sassert(%s);\n", indent, invoke)
+	case returns.Bool() && r == "false":
+		fmt.Fprintf(b, "%sassert(!%s);\n", indent, invoke)
+	default:
+		d, err := DValue(r, returns)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(b, "%sassert(%s == %s);\n", indent, invoke, d)
+	}
+	return nil
+}
+
+// DReplay is one body's unittest: each case calls the D member and compares with the golden. exception maps a Java
+// exception class to the D class to expect (and records its import); an unmapped class refuses the body.
+func DReplay(element string, target ReplayTarget, params []JType, returns JType, cases []Case,
 	exception func(string) (string, error)) (string, error) {
 	var b strings.Builder
 	attr := ""
-	if setup != "" {
+	if target.Setup != "" {
 		attr = "@system "
 	}
 	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", stringD("port:oracle "+element), attr)
 	needsFloat := returns.Floating()
 	thrown := false
+	for _, t := range target.ObserverTypes {
+		needsFloat = needsFloat || t.Floating()
+	}
 	for _, c := range cases {
 		thrown = thrown || c.Throws != ""
+		for _, o := range c.Observed {
+			thrown = thrown || strings.HasPrefix(o, "!")
+		}
 	}
 	if needsFloat {
 		b.WriteString("    import std.math : isIdentical, isNaN;\n\n")
@@ -539,17 +710,44 @@ func DReplay(element, call, setup string, params []JType, returns JType, cases [
 	if thrown {
 		b.WriteString("    import std.exception : collectException;\n\n")
 	}
-	b.WriteString(setup)
+	b.WriteString(target.Setup)
 	for _, c := range cases {
-		args := make([]string, len(c.Args))
-		for i, v := range c.Args {
-			d, err := DValue(v, params[i])
+		args, err := dArgs(c.Args, params)
+		if err != nil {
+			return "", err
+		}
+		var invoke string
+		switch {
+		case target.New != "" && target.Call == "": // a constructor body
+			invoke = "new " + target.New + "(" + strings.Join(args, ", ") + ")"
+		case target.New != "":
+			cargs, err := dArgs(c.Ctor, target.CtorParams)
 			if err != nil {
 				return "", err
 			}
-			args[i] = d
+			invoke = "new " + target.New + "(" + strings.Join(cargs, ", ") + ")." + target.Call + "(" +
+				strings.Join(args, ", ") + ")"
+		default:
+			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
 		}
-		invoke := call + "(" + strings.Join(args, ", ") + ")"
+		if target.New != "" && target.Call == "" && c.Throws == "" {
+			if len(c.Observed) != len(target.Observers) {
+				return "", fmt.Errorf("observations do not match the observers")
+			}
+			if len(c.Observed) == 0 {
+				fmt.Fprintf(&b, "    %s;\n", invoke)
+				continue
+			}
+			fmt.Fprintf(&b, "    {\n        auto made = %s;\n", invoke)
+			for i, o := range c.Observed {
+				if err := expect(&b, "        ", "made."+target.Observers[i]+"()", o, target.ObserverTypes[i],
+					exception); err != nil {
+					return "", err
+				}
+			}
+			b.WriteString("    }\n")
+			continue
+		}
 		if c.Throws != "" {
 			d, err := exception(c.Throws)
 			if err != nil {
@@ -561,34 +759,8 @@ func DReplay(element, call, setup string, params []JType, returns JType, cases [
 		if c.Result == nil {
 			return "", fmt.Errorf("a case with neither result nor exception")
 		}
-		r := *c.Result
-		switch {
-		case returns.Kind == Void:
-			fmt.Fprintf(&b, "    %s;\n", invoke)
-		case r == "null":
-			fmt.Fprintf(&b, "    assert(%s is null);\n", invoke)
-		case returns.Kind == Ref:
-			return "", fmt.Errorf("a non-null %s result", returns)
-		case returns.Floating():
-			d, err := DValue(r, returns)
-			if err != nil {
-				return "", err
-			}
-			if strings.HasSuffix(d, ".nan") {
-				fmt.Fprintf(&b, "    assert(isNaN(%s));\n", invoke)
-			} else {
-				fmt.Fprintf(&b, "    assert(isIdentical(%s, %s));\n", invoke, d)
-			}
-		case returns.Bool() && r == "true":
-			fmt.Fprintf(&b, "    assert(%s);\n", invoke)
-		case returns.Bool() && r == "false":
-			fmt.Fprintf(&b, "    assert(!%s);\n", invoke)
-		default:
-			d, err := DValue(r, returns)
-			if err != nil {
-				return "", err
-			}
-			fmt.Fprintf(&b, "    assert(%s == %s);\n", invoke, d)
+		if err := expect(&b, "    ", invoke, *c.Result, returns, exception); err != nil {
+			return "", err
 		}
 	}
 	b.WriteString("}")

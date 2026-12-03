@@ -121,6 +121,8 @@ func (t *translator) expr(n *Node) expr {
 		return t.cast(n)
 	case "method_invocation":
 		return t.call(n)
+	case "instanceof_expression":
+		return t.instanceOf(n)
 	case "update_expression":
 		refuse("++/-- inside an expression", "")
 	case "assignment_expression":
@@ -177,6 +179,9 @@ func (t *translator) fieldAccess(n *Node) expr {
 			if e.t.Kind == Array && field.Text() == "length" {
 				t.adapted["R26"] = true // a null array's length is 0 in D, NullPointerException in Java
 				return expr{text: "cast(int) " + paren(e) + ".length", t: TInt}
+			}
+			if e.t.Kind == Ref && e.t.Name == t.member.This {
+				return t.otherField(e, field.Text())
 			}
 			refuse("field of a reference", "%s.%s", object.Text(), field.Text())
 		}
@@ -278,7 +283,10 @@ func (t *translator) binary(n *Node) expr {
 	switch op {
 	case "&&", "||":
 		t.use(B5)
-		l, r := t.expr(n.Field("left")), t.expr(n.Field("right"))
+		l := t.expr(n.Field("left"))
+		t.cond++
+		r := t.expr(n.Field("right"))
+		t.cond--
 		if !l.t.Bool() || !r.t.Bool() {
 			refuse("logical operator", "on %s and %s", l.t, r.t)
 		}
@@ -321,7 +329,13 @@ func (t *translator) arithmetic(op string, l, r expr) expr {
 	result := Promote(l.t, r.t)
 	if (op == "/" || op == "%") && result.Integral() {
 		if r.konst == nil || *r.konst == 0 || *r.konst == -1 {
-			refuse("integer division by a variable", "B20 needs Flint's helper")
+			// B20: Java throws ArithmeticException on zero and wraps MIN / -1; D traps on both
+			t.use(B20)
+			name := map[string]string{"int/": "idiv", "int%": "irem", "long/": "ldiv", "long%": "lrem"}[result.Name+op]
+			t.env.Import(helperDivision, name)
+			t.attrs.Nothrow, t.attrs.NoGC = false, false
+			t.stmt.effects = true
+			return expr{text: name + "(" + l.text + ", " + r.text + ")", t: result, atom: true}
 		}
 	}
 	return expr{text: paren(l) + " " + op + " " + paren(r), t: result}
@@ -404,6 +418,10 @@ func (t *translator) unary(n *Node) expr {
 		if !e.t.Bool() {
 			refuse("!", "on %s", e.t)
 		}
+		inner := strings.TrimSuffix(strings.TrimPrefix(e.text, "("), ")")
+		if strings.HasSuffix(inner, " !is null") && !strings.ContainsAny(strings.TrimSuffix(inner, " !is null"), " ") {
+			return expr{text: strings.TrimSuffix(inner, " !is null") + " is null", t: TBoolean}
+		}
 		return expr{text: "!" + paren(e), t: TBoolean}
 	case "-", "+":
 		t.use(B4)
@@ -440,7 +458,9 @@ func (t *translator) ternary(n *Node) expr {
 	if !c.t.Bool() {
 		refuse("condition", "not boolean")
 	}
+	t.cond++
 	a, b := t.expr(n.Field("consequence")), t.expr(n.Field("alternative"))
+	t.cond--
 	var result JType
 	switch {
 	case a.t.Is(b.t):
@@ -498,7 +518,17 @@ func (t *translator) cast(n *Node) expr {
 		refuse("cast", "%s to %s", e.t, target)
 	}
 	if e.t.Floating() && target.Integral() {
-		refuse("floating to integral cast", "B14 needs Java's saturation")
+		// JLS 5.1.3: to int or long through Flint's saturating helper, then an ordinary narrowing
+		wide := "d2i"
+		if target.Name == "long" {
+			wide = "d2l"
+		}
+		t.env.Import(helperPrimitives, wide)
+		text := wide + "(" + e.text + ")"
+		if target.Name != "int" && target.Name != "long" {
+			text = "cast(" + PrimD[target.Name] + ") " + text
+		}
+		return expr{text: text, t: target, atom: target.Name == "int" || target.Name == "long"}
 	}
 	var k *int64
 	if e.konst != nil && target.Integral() {
@@ -563,6 +593,7 @@ func (t *translator) fieldWrite(v *Var) expr {
 
 func (t *translator) assignment(n *Node) expr {
 	t.use(B9)
+	defer func() { t.stmt.effects = true }()
 	op := n.Field("operator").K
 	left := t.target(n.Field("left"))
 	if op == "=" {
@@ -578,7 +609,15 @@ func (t *translator) assignment(n *Node) expr {
 		}
 		fallthrough
 	case "-", "*", "/", "%":
-		t.arithmetic(binop, left, r)
+		e := t.arithmetic(binop, left, r)
+		if (binop == "/" || binop == "%") && e.atom && strings.HasSuffix(e.text, ")") {
+			// B20's helper: x op= y is x = (T) (x op y)
+			value := e.text
+			if !e.t.Is(left.t) {
+				value = "cast(" + PrimD[left.t.Name] + ") " + value
+			}
+			return expr{text: left.text + " = " + value, t: left.t}
+		}
 	case "&", "|", "^":
 		t.use(B17)
 		if left.t.Bool() && r.t.Bool() {
@@ -599,13 +638,25 @@ func (t *translator) assignment(n *Node) expr {
 		refuse("compound "+op, "on %s", left.t)
 	}
 	if left.t.Integral() && r.t.Floating() {
-		refuse("compound "+op, "floating into integral needs Java's saturation")
+		// JLS 15.26.2: x op= f is x = (T) (x op f), the cast saturating (B14)
+		t.use(B14)
+		wide := "d2i"
+		if left.t.Name == "long" {
+			wide = "d2l"
+		}
+		t.env.Import(helperPrimitives, wide)
+		value := wide + "(" + paren(left) + " " + binop + " " + paren(r) + ")"
+		if left.t.Name != "int" && left.t.Name != "long" {
+			value = "cast(" + PrimD[left.t.Name] + ") " + value
+		}
+		return expr{text: left.text + " = " + value, t: left.t}
 	}
 	return expr{text: left.text + " " + op + " " + paren(r), t: left.t}
 }
 
 func (t *translator) update(n *Node) expr {
 	t.use(B9)
+	defer func() { t.stmt.effects = true }()
 	var op string
 	var operand *Node
 	prefix := false
@@ -665,7 +716,7 @@ func (t *translator) call(n *Node) expr {
 			if e, ok := t.stringCall(object, name, n); ok {
 				return e
 			}
-			refuse("instance call on a reference", "%s.%s", object.Text(), name)
+			return t.referenceCall(object, name, n)
 		}
 		typeID, ok := t.env.TypeName(dotted(object))
 		if !ok {
@@ -675,6 +726,8 @@ func (t *translator) call(n *Node) expr {
 			refuse("Objects.requireNonNull as an expression", "")
 		}
 		callees, err = t.env.Methods(typeID, name, true)
+	case object.K == "method_invocation":
+		return t.chainedCall(object, name, n)
 	default:
 		refuse("call on "+object.K, "")
 	}
@@ -698,7 +751,60 @@ func (t *translator) call(n *Node) expr {
 	for i, a := range args {
 		texts[i] = t.coerce(a, c.Params[i], "argument")
 	}
+	t.stmt.effects = true
 	return expr{text: c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
+}
+
+// referenceCall is B22: a call through a class reference held in a local, a parameter or a field of the class.
+// Java evaluates the receiver and the arguments, then throws NullPointerException for a null receiver (R8). The
+// check goes in front of the statement, so it must not move past anything with an effect: the statement must
+// evaluate its expressions once, nothing with an effect may come before the call (its arguments included), and the
+// call may not sit in a conditionally evaluated operand.
+func (t *translator) referenceCall(object *Node, name string, n *Node) expr {
+	recv := t.expr(object)
+	switch recv.t.Kind {
+	case Ref:
+	case Array:
+		refuse("array method", "%s", name)
+	default:
+		refuse("instance call on a reference", "%s.%s of %s", object.Text(), name, recv.t)
+	}
+	callees, err := t.env.Methods(recv.t.Name, name, false)
+	must(err)
+	before := t.stmt.effects
+	args := t.args(n)
+	c := t.choose(name, callees, args)
+	if c.Unmapped != "" {
+		refuse("unmapped callee", "%s", c.Unmapped)
+	}
+	value := t.env.ValueType(recv.t.Name)
+	if !value {
+		switch {
+		case !t.stmt.hoist:
+			refuse("null check", "%s.%s in a statement whose check can't go first", object.Text(), name)
+		case t.cond > 0:
+			refuse("null check", "%s.%s in a conditionally evaluated operand", object.Text(), name)
+		case before || t.stmt.effects:
+			refuse("null check", "%s.%s after an effect in its statement", object.Text(), name)
+		}
+		t.stmt.pre = append(t.stmt.pre, "?"+recv.text)
+		t.attrs.Nothrow, t.attrs.NoGC = false, false
+	}
+	t.use(B22)
+	t.attrs = t.attrs.Meet(c.Attrs)
+	texts := make([]string, len(args))
+	for i, a := range args {
+		texts[i] = t.coerce(a, c.Params[i], "argument")
+	}
+	t.stmt.effects = true
+	return expr{text: paren(recv) + "." + c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
+}
+
+// nullThrow is the call that throws R8's NullPointerException, with its import.
+func (t *translator) nullThrow() string {
+	module, name := t.env.NullCheck()
+	t.env.Import(module, name)
+	return name + "()"
 }
 
 // invocable reports whether an argument converts to a parameter by method invocation conversion, without boxing.
@@ -793,6 +899,7 @@ func (t *translator) newObject(n *Node) expr {
 	for i, a := range args {
 		texts[i] = t.coerce(a, c.Params[i], "argument")
 	}
+	t.stmt.effects = true
 	return expr{text: "new " + c.D + "(" + strings.Join(texts, ", ") + ")", t: JType{Kind: Ref, Name: typeID}}
 }
 
@@ -817,6 +924,11 @@ func (t *translator) stringCall(object *Node, name string, n *Node) (expr, bool)
 	}
 	args := t.args(n)
 	switch {
+	case name == "length" && len(args) == 0:
+		t.use(B24)
+		t.adapted["R26"] = true
+		t.env.Import(helperUTF16, "utf16Length")
+		return expr{text: "utf16Length(" + recv.text + ")", t: TInt, atom: true}, true
 	case name == "isEmpty" && len(args) == 0:
 		t.use(B21)
 		t.adapted["R26"] = true
@@ -827,4 +939,112 @@ func (t *translator) stringCall(object *Node, name string, n *Node) (expr, bool)
 		return expr{text: paren(recv) + " == " + paren(args[0]), t: TBoolean}, true
 	}
 	return expr{}, false
+}
+
+// The flint:java helper leaves translated bodies call.
+const (
+	helperPrimitives = "flint.java.internal.primitives"
+	helperDivision   = "flint.java.internal.division"
+	helperUTF16      = "flint.java.internal.utf16"
+)
+
+// instanceOf is B25: `x instanceof T` on a class reference variable is D's dynamic cast, `cast(T) x !is null`. A
+// pattern `x instanceof T t` declares t before the statement as `T t = cast(T) x;` (a cast has no effect, so it
+// can move there) and tests `t !is null`; t is null wherever Java leaves it unassigned.
+func (t *translator) instanceOf(n *Node) expr {
+	left, right := n.Field("left"), n.Field("right")
+	if n.Field("pattern") != nil || !t.variable(left) {
+		refuse("instanceof", "%s", n.Text())
+	}
+	x := t.expr(left)
+	if x.t.Kind != Ref {
+		refuse("instanceof", "of %s", x.t)
+	}
+	target, err := t.env.Type(right.Text())
+	must(err)
+	if target.Kind != Ref {
+		refuse("instanceof", "a %s", target)
+	}
+	d, err := t.env.D(target)
+	must(err)
+	t.use(B25)
+	if name := n.Field("name"); name != nil {
+		if !t.stmt.hoist {
+			refuse("instanceof pattern", "in a statement whose declaration can't go first")
+		}
+		l := t.declare(name.Text(), target)
+		t.stmt.pre = append(t.stmt.pre, d+" "+l.d+" = cast("+d+") "+x.text+";")
+		return expr{text: l.d + " !is null", t: TBoolean}
+	}
+	return expr{text: "(cast(" + d + ") " + x.text + ") !is null", t: TBoolean}
+}
+
+// otherField is B26: a field of another object of the class (`other.x` in equals), read through its D storage.
+// Java throws NullPointerException for a null object, so the B22 check goes before the statement unless the
+// variable is a pattern binding the statement already tested.
+func (t *translator) otherField(recv expr, name string) expr {
+	v, err := t.env.Field(name)
+	must(err)
+	if v.Static {
+		refuse("static field through a reference", "%s", name)
+	}
+	t.use(B26)
+	if !t.nonNull[recv.text] {
+		switch {
+		case !t.stmt.hoist:
+			refuse("null check", "%s.%s in a statement whose check can't go first", recv.text, name)
+		case t.cond > 0:
+			refuse("null check", "%s.%s in a conditionally evaluated operand", recv.text, name)
+		case t.stmt.effects:
+			refuse("null check", "%s.%s after an effect in its statement", recv.text, name)
+		}
+		t.stmt.pre = append(t.stmt.pre, "?"+recv.text)
+		t.attrs.Nothrow, t.attrs.NoGC = false, false
+	}
+	if v.Member != "" {
+		t.refs[v.Member] = true
+	}
+	return expr{text: recv.text + "." + v.D, t: v.Type, atom: true}
+}
+
+// chainedCall is B29: `a.b().c(...)`. Java evaluates a.b(), then c's arguments, then throws NullPointerException
+// for a null result. The receiver call moves in front of the statement into a local (it is the statement's first
+// effect, so nothing is reordered), with B22's check after it; c's arguments must have no effect.
+func (t *translator) chainedCall(object *Node, name string, n *Node) expr {
+	if !t.stmt.hoist || t.cond > 0 || t.stmt.effects {
+		refuse("chained call", "%s() where its receiver can't move first", name)
+	}
+	inner := t.expr(object)
+	if inner.t.Kind != Ref {
+		refuse("chained call", "on %s", inner.t)
+	}
+	callees, err := t.env.Methods(inner.t.Name, name, false)
+	must(err)
+	t.chained++
+	local := "receiver" + strconv.Itoa(t.chained)
+	for t.visibleD(local) {
+		local += "_"
+	}
+	t.stmt.pre = append(t.stmt.pre, "auto "+local+" = "+inner.text+";")
+	t.stmt.effects = false
+	args := t.args(n)
+	if t.stmt.effects {
+		refuse("chained call", "%s() with arguments that have an effect", name)
+	}
+	c := t.choose(name, callees, args)
+	if c.Unmapped != "" {
+		refuse("unmapped callee", "%s", c.Unmapped)
+	}
+	if !t.env.ValueType(inner.t.Name) {
+		t.stmt.pre = append(t.stmt.pre, "?"+local)
+		t.attrs.Nothrow, t.attrs.NoGC = false, false
+	}
+	t.use(B29)
+	t.attrs = t.attrs.Meet(c.Attrs)
+	texts := make([]string, len(args))
+	for i, a := range args {
+		texts[i] = t.coerce(a, c.Params[i], "argument")
+	}
+	t.stmt.effects = true
+	return expr{text: local + "." + c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
 }
