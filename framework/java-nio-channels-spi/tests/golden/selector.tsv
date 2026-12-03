@@ -1,0 +1,46 @@
+open	true
+validOps	1 4
+blocking	true true
+register blocking	!IllegalBlockingModeException: null
+configure	true false
+register bad ops	!IllegalArgumentException: null
+registered before	false null
+registered	true true attached
+key	true true true 1
+keys	2 0
+keys add	!UnsupportedOperationException: null
+selectNow empty	0
+select timeout	0
+select negative	!IllegalArgumentException: Negative timeout
+wakeup then select	0
+write	5
+select ready	1
+selected	1 true 1 true false
+select again	0
+interest or	0 4
+select writable	1 4 true 1
+interest and	4 0
+bad interest	!IllegalArgumentException: null
+read	5 hello
+read empty	0
+selected remove	true 1
+attach	attached other
+register again	true again
+block registered	!IllegalBlockingModeException: null
+cancel	false true
+cancelled interest	!CancelledKeyException: null
+cancelled ready	!CancelledKeyException: null
+after select	0 1 false null
+block unregistered	true
+close sink	false
+eof select	1 true
+read eof	-1
+register closed	!ClosedChannelException: null
+close selector	false false false
+closed select	!ClosedSelectorException: null
+closed keys	!ClosedSelectorException: null
+closed wakeup	true
+register closed selector	!ClosedSelectorException: null
+close source	false
+read closed	!ClosedChannelException: null
+configure closed	!ClosedChannelException: null

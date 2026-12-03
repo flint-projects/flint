@@ -1602,12 +1602,27 @@
   "java-nio-channels-spi": {
    "directory": "framework/java-nio-channels-spi",
    "module": "flint.java.nio.channels.spi.abstractinterruptiblechannel",
+   "also": [
+    "flint.java.nio.channels.pipe",
+    "flint.java.nio.channels.selectablechannel",
+    "flint.java.nio.channels.selectionkey",
+    "flint.java.nio.channels.selector",
+    "flint.java.nio.channels.spi.abstractselectablechannel",
+    "flint.java.nio.channels.spi.abstractselectionkey",
+    "flint.java.nio.channels.spi.abstractselector",
+    "flint.java.nio.channels.spi.internal.pollselector",
+    "flint.java.nio.channels.spi.selectorprovider"
+   ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
+    "conc",
+    "engine-reactor",
     "java",
-    "java-nio-channels"
+    "java-nio-buffers",
+    "java-nio-channels",
+    "os"
    ],
    "bench": {
     "fixture": "framework/java-nio-channels-spi/bench",
@@ -1615,7 +1630,15 @@
     "edit_source": "framework/java-nio-channels-spi/source/flint/java/nio/channels/spi/abstractinterruptiblechannel.d"
    },
    "java_types": [
-    "java.nio.channels.spi.AbstractInterruptibleChannel"
+    "java.nio.channels.Pipe",
+    "java.nio.channels.SelectableChannel",
+    "java.nio.channels.SelectionKey",
+    "java.nio.channels.Selector",
+    "java.nio.channels.spi.AbstractInterruptibleChannel",
+    "java.nio.channels.spi.AbstractSelectableChannel",
+    "java.nio.channels.spi.AbstractSelectionKey",
+    "java.nio.channels.spi.AbstractSelector",
+    "java.nio.channels.spi.SelectorProvider"
    ],
    "provisional": [
     "dmd_cold_seconds",
