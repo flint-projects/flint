@@ -111,6 +111,9 @@ public final class Collector implements TaskListener {
         if (cu == null || te == null || finished.containsKey(cu)) {
             return;
         }
+        if (names != null && names.apply(cu.getSourceFile()) == null) {
+            return; // a source javac read from the source path, not one the driver was given
+        }
         Unit u = unit(cu);
         if (u.module == null) {
             var m = task.getElements().getModuleOf(te);

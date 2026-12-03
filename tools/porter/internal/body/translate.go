@@ -30,6 +30,8 @@ type Member struct {
 	Assume bool
 	// Check, when set, observes the type decisions (it never changes the translation).
 	Check Checker
+	// Types, when set, is javac's typed tree of the body (B34).
+	Types Typed
 }
 
 // Result is a translated body.

@@ -824,11 +824,18 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 				}
 			}
 			var check body.Checker
-			if ctx.u.Jtree != nil && round == 0 {
-				check = ctx.u.Jtree.Checker(path, c.element, ctx.typeID, c.line(), c.name(), ast)
+			var types body.Typed
+			if ctx.u.Jtree != nil {
+				if jc := ctx.u.Jtree.Body(path, c.element, ctx.typeID, c.line(), c.name(), ast); jc != nil {
+					check = jc
+					if ctx.u.Jtree.Typed {
+						types = jc.Types()
+					}
+				}
 			}
 			res, err := body.Translate(env, ast, body.Member{Params: params, Returns: c.returns, Static: c.static,
-				Ctor: c.ctor, This: ctx.typeID, Synchronized: has(c.method.Modifiers, "synchronized"), Check: check})
+				Ctor: c.ctor, This: ctx.typeID, Synchronized: has(c.method.Modifiers, "synchronized"), Check: check,
+				Types: types})
 			if err == nil && c.ctor && ctx.throwable && !hasRule(res.Rules, body.B23) {
 				err = body.Refuse("Throwable constructor without this(...) or super(...)", "R8's file and line")
 			}

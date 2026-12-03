@@ -95,42 +95,144 @@ def jdk_jobs(rows, cache, scratch):
     return jobs
 
 
+PACKAGE_DECL = re.compile(r'^\s*package\s+([\w.]+)\s*;', re.M)
+
+
 def upstream_source_roots(cache):
-    """The main source roots (.../src/main/java) of every cached upstream other than the JDK."""
+    """The main source roots of every cached upstream other than the JDK: each directory of Java sources, less its
+    package's path (a Gradle or Maven src/main/java, or a source jar unpacked at the top)."""
     roots = []
+    seen = set()
     for entry in sorted(os.listdir(cache)):
         top = os.path.join(cache, entry)
         if not os.path.isdir(top) or entry.startswith(('openjdk', 'temurin', 'druntime', 'harmony', 'aot',
                                                        'platform', 'projects')) or entry.endswith('-tests'):
             continue
-        for dirpath, dirnames, _files in os.walk(top):
+        for dirpath, dirnames, files in os.walk(top):
             dirnames.sort()
             rel = os.path.relpath(dirpath, top)
-            if '/src/test' in '/' + rel or 'testFixtures' in rel or '/jmh' in '/' + rel:
+            if any(part in ('test', 'testFixtures', 'jmh', 'integrationTest', 'docs', 'samples', 'sample')
+                   for part in rel.split(os.sep)):
                 dirnames[:] = []
                 continue
-            if dirpath.endswith(os.path.join('src', 'main', 'java')):
-                roots.append(dirpath)
-                dirnames[:] = []
+            java = sorted(f for f in files if f.endswith('.java') and f not in ('module-info.java',))
+            if not java:
+                continue
+            with open(os.path.join(dirpath, java[0]), encoding='utf-8', errors='replace') as f:
+                m = PACKAGE_DECL.search(f.read(20000))
+            if not m:
+                continue  # the default package: examples and snippets
+            pkg_path = m.group(1).replace('.', os.sep)
+            if not dirpath.endswith(os.sep + pkg_path):
+                continue
+            root = dirpath[:len(dirpath) - len(pkg_path)].rstrip(os.sep)
+            if root not in seen:
+                seen.add(root)
+                roots.append(root)
     return roots
 
 
-def upstream_jobs(rows, cache, projects):
-    """One job per upstream project: its listed files, with every upstream's sources on the source path."""
+def merged_sources(cache, scratch, listed):
+    """Every upstream's main sources hard-linked into one tree, without module-info.java: a sample module's
+    module-info on the source path would put the whole compilation in module mode. A listed file wins over another
+    root's copy of its class, then the first root that declares one. Returns the tree and each linked file's
+    source."""
+    merged = os.path.join(scratch, 'sources')
     roots = upstream_source_roots(cache)
+    origin = {}
+
+    def link(src, root):
+        dst = os.path.join(merged, os.path.relpath(src, root))
+        if dst in origin:
+            return
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        try:
+            os.link(src, dst)
+        except OSError:
+            shutil.copyfile(src, dst)
+        origin[dst] = src
+
+    for src in sorted(listed):
+        root = max((r for r in roots if src.startswith(r + os.sep)), key=len, default=None)
+        if root:
+            link(src, root)
+    for root in roots:
+        for dirpath, dirnames, files in os.walk(root):
+            dirnames.sort()
+            for name in sorted(files):
+                if name.endswith('.java') and name not in ('module-info.java', 'package-info.java'):
+                    link(os.path.join(dirpath, name), root)
+    return merged, {src: dst for dst, src in origin.items()}
+
+
+def upstream_jobs(rows, cache, projects, scratch):
+    """One job per upstream project and source directory (a Java package): its listed files, with every upstream's
+    sources on the source path. javac abandons the rest of a task when its error recovery crashes (an AssertionError
+    in Attr after missing dependencies, which the API reports as a plain failure), so the tasks are small."""
     by_project = collections.OrderedDict()
     for project, tag, _package, _type, path in rows:
         if project == 'openjdk' or (projects and project not in projects):
             continue
-        by_project.setdefault(f'{project}-{tag}', set()).add(path)
+        by_project.setdefault(f'{project}-{tag}/{os.path.relpath(os.path.dirname(path), cache)}', set()).add(path)
+    merged, linked = merged_sources(cache, scratch, set().union(*by_project.values()) if by_project else set())
     jobs = []
     for name, paths in sorted(by_project.items()):
-        lines = [f'job {name}', 'opt -sourcepath', 'opt ' + os.pathsep.join(roots), 'opt --release', 'opt 21',
-                 'opt -parameters']
+        lines = [f'job {name}', 'opt -sourcepath', f'opt {merged}', 'opt --release', 'opt 21', 'opt -parameters']
         for path in sorted(paths):
-            lines.append(f'file {path} => {os.path.relpath(path, cache)}')
+            # a file another root shadows in the merged tree is compiled from its own path
+            lines.append(f'file {linked.get(path, path)} => {os.path.relpath(path, cache)}')
         jobs.append('\n'.join(lines))
     return jobs
+
+
+MISSING_PACKAGE = re.compile(r'package (\S+) does not exist')
+
+
+def coverage(jobs_file, out):
+    """Per job, the listed units attributed clean, with errors and not written, and the packages javac couldn't
+    find (a dependency the API cache doesn't hold)."""
+    jobs = collections.OrderedDict()
+    name = None
+    with open(jobs_file, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith('job '):
+                name = line[4:]
+                jobs[name] = []
+            elif line.startswith('file '):
+                rest = line[5:]
+                jobs[name].append(rest.split(' => ', 1)[1] if ' => ' in rest else rest)
+    report = {'jobs': {}, 'missingPackages': {}}
+    total = collections.Counter()
+    missing = collections.Counter()
+    for job, units in jobs.items():
+        c = collections.Counter(units=len(units))
+        for rel in units:
+            path = os.path.join(out, rel + '.jtree.json')
+            if not os.path.exists(path):
+                c['missing'] += 1
+                continue
+            with open(path, encoding='utf-8') as f:
+                unit = json.load(f)
+            if unit['errors'] == 0 and unit['errorTypes'] == 0 and not unit.get('incomplete'):
+                c['clean'] += 1
+            else:
+                c['errors'] += 1
+            for d in unit.get('diagnostics', []):
+                m = MISSING_PACKAGE.search(d['message'])
+                if m:
+                    missing[m.group(1)] += 1
+        for k in ('clean', 'errors', 'missing'):
+            c[k] += 0
+        report['jobs'][job] = dict(c)
+        total.update(c)
+    projects = collections.OrderedDict()
+    for job, c in report['jobs'].items():
+        projects.setdefault(job.split('/', 1)[0], collections.Counter()).update(c)
+    report['projects'] = {k: dict(v) for k, v in projects.items()}
+    report['total'] = dict(total)
+    report['missingPackages'] = dict(missing.most_common(60))
+    return report
 
 
 def build_plugin(jdk):
@@ -165,7 +267,7 @@ def main(argv=None):
         if not projects or 'openjdk' in projects:
             jobs += jdk_jobs(rows, cache, scratch)
         if not projects or projects - {'openjdk'}:
-            jobs += upstream_jobs(rows, cache, projects - {'openjdk'})
+            jobs += upstream_jobs(rows, cache, projects - {'openjdk'}, scratch)
         jobs_file = os.path.join(scratch, 'jobs.txt')
         with open(jobs_file, 'w', encoding='utf-8') as f:
             f.write('\n\n'.join(jobs) + '\n')
@@ -174,9 +276,18 @@ def main(argv=None):
                '--out', args.out, '--root', cache, '--threads', str(args.threads), '--summary', summary, jobs_file]
         status = subprocess.run(cmd).returncode
         if status == 0:
+            report = coverage(jobs_file, args.out)
             with open(summary, encoding='utf-8') as f:
                 s = json.load(f)
-            print(f"{s['written']} units written from {s['files']} files; {s['withErrors']} with errors")
+            s['coverage'] = report
+            with open(summary, 'w', encoding='utf-8') as f:
+                json.dump(s, f, indent=1, sort_keys=True)
+                f.write('\n')
+            for job, c in report['projects'].items():
+                print(f"{job}: {c['clean']} clean, {c['errors']} with errors, {c['missing']} not written "
+                      f"of {c['units']}")
+            t = report['total']
+            print(f"total: {t['clean']} clean, {t['errors']} with errors, {t['missing']} not written of {t['units']}")
         return status
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

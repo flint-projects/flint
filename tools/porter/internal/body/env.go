@@ -51,6 +51,8 @@ type Callee struct {
 	// Template, when set, is an engine binding's D call (B12, docs/spring/phase2/jdk-engines.md): `$N` stands for
 	// the N-th Java argument (from 1), and `$0` for the Java receiver, which is evaluated only when named.
 	Template string
+	// Typed marks a copy B34 made of the overload javac chose: its parameters take the argument types javac widens.
+	Typed bool
 	// Access, when set, is the static function that reaches a Java protected member from a same-package class that
 	// D's protected doesn't admit (R28): `Access(receiver, args)`, or `Access(args)` for a static member.
 	Access string
@@ -98,6 +100,35 @@ type Checker interface {
 	Expr(n *Node, t JType)
 	// Name is a simple or qualified name the translator read as a field (v) or, with v nil, a local or parameter.
 	Name(n *Node, v *Var)
+}
+
+// TypedCall is javac's resolution of a call, constructor or this(...)/super(...) (flint.jtree/1).
+type TypedCall struct {
+	Owner, Name string   // the declaring type and the method's name
+	Params      []string // the declaration's erased parameter types, as JType.String spells them
+	Static      bool
+	Interface   bool // declared in an interface
+	Dispatch    string
+	// ArgConv are the conversions javac applies to each argument (none for identity or reference widening).
+	ArgConv [][]string
+}
+
+// TypedNode is javac's view of an expression node: its erased static type, the symbol a name resolves to and a
+// cast's kind.
+type TypedNode struct {
+	Kind      string // the jtree kind: ident, select, call, new, cast
+	Type      string // the erased static type
+	SymKind   string // field, local_variable, class, ...
+	SymOwner  string // a field's declaring type
+	SymStatic bool
+	Cast      string // a cast's kind: upcast, downcast, identity, ...
+}
+
+// Typed answers type questions from javac's attributed tree (ADR-037 Phase A, B34). The translator consults it only
+// where the source alone leaves it without an answer, so a body it already translates never changes.
+type Typed interface {
+	Call(n *Node) *TypedCall
+	Node(n *Node) *TypedNode
 }
 
 // Refusal is a body the translator does not translate: the form it lacks a rule for.

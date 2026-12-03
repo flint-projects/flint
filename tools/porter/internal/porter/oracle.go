@@ -1147,6 +1147,9 @@ void main() @system
 		return fail("the runner does not build: " + FirstError(stderr.String()))
 	}
 	run := exec.Command(filepath.Join(dir, "runner"))
+	// replays that create files (FileWriter(String), B34) create them in the scratch directory, as Temurin's
+	// driver does, never in the checkout
+	run.Dir = dir
 	var stdout bytes.Buffer
 	run.Stdout, run.Stderr = &stdout, &stderr
 	if err := run.Run(); err != nil {

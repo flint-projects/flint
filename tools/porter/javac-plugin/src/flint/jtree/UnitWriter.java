@@ -573,7 +573,8 @@ final class UnitWriter {
             case TYPE_CAST -> {
                 TypeCastTree c = (TypeCastTree) e;
                 TypeMirror from = type(path, c.getExpression());
-                o = node("cast", e).put("type", ty(type(path, c.getType()))).put("cast", castKind(from, t))
+                o = node("cast", e).put("n", nameOffset(c.getType())).put("type", ty(type(path, c.getType())))
+                        .put("cast", castKind(from, t))
                         .put("x", expr(path, c.getExpression()));
             }
             case ARRAY_ACCESS -> {

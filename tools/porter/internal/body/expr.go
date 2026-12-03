@@ -150,9 +150,33 @@ func (t *translator) name(n *Node) expr {
 		return expr{text: l.d, t: l.t, atom: true}
 	}
 	v, err := t.env.Field(java)
+	if err != nil {
+		if tv := t.typedStaticField(n, err); tv != nil {
+			v, err = tv, nil
+		}
+	}
 	must(err)
 	t.checkName(n, v)
 	return t.fieldRead(v)
+}
+
+// typedStaticField is B34 for a simple name the class doesn't declare or inherit as the translator sees it: javac
+// resolves it to a static field of another type (a static import, a constant of an interface or an outer type), read
+// through that type's mapped D symbol. It is nil unless the translator's refusal was the unresolved name.
+func (t *translator) typedStaticField(n *Node, err error) *Var {
+	ref, ok := err.(*Refusal)
+	if !ok || ref.Form != "inherited or outer field" || t.member.Types == nil {
+		return nil
+	}
+	tn := t.member.Types.Node(n)
+	if tn == nil || tn.Kind != "ident" || !tn.SymStatic || (tn.SymKind != "field" && tn.SymKind != "enum_constant") ||
+		tn.SymOwner == "" || tn.SymOwner == t.member.This {
+		return nil
+	}
+	v, err := t.env.StaticField(tn.SymOwner, n.Text())
+	must(err)
+	t.use(B34)
+	return v
 }
 
 func (t *translator) fieldRead(v *Var) expr {
@@ -589,15 +613,39 @@ func narrowConstant(narrow JType, other expr) bool {
 		other.konst != nil && fits(*other.konst, narrow)
 }
 
+// upcast is B34: a reference cast javac proves always succeeds (an upcast or the identity) changes only the static
+// type, which D converts implicitly: the expression is kept, typed as the cast's target.
+func (t *translator) upcast(n, typeNode *Node) (expr, bool) {
+	tn := t.member.Types.Node(n)
+	if tn == nil || (tn.Cast != "upcast" && tn.Cast != "identity") {
+		return expr{}, false
+	}
+	target, err := t.env.Type(typeNode.Text())
+	if err != nil || target.Kind != Ref || target.IsAny() || target.String() != tn.Type {
+		return expr{}, false
+	}
+	e := t.expr(n.Field("value"))
+	if e.t.Kind != Ref || e.t.IsAny() || e.t.Name == Unknown {
+		return expr{}, false
+	}
+	t.use(B34)
+	return expr{text: e.text, t: target, atom: e.atom, konst: e.konst}, true
+}
+
 // cast is B14: primitive casts. Floating to integral needs Java's saturation and is refused until Flint's helper
 // exists; the rest truncate or widen as D does.
 func (t *translator) cast(n *Node) expr {
-	t.use(B14)
 	types := n.Fields("type")
+	target, ok := ParsePrimitive(types[0].Text())
+	if !ok && len(types) == 1 && t.member.Types != nil {
+		if e, ok := t.upcast(n, types[0]); ok {
+			return e
+		}
+	}
+	t.use(B14)
 	if len(types) != 1 {
 		refuse("intersection cast", "")
 	}
-	target, ok := ParsePrimitive(types[0].Text())
 	if !ok || target.Kind == Void {
 		refuse("reference cast", "(%s)", types[0].Text())
 	}
@@ -818,6 +866,11 @@ func (t *translator) call(n *Node) expr {
 	switch {
 	case object == nil:
 		callees, err = t.env.Methods("", name, false)
+		if err != nil {
+			if typed := t.typedStaticMethods(n, name, err); typed != nil {
+				callees, err = typed, nil
+			}
+		}
 	case object.K == "this":
 		callees, err = t.env.Methods("", name, false)
 		var inst []*Callee
@@ -835,6 +888,11 @@ func (t *translator) call(n *Node) expr {
 			return t.referenceCall(object, name, n)
 		}
 		typeID, ok := t.env.TypeName(dotted(object))
+		if !ok && t.staticFieldReceiver(object) {
+			// B34: javac reads Type.FIELD.m() as a call on the static field of another type
+			t.use(B34)
+			return t.referenceCall(object, name, n)
+		}
 		if !ok {
 			refuse("instance call on a reference", "%s.%s", object.Text(), name)
 		}
@@ -844,6 +902,8 @@ func (t *translator) call(n *Node) expr {
 		callees, err = t.env.Methods(typeID, name, true)
 	case object.K == "method_invocation":
 		return t.chainedCall(object, name, n)
+	case object.K == "super" && t.member.Types != nil:
+		return t.superCall(name, n)
 	default:
 		refuse("call on "+object.K, "")
 	}
@@ -873,6 +933,62 @@ func (t *translator) call(n *Node) expr {
 		return expr{text: c.Access + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
 	}
 	return expr{text: c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
+}
+
+// typedStaticMethods is B34 for an unqualified call the translator finds no method for: javac resolves it to a static
+// method of another type (a static import or an outer type's), whose mapped overloads the call then resolves among.
+func (t *translator) typedStaticMethods(n *Node, name string, err error) []*Callee {
+	ref, ok := err.(*Refusal)
+	if !ok || ref.Form != "inherited or outer method" || t.member.Types == nil {
+		return nil
+	}
+	tc := t.member.Types.Call(n)
+	if tc == nil || !tc.Static || tc.Owner == "" || tc.Owner == t.member.This {
+		return nil
+	}
+	callees, err := t.env.Methods(tc.Owner, name, true)
+	must(err)
+	t.use(B34)
+	return callees
+}
+
+// staticFieldReceiver reports whether javac reads a qualified name as a static field of another type (B34): the
+// receiver of IsoChronology.INSTANCE.isLeapYear(y).
+func (t *translator) staticFieldReceiver(object *Node) bool {
+	if t.member.Types == nil || object.K != "field_access" {
+		return false
+	}
+	tn := t.member.Types.Node(object)
+	return tn != nil && tn.Kind == "select" && tn.SymKind == "field" && tn.SymStatic
+}
+
+// superCall is B34: `super.m(args)` calls the superclass method javac resolved, without dynamic dispatch, which is
+// D's `super.m(args)`. A default method of an interface (`I.super.m()`) and a static method are refused.
+func (t *translator) superCall(name string, n *Node) expr {
+	tc := t.member.Types.Call(n)
+	if tc == nil || tc.Dispatch != "super" || tc.Interface || tc.Static {
+		refuse("call on super", "")
+	}
+	if t.member.Static || t.member.This == "" {
+		refuse("this in a static member", "")
+	}
+	callees, err := t.env.Methods(tc.Owner, name, false)
+	must(err)
+	args := t.args(n)
+	c := t.choose(n, name, callees, args)
+	t.mapped(c, "unmapped callee")
+	if c.Static || c.Access != "" || c.Template != "" {
+		refuse("call on super", "%s", c.Element)
+	}
+	t.use(B34)
+	t.receiver = true
+	t.attrs = t.attrs.Meet(c.Attrs)
+	texts := make([]string, len(args))
+	for i, a := range args {
+		texts[i] = t.coerce(a, c.Params[i], "argument")
+	}
+	t.stmt.effects = true
+	return expr{text: "super." + c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
 }
 
 // boundCall is B12 through an engine binding: a call of a JDK-internal method that api/port-plan/engine-bindings.json
@@ -1054,11 +1170,80 @@ func arrayWidens(a, p JType) bool {
 // choose resolves the overload a call node takes; n is reported to the checker (nil for a call the translator
 // makes up).
 func (t *translator) choose(n *Node, name string, callees []*Callee, args []expr) *Callee {
-	c := t.chooseAmong(name, callees, args)
+	c := t.chooseTyped(n, name, callees, args)
 	if t.member.Check != nil && n != nil {
 		t.member.Check.Call(n, c)
 	}
 	return c
+}
+
+// chooseTyped is Java's overload resolution as the translator models it; where that finds no applicable overload or
+// several, it is B34: the overload javac chose, when exactly one mapped callee has its erased parameter types.
+func (t *translator) chooseTyped(n *Node, name string, callees []*Callee, args []expr) (chosen *Callee) {
+	if t.member.Types == nil || n == nil {
+		return t.chooseAmong(name, callees, args)
+	}
+	defer func() {
+		r := recover()
+		if r == nil {
+			return
+		}
+		ref, ok := r.(*Refusal)
+		if !ok || (ref.Form != "unresolved call" && ref.Form != "ambiguous call") {
+			panic(r)
+		}
+		c := t.typedChoice(n, callees, args)
+		if c == nil {
+			panic(r)
+		}
+		t.use(B34)
+		chosen = c
+	}()
+	return t.chooseAmong(name, callees, args)
+}
+
+// typedChoice is the one mapped callee whose parameters are the erased parameters of javac's choice, or nil. An
+// argument javac passes by reference widening (no conversion, a class reference of a subtype) takes its own type
+// as the parameter's in the returned copy, so the argument passes as it is: D converts a derived class reference
+// implicitly, and the compile check refuses the body where the D types don't relate.
+func (t *translator) typedChoice(n *Node, callees []*Callee, args []expr) *Callee {
+	tc := t.member.Types.Call(n)
+	if tc == nil || len(tc.Params) != len(args) || len(tc.ArgConv) != len(args) {
+		return nil
+	}
+	var found *Callee
+	for _, c := range callees {
+		if c.Varargs || len(c.Params) != len(args) {
+			continue
+		}
+		same := true
+		for i, p := range c.Params {
+			if p.Kind == Ref && (p.Name == Unknown || p.IsAny()) || p.String() != tc.Params[i] {
+				same = false
+				break
+			}
+		}
+		if same {
+			if found != nil {
+				return nil
+			}
+			found = c
+		}
+	}
+	if found == nil {
+		return nil
+	}
+	copied := *found
+	copied.Typed = true
+	copied.Params = append([]JType(nil), found.Params...)
+	for i, a := range args {
+		p := copied.Params[i]
+		if len(tc.ArgConv[i]) == 0 && a.t.Kind == Ref && p.Kind == Ref && !a.t.IsAny() && !p.IsAny() &&
+			a.t.Name != Unknown && !a.t.Is(p) {
+			copied.Params[i] = a.t
+		}
+	}
+	return &copied
 }
 
 func (t *translator) chooseAmong(name string, callees []*Callee, args []expr) *Callee {
