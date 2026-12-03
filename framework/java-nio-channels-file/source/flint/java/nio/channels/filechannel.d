@@ -64,7 +64,7 @@ Leaf of `flint:java-nio-channels-file` (coordinator's package decision, 2026-12-
 `stream.getChannel()` (UFCS) once this module is imported: `flint:java`, which declares the streams, can't depend on
 this package. Each stream gets one channel, closed with it.
 
-`open` opens a file by path (over `flint.os.channel`); its options are `StandardOpenOption` and `LinkOption` values,
+`open` opens a file by path (over `flint.os.filechannel`); its options are `StandardOpenOption` and `LinkOption` values,
 since those D enums can't implement Java's `OpenOption` interface. `map` maps a region of the file into a
 `MappedByteBuffer`.
 

@@ -1,9 +1,9 @@
 /++
-POSIX calls behind `flint.os.channel`: `open(2)` with explicit flags, `unlink(2)`, and the mapping calls (`mmap`,
+POSIX calls behind `flint.os.filechannel`: `open(2)` with explicit flags, `unlink(2)`, and the mapping calls (`mmap`,
 `munmap`, `msync`, `mincore`, `madvise`). Paths are borrowed and copied into a NUL-terminated local buffer; nothing
 here throws or allocates.
 +/
-module flint.os.sys.channel;
+module flint.os.sys.filechannel;
 
 @safe:
 
@@ -150,7 +150,7 @@ version (NativeChannels)
     +/
     // SAFETY: A successful mmap maps exactly `length` bytes at the returned address, accessible until munmap; the
     // slice covers exactly that range. A read-only mapping is typed writable, but a write to it faults (SIGSEGV)
-    // without touching any other memory, as a null dereference does; flint.os.channel's callers give it only to
+    // without touching any other memory, as a null dereference does; flint.os.filechannel's callers give it only to
     // read-only buffers. The descriptor may be closed afterwards: the mapping keeps the file.
     package(flint.os) NativeResult mapDescriptor(int descriptor, int protection, long offset,
             size_t length, out ubyte[] region) @trusted nothrow @nogc
@@ -167,7 +167,7 @@ version (NativeChannels)
     }
 
     // SAFETY: `region` is a whole mapping mapDescriptor returned. The only caller is MappedRegion's destructor, which
-    // the collector runs once nothing refers to the region object; flint.os.channel requires every holder of the
+    // the collector runs once nothing refers to the region object; flint.os.filechannel requires every holder of the
     // bytes to hold that object, or to pin it, which stops the unmapping. The caller drops the slice afterwards.
     package(flint.os) void unmapRegion(scope ubyte[] region) @trusted nothrow @nogc
     {

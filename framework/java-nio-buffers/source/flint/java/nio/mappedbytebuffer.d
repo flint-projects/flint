@@ -26,7 +26,7 @@
 // Ported from openjdk 21.0.13: src/java.base/share/classes/java/nio/MappedByteBuffer.java
 // Includes the corresponding generated DirectByteBuffer and DirectByteBufferR view behavior.
 // Modified by the Flint authors: a concrete class over a ByteBuffer whose storage is the mapping; the memory
-// operations go through MappedMemory, which flint:java-nio-channels-file implements over flint.os.channel.
+// operations go through MappedMemory, which flint:java-nio-channels-file implements over flint.os.filechannel.
 /** Java's `MappedByteBuffer`: a direct byte buffer over a memory-mapped file region. */
 module flint.java.nio.mappedbytebuffer;
 

@@ -1,13 +1,13 @@
 /++
 The file-channel engine: opening a path with the JDK's `StandardOpenOption` semantics and mapping a file into memory,
 for `java.nio.channels.FileChannel.open` and `map` (`sun.nio.fs.UnixChannelFactory`, `sun.nio.ch.FileChannelImpl`,
-`java.nio.MappedMemoryUtils`). `flint:java-nio-channels-file` is the facade (engine bindings `os.channel.*`,
+`java.nio.MappedMemoryUtils`). `flint:java-nio-channels-file` is the facade (engine bindings `os.filechannel.*`,
 docs/spring/phase2/jdk-engines.md). Descriptors it returns are read, written and closed with `flint.os.file`.
 
 Every call but `mapFile` is `nothrow @nogc` and reports failure as the platform error number, which `flint.os.file`'s
 `fileErrorText` turns into the JDK's message text.
 +/
-module flint.os.channel;
+module flint.os.filechannel;
 
 import flint.os.file : FileOutcome;
 
@@ -18,8 +18,8 @@ version (linux)
 else version (OSX)
     version = NativeChannels;
 
-version (NativeChannels) import flint.os.sys.channel : ChannelFlag, adviseWillNeed, mapDescriptor,
-    openWithFlags, pagesResident, syncPages, systemPageSize, unlinkPath, unmapRegion;
+version (NativeChannels) import flint.os.sys.filechannel : ChannelFlag, adviseWillNeed,
+    mapDescriptor, openWithFlags, pagesResident, syncPages, systemPageSize, unlinkPath, unmapRegion;
 
 /// How `openChannel` opens a file: the JDK's `UnixChannelFactory.Flags`, after its defaults and checks.
 struct ChannelOptions
@@ -348,7 +348,7 @@ version (NativeChannels) version (unittest)
         import core.sys.posix.unistd : getpid;
 
         TempPath temp;
-        enum prefix = "/tmp/flint-os-channel-";
+        enum prefix = "/tmp/flint-os-filechannel-";
         temp.storage[0 .. prefix.length] = prefix;
         size_t at = prefix.length;
         temp.storage[at .. at + tag.length] = tag;
@@ -432,7 +432,7 @@ unittest
 {
     import core.stdc.errno : ELOOP;
     import flint.os.file : closeFile;
-    import flint.os.sys.channel : makeTestLink;
+    import flint.os.sys.filechannel : makeTestLink;
 
     const target = tempPath("target");
     const link = tempPath("link");
