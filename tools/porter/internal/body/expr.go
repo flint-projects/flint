@@ -278,6 +278,10 @@ func (t *translator) coerce(e expr, target JType, context string) string {
 		}
 	case target.Kind == Ref && target.Name == Unknown && e.t.Reference() && !e.t.IsAny():
 		return e.text // an engine binding's parameter whose Java type the porter doesn't resolve: D's compile check
+	case e.t.Kind == Array && context == "argument" && arrayWidens(e.t, target):
+		// JLS 5.1.5: the D callee takes the array itself (System.arraycopy is a template over typed arrays); a
+		// callee whose D parameter can't is refused by the compile check
+		return e.text
 	case target.Reference() && e.t.Kind == Null:
 		if target.Kind == Str {
 			refuse("null String", "R26: a null String %s", context)
@@ -1006,6 +1010,33 @@ func invocable(a, p JType) bool {
 		return p.Reference() && p.Kind != Str
 	case p.Kind == Ref && p.Name == Unknown:
 		return a.Reference() // a parameter type that doesn't resolve: the callee is unmapped anyway
+	case a.Kind == Array:
+		return arrayWidens(a, p)
+	}
+	return false
+}
+
+// arraySupertypes are the reference types every array type widens to (JLS 4.10.3, 5.1.5).
+var arraySupertypes = map[string]bool{"java.lang.Object": true, "java.lang.Cloneable": true,
+	"java.io.Serializable": true}
+
+// arrayWidens is JLS 5.1.5's widening reference conversion from an array type: to Object, Cloneable and
+// Serializable, and from SC[] to TC[] when SC widens to TC as a reference type (a primitive element type only to
+// itself). So System.arraycopy(char[], int, char[], int, int) resolves to arraycopy(Object, int, Object, int, int),
+// and an array parameter stays more specific than an Object one.
+func arrayWidens(a, p JType) bool {
+	switch p.Kind {
+	case Ref:
+		return arraySupertypes[p.Name]
+	case Array:
+		if a.Elem == nil || p.Elem == nil {
+			return false
+		}
+		if a.Elem.Kind == Prim || p.Elem.Kind == Prim {
+			return a.Elem.Is(*p.Elem)
+		}
+		return a.Elem.Is(*p.Elem) || (a.Elem.Kind == Array && arrayWidens(*a.Elem, *p.Elem)) ||
+			(p.Elem.Kind == Ref && p.Elem.Name == "java.lang.Object")
 	}
 	return false
 }
