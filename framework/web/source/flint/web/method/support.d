@@ -16,6 +16,7 @@ module flint.web.method.support;
 import flint.core : MethodParameter;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.mapping : HandlerArguments;
+import flint.engine.aot.registry : canonicalClassName;
 import flint.http : HttpStatusCode;
 import flint.java.lang : IllegalArgumentException, IllegalStateException;
 import flint.java.util : LinkedHashMap;
@@ -392,7 +393,7 @@ class InvocableHandlerMethod : HandlerMethod
             return false;
         for (auto info = typeid(object); info !is null; info = info.base)
         {
-            if (info.name == typeName)
+            if (info.name == typeName || canonicalClassName(info) == typeName)
                 return true;
             foreach (i; info.interfaces)
                 if (i.classinfo.name == typeName)

@@ -13,6 +13,7 @@ version.
 +/
 module flint.web.exception_handler_method_resolver_tests;
 
+import flint.test.canonical_names; // the moved JDK classes' canonical names, as an application installs them
 import flint.engine.aot.mapping : ExceptionHandlerSpec;
 import flint.engine.aot.name : simpleTypeName;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
