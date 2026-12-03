@@ -706,5 +706,10 @@
   "flint.java.lang.runtime": {
     "incremental_linked_bytes": 1312,
     "template_instances": 33
+  },
+  "flint.java.lang.clonenotsupportedexception": {
+    "control": "framework/java/closure/generated/controls/flint.java.lang.clonenotsupportedexception.d",
+    "incremental_linked_bytes": 4229,
+    "template_instances": 3
   }
 }
