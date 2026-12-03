@@ -58,12 +58,13 @@ class ByteBuffer : Buffer, Comparable!ByteBuffer
 {
     mixin JavaObject;
 
-    private byte[] backing;
-    private int origin;
-    private bool readOnly;
+    // The storage, read and written at `origin + index`; a MappedByteBuffer's is its mapping from the page boundary.
+    package(flint.java.nio) byte[] backing;
+    package(flint.java.nio) int origin;
+    package(flint.java.nio) bool readOnly;
     private bool littleEndian;
 
-    private this(byte[] backing, int origin, BufferCursor cursor, bool readOnly) pure nothrow @nogc
+    package(flint.java.nio) this(byte[] backing, int origin, BufferCursor cursor, bool readOnly) pure nothrow @nogc
     {
         super(cursor);
         this.backing = backing;
@@ -198,15 +199,18 @@ class ByteBuffer : Buffer, Comparable!ByteBuffer
 
     // A heap buffer's address is the array base offset plus `origin`. HotSpot's 64-bit byte-array base offset is
     // 16 and the GC keeps arrays 8-byte aligned, so only `origin` matters for the unit sizes a heap buffer allows.
+    // A direct (mapped) buffer's address is its storage's real address plus `origin`, any power of two allowed.
     final int alignmentOffset(int index, int unitSize) const pure
     {
         if (index < 0)
             throwAlignment(0, index);
         if (unitSize < 1 || (unitSize & (unitSize - 1)) != 0)
             throwAlignment(1, unitSize);
-        if (unitSize > 8)
+        const direct = isDirect();
+        if (unitSize > 8 && !direct)
             throwAlignment(2, unitSize);
-        return cast(int)((cast(long) origin + index) & (unitSize - 1));
+        const ulong base = direct && backing.length != 0 ? cast(size_t)&backing[0] : 0;
+        return cast(int)((base + origin + index) & (unitSize - 1));
     }
 
     final ByteBuffer alignedSlice(int unitSize) pure
@@ -361,32 +365,38 @@ class ByteBuffer : Buffer, Comparable!ByteBuffer
 
     final CharBuffer asCharBuffer() pure
     {
+        retainStorage();
         return CharBuffer.ofBytes(backing[origin + position() .. origin + limit()], littleEndian, readOnly);
     }
 
     // The numeric views are `()` templates so only their callers link the numeric buffer modules.
     ShortBuffer asShortBuffer()() pure
     {
+        retainStorage();
         return ShortBuffer.ofBytes(backing[origin + position() .. origin + limit()], littleEndian, readOnly);
     }
 
     IntBuffer asIntBuffer()() pure
     {
+        retainStorage();
         return IntBuffer.ofBytes(backing[origin + position() .. origin + limit()], littleEndian, readOnly);
     }
 
     LongBuffer asLongBuffer()() pure
     {
+        retainStorage();
         return LongBuffer.ofBytes(backing[origin + position() .. origin + limit()], littleEndian, readOnly);
     }
 
     FloatBuffer asFloatBuffer()() pure
     {
+        retainStorage();
         return FloatBuffer.ofBytes(backing[origin + position() .. origin + limit()], littleEndian, readOnly);
     }
 
     DoubleBuffer asDoubleBuffer()() pure
     {
+        retainStorage();
         return DoubleBuffer.ofBytes(backing[origin + position() .. origin + limit()], littleEndian, readOnly);
     }
 
@@ -614,7 +624,14 @@ class ByteBuffer : Buffer, Comparable!ByteBuffer
         return backing[origin + position() .. origin + limit()];
     }
 
-    private void checkWritable() const pure
+    /// Flint-internal: a view over the storage is about to escape without a reference to this buffer (the
+    /// `as*Buffer` views). A heap buffer's array is collected memory, so nothing needs doing; a `MappedByteBuffer`
+    /// keeps its mapping for good.
+    protected void retainStorage() pure nothrow @nogc
+    {
+    }
+
+    package(flint.java.nio) void checkWritable() const pure
     {
         if (readOnly)
             throwReadOnly();
