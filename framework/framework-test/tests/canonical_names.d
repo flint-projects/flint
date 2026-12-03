@@ -9,8 +9,8 @@ module flint.test.canonical_names;
 import flint.engine.aot.name : CanonicalEntry, typeNameOf;
 import flint.engine.aot.registry : RegistryInstallation, installRegistry;
 import flint.java.io : FileNotFoundException, IOException;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, NullPointerException, RuntimeException,
-    UnsupportedOperationException;
+import flint.java.lang : IllegalArgumentException, IllegalStateException, NullPointerException,
+    RuntimeException, UnsupportedOperationException;
 
 @safe:
 
