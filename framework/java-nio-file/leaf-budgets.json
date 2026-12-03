@@ -1,10 +1,10 @@
 {
   "flint.java.nio.file.invalidpathexception": {
-    "incremental_linked_bytes": 9836,
+    "incremental_linked_bytes": 10092,
     "template_instances": 505
   },
   "flint.java.nio.file.path": {
-    "incremental_linked_bytes": 16596,
+    "incremental_linked_bytes": 16860,
     "template_instances": 280
   }
 }

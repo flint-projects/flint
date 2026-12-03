@@ -5,7 +5,7 @@
   },
   "flint.java.nio.channels.filechannel": {
     "incremental_linked_bytes": 13337,
-    "template_instances": 135
+    "template_instances": 136
   },
   "flint.java.nio.channels.filelock": {
     "incremental_linked_bytes": 8303,

@@ -4,7 +4,7 @@
     "template_instances": 443
   },
   "flint.java.util.random.random": {
-    "incremental_linked_bytes": 11604,
+    "incremental_linked_bytes": 11868,
     "template_instances": 113
   },
   "flint.java.util.random.randomgenerator": {
@@ -12,7 +12,7 @@
     "template_instances": 33
   },
   "flint.java.util.scanner": {
-    "incremental_linked_bytes": 14076,
+    "incremental_linked_bytes": 14340,
     "template_instances": 284
   },
   "flint.java.util.splittablerandom": {

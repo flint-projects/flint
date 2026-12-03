@@ -44,23 +44,23 @@
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslexception": {
-    "incremental_linked_bytes": 5084,
+    "incremental_linked_bytes": 5348,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslhandshakeexception": {
-    "incremental_linked_bytes": 5668,
+    "incremental_linked_bytes": 5932,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslkeyexception": {
-    "incremental_linked_bytes": 5652,
+    "incremental_linked_bytes": 5916,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslpeerunverifiedexception": {
-    "incremental_linked_bytes": 5684,
+    "incremental_linked_bytes": 5948,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslprotocolexception": {
-    "incremental_linked_bytes": 5668,
+    "incremental_linked_bytes": 5932,
     "template_instances": 270
   },
   "flint.javax.net.ssl.sslsession": {
@@ -72,7 +72,7 @@
     "template_instances": 0
   },
   "flint.javax.net.ssl.sslsessioncontext": {
-    "incremental_linked_bytes": 3708,
+    "incremental_linked_bytes": 3964,
     "template_instances": 248
   },
   "flint.javax.net.ssl.standardconstants": {
