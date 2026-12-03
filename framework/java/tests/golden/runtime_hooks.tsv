@@ -1,0 +1,24 @@
+add null	!NullPointerException: Cannot invoke "java.lang.Thread.isAlive()" because "hook" is null
+remove null	!NullPointerException: null
+remove unregistered	false
+add	ok
+add again	!IllegalArgumentException: Hook previously registered
+add other	ok
+remove	true
+remove again	false
+add after remove	ok
+remove after re-add	true
+remove other	true
+add running	!IllegalArgumentException: Hook already running
+add terminated	ok
+remove terminated	true
+add current	!IllegalArgumentException: Hook already running
+main isDaemon	false
+new isDaemon	false
+setDaemon true	true
+setDaemon false	false
+register null obj	!NullPointerException: obj
+register null action	!NullPointerException: action
+register both null	!NullPointerException: obj
+clean	1
+clean again	1

@@ -25,8 +25,8 @@
  */
 
 // Ported from openjdk 21.0.13: src/java.base/share/classes/java/lang/Runtime.java
-// Modified by the Flint authors: the natives call flint.os.runtime and druntime's collector; no shutdown hooks, exec,
-// version, SecurityManager or JNI loading.
+// Modified by the Flint authors: the natives call flint.os.runtime and druntime's collector; the shutdown hooks are
+// flint.os.shutdown's registry (ApplicationShutdownHooks); no exec, version, SecurityManager or JNI loading.
 module flint.java.lang.runtime;
 
 @safe:
@@ -37,8 +37,11 @@ Java's `Runtime`: the running process's processors, memory and exit. The natives
 
 Adapted: `getRuntime` returns a new, stateless object on each call (no module-level mutable state); every
 `Runtime` answers alike. `maxMemory` is `long.max`, as Java reports for an unlimited heap, since D's collector has no
-heap limit. `exit` leaves through C `exit` (its `atexit` handlers run); shutdown hooks are not ported yet, so there
-are none to run. `exec` (no `Process` yet), `version` (`Runtime.Version`), the shutdown hooks, `load` and
+heap limit. The shutdown hooks live in `flint.os.shutdown`'s process-wide registry: they run once, when `main`
+returns (after every non-daemon thread has ended) or on `exit`, each hook thread started before any is joined, as
+Java's `ApplicationShutdownHooks` does. `exit` then leaves through C `exit` (its `atexit` handlers run) without waiting
+for daemon threads; `halt` runs no hooks. A hook whose `start` fails (it was started meanwhile) is skipped, where Java
+abandons the hooks not yet started. `exec` (no `Process` yet), `version` (`Runtime.Version`), `load` and
 `loadLibrary` (JNI, excluded) are not declared.
 +/
 final class Runtime
@@ -53,12 +56,62 @@ final class Runtime
         return new Runtime;
     }
 
-    /// End the process with `status`; nonzero means abnormal termination. Never returns.
-    void exit(int status) nothrow @nogc
+    /++
+    End the process with `status`; nonzero means abnormal termination. Runs the shutdown hooks first, once; a call
+    while they run (from a hook or another thread) blocks for good, as Java's does. Never returns.
+    +/
+    void exit()(int status) nothrow
     {
-        import flint.os.runtime : exitProcess;
+        import flint.os.shutdown : exitAfterHooks;
 
-        exitProcess(status);
+        exitAfterHooks(status);
+    }
+
+    /++
+    Run `hook`, an unstarted thread, when the process exits normally: `main` returns once every non-daemon thread
+    has ended, or `exit` is called. Throws `NullPointerException` for a null hook, `IllegalArgumentException` "Hook
+    already running" for a thread that is alive and "Hook previously registered" for one registered already, and
+    `IllegalStateException` "Shutdown in progress" once the hooks have begun.
+    +/
+    void addShutdownHook()(imported!"flint.java.lang.thread".Thread hook)
+    {
+        import flint.os.shutdown : addExitHook, ExitHook, exitHooksClosed, HookChange;
+
+        if (exitHooksClosed())
+            throwShutdownInProgress();
+        if (hook is null)
+            throwHookNull();
+        if (hook.isAlive())
+            throwHookArgument("Hook already running");
+        auto run = new ShutdownHookRun!()(hook);
+        final switch (addExitHook(hook, ExitHook(&run.start, &run.finish)))
+        {
+        case HookChange.done:
+        case HookChange.absent:
+            return;
+        case HookChange.duplicate:
+            throwHookArgument("Hook previously registered");
+        case HookChange.closed:
+            throwShutdownInProgress();
+        }
+    }
+
+    /++
+    Unregister `hook`; whether it was registered. Throws `IllegalStateException` "Shutdown in progress" once the hooks
+    have begun, and `NullPointerException` for a null hook.
+    +/
+    bool removeShutdownHook()(imported!"flint.java.lang.thread".Thread hook)
+    {
+        import flint.os.shutdown : exitHooksClosed, HookChange, removeExitHook;
+
+        if (exitHooksClosed())
+            throwShutdownInProgress();
+        if (hook is null)
+            throwHookNull();
+        const change = removeExitHook(hook);
+        if (change == HookChange.closed)
+            throwShutdownInProgress();
+        return change == HookChange.done;
     }
 
     /// End the process with `status` at once, without exit handlers. Never returns.
@@ -112,4 +165,72 @@ final class Runtime
     void runFinalization() pure nothrow @nogc
     {
     }
+}
+
+// ApplicationShutdownHooks.runHooks for one hook: start its thread, then, once every hook started, join it, ignoring
+// interrupts.
+private final class ShutdownHookRun()
+{
+    import flint.java.lang.thread : Thread;
+
+    private Thread hook_;
+
+    this(Thread hook) pure nothrow @nogc
+    {
+        hook_ = hook;
+    }
+
+    void start() nothrow
+    {
+        try
+            hook_.start();
+        catch (Exception)
+        {
+        }
+    }
+
+    void finish() nothrow
+    {
+        import flint.java.lang.interruptedexception : InterruptedException;
+
+        for (;;)
+        {
+            try
+            {
+                hook_.join();
+                return;
+            }
+            catch (InterruptedException)
+            {
+            }
+            catch (Exception)
+            {
+                return;
+            }
+        }
+    }
+}
+
+private noreturn throwShutdownInProgress()()
+{
+    pragma(inline, false);
+    import flint.java.lang.runtimeexception : IllegalStateException;
+
+    throw new IllegalStateException("Shutdown in progress");
+}
+
+private noreturn throwHookArgument()(string message)
+{
+    pragma(inline, false);
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
+
+    throw new IllegalArgumentException(message);
+}
+
+private noreturn throwHookNull()()
+{
+    pragma(inline, false);
+    import flint.java.internal.nullcheck : throwNullPointerException;
+
+    throwNullPointerException();
 }
