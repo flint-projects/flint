@@ -1,0 +1,13 @@
+{
+ "rulebook": "the world case's rows",
+ "upstream": "w",
+ "elements": {
+  "java.util.Map": {"status": "ported", "d": "flint.java.util.map.Map"},
+  "java.util.Map.Entry": {"status": "ported", "d": "flint.java.util.map.Map.Entry"},
+  "java.util.Map.Entry#getKey()": {"status": "ported", "d": "flint.java.util.map.Map.Entry.getKey"},
+  "java.util.Map#**": {"status": "adapted", "d": "flint.java.util.map.Map"},
+  "java.time.**": {"status": "excluded", "category": "time"},
+  "java.lang.System#out": {"status": "excluded", "category": "io"},
+  "w.World": {"status": "ported", "d": "flint.w.world.World"}
+ }
+}

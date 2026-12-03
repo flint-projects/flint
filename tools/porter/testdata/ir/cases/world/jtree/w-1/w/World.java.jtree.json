@@ -1,0 +1,1072 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "w-1/w/World.java",
+ "module": "",
+ "package": "w",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"java.util.Map.Entry": "java/util/Map$Entry", "w.World.Inner": "w/World$Inner", "w.World.Level": "w/World$Level", "w.World.Pair": "w/World$Pair"},
+ "types": [
+  {
+   "k": "class",
+   "name": "w.World",
+   "binary": "w/World",
+   "nesting": "top_level",
+   "line": 13,
+   "p": [346, 2356],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "N", "bounds": ["java.lang.Number"]}
+   ],
+   "super": "java.lang.Object",
+   "interfaces": ["w.Named"],
+   "members": [
+    {
+     "k": "field",
+     "name": "LONE",
+     "line": 15,
+     "p": [460, 504],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "const": "\ud800x",
+     "init": {"k": "literal", "p": [494, 503], "lit": "string", "t": "java.lang.String", "const": "\ud800x"}
+    },
+    {"k": "field", "name": "amount", "line": 17, "p": [609, 628], "flags": ["protected"], "t": "N", "desc": "Ljava/lang/Number;"},
+    {"k": "field", "name": "count", "line": 18, "p": [633, 651], "flags": ["private"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 20,
+     "p": [657, 717],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Number;)V",
+     "sig": "(N)void",
+     "params": [
+      {"k": "var", "p": [670, 678], "name": "amount", "t": "N"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [680, 717],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [680, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [680, -1],
+         "implicit": true,
+         "n": 680,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [690, 711],
+        "x": {
+         "k": "assign",
+         "p": [690, 710],
+         "lhs": {
+          "k": "select",
+          "p": [690, 701],
+          "name": "amount",
+          "n": 695,
+          "x": {"k": "this", "p": [690, 694], "t": "w.World<N>"},
+          "sym": {"kind": "field", "owner": "w.World", "name": "amount", "t": "N", "desc": "Ljava/lang/Number;"},
+          "t": "N"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [704, 710],
+          "name": "amount",
+          "n": 704,
+          "sym": {"kind": "parameter", "name": "amount", "t": "N", "decl": 670},
+          "t": "N"
+         },
+         "t": "N"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "first",
+     "line": 25,
+     "p": [800, 980],
+     "flags": ["public", "static"],
+     "desc": "(Ljava/util/Map;)Ljava/lang/String;",
+     "sig": "(java.util.Map<java.lang.String,java.lang.Integer>)java.lang.String",
+     "params": [
+      {"k": "var", "p": [827, 851], "name": "map", "t": "java.util.Map<java.lang.String,java.lang.Integer>"}
+     ],
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [853, 980],
+      "stmts": [
+       {
+        "k": "foreach",
+        "p": [863, 953],
+        "var": {"k": "var", "p": [868, 892], "name": "e", "t": "java.util.Map.Entry<java.lang.String,java.lang.Integer>"},
+        "x": {
+         "k": "call",
+         "p": [895, 909],
+         "n": 899,
+         "recv": {
+          "k": "ident",
+          "p": [895, 898],
+          "name": "map",
+          "n": 895,
+          "sym": {"kind": "parameter", "name": "map", "t": "java.util.Map<java.lang.String,java.lang.Integer>", "decl": 827},
+          "t": "java.util.Map<java.lang.String,java.lang.Integer>"
+         },
+         "name": "entrySet",
+         "callee": {"owner": "java.util.Map", "name": "entrySet", "desc": "()Ljava/util/Set;", "params": [], "interface": true},
+         "dispatch": "interface",
+         "itype": "()java.util.Set<java.util.Map.Entry<java.lang.String,java.lang.Integer>>",
+         "t": "java.util.Set<java.util.Map.Entry<java.lang.String,java.lang.Integer>>"
+        },
+        "over": "iterable",
+        "body": {
+         "k": "block",
+         "p": [911, 953],
+         "stmts": [
+          {
+           "k": "return",
+           "p": [925, 943],
+           "x": {
+            "k": "call",
+            "p": [932, 942],
+            "n": 934,
+            "recv": {
+             "k": "ident",
+             "p": [932, 933],
+             "name": "e",
+             "n": 932,
+             "sym": {"kind": "local_variable", "name": "e", "t": "java.util.Map.Entry<java.lang.String,java.lang.Integer>", "decl": 868},
+             "t": "java.util.Map.Entry<java.lang.String,java.lang.Integer>"
+            },
+            "name": "getKey",
+            "callee": {"owner": "java.util.Map.Entry", "name": "getKey", "desc": "()Ljava/lang/Object;", "params": [], "interface": true},
+            "dispatch": "interface",
+            "itype": "()java.lang.String",
+            "t": "java.lang.String"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [962, 974],
+        "x": {"k": "literal", "p": [969, 973], "lit": "null", "t": "null"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "max",
+     "line": 33,
+     "p": [1066, 1173],
+     "flags": ["public", "static"],
+     "desc": "(Ljava/lang/Comparable;Ljava/lang/Comparable;)Ljava/lang/Comparable;",
+     "sig": "<K extends java.lang.Comparable<K>>(K,K)K",
+     "typeParams": [
+      {"name": "K", "bounds": ["java.lang.Comparable<K>"]}
+     ],
+     "params": [
+      {"k": "var", "p": [1112, 1115], "name": "a", "t": "K"},
+      {"k": "var", "p": [1117, 1120], "name": "b", "t": "K"}
+     ],
+     "ret": "K",
+     "body": {
+      "k": "block",
+      "p": [1122, 1173],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1132, 1167],
+        "x": {
+         "k": "cond",
+         "p": [1139, 1166],
+         "c": {
+          "k": "binary",
+          "p": [1139, 1158],
+          "op": ">=",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "call",
+           "p": [1139, 1153],
+           "n": 1141,
+           "recv": {
+            "k": "ident",
+            "p": [1139, 1140],
+            "name": "a",
+            "n": 1139,
+            "sym": {"kind": "parameter", "name": "a", "t": "K", "decl": 1112},
+            "t": "K"
+           },
+           "name": "compareTo",
+           "callee": {"owner": "java.lang.Comparable", "name": "compareTo", "desc": "(Ljava/lang/Object;)I", "params": ["java.lang.Object"], "interface": true},
+           "dispatch": "interface",
+           "itype": "(K)int",
+           "args": [
+            {
+             "k": "ident",
+             "p": [1151, 1152],
+             "name": "b",
+             "n": 1151,
+             "sym": {"kind": "parameter", "name": "b", "t": "K", "decl": 1117},
+             "t": "K"
+            }
+           ],
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [1157, 1158], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "a": {
+          "k": "ident",
+          "p": [1161, 1162],
+          "name": "a",
+          "n": 1161,
+          "sym": {"kind": "parameter", "name": "a", "t": "K", "decl": 1112},
+          "t": "K"
+         },
+         "b": {
+          "k": "ident",
+          "p": [1165, 1166],
+          "name": "b",
+          "n": 1165,
+          "sym": {"kind": "parameter", "name": "b", "t": "K", "decl": 1117},
+          "t": "K"
+         },
+         "t": "K"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "put",
+     "line": 38,
+     "p": [1279, 1332],
+     "flags": ["public"],
+     "desc": "(Lw/World$Inner;)V",
+     "sig": "(w.World.Inner)void",
+     "params": [
+      {"k": "var", "p": [1295, 1306], "name": "inner", "t": "w.World.Inner"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [1308, 1332],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [1318, 1326],
+        "x": {
+         "k": "unary",
+         "p": [1318, 1325],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [1318, 1323],
+          "name": "count",
+          "n": 1318,
+          "sym": {"kind": "field", "owner": "w.World", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "put",
+     "line": 42,
+     "p": [1338, 1415],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)V",
+     "sig": "(java.lang.Object)void",
+     "params": [
+      {"k": "var", "p": [1354, 1366], "name": "value", "t": "java.lang.Object"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [1368, 1415],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [1378, 1409],
+        "x": {
+         "k": "compound",
+         "p": [1378, 1408],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [1378, 1383],
+          "name": "count",
+          "n": 1378,
+          "sym": {"kind": "field", "owner": "w.World", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "cond",
+          "p": [1387, 1408],
+          "c": {
+           "k": "binary",
+           "p": [1387, 1400],
+           "op": "==",
+           "opClass": "reference",
+           "opType": "java.lang.Object",
+           "l": {
+            "k": "ident",
+            "p": [1387, 1392],
+            "name": "value",
+            "n": 1387,
+            "sym": {"kind": "parameter", "name": "value", "t": "java.lang.Object", "decl": 1354},
+            "t": "java.lang.Object"
+           },
+           "r": {"k": "literal", "p": [1396, 1400], "lit": "null", "t": "null"},
+           "t": "boolean"
+          },
+          "a": {"k": "literal", "p": [1403, 1404], "lit": "int", "t": "int", "const": "0"},
+          "b": {"k": "literal", "p": [1407, 1408], "lit": "int", "t": "int", "const": "1"},
+          "t": "int"
+         },
+         "opType": "int",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "put",
+     "line": 46,
+     "p": [1421, 1542],
+     "flags": ["public"],
+     "varargs": true,
+     "desc": "([Ljava/lang/String;)V",
+     "sig": "(java.lang.String[])void",
+     "params": [
+      {"k": "var", "p": [1437, 1453], "name": "values", "t": "java.lang.String[]"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [1455, 1542],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1465, 1479],
+        "name": "s",
+        "t": "java.lang.String",
+        "init": {"k": "literal", "p": [1476, 1478], "lit": "string", "t": "java.lang.String", "const": ""}
+       },
+       {
+        "k": "expr",
+        "p": [1488, 1507],
+        "x": {
+         "k": "compound",
+         "p": [1488, 1506],
+         "op": "+",
+         "opClass": "string",
+         "lhs": {
+          "k": "ident",
+          "p": [1488, 1489],
+          "name": "s",
+          "n": 1488,
+          "sym": {"kind": "local_variable", "name": "s", "t": "java.lang.String", "decl": 1465},
+          "t": "java.lang.String"
+         },
+         "rhs": {
+          "k": "select",
+          "p": [1493, 1506],
+          "name": "length",
+          "n": 1500,
+          "x": {
+           "k": "ident",
+           "p": [1493, 1499],
+           "name": "values",
+           "n": 1493,
+           "sym": {"kind": "parameter", "name": "values", "t": "java.lang.String[]", "decl": 1437},
+           "t": "java.lang.String[]"
+          },
+          "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+          "t": "int",
+          "conv": ["string"]
+         },
+         "opType": "java.lang.String",
+         "t": "java.lang.String"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [1516, 1536],
+        "x": {
+         "k": "compound",
+         "p": [1516, 1535],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [1516, 1521],
+          "name": "count",
+          "n": 1516,
+          "sym": {"kind": "field", "owner": "w.World", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "call",
+          "p": [1525, 1535],
+          "n": 1527,
+          "recv": {
+           "k": "ident",
+           "p": [1525, 1526],
+           "name": "s",
+           "n": 1525,
+           "sym": {"kind": "local_variable", "name": "s", "t": "java.lang.String", "decl": 1465},
+           "t": "java.lang.String"
+          },
+          "name": "length",
+          "callee": {"owner": "java.lang.String", "name": "length", "desc": "()I", "params": []},
+          "dispatch": "virtual",
+          "itype": "()int",
+          "t": "int"
+         },
+         "opType": "int",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "implicit",
+     "line": 53,
+     "p": [1646, 1842],
+     "flags": ["public"],
+     "desc": "(Lw/World$Pair;)I",
+     "sig": "(w.World.Pair)int",
+     "params": [
+      {"k": "var", "p": [1666, 1675], "name": "pair", "t": "w.World.Pair"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1677, 1842],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1687, 1778],
+        "name": "n",
+        "t": "int",
+        "init": {
+         "k": "binary",
+         "p": [1695, 1777],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "binary",
+          "p": [1695, 1749],
+          "op": "+",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "select",
+           "p": [1695, 1716],
+           "name": "length",
+           "n": 1710,
+           "x": {
+            "k": "call",
+            "p": [1695, 1709],
+            "n": 1701,
+            "recv": {
+             "k": "ident",
+             "p": [1695, 1700],
+             "name": "Level",
+             "n": 1695,
+             "sym": {"kind": "enum", "name": "w.World.Level"},
+             "t": "w.World.Level"
+            },
+            "name": "values",
+            "callee": {"owner": "w.World.Level", "name": "values", "desc": "()[Lw/World$Level;", "params": [], "static": true},
+            "dispatch": "static",
+            "itype": "()w.World.Level[]",
+            "t": "w.World.Level[]"
+           },
+           "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+           "t": "int"
+          },
+          "r": {
+           "k": "call",
+           "p": [1719, 1749],
+           "n": 1740,
+           "recv": {
+            "k": "call",
+            "p": [1719, 1739],
+            "n": 1725,
+            "recv": {
+             "k": "ident",
+             "p": [1719, 1724],
+             "name": "Level",
+             "n": 1719,
+             "sym": {"kind": "enum", "name": "w.World.Level"},
+             "t": "w.World.Level"
+            },
+            "name": "valueOf",
+            "callee": {"owner": "w.World.Level", "name": "valueOf", "desc": "(Ljava/lang/String;)Lw/World$Level;", "params": ["java.lang.String"], "static": true},
+            "dispatch": "static",
+            "itype": "(java.lang.String)w.World.Level",
+            "args": [
+             {"k": "literal", "p": [1733, 1738], "lit": "string", "t": "java.lang.String", "const": "LOW"}
+            ],
+            "t": "w.World.Level"
+           },
+           "name": "ordinal",
+           "callee": {"owner": "java.lang.Enum", "name": "ordinal", "desc": "()I", "params": []},
+           "dispatch": "virtual",
+           "itype": "()int",
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "r": {
+          "k": "select",
+          "p": [1752, 1777],
+          "name": "length",
+          "n": 1771,
+          "x": {
+           "k": "call",
+           "p": [1752, 1770],
+           "n": 1762,
+           "recv": {
+            "k": "ident",
+            "p": [1752, 1761],
+            "name": "DayOfWeek",
+            "n": 1752,
+            "sym": {"kind": "enum", "name": "java.time.DayOfWeek"},
+            "t": "java.time.DayOfWeek"
+           },
+           "name": "values",
+           "callee": {"owner": "java.time.DayOfWeek", "name": "values", "desc": "()[Ljava/time/DayOfWeek;", "params": [], "static": true},
+           "dispatch": "static",
+           "itype": "()java.time.DayOfWeek[]",
+           "t": "java.time.DayOfWeek[]"
+          },
+          "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       },
+       {
+        "k": "return",
+        "p": [1787, 1836],
+        "x": {
+         "k": "binary",
+         "p": [1794, 1835],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "call",
+          "p": [1794, 1805],
+          "n": 1799,
+          "recv": {
+           "k": "ident",
+           "p": [1794, 1798],
+           "name": "pair",
+           "n": 1794,
+           "sym": {"kind": "parameter", "name": "pair", "t": "w.World.Pair", "decl": 1666},
+           "t": "w.World.Pair"
+          },
+          "name": "left",
+          "callee": {"owner": "w.World.Pair", "name": "left", "desc": "()I", "params": []},
+          "dispatch": "virtual",
+          "itype": "()int",
+          "t": "int"
+         },
+         "r": {
+          "k": "parens",
+          "p": [1808, 1835],
+          "x": {
+           "k": "cond",
+           "p": [1809, 1834],
+           "c": {
+            "k": "call",
+            "p": [1809, 1826],
+            "n": 1814,
+            "recv": {
+             "k": "ident",
+             "p": [1809, 1813],
+             "name": "pair",
+             "n": 1809,
+             "sym": {"kind": "parameter", "name": "pair", "t": "w.World.Pair", "decl": 1666},
+             "t": "w.World.Pair"
+            },
+            "name": "equals",
+            "callee": {"owner": "w.World.Pair", "name": "equals", "desc": "(Ljava/lang/Object;)Z", "params": ["java.lang.Object"]},
+            "dispatch": "virtual",
+            "itype": "(java.lang.Object)boolean",
+            "args": [
+             {
+              "k": "ident",
+              "p": [1821, 1825],
+              "name": "pair",
+              "n": 1821,
+              "sym": {"kind": "parameter", "name": "pair", "t": "w.World.Pair", "decl": 1666},
+              "t": "w.World.Pair"
+             }
+            ],
+            "t": "boolean"
+           },
+           "a": {
+            "k": "ident",
+            "p": [1829, 1830],
+            "name": "n",
+            "n": 1829,
+            "sym": {"kind": "local_variable", "name": "n", "t": "int", "decl": 1687},
+            "t": "int"
+           },
+           "b": {"k": "literal", "p": [1833, 1834], "lit": "int", "t": "int", "const": "0"},
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "name",
+     "line": 59,
+     "p": [1903, 2106],
+     "flags": ["public"],
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [1938, 2106],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1948, 1978],
+        "name": "o",
+        "t": "java.lang.Object",
+        "init": {
+         "k": "call",
+         "p": [1959, 1977],
+         "n": 1971,
+         "recv": {
+          "k": "select",
+          "p": [1959, 1970],
+          "name": "super",
+          "n": 1965,
+          "x": {
+           "k": "ident",
+           "p": [1959, 1964],
+           "name": "Named",
+           "n": 1959,
+           "sym": {"kind": "interface", "name": "w.Named"},
+           "t": "w.Named"
+          },
+          "sym": {"kind": "field", "owner": "w.World", "name": "super", "t": "w.Named", "desc": "Lw/Named;"},
+          "t": "w.Named"
+         },
+         "name": "name",
+         "callee": {"owner": "w.Named", "name": "name", "desc": "()Ljava/lang/String;", "params": [], "interface": true},
+         "dispatch": "super",
+         "itype": "()java.lang.String",
+         "t": "java.lang.String"
+        }
+       },
+       {
+        "k": "return",
+        "p": [1987, 2100],
+        "x": {
+         "k": "switch_expr",
+         "p": [1994, 2099],
+         "x": {
+          "k": "parens",
+          "p": [2001, 2004],
+          "x": {
+           "k": "ident",
+           "p": [2002, 2003],
+           "name": "o",
+           "n": 2002,
+           "sym": {"kind": "local_variable", "name": "o", "t": "java.lang.Object", "decl": 1948},
+           "t": "java.lang.Object"
+          },
+          "t": "java.lang.Object"
+         },
+         "cases": [
+          {
+           "k": "case",
+           "p": [2019, 2038],
+           "labels": [
+            {
+             "k": "binding",
+             "p": [2024, 2032],
+             "var": {"k": "var", "p": [2024, 2032], "name": "s", "t": "java.lang.String"}
+            }
+           ],
+           "arrow": true,
+           "body": {
+            "k": "ident",
+            "p": [2036, 2037],
+            "name": "s",
+            "n": 2036,
+            "sym": {"kind": "binding_variable", "name": "s", "t": "java.lang.String", "decl": 2024},
+            "t": "java.lang.String"
+           }
+          },
+          {
+           "k": "case",
+           "p": [2051, 2089],
+           "labels": [
+            {"k": "default", "p": [2051, 2058]}
+           ],
+           "arrow": true,
+           "body": {
+            "k": "call",
+            "p": [2062, 2088],
+            "n": 2069,
+            "recv": {
+             "k": "ident",
+             "p": [2062, 2068],
+             "name": "String",
+             "n": 2062,
+             "sym": {"kind": "class", "name": "java.lang.String"},
+             "t": "java.lang.String"
+            },
+            "name": "valueOf",
+            "callee": {"owner": "java.lang.String", "name": "valueOf", "desc": "(Ljava/lang/Object;)Ljava/lang/String;", "params": ["java.lang.Object"], "static": true},
+            "dispatch": "static",
+            "itype": "(java.lang.Object)java.lang.String",
+            "args": [
+             {
+              "k": "select",
+              "p": [2077, 2087],
+              "name": "out",
+              "n": 2084,
+              "x": {
+               "k": "ident",
+               "p": [2077, 2083],
+               "name": "System",
+               "n": 2077,
+               "sym": {"kind": "class", "name": "java.lang.System"},
+               "t": "java.lang.System"
+              },
+              "sym": {"kind": "field", "owner": "java.lang.System", "name": "out", "t": "java.io.PrintStream", "desc": "Ljava/io/PrintStream;", "static": true, "final": true},
+              "t": "java.io.PrintStream"
+             }
+            ],
+            "t": "java.lang.String"
+           }
+          }
+         ],
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "hidden",
+     "line": 68,
+     "p": [2112, 2181],
+     "flags": ["private"],
+     "varargs": true,
+     "desc": "([[I[Ljava/util/Map$Entry;)V",
+     "sig": "(int[][],java.util.Map.Entry<?,?>[])void",
+     "params": [
+      {"k": "var", "p": [2132, 2144], "name": "grid", "t": "int[][]"},
+      {"k": "var", "p": [2146, 2172], "name": "entries", "t": "java.util.Map.Entry<?,?>[]"}
+     ],
+     "ret": "void",
+     "body": {"k": "block", "p": [2174, 2181], "stmts": []}
+    },
+    {
+     "k": "class",
+     "name": "w.World.Inner",
+     "binary": "w/World$Inner",
+     "nesting": "member",
+     "line": 72,
+     "p": [2213, 2252],
+     "flags": ["public", "static", "final"],
+     "super": "java.lang.Object",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 72,
+       "p": [2233, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["public"],
+       "desc": "()V",
+       "sig": "()void",
+       "body": {
+        "k": "block",
+        "p": [2233, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [2233, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [2233, -1],
+           "implicit": true,
+           "n": 2233,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "k": "enum",
+     "name": "w.World.Level",
+     "binary": "w/World$Level",
+     "nesting": "member",
+     "line": 75,
+     "p": [2258, 2301],
+     "flags": ["public", "static", "final"],
+     "super": "java.lang.Enum<w.World.Level>",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 75,
+       "p": [2265, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["private"],
+       "desc": "()V",
+       "sig": "()void",
+       "body": {
+        "k": "block",
+        "p": [2265, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [2265, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [2265, -1],
+           "implicit": true,
+           "n": 2265,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Enum", "name": "<init>", "desc": "(Ljava/lang/String;I)V", "params": ["java.lang.String", "int"]},
+           "dispatch": "special",
+           "itype": "(java.lang.String,int)void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "enum_constant",
+       "name": "LOW",
+       "line": 76,
+       "p": [2286, 2289],
+       "flags": ["public", "static", "final"],
+       "t": "w.World.Level",
+       "desc": "Lw/World$Level;",
+       "init": {
+        "k": "new",
+        "p": [2286, -1],
+        "implicit": true,
+        "n": 2286,
+        "class": "w.World.Level",
+        "callee": {"owner": "w.World.Level", "name": "<init>", "desc": "()V", "params": []},
+        "dispatch": "special",
+        "t": "w.World.Level"
+       }
+      },
+      {
+       "k": "enum_constant",
+       "name": "HIGH",
+       "line": 76,
+       "p": [2291, 2295],
+       "flags": ["public", "static", "final"],
+       "t": "w.World.Level",
+       "desc": "Lw/World$Level;",
+       "init": {
+        "k": "new",
+        "p": [2291, -1],
+        "implicit": true,
+        "n": 2291,
+        "class": "w.World.Level",
+        "callee": {"owner": "w.World.Level", "name": "<init>", "desc": "()V", "params": []},
+        "dispatch": "special",
+        "t": "w.World.Level"
+       }
+      },
+      {"k": "method", "name": "values", "line": 75, "implicit": true, "origin": "mandated", "flags": ["public", "static"], "desc": "()[Lw/World$Level;", "sig": "()w.World.Level[]", "ret": "w.World.Level[]"},
+      {
+       "k": "method",
+       "name": "valueOf",
+       "line": 75,
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["public", "static"],
+       "desc": "(Ljava/lang/String;)Lw/World$Level;",
+       "sig": "(java.lang.String)w.World.Level",
+       "params": [
+        {"k": "var", "name": "name", "implicit": true, "t": "java.lang.String"}
+       ],
+       "ret": "w.World.Level"
+      }
+     ]
+    },
+    {
+     "k": "record",
+     "name": "w.World.Pair",
+     "binary": "w/World$Pair",
+     "nesting": "member",
+     "line": 79,
+     "p": [2307, 2354],
+     "flags": ["public", "static", "final"],
+     "super": "java.lang.Record",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 79,
+       "p": [2314, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["public"],
+       "desc": "(II)V",
+       "sig": "(int,int)void",
+       "params": [
+        {"k": "var", "p": [2326, -1], "implicit": true, "name": "left", "t": "int", "inferredType": true},
+        {"k": "var", "p": [2336, -1], "implicit": true, "name": "right", "t": "int", "inferredType": true}
+       ],
+       "body": {
+        "k": "block",
+        "p": [2314, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [2314, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [2314, -1],
+           "implicit": true,
+           "n": 2314,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Record", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      },
+      {"k": "field", "name": "left", "line": 79, "p": [2326, 2334], "flags": ["private", "final"], "t": "int", "desc": "I"},
+      {"k": "field", "name": "right", "line": 79, "p": [2336, 2345], "flags": ["private", "final"], "t": "int", "desc": "I"},
+      {"k": "method", "name": "toString", "line": 79, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()Ljava/lang/String;", "sig": "()java.lang.String", "ret": "java.lang.String"},
+      {"k": "method", "name": "hashCode", "line": 79, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()I", "sig": "()int", "ret": "int"},
+      {
+       "k": "method",
+       "name": "equals",
+       "line": 79,
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["public", "final"],
+       "desc": "(Ljava/lang/Object;)Z",
+       "sig": "(java.lang.Object)boolean",
+       "params": [
+        {"k": "var", "name": "o", "implicit": true, "t": "java.lang.Object"}
+       ],
+       "ret": "boolean"
+      },
+      {"k": "method", "name": "left", "line": 79, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()I", "sig": "()int", "ret": "int"},
+      {"k": "method", "name": "right", "line": 79, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()I", "sig": "()int", "ret": "int"}
+     ]
+    }
+   ]
+  },
+  {
+   "k": "interface",
+   "name": "w.Named",
+   "binary": "w/Named",
+   "nesting": "top_level",
+   "line": 83,
+   "p": [2358, 2435],
+   "flags": ["abstract"],
+   "members": [
+    {
+     "k": "method",
+     "name": "name",
+     "line": 84,
+     "p": [2380, 2433],
+     "flags": ["public", "default"],
+     "default": true,
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [2402, 2433],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [2412, 2427],
+        "x": {"k": "literal", "p": [2419, 2426], "lit": "string", "t": "java.lang.String", "const": "named"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

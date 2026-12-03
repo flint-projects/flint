@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","javaKind":"interface","k":"Type","line":83,"members":[
+{"body":{"k":"Block","p":[2402,2433],"stmts":[{"k":"Return","p":[2412,2427],"x":{"c":"s:6e 61 6d 65 64","k":"Lit","p":[2419,2426],"t":"Ljava/lang/String;"}}]},"k":"Method","line":84,"mods":["public","default"],"name":"name","p":[2380,2433],"returns":"Ljava/lang/String;","role":"method","sym":"M:w.Named.name()Ljava/lang/String;"}
+],"mods":["abstract"],"name":"w.Named","nesting":"top","p":[2358,2435],"sym":"T:w.Named"}
+],"package":"w","schema":"flint.fir/1","source":"w-1/w/World.java","unit":"w.Named"}

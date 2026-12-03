@@ -12,7 +12,7 @@ package ir
 // Schema is the serialized form's schema id; Minor rises when an optional field is added (compiler-ir.md 1.5).
 const (
 	Schema = "flint.fir/1"
-	Minor  = 1 // 1: the stage-L declaration and printing fields (B8)
+	Minor  = 2 // 1: the stage-L declaration and printing fields (B8); 2: element IDs and world statuses (B1)
 )
 
 // Stages of the IR.
@@ -184,6 +184,13 @@ type Symbol struct {
 	Sym  string   `json:"sym"`
 	Kind string   `json:"kind"` // type, field, method
 	Mods []string `json:"mods,omitempty"`
+
+	// The world pass (Minor 2, B1).
+	Element  string `json:"element,omitempty"`  // the element ID: a manifest's, else the spelling rule's
+	Status   string `json:"status,omitempty"`   // I3: mapped, excluded or unmapped
+	Row      string `json:"row,omitempty"`      // the pattern row that classifies the element, when not its own
+	D        string `json:"d,omitempty"`        // a mapped row's D symbol
+	Category string `json:"category,omitempty"` // an excluded row's category
 }
 
 // World is world.json: everything the corpus refers to and doesn't compile. B0 holds the external symbols as jtree

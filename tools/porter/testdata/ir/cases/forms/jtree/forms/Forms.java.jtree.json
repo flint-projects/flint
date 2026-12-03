@@ -25,6 +25,7 @@
      "p": [281, 312],
      "flags": ["static", "final"],
      "t": "double",
+     "desc": "D",
      "const": "0.5",
      "init": {"k": "literal", "p": [308, 311], "lit": "double", "t": "double", "const": "0.5"}
     },
@@ -35,6 +36,7 @@
      "p": [317, 351],
      "flags": ["static", "final"],
      "t": "float",
+     "desc": "F",
      "const": "0.33333334",
      "init": {
       "k": "binary",
@@ -55,6 +57,7 @@
      "p": [356, 386],
      "flags": ["static", "final"],
      "t": "char",
+     "desc": "C",
      "const": "931",
      "init": {"k": "literal", "p": [382, 385], "lit": "char", "t": "char", "const": "931"}
     },
@@ -65,10 +68,11 @@
      "p": [391, 424],
      "flags": ["static", "final"],
      "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
      "const": "\u03b1\u03b2",
      "init": {"k": "literal", "p": [419, 423], "lit": "string", "t": "java.lang.String", "const": "\u03b1\u03b2"}
     },
-    {"k": "field", "name": "created", "line": 13, "p": [429, 448], "flags": ["static"], "t": "int"},
+    {"k": "field", "name": "created", "line": 13, "p": [429, 448], "flags": ["static"], "t": "int", "desc": "I"},
     {
      "k": "initializer",
      "static": true,
@@ -89,7 +93,7 @@
           "p": [471, 478],
           "name": "created",
           "n": 471,
-          "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "static": true},
+          "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "desc": "I", "static": true},
           "via": "static",
           "t": "int"
          },
@@ -100,7 +104,7 @@
       ]
      }
     },
-    {"k": "field", "name": "cells", "line": 19, "p": [496, 522], "flags": ["private", "final"], "t": "int[]"},
+    {"k": "field", "name": "cells", "line": 19, "p": [496, 522], "flags": ["private", "final"], "t": "int[]", "desc": "[I"},
     {
      "k": "ctor",
      "name": "<init>",
@@ -178,6 +182,7 @@
               "p": [618, 631],
               "op": "+",
               "opClass": "string",
+              "opType": "java.lang.String",
               "l": {"k": "literal", "p": [618, 627], "lit": "string", "t": "java.lang.String", "const": "n < 0: "},
               "r": {
                "k": "ident",
@@ -208,7 +213,7 @@
           "p": [652, 657],
           "name": "cells",
           "n": 652,
-          "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "final": true},
+          "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "desc": "[I", "final": true},
           "via": "this",
           "t": "int[]"
          },
@@ -242,7 +247,7 @@
           "p": [680, 687],
           "name": "created",
           "n": 680,
-          "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "static": true},
+          "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "desc": "I", "static": true},
           "via": "static",
           "t": "int"
          },
@@ -309,11 +314,11 @@
             "p": [803, 808],
             "name": "cells",
             "n": 803,
-            "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "final": true},
+            "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "desc": "[I", "final": true},
             "via": "this",
             "t": "int[]"
            },
-           "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "final": true},
+           "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
            "t": "int"
           },
           "t": "boolean"
@@ -354,7 +359,7 @@
                "p": [840, 845],
                "name": "cells",
                "n": 840,
-               "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "final": true},
+               "sym": {"kind": "field", "owner": "forms.Forms", "name": "cells", "t": "int[]", "desc": "[I", "final": true},
                "via": "this",
                "t": "int[]"
               },
@@ -374,7 +379,7 @@
               "p": [851, 855],
               "name": "HALF",
               "n": 851,
-              "sym": {"kind": "field", "owner": "forms.Forms", "name": "HALF", "t": "double", "static": true, "final": true},
+              "sym": {"kind": "field", "owner": "forms.Forms", "name": "HALF", "t": "double", "desc": "D", "static": true, "final": true},
               "via": "static",
               "t": "double",
               "const": "0.5"
@@ -544,7 +549,7 @@
             "sym": {"kind": "parameter", "name": "grid", "t": "int[][]", "decl": 981},
             "t": "int[][]"
            },
-           "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "final": true},
+           "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
            "t": "int"
           },
           "t": "boolean"
@@ -636,7 +641,7 @@
                },
                "t": "int[]"
               },
-              "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "final": true},
+              "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
               "t": "int"
              },
              "t": "boolean"
@@ -918,7 +923,7 @@
             "p": [1634, 1637],
             "name": "RED",
             "n": 1634,
-            "sym": {"kind": "enum_constant", "owner": "forms.Color", "name": "RED", "t": "forms.Color", "static": true, "final": true},
+            "sym": {"kind": "enum_constant", "owner": "forms.Color", "name": "RED", "t": "forms.Color", "desc": "Lforms/Color;", "static": true, "final": true},
             "via": "static",
             "t": "forms.Color"
            }
@@ -1119,7 +1124,7 @@
              "p": [2088, 2095],
              "name": "created",
              "n": 2088,
-             "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "static": true},
+             "sym": {"kind": "field", "owner": "forms.Forms", "name": "created", "t": "int", "desc": "I", "static": true},
              "via": "static",
              "t": "int"
             },
@@ -1205,6 +1210,7 @@
      "p": [2242, 2250],
      "flags": ["public", "static", "final"],
      "t": "forms.Color",
+     "desc": "Lforms/Color;",
      "init": {
       "k": "new",
       "p": [2245, 2250],
@@ -1225,6 +1231,7 @@
      "p": [2252, 2262],
      "flags": ["public", "static", "final"],
      "t": "forms.Color",
+     "desc": "Lforms/Color;",
      "init": {
       "k": "new",
       "p": [2257, 2262],
@@ -1238,7 +1245,7 @@
       "t": "forms.Color"
      }
     },
-    {"k": "field", "name": "code", "line": 100, "p": [2269, 2295], "flags": ["private", "final"], "t": "java.lang.String"},
+    {"k": "field", "name": "code", "line": 100, "p": [2269, 2295], "flags": ["private", "final"], "t": "java.lang.String", "desc": "Ljava/lang/String;"},
     {
      "k": "ctor",
      "name": "<init>",
@@ -1283,7 +1290,7 @@
           "name": "code",
           "n": 2335,
           "x": {"k": "this", "p": [2330, 2334], "t": "forms.Color"},
-          "sym": {"kind": "field", "owner": "forms.Color", "name": "code", "t": "java.lang.String", "final": true},
+          "sym": {"kind": "field", "owner": "forms.Color", "name": "code", "t": "java.lang.String", "desc": "Ljava/lang/String;", "final": true},
           "t": "java.lang.String"
          },
          "rhs": {
@@ -1320,13 +1327,28 @@
          "p": [2390, 2394],
          "name": "code",
          "n": 2390,
-         "sym": {"kind": "field", "owner": "forms.Color", "name": "code", "t": "java.lang.String", "final": true},
+         "sym": {"kind": "field", "owner": "forms.Color", "name": "code", "t": "java.lang.String", "desc": "Ljava/lang/String;", "final": true},
          "via": "this",
          "t": "java.lang.String"
         }
        }
       ]
      }
+    },
+    {"k": "method", "name": "values", "line": 97, "implicit": true, "origin": "mandated", "flags": ["public", "static"], "desc": "()[Lforms/Color;", "sig": "()forms.Color[]", "ret": "forms.Color[]"},
+    {
+     "k": "method",
+     "name": "valueOf",
+     "line": 97,
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public", "static"],
+     "desc": "(Ljava/lang/String;)Lforms/Color;",
+     "sig": "(java.lang.String)forms.Color",
+     "params": [
+      {"k": "var", "name": "name", "implicit": true, "t": "java.lang.String"}
+     ],
+     "ret": "forms.Color"
     }
    ]
   },
@@ -1340,8 +1362,8 @@
    "flags": ["final"],
    "super": "java.lang.Record",
    "members": [
-    {"k": "field", "name": "x", "line": 111, "p": [2418, 2423], "flags": ["private", "final"], "t": "int"},
-    {"k": "field", "name": "y", "line": 111, "p": [2425, 2430], "flags": ["private", "final"], "t": "int"},
+    {"k": "field", "name": "x", "line": 111, "p": [2418, 2423], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "y", "line": 111, "p": [2425, 2430], "flags": ["private", "final"], "t": "int", "desc": "I"},
     {
      "k": "ctor",
      "name": "<init>",
@@ -1448,7 +1470,7 @@
           "p": [2565, 2566],
           "name": "x",
           "n": 2565,
-          "sym": {"kind": "field", "owner": "forms.Point", "name": "x", "t": "int", "final": true},
+          "sym": {"kind": "field", "owner": "forms.Point", "name": "x", "t": "int", "desc": "I", "final": true},
           "via": "this",
           "t": "int"
          },
@@ -1457,7 +1479,7 @@
           "p": [2569, 2570],
           "name": "y",
           "n": 2569,
-          "sym": {"kind": "field", "owner": "forms.Point", "name": "y", "t": "int", "final": true},
+          "sym": {"kind": "field", "owner": "forms.Point", "name": "y", "t": "int", "desc": "I", "final": true},
           "via": "this",
           "t": "int"
          },
@@ -1466,7 +1488,25 @@
        }
       ]
      }
-    }
+    },
+    {"k": "method", "name": "toString", "line": 111, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()Ljava/lang/String;", "sig": "()java.lang.String", "ret": "java.lang.String"},
+    {"k": "method", "name": "hashCode", "line": 111, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()I", "sig": "()int", "ret": "int"},
+    {
+     "k": "method",
+     "name": "equals",
+     "line": 111,
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public", "final"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "name": "o", "implicit": true, "t": "java.lang.Object"}
+     ],
+     "ret": "boolean"
+    },
+    {"k": "method", "name": "x", "line": 111, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()I", "sig": "()int", "ret": "int"},
+    {"k": "method", "name": "y", "line": 111, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()I", "sig": "()int", "ret": "int"}
    ]
   }
  ]

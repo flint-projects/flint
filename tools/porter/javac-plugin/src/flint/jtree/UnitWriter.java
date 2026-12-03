@@ -54,6 +54,11 @@ final class UnitWriter {
     private final Deque<TypeMirror> returns = new ArrayDeque<>();
     int errorTypes;
 
+    /** The binary names of the member types this writer named, by canonical name. */
+    Map<String, String> binaries() {
+        return tt.binaries;
+    }
+
     UnitWriter(Trees trees, Types types, Elements elements, CompilationUnitTree unit, boolean endPositions) {
         this.trees = trees;
         this.types = types;
@@ -141,7 +146,8 @@ final class UnitWriter {
         switch (e.getKind()) {
             case FIELD, ENUM_CONSTANT -> {
                 o.put("owner", tt.owner(e)).put("name", e.getSimpleName().toString())
-                        .put("t", ty(e.asType())).flag("static", e.getModifiers().contains(Modifier.STATIC))
+                        .put("t", ty(e.asType())).put("desc", tt.descriptor(e.asType()))
+                        .flag("static", e.getModifiers().contains(Modifier.STATIC))
                         .flag("final", e.getModifiers().contains(Modifier.FINAL));
             }
             case LOCAL_VARIABLE, PARAMETER, EXCEPTION_PARAMETER, RESOURCE_VARIABLE, BINDING_VARIABLE -> {
@@ -482,6 +488,17 @@ final class UnitWriter {
         return new Object[] {"numeric", p, p};
     }
 
+    /**
+     * The operation's type: the operands' promoted type, String for concatenation, and Object for reference
+     * equality (javac's operator for {@code ==} and {@code !=} on references compares two Objects).
+     */
+    private String opType(Object[] kinds) {
+        if (kinds[1] != null) {
+            return tt.of((TypeMirror) kinds[1]);
+        }
+        return kinds[0].equals("string") ? "java.lang.String" : "java.lang.Object";
+    }
+
     private List<Object> stringConversion(TypeMirror t) {
         List<Object> out = Json.list();
         if (!isString(t)) {
@@ -633,15 +650,15 @@ final class UnitWriter {
                         List<Object> conv = conversions(lt, operand);
                         conv.addAll(conversions(operand, lt));
                         o.list("conv", conv);
+                    } else {
+                        o.put("opType", opType(kinds)); // string concatenation
                     }
                 } else if (e instanceof BinaryTree b) {
                     String op = binaryOp(e.getKind());
                     TypeMirror lt = type(path, b.getLeftOperand()), rt = type(path, b.getRightOperand());
                     Object[] kinds = operands(op, t, lt, rt);
-                    o = node("binary", e).put("op", op).put("opClass", (String) kinds[0]);
-                    if (kinds[1] != null) {
-                        o.put("opType", tt.of((TypeMirror) kinds[1]));
-                    }
+                    o = node("binary", e).put("op", op).put("opClass", (String) kinds[0])
+                            .put("opType", opType(kinds));
                     Json.Obj l, r;
                     if (kinds[0].equals("string")) {
                         l = expr(path, b.getLeftOperand());
@@ -1430,10 +1447,22 @@ final class UnitWriter {
                 cap.write(o);
             }
             List<Object> members = Json.list();
+            Set<Element> declared = new HashSet<>();
             for (Tree m : c.getMembers()) {
                 Json.Obj mo = member(path, m);
                 if (mo != null) {
                     members.add(mo);
+                    Element e = trees.getElement(new TreePath(path, m));
+                    if (e != null) {
+                        declared.add(e);
+                    }
+                }
+            }
+            // the members javac declares without a tree in the class body (JLS 8.9.3 enum values and valueOf,
+            // 8.10.3 record accessors, equals, hashCode and toString), after the source's, in javac's order
+            for (Element e : te.getEnclosedElements()) {
+                if (e instanceof ExecutableElement x && !declared.contains(x)) {
+                    members.add(implicitMethod(x, s));
                 }
             }
             o.put("members", members);
@@ -1441,6 +1470,32 @@ final class UnitWriter {
         } finally {
             classes.removeLast();
         }
+    }
+
+    /**
+     * A method or constructor javac declares with no tree in the class body: {@code implicit}, {@code origin}
+     * {@code mandated} (javax.lang.model's word for an implicitly declared member), at the class's line, with no body.
+     */
+    private Json.Obj implicitMethod(ExecutableElement x, long classStart) {
+        Json.Obj o = Json.obj().put("k", x.getKind() == ElementKind.CONSTRUCTOR ? "ctor" : "method")
+                .put("name", x.getSimpleName().toString()).put("line", line(classStart)).flag("implicit", true)
+                .put("origin", elements.getOrigin(x) == Elements.Origin.SYNTHETIC ? "synthetic" : "mandated");
+        o.list("flags", flags(x)).flag("default", x.isDefault()).flag("varargs", x.isVarArgs())
+                .put("desc", tt.descriptor(x)).put("sig", tt.signature(x))
+                .list("typeParams", tt.typeParamList(x.getTypeParameters()));
+        List<Object> params = Json.list();
+        for (VariableElement p : x.getParameters()) {
+            params.add(Json.obj().put("k", "var").put("name", p.getSimpleName().toString()).flag("implicit", true)
+                    .list("flags", flags(p)).put("t", ty(p.asType())));
+        }
+        o.list("params", params);
+        o.put("ret", x.getKind() == ElementKind.CONSTRUCTOR ? null : ty(x.getReturnType()));
+        List<Object> thrown = Json.list();
+        for (TypeMirror th : x.getThrownTypes()) {
+            thrown.add(ty(th));
+        }
+        o.list("throws", thrown);
+        return o;
     }
 
     private Json.Obj member(TreePath parent, Tree m) {
@@ -1456,6 +1511,9 @@ final class UnitWriter {
                 Json.Obj o = Json.obj().put("k", x.getKind() == ElementKind.CONSTRUCTOR ? "ctor" : "method")
                         .put("name", x.getSimpleName().toString()).put("line", line(s)).put("p", span(m));
                 o.flag("implicit", implicit(m));
+                if (elements.getOrigin(x) != Elements.Origin.EXPLICIT) {
+                    o.put("origin", elements.getOrigin(x).name().toLowerCase());
+                }
                 o.list("flags", flags(x)).flag("default", x.isDefault()).flag("varargs", x.isVarArgs())
                         .put("desc", tt.descriptor(x)).put("sig", tt.signature(x))
                         .list("typeParams", tt.typeParamList(x.getTypeParameters()));
@@ -1493,7 +1551,7 @@ final class UnitWriter {
                         .put("p", span(m));
                 o.flag("implicit", implicit(m));
                 if (e != null) {
-                    o.list("flags", flags(e)).put("t", ty(e.asType()));
+                    o.list("flags", flags(e)).put("t", ty(e.asType())).put("desc", tt.descriptor(e.asType()));
                     Object c = e instanceof VariableElement ve ? ve.getConstantValue() : null;
                     if (c != null) {
                         o.put("const", ConstFold.text(c));

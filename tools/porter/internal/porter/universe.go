@@ -13,8 +13,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"unicode/utf8"
 
+	"flint/tools/porter/internal/classify"
 	"flint/tools/porter/internal/py"
 )
 
@@ -563,131 +563,20 @@ func (u *Universe) Matrix() map[string]map[string]any {
 
 // ---- the classifier ----
 
-const separators = ".#(),"
-
-type pattern struct {
-	rankN, stars, rankLen int
-	key                   string
-	tokens                []globToken
-	row                   *Row
-}
-
-type globToken struct {
-	kind int // 0 literal rune, 1 '*', 2 '**'
-	r    rune
-}
-
-// Classifier is api_differences.Classifier: flint api coverage's precedence (exact id, then the longest literal
-// prefix, then fewer '**', then the longer pattern; '*' stays within one name and '**' crosses everything).
-type Classifier struct {
-	exact    map[string]*Row
-	byPrefix map[string][]*pattern
-	lengths  []int
-}
+// Classifier is api_differences.Classifier over a mapping's rows (internal/classify, shared with the IR's world pass):
+// flint api coverage's precedence (exact id, then the longest literal prefix, then fewer '**', then the longer
+// pattern; '*' stays within one name and '**' crosses everything).
+type Classifier struct{ c *classify.Classifier[*Row] }
 
 // NewClassifier indexes a mapping's elements.
 func NewClassifier(order []string, rows map[string]*Row) *Classifier {
-	c := &Classifier{exact: map[string]*Row{}, byPrefix: map[string][]*pattern{}}
-	seen := map[int]bool{}
-	for _, key := range order {
-		row := rows[key]
-		star := strings.Index(key, "*")
-		if star < 0 {
-			c.exact[key] = row
-			continue
-		}
-		n := utf8.RuneCountInString(key[:star])
-		p := &pattern{rankN: -n, stars: strings.Count(key, "**"), rankLen: -utf8.RuneCountInString(key), key: key,
-			row: row, tokens: globTokens(key)}
-		c.byPrefix[key[:star]] = append(c.byPrefix[key[:star]], p)
-		if !seen[n] {
-			seen[n] = true
-			c.lengths = append(c.lengths, n)
-		}
-	}
-	sort.Sort(sort.Reverse(sort.IntSlice(c.lengths)))
-	return c
-}
-
-func globTokens(key string) []globToken {
-	var out []globToken
-	runes := []rune(key)
-	for i := 0; i < len(runes); i++ {
-		if runes[i] == '*' {
-			if i+1 < len(runes) && runes[i+1] == '*' {
-				out = append(out, globToken{kind: 2})
-				i++
-			} else {
-				out = append(out, globToken{kind: 1})
-			}
-			continue
-		}
-		out = append(out, globToken{kind: 0, r: runes[i]})
-	}
-	return out
-}
-
-func globMatch(tokens []globToken, s []rune) bool {
-	if len(tokens) == 0 {
-		return len(s) == 0
-	}
-	t := tokens[0]
-	switch t.kind {
-	case 0:
-		return len(s) > 0 && s[0] == t.r && globMatch(tokens[1:], s[1:])
-	case 1:
-		for i := 0; ; i++ {
-			if globMatch(tokens[1:], s[i:]) {
-				return true
-			}
-			if i >= len(s) || strings.ContainsRune(separators, s[i]) {
-				return false
-			}
-		}
-	default:
-		for i := 0; i <= len(s); i++ {
-			if globMatch(tokens[1:], s[i:]) {
-				return true
-			}
-		}
-		return false
-	}
-}
-
-func (p *pattern) less(q *pattern) bool {
-	if p.rankN != q.rankN {
-		return p.rankN < q.rankN
-	}
-	if p.stars != q.stars {
-		return p.stars < q.stars
-	}
-	if p.rankLen != q.rankLen {
-		return p.rankLen < q.rankLen
-	}
-	return p.key < q.key
+	return &Classifier{classify.New(order, rows)}
 }
 
 // Classify returns (key, row) of the entry that classifies an element, or ("", nil).
 func (c *Classifier) Classify(element string) (string, *Row) {
-	if row, ok := c.exact[element]; ok {
-		return element, row
-	}
-	runes := []rune(element)
-	var best *pattern
-	for _, n := range c.lengths {
-		if n > len(runes) {
-			continue
-		}
-		for _, p := range c.byPrefix[string(runes[:n])] {
-			if (best == nil || p.less(best)) && globMatch(p.tokens, runes) {
-				best = p
-			}
-		}
-		if best != nil {
-			return best.key, best.row
-		}
-	}
-	return "", nil
+	key, row, _ := c.c.Classify(element)
+	return key, row
 }
 
 // ---- concurrency ----

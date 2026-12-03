@@ -449,6 +449,67 @@ The cases are `decls`, `stmts`, `exprs`, `no-yield`, `no-switch-expr` and `refus
 kind stage L admits (`TestPrintGoldenCoverage`). Every printed module is the pinned dfmt's fixed point
 (`TestPrintGoldenDfmt`).
 
+### 1.8 Load and world, as built in B1 (`tools/porter/internal/ir/load.go`, `world.go`)
+
+B1 closes B0's jtree gaps and adds the `world` pass. Where it differs from 1.1 and 1.3, this section is normative.
+
+**jtree (Phase A's plugin and schema, `jtree-schema.md`).**
+- **Binary names.** A unit's `binaries` maps every member type it names (corpus or not) to its binary name, where the
+  two differ. The loader spells external nested types with it: `T:java.util.Map$Entry`, not `T:java.util.Map.Entry`.
+- **Field descriptors.** Field declarations and field symbols carry `desc`, javac's erased descriptor. `F:` symbols
+  take it, so an external field typed by a bounded type variable erases to the bound.
+- **Members javac declares.** An enum's `values`/`valueOf` and a record's accessors, `equals`, `hashCode` and
+  `toString` follow the source's members as `implicit` methods with `origin: mandated` and no body, and an implicit
+  constructor carries `origin: mandated` too. The loader keeps `origin` on the `Method`, so a call to one of them is
+  no longer dangling (I3), and the IR never takes one for a Java-written member.
+- **Lone surrogates.** The reader decodes `const` itself (`jtree.Str`): a Java string is UTF-16, and Go's JSON decoder
+  would replace a lone surrogate. `s:` constants keep javac's units.
+- **Operation types.** A reference `==`/`!=` has `opType` `java.lang.Object` (javac's operator), and a string `+`
+  or `+=` has `java.lang.String`, so every `Binary` and `CompoundAssign` has its required `opType`.
+
+**Load additions.** `Outer.super` and `Iface.super` (javac's made-up `super` field) load as `This`, of the enclosing
+instance or of `this`, typed as the superclass or the interface. A `case T v` label is a new J-only kind,
+`TypePattern` (`var`), so the binding is a declared local. Record patterns stay `Refused`.
+
+**The `world` pass** (`--passes load,world`, needs `fir`, gives `world`). It reads the API data from `--api DIR`
+(default `api/`; a golden case's own `api/`):
+- `upstreams.json` (each project's mapping repository);
+- every `upstream/*.json` manifest, in file-name order (the first listing a type wins, as `Universe` does);
+- the `mapping.json` of each repository a corpus unit's project, or a manifest type the world names, maps to.
+
+Every file read is a corpus input, with its sha256, after the jtree inputs.
+
+- **Element IDs of corpus declarations.** Each `Type`, `Method`, `Field` and `EnumConstant` outside a local or
+  anonymous class gets `element`. A type's is its canonical name. A member's comes from the manifest member with the
+  same owner, name and erased descriptor: a manifest parameter matches a descriptor parameter when the dimensions
+  agree (varargs counts one) and the spelling is the class's canonical name or a dotted suffix of it, a type
+  variable through its erased bound (the member's, then its type's, then each enclosing type's). Arity and the
+  manifest kind (field or constant, method, constructor or annotation element) must agree. A manifest member that
+  matches nothing, or two declarations, is reported, never guessed.
+- **The spelling rule** (`accessors.go` `Signature`) spells only the members no manifest lists: erased source names
+  without the package, type variables by name, `[]` and `...` kept, and an annotation element without `()` as the
+  manifests write it. An element given twice in one type is a load error.
+- **World symbols** get `element` (the manifest's when its type lists the member, else the rule's from the
+  descriptor), `status` (`mapped`: a ported or adapted row classifies the element; `excluded`; `unmapped`), and the
+  row's `d`, `category` and, for a pattern row, its key in `row`. The classifier is the porter's, moved to
+  `internal/classify` and shared. `predicted` (R1) is a batch fact and waits for B3's `select`.
+- **Checks** (I3, after `world`): every declaration outside a local or anonymous class has its element, and every
+  world symbol its element and a status.
+- **The report** (`--elements-report FILE`, `flint.fir-elements/1`): manifest types and members in the corpus,
+  matched, unmatched and ambiguous members, the spelled declarations by why (`mandated`, `private`, `package`,
+  `unlisted-type`, and `listed`: public or protected in a listed type yet missing from the manifest), the matched
+  members whose rule spelling differs from the manifest's (`respelled`), local-class declarations, and the world's
+  statuses. The CLI prints the sha256 of `world.json`.
+
+**Whole JDK corpus** (1,175 jtree files, 1,195 units, the porter gate's cached corpus): `load,world --verify-ir`
+gives 0 problems; 14,035 of 14,035 manifest members of the 1,170 manifest types it declares match, none
+unmatched or ambiguous, and no public or protected member of a listed type is missing from the manifest. The rule
+spells 16,970 other declarations (mandated 415, private 4,838, package-private 1,403, in unlisted types 10,314), and
+1,848 sit in local or anonymous classes. 232 matched members spell differently by the rule (the manifest's
+`ProcessBuilder#redirectError(Redirect)` against the rule's `redirectError(ProcessBuilder.Redirect)`: the manifest
+keeps the source's own spelling), which is why the IDs come from the manifests. Two runs give byte-identical dumps and world digests. Load and world take 3.8 s
+(2.7 s for load), 10.5–11.2 s with `--verify-ir` and a dump after each pass.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

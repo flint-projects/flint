@@ -51,7 +51,9 @@ func (ps Problems) Has(inv string) bool {
 //   - I1 typed: every expression has a type; every call, field access and method reference names a resolved
 //     M: or F: symbol;
 //   - I3 closed: every T:/F:/M: symbol, and every class a type names, is declared in the corpus or the world; every
-//     local is declared in its method, and a K<n> is one of its class's captures;
+//     local is declared in its method, and a K<n> is one of its class's captures; after world (B1), every
+//     declaration outside a local or anonymous class has its element ID, and every world symbol its element ID and
+//     a status (mapped, excluded or unmapped);
 //   - I4 stage purity: every kind, and every J-only form, appears only in the stages that admit it;
 //   - I6 provenance: every unit's declaration names the pass that produced it, and every by names a pass that ran;
 //   - I7 refusals (B8): after lowering, a Refused node is a pending member or nested type, in a Type's members and
@@ -151,6 +153,14 @@ func (v *verifier) header() {
 		if !sort.StringsAreSorted(s.Mods) {
 			v.add("I9", "", "world.json", "%s: mods are not sorted", s.Sym)
 		}
+		if v.ran[WorldName] {
+			switch {
+			case s.Element == "":
+				v.add("I3", "", "world.json", "%s without its element ID after world", s.Sym)
+			case s.Status != StatusMapped && s.Status != StatusExcluded && s.Status != StatusUnmapped:
+				v.add("I3", "", "world.json", "%s: status %q after world", s.Sym, s.Status)
+			}
+		}
 	}
 	if !sortedUnique(syms) {
 		v.add("I9", "", "world.json", "symbols are not sorted and unique")
@@ -174,6 +184,7 @@ type ctx struct {
 	implicit bool            // the node or an ancestor is implicit
 	locals   map[string]bool // the locals declared in the enclosing method, nil outside one
 	captures int             // the innermost class's capture count
+	local    bool            // inside a local or anonymous class (no element IDs)
 }
 
 // scopeOwners own a local scope.
@@ -230,6 +241,15 @@ func (v *verifier) node(n *Node, path string, c ctx) {
 		v.add("I6", v.unit, path, "made by %s, which did not run", n.By)
 	}
 	v.symbols(n, path)
+	if n.K == "Type" && (n.Nesting == "local" || n.Nesting == "anonymous") {
+		c.local = true
+	}
+	switch n.K {
+	case "Type", "Method", "Field", "EnumConstant":
+		if v.ran[WorldName] && !c.local && n.Element == "" {
+			v.add("I3", v.unit, path, "%s %s without its element ID after world", n.K, n.Sym)
+		}
+	}
 	if !sort.StringsAreSorted(n.Inferred) {
 		v.add("I9", v.unit, path, "inferred type arguments are not sorted")
 	}

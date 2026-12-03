@@ -1,0 +1,30 @@
+{
+ "schema": "flint.api-manifest/1",
+ "project": "w",
+ "version": "1",
+ "types": [
+  {"id": "w.World", "kind": "class", "visibility": "public", "typeParameters": ["N extends Number"], "members": [
+   {"kind": "constant", "name": "LONE", "signature": "LONE", "visibility": "public"},
+   {"kind": "field", "name": "amount", "signature": "amount", "visibility": "protected"},
+   {"kind": "constructor", "name": "<init>", "signature": "<init>(N)", "visibility": "public"},
+   {"kind": "method", "name": "first", "signature": "first(Map)", "visibility": "public"},
+   {"kind": "method", "name": "max", "signature": "max(K,K)", "visibility": "public",
+    "typeParameters": ["K extends Comparable<K>"]},
+   {"kind": "method", "name": "put", "signature": "put(World.Inner)", "visibility": "public"},
+   {"kind": "method", "name": "put", "signature": "put(Object)", "visibility": "public"},
+   {"kind": "method", "name": "put", "signature": "put(String...)", "visibility": "public"},
+   {"kind": "method", "name": "implicit", "signature": "implicit(Pair)", "visibility": "public"},
+   {"kind": "method", "name": "name", "signature": "name()", "visibility": "public"}
+  ]},
+  {"id": "w.World.Inner", "kind": "class", "visibility": "public", "members": [
+   {"kind": "constructor", "name": "<init>", "signature": "<init>()", "visibility": "public"}
+  ]},
+  {"id": "w.World.Level", "kind": "enum", "visibility": "public", "members": [
+   {"kind": "constant", "name": "LOW", "signature": "LOW", "visibility": "public"},
+   {"kind": "constant", "name": "HIGH", "signature": "HIGH", "visibility": "public"}
+  ]},
+  {"id": "w.World.Pair", "kind": "record", "visibility": "public", "members": [
+   {"kind": "method", "name": "left", "signature": "left()", "visibility": "public"}
+  ]}
+ ]
+}

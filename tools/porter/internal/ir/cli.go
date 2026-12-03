@@ -4,15 +4,19 @@
 package ir
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 )
 
 const usage = `usage:
   flint-porter ir --jtree DIR [--passes P,...] [--stop-after P] [--disable-pass P]... [--verify-ir]
-                  [--dump-ir P|all]... [--output DIR]
+                  [--dump-ir P|all]... [--output DIR] [--api DIR] [--elements-report FILE]
   flint-porter ir --golden [DIR] [--update]
 `
 
@@ -25,12 +29,12 @@ func Main(args []string, root string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	var o Options
-	var jtreeDir, output, golden string
+	var jtreeDir, output, golden, api, report string
 	passes, verify, update, goldenMode := "load", false, false, false
 	for i := 0; i < len(args); i++ {
 		name, value, inline := strings.Cut(args[i], "=")
 		takes := map[string]bool{"--jtree": true, "--passes": true, "--stop-after": true, "--disable-pass": true,
-			"--dump-ir": true, "--output": true}
+			"--dump-ir": true, "--output": true, "--api": true, "--elements-report": true}
 		if takes[name] && !inline {
 			if i+1 >= len(args) {
 				return fail("argument %s: expected one argument", name)
@@ -51,6 +55,10 @@ func Main(args []string, root string, stdout, stderr io.Writer) int {
 			o.Dump = append(o.Dump, value)
 		case "--output":
 			output = value
+		case "--api":
+			api = value
+		case "--elements-report":
+			report = value
 		case "--verify-ir":
 			verify = true
 		case "--update":
@@ -102,13 +110,44 @@ func Main(args []string, root string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	o.Passes, o.Initial, o.Verify, o.DumpDir = strings.Split(passes, ","), []string{"jtree"}, verify, output
-	st := &State{JTree: inputs}
+	if api == "" {
+		api = filepath.Join(root, "api")
+	}
+	st := &State{JTree: inputs, API: api}
 	ran, err := Default().Run(st, o)
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "passes %s: %d units, %d world symbols, stage %s\n", strings.Join(ran, ","),
-		len(st.Corpus.Units), len(st.Corpus.World.Symbols), st.Corpus.Header.Stage)
+	world, err := Marshal(&st.Corpus.World)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 1
+	}
+	sum := sha256.Sum256(world)
+	fmt.Fprintf(stdout, "passes %s: %d units, %d world symbols, stage %s, world sha256 %s\n", strings.Join(ran, ","),
+		len(st.Corpus.Units), len(st.Corpus.World.Symbols), st.Corpus.Header.Stage, hex.EncodeToString(sum[:]))
+	if e := st.Elements; e != nil {
+		spelled := 0
+		for _, list := range e.Spelled {
+			spelled += len(list)
+		}
+		fmt.Fprintf(stdout, "elements: %d manifest types, %d of %d manifest members matched, %d unmatched, "+
+			"%d ambiguous; %d spelled by rule, %d in local classes\n", e.ManifestTypes, e.Matched, e.ManifestMembers,
+			len(e.Unmatched), len(e.Ambiguous), spelled, e.Local)
+	}
+	if report != "" {
+		if st.Elements == nil {
+			return fail("--elements-report needs the world pass")
+		}
+		data, err := json.MarshalIndent(st.Elements, "", " ")
+		if err == nil {
+			err = os.WriteFile(report, append(data, '\n'), 0o644)
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "error:", err)
+			return 1
+		}
+	}
 	return 0
 }

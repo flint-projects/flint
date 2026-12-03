@@ -34,6 +34,11 @@ import javax.lang.model.util.Types;
 final class TypeText {
     private final Types types;
     private final Elements elements;
+    /**
+     * The binary name of every member type written so far, by canonical name ({@code java.util.Map.Entry} ->
+     * {@code java/util/Map$Entry}): a canonical name doesn't say where the package ends, so the unit lists them.
+     */
+    final java.util.TreeMap<String, String> binaries = new java.util.TreeMap<>();
     /** The captured type variables whose bounds are being written, to cut recursive bounds. */
     private final java.util.ArrayDeque<TypeMirror> printing = new java.util.ArrayDeque<>();
 
@@ -49,7 +54,22 @@ final class TypeText {
             return elements.getBinaryName(e).toString();
         }
         String q = e.getQualifiedName().toString();
-        return q.isEmpty() ? elements.getBinaryName(e).toString() : q;
+        if (q.isEmpty()) {
+            return elements.getBinaryName(e).toString();
+        }
+        if (n == NestingKind.MEMBER) {
+            member(e);
+        }
+        return q;
+    }
+
+    /** Records a member type's binary name when its canonical name doesn't spell it. */
+    private void member(TypeElement e) {
+        String q = e.getQualifiedName().toString();
+        String b = internal(e);
+        if (!q.isEmpty() && !b.equals(q.replace('.', '/'))) {
+            binaries.put(q, b);
+        }
     }
 
     /** The JVM binary name with slashes: {@code java/util/Map$Entry}. */
@@ -95,6 +115,7 @@ final class TypeText {
                         && e.getNestingKind() == NestingKind.MEMBER) {
                     write(b, outer, depth + 1);
                     b.append('.').append(e.getSimpleName());
+                    member(e);
                 } else {
                     b.append(name(e));
                 }

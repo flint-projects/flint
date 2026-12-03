@@ -53,6 +53,7 @@ public final class Collector implements TaskListener {
         final Map<ClassTree, Json.Obj> done = new IdentityHashMap<>();
         int errorTypes;
         String module;
+        final java.util.TreeMap<String, String> binaries = new java.util.TreeMap<>();
     }
 
     /**
@@ -133,6 +134,7 @@ public final class Collector implements TaskListener {
                     .put("error", ex.toString()));
         }
         u.errorTypes += w.errorTypes;
+        u.binaries.putAll(w.binaries());
         if (u.done.size() == u.classes.size()) {
             write(cu, u, false);
             units.remove(cu);
@@ -194,6 +196,13 @@ public final class Collector implements TaskListener {
             }
         }
         o.put("errors", errors).put("errorTypes", u.errorTypes).list("diagnostics", diags);
+        if (!u.binaries.isEmpty()) {
+            Json.Obj b = Json.obj();
+            for (Map.Entry<String, String> e : u.binaries.entrySet()) {
+                b.put(e.getKey(), e.getValue());
+            }
+            o.put("binaries", b);
+        }
         List<Object> types = Json.list();
         for (ClassTree c : u.classes) {
             Json.Obj t = u.done.get(c);

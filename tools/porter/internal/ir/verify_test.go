@@ -106,10 +106,10 @@ func TestPassManager(t *testing.T) {
 		s.Corpus.Units[0].Decls[0].P = nil
 		return nil
 	}}
-	world := &Pass{Name: "world", Version: 1, Needs: []string{"fir"}, Gives: []string{"world"}, Run: mark("world")}
-	types := &Pass{Name: "types", Version: 2, Needs: []string{"fir", "world"}, After: []string{"world"},
+	facts := &Pass{Name: "facts", Version: 1, Needs: []string{"fir"}, Gives: []string{"facts"}, Run: mark("facts")}
+	types := &Pass{Name: "types", Version: 2, Needs: []string{"fir", "facts"}, After: []string{"facts"},
 		Run: mark("types")}
-	r, err := NewRegistry(LoadPass, world, types, breaks)
+	r, err := NewRegistry(LoadPass, facts, types, breaks)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,11 +123,11 @@ func TestPassManager(t *testing.T) {
 	}{
 		{Options{Passes: []string{"load", "nope"}, Initial: init}, "unknown pass nope"},
 		{Options{Passes: []string{"load", "load"}, Initial: init}, "listed twice"},
-		{Options{Passes: []string{"load", "types", "world"}, Initial: init}, "must run after world"},
-		{Options{Passes: []string{"load", "types"}, Initial: init}, "needs world"},
-		{Options{Passes: []string{"world"}, Initial: init}, "needs fir"},
-		{Options{Passes: []string{"load", "world", "types"}, Initial: init, Disable: []string{"world"}}, "needs world"},
-		{Options{Passes: []string{"load"}, Initial: init, StopAfter: "world"}, "not in the pipeline"},
+		{Options{Passes: []string{"load", "types", "facts"}, Initial: init}, "must run after facts"},
+		{Options{Passes: []string{"load", "types"}, Initial: init}, "needs facts"},
+		{Options{Passes: []string{"facts"}, Initial: init}, "needs fir"},
+		{Options{Passes: []string{"load", "facts", "types"}, Initial: init, Disable: []string{"facts"}}, "needs facts"},
+		{Options{Passes: []string{"load"}, Initial: init, StopAfter: "facts"}, "not in the pipeline"},
 		{Options{Passes: []string{"load"}, Initial: init, Dump: []string{DumpAll}}, "no output directory"},
 	} {
 		if _, err := r.Plan(bad.o); err == nil || !strings.Contains(err.Error(), bad.want) {
@@ -140,9 +140,9 @@ func TestPassManager(t *testing.T) {
 	}
 	out := t.TempDir()
 	st := &State{JTree: inputs}
-	ran, err := r.Run(st, Options{Passes: []string{"load", "world", "types", "breaks"}, Initial: init,
-		StopAfter: "types", Dump: []string{"world", "types"}, DumpDir: out, Verify: true})
-	if err != nil || strings.Join(ran, " ") != "load world types" {
+	ran, err := r.Run(st, Options{Passes: []string{"load", "facts", "types", "breaks"}, Initial: init,
+		StopAfter: "types", Dump: []string{"facts", "types"}, DumpDir: out, Verify: true})
+	if err != nil || strings.Join(ran, " ") != "load facts types" {
 		t.Fatalf("%v %v", ran, err)
 	}
 	entries, _ := os.ReadDir(out)
@@ -150,7 +150,7 @@ func TestPassManager(t *testing.T) {
 	for _, e := range entries {
 		dumps = append(dumps, e.Name())
 	}
-	if strings.Join(dumps, " ") != "01-world 02-types" {
+	if strings.Join(dumps, " ") != "01-facts 02-types" {
 		t.Fatalf("dumps %v", dumps)
 	}
 	c, err := ReadDir(filepath.Join(out, "02-types"))
@@ -168,9 +168,9 @@ func TestPassManager(t *testing.T) {
 	}
 	// a disabled pass is skipped
 	st = &State{JTree: inputs}
-	ran, err = r.Run(st, Options{Passes: []string{"load", "world", "breaks"}, Initial: init, Disable: []string{"breaks"},
+	ran, err = r.Run(st, Options{Passes: []string{"load", "facts", "breaks"}, Initial: init, Disable: []string{"breaks"},
 		Verify: true})
-	if err != nil || strings.Join(ran, " ") != "load world" {
+	if err != nil || strings.Join(ran, " ") != "load facts" {
 		t.Fatalf("%v %v", ran, err)
 	}
 	// a failing pass names itself

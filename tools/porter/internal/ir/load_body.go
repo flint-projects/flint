@@ -164,7 +164,9 @@ func (l *loader) cases(cs []*jtree.Node) []*Node {
 			switch lab.K {
 			case "default":
 				cn.Labels = append(cn.Labels, at(lab, &Node{K: "Default"}))
-			case "binding", "record_pattern":
+			case "binding":
+				cn.Labels = append(cn.Labels, at(lab, &Node{K: "TypePattern", Var: l.varDecl(lab.Var)}))
+			case "record_pattern":
 				cn.Labels = append(cn.Labels, at(lab, &Node{K: "Refused", Form: "case pattern"}))
 			default:
 				cn.Labels = append(cn.Labels, l.expr(lab))
@@ -288,6 +290,18 @@ func (l *loader) bare(n *jtree.Node) *Node {
 			return e
 		case n.Name == "this" && n.X.Sym != nil:
 			return l.this(n, n.X.Sym.Name, false)
+		case n.Name == "super" && n.X.Sym != nil:
+			// Outer.super (an enclosing instance as its superclass) or Iface.super (this as a direct
+			// superinterface): javac's own sym is a made-up field named super
+			owner := ""
+			for _, c := range l.chain {
+				if c.name == n.X.Sym.Name {
+					owner = c.name
+				}
+			}
+			th := l.this(n, owner, false)
+			th.T = e.T
+			return th
 		}
 		return l.name(n, e, n.X)
 	case "call":

@@ -14,6 +14,9 @@ import (
 type State struct {
 	JTree  []JTreeInput
 	Corpus *Corpus
+	API    string // the api/ directory the world pass reads (manifests, pins, mapping rows)
+
+	Elements *ElementReport // what the world pass found
 }
 
 // Pass is one named pass (compiler-ir.md 2.1): it declares the artifacts it needs and gives ("jtree", "fir", or
@@ -48,9 +51,9 @@ func NewRegistry(passes ...*Pass) (*Registry, error) {
 	return r, nil
 }
 
-// Default is the registry of the passes B0 ships: load.
+// Default is the registry of the passes: load (B0) and world (B1).
 func Default() *Registry {
-	r, err := NewRegistry(LoadPass)
+	r, err := NewRegistry(LoadPass, WorldPass)
 	if err != nil {
 		panic(err)
 	}

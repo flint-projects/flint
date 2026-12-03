@@ -67,6 +67,7 @@ var kindRows = [][5]string{
 	{"Switch", "stmt", "JLO", "x kind", "cases"},
 	{"Case", "other", "JLO", "", "labels guard arrow stmts body"},
 	{"Default", "other", "JLO", "", ""},
+	{"TypePattern", "other", "J", "var", ""}, // a case label `case T v` (B1): the variable it declares
 	{"Yield", "stmt", "JLO", "x", ""},
 	{"Synchronized", "stmt", "J", "lock body", ""},
 	{"Assert", "stmt", "J", "cond", "detail"},
