@@ -75,7 +75,9 @@ private @trusted void removeEntries(int dir) nothrow @nogc
             removeEntries(sub);
             close(sub);
         }
-        unlinkat(dir, name, atRemoveDir);
+        // a subdirectory that can't be emptied stays, and so does the scratch directory that holds it
+        if (unlinkat(dir, name, atRemoveDir) != 0)
+            continue;
     }
     closedir(stream);
 }
@@ -89,7 +91,8 @@ package(flint) @trusted void leaveScratch(ref Scratch s) nothrow @nogc
 
     if (s.previous < 0)
         return;
-    fchdir(s.previous);
+    const restored = fchdir(s.previous) == 0;
+    assert(restored, "the oracle sandbox could not return to the previous working directory");
     close(s.previous);
     s.previous = -1;
     const dir = open(s.path.ptr, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
