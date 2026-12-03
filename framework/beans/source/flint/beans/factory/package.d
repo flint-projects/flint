@@ -871,7 +871,7 @@ class BeanExpressionException : FatalBeanException
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanFactoryUtils sha256:4377f7040a257f563dbeb99ec47c440b12bd190de7c1f5961fb49e21e834d3b6
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanFactoryUtils sha256:0593e33e8a615f40db2780288e0da070d89e58ee2d508ea3cbea5ea95af7b6b7
 /// Convenience methods operating on bean factories, in particular on the `ListableBeanFactory` interface. Returns bean
 /// counts, bean names or bean instances, taking into account the nesting hierarchy of a bean factory (which the methods
 /// defined on the ListableBeanFactory interface don't, in contrast to the methods defined on the BeanFactory
@@ -913,7 +913,7 @@ abstract class BeanFactoryUtils
 
     // port:pending org.springframework.beans.factory.BeanFactoryUtils#isGeneratedBeanName(String): the body is not written yet (--strip-pending)
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#mergeNamesWithParent(String,String,HierarchicalBeanFactory): the body is not written yet (--strip-pending)
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#mergeNamesWithParent(String[],String[],HierarchicalBeanFactory): the body is not written yet (--strip-pending)
 
     // port:pending org.springframework.beans.factory.BeanFactoryUtils#originalBeanName(String): the body is not written yet (--strip-pending)
 
