@@ -635,6 +635,7 @@ final class EngineCipherSpi : CipherSpi
             throw new InvalidKeyException(key is null ? "Key missing" : "Unsupported key type: " ~ key.getAlgorithm());
         if (!encrypting && !isPrivate)
             throw new InvalidKeyException("Decryption with a public key is not supported");
+        oaepLabel = null;
         if (params !is null)
         {
             auto oaep = cast(OAEPParameterSpec) params;
@@ -647,7 +648,12 @@ final class EngineCipherSpi : CipherSpi
                 throw new InvalidAlgorithmParameterException("Unsupported OAEP digest or MGF1 parameters");
             oaepDigest = md.nativeName;
             mgf1Digest = mgfMd.nativeName;
-            // PSource.PSpecified (an explicit label) isn't ported yet: the label is the default, empty one.
+            import flint.javax.crypto.spec.psourcepspecified : PSourcePSpecified;
+
+            auto source = cast(PSourcePSpecified) oaep.getPSource();
+            if (source is null)
+                throw new InvalidAlgorithmParameterException("Unsupported PSource: only PSpecified");
+            oaepLabel = source.getValue();
         }
         rsaKey = key;
         started = true;

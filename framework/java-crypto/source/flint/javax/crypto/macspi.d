@@ -99,7 +99,11 @@ abstract class MacSpi
     Any clone()
     {
         // port:body javax.crypto.MacSpi#clone()
-        assert(0, "port:body javax.crypto.MacSpi#clone()");
+        import flint.java.lang.clonenotsupportedexception : CloneNotSupportedException;
+
+        // Cloneable is not a D base (P2): a MacSpi isn't Cloneable unless it overrides clone (the engine's HMAC copies
+        // its OpenSSL context through Mac.clone), so Java's else branch applies.
+        throw new CloneNotSupportedException();
         // port:end-body
     }
 }

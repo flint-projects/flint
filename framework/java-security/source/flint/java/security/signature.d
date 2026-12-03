@@ -536,10 +536,10 @@ abstract class Signature : SignatureSpi
     override Any clone()
     {
         // port:body java.security.Signature#clone()
-        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+        import flint.java.lang.clonenotsupportedexception : CloneNotSupportedException;
 
-        // As SignatureSpi.clone: no engine signature is Cloneable.
-        throw new UnsupportedOperationException("clone() is not supported: the Signature is not Cloneable");
+        // Cloneable is not a D base (P2): no Signature is Cloneable, so Java's else branch applies.
+        throw new CloneNotSupportedException();
         // port:end-body
     }
 

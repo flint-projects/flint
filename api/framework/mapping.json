@@ -50669,7 +50669,7 @@
 "javax.crypto.KeyAgreement#init(Key,SecureRandom)":{"d":"flint.javax.crypto.keyagreement.KeyAgreement.init","status":"ported"},
 "javax.crypto.Mac":{"status":"adapted","rules":["R1","R26"],"note":"Leaf import: flint.javax.crypto.mac : Mac. HMAC (HmacMD5, HmacSHA1, HmacSHA224 to HmacSHA512, HmacSHA512/224, HmacSHA512/256, HmacSHA3-*) over the pinned OpenSSL, from a build-time table: no provider failover. Implements no Cloneable marker; clone() copies the OpenSSL context.","d":"flint.javax.crypto.mac.Mac"},
 "javax.crypto.Mac#<init>(MacSpi,Provider,String)":{"d":"flint.javax.crypto.mac.Mac.this","status":"ported"},
-"javax.crypto.Mac#clone()":{"d":"flint.javax.crypto.mac.Mac.clone","status":"adapted","rules":["R11"],"note":"Returns an independent Mac (same key and state) for the built-in implementations; UnsupportedOperationException for another MacSpi."},
+"javax.crypto.Mac#clone()":{"d":"flint.javax.crypto.mac.Mac.clone","status":"adapted","rules":["R11"],"note":"Returns an independent Mac (same key and state) for the built-in HMAC; another MacSpi throws CloneNotSupportedException, as a non-Cloneable SPI does in Java."},
 "javax.crypto.Mac#doFinal()":{"d":"flint.javax.crypto.mac.Mac.doFinal","status":"ported"},
 "javax.crypto.Mac#doFinal(byte[])":{"d":"flint.javax.crypto.mac.Mac.doFinal","status":"ported"},
 "javax.crypto.Mac#doFinal(byte[],int)":{"d":"flint.javax.crypto.mac.Mac.doFinal","status":"ported"},
@@ -50685,5 +50685,9 @@
 "javax.crypto.Mac#update(ByteBuffer)":{"d":"flint.javax.crypto.mac.Mac.update","status":"ported"},
 "javax.crypto.Mac#update(byte)":{"d":"flint.javax.crypto.mac.Mac.update","status":"ported"},
 "javax.crypto.Mac#update(byte[])":{"d":"flint.javax.crypto.mac.Mac.update","status":"ported"},
-"javax.crypto.Mac#update(byte[],int,int)":{"d":"flint.javax.crypto.mac.Mac.update","status":"ported"}
+"javax.crypto.Mac#update(byte[],int,int)":{"d":"flint.javax.crypto.mac.Mac.update","status":"ported"},
+"javax.crypto.spec.PSource.PSpecified":{"status":"adapted","rules":["R1","R13"],"note":"Hoisted to PSourcePSpecified (leaf flint.javax.crypto.spec.psourcepspecified); the generated PSource has no Java-style alias for it yet.","d":"flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified"},
+"javax.crypto.spec.PSource.PSpecified#<init>(byte[])":{"d":"flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified.this","status":"ported"},
+"javax.crypto.spec.PSource.PSpecified#DEFAULT":{"status":"adapted","rules":["R17"],"d":"flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified.DEFAULT","note":"A static function returning the empty-label source."},
+"javax.crypto.spec.PSource.PSpecified#getValue()":{"d":"flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified.getValue","status":"ported"}
 }}

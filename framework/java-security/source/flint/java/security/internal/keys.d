@@ -9,7 +9,14 @@ Keys from another provider work when they expose one of these encodings (`getFor
 +/
 module flint.java.security.internal.keys;
 
+import flint.java.math.biginteger : BigInteger;
 import flint.java.security.ffi.crypto : CryptoStatus, NativeKey, PkeyType;
+import flint.java.security.interfaces.ecprivatekey : ECPrivateKey;
+import flint.java.security.interfaces.ecpublickey : ECPublicKey;
+import flint.java.security.interfaces.rsaprivatecrtkey : RSAPrivateCrtKey;
+import flint.java.security.interfaces.rsapublickey : RSAPublicKey;
+import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
+import flint.java.security.spec.ecpoint : ECPoint;
 import flint.java.security.key : Key;
 import flint.java.security.privatekey : PrivateKey;
 import flint.java.security.publickey : PublicKey;
@@ -17,7 +24,7 @@ import flint.java.security.publickey : PublicKey;
 @safe:
 
 /// A public key of the engine: its algorithm and X.509 encoding.
-final class EnginePublicKey : PublicKey
+class EnginePublicKey : PublicKey
 {
     private string algorithm;
     private immutable(byte)[] encoded;
@@ -58,7 +65,7 @@ final class EnginePublicKey : PublicKey
 }
 
 /// A private key of the engine: its algorithm and PKCS#8 encoding.
-final class EnginePrivateKey : PrivateKey
+class EnginePrivateKey : PrivateKey
 {
     private string algorithm;
     private immutable(byte)[] encoded;
@@ -120,8 +127,9 @@ string javaAlgorithm(PkeyType type) pure nothrow @nogc
     }
 }
 
-/// The public half of a native key as an engine key, or null when OpenSSL can't encode it.
-EnginePublicKey publicKeyOf(ref const NativeKey key) nothrow
+/// The public half of a native key as an engine key, or null when OpenSSL can't encode it. RSA keys implement
+/// `RSAPublicKey` and EC keys `ECPublicKey`, with their components read from OpenSSL.
+EnginePublicKey publicKeyOf(ref const NativeKey key)
 {
     size_t length;
     if (key.publicDer(null, length) != CryptoStatus.ok || length == 0)
@@ -129,11 +137,18 @@ EnginePublicKey publicKeyOf(ref const NativeKey key) nothrow
     auto der = new ubyte[length];
     if (key.publicDer(der, length) != CryptoStatus.ok)
         return null;
-    return new EnginePublicKey(javaAlgorithm(key.type()), immutableBytes(der[0 .. length]));
+    const type = key.type();
+    auto encoded = immutableBytes(der[0 .. length]);
+    if (type == PkeyType.rsa || type == PkeyType.rsaPss)
+        return new EngineRsaPublicKey(javaAlgorithm(type), encoded, component(key, "n"), component(key, "e"));
+    if (type == PkeyType.ec)
+        return new EngineEcPublicKey(encoded, new ECPoint(component(key, "qx"), component(key, "qy")));
+    return new EnginePublicKey(javaAlgorithm(type), encoded);
 }
 
-/// The private half of a native key as an engine key, or null when OpenSSL can't encode it.
-EnginePrivateKey privateKeyOf(ref const NativeKey key) nothrow
+/// The private half of a native key as an engine key, or null when OpenSSL can't encode it. RSA keys implement
+/// `RSAPrivateCrtKey` and EC keys `ECPrivateKey`.
+EnginePrivateKey privateKeyOf(ref const NativeKey key)
 {
     size_t length;
     if (key.privateDer(null, length) != CryptoStatus.ok || length == 0)
@@ -143,7 +158,153 @@ EnginePrivateKey privateKeyOf(ref const NativeKey key) nothrow
         der[] = 0;
     if (key.privateDer(der, length) != CryptoStatus.ok)
         return null;
-    return new EnginePrivateKey(javaAlgorithm(key.type()), immutableBytes(der[0 .. length]));
+    const type = key.type();
+    auto encoded = immutableBytes(der[0 .. length]);
+    if (type == PkeyType.rsa || type == PkeyType.rsaPss)
+        return new EngineRsaPrivateKey(javaAlgorithm(type), encoded, [
+        component(key, "n"), component(key, "e"), component(key, "d"), component(key,
+                "rsa-factor1"), component(key, "rsa-factor2"), component(key, "rsa-exponent1"),
+        component(key, "rsa-exponent2"), component(key, "rsa-coefficient1")
+    ]);
+    if (type == PkeyType.ec)
+        return new EngineEcPrivateKey(encoded, component(key, "priv"));
+    return new EnginePrivateKey(javaAlgorithm(type), encoded);
+}
+
+// A BIGNUM component of the key as a non-negative BigInteger, or null when the key lacks it.
+private BigInteger component(ref const NativeKey key, string name)
+{
+    size_t length;
+    if (key.bnParam(name, null, length) != CryptoStatus.ok)
+        return null;
+    auto bytes = new ubyte[length];
+    scope (exit)
+        bytes[] = 0;
+    if (length != 0 && key.bnParam(name, bytes, length) != CryptoStatus.ok)
+        return null;
+    return new BigInteger(1, cast(const(byte)[]) bytes[0 .. length]);
+}
+
+/// An RSA (or RSASSA-PSS) public key: `RSAPublicKey`.
+final class EngineRsaPublicKey : EnginePublicKey, RSAPublicKey
+{
+    private BigInteger modulus;
+    private BigInteger publicExponent;
+
+    package(flint) this(string algorithm, immutable(byte)[] encoded, BigInteger modulus, BigInteger publicExponent)
+    {
+        super(algorithm, encoded);
+        this.modulus = modulus;
+        this.publicExponent = publicExponent;
+    }
+
+    BigInteger getModulus()
+    {
+        return modulus;
+    }
+
+    BigInteger getPublicExponent()
+    {
+        return publicExponent;
+    }
+
+    /// The key's parameters: null, as for Temurin's unrestricted RSA and RSASSA-PSS keys.
+    AlgorithmParameterSpec getParams()
+    {
+        return null;
+    }
+}
+
+/// An RSA (or RSASSA-PSS) private key with its CRT components: `RSAPrivateCrtKey`.
+final class EngineRsaPrivateKey : EnginePrivateKey, RSAPrivateCrtKey
+{
+    private BigInteger[8] parts; // n, e, d, p, q, dP, dQ, qInv
+
+    package(flint) this(string algorithm, immutable(byte)[] encoded, BigInteger[8] parts)
+    {
+        super(algorithm, encoded);
+        this.parts = parts;
+    }
+
+    BigInteger getModulus()
+    {
+        return parts[0];
+    }
+
+    BigInteger getPublicExponent()
+    {
+        return parts[1];
+    }
+
+    BigInteger getPrivateExponent()
+    {
+        return parts[2];
+    }
+
+    BigInteger getPrimeP()
+    {
+        return parts[3];
+    }
+
+    BigInteger getPrimeQ()
+    {
+        return parts[4];
+    }
+
+    BigInteger getPrimeExponentP()
+    {
+        return parts[5];
+    }
+
+    BigInteger getPrimeExponentQ()
+    {
+        return parts[6];
+    }
+
+    BigInteger getCrtCoefficient()
+    {
+        return parts[7];
+    }
+
+    /// The key's parameters: null, as for Temurin's unrestricted RSA keys.
+    AlgorithmParameterSpec getParams()
+    {
+        return null;
+    }
+}
+
+/// An EC public key: `ECPublicKey` (its curve parameters, `getParams()`, await ECParameterSpec).
+final class EngineEcPublicKey : EnginePublicKey, ECPublicKey
+{
+    private ECPoint w;
+
+    package(flint) this(immutable(byte)[] encoded, ECPoint w)
+    {
+        super("EC", encoded);
+        this.w = w;
+    }
+
+    ECPoint getW()
+    {
+        return w;
+    }
+}
+
+/// An EC private key: `ECPrivateKey`.
+final class EngineEcPrivateKey : EnginePrivateKey, ECPrivateKey
+{
+    private BigInteger s;
+
+    package(flint) this(immutable(byte)[] encoded, BigInteger s)
+    {
+        super("EC", encoded);
+        this.s = s;
+    }
+
+    BigInteger getS()
+    {
+        return s;
+    }
 }
 
 /// Decodes a public key's X.509 encoding into `native`; false when the key has none or OpenSSL rejects it.
@@ -177,4 +338,28 @@ private int arrayHash(scope const(byte)[] bytes) pure nothrow @nogc
     foreach (value; bytes)
         hash = 31 * hash + value;
     return hash;
+}
+
+@("keys: RSA and EC engine keys expose their components")
+unittest
+{
+    import flint.java.security.internal.algorithms : lookup, ServiceType;
+    import flint.java.security.internal.keypairgenerators : EngineKeyPairGeneratorSpi;
+
+    version (FlintNativeOpenssl)
+    {
+        auto rsa = new EngineKeyPairGeneratorSpi(lookup(ServiceType.keyPairGenerator, "RSA"));
+        rsa.initialize(1024, null);
+        auto pair = rsa.generateKeyPair();
+        auto pub = cast(RSAPublicKey) pair.getPublic();
+        auto priv = cast(RSAPrivateCrtKey) pair.getPrivate();
+        assert(pub !is null && priv !is null);
+        assert(pub.getModulus().bitLength() == 1024 && pub.getPublicExponent().intValue() == 65_537);
+        assert(priv.getModulus().equals(pub.getModulus()));
+        assert(priv.getPrimeP().multiply(priv.getPrimeQ()).equals(pub.getModulus()));
+        auto ec = new EngineKeyPairGeneratorSpi(lookup(ServiceType.keyPairGenerator, "EC")).generateKeyPair();
+        auto ecPub = cast(ECPublicKey) ec.getPublic();
+        assert(ecPub !is null && ecPub.getW().getAffineX().bitLength() <= 384);
+        assert((cast(ECPrivateKey) ec.getPrivate()).getS().signum() == 1);
+    }
 }

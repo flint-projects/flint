@@ -87,6 +87,10 @@ int flint_java_pkey_from_private(const uint8_t *der, size_t length, flint_java_p
 int flint_java_pkey_public_der(const flint_java_pkey *key, uint8_t *output, size_t capacity, size_t *length);
 int flint_java_pkey_private_der(const flint_java_pkey *key, uint8_t *output, size_t capacity, size_t *length);
 int flint_java_pkey_type(const flint_java_pkey *key);
+// A BIGNUM parameter ("n", "e", "d", "rsa-factor1", "qx", "priv", ...) as big-endian magnitude bytes; a null output
+// only reports the length. UNAVAILABLE when the key has no such parameter.
+int flint_java_pkey_bn_param(const flint_java_pkey *key, const char *name, size_t name_length, uint8_t *output,
+    size_t capacity, size_t *length);
 int flint_java_pkey_bits(const flint_java_pkey *key);
 void flint_java_pkey_free(flint_java_pkey *key);
 

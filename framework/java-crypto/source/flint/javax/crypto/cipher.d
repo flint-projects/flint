@@ -802,6 +802,36 @@ unittest
     }
 }
 
+@("Cipher: RSA-OAEP with an explicit label (PSource.PSpecified)")
+unittest
+{
+    import flint.java.security.keypairgenerator : KeyPairGenerator;
+    import flint.java.security.spec.mgf1parameterspec : MGF1ParameterSpec;
+    import flint.javax.crypto.badpaddingexception : BadPaddingException;
+    import flint.javax.crypto.spec.oaepparameterspec : OAEPParameterSpec;
+    import flint.javax.crypto.spec.psourcepspecified : PSourcePSpecified;
+    import std.exception : collectException;
+
+    version (FlintNativeOpenssl)
+    {
+        auto generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(1024);
+        auto pair = generator.generateKeyPair();
+        auto spec = new OAEPParameterSpec("SHA-256", "MGF1", new MGF1ParameterSpec("SHA-256"),
+                new PSourcePSpecified(cast(byte[]) "label".dup));
+        auto encrypt = Cipher.getInstance("RSA/ECB/OAEPPadding");
+        encrypt.init(Cipher.ENCRYPT_MODE, pair.getPublic(), spec);
+        auto ciphertext = encrypt.doFinal(cast(byte[]) "secret".dup);
+        auto decrypt = Cipher.getInstance("RSA/ECB/OAEPPadding");
+        decrypt.init(Cipher.DECRYPT_MODE, pair.getPrivate(), spec);
+        assert(decrypt.doFinal(ciphertext) == cast(byte[]) "secret".dup);
+        auto other = new OAEPParameterSpec("SHA-256", "MGF1", new MGF1ParameterSpec("SHA-256"),
+                new PSourcePSpecified(cast(byte[]) "other".dup));
+        decrypt.init(Cipher.DECRYPT_MODE, pair.getPrivate(), other);
+        assert(collectException!BadPaddingException(decrypt.doFinal(ciphertext)) !is null);
+    }
+}
+
 @("Cipher: Java's transformation and state messages")
 unittest
 {

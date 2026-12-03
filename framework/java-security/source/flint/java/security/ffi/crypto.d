@@ -79,6 +79,7 @@ extern (C) private
     int flint_java_pkey_public_der(const(PkeyHandle)*, ubyte*, size_t, size_t*) @system;
     int flint_java_pkey_private_der(const(PkeyHandle)*, ubyte*, size_t, size_t*) @system;
     int flint_java_pkey_type(const(PkeyHandle)*) @system;
+    int flint_java_pkey_bn_param(const(PkeyHandle)*, const(char)*, size_t, ubyte*, size_t, size_t*) @system;
     int flint_java_pkey_bits(const(PkeyHandle)*) @system;
     void flint_java_pkey_free(PkeyHandle*) @system;
     int flint_java_sign_open(const(PkeyHandle)*, int, const(char)*, size_t, int, int,
@@ -372,6 +373,17 @@ nothrow @nogc:
         static if (linked)
             return handle is null ? CryptoStatus.argument
                 : cast(CryptoStatus) flint_java_pkey_private_der(handle, output.ptr, output.length, &length);
+        else
+            return CryptoStatus.unavailable;
+    }
+
+    // SAFETY: A null output only reports the length; otherwise the shim checks the capacity before writing the
+    // big-endian bytes, copies the name, and retains nothing.
+    @trusted CryptoStatus bnParam(scope const(char)[] name, scope ubyte[] output, out size_t length) const
+    {
+        static if (linked)
+            return handle is null ? CryptoStatus.argument : cast(CryptoStatus) flint_java_pkey_bn_param(handle,
+                    name.ptr, name.length, output.ptr, output.length, &length);
         else
             return CryptoStatus.unavailable;
     }

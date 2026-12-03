@@ -28,7 +28,6 @@
 module flint.javax.crypto.mac;
 
 import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
-import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.security.internal.algorithms : ServiceType;
 import flint.java.security.internal.getinstance : getService, Service;
@@ -209,7 +208,12 @@ class Mac
 
         auto engine = cast(EngineMacSpi) spi;
         if (engine is null)
-            throw new UnsupportedOperationException("clone is only supported for the built-in MAC implementations");
+        {
+            import flint.java.lang.clonenotsupportedexception : CloneNotSupportedException;
+
+            spi.clone(); // MacSpi.clone: CloneNotSupportedException unless the SPI overrides it
+            throw new CloneNotSupportedException();
+        }
         auto copy = new Mac(engine.copy(), provider, algorithm);
         copy.initialized = initialized;
         return copy;

@@ -172,6 +172,28 @@ int flint_java_pkey_type(const flint_java_pkey *key)
     return FLINT_JAVA_PKEY_OTHER;
 }
 
+int flint_java_pkey_bn_param(const flint_java_pkey *key, const char *name, size_t name_length, uint8_t *output,
+    size_t capacity, size_t *length)
+{
+    char selected[NAME_CAPACITY];
+    if (key == NULL || length == NULL || !copy_name(name, name_length, selected))
+        return FLINT_JAVA_CRYPTO_ARGUMENT;
+    *length = 0;
+    BIGNUM *value = NULL;
+    if (EVP_PKEY_get_bn_param(PKEY(key), selected, &value) != 1 || value == NULL)
+        return FLINT_JAVA_CRYPTO_UNAVAILABLE;
+    const int needed = BN_num_bytes(value);
+    int status = FLINT_JAVA_CRYPTO_OK;
+    if (output != NULL && capacity < (size_t)needed)
+        status = FLINT_JAVA_CRYPTO_SHORT_OUTPUT;
+    else if (output != NULL && BN_bn2bin(value, output) != needed)
+        status = FLINT_JAVA_CRYPTO_PROVIDER;
+    if (status == FLINT_JAVA_CRYPTO_OK)
+        *length = (size_t)needed;
+    BN_clear_free(value);
+    return status;
+}
+
 int flint_java_pkey_bits(const flint_java_pkey *key)
 {
     return key == NULL ? 0 : EVP_PKEY_get_bits(PKEY(key));

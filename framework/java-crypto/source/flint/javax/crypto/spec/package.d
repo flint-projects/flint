@@ -4,6 +4,7 @@
 module flint.javax.crypto.spec;
 
 public import flint.javax.crypto.spec.psource : PSource;
+public import flint.javax.crypto.spec.psourcepspecified : PSourcePSpecified;
 public import flint.javax.crypto.spec.chacha20parameterspec : ChaCha20ParameterSpec;
 public import flint.javax.crypto.spec.desedekeyspec : DESedeKeySpec;
 public import flint.javax.crypto.spec.deskeyspec : DESKeySpec;
