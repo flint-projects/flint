@@ -34,7 +34,7 @@ import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.ChaCha20ParameterSpec sha256:b852b6f7b97a37bdd5bbd44dfd6f64a003938d39a36f7b2c25f7d0ea2090f301
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.ChaCha20ParameterSpec sha256:5231632ad834ce098668aa109ff14efcc9dff4397eb6ed37d9eb8adad9f9e72f
 /// This class specifies the parameters used with the <a href="https://tools.ietf.org/html/rfc7539">ChaCha20</a>
 /// algorithm. The parameters consist of a 12-byte nonce and an initial counter value expressed as a 32-bit integer.
 /// This class can be used to initialize a `Cipher` object that implements the ChaCha20 algorithm.
@@ -45,18 +45,15 @@ final class ChaCha20ParameterSpec : AlgorithmParameterSpec
     private int counter;
 
     /// Constructs a parameter set for ChaCha20 from the given nonce and counter.
-    this(byte[] nonce, int counter)
+    this(byte[] nonce, int counter) pure
     {
-        // port:body javax.crypto.spec.ChaCha20ParameterSpec#<init>(byte,int)
-        import flint.java.lang.nullpointerexception : NullPointerException;
-
+        // port:translated javax.crypto.spec.ChaCha20ParameterSpec#<init>(byte[],int): B2 B3 B5 B7 B9 B11 B12 B18 B31
         this.counter = counter;
-        if (nonce is null)
-            throw new NullPointerException("Nonce must be non-null");
         this.nonce = nonce.dup;
-        if (this.nonce.length != NONCE_LENGTH)
+        if ((cast(int) this.nonce.length) != NONCE_LENGTH)
+        {
             throw new IllegalArgumentException("Nonce must be 12-bytes in length");
-        // port:end-body
+        }
     }
 
     /// Returns the nonce value.

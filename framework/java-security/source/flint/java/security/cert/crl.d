@@ -29,9 +29,11 @@
 /// The Java type `java.security.cert.CRL`.
 module flint.java.security.cert.crl;
 
+import flint.java.security.cert.certificate : Certificate;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CRL sha256:29a8af40b9553de9501062b4ffdeed016b9f4a101bd421bc7c1ecbc9e7597bbb
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CRL sha256:905c4eaeba958cf1b3c603b6e887efc9bac7729bc486b677e61452d94a33331b
 /// This class is an abstraction of certificate revocation lists (CRLs) that have different formats but important common
 /// uses. For example, all CRLs share the functionality of listing revoked certificates, and can be queried on whether
 /// they list a given certificate. Specialized CRL types can be defined by subclassing off of this abstract class.
@@ -54,6 +56,7 @@ abstract class CRL
     /// Returns a string representation of this CRL.
     override abstract string toString();
 
-    // port:pending java.security.cert.CRL#isRevoked(Certificate): type java.security.cert.Certificate is not mapped to a D symbol
+    /// Checks whether the given certificate is on this CRL.
+    abstract bool isRevoked(Certificate cert);
 }
 // port:end

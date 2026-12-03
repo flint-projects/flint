@@ -116,7 +116,7 @@ final class EngineKeyAgreementSpi : KeyAgreementSpi
     {
         if (algorithm is null)
             throw new NoSuchAlgorithmException("Algorithm must not be null");
-        if (!equalsIgnoreCase(algorithm, "TlsPremasterSecret") && !equalsIgnoreCase(algorithm, "Generic"))
+        if (!isSupportedKeyAgreementOutputAlgorithm(algorithm))
             throw new NoSuchAlgorithmException("Unsupported secret key algorithm: " ~ algorithm);
         auto secret = engineGenerateSecret();
         scope (exit)
@@ -131,6 +131,12 @@ final class EngineKeyAgreementSpi : KeyAgreementSpi
         return entry.nativeName == "X25519" ? type == PkeyType.x25519 : entry.nativeName == "X448"
             ? type == PkeyType.x448 : type == PkeyType.x25519 || type == PkeyType.x448;
     }
+}
+
+/// `KeyUtil.isSupportedKeyAgreementOutputAlgorithm(algorithm)`: "TlsPremasterSecret" or "Generic", ignoring case.
+bool isSupportedKeyAgreementOutputAlgorithm(scope const(char)[] algorithm) pure nothrow @nogc
+{
+    return equalsIgnoreCase(algorithm, "TlsPremasterSecret") || equalsIgnoreCase(algorithm, "Generic");
 }
 
 private bool equalsIgnoreCase(scope const(char)[] left, scope const(char)[] right) pure nothrow @nogc

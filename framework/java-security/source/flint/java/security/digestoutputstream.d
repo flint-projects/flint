@@ -35,7 +35,7 @@ import flint.java.io : OutputStream;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestOutputStream sha256:911931e68a892bb6ca8d171d8069d05d42f18d140424e8f670390dc5b8fedb43
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestOutputStream sha256:9650d4e7763b3cf770561e0e57bf66616e77e20a4c9563c5ffa2f0e4873949a8
 /// A transparent stream that updates the associated message digest using the bits going through the stream. To complete
 /// the message digest computation, call one of the `digest` methods on the associated message digest after your calls
 /// to one of this digest output stream's `write` methods. It is possible to turn this stream on or off (see `on`). When
@@ -82,10 +82,10 @@ class DigestOutputStream : FilterOutputStream
     /// the subarray to the output stream. That is, if the digest function is on (see `on`), this method calls `update`
     /// on the message digest associated with this stream, passing it the subarray specifications. This method then
     /// writes the subarray bytes to the output stream, blocking until the bytes are actually written.
-    void write(byte[] b, int off, int len)
+    override void write(scope const(ubyte)[] b, int off, int len)
     {
-        // port:body java.security.DigestOutputStream#write(byte,int,int)
-        assert(0, "port:body java.security.DigestOutputStream#write(byte,int,int)");
+        // port:body java.security.DigestOutputStream#write(byte[],int,int)
+        assert(0, "port:body java.security.DigestOutputStream#write(byte[],int,int)");
         // port:end-body
     }
 

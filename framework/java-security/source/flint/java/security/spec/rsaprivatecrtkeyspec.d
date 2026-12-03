@@ -35,7 +35,7 @@ import flint.java.security.spec.rsaprivatekeyspec : RSAPrivateKeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAPrivateCrtKeySpec sha256:e49835aed8c77c3e16f24bc21fa1cbc3cbc4544b485663ebd547826a22005fcc
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAPrivateCrtKeySpec sha256:22b67442ea10913ea7fbdadfa2ef54d23a102a977e140849182350164164ce9c
 /// This class specifies an RSA private key, as defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1
 /// v2.2</a> standard, using the Chinese Remainder Theorem (CRT) information values for efficiency.
 class RSAPrivateCrtKeySpec : RSAPrivateKeySpec
@@ -48,13 +48,18 @@ class RSAPrivateCrtKeySpec : RSAPrivateKeySpec
     private BigInteger crtCoefficient;
 
     /// Creates a new `RSAPrivateCrtKeySpec`.
-    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent, BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP, BigInteger primeExponentQ, BigInteger crtCoefficient)
+    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent,
+            BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP,
+            BigInteger primeExponentQ, BigInteger crtCoefficient)
     {
-        this(modulus, publicExponent, privateExponent, primeP, primeQ, primeExponentP, primeExponentQ, crtCoefficient, null);
+        this(modulus, publicExponent, privateExponent, primeP, primeQ, primeExponentP,
+                primeExponentQ, crtCoefficient, null);
     }
 
     /// Creates a new `RSAPrivateCrtKeySpec` with additional key parameters.
-    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent, BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP, BigInteger primeExponentQ, BigInteger crtCoefficient, AlgorithmParameterSpec keyParams)
+    this(BigInteger modulus, BigInteger publicExponent, BigInteger privateExponent,
+            BigInteger primeP, BigInteger primeQ, BigInteger primeExponentP,
+            BigInteger primeExponentQ, BigInteger crtCoefficient, AlgorithmParameterSpec keyParams)
     {
         super(modulus, privateExponent, keyParams);
         this.publicExponent = publicExponent;

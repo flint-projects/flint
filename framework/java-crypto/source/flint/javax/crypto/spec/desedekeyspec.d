@@ -34,7 +34,7 @@ import flint.java.security.spec.keyspec : KeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.DESedeKeySpec sha256:d6d60afc53a8691687019993e59081583bccf7c8b3083e394866799a510c51c8
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.DESedeKeySpec sha256:da10d849d9b50ac25c71de0824486e092e2803485900acd2f1f35c224e57d2ff
 /// This class specifies a DES-EDE ("triple-DES") key.
 class DESedeKeySpec : KeySpec
 {
@@ -54,24 +54,23 @@ class DESedeKeySpec : KeySpec
     /// key[offset+23] inclusive.
     this(byte[] key, int offset)
     {
-        // port:body javax.crypto.spec.DESedeKeySpec#<init>(byte,int)
-        assert(0, "port:body javax.crypto.spec.DESedeKeySpec#<init>(byte,int)");
+        // port:body javax.crypto.spec.DESedeKeySpec#<init>(byte[],int)
+        assert(0, "port:body javax.crypto.spec.DESedeKeySpec#<init>(byte[],int)");
         // port:end-body
     }
 
     /// Returns the DES-EDE key.
     byte[] getKey()
     {
-        // port:body javax.crypto.spec.DESedeKeySpec#getKey()
-        assert(0, "port:body javax.crypto.spec.DESedeKeySpec#getKey()");
-        // port:end-body
+        // port:translated javax.crypto.spec.DESedeKeySpec#getKey(): B1 B3 B12 B31
+        return key.dup;
     }
 
     /// Checks if the given DES-EDE key, starting at offset inclusive, is parity-adjusted.
     static bool isParityAdjusted(byte[] key, int offset)
     {
-        // port:body javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte,int)
-        assert(0, "port:body javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte,int)");
+        // port:body javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte[],int)
+        assert(0, "port:body javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte[],int)");
         // port:end-body
     }
 }

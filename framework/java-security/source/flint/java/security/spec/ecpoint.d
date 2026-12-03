@@ -35,7 +35,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.ECPoint sha256:27545dbb3ef5768c4c669f419ebde9528d48fb067ada6b4156e9f591187bcd85
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.ECPoint sha256:246cb2e848ce787f7fdefe6c01576956d56c4674773577ec0b4c64955198e813
 /// This immutable class represents a point on an elliptic curve (EC) in affine coordinates. Other coordinate systems
 /// can extend this class to represent this point in other coordinates.
 class ECPoint
@@ -52,11 +52,15 @@ class ECPoint
     }
 
     /// Creates an ECPoint from the specified affine x-coordinate `x` and affine y-coordinate `y`.
-    this(BigInteger x, BigInteger y)
+    this(BigInteger x, BigInteger y) pure
     {
-        // port:body java.security.spec.ECPoint#<init>(BigInteger,BigInteger)
-        assert(0, "port:body java.security.spec.ECPoint#<init>(BigInteger,BigInteger)");
-        // port:end-body
+        // port:translated java.security.spec.ECPoint#<init>(BigInteger,BigInteger): B2 B3 B5 B7 B9 B11
+        if ((x is null) || (y is null))
+        {
+            throw new NullPointerException("affine coordinate x or y is null");
+        }
+        this.x = x;
+        this.y = y;
     }
 
     /// Returns the affine x-coordinate `x`. Note: POINT_INFINITY has a null affine x-coordinate.

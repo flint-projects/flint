@@ -33,5 +33,6 @@ public import flint.javax.net.ssl.keymanagerfactory : KeyManagerFactory;
 public import flint.javax.net.ssl.sslcontext : SSLContext;
 public import flint.javax.net.ssl.sslparameters : SSLParameters;
 public import flint.javax.net.ssl.trustmanagerfactory : TrustManagerFactory;
+public import flint.javax.net.ssl.certpathtrustmanagerparameters : CertPathTrustManagerParameters;
 
 @safe:

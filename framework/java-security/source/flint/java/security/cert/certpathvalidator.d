@@ -33,10 +33,13 @@ import flint.java.security.cert.certpathchecker : CertPathChecker;
 import flint.java.security.cert.certpathvalidatorspi : CertPathValidatorSpi;
 import flint.java.security.provider : Provider;
 import flint.java.internal.nullcheck : throwNullPointerException;
+import flint.java.security.cert.certpath : CertPath;
+import flint.java.security.cert.certpathparameters : CertPathParameters;
+import flint.java.security.cert.certpathvalidatorresult : CertPathValidatorResult;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidator sha256:6df7b1b42edf9b8b22a559faffc41857af7f19e7fbd55464862d6783c953c5fa
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidator sha256:9557af910338da2145ecbba333d2901b32da7a057749b99052bba4c37d08e589
 /// A class for validating certification paths (also known as certificate chains). This class uses a provider-based
 /// architecture. To create a `CertPathValidator`, call one of the static `getInstance` methods, passing in the
 /// algorithm name of the `CertPathValidator` desired and optionally the name of the provider desired. Once a
@@ -149,6 +152,18 @@ class CertPathValidator
         return this.algorithm;
     }
 
+    /// Validates the specified certification path using the specified algorithm parameter set. The `CertPath` specified
+    /// must be of a type that is supported by the validation algorithm, otherwise an
+    /// `InvalidAlgorithmParameterException` will be thrown. For example, a `CertPathValidator` that implements the PKIX
+    /// algorithm validates `CertPath` objects of type X.509.
+    final CertPathValidatorResult validate(CertPath certPath, CertPathParameters params)
+    {
+        // port:translated java.security.cert.CertPathValidator#validate(CertPath,CertPathParameters): B1 B3 B12 B22
+        if (validatorSpi is null)
+            throwNullPointerException();
+        return validatorSpi.engineValidate(certPath, params);
+    }
+
     /// Returns the default `CertPathValidator` type as specified by the `certpathvalidator.type` security property, or
     /// the string `"PKIX"` if no such property exists. The default `CertPathValidator` type can be used by applications
     /// that do not want to use a hard-coded type when calling one of the `getInstance` methods, and want to provide a
@@ -169,11 +184,10 @@ class CertPathValidator
     /// description for an example.
     final CertPathChecker getRevocationChecker()
     {
-        // port:body java.security.cert.CertPathValidator#getRevocationChecker()
-        assert(0, "port:body java.security.cert.CertPathValidator#getRevocationChecker()");
-        // port:end-body
+        // port:translated java.security.cert.CertPathValidator#getRevocationChecker(): B1 B3 B12 B22
+        if (validatorSpi is null)
+            throwNullPointerException();
+        return validatorSpi.engineGetRevocationChecker();
     }
-
-    // port:pending java.security.cert.CertPathValidator#validate(CertPath,CertPathParameters): type java.security.cert.CertPathValidatorResult is not mapped to a D symbol
 }
 // port:end

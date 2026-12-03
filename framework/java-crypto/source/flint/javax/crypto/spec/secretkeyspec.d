@@ -57,7 +57,7 @@ class SecretKeySpec : KeySpec, SecretKey
     /// be performed, an algorithm-specific key specification class (in this case: `DESKeySpec`) should be used.
     this(byte[] key, string algorithm)
     {
-        // port:body javax.crypto.spec.SecretKeySpec#<init>(byte,String)
+        // port:body javax.crypto.spec.SecretKeySpec#<init>(byte[],String)
         const errMsg = doSanityCheck(key, algorithm);
         if (errMsg !is null)
             throw new IllegalArgumentException(errMsg);
@@ -74,7 +74,7 @@ class SecretKeySpec : KeySpec, SecretKey
     /// key specification class (in this case: `DESKeySpec`) must be used.
     this(byte[] key, int offset, int len, string algorithm)
     {
-        // port:body javax.crypto.spec.SecretKeySpec#<init>(byte,int,int,String)
+        // port:body javax.crypto.spec.SecretKeySpec#<init>(byte[],int,int,String)
         if (key is null || algorithm is null)
             throw new IllegalArgumentException("Missing argument");
         if (key.length == 0)
@@ -204,7 +204,7 @@ class SecretKeySpec : KeySpec, SecretKey
 
     private static string doSanityCheck(byte[] key, string algorithm)
     {
-        // port:body javax.crypto.spec.SecretKeySpec#doSanityCheck(byte,String)
+        // port:body javax.crypto.spec.SecretKeySpec#doSanityCheck(byte[],String)
         string errMsg = null;
         if (key is null || algorithm is null)
             errMsg = "Missing argument";

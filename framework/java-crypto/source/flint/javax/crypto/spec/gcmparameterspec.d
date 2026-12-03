@@ -55,7 +55,7 @@ class GCMParameterSpec : AlgorithmParameterSpec
     /// Constructs a GCMParameterSpec using the specified authentication tag bit-length and IV buffer.
     this(int tLen, byte[] src)
     {
-        // port:body javax.crypto.spec.GCMParameterSpec#<init>(int,byte)
+        // port:body javax.crypto.spec.GCMParameterSpec#<init>(int,byte[])
         if (src is null)
             throw new IllegalArgumentException("src array is null");
         init(tLen, src, 0, cast(int) src.length);
@@ -66,14 +66,14 @@ class GCMParameterSpec : AlgorithmParameterSpec
     /// specified buffer as the IV.
     this(int tLen, byte[] src, int offset, int len)
     {
-        // port:body javax.crypto.spec.GCMParameterSpec#<init>(int,byte,int,int)
+        // port:body javax.crypto.spec.GCMParameterSpec#<init>(int,byte[],int,int)
         init(tLen, src, offset, len);
         // port:end-body
     }
 
     private void init(int tLen, byte[] src, int offset, int len)
     {
-        // port:body javax.crypto.spec.GCMParameterSpec#init(int,byte,int,int)
+        // port:body javax.crypto.spec.GCMParameterSpec#init(int,byte[],int,int)
         if (tLen < 0)
             throw new IllegalArgumentException("Length argument is negative");
         this.tLen = tLen;

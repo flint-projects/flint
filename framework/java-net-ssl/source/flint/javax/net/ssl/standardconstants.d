@@ -33,17 +33,22 @@ import flint.java.lang.error : AssertionError;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.StandardConstants sha256:189ad1e54bffa71d4bf6fa3395466a1bc6146b57e09016fc1ccd40a9c4b7d6a9
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.StandardConstants sha256:60330a83bfc86934d38abe164f890e1711748dbb06f9c9fc487e863c7c21b49e
 /// Standard constants definitions
 final class StandardConstants
 {
+    /// The "host_name" type representing of a DNS hostname (see `SNIHostName`) in a Server Name Indication (SNI)
+    /// extension. <P> The SNI extension is a feature that extends the SSL/TLS protocols to indicate what server name
+    /// the client is attempting to connect to during handshaking. See section 3, "Server Name Indication", of <A
+    /// HREF="http://www.ietf.org/rfc/rfc6066.txt">TLS Extensions (RFC 6066)</A>. <P> The value of this constant is
+    /// {@value}.
+    enum int SNI_HOST_NAME = 0;
+
     private this()
     {
         // port:body javax.net.ssl.StandardConstants#<init>()
         assert(0, "port:body javax.net.ssl.StandardConstants#<init>()");
         // port:end-body
     }
-
-    // port:pending javax.net.ssl.StandardConstants#SNI_HOST_NAME: a constant whose initializer is not a literal
 }
 // port:end

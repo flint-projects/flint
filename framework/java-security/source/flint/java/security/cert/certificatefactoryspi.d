@@ -34,10 +34,13 @@ import flint.java.io : InputStream;
 import flint.java.util : Iterator;
 import flint.java.util : List;
 import flint.java.util : Collection;
+import flint.java.security.cert.certpath : CertPath;
+import flint.java.security.cert.certificate : Certificate;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactorySpi sha256:8d5b0a3aa55de80b2237fe7c33a12efebbc116cbca2785782c11ea07917c578b
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactorySpi sha256:9d3c3fc398b5ad6edb4cc3ecaf96ee66492eb0cc54e76fd4fcb2d4c33fb84c6c
 /// This class defines the Service Provider Interface (SPI) for the `CertificateFactory` class. All the abstract methods
 /// in this class must be implemented by each cryptographic service provider who wishes to supply the implementation of
 /// a certificate factory for a particular certificate type, e.g., X.509. Certificate factories are used to generate
@@ -46,6 +49,53 @@ import flint.java.util : Collection;
 /// and CRLs that are an instance of `java.security.cert.X509CRL`.
 abstract class CertificateFactorySpi
 {
+    /// Generates a certificate object and initializes it with the data read from the input stream `inStream`. In order
+    /// to take advantage of the specialized certificate format supported by this certificate factory, the returned
+    /// certificate object can be typecast to the corresponding certificate class. For example, if this certificate
+    /// factory implements X.509 certificates, the returned certificate object can be typecast to the `X509Certificate`
+    /// class. In the case of a certificate factory for X.509 certificates, the certificate provided in `inStream` must
+    /// be DER-encoded and may be supplied in binary or printable (Base64) encoding. If the certificate is provided in
+    /// Base64 encoding, it must be bounded at the beginning by -----BEGIN CERTIFICATE-----, and must be bounded at the
+    /// end by -----END CERTIFICATE-----. Note that if the given input stream does not support `mark` and `reset`, this
+    /// method will consume the entire input stream. Otherwise, each call to this method consumes one certificate and
+    /// the read position of the input stream is positioned to the next available byte after the inherent
+    /// end-of-certificate marker. If the data in the input stream does not contain an inherent end-of-certificate
+    /// marker (other than EOF) and there is trailing data after the certificate is parsed, a `CertificateException` is
+    /// thrown.
+    abstract Certificate engineGenerateCertificate(InputStream inStream);
+
+    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
+    /// assumed to be in the default encoding. This method was added to version 1.4 of the Java 2 Platform Standard
+    /// Edition. In order to maintain backwards compatibility with existing service providers, this method cannot be
+    /// `abstract` and by default throws an `UnsupportedOperationException`.
+    CertPath engineGenerateCertPath(InputStream inStream)
+    {
+        // port:translated java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream): B11
+        throw new UnsupportedOperationException();
+    }
+
+    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
+    /// assumed to be in the specified encoding. This method was added to version 1.4 of the Java 2 Platform Standard
+    /// Edition. In order to maintain backwards compatibility with existing service providers, this method cannot be
+    /// `abstract` and by default throws an `UnsupportedOperationException`.
+    CertPath engineGenerateCertPath(InputStream inStream, string encoding)
+    {
+        // port:translated java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream,String): B11
+        throw new UnsupportedOperationException();
+    }
+
+    /// Generates a `CertPath` object and initializes it with a `List` of `Certificate`s. The certificates supplied must
+    /// be of a type supported by the `CertificateFactory`. They will be copied out of the supplied `List` object. This
+    /// method was added to version 1.4 of the Java 2 Platform Standard Edition. In order to maintain backwards
+    /// compatibility with existing service providers, this method cannot be `abstract` and by default throws an
+    /// `UnsupportedOperationException`.
+    CertPath engineGenerateCertPath(List!(Certificate) certificates)
+    {
+        // port:body java.security.cert.CertificateFactorySpi#engineGenerateCertPath(List)
+        assert(0, "port:body java.security.cert.CertificateFactorySpi#engineGenerateCertPath(List)");
+        // port:end-body
+    }
+
     /// Returns an iteration of the `CertPath` encodings supported by this certificate factory, with the default
     /// encoding first. See the CertPath Encodings section in the <a href=
     /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
@@ -59,6 +109,19 @@ abstract class CertificateFactorySpi
         assert(0, "port:body java.security.cert.CertificateFactorySpi#engineGetCertPathEncodings()");
         // port:end-body
     }
+
+    /// Returns a (possibly empty) collection view of the certificates read from the given input stream `inStream`. In
+    /// order to take advantage of the specialized certificate format supported by this certificate factory, each
+    /// element in the returned collection view can be typecast to the corresponding certificate class. For example, if
+    /// this certificate factory implements X.509 certificates, the elements in the returned collection can be typecast
+    /// to the `X509Certificate` class. In the case of a certificate factory for X.509 certificates, `inStream` may
+    /// contain a single DER-encoded certificate in the formats described for `generateCertificate`. In addition,
+    /// `inStream` may contain a PKCS#7 certificate chain. This is a PKCS#7 SignedData object, with the only significant
+    /// field being certificates. In particular, the signature and the contents are ignored. This format allows multiple
+    /// certificates to be downloaded at once. If no certificates are present, an empty collection is returned. Note
+    /// that if the given input stream does not support `mark` and `reset`, this method will consume the entire input
+    /// stream.
+    abstract Collection!(Certificate) engineGenerateCertificates(InputStream inStream);
 
     /// Generates a certificate revocation list (CRL) object and initializes it with the data read from the input stream
     /// `inStream`. In order to take advantage of the specialized CRL format supported by this certificate factory, the
@@ -81,15 +144,5 @@ abstract class CertificateFactorySpi
     /// downloaded at once. If no CRLs are present, an empty collection is returned. Note that if the given input stream
     /// does not support `mark` and `reset`, this method will consume the entire input stream.
     abstract Collection!(CRL) engineGenerateCRLs(InputStream inStream);
-
-    // port:pending java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream): type java.security.cert.CertPath is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream,String): type java.security.cert.CertPath is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactorySpi#engineGenerateCertPath(List): type java.security.cert.CertPath is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactorySpi#engineGenerateCertificate(InputStream): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactorySpi#engineGenerateCertificates(InputStream): type java.security.cert.Certificate is not mapped to a D symbol
 }
 // port:end

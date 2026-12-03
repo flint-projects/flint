@@ -34,7 +34,7 @@ import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIMatcher sha256:a8595baa66bb0c9f3eccdab362f8eda9c875d3829fdc1dd45f30c00e2040ff3a
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIMatcher sha256:0b37dde78ef64df77b2f6a32936013792f0e3998a5f3c02bd17282b4af37393f
 /// Instances of this class represent a matcher that performs match operations on an `SNIServerName` instance. <P>
 /// Servers can use Server Name Indication (SNI) information to decide if specific `SSLSocket` or `SSLEngine` instances
 /// should accept a connection. For example, when multiple "virtual" or "name-based" servers are hosted on a single
@@ -47,11 +47,18 @@ abstract class SNIMatcher
     private int type;
 
     /// Creates an `SNIMatcher` using the specified server name type.
-    protected this(int type)
+    protected this(int type) pure
     {
-        // port:body javax.net.ssl.SNIMatcher#<init>(int)
-        assert(0, "port:body javax.net.ssl.SNIMatcher#<init>(int)");
-        // port:end-body
+        // port:translated javax.net.ssl.SNIMatcher#<init>(int): B2 B3 B5 B7 B9 B11
+        if (type < 0)
+        {
+            throw new IllegalArgumentException("Server name type cannot be less than zero");
+        }
+        else if (type > 255)
+        {
+            throw new IllegalArgumentException("Server name type cannot be greater than 255");
+        }
+        this.type = type;
     }
 
     /// Returns the server name type of this `SNIMatcher` object.

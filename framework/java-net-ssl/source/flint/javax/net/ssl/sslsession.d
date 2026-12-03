@@ -31,10 +31,11 @@ module flint.javax.net.ssl.sslsession;
 
 import flint.javax.net.ssl.sslsessioncontext : SSLSessionContext;
 import flint.engine.aot.any : Any;
+import flint.java.security.cert.certificate : Certificate;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLSession sha256:104b00b758eee7fb4a59eeda081c6790f668fc9ba53c999995c014be0d4dc1f8
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLSession sha256:4a440f83860f387d7cdd85f1288019a32d224cab66ef5013d7b8fd1927bcb06f
 /// In SSL, sessions are used to describe an ongoing relationship between two entities. Each SSL connection involves one
 /// session at a time, but that session may be used on many connections between those entities, simultaneously or
 /// sequentially. The session used on a connection may also be replaced by a different session. Sessions are created, or
@@ -98,6 +99,18 @@ interface SSLSession
     /// reasons, the same named values may not be visible across different access control contexts.
     string[] getValueNames();
 
+    /// Returns the identity of the peer which was established as part of defining the session. <P> Note: This method
+    /// can be used only when using certificate-based cipher suites; using it with non-certificate-based cipher suites,
+    /// such as Kerberos, will throw an SSLPeerUnverifiedException. <P> Note: The returned value may not be a valid
+    /// certificate chain and should not be relied on for trust decisions.
+    Certificate[] getPeerCertificates();
+
+    /// Returns the certificate(s) that were sent to the peer during handshaking. <P> Note: This method is useful only
+    /// when using certificate-based cipher suites. <P> When multiple certificates are available for use in a handshake,
+    /// the implementation chooses what it considers the "best" certificate chain available, and transmits that to the
+    /// other side. This method allows the caller to know which certificate chain was actually used.
+    Certificate[] getLocalCertificates();
+
     /// Returns the name of the SSL cipher suite which is used for all connections in the session. <P> This defines the
     /// level of protection provided to the data sent on the connection, including the kind of encryption used and most
     /// aspects of how authentication is done.
@@ -130,13 +143,9 @@ interface SSLSession
     /// data packet received. Typically, outbound application data buffers can be of any size.
     int getApplicationBufferSize();
 
-    // port:pending javax.net.ssl.SSLSession#getLocalCertificates(): type java.security.cert.Certificate is not mapped to a D symbol
-
     // port:pending javax.net.ssl.SSLSession#getLocalPrincipal(): type java.security.Principal is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLSession#getPeerCertificateChain(): type javax.security.cert.X509Certificate is not mapped to a D symbol
-
-    // port:pending javax.net.ssl.SSLSession#getPeerCertificates(): type java.security.cert.Certificate is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLSession#getPeerPrincipal(): type java.security.Principal is not mapped to a D symbol
 }

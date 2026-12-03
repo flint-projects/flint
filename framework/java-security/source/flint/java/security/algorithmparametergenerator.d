@@ -160,7 +160,7 @@ class AlgorithmParameterGenerator
     final void init(int size)
     {
         // port:body java.security.AlgorithmParameterGenerator#init(int)
-        init(size, cast(SecureRandom) null); // the SPI's default randomness, as JCAUtil.getDefSecureRandom() gives
+        init(size, cast(SecureRandom) null);
         // port:end-body
     }
 
@@ -189,7 +189,7 @@ class AlgorithmParameterGenerator
     final void init(AlgorithmParameterSpec genParamSpec)
     {
         // port:body java.security.AlgorithmParameterGenerator#init(AlgorithmParameterSpec)
-        init(genParamSpec, cast(SecureRandom) null); // the SPI's default randomness, as JCAUtil.getDefSecureRandom() gives
+        init(genParamSpec, cast(SecureRandom) null);
         // port:end-body
     }
 
@@ -201,7 +201,8 @@ class AlgorithmParameterGenerator
         // reaches them, as Java's package does.
         static abstract class Access : AlgorithmParameterGeneratorSpi
         {
-            static void call(AlgorithmParameterGeneratorSpi spi, AlgorithmParameterSpec genParamSpec, SecureRandom random)
+            static void call(AlgorithmParameterGeneratorSpi spi,
+                    AlgorithmParameterSpec genParamSpec, SecureRandom random)
             {
                 spi.engineInit(genParamSpec, random);
             }

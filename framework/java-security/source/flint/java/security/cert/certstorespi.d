@@ -30,10 +30,15 @@
 module flint.java.security.cert.certstorespi;
 
 import flint.java.security.cert.crl : CRL;
+import flint.java.security.cert.crlselector : CRLSelector;
+import flint.java.security.cert.certselector : CertSelector;
+import flint.java.security.cert.certstoreparameters : CertStoreParameters;
+import flint.java.security.cert.certificate : Certificate;
+import flint.java.util : Collection;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertStoreSpi sha256:6d62f31091e5d07140446e59656f4951d3bbf57058cfc3e4ab738fa388cf4225
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertStoreSpi sha256:e980aaea13fdd309179dc4c9cfb7cd8cda430d5191a03ac4e444e9395e95a3e1
 /// The Service Provider Interface (SPI) for the `CertStore` class. All `CertStore` implementations must include a class
 /// (the SPI class) that extends this class (`CertStoreSpi`), provides a constructor with a single argument of type
 /// `CertStoreParameters`, and implements all of its methods. In general, instances of this class should only be
@@ -45,10 +50,27 @@ import flint.java.security.cert.crl : CRL;
 /// `engineGetCertificates` and `engineGetCRLs` methods. More sophisticated ones may allow truly concurrent access.
 abstract class CertStoreSpi
 {
-    // port:pending java.security.cert.CertStoreSpi#<init>(CertStoreParameters): type java.security.cert.CertStoreParameters is not mapped to a D symbol
+    /// The sole constructor.
+    this(CertStoreParameters params)
+    {
+    }
 
-    // port:pending java.security.cert.CertStoreSpi#engineGetCRLs(CRLSelector): type java.security.cert.CRLSelector is not mapped to a D symbol
+    /// Returns a `Collection` of `Certificate`s that match the specified selector. If no `Certificate`s match the
+    /// selector, an empty `Collection` will be returned. For some `CertStore` types, the resulting `Collection` may not
+    /// contain all of the `Certificate`s that match the selector. For instance, an LDAP `CertStore` may not search all
+    /// entries in the directory. Instead, it may just search entries that are likely to contain the `Certificate`s it
+    /// is looking for. Some `CertStore` implementations (especially LDAP `CertStore`s) may throw a `CertStoreException`
+    /// unless a non-null `CertSelector` is provided that includes specific criteria that can be used to find the
+    /// certificates. Issuer and/or subject names are especially useful criteria.
+    abstract Collection!(Certificate) engineGetCertificates(CertSelector selector);
 
-    // port:pending java.security.cert.CertStoreSpi#engineGetCertificates(CertSelector): type java.security.cert.Certificate is not mapped to a D symbol
+    /// Returns a `Collection` of `CRL`s that match the specified selector. If no `CRL`s match the selector, an empty
+    /// `Collection` will be returned. For some `CertStore` types, the resulting `Collection` may not contain all of the
+    /// `CRL`s that match the selector. For instance, an LDAP `CertStore` may not search all entries in the directory.
+    /// Instead, it may just search entries that are likely to contain the `CRL`s it is looking for. Some `CertStore`
+    /// implementations (especially LDAP `CertStore`s) may throw a `CertStoreException` unless a non-null `CRLSelector`
+    /// is provided that includes specific criteria that can be used to find the CRLs. Issuer names and/or the
+    /// certificate to be checked are especially useful.
+    abstract Collection!(CRL) engineGetCRLs(CRLSelector selector);
 }
 // port:end

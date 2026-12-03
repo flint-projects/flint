@@ -31,10 +31,12 @@ module flint.java.security.cert.certpathbuilderspi;
 
 import flint.java.security.cert.certpathchecker : CertPathChecker;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.security.cert.certpathbuilderresult : CertPathBuilderResult;
+import flint.java.security.cert.certpathparameters : CertPathParameters;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilderSpi sha256:359b9f5a9dc4e296da3c5a2cfb9b20fa04e45bbef7751cd6d90ca77e06e236a3
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilderSpi sha256:e8e09b4a37c5aa083da88cac9c34aa26a84edbc64bcb34228acee13d2abf3d27
 /// The Service Provider Interface (SPI) for the `CertPathBuilder` class. All `CertPathBuilder` implementations must
 /// include a class (the SPI class) that extends this class (`CertPathBuilderSpi`) and implements all of its methods. In
 /// general, instances of this class should only be accessed through the `CertPathBuilder` class. For details, see the
@@ -45,6 +47,9 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 /// threads each manipulating a different `CertPathBuilderSpi` instance need not synchronize.
 abstract class CertPathBuilderSpi
 {
+    /// Attempts to build a certification path using the specified algorithm parameter set.
+    abstract CertPathBuilderResult engineBuild(CertPathParameters params);
+
     /// Returns a `CertPathChecker` that this implementation uses to check the revocation status of certificates. A PKIX
     /// implementation returns objects of type `PKIXRevocationChecker`. The primary purpose of this method is to allow
     /// callers to specify additional input parameters and options specific to revocation checking. See the class
@@ -56,7 +61,5 @@ abstract class CertPathBuilderSpi
         // port:translated java.security.cert.CertPathBuilderSpi#engineGetRevocationChecker(): B11
         throw new UnsupportedOperationException();
     }
-
-    // port:pending java.security.cert.CertPathBuilderSpi#engineBuild(CertPathParameters): type java.security.cert.CertPathBuilderResult is not mapped to a D symbol
 }
 // port:end

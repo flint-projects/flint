@@ -1,148 +1,146 @@
 {
   "schema": "flint.engine-bindings/1",
   "bindings": {
-    "sun.security.jca.GetInstance#getInstance(String,Class,String)": {
+    "java.security.Security#getImpl(String,String,String)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm) -> Service {entry, provider}; the facade builds its engine SPI from entry (see #getInstance(Service,Class))",
-      "throws": {"NoSuchAlgorithmException": "<algorithm> <type> not available"},
-      "note": "The first installed provider, in Temurin's order, whose build-time table row matches the name, an alias or an OID after toUpperCase(Locale.ENGLISH)."
-    },
-    "sun.security.jca.GetInstance#getInstance(String,Class,String,String)": {
-      "d": "getService",
-      "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm, provider) -> Service {entry, provider}",
+      "args": "$2, $1, $3",
       "throws": {
         "IllegalArgumentException": "missing provider",
         "NoSuchProviderException": "no such provider: <provider>",
         "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
       },
-      "note": "Provider names compare exactly (ProviderList.getProvider); all twelve of Temurin's installed providers are known."
+      "note": "Security.getImpl(algorithm, type, provider): Service {entry, provider} in place of Object[] {impl, provider}."
     },
-    "sun.security.jca.GetInstance#getInstance(String,Class,String,Provider)": {
-      "d": "getService",
+    "java.security.Security#getProperty(String)": {
+      "d": "securityProperty",
       "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm, provider) -> Service {entry, provider}",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
-      },
-      "note": "A Provider subclass offers no services (no runtime registration, AGENTS.md)."
-    },
-    "sun.security.jca.GetInstance#getService(String,String)": {
-      "d": "getService",
-      "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm) -> Service",
-      "throws": {"NoSuchAlgorithmException": "<algorithm> <type> not available"}
-    },
-    "sun.security.jca.GetInstance#getService(String,String,String)": {
-      "d": "getService",
-      "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm, provider) -> Service",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchProviderException": "no such provider: <provider>",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
-      }
-    },
-    "sun.security.jca.GetInstance#getService(String,String,Provider)": {
-      "d": "getService",
-      "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm, provider) -> Service",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
-      }
-    },
-    "sun.security.jca.GetInstance#getServices(String,String)": {
-      "d": "lookup",
-      "module": "flint.java.security.internal.algorithms",
-      "args": "(ServiceType.<type>, algorithm) -> immutable(Algorithm)* (null: the empty list)",
+      "args": "$1",
       "throws": {},
-      "note": "pure nothrow @nogc. The table has at most one usable service per name, so provider failover (serviceIterator) never happens: facades leave serviceIterator null."
+      "note": "Temurin's conf/security/java.security values for ssl.KeyManagerFactory.algorithm (SunX509) and ssl.TrustManagerFactory.algorithm (PKIX); null otherwise. Flint has no security properties file."
     },
-    "javax.crypto.JceSecurity#getInstance(String,Class,String,String)": {
-      "d": "getService",
-      "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm, provider) -> Service",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchProviderException": "no such provider: <provider>",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
-      },
-      "note": "JCE provider verification (canUseProvider, signed jars) has no Flint counterpart: every installed provider is usable."
-    },
-    "javax.crypto.JceSecurity#getInstance(String,Class,String,Provider)": {
-      "d": "getService",
-      "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm, provider) -> Service",
-      "throws": {
-        "IllegalArgumentException": "missing provider",
-        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
-      }
+    "java.security.Security#getProvider(String)": {
+      "d": "Provider.installed",
+      "module": "flint.java.security.provider",
+      "args": "$1",
+      "throws": {},
+      "note": "The installed provider with exactly that name (Temurin's twelve), or null."
     },
     "javax.crypto.JceSecurity#canUseProvider(Provider)": {
       "d": "true",
       "module": "flint.java.security.internal.getinstance",
       "args": "",
       "throws": {},
-      "note": "No signed-provider verification: the providers are build-time tables."
+      "note": "Every installed provider is usable: the providers are build-time tables, with no signed-jar verification."
     },
-    "java.security.Security#getImpl(String,String,String)": {
+    "javax.crypto.JceSecurity#getInstance(String,Class,String,Provider)": {
       "d": "getService",
       "module": "flint.java.security.internal.getinstance",
-      "args": "(ServiceType.<type>, algorithm[, provider]) -> Service {entry, provider}, in place of Object[] {impl, provider}",
+      "args": "$1, $3, $4",
       "throws": {
-        "NoSuchAlgorithmException": "<algorithm> <type> not available",
-        "NoSuchProviderException": "no such provider: <provider>"
-      }
+        "IllegalArgumentException": "missing provider",
+        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
-    "java.security.Security#getProvider(String)": {
-      "d": "Provider.installed",
-      "module": "flint.java.security.provider",
-      "args": "(name) -> Provider or null",
-      "throws": {},
-      "note": "package(flint); an exact name match against Temurin's installed providers."
+    "javax.crypto.JceSecurity#getInstance(String,Class,String,String)": {
+      "d": "getService",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1, $3, $4",
+      "throws": {
+        "IllegalArgumentException": "missing provider",
+        "NoSuchProviderException": "no such provider: <provider>",
+        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover. JCE signed-provider verification has no Flint counterpart."
     },
-    "sun.security.jca.ProviderList#getProvider(String)": {
-      "d": "findProvider",
-      "module": "flint.java.security.internal.algorithms",
-      "args": "(name, out ProviderId) -> bool",
-      "throws": {},
-      "note": "pure nothrow @nogc."
+    "sun.security.jca.GetInstance#getInstance(String,Class,String)": {
+      "d": "getService",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1, $3",
+      "throws": {
+        "NoSuchAlgorithmException": "<algorithm> <type> not available"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
-    "sun.security.jca.GetInstance#getInstance(Service,Class)": {
-      "d": "new Engine<Type>Spi(service.entry)",
-      "module": "flint.java.security.internal.keypairgenerators, .keyfactories, .signatures; flint.javax.crypto.internal.macs, .ciphers, .keygenerators, .secretkeyfactories, .keyagreements",
-      "args": "MessageDigest -> OpenSslMessageDigest (flint.java.security.messagedigest); SecureRandom -> SecureRandom; KeyPairGenerator -> EngineKeyPairGeneratorSpi; KeyFactory -> EngineKeyFactorySpi; Signature -> EngineSignatureSpi; Mac -> EngineMacSpi; Cipher -> EngineCipherSpi; KeyGenerator -> EngineKeyGeneratorSpi; SecretKeyFactory -> EngineSecretKeyFactorySpi; KeyAgreement -> EngineKeyAgreementSpi",
-      "throws": {"ProviderException": "the pinned OpenSSL lacks a backed algorithm (a build mismatch)"},
-      "note": "Provider.Service.newInstance without reflection: the table row's Kind selects the OpenSSL-backed SPI. AlgorithmParameters, AlgorithmParameterGenerator, CertificateFactory, CertPathBuilder, CertPathValidator, CertStore, KeyStore, KeyManagerFactory, TrustManagerFactory and SSLContext have no table rows yet, so their getInstance throws NoSuchAlgorithmException."
+    "sun.security.jca.GetInstance#getInstance(String,Class,String,Provider)": {
+      "d": "getService",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1, $3, $4",
+      "throws": {
+        "IllegalArgumentException": "missing provider",
+        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover. A Provider subclass offers no services."
+    },
+    "sun.security.jca.GetInstance#getInstance(String,Class,String,String)": {
+      "d": "getService",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1, $3, $4",
+      "throws": {
+        "IllegalArgumentException": "missing provider",
+        "NoSuchProviderException": "no such provider: <provider>",
+        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
+    },
+    "sun.security.jca.GetInstance#getService(String,String)": {
+      "d": "getService",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1, $2",
+      "throws": {
+        "NoSuchAlgorithmException": "<algorithm> <type> not available"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
+    },
+    "sun.security.jca.GetInstance#getService(String,String,Provider)": {
+      "d": "getService",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1, $2, $3",
+      "throws": {
+        "IllegalArgumentException": "missing provider",
+        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider.getName()>"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
+    },
+    "sun.security.jca.GetInstance#getService(String,String,String)": {
+      "d": "getService",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1, $2, $3",
+      "throws": {
+        "IllegalArgumentException": "missing provider",
+        "NoSuchProviderException": "no such provider: <provider>",
+        "NoSuchAlgorithmException": "no such algorithm: <algorithm> for provider <provider>"
+      },
+      "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover."
     },
     "sun.security.jca.JCAUtil#getDefSecureRandom()": {
-      "d": "null",
-      "module": "flint.java.security.securerandom",
+      "d": "defaultSecureRandom",
+      "module": "flint.java.security.internal.getinstance",
       "args": "",
       "throws": {},
-      "note": "The engine SPIs treat a null SecureRandom as the pinned OpenSSL's DRBG (KeyGenerator, IV generation) or don't consume one (key pair generation, ECDSA and RSA-PSS nonces)."
+      "note": "A typed null: every engine SPI reads it as the pinned OpenSSL's DRBG."
     },
     "sun.security.jca.JCAUtil#getTempArraySize(int)": {
-      "d": "min(totalSize, 4096)",
-      "module": "flint.java.security.signaturespi",
-      "args": "(int) -> int",
-      "throws": {}
+      "d": "tempArraySize",
+      "module": "flint.java.security.internal.getinstance",
+      "args": "$1",
+      "throws": {},
+      "note": "min(totalSize, 4096)."
+    },
+    "sun.security.jca.ProviderList#getProvider(String)": {
+      "d": "Provider.installed",
+      "module": "flint.java.security.provider",
+      "args": "$1",
+      "throws": {},
+      "note": "Providers.getProviderList().getProvider(name): the receiver (the singleton list) is not evaluated."
     },
     "sun.security.util.KeyUtil#isSupportedKeyAgreementOutputAlgorithm(String)": {
-      "d": "EngineKeyAgreementSpi.engineGenerateSecret(string)",
+      "d": "isSupportedKeyAgreementOutputAlgorithm",
       "module": "flint.javax.crypto.internal.keyagreements",
-      "args": "\"TlsPremasterSecret\" or \"Generic\", ignoring case",
-      "throws": {"NoSuchAlgorithmException": "Unsupported secret key algorithm: <algorithm>"}
-    },
-    "java.security.Security#getProperty(String)": {
-      "d": "the java.security default",
-      "module": "flint.javax.net.ssl.keymanagerfactory, flint.javax.net.ssl.trustmanagerfactory, flint.java.security.cert.certpathbuilder, flint.java.security.cert.certpathvalidator",
-      "args": "ssl.KeyManagerFactory.algorithm -> \"SunX509\"; ssl.TrustManagerFactory.algorithm -> \"PKIX\"; certpathbuilder.type, certpathvalidator.type -> unset (\"PKIX\")",
+      "args": "$1",
       "throws": {},
-      "note": "Temurin's conf/security/java.security values; Flint has no security properties file."
+      "note": "TlsPremasterSecret or Generic, ignoring case."
     }
   }
 }

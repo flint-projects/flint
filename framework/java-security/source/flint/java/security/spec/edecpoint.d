@@ -34,7 +34,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPoint sha256:b418e97b0d1bfbc5675ea0c88e17aaae1a968de6b1e850101c8f53b2fc5a68b9
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPoint sha256:f3472cb8a927013356e2e18ef7eb5b33eee7508cc9659c31870b539a11db1564
 /// An elliptic curve point used to specify keys as defined by <a href="https://tools.ietf.org/html/rfc8032">RFC 8032:
 /// Edwards-Curve Digital Signature Algorithm (EdDSA)</a>. These points are distinct from the points represented by
 /// `ECPoint`, and they are intended for use with algorithms based on RFC 8032 such as the EdDSA `Signature` algorithm.
@@ -48,11 +48,13 @@ final class EdECPoint
     private BigInteger y;
 
     /// Construct an EdECPoint.
-    this(bool xOdd, BigInteger y)
+    this(bool xOdd, BigInteger y) pure
     {
-        // port:body java.security.spec.EdECPoint#<init>(boolean,BigInteger)
-        assert(0, "port:body java.security.spec.EdECPoint#<init>(boolean,BigInteger)");
-        // port:end-body
+        // port:translated java.security.spec.EdECPoint#<init>(boolean,BigInteger): B2 B3 B9 B18
+        if (y is null)
+            throw new NullPointerException("y must not be null");
+        this.xOdd = xOdd;
+        this.y = y;
     }
 
     /// Get whether the x-coordinate of the point is odd.

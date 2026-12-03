@@ -38,7 +38,7 @@ import flint.java.util : Collection;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLParameters sha256:7a754d2f537774ba80c535be5f7febcc6dfe1ea797a4b88e3378f902c4bc6106
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLParameters sha256:5636bd4e8cbab2b9b3af09ca028a2c2b10b410216063317088e20ea283664942
 /// Encapsulates parameters for an SSL/TLS/DTLS connection. The parameters are the list of ciphersuites to be accepted
 /// in an SSL/TLS/DTLS handshake, the list of protocols to be allowed, the endpoint identification algorithm during
 /// SSL/TLS/DTLS handshaking, the Server Name Indication (SNI), the maximum network packet size, the algorithm
@@ -88,8 +88,8 @@ class SSLParameters
     /// in this list.
     this(string[] cipherSuites)
     {
-        // port:body javax.net.ssl.SSLParameters#<init>(String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#<init>(String)");
+        // port:body javax.net.ssl.SSLParameters#<init>(String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#<init>(String[])");
         // port:end-body
     }
 
@@ -101,15 +101,15 @@ class SSLParameters
     /// in this list.
     this(string[] cipherSuites, string[] protocols)
     {
-        // port:body javax.net.ssl.SSLParameters#<init>(String,String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#<init>(String,String)");
+        // port:body javax.net.ssl.SSLParameters#<init>(String[],String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#<init>(String[],String[])");
         // port:end-body
     }
 
     private static string[] clone(string[] s)
     {
-        // port:body javax.net.ssl.SSLParameters#clone(String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#clone(String)");
+        // port:body javax.net.ssl.SSLParameters#clone(String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#clone(String[])");
         // port:end-body
     }
 
@@ -128,8 +128,8 @@ class SSLParameters
     /// Sets the array of ciphersuites.
     void setCipherSuites(string[] cipherSuites)
     {
-        // port:body javax.net.ssl.SSLParameters#setCipherSuites(String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setCipherSuites(String)");
+        // port:body javax.net.ssl.SSLParameters#setCipherSuites(String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#setCipherSuites(String[])");
         // port:end-body
     }
 
@@ -144,8 +144,8 @@ class SSLParameters
     /// Sets the array of protocols.
     void setProtocols(string[] protocols)
     {
-        // port:body javax.net.ssl.SSLParameters#setProtocols(String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setProtocols(String)");
+        // port:body javax.net.ssl.SSLParameters#setProtocols(String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#setProtocols(String[])");
         // port:end-body
     }
 
@@ -158,9 +158,9 @@ class SSLParameters
     /// Sets whether client authentication should be requested. Calling this method clears the `needClientAuth` flag.
     void setWantClientAuth(bool wantClientAuth)
     {
-        // port:body javax.net.ssl.SSLParameters#setWantClientAuth(boolean)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setWantClientAuth(boolean)");
-        // port:end-body
+        // port:translated javax.net.ssl.SSLParameters#setWantClientAuth(boolean): B2 B3 B9
+        this.wantClientAuth = wantClientAuth;
+        needClientAuth = false;
     }
 
     /// Returns whether client authentication should be required.
@@ -172,9 +172,9 @@ class SSLParameters
     /// Sets whether client authentication should be required. Calling this method clears the `wantClientAuth` flag.
     void setNeedClientAuth(bool needClientAuth)
     {
-        // port:body javax.net.ssl.SSLParameters#setNeedClientAuth(boolean)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setNeedClientAuth(boolean)");
-        // port:end-body
+        // port:translated javax.net.ssl.SSLParameters#setNeedClientAuth(boolean): B2 B3 B9
+        wantClientAuth = false;
+        this.needClientAuth = needClientAuth;
     }
 
     /// Returns the cryptographic algorithm constraints.
@@ -188,9 +188,8 @@ class SSLParameters
     /// parameters used in the SSL/TLS/DTLS handshake must be permitted by the constraints.
     void setAlgorithmConstraints(AlgorithmConstraints constraints)
     {
-        // port:body javax.net.ssl.SSLParameters#setAlgorithmConstraints(AlgorithmConstraints)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setAlgorithmConstraints(AlgorithmConstraints)");
-        // port:end-body
+        // port:translated javax.net.ssl.SSLParameters#setAlgorithmConstraints(AlgorithmConstraints): B3 B9
+        algorithmConstraints = constraints;
     }
 
     /// Gets the endpoint identification algorithm.
@@ -278,9 +277,12 @@ class SSLParameters
     /// Sets the maximum expected network packet size in bytes for SSL/TLS/DTLS records.
     void setMaximumPacketSize(int maximumPacketSize)
     {
-        // port:body javax.net.ssl.SSLParameters#setMaximumPacketSize(int)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setMaximumPacketSize(int)");
-        // port:end-body
+        // port:translated javax.net.ssl.SSLParameters#setMaximumPacketSize(int): B2 B3 B5 B7 B9 B11
+        if (maximumPacketSize < 0)
+        {
+            throw new IllegalArgumentException("The maximum packet size cannot be negative");
+        }
+        this.maximumPacketSize = maximumPacketSize;
     }
 
     /// Returns the maximum expected network packet size in bytes for SSL/TLS/DTLS records.
@@ -294,9 +296,8 @@ class SSLParameters
     /// method will return a new array each time it is invoked.
     string[] getApplicationProtocols()
     {
-        // port:body javax.net.ssl.SSLParameters#getApplicationProtocols()
-        assert(0, "port:body javax.net.ssl.SSLParameters#getApplicationProtocols()");
-        // port:end-body
+        // port:translated javax.net.ssl.SSLParameters#getApplicationProtocols(): B1 B3 B12 B31
+        return applicationProtocols.dup;
     }
 
     /// Sets the prioritized array of application-layer protocol names that can be negotiated over the SSL/TLS/DTLS
@@ -318,8 +319,8 @@ class SSLParameters
     /// HUK_UN_I}); sslSocket.setSSLParameters(p); </blockquote>
     void setApplicationProtocols(string[] protocols)
     {
-        // port:body javax.net.ssl.SSLParameters#setApplicationProtocols(String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setApplicationProtocols(String)");
+        // port:body javax.net.ssl.SSLParameters#setApplicationProtocols(String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#setApplicationProtocols(String[])");
         // port:end-body
     }
 
@@ -356,8 +357,8 @@ class SSLParameters
     /// the parameters are used in SSL/TLS/DTLS connections.
     void setSignatureSchemes(string[] signatureSchemes)
     {
-        // port:body javax.net.ssl.SSLParameters#setSignatureSchemes(String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setSignatureSchemes(String)");
+        // port:body javax.net.ssl.SSLParameters#setSignatureSchemes(String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#setSignatureSchemes(String[])");
         // port:end-body
     }
 
@@ -393,8 +394,8 @@ class SSLParameters
     /// in SSL/TLS/DTLS connections.
     void setNamedGroups(string[] namedGroups)
     {
-        // port:body javax.net.ssl.SSLParameters#setNamedGroups(String)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setNamedGroups(String)");
+        // port:body javax.net.ssl.SSLParameters#setNamedGroups(String[])
+        assert(0, "port:body javax.net.ssl.SSLParameters#setNamedGroups(String[])");
         // port:end-body
     }
 }

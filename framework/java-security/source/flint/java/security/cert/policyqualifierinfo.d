@@ -33,7 +33,7 @@ import flint.java.util : Set;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PolicyQualifierInfo sha256:20231b182dce3725f6c1263525a2ba9536bef03c9e89f0810810e10e75e4db5a
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PolicyQualifierInfo sha256:81e62691a66b022a044cec9576b2e315b7cd15265a5378cff3d0d09a46fdd075
 /// An immutable policy qualifier represented by the ASN.1 PolicyQualifierInfo structure. The ASN.1 definition is as
 /// follows: PolicyQualifierInfo ::= SEQUENCE { policyQualifierId PolicyQualifierId, qualifier ANY DEFINED BY
 /// policyQualifierId } A certificate policies extension, if present in an X.509 version 3 certificate, contains a
@@ -64,8 +64,8 @@ class PolicyQualifierInfo
     /// construction.
     this(byte[] encoded)
     {
-        // port:body java.security.cert.PolicyQualifierInfo#<init>(byte)
-        assert(0, "port:body java.security.cert.PolicyQualifierInfo#<init>(byte)");
+        // port:body java.security.cert.PolicyQualifierInfo#<init>(byte[])
+        assert(0, "port:body java.security.cert.PolicyQualifierInfo#<init>(byte[])");
         // port:end-body
     }
 
@@ -77,11 +77,10 @@ class PolicyQualifierInfo
     }
 
     /// Returns the ASN.1 DER encoded form of this `PolicyQualifierInfo`.
-    final byte[] getEncoded()
+    final byte[] getEncoded() pure nothrow
     {
-        // port:body java.security.cert.PolicyQualifierInfo#getEncoded()
-        assert(0, "port:body java.security.cert.PolicyQualifierInfo#getEncoded()");
-        // port:end-body
+        // port:translated java.security.cert.PolicyQualifierInfo#getEncoded(): B1 B3 B12 B31
+        return mEncoded.dup;
     }
 
     /// Returns the ASN.1 DER encoded form of the `qualifier` field of this `PolicyQualifierInfo`.

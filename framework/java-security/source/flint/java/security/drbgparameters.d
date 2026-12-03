@@ -33,7 +33,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DrbgParameters sha256:98c2681513f2cd9d722b8174744762b28ae9c8257d295cecb87a5eecacd769c8
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DrbgParameters sha256:d2a6e4e48320085a974b6df83a9e5b47de048365c6e08ce30db3e256b8df9b21
 /// This class specifies the parameters used by a DRBG (Deterministic Random Bit Generator). According to <a
 /// href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90Ar1.pdf"> NIST Special Publication 800-90A
 /// Revision 1, Recommendation for Random Number Generation Using Deterministic Random Bit Generators</a> (800-90Ar1),
@@ -101,11 +101,11 @@ class DrbgParameters
         // port:translated java.security.DrbgParameters#<init>():
     }
 
-    // port:pending java.security.DrbgParameters#instantiation(int,Capability,byte): type java.security.DrbgParameters.Instantiation is not mapped to a D symbol
+    // port:pending java.security.DrbgParameters#instantiation(int,Capability,byte[]): type java.security.DrbgParameters.Instantiation is not mapped to a D symbol
 
-    // port:pending java.security.DrbgParameters#nextBytes(int,boolean,byte): type java.security.DrbgParameters.NextBytes is not mapped to a D symbol
+    // port:pending java.security.DrbgParameters#nextBytes(int,boolean,byte[]): type java.security.DrbgParameters.NextBytes is not mapped to a D symbol
 
-    // port:pending java.security.DrbgParameters#reseed(boolean,byte): type java.security.DrbgParameters.Reseed is not mapped to a D symbol
+    // port:pending java.security.DrbgParameters#reseed(boolean,byte[]): type java.security.DrbgParameters.Reseed is not mapped to a D symbol
 
     // port:pending java.security.DrbgParameters.Capability: a nested enum (R13)
 

@@ -33,10 +33,12 @@ import flint.java.security.cert.certpathbuilderspi : CertPathBuilderSpi;
 import flint.java.security.cert.certpathchecker : CertPathChecker;
 import flint.java.security.provider : Provider;
 import flint.java.internal.nullcheck : throwNullPointerException;
+import flint.java.security.cert.certpathbuilderresult : CertPathBuilderResult;
+import flint.java.security.cert.certpathparameters : CertPathParameters;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilder sha256:f334b90c0adbac4250c0366b7068d3855cbd6f8f783ebf90a1cf12f53bac8a3b
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathBuilder sha256:bdc5ffc9f2941df70d62858018ed86510bef89f79ac10af2573f19254f808b8e
 /// A class for building certification paths (also known as certificate chains). This class uses a provider-based
 /// architecture. To create a `CertPathBuilder`, call one of the static `getInstance` methods, passing in the algorithm
 /// name of the `CertPathBuilder` desired and optionally the name of the provider desired. Once a `CertPathBuilder`
@@ -148,6 +150,15 @@ class CertPathBuilder
         return this.algorithm;
     }
 
+    /// Attempts to build a certification path using the specified algorithm parameter set.
+    final CertPathBuilderResult build(CertPathParameters params)
+    {
+        // port:translated java.security.cert.CertPathBuilder#build(CertPathParameters): B1 B3 B12 B22
+        if (builderSpi is null)
+            throwNullPointerException();
+        return builderSpi.engineBuild(params);
+    }
+
     /// Returns the default `CertPathBuilder` type as specified by the `certpathbuilder.type` security property, or the
     /// string `"PKIX"` if no such property exists. The default `CertPathBuilder` type can be used by applications that
     /// do not want to use a hard-coded type when calling one of the `getInstance` methods, and want to provide a
@@ -168,11 +179,10 @@ class CertPathBuilder
     /// description for an example.
     final CertPathChecker getRevocationChecker()
     {
-        // port:body java.security.cert.CertPathBuilder#getRevocationChecker()
-        assert(0, "port:body java.security.cert.CertPathBuilder#getRevocationChecker()");
-        // port:end-body
+        // port:translated java.security.cert.CertPathBuilder#getRevocationChecker(): B1 B3 B12 B22
+        if (builderSpi is null)
+            throwNullPointerException();
+        return builderSpi.engineGetRevocationChecker();
     }
-
-    // port:pending java.security.cert.CertPathBuilder#build(CertPathParameters): type java.security.cert.CertPathBuilderResult is not mapped to a D symbol
 }
 // port:end

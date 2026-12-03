@@ -43,5 +43,13 @@ public import flint.java.security.signatureexception : SignatureException;
 public import flint.java.security.signaturespi : SignatureSpi;
 public import flint.java.security.unrecoverableentryexception : UnrecoverableEntryException;
 public import flint.java.security.unrecoverablekeyexception : UnrecoverableKeyException;
+public import flint.java.security.codesigner : CodeSigner;
+public import flint.java.security.guardedobject : GuardedObject;
+public import flint.java.security.permission : Permission;
+public import flint.java.security.permissioncollection : PermissionCollection;
+public import flint.java.security.securerandomspi : SecureRandomSpi;
+public import flint.java.security.signedobject : SignedObject;
+public import flint.java.security.timestamp : Timestamp;
+public import flint.java.security.unresolvedpermission : UnresolvedPermission;
 
 @safe:

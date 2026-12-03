@@ -38,7 +38,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC5ParameterSpec sha256:3ab0987c231b83e9c2a358c44c98fd5ffd5c6d977461c397d3e471d3e1634bb7
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC5ParameterSpec sha256:d42250f867d09222448bf10fd0c3dcfa1790ec63083010e16c45773450d9e1a9
 /// This class specifies the parameters used with the <a href="https://tools.ietf.org/html/rfc2040">RC5</a> algorithm.
 /// The parameters consist of a version number, a rounds count, a word size, and optionally an initialization vector
 /// (IV) (only in feedback mode). This class can be used to initialize a `Cipher` object that implements the RC5
@@ -75,8 +75,8 @@ class RC5ParameterSpec : AlgorithmParameterSpec
     /// and `iv[offset+2*(wordSize/8)-1]` inclusive.
     this(int version_, int rounds, int wordSize, byte[] iv, int offset)
     {
-        // port:body javax.crypto.spec.RC5ParameterSpec#<init>(int,int,int,byte,int)
-        assert(0, "port:body javax.crypto.spec.RC5ParameterSpec#<init>(int,int,int,byte,int)");
+        // port:body javax.crypto.spec.RC5ParameterSpec#<init>(int,int,int,byte[],int)
+        assert(0, "port:body javax.crypto.spec.RC5ParameterSpec#<init>(int,int,int,byte[],int)");
         // port:end-body
     }
 
@@ -119,9 +119,17 @@ class RC5ParameterSpec : AlgorithmParameterSpec
     /// Calculates a hash code value for the object. Objects that are equal will also have the same hashcode.
     int hashCode()
     {
-        // port:body javax.crypto.spec.RC5ParameterSpec#hashCode()
-        assert(0, "port:body javax.crypto.spec.RC5ParameterSpec#hashCode()");
-        // port:end-body
+        // port:translated javax.crypto.spec.RC5ParameterSpec#hashCode(): B1 B2 B3 B4 B5 B7 B8 B9 B10 B31 B32
+        int retval = 0;
+        if (iv !is null)
+        {
+            for (int i = 1; i < (cast(int) iv.length); i++)
+            {
+                retval += (iv[checkIndex(i, iv.length)] * i);
+            }
+        }
+        retval += ((version_ + rounds) + wordSize);
+        return retval;
     }
 }
 // port:end

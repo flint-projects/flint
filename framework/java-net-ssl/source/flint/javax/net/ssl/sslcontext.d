@@ -42,7 +42,7 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:4f71c21d185620a8977f512a33f1d637aedfc9ae1c4021831ca56df0f6d757d1
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:804584f2a156aff5288b107a47d6a17e39db0d81714b2a8444fd22c7796c09ae
 /// Instances of this class represent a secure socket protocol implementation which acts as a factory for secure socket
 /// factories or `SSLEngine`s. This class is initialized with an optional set of key and trust managers and source of
 /// secure random bytes. Every implementation of the Java platform is required to support the following standard
@@ -166,8 +166,8 @@ class SSLContext
     /// the first javax.net.ssl.X509KeyManager in the array will be used.)
     final void init(KeyManager[] km, TrustManager[] tm, SecureRandom random)
     {
-        // port:body javax.net.ssl.SSLContext#init(KeyManager,TrustManager,SecureRandom)
-        assert(0, "port:body javax.net.ssl.SSLContext#init(KeyManager,TrustManager,SecureRandom)");
+        // port:body javax.net.ssl.SSLContext#init(KeyManager[],TrustManager[],SecureRandom)
+        assert(0, "port:body javax.net.ssl.SSLContext#init(KeyManager[],TrustManager[],SecureRandom)");
         // port:end-body
     }
 
@@ -198,9 +198,10 @@ class SSLContext
     /// of SSLSessionContext interface, this method returns null. A non-null session context is returned otherwise.
     final SSLSessionContext getServerSessionContext()
     {
-        // port:body javax.net.ssl.SSLContext#getServerSessionContext()
-        assert(0, "port:body javax.net.ssl.SSLContext#getServerSessionContext()");
-        // port:end-body
+        // port:translated javax.net.ssl.SSLContext#getServerSessionContext(): B1 B3 B12 B22
+        if (contextSpi is null)
+            throwNullPointerException();
+        return SSLContextSpiAccess.engineGetServerSessionContext(contextSpi);
     }
 
     /// Returns the client session context, which represents the set of SSL sessions available for use during the
@@ -209,9 +210,10 @@ class SSLContext
     /// of SSLSessionContext interface, this method returns null. A non-null session context is returned otherwise.
     final SSLSessionContext getClientSessionContext()
     {
-        // port:body javax.net.ssl.SSLContext#getClientSessionContext()
-        assert(0, "port:body javax.net.ssl.SSLContext#getClientSessionContext()");
-        // port:end-body
+        // port:translated javax.net.ssl.SSLContext#getClientSessionContext(): B1 B3 B12 B22
+        if (contextSpi is null)
+            throwNullPointerException();
+        return SSLContextSpiAccess.engineGetClientSessionContext(contextSpi);
     }
 
     /// Returns a copy of the SSLParameters indicating the default settings for this SSL context. The parameters will
@@ -239,5 +241,21 @@ class SSLContext
     // port:pending javax.net.ssl.SSLContext#getServerSocketFactory(): type javax.net.ssl.SSLServerSocketFactory is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLContext#getSocketFactory(): type javax.net.ssl.SSLSocketFactory is not mapped to a D symbol
+}
+
+/// R28: Java's same-package access to `SSLContextSpi`'s protected members, which D's protected doesn't give this module.
+private abstract class SSLContextSpiAccess : SSLContextSpi
+{
+    @disable this();
+
+    static SSLSessionContext engineGetClientSessionContext(SSLContextSpi target)
+    {
+        return target.engineGetClientSessionContext();
+    }
+
+    static SSLSessionContext engineGetServerSessionContext(SSLContextSpi target)
+    {
+        return target.engineGetServerSessionContext();
+    }
 }
 // port:end

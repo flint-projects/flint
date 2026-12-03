@@ -34,7 +34,7 @@ import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.DSAGenParameterSpec sha256:d172706ba12066fb1d1d1dadd27ec26ef3fab6e1fee58038027a6e64fb8c4d71
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.DSAGenParameterSpec sha256:321aeb12fc41d7b75f3b3538e919b12c4f9992570791884c909ae7cbb11a9977
 /// This immutable class specifies the set of parameters used for generating DSA parameters as specified in <a
 /// href="http://csrc.nist.gov/publications/fips/fips186-3/fips_186-3.pdf">FIPS 186-3 Digital Signature Standard
 /// (DSS)</a>.
@@ -53,11 +53,39 @@ final class DSAGenParameterSpec : AlgorithmParameterSpec
 
     /// Creates a domain parameter specification for DSA parameter generation using `primePLen`, `subprimeQLen`, and
     /// `seedLen`.
-    this(int primePLen, int subprimeQLen, int seedLen)
+    this(int primePLen, int subprimeQLen, int seedLen) pure
     {
-        // port:body java.security.spec.DSAGenParameterSpec#<init>(int,int,int)
-        assert(0, "port:body java.security.spec.DSAGenParameterSpec#<init>(int,int,int)");
-        // port:end-body
+        // port:translated java.security.spec.DSAGenParameterSpec#<init>(int,int,int): B2 B3 B5 B7 B9 B10 B11 B15
+        switch (primePLen)
+        {
+        case 1024:
+            if (subprimeQLen != 160)
+            {
+                throw new IllegalArgumentException("subprimeQLen must be 160 when primePLen=1024");
+            }
+            break;
+        case 2048:
+            if ((subprimeQLen != 224) && (subprimeQLen != 256))
+            {
+                throw new IllegalArgumentException("subprimeQLen must be 224 or 256 when primePLen=2048");
+            }
+            break;
+        case 3072:
+            if (subprimeQLen != 256)
+            {
+                throw new IllegalArgumentException("subprimeQLen must be 256 when primePLen=3072");
+            }
+            break;
+        default:
+            throw new IllegalArgumentException("primePLen must be 1024, 2048, or 3072");
+        }
+        if (seedLen < subprimeQLen)
+        {
+            throw new IllegalArgumentException("seedLen must be equal to or greater than subprimeQLen");
+        }
+        pLen = primePLen;
+        qLen = subprimeQLen;
+        this.seedLen = seedLen;
     }
 
     /// Returns the desired length of the prime P of the to-be-generated DSA domain parameters in bits.

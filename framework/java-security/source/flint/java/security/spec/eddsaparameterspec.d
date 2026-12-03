@@ -31,10 +31,11 @@ module flint.java.security.spec.eddsaparameterspec;
 
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 import flint.java.util : Optional;
+import flint.java.security.invalidparameterexception : InvalidParameterException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdDSAParameterSpec sha256:742f0522f960b058e1f2f977482fe2d82a0c4dc0b2b1d0f258caf670694f9130
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdDSAParameterSpec sha256:dfb40b70b5ad432f5325697d3ebd2007d0b83566c1e845bdb92ce37e5c82e899
 /// A class used to specify EdDSA signature and verification parameters. All algorithm modes in <a
 /// href="https://tools.ietf.org/html/rfc8032">RFC 8032: Edwards-Curve Digital Signature Algorithm (EdDSA)</a> can be
 /// specified using combinations of the settings in this class. If prehash is true, then the mode is Ed25519ph or
@@ -56,11 +57,15 @@ class EdDSAParameterSpec : AlgorithmParameterSpec
     /// Construct an `EdDSAParameterSpec` by specifying a context and whether the prehash mode is used. The context may
     /// not be null, but it may be an empty array. The mode used when the context is an empty array may not be the same
     /// as the mode used when the context is absent.
-    this(bool prehash, byte[] context)
+    this(bool prehash, byte[] context) pure
     {
-        // port:body java.security.spec.EdDSAParameterSpec#<init>(boolean,byte)
-        assert(0, "port:body java.security.spec.EdDSAParameterSpec#<init>(boolean,byte)");
-        // port:end-body
+        // port:translated java.security.spec.EdDSAParameterSpec#<init>(boolean,byte[]): B2 B3 B5 B7 B9 B11 B12 B18 B19 B31
+        if ((cast(int) context.length) > 255)
+        {
+            throw new InvalidParameterException("context length cannot be " ~ "greater than 255");
+        }
+        this.prehash = prehash;
+        this.context = context.dup;
     }
 
     /// Get whether the prehash mode is specified.

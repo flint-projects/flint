@@ -31,10 +31,13 @@ module flint.java.security.cert.certpathvalidatorspi;
 
 import flint.java.security.cert.certpathchecker : CertPathChecker;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.security.cert.certpath : CertPath;
+import flint.java.security.cert.certpathparameters : CertPathParameters;
+import flint.java.security.cert.certpathvalidatorresult : CertPathValidatorResult;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidatorSpi sha256:e52924992955f1644e2e6840dcb166ef376b7ad9ee1012f516eeabbec2c54363
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidatorSpi sha256:6becb912afb20a1ba8c91b1d94f27e6f7442e373eb1067d6d3d16ffa2c01b862
 /// The Service Provider Interface (SPI) for the `CertPathValidator` class. All `CertPathValidator` implementations must
 /// include a class (the SPI class) that extends this class (`CertPathValidatorSpi`) and implements all of its methods.
 /// In general, instances of this class should only be accessed through the `CertPathValidator` class. For details, see
@@ -45,6 +48,12 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 /// issues, since multiple threads each manipulating a different `CertPathValidatorSpi` instance need not synchronize.
 abstract class CertPathValidatorSpi
 {
+    /// Validates the specified certification path using the specified algorithm parameter set. The `CertPath` specified
+    /// must be of a type that is supported by the validation algorithm, otherwise an
+    /// `InvalidAlgorithmParameterException` will be thrown. For example, a `CertPathValidator` that implements the PKIX
+    /// algorithm validates `CertPath` objects of type X.509.
+    abstract CertPathValidatorResult engineValidate(CertPath certPath, CertPathParameters params);
+
     /// Returns a `CertPathChecker` that this implementation uses to check the revocation status of certificates. A PKIX
     /// implementation returns objects of type `PKIXRevocationChecker`. The primary purpose of this method is to allow
     /// callers to specify additional input parameters and options specific to revocation checking. See the class
@@ -56,7 +65,5 @@ abstract class CertPathValidatorSpi
         // port:translated java.security.cert.CertPathValidatorSpi#engineGetRevocationChecker(): B11
         throw new UnsupportedOperationException();
     }
-
-    // port:pending java.security.cert.CertPathValidatorSpi#engineValidate(CertPath,CertPathParameters): type java.security.cert.CertPathValidatorResult is not mapped to a D symbol
 }
 // port:end

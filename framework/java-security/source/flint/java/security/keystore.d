@@ -39,10 +39,11 @@ import flint.java.security.keystoreexception : KeyStoreException;
 import flint.java.security.keystorespi : KeyStoreSpi;
 import flint.java.io : OutputStream;
 import flint.java.security.provider : Provider;
+import flint.java.security.cert.certificate : Certificate;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:bdd29c05aedc90028da97bb52f190bdc385781829a76e06185db23dad3e05651
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:bc57ec4699f94966ae2692885fe9de604286f6059661aa90a2c392906ecc4683
 /// This class represents a storage facility for cryptographic keys and certificates. A `KeyStore` manages different
 /// types of entries. Each type of entry implements the `KeyStore.Entry` interface. Three basic `KeyStore.Entry`
 /// implementations are provided: KeyStore.PrivateKeyEntry This type of entry holds a cryptographic `PrivateKey`, which
@@ -173,8 +174,29 @@ class KeyStore
     /// `SecretKeyEntry`.
     final Key getKey(string alias_, wchar[] password)
     {
-        // port:body java.security.KeyStore#getKey(String,char)
-        assert(0, "port:body java.security.KeyStore#getKey(String,char)");
+        // port:body java.security.KeyStore#getKey(String,char[])
+        assert(0, "port:body java.security.KeyStore#getKey(String,char[])");
+        // port:end-body
+    }
+
+    /// Returns the certificate chain associated with the given alias. The certificate chain must have been associated
+    /// with the alias by a call to `setKeyEntry`, or by a call to `setEntry` with a `PrivateKeyEntry`.
+    final Certificate[] getCertificateChain(string alias_)
+    {
+        // port:body java.security.KeyStore#getCertificateChain(String)
+        assert(0, "port:body java.security.KeyStore#getCertificateChain(String)");
+        // port:end-body
+    }
+
+    /// Returns the certificate associated with the given alias. If the given alias name identifies an entry created by
+    /// a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`, then the
+    /// trusted certificate contained in that entry is returned. If the given alias name identifies an entry created by
+    /// a call to `setKeyEntry`, or created by a call to `setEntry` with a `PrivateKeyEntry`, then the first element of
+    /// the certificate chain in that entry is returned.
+    final Certificate getCertificate(string alias_)
+    {
+        // port:body java.security.KeyStore#getCertificate(String)
+        assert(0, "port:body java.security.KeyStore#getCertificate(String)");
         // port:end-body
     }
 
@@ -183,6 +205,39 @@ class KeyStore
     {
         // port:body java.security.KeyStore#getCreationDate(String)
         assert(0, "port:body java.security.KeyStore#getCreationDate(String)");
+        // port:end-body
+    }
+
+    /// Assigns the given key to the given alias, protecting it with the given password. If the given key is of type
+    /// `java.security.PrivateKey`, it must be accompanied by a certificate chain certifying the corresponding public
+    /// key. If the given alias already exists, the keystore information associated with it is overridden by the given
+    /// key (and possibly certificate chain).
+    final void setKeyEntry(string alias_, Key key, wchar[] password, Certificate[] chain)
+    {
+        // port:body java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[])
+        assert(0, "port:body java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[])");
+        // port:end-body
+    }
+
+    /// Assigns the given key (that has already been protected) to the given alias. If the protected key is of type
+    /// `java.security.PrivateKey`, it must be accompanied by a certificate chain certifying the corresponding public
+    /// key. If the underlying keystore implementation is of type `jks`, `key` must be encoded as an
+    /// `EncryptedPrivateKeyInfo` as defined in the PKCS #8 standard. If the given alias already exists, the keystore
+    /// information associated with it is overridden by the given key (and possibly certificate chain).
+    final void setKeyEntry(string alias_, byte[] key, Certificate[] chain)
+    {
+        // port:body java.security.KeyStore#setKeyEntry(String,byte[],Certificate[])
+        assert(0, "port:body java.security.KeyStore#setKeyEntry(String,byte[],Certificate[])");
+        // port:end-body
+    }
+
+    /// Assigns the given trusted certificate to the given alias. If the given alias identifies an existing entry
+    /// created by a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`,
+    /// the trusted certificate in the existing entry is overridden by the given certificate.
+    final void setCertificateEntry(string alias_, Certificate cert)
+    {
+        // port:body java.security.KeyStore#setCertificateEntry(String,Certificate)
+        assert(0, "port:body java.security.KeyStore#setCertificateEntry(String,Certificate)");
         // port:end-body
     }
 
@@ -236,11 +291,24 @@ class KeyStore
         // port:end-body
     }
 
+    /// Returns the (alias) name of the first keystore entry whose certificate matches the given certificate. This
+    /// method attempts to match the given certificate with each keystore entry. If the entry being considered was
+    /// created by a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`,
+    /// then the given certificate is compared to that entry's certificate. If the entry being considered was created by
+    /// a call to `setKeyEntry`, or created by a call to `setEntry` with a `PrivateKeyEntry`, then the given certificate
+    /// is compared to the first element of that entry's certificate chain.
+    final string getCertificateAlias(Certificate cert)
+    {
+        // port:body java.security.KeyStore#getCertificateAlias(Certificate)
+        assert(0, "port:body java.security.KeyStore#getCertificateAlias(Certificate)");
+        // port:end-body
+    }
+
     /// Stores this keystore to the given output stream, and protects its integrity with the given password.
     final void store(OutputStream stream, wchar[] password)
     {
-        // port:body java.security.KeyStore#store(OutputStream,char)
-        assert(0, "port:body java.security.KeyStore#store(OutputStream,char)");
+        // port:body java.security.KeyStore#store(OutputStream,char[])
+        assert(0, "port:body java.security.KeyStore#store(OutputStream,char[])");
         // port:end-body
     }
 
@@ -251,8 +319,8 @@ class KeyStore
     /// that if this keystore has already been loaded, it is reinitialized and loaded again from the given input stream.
     final void load(InputStream stream, wchar[] password)
     {
-        // port:body java.security.KeyStore#load(InputStream,char)
-        assert(0, "port:body java.security.KeyStore#load(InputStream,char)");
+        // port:body java.security.KeyStore#load(InputStream,char[])
+        assert(0, "port:body java.security.KeyStore#load(InputStream,char[])");
         // port:end-body
     }
 
@@ -267,8 +335,8 @@ class KeyStore
     /// registered providers may be retrieved via the `Security.getProviders()` method.
     static KeyStore getInstance(File file, wchar[] password)
     {
-        // port:body java.security.KeyStore#getInstance(File,char)
-        assert(0, "port:body java.security.KeyStore#getInstance(File,char)");
+        // port:body java.security.KeyStore#getInstance(File,char[])
+        assert(0, "port:body java.security.KeyStore#getInstance(File,char[])");
         // port:end-body
     }
 
@@ -276,17 +344,11 @@ class KeyStore
 
     // port:pending java.security.KeyStore#getAttributes(String): type java.security.KeyStore.Entry.Attribute is not mapped to a D symbol
 
-    // port:pending java.security.KeyStore#getCertificate(String): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.KeyStore#getCertificateAlias(Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.KeyStore#getCertificateChain(String): type java.security.cert.Certificate is not mapped to a D symbol
-
     // port:pending java.security.KeyStore#getEntry(String,ProtectionParameter): type java.security.KeyStore.Entry is not mapped to a D symbol
 
     // port:pending java.security.KeyStore#getInstance(File,LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 
-    // port:pending java.security.KeyStore#getInstance(File,char,LoadStoreParameter,boolean): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
+    // port:pending java.security.KeyStore#getInstance(File,char[],LoadStoreParameter,boolean): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 
     // port:pending java.security.KeyStore#kdebug: a constant whose initializer is not a literal
 
@@ -294,13 +356,7 @@ class KeyStore
 
     // port:pending java.security.KeyStore#pdebug: a constant whose initializer is not a literal
 
-    // port:pending java.security.KeyStore#setCertificateEntry(String,Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
     // port:pending java.security.KeyStore#setEntry(String,Entry,ProtectionParameter): type java.security.KeyStore.Entry is not mapped to a D symbol
-
-    // port:pending java.security.KeyStore#setKeyEntry(String,Key,char,Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.KeyStore#setKeyEntry(String,byte,Certificate): type java.security.cert.Certificate is not mapped to a D symbol
 
     // port:pending java.security.KeyStore#skipDebug: a constant whose initializer is not a literal
 

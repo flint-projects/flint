@@ -35,7 +35,7 @@ import flint.java.security.messagedigest : MessageDigest;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestInputStream sha256:213e85f024b810bf040b621fe040e168390bb3c8fc2291761b7c9c7bd8b4f974
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestInputStream sha256:4ebd00268082cb19f9fd7fa234d53f9854124434d388ae94a82bd3b9118d8495
 /// A transparent stream that updates the associated message digest using the bits going through the stream. To complete
 /// the message digest computation, call one of the `digest` methods on the associated message digest after your calls
 /// to one of this digest input stream's `read` methods. It is possible to turn this stream on or off (see `on`). When
@@ -83,10 +83,10 @@ class DigestInputStream : FilterInputStream
     /// reads up to `len` bytes from the input stream into the array `b`, starting at offset `off`. This method blocks
     /// until the data is actually read. If the digest function is on (see `on`), this method will then call `update` on
     /// the message digest associated with this stream, passing it the data.
-    int read(byte[] b, int off, int len)
+    override int read(scope ubyte[] b, int off, int len)
     {
-        // port:body java.security.DigestInputStream#read(byte,int,int)
-        assert(0, "port:body java.security.DigestInputStream#read(byte,int,int)");
+        // port:body java.security.DigestInputStream#read(byte[],int,int)
+        assert(0, "port:body java.security.DigestInputStream#read(byte[],int,int)");
         // port:end-body
     }
 

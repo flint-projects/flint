@@ -41,10 +41,11 @@ import flint.java.security.securerandom : SecureRandom;
 import flint.java.security.signatureexception : SignatureException;
 import flint.java.security.signaturespi : SignatureSpi;
 import flint.engine.aot.any : Any;
+import flint.java.security.cert.certificate : Certificate;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Signature sha256:199ffe514037cc89247289d029e8867ac87035fa351a18d5e4c93104d960849d
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Signature sha256:c151946d87277215738c548a2a5b00bf8e37ce76d655df23f4ed84e2fc76f4d7
 /// The `Signature` class is used to provide applications the functionality of a digital signature algorithm. Digital
 /// signatures are used for authentication and integrity assurance of digital data. The signature algorithm can be,
 /// among others, the NIST standard DSA, using DSA and SHA-256. The DSA algorithm using the SHA-256 message digest
@@ -272,6 +273,35 @@ abstract class Signature : SignatureSpi
         // port:end-body
     }
 
+    private static PublicKey getPublicKeyFromCert(Certificate cert)
+    {
+        // port:body java.security.Signature#getPublicKeyFromCert(Certificate)
+        assert(0, "port:body java.security.Signature#getPublicKeyFromCert(Certificate)");
+        // port:end-body
+    }
+
+    /// Initializes this object for verification, using the public key from the given certificate. If the certificate is
+    /// of type X.509 and has a key usage extension field marked as critical, and the value of the key usage extension
+    /// field implies that the public key in the certificate and its corresponding private key are not supposed to be
+    /// used for digital signatures, an `InvalidKeyException` is thrown.
+    final void initVerify(Certificate certificate)
+    {
+        // port:body java.security.Signature#initVerify(Certificate)
+        assert(0, "port:body java.security.Signature#initVerify(Certificate)");
+        // port:end-body
+    }
+
+    /// Initializes this object for verification, using the public key from the given certificate. If the certificate is
+    /// of type X.509 and has a key usage extension field marked as critical, and the value of the key usage extension
+    /// field implies that the public key in the certificate and its corresponding private key are not supposed to be
+    /// used for digital signatures, an `InvalidKeyException` is thrown.
+    package final void initVerify(Certificate certificate, AlgorithmParameterSpec params)
+    {
+        // port:body java.security.Signature#initVerify(Certificate,AlgorithmParameterSpec)
+        assert(0, "port:body java.security.Signature#initVerify(Certificate,AlgorithmParameterSpec)");
+        // port:end-body
+    }
+
     /// Initialize this object for signing. If this method is called again with a different argument, it negates the
     /// effect of this call.
     final void initSign(PrivateKey privateKey)
@@ -321,7 +351,7 @@ abstract class Signature : SignatureSpi
     /// be reused to generate further signatures with the same private key.
     final int sign(byte[] outbuf, int offset, int len)
     {
-        // port:body java.security.Signature#sign(byte,int,int)
+        // port:body java.security.Signature#sign(byte[],int,int)
         if (outbuf is null)
             throw new IllegalArgumentException("No output buffer given");
         if (offset < 0 || len < 0)
@@ -340,7 +370,7 @@ abstract class Signature : SignatureSpi
     /// `initVerify`.
     final bool verify(byte[] signature)
     {
-        // port:body java.security.Signature#verify(byte)
+        // port:body java.security.Signature#verify(byte[])
         if (state == VERIFY)
             return engineVerify(signature);
         throw new SignatureException("object not initialized for " ~ "verification");
@@ -353,7 +383,7 @@ abstract class Signature : SignatureSpi
     /// from the identity whose public key was specified in the call to `initVerify`.
     final bool verify(byte[] signature, int offset, int length)
     {
-        // port:body java.security.Signature#verify(byte,int,int)
+        // port:body java.security.Signature#verify(byte[],int,int)
         if (state == VERIFY)
         {
             if (signature is null)
@@ -382,7 +412,7 @@ abstract class Signature : SignatureSpi
     /// Updates the data to be signed or verified, using the specified array of bytes.
     final void update(byte[] data)
     {
-        // port:body java.security.Signature#update(byte)
+        // port:body java.security.Signature#update(byte[])
         if (data is null)
         {
             import flint.java.internal.nullcheck : throwNullPointerException;
@@ -396,7 +426,7 @@ abstract class Signature : SignatureSpi
     /// Updates the data to be signed or verified, using the specified array of bytes, starting at the specified offset.
     final void update(byte[] data, int off, int len)
     {
-        // port:body java.security.Signature#update(byte,int,int)
+        // port:body java.security.Signature#update(byte[],int,int)
         if (state == SIGN || state == VERIFY)
         {
             if (data is null)
@@ -516,12 +546,6 @@ abstract class Signature : SignatureSpi
     // port:pending java.security.Signature#debug: a constant whose initializer is not a literal
 
     // port:pending java.security.Signature#getInstance(Instance,String): type Instance does not resolve to a pinned type
-
-    // port:pending java.security.Signature#getPublicKeyFromCert(Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.Signature#initVerify(Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.Signature#initVerify(Certificate,AlgorithmParameterSpec): type java.security.cert.Certificate is not mapped to a D symbol
 
     // port:pending java.security.Signature#pdebug: a constant whose initializer is not a literal
 

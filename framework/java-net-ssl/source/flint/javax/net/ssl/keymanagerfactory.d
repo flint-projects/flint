@@ -147,7 +147,7 @@ class KeyManagerFactory
     /// more flexible initialization, please see `init(ManagerFactoryParameters)`.
     final void init(KeyStore ks, wchar[] password)
     {
-        // port:body javax.net.ssl.KeyManagerFactory#init(KeyStore,char)
+        // port:body javax.net.ssl.KeyManagerFactory#init(KeyStore,char[])
         // KeyManagerFactorySpi's engine methods are protected; D's protected has no package access, so a subclass's static member
         // reaches them, as Java's package does.
         static abstract class Access : KeyManagerFactorySpi

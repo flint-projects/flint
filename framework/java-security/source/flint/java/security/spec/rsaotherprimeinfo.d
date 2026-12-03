@@ -34,7 +34,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAOtherPrimeInfo sha256:3f68d1a5e1ef13670c8a265bba96b778516123740560a212ab40e05da968f2ad
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAOtherPrimeInfo sha256:b78a5cf043c2b66138cdebf59c6dd1a3d845029732421d8a4ca70816bd4221b5
 /// This class represents the triplet (prime, exponent, and coefficient) inside RSA's OtherPrimeInfo structure, as
 /// defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. The ASN.1 syntax of RSA's
 /// OtherPrimeInfo is as follows: OtherPrimeInfo ::= SEQUENCE { prime INTEGER, exponent INTEGER, coefficient INTEGER }
@@ -45,11 +45,24 @@ class RSAOtherPrimeInfo
     private BigInteger crtCoefficient;
 
     /// Creates a new `RSAOtherPrimeInfo` given the prime, primeExponent, and crtCoefficient as defined in PKCS#1.
-    this(BigInteger prime, BigInteger primeExponent, BigInteger crtCoefficient)
+    this(BigInteger prime, BigInteger primeExponent, BigInteger crtCoefficient) pure
     {
-        // port:body java.security.spec.RSAOtherPrimeInfo#<init>(BigInteger,BigInteger,BigInteger)
-        assert(0, "port:body java.security.spec.RSAOtherPrimeInfo#<init>(BigInteger,BigInteger,BigInteger)");
-        // port:end-body
+        // port:translated java.security.spec.RSAOtherPrimeInfo#<init>(BigInteger,BigInteger,BigInteger): B2 B3 B5 B7 B9 B11 B19
+        if (prime is null)
+        {
+            throw new NullPointerException("the prime parameter must be " ~ "non-null");
+        }
+        if (primeExponent is null)
+        {
+            throw new NullPointerException("the primeExponent parameter " ~ "must be non-null");
+        }
+        if (crtCoefficient is null)
+        {
+            throw new NullPointerException("the crtCoefficient parameter " ~ "must be non-null");
+        }
+        this.prime = prime;
+        this.primeExponent = primeExponent;
+        this.crtCoefficient = crtCoefficient;
     }
 
     /// Returns the prime.

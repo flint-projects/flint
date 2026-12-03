@@ -37,7 +37,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC2ParameterSpec sha256:3c74f95ce39827d3a4e96ef5cc7b6303d4cf4f330de3af0e65697a27b0f5ff4c
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC2ParameterSpec sha256:d9c039da3f460758e38481adf8ced816161086b182f6de48d14d88c7276349f2
 /// This class specifies the parameters used with the <a href="http://www.ietf.org/rfc/rfc2268.txt">RC2</a> algorithm.
 /// The parameters consist of an effective key size and optionally an 8-byte initialization vector (IV) (only in
 /// feedback mode). This class can be used to initialize a `Cipher` object that implements the RC2 algorithm.
@@ -66,8 +66,8 @@ class RC2ParameterSpec : AlgorithmParameterSpec
     /// `iv[offset+7]` inclusive.
     this(int effectiveKeyBits, byte[] iv, int offset)
     {
-        // port:body javax.crypto.spec.RC2ParameterSpec#<init>(int,byte,int)
-        assert(0, "port:body javax.crypto.spec.RC2ParameterSpec#<init>(int,byte,int)");
+        // port:body javax.crypto.spec.RC2ParameterSpec#<init>(int,byte[],int)
+        assert(0, "port:body javax.crypto.spec.RC2ParameterSpec#<init>(int,byte[],int)");
         // port:end-body
     }
 
@@ -98,9 +98,16 @@ class RC2ParameterSpec : AlgorithmParameterSpec
     /// Calculates a hash code value for the object. Objects that are equal will also have the same hashcode.
     int hashCode()
     {
-        // port:body javax.crypto.spec.RC2ParameterSpec#hashCode()
-        assert(0, "port:body javax.crypto.spec.RC2ParameterSpec#hashCode()");
-        // port:end-body
+        // port:translated javax.crypto.spec.RC2ParameterSpec#hashCode(): B1 B2 B3 B4 B5 B7 B8 B9 B10 B31 B32
+        int retval = 0;
+        if (iv !is null)
+        {
+            for (int i = 1; i < (cast(int) iv.length); i++)
+            {
+                retval += (iv[checkIndex(i, iv.length)] * i);
+            }
+        }
+        return retval + effectiveKeyBits;
     }
 }
 // port:end

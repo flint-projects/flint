@@ -36,7 +36,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.XECPublicKeySpec sha256:4e2b548c3d7022525a8dcc01e1cdec2726ec9053966c511ede2a24c77c582770
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.XECPublicKeySpec sha256:d62e5b2a4d225abad55c6c51be784834133cb93d3d24d71a8bc212a11852e746
 /// A class representing elliptic curve public keys as defined in RFC 7748, including the curve and other algorithm
 /// parameters. The public key is a particular point on the curve, which is represented using only its u-coordinate. A
 /// u-coordinate is an element of the field of integers modulo some value that is determined by the algorithm
@@ -48,11 +48,15 @@ class XECPublicKeySpec : KeySpec
     private BigInteger u;
 
     /// Construct a public key spec using the supplied parameters and u coordinate.
-    this(AlgorithmParameterSpec params, BigInteger u)
+    this(AlgorithmParameterSpec params, BigInteger u) pure
     {
-        // port:body java.security.spec.XECPublicKeySpec#<init>(AlgorithmParameterSpec,BigInteger)
-        assert(0, "port:body java.security.spec.XECPublicKeySpec#<init>(AlgorithmParameterSpec,BigInteger)");
-        // port:end-body
+        // port:translated java.security.spec.XECPublicKeySpec#<init>(AlgorithmParameterSpec,BigInteger): B2 B3 B9 B18
+        if (params is null)
+            throw new NullPointerException("params must not be null");
+        if (u is null)
+            throw new NullPointerException("u must not be null");
+        this.params = params;
+        this.u = u;
     }
 
     /// Get the algorithm parameters that define the curve and other settings.

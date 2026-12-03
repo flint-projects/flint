@@ -39,7 +39,7 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmParameters sha256:f11a05e29eb3cff6657ec94e30dc1898240c98197850171cfe3d0493a6e38b9d
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmParameters sha256:a0a6f8d46e2045cede845fabcb90042953441314306a7c3b9fb51a286d2c1535
 /// This class is used as an opaque representation of cryptographic parameters. An `AlgorithmParameters` object for
 /// managing the parameters for a particular algorithm can be obtained by calling one of the `getInstance` factory
 /// methods (static methods that return instances of a given class). Once an `AlgorithmParameters` object is obtained,
@@ -169,22 +169,13 @@ class AlgorithmParameters
     /// primary decoding format for parameters is ASN.1, if an ASN.1 specification for this type of parameters exists.
     final void init(byte[] params)
     {
-        // port:body java.security.AlgorithmParameters#init(byte)
-        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
-        // reaches them, as Java's package does.
-        static abstract class Access : AlgorithmParametersSpi
-        {
-            static void call(AlgorithmParametersSpi spi, byte[] params)
-            {
-                spi.engineInit(params);
-            }
-        }
-
-        if (this.initialized)
+        // port:translated java.security.AlgorithmParameters#init(byte[]): B2 B3 B7 B9 B11 B12 B22
+        if (initialized)
             throw new IOException("already initialized");
-        Access.call(paramSpi, params);
-        this.initialized = true;
-        // port:end-body
+        if (paramSpi is null)
+            throwNullPointerException();
+        AlgorithmParametersSpiAccess.engineInit(paramSpi, params);
+        initialized = true;
     }
 
     /// Imports the parameters from `params` and decodes them according to the specified decoding scheme. If `format` is
@@ -192,22 +183,13 @@ class AlgorithmParameters
     /// specification for these parameters exists.
     final void init(byte[] params, string format)
     {
-        // port:body java.security.AlgorithmParameters#init(byte,String)
-        // AlgorithmParametersSpi's engine methods are protected; D's protected has no package access, so a subclass's static member
-        // reaches them, as Java's package does.
-        static abstract class Access : AlgorithmParametersSpi
-        {
-            static void call(AlgorithmParametersSpi spi, byte[] params, string format)
-            {
-                spi.engineInit(params, format);
-            }
-        }
-
-        if (this.initialized)
+        // port:translated java.security.AlgorithmParameters#init(byte[],String): B2 B3 B7 B9 B11 B12 B22
+        if (initialized)
             throw new IOException("already initialized");
-        Access.call(paramSpi, params, format);
-        this.initialized = true;
-        // port:end-body
+        if (paramSpi is null)
+            throwNullPointerException();
+        AlgorithmParametersSpiAccess.engineInit(paramSpi, params, format);
+        initialized = true;
     }
 
     /// Returns the parameters in their primary encoding format. The primary encoding format for parameters is ASN.1, if
@@ -273,5 +255,21 @@ class AlgorithmParameters
     }
 
     // port:pending java.security.AlgorithmParameters#getParameterSpec(Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
+}
+
+/// R28: Java's same-package access to `AlgorithmParametersSpi`'s protected members, which D's protected doesn't give this module.
+private abstract class AlgorithmParametersSpiAccess : AlgorithmParametersSpi
+{
+    @disable this();
+
+    static void engineInit(AlgorithmParametersSpi target, byte[] a0)
+    {
+        target.engineInit(a0);
+    }
+
+    static void engineInit(AlgorithmParametersSpi target, byte[] a0, string a1)
+    {
+        target.engineInit(a0, a1);
+    }
 }
 // port:end

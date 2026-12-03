@@ -25,5 +25,16 @@ public import flint.java.security.cert.policynode : PolicyNode;
 public import flint.java.security.cert.policyqualifierinfo : PolicyQualifierInfo;
 public import flint.java.security.cert.x509crlentry : X509CRLEntry;
 public import flint.java.security.cert.x509extension : X509Extension;
+public import flint.java.security.cert.certificate : Certificate;
+public import flint.java.security.cert.certpath : CertPath;
+public import flint.java.security.cert.certpathbuilderresult : CertPathBuilderResult;
+public import flint.java.security.cert.certpathparameters : CertPathParameters;
+public import flint.java.security.cert.certpathvalidatorresult : CertPathValidatorResult;
+public import flint.java.security.cert.certselector : CertSelector;
+public import flint.java.security.cert.certstore : CertStore;
+public import flint.java.security.cert.certstoreparameters : CertStoreParameters;
+public import flint.java.security.cert.crlselector : CRLSelector;
+public import flint.java.security.cert.ldapcertstoreparameters : LDAPCertStoreParameters;
+public import flint.java.security.cert.pkixcertpathchecker : PKIXCertPathChecker;
 
 @safe:

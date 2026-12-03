@@ -35,7 +35,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPrivateKeySpec sha256:4a9cf75c7e997dc6291d31432e9bb14ba7439c1a1e72f4e7ee4314df5f8cd896
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPrivateKeySpec sha256:1c1e21215848ed43dd52a809e5b5ac915491dddcb39f18cb2d9c6dfcf30cbc5c
 /// A class representing elliptic curve private keys as defined in <a href="https://tools.ietf.org/html/rfc8032">RFC
 /// 8032: Edwards-Curve Digital Signature Algorithm (EdDSA)</a>, including the curve and other algorithm parameters. The
 /// private key is a bit string represented using a byte array. This class only supports bit string lengths that are a
@@ -46,11 +46,13 @@ final class EdECPrivateKeySpec : KeySpec
     private byte[] bytes;
 
     /// Construct a private key spec using the supplied parameters and bit string.
-    this(NamedParameterSpec params, byte[] bytes)
+    this(NamedParameterSpec params, byte[] bytes) pure
     {
-        // port:body java.security.spec.EdECPrivateKeySpec#<init>(NamedParameterSpec,byte)
-        assert(0, "port:body java.security.spec.EdECPrivateKeySpec#<init>(NamedParameterSpec,byte)");
-        // port:end-body
+        // port:translated java.security.spec.EdECPrivateKeySpec#<init>(NamedParameterSpec,byte[]): B2 B3 B9 B12 B18 B31
+        if (params is null)
+            throw new NullPointerException("params must not be null");
+        this.params = params;
+        this.bytes = bytes.dup;
     }
 
     /// Get the algorithm parameters that define the curve and other settings.
@@ -61,11 +63,10 @@ final class EdECPrivateKeySpec : KeySpec
 
     /// Get the byte array representing the private key. A new copy of the array is returned each time this method is
     /// called.
-    byte[] getBytes()
+    byte[] getBytes() pure nothrow
     {
-        // port:body java.security.spec.EdECPrivateKeySpec#getBytes()
-        assert(0, "port:body java.security.spec.EdECPrivateKeySpec#getBytes()");
-        // port:end-body
+        // port:translated java.security.spec.EdECPrivateKeySpec#getBytes(): B1 B3 B12 B31
+        return bytes.dup;
     }
 }
 // port:end

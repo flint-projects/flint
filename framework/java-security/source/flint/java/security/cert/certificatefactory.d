@@ -36,10 +36,12 @@ import flint.java.util : Iterator;
 import flint.java.security.provider : Provider;
 import flint.java.util : List;
 import flint.java.util : Collection;
+import flint.java.security.cert.certpath : CertPath;
+import flint.java.security.cert.certificate : Certificate;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:89fe8e495f80572da71cd6961d92373aafd12ffb6100fdff0a48cb42586ab56a
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:a22835bdcb495841014a04637fdb4f32c03ccabc10a88b60fbf4ae3213e80084
 /// This class defines the functionality of a certificate factory, which is used to generate certificate, certification
 /// path (`CertPath`) and certificate revocation list (CRL) objects from their encodings. For encodings consisting of
 /// multiple certificates, use `generateCertificates` when you want to parse a collection of possibly unrelated
@@ -172,6 +174,26 @@ class CertificateFactory
         return this.type;
     }
 
+    /// Generates a certificate object and initializes it with the data read from the input stream `inStream`. In order
+    /// to take advantage of the specialized certificate format supported by this certificate factory, the returned
+    /// certificate object can be typecast to the corresponding certificate class. For example, if this certificate
+    /// factory implements X.509 certificates, the returned certificate object can be typecast to the `X509Certificate`
+    /// class. In the case of a certificate factory for X.509 certificates, the certificate provided in `inStream` must
+    /// be DER-encoded and may be supplied in binary or printable (Base64) encoding. If the certificate is provided in
+    /// Base64 encoding, it must be bounded at the beginning by -----BEGIN CERTIFICATE-----, and must be bounded at the
+    /// end by -----END CERTIFICATE-----. Note that if the given input stream does not support `mark` and `reset`, this
+    /// method will consume the entire input stream. Otherwise, each call to this method consumes one certificate and
+    /// the read position of the input stream is positioned to the next available byte after the inherent
+    /// end-of-certificate marker. If the data in the input stream does not contain an inherent end-of-certificate
+    /// marker (other than EOF) and there is trailing data after the certificate is parsed, a `CertificateException` is
+    /// thrown.
+    final Certificate generateCertificate(InputStream inStream)
+    {
+        // port:body java.security.cert.CertificateFactory#generateCertificate(InputStream)
+        assert(0, "port:body java.security.cert.CertificateFactory#generateCertificate(InputStream)");
+        // port:end-body
+    }
+
     /// Returns an iteration of the `CertPath` encodings supported by this certificate factory, with the default
     /// encoding first. See the CertPath Encodings section in the <a href=
     /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
@@ -181,6 +203,54 @@ class CertificateFactory
     {
         // port:body java.security.cert.CertificateFactory#getCertPathEncodings()
         assert(0, "port:body java.security.cert.CertificateFactory#getCertPathEncodings()");
+        // port:end-body
+    }
+
+    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
+    /// assumed to be in the default encoding. The name of the default encoding is the first element of the `Iterator`
+    /// returned by the `getCertPathEncodings` method.
+    final CertPath generateCertPath(InputStream inStream)
+    {
+        // port:body java.security.cert.CertificateFactory#generateCertPath(InputStream)
+        assert(0, "port:body java.security.cert.CertificateFactory#generateCertPath(InputStream)");
+        // port:end-body
+    }
+
+    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
+    /// assumed to be in the specified encoding. See the CertPath Encodings section in the <a href=
+    /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
+    /// Specification</a> for information about standard encoding names and their formats.
+    final CertPath generateCertPath(InputStream inStream, string encoding)
+    {
+        // port:body java.security.cert.CertificateFactory#generateCertPath(InputStream,String)
+        assert(0, "port:body java.security.cert.CertificateFactory#generateCertPath(InputStream,String)");
+        // port:end-body
+    }
+
+    /// Generates a `CertPath` object and initializes it with a `List` of `Certificate`s. The certificates supplied must
+    /// be of a type supported by the `CertificateFactory`. They will be copied out of the supplied `List` object.
+    final CertPath generateCertPath(List!(Certificate) certificates)
+    {
+        // port:body java.security.cert.CertificateFactory#generateCertPath(List)
+        assert(0, "port:body java.security.cert.CertificateFactory#generateCertPath(List)");
+        // port:end-body
+    }
+
+    /// Returns a (possibly empty) collection view of the certificates read from the given input stream `inStream`. In
+    /// order to take advantage of the specialized certificate format supported by this certificate factory, each
+    /// element in the returned collection view can be typecast to the corresponding certificate class. For example, if
+    /// this certificate factory implements X.509 certificates, the elements in the returned collection can be typecast
+    /// to the `X509Certificate` class. In the case of a certificate factory for X.509 certificates, `inStream` may
+    /// contain a sequence of DER-encoded certificates in the formats described for `generateCertificate`. In addition,
+    /// `inStream` may contain a PKCS#7 certificate chain. This is a PKCS#7 SignedData object, with the only significant
+    /// field being certificates. In particular, the signature and the contents are ignored. This format allows multiple
+    /// certificates to be downloaded at once. If no certificates are present, an empty collection is returned. Note
+    /// that if the given input stream does not support `mark` and `reset`, this method will consume the entire input
+    /// stream.
+    final Collection!(Certificate) generateCertificates(InputStream inStream)
+    {
+        // port:body java.security.cert.CertificateFactory#generateCertificates(InputStream)
+        assert(0, "port:body java.security.cert.CertificateFactory#generateCertificates(InputStream)");
         // port:end-body
     }
 
@@ -215,15 +285,5 @@ class CertificateFactory
         assert(0, "port:body java.security.cert.CertificateFactory#generateCRLs(InputStream)");
         // port:end-body
     }
-
-    // port:pending java.security.cert.CertificateFactory#generateCertPath(InputStream): type java.security.cert.CertPath is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactory#generateCertPath(InputStream,String): type java.security.cert.CertPath is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactory#generateCertPath(List): type java.security.cert.CertPath is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactory#generateCertificate(InputStream): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.cert.CertificateFactory#generateCertificates(InputStream): type java.security.cert.Certificate is not mapped to a D symbol
 }
 // port:end

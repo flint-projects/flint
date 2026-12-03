@@ -160,7 +160,7 @@ abstract class SignatureSpi
     /// method.
     protected int engineSign(byte[] outbuf, int offset, int len)
     {
-        // port:body java.security.SignatureSpi#engineSign(byte,int,int)
+        // port:body java.security.SignatureSpi#engineSign(byte[],int,int)
         auto sig = engineSign();
         if (len < sig.length)
             throw new SignatureException("partial signatures not returned");
@@ -178,7 +178,7 @@ abstract class SignatureSpi
     /// Subclasses should overwrite the default implementation.
     protected bool engineVerify(byte[] sigBytes, int offset, int length)
     {
-        // port:body java.security.SignatureSpi#engineVerify(byte,int,int)
+        // port:body java.security.SignatureSpi#engineVerify(byte[],int,int)
         return engineVerify(sigBytes[offset .. offset + length].dup);
         // port:end-body
     }

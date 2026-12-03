@@ -46,7 +46,7 @@ class IvParameterSpec : AlgorithmParameterSpec
     /// Creates an IvParameterSpec object using the bytes in iv as the IV.
     this(byte[] iv)
     {
-        // port:body javax.crypto.spec.IvParameterSpec#<init>(byte)
+        // port:body javax.crypto.spec.IvParameterSpec#<init>(byte[])
         import flint.java.internal.nullcheck : throwNullPointerException;
 
         if (iv is null)
@@ -59,7 +59,7 @@ class IvParameterSpec : AlgorithmParameterSpec
     /// bytes that constitute the IV are those between iv[offset] and iv[offset+len-1] inclusive.
     this(byte[] iv, int offset, int len)
     {
-        // port:body javax.crypto.spec.IvParameterSpec#<init>(byte,int,int)
+        // port:body javax.crypto.spec.IvParameterSpec#<init>(byte[],int,int)
         if (iv is null)
             throw new IllegalArgumentException("IV missing");
         if (offset < 0)

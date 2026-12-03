@@ -35,7 +35,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.XECPrivateKeySpec sha256:7c8ef3911a6ce740187bd631c5f424be5a316f26bee3a3303d8f74e4d5b22c0b
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.XECPrivateKeySpec sha256:54d6e83d9b7f35471ec27c1c4642f94efe624c7f27374aed3b126d7bf4f0391f
 /// A class representing elliptic curve private keys as defined in RFC 7748, including the curve and other algorithm
 /// parameters. The private key is represented as an encoded scalar value. The decoding procedure defined in the RFC
 /// includes an operation that forces certain bits of the key to either 1 or 0. This operation is known as "pruning" or
@@ -47,11 +47,13 @@ class XECPrivateKeySpec : KeySpec
     private byte[] scalar;
 
     /// Construct a private key spec using the supplied parameters and encoded scalar value.
-    this(AlgorithmParameterSpec params, byte[] scalar)
+    this(AlgorithmParameterSpec params, byte[] scalar) pure
     {
-        // port:body java.security.spec.XECPrivateKeySpec#<init>(AlgorithmParameterSpec,byte)
-        assert(0, "port:body java.security.spec.XECPrivateKeySpec#<init>(AlgorithmParameterSpec,byte)");
-        // port:end-body
+        // port:translated java.security.spec.XECPrivateKeySpec#<init>(AlgorithmParameterSpec,byte[]): B2 B3 B9 B12 B18 B31
+        if (params is null)
+            throw new NullPointerException("params must not be null");
+        this.params = params;
+        this.scalar = scalar.dup;
     }
 
     /// Get the algorithm parameters that define the curve and other settings.
@@ -64,9 +66,8 @@ class XECPrivateKeySpec : KeySpec
     /// method is called.
     byte[] getScalar()
     {
-        // port:body java.security.spec.XECPrivateKeySpec#getScalar()
-        assert(0, "port:body java.security.spec.XECPrivateKeySpec#getScalar()");
-        // port:end-body
+        // port:translated java.security.spec.XECPrivateKeySpec#getScalar(): B1 B3 B12 B31
+        return scalar.dup;
     }
 }
 // port:end

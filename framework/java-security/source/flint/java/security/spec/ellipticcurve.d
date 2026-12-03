@@ -36,7 +36,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EllipticCurve sha256:6194169f4577c21fdfa01d6f1503ef12f0fe8944165bc0284a63393e15658976
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EllipticCurve sha256:b5251e2d8670ed9b8b890eccb54a6dd67155297359a2c7d4476b8ec32d36fd7f
 /// This immutable class holds the necessary values needed to represent an elliptic curve.
 class EllipticCurve
 {
@@ -64,8 +64,8 @@ class EllipticCurve
     /// `seed` used for curve generation.
     this(ECField field, BigInteger a, BigInteger b, byte[] seed)
     {
-        // port:body java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger,byte)
-        assert(0, "port:body java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger,byte)");
+        // port:body java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger,byte[])
+        assert(0, "port:body java.security.spec.EllipticCurve#<init>(ECField,BigInteger,BigInteger,byte[])");
         // port:end-body
     }
 
@@ -90,9 +90,11 @@ class EllipticCurve
     /// Returns the seeding bytes `seed` used during curve generation. May be null if not specified.
     byte[] getSeed()
     {
-        // port:body java.security.spec.EllipticCurve#getSeed()
-        assert(0, "port:body java.security.spec.EllipticCurve#getSeed()");
-        // port:end-body
+        // port:translated java.security.spec.EllipticCurve#getSeed(): B1 B2 B3 B5 B7 B12 B31 B32
+        if (seed is null)
+            return null;
+        else
+            return seed.dup;
     }
 
     /// Compares this elliptic curve for equality with the specified object.

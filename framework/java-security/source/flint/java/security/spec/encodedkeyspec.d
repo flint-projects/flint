@@ -34,7 +34,7 @@ import flint.java.security.spec.keyspec : KeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EncodedKeySpec sha256:331943028e2d4a324ad64b4d9149055f82121dd9e643629c7ad65c61022edef2
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EncodedKeySpec sha256:2b40832a4e129a9a19641b801f9b52cb47d58233c6c954bfbaa740348fd401ac
 /// This class represents a public or private key in encoded format.
 abstract class EncodedKeySpec : KeySpec
 {
@@ -42,34 +42,23 @@ abstract class EncodedKeySpec : KeySpec
     private string algorithmName;
 
     /// Creates a new `EncodedKeySpec` with the given encoded key.
-    this(byte[] encodedKey)
+    this(byte[] encodedKey) pure nothrow
     {
-        // port:body java.security.spec.EncodedKeySpec#<init>(byte)
-        import flint.java.internal.nullcheck : throwNullPointerException;
-
-        if (encodedKey is null)
-            throwNullPointerException();
+        // port:translated java.security.spec.EncodedKeySpec#<init>(byte[]): B3 B9 B12 B31
         this.encodedKey = encodedKey.dup;
-        // port:end-body
     }
 
     /// Creates a new `EncodedKeySpec` with the given encoded key. This constructor is useful when subsequent callers of
     /// the `EncodedKeySpec` object might not know the algorithm of the key.
-    protected this(byte[] encodedKey, string algorithm)
+    protected this(byte[] encodedKey, string algorithm) pure
     {
-        // port:body java.security.spec.EncodedKeySpec#<init>(byte,String)
-        import flint.java.internal.nullcheck : throwNullPointerException;
-        import flint.java.lang.nullpointerexception : NullPointerException;
-
-        if (algorithm is null)
-            throw new NullPointerException("algorithm name may not be null");
+        // port:translated java.security.spec.EncodedKeySpec#<init>(byte[],String): B2 B3 B7 B9 B11 B12 B18 B19 B21 B31
         if (algorithm.length == 0)
+        {
             throw new IllegalArgumentException("algorithm name " ~ "may not be empty");
-        if (encodedKey is null)
-            throwNullPointerException();
+        }
         this.encodedKey = encodedKey.dup;
-        this.algorithmName = algorithm;
-        // port:end-body
+        algorithmName = algorithm;
     }
 
     /// Returns the name of the algorithm of the encoded key.

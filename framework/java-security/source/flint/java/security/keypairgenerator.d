@@ -198,7 +198,7 @@ abstract class KeyPairGenerator : KeyPairGeneratorSpi
     void initialize(int keysize)
     {
         // port:body java.security.KeyPairGenerator#initialize(int)
-        initialize(keysize, cast(SecureRandom) null); // the provider's default randomness, as JCAUtil gives
+        initialize(keysize, cast(SecureRandom) null);
         // port:end-body
     }
 
@@ -220,7 +220,7 @@ abstract class KeyPairGenerator : KeyPairGeneratorSpi
     void initialize(AlgorithmParameterSpec params)
     {
         // port:body java.security.KeyPairGenerator#initialize(AlgorithmParameterSpec)
-        initialize(params, cast(SecureRandom) null); // the provider's default randomness, as JCAUtil gives
+        initialize(params, cast(SecureRandom) null);
         // port:end-body
     }
 

@@ -21,5 +21,8 @@ public import flint.javax.crypto.shortbufferexception : ShortBufferException;
 public import flint.javax.crypto.exemptionmechanism : ExemptionMechanism;
 public import flint.javax.crypto.keygenerator : KeyGenerator;
 public import flint.javax.crypto.secretkeyfactory : SecretKeyFactory;
+public import flint.javax.crypto.cipherinputstream : CipherInputStream;
+public import flint.javax.crypto.cipheroutputstream : CipherOutputStream;
+public import flint.javax.crypto.nullcipher : NullCipher;
 
 @safe:

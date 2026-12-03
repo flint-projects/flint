@@ -234,7 +234,7 @@ class KeyGenerator
     final void init(AlgorithmParameterSpec params)
     {
         // port:body javax.crypto.KeyGenerator#init(AlgorithmParameterSpec)
-        init(params, cast(SecureRandom) null); // the SPI's default randomness, as JCAUtil.getDefSecureRandom() gives
+        init(params, cast(SecureRandom) null);
         // port:end-body
     }
 
@@ -261,7 +261,7 @@ class KeyGenerator
     final void init(int keysize)
     {
         // port:body javax.crypto.KeyGenerator#init(int)
-        init(keysize, cast(SecureRandom) null); // the SPI's default randomness, as JCAUtil.getDefSecureRandom() gives
+        init(keysize, cast(SecureRandom) null);
         // port:end-body
     }
 

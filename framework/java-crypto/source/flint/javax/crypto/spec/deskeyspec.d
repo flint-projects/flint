@@ -34,7 +34,7 @@ import flint.java.security.spec.keyspec : KeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.DESKeySpec sha256:c102a2d3d199e10adfb3cd943c18d8ba7baf17ac1b758693df39794c94e99de9
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.DESKeySpec sha256:a21f093898844bcce441289599807670212b0388f1a20f25c456b00f59b74b48
 /// This class specifies a DES key.
 class DESKeySpec : KeySpec
 {
@@ -54,32 +54,31 @@ class DESKeySpec : KeySpec
     /// inclusive.
     this(byte[] key, int offset)
     {
-        // port:body javax.crypto.spec.DESKeySpec#<init>(byte,int)
-        assert(0, "port:body javax.crypto.spec.DESKeySpec#<init>(byte,int)");
+        // port:body javax.crypto.spec.DESKeySpec#<init>(byte[],int)
+        assert(0, "port:body javax.crypto.spec.DESKeySpec#<init>(byte[],int)");
         // port:end-body
     }
 
     /// Returns the DES key material.
     byte[] getKey()
     {
-        // port:body javax.crypto.spec.DESKeySpec#getKey()
-        assert(0, "port:body javax.crypto.spec.DESKeySpec#getKey()");
-        // port:end-body
+        // port:translated javax.crypto.spec.DESKeySpec#getKey(): B1 B3 B12 B31
+        return key.dup;
     }
 
     /// Checks if the given DES key material, starting at offset inclusive, is parity-adjusted.
     static bool isParityAdjusted(byte[] key, int offset)
     {
-        // port:body javax.crypto.spec.DESKeySpec#isParityAdjusted(byte,int)
-        assert(0, "port:body javax.crypto.spec.DESKeySpec#isParityAdjusted(byte,int)");
+        // port:body javax.crypto.spec.DESKeySpec#isParityAdjusted(byte[],int)
+        assert(0, "port:body javax.crypto.spec.DESKeySpec#isParityAdjusted(byte[],int)");
         // port:end-body
     }
 
     /// Checks if the given DES key material is weak or semi-weak.
     static bool isWeak(byte[] key, int offset)
     {
-        // port:body javax.crypto.spec.DESKeySpec#isWeak(byte,int)
-        assert(0, "port:body javax.crypto.spec.DESKeySpec#isWeak(byte,int)");
+        // port:body javax.crypto.spec.DESKeySpec#isWeak(byte[],int)
+        assert(0, "port:body javax.crypto.spec.DESKeySpec#isWeak(byte[],int)");
         // port:end-body
     }
 

@@ -29,9 +29,11 @@
 /// The Java type `java.security.cert.CertPathChecker`.
 module flint.java.security.cert.certpathchecker;
 
+import flint.java.security.cert.certificate : Certificate;
+
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathChecker sha256:61df7bbfbe394e833e213dab4ef638cce8cc9208b0e6daf5617c29f96c6ae3e6
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathChecker sha256:95faaf8916dfaac96588ecc287551b4f9ed778a5d0fa9b12c74371c4bfcb57ff
 /// Performs one or more checks on each `Certificate` of a `CertPath`. A `CertPathChecker` implementation is typically
 /// created to extend a certification path validation algorithm. For example, an implementation may check for and
 /// process a critical private extension of each certificate in a certification path.
@@ -46,6 +48,8 @@ interface CertPathChecker
     /// to trust anchor).
     bool isForwardCheckingSupported();
 
-    // port:pending java.security.cert.CertPathChecker#check(Certificate): type java.security.cert.Certificate is not mapped to a D symbol
+    /// Performs the check(s) on the specified certificate using its internal state. The certificates are presented in
+    /// the order specified by the `init` method.
+    void check(Certificate cert);
 }
 // port:end

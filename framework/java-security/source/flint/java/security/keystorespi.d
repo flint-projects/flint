@@ -35,10 +35,11 @@ import flint.java.io : InputStream;
 import flint.java.security.key : Key;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.io : OutputStream;
+import flint.java.security.cert.certificate : Certificate;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStoreSpi sha256:8cc31a96a543090ee8aee9cd9e05e8e2cb5ab96a541f0ef52087750524a839d5
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStoreSpi sha256:720c7807d668d7b8d3d47a6a4d4ed26de16d743eeb0646bd9581af9be247eddc
 /// This class defines the Service Provider Interface (SPI) for the `KeyStore` class. All the abstract methods in this
 /// class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// keystore for a particular keystore type.
@@ -49,8 +50,36 @@ abstract class KeyStoreSpi
     /// `SecretKeyEntry`.
     abstract Key engineGetKey(string alias_, wchar[] password);
 
+    /// Returns the certificate chain associated with the given alias. The certificate chain must have been associated
+    /// with the alias by a call to `setKeyEntry`, or by a call to `setEntry` with a `PrivateKeyEntry`.
+    abstract Certificate[] engineGetCertificateChain(string alias_);
+
+    /// Returns the certificate associated with the given alias. If the given alias name identifies an entry created by
+    /// a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`, then the
+    /// trusted certificate contained in that entry is returned. If the given alias name identifies an entry created by
+    /// a call to `setKeyEntry`, or created by a call to `setEntry` with a `PrivateKeyEntry`, then the first element of
+    /// the certificate chain in that entry (if a chain exists) is returned.
+    abstract Certificate engineGetCertificate(string alias_);
+
     /// Returns the creation date of the entry identified by the given alias.
     abstract Date engineGetCreationDate(string alias_);
+
+    /// Assigns the given key to the given alias, protecting it with the given password. If the given key is of type
+    /// `java.security.PrivateKey`, it must be accompanied by a certificate chain certifying the corresponding public
+    /// key. If the given alias already exists, the keystore information associated with it is overridden by the given
+    /// key (and possibly certificate chain).
+    abstract void engineSetKeyEntry(string alias_, Key key, wchar[] password, Certificate[] chain);
+
+    /// Assigns the given key (that has already been protected) to the given alias. If the protected key is of type
+    /// `java.security.PrivateKey`, it must be accompanied by a certificate chain certifying the corresponding public
+    /// key. If the given alias already exists, the keystore information associated with it is overridden by the given
+    /// key (and possibly certificate chain).
+    abstract void engineSetKeyEntry(string alias_, byte[] key, Certificate[] chain);
+
+    /// Assigns the given certificate to the given alias. If the given alias identifies an existing entry created by a
+    /// call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`, the trusted
+    /// certificate in the existing entry is overridden by the given certificate.
+    abstract void engineSetCertificateEntry(string alias_, Certificate cert);
 
     /// Deletes the entry identified by the given alias from this keystore.
     abstract void engineDeleteEntry(string alias_);
@@ -71,6 +100,14 @@ abstract class KeyStoreSpi
     /// Returns `true` if the entry identified by the given alias was created by a call to `setCertificateEntry`, or
     /// created by a call to `setEntry` with a `TrustedCertificateEntry`.
     abstract bool engineIsCertificateEntry(string alias_);
+
+    /// Returns the (alias) name of the first keystore entry whose certificate matches the given certificate. This
+    /// method attempts to match the given certificate with each keystore entry. If the entry being considered was
+    /// created by a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`,
+    /// then the given certificate is compared to that entry's certificate. If the entry being considered was created by
+    /// a call to `setKeyEntry`, or created by a call to `setEntry` with a `PrivateKeyEntry`, then the given certificate
+    /// is compared to the first element of that entry's certificate chain.
+    abstract string engineGetCertificateAlias(Certificate cert);
 
     /// Stores this keystore to the given output stream, and protects its integrity with the given password.
     abstract void engineStore(OutputStream stream, wchar[] password);
@@ -96,25 +133,13 @@ abstract class KeyStoreSpi
 
     // port:pending java.security.KeyStoreSpi#engineGetAttributes(String): type java.security.KeyStore.Entry.Attribute is not mapped to a D symbol
 
-    // port:pending java.security.KeyStoreSpi#engineGetCertificate(String): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.KeyStoreSpi#engineGetCertificateAlias(Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.KeyStoreSpi#engineGetCertificateChain(String): type java.security.cert.Certificate is not mapped to a D symbol
-
     // port:pending java.security.KeyStoreSpi#engineGetEntry(String,KeyStore.ProtectionParameter): type java.security.KeyStore.Entry is not mapped to a D symbol
 
     // port:pending java.security.KeyStoreSpi#engineLoad(InputStream,KeyStore.LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 
     // port:pending java.security.KeyStoreSpi#engineLoad(KeyStore.LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 
-    // port:pending java.security.KeyStoreSpi#engineSetCertificateEntry(String,Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
     // port:pending java.security.KeyStoreSpi#engineSetEntry(String,KeyStore.Entry,KeyStore.ProtectionParameter): type java.security.KeyStore.Entry is not mapped to a D symbol
-
-    // port:pending java.security.KeyStoreSpi#engineSetKeyEntry(String,Key,char,Certificate): type java.security.cert.Certificate is not mapped to a D symbol
-
-    // port:pending java.security.KeyStoreSpi#engineSetKeyEntry(String,byte,Certificate): type java.security.cert.Certificate is not mapped to a D symbol
 
     // port:pending java.security.KeyStoreSpi#engineStore(KeyStore.LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 }

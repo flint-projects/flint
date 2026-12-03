@@ -40,7 +40,7 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanism sha256:a7641b5d11f0ffeb1b2a2845c2fc2535012db539971e0e80cb82b6ef41cd5450
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanism sha256:b0c280c3eb55f80ec62550331b47ecfd9dcc7b53cbfc016971497b356192f58b
 /// This class provides the functionality of an exemption mechanism, examples of which are key recovery, key weakening,
 /// and key escrow. Applications or applets that use an exemption mechanism may be granted stronger encryption
 /// capabilities than those which don't.
@@ -122,9 +122,18 @@ class ExemptionMechanism
     /// `genExemptionBlob` call may be smaller than the length returned by this method.
     final int getOutputSize(int inputLen)
     {
-        // port:body javax.crypto.ExemptionMechanism#getOutputSize(int)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#getOutputSize(int)");
-        // port:end-body
+        // port:translated javax.crypto.ExemptionMechanism#getOutputSize(int): B1 B2 B3 B5 B7 B11 B12 B19 B22
+        if (!initialized)
+        {
+            throw new IllegalStateException("ExemptionMechanism not initialized");
+        }
+        if (inputLen < 0)
+        {
+            throw new IllegalArgumentException("Input size must be equal to " ~ "or greater than zero");
+        }
+        if (exmechSpi is null)
+            throwNullPointerException();
+        return ExemptionMechanismSpiAccess.engineGetOutputSize(exmechSpi, inputLen);
     }
 
     /// Initializes this exemption mechanism with a key. If this exemption mechanism requires any algorithm parameters
@@ -163,9 +172,16 @@ class ExemptionMechanism
     /// Generates the exemption mechanism key blob.
     final byte[] genExemptionBlob()
     {
-        // port:body javax.crypto.ExemptionMechanism#genExemptionBlob()
-        assert(0, "port:body javax.crypto.ExemptionMechanism#genExemptionBlob()");
-        // port:end-body
+        // port:translated javax.crypto.ExemptionMechanism#genExemptionBlob(): B1 B2 B3 B5 B7 B8 B9 B11 B12 B22
+        if (!initialized)
+        {
+            throw new IllegalStateException("ExemptionMechanism not initialized");
+        }
+        if (exmechSpi is null)
+            throwNullPointerException();
+        byte[] blob = ExemptionMechanismSpiAccess.engineGenExemptionBlob(exmechSpi);
+        done = true;
+        return blob;
     }
 
     /// Generates the exemption mechanism key blob, and stores the result in the `output` buffer. If the `output` buffer
@@ -173,9 +189,16 @@ class ExemptionMechanism
     /// larger output buffer. Use `getOutputSize` to determine how big the output buffer should be.
     final int genExemptionBlob(byte[] output)
     {
-        // port:body javax.crypto.ExemptionMechanism#genExemptionBlob(byte)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#genExemptionBlob(byte)");
-        // port:end-body
+        // port:translated javax.crypto.ExemptionMechanism#genExemptionBlob(byte[]): B1 B2 B3 B5 B7 B8 B9 B11 B12 B22
+        if (!initialized)
+        {
+            throw new IllegalStateException("ExemptionMechanism not initialized");
+        }
+        if (exmechSpi is null)
+            throwNullPointerException();
+        int n = ExemptionMechanismSpiAccess.engineGenExemptionBlob(exmechSpi, output, 0);
+        done = true;
+        return n;
     }
 
     /// Generates the exemption mechanism key blob, and stores the result in the `output` buffer, starting at
@@ -184,9 +207,37 @@ class ExemptionMechanism
     /// output buffer should be.
     final int genExemptionBlob(byte[] output, int outputOffset)
     {
-        // port:body javax.crypto.ExemptionMechanism#genExemptionBlob(byte,int)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#genExemptionBlob(byte,int)");
-        // port:end-body
+        // port:translated javax.crypto.ExemptionMechanism#genExemptionBlob(byte[],int): B1 B2 B3 B5 B7 B8 B9 B11 B12 B22
+        if (!initialized)
+        {
+            throw new IllegalStateException("ExemptionMechanism not initialized");
+        }
+        if (exmechSpi is null)
+            throwNullPointerException();
+        int n = ExemptionMechanismSpiAccess.engineGenExemptionBlob(exmechSpi, output, outputOffset);
+        done = true;
+        return n;
+    }
+}
+
+/// R28: Java's same-package access to `ExemptionMechanismSpi`'s protected members, which D's protected doesn't give this module.
+private abstract class ExemptionMechanismSpiAccess : ExemptionMechanismSpi
+{
+    @disable this();
+
+    static byte[] engineGenExemptionBlob(ExemptionMechanismSpi target)
+    {
+        return target.engineGenExemptionBlob();
+    }
+
+    static int engineGenExemptionBlob(ExemptionMechanismSpi target, byte[] a0, int a1)
+    {
+        return target.engineGenExemptionBlob(a0, a1);
+    }
+
+    static int engineGetOutputSize(ExemptionMechanismSpi target, int a0)
+    {
+        return target.engineGetOutputSize(a0);
     }
 }
 // port:end

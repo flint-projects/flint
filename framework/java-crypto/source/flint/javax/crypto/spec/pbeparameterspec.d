@@ -33,7 +33,7 @@ import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.PBEParameterSpec sha256:7374d50206fb64e773fd16a24a1fde896803b3a94eaab04e85abff4a00a0c648
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.PBEParameterSpec sha256:afbeddd81166c1aeec6245f82c0174790f2b81b5c08c7ac367574ecb74bb6455
 /// This class specifies the set of parameters used with password-based encryption (PBE), as defined in the <a
 /// href="http://www.ietf.org/rfc/rfc2898.txt">PKCS #5</a> standard.
 class PBEParameterSpec : AlgorithmParameterSpec
@@ -43,27 +43,27 @@ class PBEParameterSpec : AlgorithmParameterSpec
     private AlgorithmParameterSpec paramSpec = null;
 
     /// Constructs a parameter set for password-based encryption as defined in the PKCS #5 standard.
-    this(byte[] salt, int iterationCount)
+    this(byte[] salt, int iterationCount) pure nothrow
     {
-        // port:body javax.crypto.spec.PBEParameterSpec#<init>(byte,int)
-        assert(0, "port:body javax.crypto.spec.PBEParameterSpec#<init>(byte,int)");
-        // port:end-body
+        // port:translated javax.crypto.spec.PBEParameterSpec#<init>(byte[],int): B3 B9 B12 B31
+        this.salt = salt.dup;
+        this.iterationCount = iterationCount;
     }
 
     /// Constructs a parameter set for password-based encryption as defined in the PKCS #5 standard.
-    this(byte[] salt, int iterationCount, AlgorithmParameterSpec paramSpec)
+    this(byte[] salt, int iterationCount, AlgorithmParameterSpec paramSpec) pure nothrow
     {
-        // port:body javax.crypto.spec.PBEParameterSpec#<init>(byte,int,AlgorithmParameterSpec)
-        assert(0, "port:body javax.crypto.spec.PBEParameterSpec#<init>(byte,int,AlgorithmParameterSpec)");
-        // port:end-body
+        // port:translated javax.crypto.spec.PBEParameterSpec#<init>(byte[],int,AlgorithmParameterSpec): B3 B9 B12 B31
+        this.salt = salt.dup;
+        this.iterationCount = iterationCount;
+        this.paramSpec = paramSpec;
     }
 
     /// Returns the salt.
     byte[] getSalt()
     {
-        // port:body javax.crypto.spec.PBEParameterSpec#getSalt()
-        assert(0, "port:body javax.crypto.spec.PBEParameterSpec#getSalt()");
-        // port:end-body
+        // port:translated javax.crypto.spec.PBEParameterSpec#getSalt(): B1 B3 B12 B31
+        return salt.dup;
     }
 
     /// Returns the iteration count.

@@ -11,11 +11,12 @@ the Java boundary: `NoSuchAlgorithmException`, `NoSuchProviderException` and `Il
 module flint.java.security.internal.getinstance;
 
 import flint.java.lang.runtimeexception : IllegalArgumentException;
-import flint.java.security.internal.algorithms : Algorithm, findProvider, lookup, ProviderId,
-    serviceName, ServiceType;
+import flint.java.security.internal.algorithms : Algorithm, findProvider, findService, lookup,
+    ProviderId, serviceName, ServiceType;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 import flint.java.security.provider : Provider;
+import flint.java.security.securerandom : SecureRandom;
 
 @safe:
 
@@ -64,6 +65,65 @@ Service getService(ServiceType type, string algorithm, Provider provider)
     if (entry is null)
         throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider.getName());
     return Service(entry, provider);
+}
+
+/// The `getService` overloads by JCA type name ("KeyGenerator"), as OpenJDK's bodies pass it: an engine class the
+/// table doesn't know has no services, so the lookup fails with the same message.
+Service getService(string type, string algorithm)
+{
+    ServiceType service;
+    if (!findService(type, service))
+        throw new NoSuchAlgorithmException(algorithm ~ " " ~ type ~ " not available");
+    return getService(service, algorithm);
+}
+
+/// ditto, from the named provider.
+Service getService(string type, string algorithm, string provider)
+{
+    ServiceType service;
+    if (findService(type, service))
+        return getService(service, algorithm, provider);
+    getService(ServiceType.messageDigest, "", provider); // the provider checks and their messages
+    throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider);
+}
+
+/// ditto, from the specified provider object.
+Service getService(string type, string algorithm, Provider provider)
+{
+    ServiceType service;
+    if (findService(type, service))
+        return getService(service, algorithm, provider);
+    if (provider is null)
+        throw new IllegalArgumentException("missing provider");
+    throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider.getName());
+}
+
+/// `JCAUtil.getDefSecureRandom()`: null, which every engine SPI reads as the pinned OpenSSL's DRBG (typed, so an
+/// overloaded `init(..., random)` stays unambiguous).
+SecureRandom defaultSecureRandom() pure nothrow @nogc
+{
+    return null;
+}
+
+/// `JCAUtil.getTempArraySize(totalSize)`: at most 4096 bytes.
+int tempArraySize(int totalSize) pure nothrow @nogc
+{
+    return totalSize < 4096 ? totalSize : 4096;
+}
+
+/// `Security.getProperty(key)` for the keys the engine classes read: Temurin's conf/security/java.security values
+/// (Flint has no security properties file); null for every other key.
+string securityProperty(string key) pure nothrow @nogc
+{
+    switch (key)
+    {
+    case "ssl.KeyManagerFactory.algorithm":
+        return "SunX509";
+    case "ssl.TrustManagerFactory.algorithm":
+        return "PKIX";
+    default:
+        return null;
+    }
 }
 
 @("getinstance: Java's messages for unknown algorithms and providers")

@@ -36,7 +36,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPublicKeySpec sha256:86e928fb95f4d5e983051386c7383c79b04f09f4916b07bd648365bd2e7f0a18
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPublicKeySpec sha256:b3accf6e7ba4af1b6ae84fd073889eebb16d829b5fe613363b7a33725dec4b8e
 /// A class representing elliptic curve public keys as defined in <a href="https://tools.ietf.org/html/rfc8032">RFC
 /// 8032: Edwards-Curve Digital Signature Algorithm (EdDSA)</a>, including the curve and other algorithm parameters. The
 /// public key is a point on the curve, which is represented using an `EdECPoint`.
@@ -46,11 +46,15 @@ final class EdECPublicKeySpec : KeySpec
     private EdECPoint point;
 
     /// Construct a public key spec using the supplied parameters and point.
-    this(NamedParameterSpec params, EdECPoint point)
+    this(NamedParameterSpec params, EdECPoint point) pure
     {
-        // port:body java.security.spec.EdECPublicKeySpec#<init>(NamedParameterSpec,EdECPoint)
-        assert(0, "port:body java.security.spec.EdECPublicKeySpec#<init>(NamedParameterSpec,EdECPoint)");
-        // port:end-body
+        // port:translated java.security.spec.EdECPublicKeySpec#<init>(NamedParameterSpec,EdECPoint): B2 B3 B9 B18
+        if (params is null)
+            throw new NullPointerException("params must not be null");
+        if (point is null)
+            throw new NullPointerException("point must not be null");
+        this.params = params;
+        this.point = point;
     }
 
     /// Get the algorithm parameters that define the curve and other settings.

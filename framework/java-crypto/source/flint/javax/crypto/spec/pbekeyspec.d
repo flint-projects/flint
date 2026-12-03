@@ -57,7 +57,7 @@ class PBEKeySpec : KeySpec
     /// it is stored in the new PBEKeySpec object.
     this(wchar[] password)
     {
-        // port:body javax.crypto.spec.PBEKeySpec#<init>(char)
+        // port:body javax.crypto.spec.PBEKeySpec#<init>(char[])
         this.password = password.length == 0 ? (new wchar[1])[0 .. 0] : password.dup; // a non-null empty array
         // port:end-body
     }
@@ -67,7 +67,7 @@ class PBEKeySpec : KeySpec
     /// salt are cloned before they are stored in the new PBEKeySpec object.
     this(wchar[] password, byte[] salt, int iterationCount, int keyLength)
     {
-        // port:body javax.crypto.spec.PBEKeySpec#<init>(char,byte,int,int)
+        // port:body javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int,int)
         import flint.java.lang.nullpointerexception : NullPointerException;
         import flint.java.lang.runtimeexception : IllegalArgumentException;
 
@@ -92,7 +92,7 @@ class PBEKeySpec : KeySpec
     /// stored in the new PBEKeySpec object.
     this(wchar[] password, byte[] salt, int iterationCount)
     {
-        // port:body javax.crypto.spec.PBEKeySpec#<init>(char,byte,int)
+        // port:body javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int)
         import flint.java.lang.nullpointerexception : NullPointerException;
         import flint.java.lang.runtimeexception : IllegalArgumentException;
 
