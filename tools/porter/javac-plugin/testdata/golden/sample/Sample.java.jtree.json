@@ -127,6 +127,7 @@
      "init": {
       "k": "cast",
       "p": [579, 589],
+      "n": 580,
       "type": "byte",
       "cast": "narrow",
       "x": {"k": "literal", "p": [586, 589], "lit": "int", "t": "int", "const": "300"},
@@ -1047,6 +1048,7 @@
           "r": {
            "k": "cast",
            "p": [2029, 2037],
+           "n": 2030,
            "type": "long",
            "cast": "narrow",
            "x": {
@@ -1554,6 +1556,7 @@
            "x": {
             "k": "cast",
             "p": [2683, 2701],
+            "n": 2684,
             "type": "java.lang.CharSequence",
             "cast": "upcast",
             "x": {
@@ -1578,6 +1581,7 @@
         "init": {
          "k": "cast",
          "p": [2730, 2738],
+         "n": 2731,
          "type": "sample.Base",
          "cast": "upcast",
          "x": {
@@ -1597,6 +1601,7 @@
         "x": {
          "k": "cast",
          "p": [2755, 2768],
+         "n": 2756,
          "type": "sample.Sample<?>",
          "cast": "downcast",
          "x": {
