@@ -8,6 +8,7 @@ import core.thread.fiber : Fiber;
 import core.thread.osthread : Thread;
 import flint.arena : Error, Result, Status;
 import flint.conc : Context, Deadline;
+import flint.conc.parker : Attach, Parked, Parker, replaceParkHook, WakeTarget;
 import flint.conc.wait : replaceWaitHook;
 import flint.engine.reactor.internal.operations : OperationId, OperationTable;
 import flint.engine.reactor.sys.chunks : Chunked;
@@ -81,6 +82,46 @@ private Error waitOnOwner(Deadline deadline) nothrow @nogc
     if (!owner.currentTask().ok())
         return Error(Status.conflict, "cooperative wait requires an active reactor fiber");
     return owner.yieldUntil(deadline);
+}
+
+// A park on a task fiber (`flint.conc.parker`): the task yields, and `unpark` from any thread resumes it through a
+// remote wake, so the worker keeps running its other fibers. A loop callback has no task and parks natively.
+private Parked parkOnTask(Parker parker, long deadline) nothrow @nogc
+{
+    auto owner = Reactor.current();
+    auto armed = owner.armRemoteWake();
+    if (!armed.ok())
+        return Parked.notATask;
+    auto waker = armed.value;
+    auto target = WakeTarget(waker.wakes, [
+        (cast(ulong) waker.ownerCore << 32) | waker.slot, waker.generation, waker.wait
+    ], &signalParked);
+    const attached = parker.attach(target);
+    if (attached != Attach.attached)
+    {
+        // Nothing will signal this registration: the permit arrived first, or another task of the same Java
+        // thread waits on the parker, and this one returns after a brief yield (a spurious return).
+        cast(void) owner.retireRemoteWake(waker);
+        if (attached == Attach.occupied)
+            return owner.yieldUntil(Deadline.afterMillis(1)).code == Status.ok ? Parked.resumed : Parked.cancelled;
+        return Parked.resumed;
+    }
+    scope (exit)
+        parker.detach();
+    const outcome = deadline == long.max ? owner.yieldForRemoteWake() : owner.yieldUntil(Deadline(deadline));
+    return outcome.code == Status.ok ? Parked.resumed : Parked.cancelled;
+}
+
+// `Parker.unpark` on any thread: end the parked task's armed wait. A wait that already ended ignores the signal.
+private void signalParked(WakeTarget target) nothrow @nogc
+{
+    RemoteWaker waker;
+    waker.wakes = cast(RemoteWakes) target.owner;
+    waker.ownerCore = cast(uint)(target.words[0] >> 32);
+    waker.slot = cast(uint) target.words[0];
+    waker.generation = target.words[1];
+    waker.wait = target.words[2];
+    cast(void) waker.signal();
 }
 
 // The loop a worker thread runs and its index: the root that FiberLocal and Reactor.current resolve from.
@@ -1513,8 +1554,10 @@ private struct Worker
         currentWorkerIndex = index;
         taskCellResolver = &taskCell;
         const previousWait = replaceWaitHook(&waitOnOwner);
+        const previousPark = replaceParkHook(&parkOnTask);
         scope (exit)
         {
+            replaceParkHook(previousPark);
             replaceWaitHook(previousWait);
             taskCellResolver = null;
             currentWorkerIndex = uint.max;
