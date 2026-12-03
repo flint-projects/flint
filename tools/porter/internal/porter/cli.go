@@ -226,6 +226,10 @@ func EmitTypes(u *Universe, selectors []string) []string {
 	}
 	// java.lang.Object is D's own Object (druntime, R11/R23): never a generated class, which D rejects by name
 	delete(deferred, "java.lang.Object")
+	// the marker interfaces a D port leaves out of every base list (Serializable, Cloneable) get no D declaration
+	for marker := range markerInterfaces {
+		delete(deferred, marker)
+	}
 	found := map[string]bool{}
 	for _, selector := range selectors {
 		if _, ok := u.Types[selector]; ok {

@@ -908,6 +908,9 @@ func (b *BodyTranslator) derive(ctx *context, plan *Plan, names map[string]strin
 		if plan.Methods != nil && len(plan.Methods[Signature(m)]) > 0 {
 			continue // a plan that chose attributes keeps a hand body
 		}
+		if text.inherited {
+			continue // the D base's types (ubyte for byte): the Java body's arithmetic would change sign
+		}
 		s := &sibling{method: m, element: element, static: has(m.Modifiers, "static"), virtual: virtualIn(ctx, m)}
 		typed(s, m, str(m.Type)+str(m.Dimensions))
 		candidates = append(candidates, s)

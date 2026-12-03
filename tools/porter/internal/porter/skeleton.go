@@ -204,6 +204,7 @@ type context struct {
 	strip         bool
 	dDefaults     map[string]bool // nil is None
 	generated     map[string]*Translated
+	baseMethods   map[string][]DSig
 }
 
 func (c *context) body(element, indent string) (string, error) {
@@ -246,6 +247,9 @@ type memberText struct {
 	text    string
 	row     RowStatus
 	pending bool
+	// inherited: the signature takes the D base's own types (baseSignature), which the body translator's Java
+	// types don't describe
+	inherited bool
 }
 
 func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error) {
@@ -269,7 +273,7 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 		d, err := DeriveAccessor(item, ctx.u, plan)
 		if err == nil {
 			return memberText{joinLines(ddoc(method.Javadoc, 4), []string{unpublic(d.Text)}),
-				RowStatus{d.Status, d.Rules}, false}, nil
+				RowStatus{d.Status, d.Rules}, false, false}, nil
 		}
 		if !strings.Contains(err.Error(), "package-private or private") {
 			return memberText{}, err
@@ -314,6 +318,7 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 		prefix = append(prefix, "final")
 	}
 	var head string
+	inherited := false
 	if h, ok := javaObject[sig]; ok {
 		head = h
 	} else {
@@ -329,6 +334,16 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 		params, err := parametersOf(method, scope, rules, false)
 		if err != nil {
 			return memberText{}, err
+		}
+		if !static && len(templateParams) == 0 {
+			if r, p, ok := baseSignature(ctx.baseMethods[name], returns, params); ok {
+				before := strings.Count(returns+strings.Join(params, ","), "ubyte")
+				returns, params = r, p
+				if strings.Count(returns+strings.Join(params, ","), "ubyte") > before {
+					inherited = true
+					rules["R26"] = true // Java's byte[] is the base's ubyte slice, as the base's hand rows record
+				}
+			}
 		}
 		head = returns + " " + name + templateParameterList(templateParams) + "(" + strings.Join(params, ", ") + ")"
 	}
@@ -353,7 +368,8 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 		rules["R3"] = true
 	}
 	if body == "" {
-		return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), status(rules), false}, nil
+		return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), status(rules), false,
+			inherited}, nil
 	}
 	_, written := ctx.filled[element]
 	written = written || ctx.generated[element] != nil
@@ -364,14 +380,15 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 			return memberText{}, err
 		}
 		ctx.defaults = append(ctx.defaults, joinLines(ddoc(method.Javadoc, 8), []string{text + "\n{\n" + region + "}"}))
-		return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), status(rules), !written}, nil
+		return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + ";"}), status(rules), !written,
+			inherited}, nil
 	}
 	region, err := ctx.body(element, "    ")
 	if err != nil {
 		return memberText{}, err
 	}
 	return memberText{joinLines(ddoc(method.Javadoc, 4), []string{text + "\n{\n" + region + "}"}), status(rules),
-		!written}, nil
+		!written, inherited}, nil
 }
 
 var (
@@ -431,7 +448,7 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 		}
 		if err == nil {
 			return memberText{joinLines(ddoc(ctor.Javadoc, 4), []string{unpublic(text)}), RowStatus{rowStatus, rules},
-				false}, element, nil
+				false, false}, element, nil
 		}
 		if !ctorFallbackRe.MatchString(err.Error()) {
 			return memberText{}, "", err
@@ -467,7 +484,7 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 	_, written := ctx.filled[element]
 	written = written || ctx.generated[element] != nil
 	return memberText{joinLines(ddoc(ctor.Javadoc, 4), []string{strings.Join(parts, " ") + "\n{\n" + region + "}"}),
-		status(rules), !written}, element, nil
+		status(rules), !written, false}, element, nil
 }
 
 type fieldMember struct {
@@ -692,6 +709,9 @@ type Facts struct {
 	Overloads [][]string
 	Members   map[string]bool
 	DDefaults map[string]bool
+	// Methods are the D signatures the base chain and the implemented interfaces declare, by member name (nil is
+	// unknown): an override or implementation takes their exact parameter and result types (baseSignature).
+	Methods map[string][]DSig
 }
 
 // Derive is skeletons.derive.
@@ -754,7 +774,8 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	ctx := &context{item: item, u: u, iface: iface, decl: decl, scope: scope, typeID: typeID,
 		baseOverloads: facts.Overloads, baseMembers: facts.Members, throwable: Throwable(u, typeID),
 		accessors: map[*Callable]Accessor{}, finalClass: has(decl.Modifiers, "final"),
-		javaInterface: decl.Kind == "interface", dDefaults: facts.DDefaults, filled: filled, strip: strip}
+		javaInterface: decl.Kind == "interface", dDefaults: facts.DDefaults, filled: filled, strip: strip,
+		baseMethods: facts.Methods}
 	if !iface {
 		for _, a := range AccessorsOf(decl) {
 			ctx.accessors[a.Method] = a
