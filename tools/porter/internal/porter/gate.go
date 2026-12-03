@@ -381,7 +381,7 @@ func (d *Describer) run(compiler, overlay string, roots, symbols []string, n int
 	lines := []string{"module accessor_probe;", "import porter_describe : describe;"}
 	modules := map[string]bool{}
 	for _, s := range symbols {
-		modules[headPart(s)] = true
+		modules[symbolModule(s)] = true
 	}
 	var sortedModules []string
 	for m := range modules {

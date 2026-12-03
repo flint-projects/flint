@@ -57,6 +57,7 @@ type classMember struct {
 // classInfo is what the oracle needs of a type to make objects and look at them.
 type classInfo struct {
 	abstract, noCtors bool
+	inner             bool // an inner (non-static) class (R13): made only through an outer object
 	ctors, observers  []*classMember
 	names             map[string]string // the D spelling of the constructors' reference parameter types
 }
@@ -64,7 +65,8 @@ type classInfo struct {
 // noteClass records a type's constructors and observers whose types the oracle can sample and compare.
 func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
 	info := &classInfo{abstract: has(ctx.decl.Modifiers, "abstract") || ctx.javaInterface,
-		noCtors: len(ctx.decl.Constructors) == 0, names: map[string]string{}}
+		noCtors: len(ctx.decl.Constructors) == 0, names: map[string]string{},
+		inner: ctx.item.Outer != nil && !javaStatic(ctx.item.Outer.Class, ctx.decl)}
 	typed := func(params []Param) ([]body.JType, bool) {
 		var out []body.JType
 		for _, p := range params {
@@ -138,6 +140,9 @@ func (b *BodyTranslator) plan(info *oracleInfo, d *Derived) string {
 	if class == nil || class.abstract {
 		return "an abstract class's body that reads its object"
 	}
+	if class.inner {
+		return "an inner class's body: its object needs an outer object (R13)"
+	}
 	if d == nil {
 		return "the type is not emitted"
 	}
@@ -173,7 +178,7 @@ func (b *BodyTranslator) remember(ctx *context, s *sibling, res *body.Result, fi
 	}
 	ast := file.Find(s.line(), s.name())
 	info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
-		name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
+		name: s.method.Name, dClass: replayClass(ctx.item), dMember: DName(s.method.Name), static: s.static,
 		receiver: res.Receiver, ctor: s.ctor, params: s.params, returns: s.returns, digest: body.SourceDigest(ast),
 		literals: body.Literals(ast), blocks: body.Blocking(ast), names: map[string]string{}}
 	info.names = paramNames(ctx, s)
@@ -498,7 +503,7 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 	// bodies lanes wrote by hand in the emitted types: replayed like translated ones, but reported, never refused
 	b.mu.Lock()
 	for el, info := range b.hand {
-		if d := result.Derived[info.typeID]; d != nil && !b.handDone[el] {
+		if d := result.DerivedOf(info.typeID); d != nil && !b.handDone[el] {
 			present[el] = true
 		}
 	}
@@ -530,7 +535,7 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 			changed = b.fail(el, "no oracle: "+info.blocks) || changed
 			continue
 		}
-		if why := b.plan(info, result.Derived[info.typeID]); why != "" {
+		if why := b.plan(info, result.DerivedOf(info.typeID)); why != "" {
 			changed = b.fail(el, "no oracle: "+why) || changed
 			continue
 		}
@@ -676,7 +681,7 @@ func (p *Porter) replayOf(info *oracleInfo, g *body.Golden) (*replayText, error)
 		target = body.ReplayTarget{Call: info.dMember, New: info.dClass, CtorParams: info.maker.params}
 	case !info.static:
 		// a non-virtual call: LDC leaves an abstract class's vtable empty
-		target.Call = "self." + info.dClass + "." + info.dMember
+		target.Call = "self." + lastPart(info.dClass) + "." + info.dMember // qualified by the class's own name
 		target.Setup = "    auto storage = new void[__traits(classInstanceSize, " + info.dClass + ")];\n" +
 			"    storage[] = __traits(initSymbol, " + info.dClass + ")[];\n" +
 			"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
@@ -729,7 +734,7 @@ func (p *Porter) ReplayGoldens(result *EmitResult, elements []string) {
 		b.mu.Lock()
 		info := b.info[el]
 		b.mu.Unlock()
-		if info == nil || b.plan(info, result.Derived[info.typeID]) != "" {
+		if info == nil || b.plan(info, result.DerivedOf(info.typeID)) != "" {
 			continue
 		}
 		p.markValues(info)

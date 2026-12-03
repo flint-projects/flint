@@ -324,8 +324,18 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 		}
 		for _, pr := range problems {
 			for _, c := range pr.Culprits {
+				reason := "does not compile (" + pr.Compiler + "): " + c[1]
+				if _, top := result.Items[c[0]]; !top { // R13: a nested type is left pending, not its outer type
+					if p.NestedDropped == nil {
+						p.NestedDropped = map[string]string{}
+					}
+					if _, ok := p.NestedDropped[c[0]]; !ok {
+						p.NestedDropped[c[0]] = reason
+					}
+					continue
+				}
 				if _, ok := dropped[c[0]]; !ok {
-					dropped[c[0]] = "does not compile (" + pr.Compiler + "): " + c[1]
+					dropped[c[0]] = reason
 				}
 			}
 		}
