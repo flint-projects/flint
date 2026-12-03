@@ -68,19 +68,17 @@ class ScheduledThreadPoolExecutor : ThreadPoolExecutor, ScheduledExecutorService
         this(corePoolSize, threadFactory, handler, true, true);
     }
 
-    // `given*`: whether the caller passed the argument (a passed null is a NullPointerException, as in Java).
+    // `given*`: whether the caller passed the argument. A passed null reaches ThreadPoolExecutor's constructor, which
+    // checks the sizes first and then throws NullPointerException, as Java's does.
     private this(int corePoolSize, ThreadFactory threadFactory, RejectedExecutionHandler handler, bool givenFactory,
             bool givenHandler)
     {
-        import flint.java.lang.nullpointerexception : NullPointerException;
         import flint.java.util.concurrent.internal.delegatedexecutors : DefaultThreadFactory;
 
-        if ((givenFactory && threadFactory is null) || (givenHandler && handler is null))
-            throw new NullPointerException;
         auto queue = new DelayedTaskQueue();
         super(corePoolSize, int.max, defaultKeepAliveMillis, TimeUnit.MILLISECONDS, queue,
-                threadFactory !is null ? threadFactory : new DefaultThreadFactory(),
-                handler !is null ? handler : new ThreadPoolExecutor.AbortPolicy());
+                givenFactory ? threadFactory : new DefaultThreadFactory(),
+                givenHandler ? handler : new ThreadPoolExecutor.AbortPolicy());
         delayed = queue;
     }
 

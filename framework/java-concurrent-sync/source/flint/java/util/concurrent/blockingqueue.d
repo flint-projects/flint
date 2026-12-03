@@ -40,9 +40,9 @@
 module flint.java.util.concurrent.blockingqueue;
 
 import flint.java.util.queue : Queue;
-import flint.java.util.concurrent : TimeUnit;
 import flint.java.util.collection : Collection;
 import flint.engine.aot.any : Any;
+import flint.java.util.concurrent : TimeUnit;
 
 @safe:
 
