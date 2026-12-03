@@ -42,8 +42,64 @@ func LayOut(root, text string) string {
 	}
 	if out == "" {
 		out = WrapLongLines(masked)
+	} else if hasLongCodeLine(out) {
+		// fenced, then through dfmt once more: its output inside the fence is the fixed point quality compares
+		out = fenceLongLines(out)
+		if again, err := formatTop(root, out); err == nil && !hasLongCodeLine(again) {
+			out = again
+		}
 	}
 	return unmaskBodies(out, kept)
+}
+
+// fenceLongLines handles the declarations dfmt itself leaves over 120 columns (RSAPrivateCrtKeySpec's nine-parameter
+// constructor comes out at 121): each such declaration is wrapped by the comma rule and fenced with dfmt's own
+// `// dfmt off` / `// dfmt on`, so the formatter keeps it and D-Scanner's limit holds.
+func fenceLongLines(text string) string {
+	lines := strings.Split(text, "\n")
+	indentOf := func(l string) int { return len(l) - len(strings.TrimLeft(l, " ")) }
+	var out []string
+	for i := 0; i < len(lines); i++ {
+		long := py.Len(lines[i]) > hardLineLimit && !strings.HasPrefix(py.Strip(lines[i]), "//")
+		if !long {
+			out = append(out, lines[i])
+			continue
+		}
+		// the declaration's first line, then its continuation lines (deeper than the first)
+		head := i
+		for head > 0 && indentOf(lines[head]) > indentOf(lines[head-1]) && len(out) > 0 &&
+			!strings.HasSuffix(strings.TrimSpace(lines[head-1]), "{") &&
+			!strings.HasSuffix(strings.TrimSpace(lines[head-1]), ";") {
+			head--
+			out = out[:len(out)-1]
+		}
+		end := i + 1
+		for end < len(lines) && strings.TrimSpace(lines[end]) != "" && indentOf(lines[end]) > indentOf(lines[head]) {
+			end++
+		}
+		joined := lines[head]
+		for _, l := range lines[head+1 : end] {
+			joined += " " + strings.TrimSpace(l)
+		}
+		indent := lines[head][:indentOf(lines[head])]
+		out = append(out, indent+"// dfmt off")
+		out = append(out, wrapLine(joined)...)
+		// the fence closes after the member's body: `// dfmt on` right after a declaration line drifts one space
+		// per dfmt pass
+		if end < len(lines) && lines[end] == indent+"{" {
+			close := end + 1
+			for close < len(lines) && lines[close] != indent+"}" {
+				close++
+			}
+			if close < len(lines) {
+				out = append(out, lines[end:close+1]...)
+				end = close + 1
+			}
+		}
+		out = append(out, indent+"// dfmt on")
+		i = end - 1
+	}
+	return strings.Join(out, "\n")
 }
 
 const keptMarker = "// port:kept "
