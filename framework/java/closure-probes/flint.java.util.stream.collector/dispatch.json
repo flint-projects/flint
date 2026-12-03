@@ -12,7 +12,14 @@
     "flint.java.lang.long_",
     "flint.java.lang.indexoutofboundsexception",
     "flint.java.lang.unsupportedoperationexception",
-    "flint.java.lang.autocloseable"
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.iterable",
+    "flint.java.util.abstractcollection",
+    "flint.java.util.collection",
+    "flint.java.util.iterator",
+    "flint.java.util.nosuchelementexception",
+    "flint.java.util.rawcollection",
+    "flint.java.util.set"
   ],
   "source": "closure/collector.d"
 }

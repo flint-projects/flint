@@ -3,7 +3,9 @@
   "leaves": [
     "flint.java.io",
     "flint.java.lang",
-    "flint.javax.net.ssl.sslexception"
+    "flint.javax.net.ssl.sslexception",
+    "flint.java.io.ioexception",
+    "flint.java.lang.runtimeexception"
   ],
   "data": []
 }

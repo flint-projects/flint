@@ -16,7 +16,8 @@
           "flint.java.lang.internal.asciidigits",
           "flint.java.lang.internal.bmpdigits",
           "flint.java.util.hexformat",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.comparable"
         ],
         "data": []
       }
@@ -31,7 +32,9 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.numberformatexception",
+          "flint.java.lang.string"
         ],
         "data": []
       }
@@ -48,7 +51,9 @@
           "flint.java.util",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.util.iterator",
+          "flint.java.util.nosuchelementexception"
         ],
         "data": []
       }

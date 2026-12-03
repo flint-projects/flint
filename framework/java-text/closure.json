@@ -12,7 +12,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.util.locale"
         ],
         "source": "closure/message-format.d"
       }
@@ -33,7 +34,9 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.comparable",
+          "flint.java.util.locale"
         ],
         "source": "closure/date-format.d"
       }

@@ -68,7 +68,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.numberformatexception"
         ],
         "source": "closure/integer.d"
       },
@@ -82,7 +83,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.numberformatexception"
         ],
         "source": "closure/long.d"
       },
@@ -114,7 +116,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.string"
         ],
         "source": "closure/string-format.d"
       },
@@ -126,7 +129,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.string"
         ],
         "source": "closure/string-hash.d"
       },
@@ -150,7 +154,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.string"
         ],
         "source": "closure/array-index.d"
       }
@@ -330,7 +335,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.arithmeticexception"
         ],
         "source": "closure/localdate.d"
       }
@@ -416,7 +422,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.comparable"
         ],
         "source": "closure/date.d"
       }
@@ -433,7 +440,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.classcastexception"
         ],
         "source": "closure/descriptors.d"
       }
@@ -467,7 +475,8 @@
           "flint.java.lang.long_",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.string"
         ],
         "source": "closure/formatter.d"
       }
@@ -499,7 +508,9 @@
           "flint.java.lang.runtimeexception",
           "flint.java.lang.indexoutofboundsexception",
           "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
+          "flint.java.lang.autocloseable",
+          "flint.java.lang.iterable",
+          "flint.java.lang.string"
         ],
         "source": "closure/stream.d"
       }

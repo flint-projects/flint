@@ -1,5 +1,15 @@
 {
   "source": "closure/zone-offset-transition-display.d",
-  "leaves": ["flint.java.lang", "flint.java.time", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception", "flint.java.lang.autocloseable"],
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.time",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.arithmeticexception"
+  ],
   "data": []
 }

@@ -9,7 +9,8 @@
     "flint.java.util.function_.intconsumer",
     "flint.java.lang.indexoutofboundsexception",
     "flint.java.lang.unsupportedoperationexception",
-    "flint.java.lang.autocloseable"
+    "flint.java.lang.autocloseable",
+    "flint.java.util.iterator"
   ],
   "source": "closure/primitiveiterator.d"
 }
