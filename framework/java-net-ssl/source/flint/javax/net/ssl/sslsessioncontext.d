@@ -30,11 +30,10 @@
 module flint.javax.net.ssl.sslsessioncontext;
 
 import flint.javax.net.ssl.sslsession : SSLSession;
-import flint.java.util.enumeration : Enumeration;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLSessionContext sha256:8a992aa591dcd8f8f608798198b64928765e6cfb469d5cdd243de3c2299ee0f3
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLSessionContext sha256:a38b476af004b93cf7b87d9630c2a554179472e34b41e0c19902aa678f488c62
 /// A SSLSessionContext represents a set of SSLSessions associated with a single entity. For example, it could be
 /// associated with a server or client who participates in many sessions concurrently. Not all environments will contain
 /// session contexts. For example, stateless session resumption. Session contexts may not contain all sessions. For
@@ -46,10 +45,6 @@ interface SSLSessionContext
 {
     /// Returns the SSLSession bound to the specified session id.
     SSLSession getSession(byte[] sessionId);
-
-    /// Returns an Enumeration of all known session id's grouped under this SSLSessionContext. Session contexts may not
-    /// contain all sessions. For example, stateless sessions are not stored in the session context.
-    Enumeration!(byte[]) getIds();
 
     /// Sets the timeout limit for SSLSession objects grouped under this SSLSessionContext. If the timeout limit is set
     /// to 't' seconds, a session exceeds the timeout limit 't' seconds after its creation time. When the timeout limit
@@ -70,5 +65,7 @@ interface SSLSessionContext
 
     /// Returns the size of the cache used for storing SSLSession objects grouped under this SSLSessionContext.
     int getSessionCacheSize();
+
+    // port:pending javax.net.ssl.SSLSessionContext#getIds(): generic type Enumeration<...>
 }
 // port:end
