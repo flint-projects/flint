@@ -2,7 +2,7 @@
 // Copyright 2026 The Flint authors
 /// Cipher.getParameters and Cipher.init with AlgorithmParameters, as Temurin 21.0.13's SunJCE answers them (recorded
 /// with `Cipher.getInstance(t).getParameters()` before and after init, and the init exceptions below), once the
-/// composition root registered the cipher parameters (D-JDK-17).
+/// composition root registered the cipher parameters (D-JDK-19).
 module cipher_parameters_test;
 
 import flint.java.security.algorithmparameters : AlgorithmParameters;
@@ -24,7 +24,7 @@ version (FlintNativeOpenssl)
     @("Cipher.getParameters: SunJCE's parameter types, with a random IV before init")
     unittest
     {
-        registerCipherParameters(); // opt-in (D-JDK-17)
+        registerCipherParameters(); // opt-in (D-JDK-19)
         auto key = new SecretKeySpec(new byte[16], "AES");
         foreach (transformation; [
             "AES/CBC/PKCS5Padding", "AES/CTR/NoPadding", "AES/CFB/NoPadding",
@@ -76,7 +76,7 @@ version (FlintNativeOpenssl)
     {
         // A cause's message names its class as javaToString does (Flint's module path, Java's simple name).
         enum ipse = "flint.java.security.spec.invalidparameterspecexception.InvalidParameterSpecException: ";
-        registerCipherParameters(); // opt-in (D-JDK-17)
+        registerCipherParameters(); // opt-in (D-JDK-19)
         auto key = new SecretKeySpec(new byte[16], "AES");
         auto gcm = AlgorithmParameters.getInstance("GCM");
         gcm.init(new GCMParameterSpec(96, new byte[12]));
