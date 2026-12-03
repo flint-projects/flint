@@ -88,3 +88,39 @@ func TestDeclarationsDfmtLeavesLongAreFenced(t *testing.T) {
 		t.Fatalf("dfmt changes the fenced layout (%v):\n%s", err, again)
 	}
 }
+
+// TestAdjacentFencedDeclarations: two neighbouring members dfmt leaves long are each fenced in place, bodies kept.
+func TestAdjacentFencedDeclarations(t *testing.T) {
+	root, err := filepath.Abs("../../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".tools", "bin", "dfmt")); err != nil {
+		t.Skip("no pinned dfmt under .tools/bin")
+	}
+	ctor := func(vis, last, element string) []string {
+		return []string{
+			"    /// Create an exception.",
+			"    " + vis + "this(string reason, string placeholder, " + last + ", string file = __FILE__, " +
+				"size_t line = __LINE__) pure nothrow",
+			"    {",
+			"        // port:body " + element,
+			`        assert(0, "port:body ` + element + `");`,
+			"        // port:end-body",
+			"    }",
+		}
+	}
+	lines := []string{"class PlaceholderResolutionException : IllegalArgumentException", "{"}
+	lines = append(lines, ctor("package ", "string value", "p.P#<init>(String,String,String)")...)
+	lines = append(lines, "")
+	lines = append(lines, ctor("private ", "List!(string) values", "p.P#<init>(String,String,List)")...)
+	lines = append(lines, "}")
+	got := LayOut(root, strings.Join(lines, "\n"))
+	if hasLongCodeLine(got) || strings.Count(got, "// dfmt off") != 2 || strings.Count(got, "{") != strings.Count(got, "}") ||
+		!strings.Contains(got, `        assert(0, "port:body p.P#<init>(String,String,List)");`) {
+		t.Fatalf("got\n%s", got)
+	}
+	if again, err := formatTop(root, got); err != nil || again != got {
+		t.Fatalf("not dfmt's fixed point (%v):\n%s", err, again)
+	}
+}

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync"
@@ -689,7 +690,12 @@ func parallel(n int, f func(int)) {
 	call := func(i int) {
 		defer func() {
 			if r := recover(); r != nil {
-				once.Do(func() { panicked = r })
+				once.Do(func() {
+					panicked = r
+					if os.Getenv("FLINT_PORTER_STACK") != "" { // the worker's stack, which the re-panic loses
+						os.Stderr.Write(debug.Stack())
+					}
+				})
 			}
 		}()
 		f(i)
