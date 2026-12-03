@@ -36,6 +36,17 @@ TEMPLATE_COUNT_METHOD = 'own-library-and-probe/2'
 NATIVE_BLOCK = re.compile(r'\n// BEGIN FLINT NATIVE\n.*?// END FLINT NATIVE\n', re.S)
 
 
+
+def probe_jobs(count, environ=None, cpus=None):
+    """How many framework probes --framework-sizes measures at once: FLINT_PROBE_JOBS when set, else one per six
+    hardware threads (each probe's own compile already uses the DUB pipeline's chunks), never more than `count`."""
+    environ = os.environ if environ is None else environ
+    if environ.get('FLINT_PROBE_JOBS'):
+        jobs = int(environ['FLINT_PROBE_JOBS'])
+    else:
+        jobs = max(1, (cpus or os.cpu_count() or 1) // 6)
+    return max(1, min(jobs, count))
+
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -947,11 +958,25 @@ def main(argv=None):
         result['framework_unprobed'] = sorted(set(framework_budgets.modules(ROOT)) - set(framework_fixtures))
         if result['framework_unprobed'] and not args.framework:
             print('No probe yet, not measured:', ', '.join(result['framework_unprobed']), flush=True)
-        for name, fixture in framework_fixtures.items():
+        def framework_size(item):
+            name, fixture = item
             print('Measuring framework module size and templates', name, flush=True)
             row = {'size_basis': fixture['size_basis']}
             row['incremental_linked_bytes'], row['size_detail'] = size_delta(name, fixture)
-            result['framework'][name] = templates(name, fixture, row)
+            return name, templates(name, fixture, row)
+        # Each probe builds in its own temporary workspace copy with its own log names, so modules measure in
+        # parallel (coordinator, 2026-12-03: a flint:java change probes ~97 modules, five cold builds each, which ran
+        # one after another and were most of a train's verification). Sizes and template counts are deterministic,
+        # so the job count changes the wall time only. FLINT_PROBE_JOBS overrides; 1 restores the serial order.
+        jobs = probe_jobs(len(framework_fixtures))
+        if jobs > 1:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(jobs) as pool:
+                measured = dict(pool.map(framework_size, framework_fixtures.items()))
+        else:
+            measured = dict(map(framework_size, framework_fixtures.items()))
+        result['framework'] = {name: measured[name] for name in framework_fixtures}
+        result['size_trials'].sort(key=lambda trial: (trial['fixture'], trial['profile'], trial['variant']))
         args.output.write_text(json.dumps(result, indent=2) + '\n')
         for name, row in result['framework'].items():
             print(name, 'linked', row['incremental_linked_bytes'], 'templates', row['template_instances'])
