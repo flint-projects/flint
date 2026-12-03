@@ -1,0 +1,52 @@
+fixed.instant	2007-12-03T10:15:30.123456789Z
+fixed.millis	1196676930123
+fixed.getZone	Z
+fixed.toString	FixedClock[2007-12-03T10:15:30.123456789Z,Z]
+fixed.hashCode	-1096961423
+fixed.equals same	true
+fixed.equals other zone	false
+fixed.withZone same	true
+fixed.withZone +02	FixedClock[2007-12-03T10:15:30.123456789Z,+02:00]
+fixed pre-epoch millis	-1
+fixed pre-epoch toString	FixedClock[1969-12-31T23:59:59.999Z,+02:00]
+offset.instant	2007-12-03T09:15:30.123457289Z
+offset.millis	1196673330124
+offset.getZone	Z
+offset.toString	OffsetClock[FixedClock[2007-12-03T10:15:30.123456789Z,Z],PT-59M-59.9999995S]
+offset.hashCode	-1096956966
+offset.equals	true
+offset.withZone	OffsetClock[FixedClock[2007-12-03T10:15:30.123456789Z,+02:00],PT-59M-59.9999995S]
+offset zero is base	true
+offset null	!NullPointerException: baseClock
+offset overflow millis	!ArithmeticException: long overflow
+tick250.instant	2007-12-03T10:15:30Z
+tick250.millis	1196676930000
+tick250.toString	TickClock[FixedClock[2007-12-03T10:15:30.123456789Z,Z],PT0.25S]
+tick250.hashCode	-1334116111
+tick250.equals	true
+tick250.withZone	TickClock[FixedClock[2007-12-03T10:15:30.123456789Z,+02:00],PT0.25S]
+tick100ns.instant	2007-12-03T10:15:30.123456700Z
+tick100ns.millis	!ArithmeticException: / by zero
+tick100ns.toString	TickClock[FixedClock[2007-12-03T10:15:30.123456789Z,Z],PT0.0000001S]
+tickMinute.instant	2007-12-03T10:15:00Z
+tickMinute pre-epoch	1969-12-31T23:59:59Z
+tick 1ns is base	true
+tick 0 is base	true
+tick negative	!IllegalArgumentException: Tick duration must not be negative
+tick 7ns	!IllegalArgumentException: Invalid tick duration
+tick 1500us	!IllegalArgumentException: Invalid tick duration
+tick null	!NullPointerException: baseClock
+tick huge	!ArithmeticException: long overflow
+systemUTC.getZone	Z
+systemUTC.toString	SystemClock[Z]
+systemUTC.equals	true
+systemUTC.hashCode	1
+system +02 toString	SystemClock[+02:00]
+system +02 hashCode	7201
+system +02 equals utc	false
+system withZone	SystemClock[+02:00]
+tickSeconds	TickClock[SystemClock[Z],PT1S]
+tickMillis	TickClock[SystemClock[+02:00],PT0.001S]
+tickMinutes	TickClock[SystemClock[Z],PT1M]
+tickMinutes.equals	true
+tickMinutes.hashCode	-129542132
