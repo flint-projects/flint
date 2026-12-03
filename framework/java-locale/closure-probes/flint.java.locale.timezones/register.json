@@ -1,0 +1,23 @@
+{
+  "source": "closure/locale-timezones.d",
+  "leaves": [
+    "flint.java.util.internal.locale.zonenames"
+  ],
+  "data": [
+    "flint.java.util.internal.locale.data.base.available",
+    "flint.java.util.internal.locale.data.base.currencynames",
+    "flint.java.util.internal.locale.data.base.currencysymbols",
+    "flint.java.util.internal.locale.data.base.dates",
+    "flint.java.util.internal.locale.data.base.index",
+    "flint.java.util.internal.locale.data.base.jrecurrencynames",
+    "flint.java.util.internal.locale.data.base.jrecurrencysymbols",
+    "flint.java.util.internal.locale.data.base.jredates",
+    "flint.java.util.internal.locale.data.base.jrelocalenames",
+    "flint.java.util.internal.locale.data.base.jrenumbers",
+    "flint.java.util.internal.locale.data.base.localenames",
+    "flint.java.util.internal.locale.data.base.numbers",
+    "flint.java.util.internal.locale.data.currencies",
+    "flint.java.util.internal.locale.data.layout",
+    "flint.java.util.internal.locale.data.zonenames"
+  ]
+}

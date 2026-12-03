@@ -11,7 +11,8 @@
     "flint.java.util",
     "flint.java.util.internal.locale.provider",
     "flint.java.lang.string",
-    "flint.java.util.locale"
+    "flint.java.util.locale",
+    "flint.java.util.internal.locale.zonenames"
   ],
   "data": [
     "flint.java.util.internal.locale.data.base.available",
