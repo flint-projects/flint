@@ -210,3 +210,81 @@ private final class ThrowingRunnable : Runnable
 
     Thread.sleep(0);
 }
+
+@("a daemon thread runs on a druntime daemon thread, and the threads it creates inherit the flag") unittest
+{
+    auto body = new class Runnable
+    {
+        shared bool sawDaemon, osDaemon, childDaemon, childOfUserDaemon;
+
+        void run() @safe
+        {
+            import core.thread.osthread : OSThread = Thread;
+
+            atomicStore(sawDaemon, Thread.currentThread().isDaemon());
+            atomicStore(osDaemon, osThreadIsDaemon());
+            auto child = new Thread();
+            atomicStore(childDaemon, child.isDaemon());
+            child.setDaemon(false);
+            atomicStore(childOfUserDaemon, child.isDaemon());
+        }
+    };
+    auto t = new Thread(body, "daemon-worker");
+    assert(!t.isDaemon(), "a thread created by main is a user thread");
+    assert(!Thread.currentThread().isDaemon());
+    t.setDaemon(true);
+    assert(t.isDaemon());
+    t.start();
+    t.join();
+    assert(atomicLoad(body.sawDaemon));
+    assert(atomicLoad(body.osDaemon), "druntime would wait for the daemon thread at exit");
+    assert(atomicLoad(body.childDaemon));
+    assert(!atomicLoad(body.childOfUserDaemon));
+    assert(t.getState() == Thread.State.TERMINATED);
+    t.setDaemon(false);
+    assert(!t.isDaemon(), "Java allows setDaemon once the thread has ended");
+}
+
+@("setDaemon throws IllegalStateException while the thread is alive, also for the current thread") unittest
+{
+    auto spin = new SpinUntilReleased;
+    auto t = new Thread(spin);
+    t.start();
+    bool threw;
+    try
+        t.setDaemon(true);
+    catch (IllegalStateException)
+        threw = true;
+    atomicStore(spin.release, true);
+    t.join();
+    assert(threw && !t.isDaemon());
+
+    threw = false;
+    try
+        Thread.currentThread().setDaemon(true);
+    catch (IllegalStateException)
+        threw = true;
+    assert(threw && !Thread.currentThread().isDaemon());
+}
+
+private final class SpinUntilReleased : Runnable
+{
+    shared bool release;
+
+    void run() @safe
+    {
+        while (!atomicLoad(release))
+            Thread.sleep(1);
+    }
+}
+
+// SAFETY: test helper; reads druntime's flag for the calling thread, which druntime registered.
+private bool osThreadIsDaemon() @trusted nothrow
+{
+    import core.thread.osthread : OSThread = Thread;
+
+    try
+        return OSThread.getThis().isDaemon;
+    catch (Exception)
+        return false;
+}

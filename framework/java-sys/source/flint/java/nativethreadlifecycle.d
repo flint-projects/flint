@@ -23,6 +23,10 @@ package(flint.java) struct InterruptWait
     shared(uint)* generation;
     ulong delegate(WakeDelegate wake) @safe nothrow @nogc install;
     bool delegate(ulong token) @safe nothrow @nogc retire;
+    /// Run around each park; null unless the waiting thread is a daemon thread (`flint.java.nativedaemonthread`).
+    void function() @safe nothrow @nogc beforePark;
+    /// ditto
+    void function() @safe nothrow @nogc afterPark;
 }
 
 /// Start `body` on a new OS thread under `owner`'s identity. `onFinish` records termination and `joinWord` is the
@@ -82,7 +86,7 @@ package(flint.java) void nativeThreadJoin(shared(uint)* alive, shared(uint)* joi
         const left = timeoutNanos == 0 ? long.max : timeoutNanos - elapsedNanos(started);
         if (left <= 0)
             return;
-        park(*joinWord, observed, left);
+        parkWaiting(waiter, *joinWord, observed, left);
         observed = atomicLoad(*joinWord);
         if (waiter.interrupted !is null && waiter.interrupted())
             return;
@@ -104,7 +108,7 @@ package(flint.java) void nativeThreadSleep(InterruptWait waiter, long timeoutNan
             const left = timeoutNanos - elapsedNanos(started);
             if (left <= 0)
                 return;
-            park(never, 0, left);
+            parkWaiting(waiter, never, 0, left);
         }
     }
 
@@ -128,11 +132,22 @@ package(flint.java) void nativeThreadSleep(InterruptWait waiter, long timeoutNan
         const left = timeoutNanos - elapsedNanos(started);
         if (left <= 0)
             return;
-        park(*waiter.generation, observed, left);
+        parkWaiting(waiter, *waiter.generation, observed, left);
         observed = atomicLoad(*waiter.generation);
         if (waiter.interrupted())
             return;
     }
+}
+
+// Park as `flint.conc.park.park` does, inside the waiter's park brackets: a daemon thread does not count as running
+// meanwhile, and once the process exits it stays parked rather than run on into druntime's termination.
+private void parkWaiting(ref InterruptWait waiter, ref shared(uint) word, uint seen, long nanos) @safe nothrow @nogc
+{
+    if (waiter.beforePark !is null)
+        waiter.beforePark();
+    park(word, seen, nanos);
+    if (waiter.afterPark !is null)
+        waiter.afterPark();
 }
 
 // `MonoTime.ticks` counts 100 ns units.

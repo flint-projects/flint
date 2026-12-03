@@ -510,6 +510,7 @@
    "module": "flint.java.nativethreadlocal",
    "also": [
     "flint.java.lang.sys.threadtable",
+    "flint.java.nativedaemonthread",
     "flint.java.nativethreadidentity",
     "flint.java.nativethreadlifecycle"
    ],
