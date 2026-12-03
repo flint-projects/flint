@@ -103,4 +103,6 @@ public class Sample {
     boolean hasValue() { return value != null; }
 
     static void parkIt(Object blocker) { LockSupport.park(blocker); }
+
+    void parkU(long nanos) { U.park(false, nanos + 1); }
 }

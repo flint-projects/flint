@@ -258,6 +258,8 @@ func (t *translator) coerce(e expr, target JType, context string) string {
 		if fits(*e.konst, target) {
 			return "cast(" + PrimD[target.Name] + ") " + paren(e)
 		}
+	case target.Kind == Ref && target.Name == Unknown && e.t.Reference() && !e.t.IsAny():
+		return e.text // an engine binding's parameter whose Java type the porter doesn't resolve: D's compile check
 	case target.Reference() && e.t.Kind == Null:
 		if target.Kind == Str {
 			refuse("null String", "R26: a null String %s", context)
@@ -762,6 +764,9 @@ func (t *translator) call(n *Node) expr {
 	}
 	name := n.Field("name").Text()
 	object := n.Field("object")
+	if e, ok := t.boundCall(object, name, n); ok {
+		return e
+	}
 	var callees []*Callee
 	var err error
 	switch {
@@ -822,6 +827,44 @@ func (t *translator) call(n *Node) expr {
 		return expr{text: c.Access + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
 	}
 	return expr{text: c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
+}
+
+// boundCall is B12 through an engine binding: a call of a JDK-internal method that api/port-plan/engine-bindings.json
+// binds to a Flint engine function. The Java receiver (a type, or a field such as Unsafe's U) is not evaluated; the
+// binding's argument template takes the translated arguments.
+func (t *translator) boundCall(object *Node, name string, n *Node) (expr, bool) {
+	receiver := ""
+	if object != nil {
+		if object.K != "identifier" && object.K != "field_access" && object.K != "scoped_identifier" {
+			return expr{}, false
+		}
+		if t.lookup(dotted(object)) != nil {
+			return expr{}, false
+		}
+		receiver = dotted(object)
+	}
+	callees, err := t.env.Bound(receiver, name)
+	must(err)
+	if len(callees) == 0 {
+		return expr{}, false
+	}
+	args := t.args(n)
+	c := t.choose(name, callees, args)
+	t.mapped(c, "engine binding")
+	texts := make([]string, len(args))
+	for i, a := range args {
+		texts[i] = t.coerce(a, c.Params[i], "argument")
+		if !a.atom && !strings.HasPrefix(texts[i], "(") {
+			texts[i] = "(" + texts[i] + ")"
+		}
+	}
+	text := c.Template
+	for i := len(texts) - 1; i >= 0; i-- { // $10 before $1
+		text = strings.ReplaceAll(text, "$"+strconv.Itoa(i), texts[i])
+	}
+	t.attrs = t.attrs.Meet(c.Attrs)
+	t.stmt.effects = true
+	return expr{text: text, t: c.Returns, atom: true}, true
 }
 
 // referenceCall is B22: a call through a class reference held in a local, a parameter or a field of the class.
