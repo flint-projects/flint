@@ -41,8 +41,14 @@ not one shared instance. A stream that closes one of them redirects that standar
 does, but the other objects still report `valid()`. A descriptor a file stream opened from a path closes its file
 when the collector finalizes it, as Java's `FileCleanable` does; one built over a standard stream never does.
 +/
+// port:generated port-skeleton/1 openjdk@21.0.13 java.io.FileDescriptor sha256:830e4dce971c6ef2e4274b309ac79706e46e918b79f508744e94dc731e0dddec
+/// Instances of the file descriptor class serve as an opaque handle to the underlying machine-specific structure
+/// representing an open file, an open socket, or another source or sink of bytes. The main practical use for a file
+/// descriptor is to create a `FileInputStream` or `FileOutputStream` to contain it. Applications should not create
+/// their own file descriptors.
 final class FileDescriptor
 {
+    // port:hand java.io.FileDescriptor
     private int fd_ = -1;
     private bool append_;
     private bool owned_;
@@ -199,7 +205,27 @@ final class FileDescriptor
         if (owned_ && fd_ > 2)
             closeFile(fd_);
     }
+    // port:end-hand
+
+    // port:pending java.io.FileDescriptor#close0(): a native method
+
+    // port:pending java.io.FileDescriptor#getAppend(int): a native method
+
+    // port:pending java.io.FileDescriptor#getHandle(int): a native method
+
+    // port:pending java.io.FileDescriptor#initIDs(): a native method
+
+    // port:pending java.io.FileDescriptor#registerCleanup(PhantomCleanable): type PhantomCleanable does not resolve to a pinned type
+
+    // port:pending java.io.FileDescriptor#set(int): the body is not written yet (--strip-pending)
+
+    // port:pending java.io.FileDescriptor#setHandle(long): the body is not written yet (--strip-pending)
+
+    // port:pending java.io.FileDescriptor#sync0(): a native method
+
+    // port:pending java.io.FileDescriptor#unregisterCleanup(): the body is not written yet (--strip-pending)
 }
+// port:end
 
 /++
 Throw Java's `IOException` for a failed native call (`JNU_ThrowIOExceptionWithLastError`): the system's reason for
