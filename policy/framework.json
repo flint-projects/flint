@@ -746,6 +746,60 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-concurrent-pool": {
+   "directory": "framework/java-concurrent-pool",
+   "module": "flint.java.util.concurrent.threadpoolexecutor",
+   "java_types": [
+    "java.util.concurrent.AbstractExecutorService",
+    "java.util.concurrent.Executors",
+    "java.util.concurrent.RejectedExecutionHandler",
+    "java.util.concurrent.ScheduledThreadPoolExecutor",
+    "java.util.concurrent.ThreadFactory",
+    "java.util.concurrent.ThreadPoolExecutor"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "dependencies": [
+    "conc",
+    "engine-aot",
+    "java",
+    "java-concurrent",
+    "java-concurrent-exec",
+    "java-concurrent-locks",
+    "java-concurrent-rejection",
+    "java-concurrent-service",
+    "java-concurrent-sync"
+   ],
+   "bench": {
+    "fixture": "framework/java-concurrent-pool/bench",
+    "baseline": "framework/java-concurrent-pool/bench/baseline",
+    "edit_source": "framework/java-concurrent-pool/source/flint/java/util/concurrent/threadpoolexecutor.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 1000000,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 100000
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ],
+   "also": [
+    "flint.java.util.concurrent.abstractexecutorservice",
+    "flint.java.util.concurrent.executors",
+    "flint.java.util.concurrent.rejectedexecutionhandler",
+    "flint.java.util.concurrent.scheduledthreadpoolexecutor",
+    "flint.java.util.concurrent.threadfactory"
+   ]
+  },
   "java-concurrent-exec": {
    "directory": "framework/java-concurrent-exec",
    "module": "flint.java.util.concurrent.executionexception",
