@@ -445,7 +445,20 @@ func JavaValue(v Value, t JType) string {
 		b.WriteString("\"")
 		for _, h := range strings.Fields(v[2:]) {
 			n, _ := strconv.ParseUint(h, 16, 16)
-			fmt.Fprintf(&b, "\\u%04x", n)
+			// javac turns a \u escape into its character before it reads the literal (JLS 3.3), so a quote, a
+			// backslash or a line break is written as its ordinary escape instead
+			switch n {
+			case '"':
+				b.WriteString(`\"`)
+			case '\\':
+				b.WriteString(`\\`)
+			case '\n':
+				b.WriteString(`\n`)
+			case '\r':
+				b.WriteString(`\r`)
+			default:
+				fmt.Fprintf(&b, "\\u%04x", n)
+			}
 		}
 		b.WriteString("\"")
 		return b.String()
