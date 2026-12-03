@@ -1,0 +1,124 @@
+fos.write(int)	ok
+fos.write(bytes)	ok
+fos.write(bytes,1,2)	ok
+fos.write(bytes,-1,2)	!IndexOutOfBoundsException: null
+fos.write(bytes,5,2)	!IndexOutOfBoundsException: null
+fos.getFD.valid	true
+fos.getFD.sync	ok
+fos.close	ok
+fos.close again	ok
+fos.getFD.valid closed	false
+fos.write closed	!IOException: Stream Closed
+fos.write(bytes) closed	!IOException: Stream Closed
+fos.write(bytes,0,0) closed	ok
+length	9
+fos append	12
+fos directory	!FileNotFoundException: $T (Is a directory)
+fos missing dir	!FileNotFoundException: $T/missing/x (No such file or directory)
+fos NUL	!FileNotFoundException: Invalid file path
+fis.available	12
+fis.read	65
+fis.read(buf,0,3)	3 [97,98,99]
+fis.read(buf,0,0)	0
+fis.read(buf,15,2)	!IndexOutOfBoundsException: null
+fis.skip(2)	2
+fis.skip(-1)	-1
+fis.available after skip	7
+fis.readNBytes(-1)	!IllegalArgumentException: len < 0
+fis.readNBytes(2)	[101,102]
+fis.readAllBytes	[98,99,97,98,99]
+fis.read at end	-1
+fis.read(buf) at end	-1
+fis.readAllBytes at end	0
+fis.skip(10) past end	10
+fis.available past end	0
+fis.close	ok
+fis.read closed	!IOException: Stream Closed
+fis.read(buf,0,0) closed	0
+fis.read(buf) closed	!IOException: Stream Closed
+fis.available closed	!IOException: Stream Closed
+fis.skip closed	!IOException: Stream Closed
+fis.readAllBytes closed	!IOException: Stream Closed
+fis missing	!FileNotFoundException: $T/none (No such file or directory)
+fis directory	!FileNotFoundException: $T (Is a directory)
+fis NUL	!FileNotFoundException: Invalid file path
+fis trailing slash	65
+fis empty name	!FileNotFoundException:  (No such file or directory)
+shared.read	65
+shared.first.read	97
+shared.close second	ok
+shared.first.read closed	!IOException: Stream Closed
+shared.fd.valid	false
+fd.new.valid	false
+fd.new.sync	!SyncFailedException: sync failed
+raf bad mode	!IllegalArgumentException: Illegal mode "x" must be one of "r", "rw", "rws", or "rwd"
+raf bad mode rwx	!IllegalArgumentException: Illegal mode "rwx" must be one of "r", "rw", "rws", or "rwd"
+raf r missing	!FileNotFoundException: $T/r.bin (No such file or directory)
+raf directory	!FileNotFoundException: $T (Is a directory)
+raf.length new	0
+raf.writeInt	4
+raf.writeLong	12
+raf.writeShort	14
+raf.writeChar	16
+raf.writeBoolean	17
+raf.writeByte	18
+raf.writeFloat	22
+raf.writeDouble	30
+raf.writeFloat NaN	34
+raf.writeBytes	39
+raf.writeChars	47
+raf.writeUTF	63
+raf.write(bytes)	86
+raf.length	86
+raf.seek(-1)	!IOException: Negative seek offset
+raf.seek(0)	0
+raf.readInt	-123456789
+raf.readLong	72623859790382856
+raf.readShort	-30875
+raf.readChar	8364
+raf.readBoolean	true
+raf.readByte	-1
+raf.readFloat	-1.5
+raf.readDouble	3.141592653589793
+raf.readFloat NaN bits	2143289344
+raf.readFully(5)	[104,233,108,108,111]
+raf.skipBytes(2)	2
+raf.skipBytes(-4)	0
+raf.readChar 2	8364
+raf.readUnsignedShort	55357
+raf.readChar 4	56832
+raf.readUTF	hé\0€😀
+raf.readLine 1	line1
+raf.readLine 2	line2
+raf.readLine 3	line3
+raf.readLine 4	last
+raf.readLine end	null
+raf.read at end	-1
+raf.readUnsignedByte at end	!EOFException: null
+raf.readInt at end	!EOFException: null
+raf.skipBytes at end	0
+raf.seek(1000)	1000
+raf.read past end	-1
+raf.write past end	1001
+raf.setLength(10)	10 10
+raf.seek(4)	4
+raf.setLength(20)	4 20
+raf.setLength(2)	2 2
+raf.setLength(-1)	!IOException: Invalid argument
+raf.read(buf,0,8)	2 [248,164]
+raf.read(buf,-1,1)	!IndexOutOfBoundsException: null
+raf.readFully EOF	!EOFException: null
+raf.getFD.valid	true
+raf.close	ok
+raf.close again	ok
+raf.getFilePointer closed	!IOException: Stream Closed
+raf.length closed	!IOException: Stream Closed
+raf.seek closed	!IOException: Stream Closed
+raf.read closed	!IOException: Stream Closed
+raf.write closed	!IOException: Stream Closed
+raf.setLength closed	!IOException: Stream Closed
+raf.getFD.valid closed	false
+raf r write	!IOException: Bad file descriptor
+raf r setLength	!IOException: Invalid argument
+raf rws	2
+raf rwd	2

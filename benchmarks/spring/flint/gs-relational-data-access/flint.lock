@@ -145,7 +145,7 @@ name = "flint:java"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:engine-aot", "flint:java-sys", "flint:serde"]
+dependencies = ["flint:engine-aot", "flint:java-sys", "flint:os", "flint:serde"]
 
 [[package]]
 name = "flint:java-concurrent"

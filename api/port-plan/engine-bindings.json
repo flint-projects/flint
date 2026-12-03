@@ -1,0 +1,224 @@
+{
+ "schema": "flint.engine-bindings/1",
+ "bindings": {
+  "java.io.FileDescriptor#close0()": {
+   "d": "flint.os.file.closeFile",
+   "module": "flint.os.file",
+   "args": "fd; set fd to -1 first",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"close failed\""
+   },
+   "note": "fileDescriptorClose: 0, 1 and 2 are redirected to /dev/null instead of closed; EINTR counts as closed."
+  },
+  "java.io.FileDescriptor#sync0()": {
+   "d": "flint.os.file.syncFile",
+   "module": "flint.os.file",
+   "args": "fd",
+   "throws": {
+    "failed": "SyncFailedException \"sync failed\""
+   },
+   "note": "fsync; a closed descriptor fails with EBADF."
+  },
+  "java.io.FileInputStream#available0()": {
+   "d": "flint.os.file.fileAvailable",
+   "module": "flint.os.file",
+   "args": "fd; clamp value to 0 .. Integer.MAX_VALUE",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "FIONREAD for a character device, FIFO or socket, else the distance to the end; failure with no errno gives a null message."
+  },
+  "java.io.FileInputStream#length0()": {
+   "d": "flint.os.file.fileLength",
+   "module": "flint.os.file",
+   "args": "fd",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "fstat st_size."
+  },
+  "java.io.FileInputStream#open0(String)": {
+   "d": "flint.os.file.openFile",
+   "module": "flint.os.file",
+   "args": "path, FileOpenMode.read",
+   "throws": {
+    "failed": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\"",
+    "NUL in path": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+   },
+   "note": "As fileOpen(O_RDONLY)."
+  },
+  "java.io.FileInputStream#position0()": {
+   "d": "flint.os.file.filePosition",
+   "module": "flint.os.file",
+   "args": "fd",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "lseek(fd, 0, SEEK_CUR)."
+  },
+  "java.io.FileInputStream#read0()": {
+   "d": "flint.os.file.readFile",
+   "module": "flint.os.file",
+   "args": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "readSingle (io_util.c)."
+  },
+  "java.io.FileInputStream#readBytes(byte[],int,int)": {
+   "d": "flint.os.file.readFile",
+   "module": "flint.os.file",
+   "args": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
+    "bounds": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
+   },
+   "note": "readBytes (io_util.c). A null array counts as empty (R26)."
+  },
+  "java.io.FileInputStream#skip0(long)": {
+   "d": "flint.os.file.skipFile",
+   "module": "flint.os.file",
+   "args": "fd, n; value is the distance moved (may be negative or past the end)",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Seek error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "Two lseek(SEEK_CUR) calls, as skip0."
+  },
+  "java.io.FileOutputStream#open0(String,boolean)": {
+   "d": "flint.os.file.openFile",
+   "module": "flint.os.file",
+   "args": "path, append ? FileOpenMode.append : FileOpenMode.write",
+   "throws": {
+    "failed": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\"",
+    "NUL in path": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+   },
+   "note": "O_WRONLY | O_CREAT | (append ? O_APPEND : O_TRUNC); FileDescriptor.append is set from the mode."
+  },
+  "java.io.FileOutputStream#write(int,boolean)": {
+   "d": "flint.os.file.writeFile",
+   "module": "flint.os.file",
+   "args": "fd, the low byte of b; append needs no separate call (O_APPEND)",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "writeSingle (io_util.c)."
+  },
+  "java.io.FileOutputStream#writeBytes(byte[],int,int,boolean)": {
+   "d": "flint.os.file.writeFile",
+   "module": "flint.os.file",
+   "args": "fd, b[off .. off + len]; repeats short writes",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
+    "bounds": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
+   },
+   "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
+  },
+  "java.io.RandomAccessFile#getFilePointer()": {
+   "d": "flint.os.file.filePosition",
+   "module": "flint.os.file",
+   "args": "fd",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "lseek(fd, 0, SEEK_CUR)."
+  },
+  "java.io.RandomAccessFile#length0()": {
+   "d": "flint.os.file.fileLength",
+   "module": "flint.os.file",
+   "args": "fd",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "fstat st_size."
+  },
+  "java.io.RandomAccessFile#open0(String,int)": {
+   "d": "flint.os.file.openFile",
+   "module": "flint.os.file",
+   "args": "path, mode: O_RDONLY -> FileOpenMode.read; O_RDWR -> readWrite, | O_SYNC -> readWriteSync, | O_DSYNC -> readWriteDataSync; value is the descriptor for FileDescriptor",
+   "throws": {
+    "failed": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\"",
+    "NUL in path": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+   },
+   "note": "Trailing slashes are removed and a directory is refused with EISDIR, as fileOpen does."
+  },
+  "java.io.RandomAccessFile#read0()": {
+   "d": "flint.os.file.readFile",
+   "module": "flint.os.file",
+   "args": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "readSingle (io_util.c)."
+  },
+  "java.io.RandomAccessFile#readBytes0(byte[],int,int)": {
+   "d": "flint.os.file.readFile",
+   "module": "flint.os.file",
+   "args": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Read error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
+    "bounds": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
+   },
+   "note": "readBytes (io_util.c). A null array counts as empty (R26)."
+  },
+  "java.io.RandomAccessFile#seek0(long)": {
+   "d": "flint.os.file.seekFile",
+   "module": "flint.os.file",
+   "args": "fd, pos",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "RandomAccessFile.seek throws IOException \"Negative seek offset\" for pos < 0 before the call."
+  },
+  "java.io.RandomAccessFile#setLength0(long)": {
+   "d": "flint.os.file.setFileLength",
+   "module": "flint.os.file",
+   "args": "fd, newLength",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"setLength failed\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "ftruncate, then the position is kept, or moved to the new end when it was beyond it."
+  },
+  "java.io.RandomAccessFile#write0(int)": {
+   "d": "flint.os.file.writeFile",
+   "module": "flint.os.file",
+   "args": "fd, the low byte of b",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+   },
+   "note": "writeSingle (io_util.c)."
+  },
+  "java.io.RandomAccessFile#writeBytes0(byte[],int,int)": {
+   "d": "flint.os.file.writeFile",
+   "module": "flint.os.file",
+   "args": "fd, b[off .. off + len]; repeats short writes",
+   "throws": {
+    "failed": "IOException: fileErrorText(error), or \"Write error\" when error is 0",
+    "closed": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call",
+    "bounds": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
+   },
+   "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
+  },
+  "jdk.internal.ref.FileCleanable#register(FileDescriptor)": {
+   "d": "flint.os.file.closeFile",
+   "module": "flint.os.file",
+   "args": "fd, from FileDescriptor's destructor when it owns an open descriptor",
+   "throws": {},
+   "note": "Java's FileCleanable closes an unreachable stream's descriptor; flint.java.io.FileDescriptor's destructor does the same for descriptors a file stream opened."
+  }
+ }
+}

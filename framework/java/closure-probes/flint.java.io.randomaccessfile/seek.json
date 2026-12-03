@@ -1,0 +1,30 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.io",
+    "flint.java.io.closeable",
+    "flint.java.io.datainput",
+    "flint.java.io.datainputstream",
+    "flint.java.io.dataoutput",
+    "flint.java.io.dataoutputstream",
+    "flint.java.io.eofexception",
+    "flint.java.io.file",
+    "flint.java.io.filedescriptor",
+    "flint.java.io.filenotfoundexception",
+    "flint.java.io.filteroutputstream",
+    "flint.java.io.flushable",
+    "flint.java.io.internal.checks",
+    "flint.java.io.internal.text",
+    "flint.java.io.ioexception",
+    "flint.java.io.outputstream",
+    "flint.java.io.utfdataformatexception",
+    "flint.java.lang",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.string",
+    "flint.java.lang.throwable"
+  ],
+  "source": "closure/random-access-file-seek.d"
+}
