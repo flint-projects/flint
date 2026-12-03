@@ -452,7 +452,7 @@ package(flint.java.util.concurrent) final class LinkedTaskQueue : LockedTaskQueu
     {
         foreach (i; 0 .. count)
         {
-            if (ring[(head + i) % ring.length] !is e)
+            if (ring[(head + i) % ring.length]!is e)
                 continue;
             foreach (j; i .. count - 1)
                 ring[(head + j) % ring.length] = ring[(head + j + 1) % ring.length];
@@ -727,8 +727,8 @@ package(flint.java.util.concurrent) final class DelayedTaskQueue : LockedTaskQue
         {
             if (entries[i].command !is e)
                 continue;
-            foreach (j; i .. entries.length - 1)
-                entries[j] = entries[j + 1];
+            foreach (j; i + 1 .. entries.length)
+                entries[j - 1] = entries[j];
             entries[$ - 1] = DelayedEntry.init;
             entries = entries[0 .. $ - 1];
             return true;

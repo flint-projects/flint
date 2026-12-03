@@ -136,14 +136,14 @@ package(flint.java.util.concurrent) final class DelegatedScheduledExecutorServic
         e = executor;
     }
 
-    override void enqueueScheduled(Runnable command, long deadlineNanos, bool delegate() @safe nothrow cancel,
-            bool delegate() @safe nothrow cancelled)
+    override void enqueueScheduled(Runnable command, long deadlineNanos,
+            bool delegate() @safe nothrow cancel, bool delegate() @safe nothrow cancelled)
     {
         e.enqueueScheduled(command, deadlineNanos, cancel, cancelled);
     }
 
-    override void enqueuePeriodic(PeriodicControl task, long initialNanos, long periodNanos, bool fixedRate,
-            bool delegate() @safe nothrow cancel, bool delegate() @safe nothrow stopped)
+    override void enqueuePeriodic(PeriodicControl task, long initialNanos, long periodNanos,
+            bool fixedRate, bool delegate() @safe nothrow cancel, bool delegate() @safe nothrow stopped)
     {
         e.enqueuePeriodic(task, initialNanos, periodNanos, fixedRate, cancel, stopped);
     }

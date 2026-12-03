@@ -70,15 +70,15 @@ class ScheduledThreadPoolExecutor : ThreadPoolExecutor, ScheduledExecutorService
 
     // `given*`: whether the caller passed the argument. A passed null reaches ThreadPoolExecutor's constructor, which
     // checks the sizes first and then throws NullPointerException, as Java's does.
-    private this(int corePoolSize, ThreadFactory threadFactory, RejectedExecutionHandler handler, bool givenFactory,
-            bool givenHandler)
+    private this(int corePoolSize, ThreadFactory threadFactory, RejectedExecutionHandler handler,
+            bool givenFactory, bool givenHandler)
     {
         import flint.java.util.concurrent.internal.delegatedexecutors : DefaultThreadFactory;
 
         auto queue = new DelayedTaskQueue();
-        super(corePoolSize, int.max, defaultKeepAliveMillis, TimeUnit.MILLISECONDS, queue,
-                givenFactory ? threadFactory : new DefaultThreadFactory(),
-                givenHandler ? handler : new ThreadPoolExecutor.AbortPolicy());
+        super(corePoolSize, int.max, defaultKeepAliveMillis, TimeUnit.MILLISECONDS, queue, givenFactory
+                ? threadFactory : new DefaultThreadFactory(), givenHandler ? handler
+                : new ThreadPoolExecutor.AbortPolicy());
         delayed = queue;
     }
 
@@ -96,14 +96,14 @@ class ScheduledThreadPoolExecutor : ThreadPoolExecutor, ScheduledExecutorService
         return self.schedule(task, 0, TimeUnit.NANOSECONDS);
     }
 
-    override void enqueueScheduled(Runnable command, long deadlineNanos, bool delegate() @safe nothrow cancel,
-            bool delegate() @safe nothrow cancelled)
+    override void enqueueScheduled(Runnable command, long deadlineNanos,
+            bool delegate() @safe nothrow cancel, bool delegate() @safe nothrow cancelled)
     {
         delayedExecute(DelayedEntry(command, deadlineNanos, 0, false, cancel, cancelled));
     }
 
-    override void enqueuePeriodic(PeriodicControl task, long initialNanos, long periodNanos, bool fixedRate,
-            bool delegate() @safe nothrow cancel, bool delegate() @safe nothrow stopped)
+    override void enqueuePeriodic(PeriodicControl task, long initialNanos, long periodNanos,
+            bool fixedRate, bool delegate() @safe nothrow cancel, bool delegate() @safe nothrow stopped)
     {
         task.attach(this, periodNanos, fixedRate);
         delayedExecute(DelayedEntry(task, initialNanos, 0, true, cancel, stopped));
@@ -113,8 +113,8 @@ class ScheduledThreadPoolExecutor : ThreadPoolExecutor, ScheduledExecutorService
     /// run it.
     override void reschedule(PeriodicControl task)
     {
-        const next = task.fixedRate ? saturatingAdd(task.dueNanos, task.periodNanos)
-            : saturatingAdd(monotonicNow(), task.periodNanos);
+        const next = task.fixedRate ? saturatingAdd(task.dueNanos,
+                task.periodNanos) : saturatingAdd(monotonicNow(), task.periodNanos);
         task.setDue(next);
         auto entry = DelayedEntry(task, next, 0, true, &task.cancelNow, &task.isDoneNow);
         if (canRunInCurrentRunState(entry))
@@ -222,8 +222,8 @@ class ScheduledThreadPoolExecutor : ThreadPoolExecutor, ScheduledExecutorService
         const keepDelayed = executeExistingDelayedTasksAfterShutdown;
         const keepPeriodic = continueExistingPeriodicTasksAfterShutdown;
         const now = monotonicNow();
-        delayed.cancelWhere((ref const DelayedEntry e) => (e.periodic ? !keepPeriodic
-                : (!keepDelayed && e.deadline > now)) || (e.cancelled !is null && e.cancelled()));
+        delayed.cancelWhere((ref const DelayedEntry e) => (e.periodic ? !keepPeriodic : (!keepDelayed
+                && e.deadline > now)) || (e.cancelled !is null && e.cancelled()));
     }
 
     private void delayedExecute(DelayedEntry entry)
