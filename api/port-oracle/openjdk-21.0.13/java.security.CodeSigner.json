@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.CodeSigner",
+"bodies":{
+"java.security.CodeSigner#<init>(CertPath,Timestamp)":{"source":"8e782b5712760af7adaf30f4dd774f61e71e6b74593faf0e46f6111b5268d564","cases":[
+{"args":["null","null"],"throws":"java.lang.NullPointerException"}
+]}
+}
+}

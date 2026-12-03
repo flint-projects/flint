@@ -1,0 +1,14 @@
+{
+  "source": "closure/generated/flint.javax.crypto.cipherinputstream.d",
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.filterinputstream",
+    "flint.java.io.inputstream",
+    "flint.java.lang",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
+  ],
+  "data": []
+}

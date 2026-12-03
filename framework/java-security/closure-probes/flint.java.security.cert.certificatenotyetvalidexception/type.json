@@ -1,0 +1,10 @@
+{
+  "source": "closure/generated/flint.java.security.cert.certificatenotyetvalidexception.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.lang.runtimeexception",
+    "flint.java.security.cert.certificateexception",
+    "flint.java.security.generalsecurityexception"
+  ],
+  "data": []
+}

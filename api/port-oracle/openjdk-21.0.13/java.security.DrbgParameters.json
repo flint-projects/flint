@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.DrbgParameters",
+"bodies":{
+"java.security.DrbgParameters#<init>()":{"source":"cb19b8ac9ebfd35725b486cd555b2cbedd8a276ff63b42046053b5710ecc0b8e","cases":[
+{"args":[]}
+]}
+}
+}

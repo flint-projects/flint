@@ -34,7 +34,7 @@ import flint.java.math.biginteger : BigInteger;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.interfaces.RSAKey sha256:ac5deb494bce1656832020b936b833836610479b44d75952e0e91e8289e776bb
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.interfaces.RSAKey sha256:06b6046450ca12bac7e7bdf62b397cf66659452fa9cfe6bb380b91ba0162e496
 /// The interface to a public or private key in <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a>
 /// standard, such as those for RSA, or RSASSA-PSS algorithms.
 interface RSAKey
@@ -42,21 +42,6 @@ interface RSAKey
     /// Returns the modulus.
     BigInteger getModulus();
 
-    /// Returns the parameters associated with this key. The parameters are optional and may be either explicitly
-    /// specified or implicitly created during key pair generation.
-    AlgorithmParameterSpec getParams();
-
-    /// R3: implementors mix the default methods in with `mixin RSAKey.Defaults;`.
-    mixin template Defaults()
-    {
-        /// Returns the parameters associated with this key. The parameters are optional and may be either explicitly
-        /// specified or implicitly created during key pair generation.
-        AlgorithmParameterSpec getParams()
-        {
-            // port:body java.security.interfaces.RSAKey#getParams()
-            assert(0, "port:body java.security.interfaces.RSAKey#getParams()");
-            // port:end-body
-        }
-    }
+    // port:pending java.security.interfaces.RSAKey#getParams(): the body is not written yet (--strip-pending)
 }
 // port:end

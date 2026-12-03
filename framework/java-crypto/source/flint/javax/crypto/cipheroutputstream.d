@@ -38,7 +38,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherOutputStream sha256:be1ca9c4b88c8ef292e683325fa7769870516ebea394dbdc2d76dad014ff584a
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherOutputStream sha256:021050c0d5c9034019710f53e3f003c4046ce5755589273969482a76f6bb2828
 /// A `CipherOutputStream` is composed of an `OutputStream` and a `Cipher` object so that write() methods first process
 /// the data before writing them out to the underlying `OutputStream`. The `Cipher` object must be fully initialized
 /// before being used by a `CipherOutputStream`. For example, if the `Cipher` object is initialized for encryption, the
@@ -62,6 +62,8 @@ class CipherOutputStream : FilterOutputStream
     private byte[] obuffer = null;
     private bool closed = false;
 
+    @disable this();
+
     /// Ensure obuffer is big enough for the next update or doFinal operation, given the input length `inLen` (in bytes)
     /// If obuffer is null/zero-sized, do not allocate a new buffer. This reduces allocation for authenticated
     /// decryption that never returns data from update
@@ -81,51 +83,6 @@ class CipherOutputStream : FilterOutputStream
         }
     }
 
-    /// Constructs a `CipherOutputStream` from an `OutputStream` and a `Cipher` object. Note: if the specified output
-    /// stream or cipher is `null`, `a NullPointerException` may be thrown later when they are used.
-    this(OutputStream os, Cipher c)
-    {
-        // port:body javax.crypto.CipherOutputStream#<init>(OutputStream,Cipher)
-        assert(0, "port:body javax.crypto.CipherOutputStream#<init>(OutputStream,Cipher)");
-        // port:end-body
-    }
-
-    /// Constructs a `CipherOutputStream` from an `OutputStream` without specifying a `Cipher` object. This has the
-    /// effect of constructing a `CipherOutputStream` using a `NullCipher`. Note: if the specified output stream is
-    /// `null`, a `NullPointerException` may be thrown later when it is used.
-    protected this(OutputStream os)
-    {
-        // port:body javax.crypto.CipherOutputStream#<init>(OutputStream)
-        assert(0, "port:body javax.crypto.CipherOutputStream#<init>(OutputStream)");
-        // port:end-body
-    }
-
-    /// Writes the specified byte to this output stream.
-    override void write(int b)
-    {
-        // port:body javax.crypto.CipherOutputStream#write(int)
-        assert(0, "port:body javax.crypto.CipherOutputStream#write(int)");
-        // port:end-body
-    }
-
-    /// Writes `b.length` bytes from the specified byte array to this output stream. The `write` method of
-    /// `CipherOutputStream` calls the `write` method of three arguments with the three arguments `b`, `0`, and
-    /// `b.length`.
-    override void write(scope const(ubyte)[] b)
-    {
-        // port:body javax.crypto.CipherOutputStream#write(byte[])
-        assert(0, "port:body javax.crypto.CipherOutputStream#write(byte[])");
-        // port:end-body
-    }
-
-    /// Writes `len` bytes from the specified byte array starting at offset `off` to this output stream.
-    override void write(scope const(ubyte)[] b, int off, int len)
-    {
-        // port:body javax.crypto.CipherOutputStream#write(byte[],int,int)
-        assert(0, "port:body javax.crypto.CipherOutputStream#write(byte[],int,int)");
-        // port:end-body
-    }
-
     /// Flushes this output stream by forcing any buffered output bytes that have already been processed by the
     /// encapsulated `Cipher` object to be written out. Any bytes buffered by the encapsulated `Cipher` object and
     /// waiting to be processed by it will not be written out. For example, if the encapsulated `Cipher` object is a
@@ -139,16 +96,16 @@ class CipherOutputStream : FilterOutputStream
         output.flush();
     }
 
-    /// Closes this output stream and releases any system resources associated with this stream. This method invokes the
-    /// `doFinal` method of the encapsulated `Cipher` object, which causes any bytes buffered by the encapsulated
-    /// `Cipher` object to be processed. The result is written out by calling the `flush` method of this output stream.
-    /// This method resets the encapsulated `Cipher` object to its initial state and calls the `close` method of the
-    /// underlying output stream.
-    override void close()
-    {
-        // port:body javax.crypto.CipherOutputStream#close()
-        assert(0, "port:body javax.crypto.CipherOutputStream#close()");
-        // port:end-body
-    }
+    // port:pending javax.crypto.CipherOutputStream#<init>(OutputStream): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherOutputStream#<init>(OutputStream,Cipher): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherOutputStream#close(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherOutputStream#write(byte[]): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherOutputStream#write(byte[],int,int): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherOutputStream#write(int): the body is not written yet (--strip-pending)
 }
 // port:end

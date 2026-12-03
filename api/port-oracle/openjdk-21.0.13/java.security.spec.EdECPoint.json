@@ -1,0 +1,11 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.spec.EdECPoint",
+"bodies":{
+"java.security.spec.EdECPoint#<init>(boolean,BigInteger)":{"source":"c80d3a567f834a408a5c99a0b5bf8f5523585e53e7735d0c74fd225de12f8d66","observers":["isXOdd"],"cases":[
+{"args":["true","null"],"throws":"java.lang.NullPointerException"},
+{"args":["false","null"],"throws":"java.lang.NullPointerException"}
+]}
+}
+}

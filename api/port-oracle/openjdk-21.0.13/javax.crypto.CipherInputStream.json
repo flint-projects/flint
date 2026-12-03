@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"javax.crypto.CipherInputStream",
+"bodies":{
+"javax.crypto.CipherInputStream#markSupported()":{"source":"0b6e140949517fb51cb4cf6f95365e0a9d086aa5a1a390bb079d731cb0aa2821","cases":[
+{"args":[],"result":"false"}
+]}
+}
+}

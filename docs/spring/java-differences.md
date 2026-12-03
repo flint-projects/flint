@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,188 | 1,362 | 169 | 1,998 | 11,873 |
+| framework | openjdk@21.0.13 | 3,931 | 1,423 | 973 | 1,998 | 11,069 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3092,10 +3092,17 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `java.security.AlgorithmParameters#toString()` | `flint.java.security.algorithmparameters.AlgorithmParameters.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.security.DigestException` | `flint.java.security.digestexception.DigestException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
 | `java.security.GeneralSecurityException` | `flint.java.security.generalsecurityexception.GeneralSecurityException` | [R8](api-mapping.md#r8-exceptions), [R26](api-mapping.md#r26-null-arrays) | Java's checked Exception base is D's Exception. Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.Guard#checkGuard(Object)` | `flint.java.security.guard.Guard.checkGuard` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.GuardedObject#<init>(Object,Guard)` | `flint.java.security.guardedobject.GuardedObject.this` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.security.Key` | `flint.java.security.key.Key` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.key : Key. Interface without java.io.Serializable (serialization is excluded by scope). |
 | `java.security.KeyPair` | `flint.java.security.keypair.KeyPair` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.keypair : KeyPair. Final class without java.io.Serializable. |
+| `java.security.KeyStoreSpi#engineGetKey(String,char[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineGetKey` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `java.security.KeyStoreSpi#engineLoad(InputStream,char[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineLoad` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `java.security.KeyStoreSpi#engineSetKeyEntry(String,Key,char[],Certificate[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineSetKeyEntry` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `java.security.KeyStoreSpi#engineStore(OutputStream,char[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineStore` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.security.MessageDigest` | `flint.java.security.messagedigest.MessageDigest` | [R26](api-mapping.md#r26-null-arrays) | Plain D array parameters treat null as empty. A null algorithm name is handled as an unknown empty name. |
 | `java.security.MessageDigest#digest(byte[])` | `flint.java.security.messagedigest.MessageDigest.digest` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.MessageDigest#digest(byte[],int,int)` | `flint.java.security.messagedigest.MessageDigest.digest` | [R26](api-mapping.md#r26-null-arrays) |  |
@@ -3107,6 +3114,9 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.security.MessageDigestSpi` | `flint.java.security.messagedigestspi.MessageDigestSpi` | [R26](api-mapping.md#r26-null-arrays) | Plain D byte arrays treat null input as empty. |
 | `java.security.MessageDigestSpi#engineDigest(byte[],int,int)` | `flint.java.security.messagedigestspi.MessageDigestSpi.engineDigest` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.NoSuchAlgorithmException` | `flint.java.security.nosuchalgorithmexception.NoSuchAlgorithmException` | [R26](api-mapping.md#r26-null-arrays) | Empty and null D strings both mean no detail message. Java preserves an explicitly empty String. |
+| `java.security.Permission#checkGuard(Object)` | `flint.java.security.permission.Permission.checkGuard` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.Permission#equals(Object)` | `flint.java.security.permission.Permission.equals` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.Permission#hashCode()` | `flint.java.security.permission.Permission.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.security.PrivateKey` | `flint.java.security.privatekey.PrivateKey` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.privatekey : PrivateKey. Marker interface over Key; javax.security.auth.Destroyable isn't ported yet and java.io.Serializable is excluded by scope. |
 | `java.security.Provider` | `flint.java.security.provider.Provider` | [R1](api-mapping.md#r1-packages-and-names), [R11](api-mapping.md#r11-object-identity-and-equality) | Leaf import: flint.java.security.provider : Provider. The installed providers are Temurin's (SUN, SunRsaSign, SunEC, SunJSSE, SunJCE, ...) in Temurin's order, over a build-time table of the services the pinned OpenSSL implements; there is no runtime registration (AGENTS.md). No Properties view: equality is the installed provider's identity, and a subclass offers no services. |
 | `java.security.Provider#getService(String,String)` | `flint.java.security.provider.Provider.getService` | [R8](api-mapping.md#r8-exceptions) | A table lookup; null type or algorithm throws NullPointerException. |
@@ -3123,6 +3133,54 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.security.SecureRandom#getInstance(String,String)` | `flint.java.security.securerandom.SecureRandom.getInstance` | [R8](api-mapping.md#r8-exceptions) | DRBG, NativePRNG, NativePRNGBlocking and NativePRNGNonBlocking from SUN, each OpenSSL's CTR-DRBG. |
 | `java.security.SecureRandom#nextBytes(byte[])` | `flint.java.security.securerandom.SecureRandom.nextBytes` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.SecureRandom#setSeed(byte[])` | `flint.java.security.securerandom.SecureRandom.setSeed` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.Signature#clone()` | `flint.java.security.signature.Signature.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.Signature#getParameter(String)` | `flint.java.security.signature.Signature.getParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.Signature#setParameter(String,Object)` | `flint.java.security.signature.Signature.setParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.Signature#toString()` | `flint.java.security.signature.Signature.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.SignatureSpi#clone()` | `flint.java.security.signaturespi.SignatureSpi.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.SignatureSpi#engineGetParameter(String)` | `flint.java.security.signaturespi.SignatureSpi.engineGetParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.SignatureSpi#engineSetParameter(String,Object)` | `flint.java.security.signaturespi.SignatureSpi.engineSetParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.SignedObject#getSignature()` | `flint.java.security.signedobject.SignedObject.getSignature` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.SignedObject#sign(PrivateKey,Signature)` | `flint.java.security.signedobject.SignedObject.sign` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.SignedObject#verify(PublicKey,Signature)` | `flint.java.security.signedobject.SignedObject.verify` | [R26](api-mapping.md#r26-null-arrays) |  |
+
+#### java.security.cert
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `java.security.cert.CRL#toString()` | `flint.java.security.cert.crl.CRL.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.cert.CRLSelector#clone()` | `flint.java.security.cert.crlselector.CRLSelector.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.cert.CertPathBuilderResult#clone()` | `flint.java.security.cert.certpathbuilderresult.CertPathBuilderResult.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.cert.CertPathParameters#clone()` | `flint.java.security.cert.certpathparameters.CertPathParameters.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.cert.CertPathValidatorResult#clone()` | `flint.java.security.cert.certpathvalidatorresult.CertPathValidatorResult.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.cert.CertSelector#clone()` | `flint.java.security.cert.certselector.CertSelector.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.cert.CertStoreParameters#clone()` | `flint.java.security.cert.certstoreparameters.CertStoreParameters.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.cert.Certificate#toString()` | `flint.java.security.cert.certificate.Certificate.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.cert.PolicyQualifierInfo#getEncoded()` | `flint.java.security.cert.policyqualifierinfo.PolicyQualifierInfo.getEncoded` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.cert.X509CRLEntry#hashCode()` | `flint.java.security.cert.x509crlentry.X509CRLEntry.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality), [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.cert.X509CRLEntry#toString()` | `flint.java.security.cert.x509crlentry.X509CRLEntry.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+
+#### java.security.interfaces
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `java.security.interfaces.EdECPrivateKey#getBytes()` | `flint.java.security.interfaces.edecprivatekey.EdECPrivateKey.getBytes` | [R5](api-mapping.md#r5-optional-and-nullable-values) |  |
+| `java.security.interfaces.XECPrivateKey#getScalar()` | `flint.java.security.interfaces.xecprivatekey.XECPrivateKey.getScalar` | [R5](api-mapping.md#r5-optional-and-nullable-values) |  |
+
+#### java.security.spec
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `java.security.spec.EdDSAParameterSpec#<init>(boolean,byte[])` | `flint.java.security.spec.eddsaparameterspec.EdDSAParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.spec.EdECPrivateKeySpec#<init>(NamedParameterSpec,byte[])` | `flint.java.security.spec.edecprivatekeyspec.EdECPrivateKeySpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.spec.EdECPrivateKeySpec#getBytes()` | `flint.java.security.spec.edecprivatekeyspec.EdECPrivateKeySpec.getBytes` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.spec.EncodedKeySpec#<init>(byte[])` | `flint.java.security.spec.encodedkeyspec.EncodedKeySpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.spec.EncodedKeySpec#<init>(byte[],String)` | `flint.java.security.spec.encodedkeyspec.EncodedKeySpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.spec.MGF1ParameterSpec#toString()` | `flint.java.security.spec.mgf1parameterspec.MGF1ParameterSpec.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.spec.PSSParameterSpec#toString()` | `flint.java.security.spec.pssparameterspec.PSSParameterSpec.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.spec.RSAMultiPrimePrivateCrtKeySpec#getOtherPrimeInfo()` | `flint.java.security.spec.rsamultiprimeprivatecrtkeyspec.RSAMultiPrimePrivateCrtKeySpec.getOtherPrimeInfo` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.spec.XECPrivateKeySpec#<init>(AlgorithmParameterSpec,byte[])` | `flint.java.security.spec.xecprivatekeyspec.XECPrivateKeySpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.spec.XECPrivateKeySpec#getScalar()` | `flint.java.security.spec.xecprivatekeyspec.XECPrivateKeySpec.getScalar` | [R26](api-mapping.md#r26-null-arrays) |  |
 
 #### java.sql
 
@@ -3884,22 +3942,48 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `javax.crypto.Cipher#init(int,Key,AlgorithmParameters)` | `flint.javax.crypto.cipher.Cipher.init` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Only null AlgorithmParameters are accepted until AlgorithmParameters has an engine; pass a parameter spec. |
 | `javax.crypto.Cipher#init(int,Key,AlgorithmParameters,SecureRandom)` | `flint.javax.crypto.cipher.Cipher.init` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Only null AlgorithmParameters are accepted until AlgorithmParameters has an engine; pass a parameter spec. |
 | `javax.crypto.Cipher#unwrap(byte[],String,int)` | `flint.javax.crypto.cipher.Cipher.unwrap` | [R8](api-mapping.md#r8-exceptions) | Unwraps secret keys; public and private key types throw NoSuchAlgorithmException until the key factories take raw encodings. |
+| `javax.crypto.CipherInputStream#ensureCapacity(int)` | `flint.javax.crypto.cipherinputstream.CipherInputStream.ensureCapacity` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.CipherOutputStream#ensureCapacity(int)` | `flint.javax.crypto.cipheroutputstream.CipherOutputStream.ensureCapacity` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.crypto.KeyAgreement` | `flint.javax.crypto.keyagreement.KeyAgreement` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.javax.crypto.keyagreement : KeyAgreement. ECDH, XDH, X25519 and X448 over the pinned OpenSSL, from a build-time table: no provider failover. A SecureRandom passed to init is not used (OpenSSL's DRBG). |
 | `javax.crypto.Mac` | `flint.javax.crypto.mac.Mac` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Leaf import: flint.javax.crypto.mac : Mac. HMAC (HmacMD5, HmacSHA1, HmacSHA224 to HmacSHA512, HmacSHA512/224, HmacSHA512/256, HmacSHA3-*) over the pinned OpenSSL, from a build-time table: no provider failover. Implements no Cloneable marker; clone() copies the OpenSSL context. |
 | `javax.crypto.Mac#clone()` | `flint.javax.crypto.mac.Mac.clone` | [R11](api-mapping.md#r11-object-identity-and-equality) | Returns an independent Mac (same key and state) for the built-in HMAC; another MacSpi throws CloneNotSupportedException, as a non-Cloneable SPI does in Java. |
+| `javax.crypto.MacSpi#clone()` | `flint.javax.crypto.macspi.MacSpi.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `javax.crypto.SecretKey` | `flint.javax.crypto.secretkey.SecretKey` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.javax.crypto.secretkey : SecretKey. Marker interface over Key; javax.security.auth.Destroyable isn't ported yet and java.io.Serializable is excluded by scope. |
+
+#### javax.crypto.interfaces
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `javax.crypto.interfaces.PBEKey#getPassword()` | `flint.javax.crypto.interfaces.pbekey.PBEKey.getPassword` | [R14](api-mapping.md#r14-strings-and-text) |  |
 
 #### javax.crypto.spec
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `javax.crypto.spec.ChaCha20ParameterSpec#<init>(byte[],int)` | `flint.javax.crypto.spec.chacha20parameterspec.ChaCha20ParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.PBEKeySpec#<init>(char[])` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int)` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int,int)` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `javax.crypto.spec.PBEKeySpec#getPassword()` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.getPassword` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `javax.crypto.spec.PBEParameterSpec#<init>(byte[],int)` | `flint.javax.crypto.spec.pbeparameterspec.PBEParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.PBEParameterSpec#<init>(byte[],int,AlgorithmParameterSpec)` | `flint.javax.crypto.spec.pbeparameterspec.PBEParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.PBEParameterSpec#getSalt()` | `flint.javax.crypto.spec.pbeparameterspec.PBEParameterSpec.getSalt` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.PSource#<init>(String)` | `flint.javax.crypto.spec.psource.PSource.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.crypto.spec.PSource.PSpecified` | `flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified` | [R1](api-mapping.md#r1-packages-and-names), [R13](api-mapping.md#r13-nested-and-inner-classes) | Hoisted to PSourcePSpecified (leaf flint.javax.crypto.spec.psourcepspecified); the generated PSource has no Java-style alias for it yet. |
 | `javax.crypto.spec.PSource.PSpecified#DEFAULT` | `flint.javax.crypto.spec.psourcepspecified.PSourcePSpecified.DEFAULT` | [R17](api-mapping.md#r17-shared-constants-of-generic-classes) | A static function returning the empty-label source. |
+| `javax.crypto.spec.SecretKeySpec#equals(Object)` | `flint.javax.crypto.spec.secretkeyspec.SecretKeySpec.equals` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `javax.crypto.spec.SecretKeySpec#hashCode()` | `flint.javax.crypto.spec.secretkeyspec.SecretKeySpec.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 
 #### javax.net.ssl
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `javax.net.ssl.KeyManagerFactory#init(KeyStore,char[])` | `flint.javax.net.ssl.keymanagerfactory.KeyManagerFactory.init` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `javax.net.ssl.KeyManagerFactorySpi#engineInit(KeyStore,char[])` | `flint.javax.net.ssl.keymanagerfactoryspi.KeyManagerFactorySpi.engineInit` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `javax.net.ssl.SNIHostName#toString()` | `flint.javax.net.ssl.snihostname.SNIHostName.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `javax.net.ssl.SNIServerName#<init>(int,byte[])` | `flint.javax.net.ssl.sniservername.SNIServerName.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.net.ssl.SNIServerName#getEncoded()` | `flint.javax.net.ssl.sniservername.SNIServerName.getEncoded` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.net.ssl.SSLParameters#getApplicationProtocols()` | `flint.javax.net.ssl.sslparameters.SSLParameters.getApplicationProtocols` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.net.ssl.SSLSession#getValue(String)` | `flint.javax.net.ssl.sslsession.SSLSession.getValue` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `javax.net.ssl.SSLSession#putValue(String,Object)` | `flint.javax.net.ssl.sslsession.SSLSession.putValue` | [R23](api-mapping.md#r23-object-typed-values) |  |
 
@@ -12075,7 +12159,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 449 | 0 |
-| java.lang | 1,463 | 0 |
+| java.lang | 1,460 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 29 | 0 |
 | java.math | 91 | 0 |
@@ -12088,10 +12172,10 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.nio.file | 254 | 0 |
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
-| java.security | 559 | 0 |
-| java.security.cert | 0 | 466 |
-| java.security.interfaces | 0 | 61 |
-| java.security.spec | 0 | 201 |
+| java.security | 315 | 0 |
+| java.security.cert | 0 | 305 |
+| java.security.interfaces | 0 | 2 |
+| java.security.spec | 0 | 61 |
 | java.sql | 1,005 | 0 |
 | java.text | 529 | 0 |
 | java.text.spi | 0 | 27 |
@@ -12111,11 +12195,10 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.spi | 0 | 43 |
 | java.util.stream | 219 | 0 |
 | java.util.zip | 139 | 0 |
-| javax.crypto | 144 | 0 |
-| javax.crypto.interfaces | 0 | 12 |
-| javax.crypto.spec | 95 | 0 |
+| javax.crypto | 84 | 0 |
+| javax.crypto.spec | 32 | 0 |
 | javax.net | 0 | 15 |
-| javax.net.ssl | 0 | 256 |
+| javax.net.ssl | 0 | 194 |
 | javax.security.auth | 0 | 49 |
 | javax.security.auth.callback | 0 | 71 |
 | javax.security.auth.login | 0 | 64 |

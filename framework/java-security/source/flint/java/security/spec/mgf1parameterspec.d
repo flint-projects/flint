@@ -33,7 +33,7 @@ import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.MGF1ParameterSpec sha256:45dad695c0cbd87a1ef8d2cfd64cc725303bc1ca710a5646ec4fd3fa40ceb2f9
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.MGF1ParameterSpec sha256:d227e24b38ab0e39fd6a2e334ce6a06510acd9a25d8b005f2e88ecf96d133837
 /// This class specifies the set of parameters used with mask generation function MGF1 in OAEP Padding and RSASSA-PSS
 /// signature scheme, as defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. Its
 /// ASN.1 definition in PKCS#1 standard is described below: PKCS1MGFAlgorithms ALGORITHM-IDENTIFIER ::= { { OID id-mgf1
@@ -92,5 +92,107 @@ class MGF1ParameterSpec : AlgorithmParameterSpec
     // port:pending java.security.spec.MGF1ParameterSpec#SHA512_224: a constant whose initializer is not a literal
 
     // port:pending java.security.spec.MGF1ParameterSpec#SHA512_256: a constant whose initializer is not a literal
+}
+
+@("port:oracle java.security.spec.MGF1ParameterSpec#<init>(String)")
+unittest
+{
+    {
+        auto made = new MGF1ParameterSpec("");
+        assert(made.getDigestAlgorithm() == "");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("a");
+        assert(made.getDigestAlgorithm() == "a");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=a]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("abc");
+        assert(made.getDigestAlgorithm() == "abc");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=abc]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("ABC");
+        assert(made.getDigestAlgorithm() == "ABC");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=ABC]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("a-b");
+        assert(made.getDigestAlgorithm() == "a-b");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=a-b]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("rwx");
+        assert(made.getDigestAlgorithm() == "rwx");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=rwx]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("rw-r--r--");
+        assert(made.getDigestAlgorithm() == "rw-r--r--");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=rw-r--r--]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("0");
+        assert(made.getDigestAlgorithm() == "0");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=0]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("123");
+        assert(made.getDigestAlgorithm() == "123");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=123]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("-1");
+        assert(made.getDigestAlgorithm() == "-1");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=-1]");
+    }
+    {
+        auto made = new MGF1ParameterSpec(" ");
+        assert(made.getDigestAlgorithm() == " ");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm= ]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("\u00E9t\u00E9");
+        assert(made.getDigestAlgorithm() == "\u00E9t\u00E9");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=\u00E9t\u00E9]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("\U0001F600");
+        assert(made.getDigestAlgorithm() == "\U0001F600");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=\U0001F600]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("\uFFFD");
+        assert(made.getDigestAlgorithm() == "\uFFFD");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=\uFFFD]");
+    }
+    {
+        auto made = new MGF1ParameterSpec("digest algorithm is null");
+        assert(made.getDigestAlgorithm() == "digest algorithm is null");
+        assert(made.toString() == "MGF1ParameterSpec[hashAlgorithm=digest algorithm is null]");
+    }
+}
+
+@("port:oracle java.security.spec.MGF1ParameterSpec#toString()")
+unittest
+{
+    assert(new MGF1ParameterSpec("").toString() == "MGF1ParameterSpec[hashAlgorithm=]");
+    assert(new MGF1ParameterSpec("a").toString() == "MGF1ParameterSpec[hashAlgorithm=a]");
+    assert(new MGF1ParameterSpec("abc").toString() == "MGF1ParameterSpec[hashAlgorithm=abc]");
+    assert(new MGF1ParameterSpec("ABC").toString() == "MGF1ParameterSpec[hashAlgorithm=ABC]");
+    assert(new MGF1ParameterSpec("a-b").toString() == "MGF1ParameterSpec[hashAlgorithm=a-b]");
+    assert(new MGF1ParameterSpec("rwx").toString() == "MGF1ParameterSpec[hashAlgorithm=rwx]");
+    assert(new MGF1ParameterSpec("rw-r--r--").toString() == "MGF1ParameterSpec[hashAlgorithm=rw-r--r--]");
+    assert(new MGF1ParameterSpec("0").toString() == "MGF1ParameterSpec[hashAlgorithm=0]");
+    assert(new MGF1ParameterSpec("123").toString() == "MGF1ParameterSpec[hashAlgorithm=123]");
+    assert(new MGF1ParameterSpec("-1").toString() == "MGF1ParameterSpec[hashAlgorithm=-1]");
+    assert(new MGF1ParameterSpec(" ").toString() == "MGF1ParameterSpec[hashAlgorithm= ]");
+    assert(new MGF1ParameterSpec("\u00E9t\u00E9").toString() == "MGF1ParameterSpec[hashAlgorithm=\u00E9t\u00E9]");
+    assert(new MGF1ParameterSpec("\U0001F600").toString() == "MGF1ParameterSpec[hashAlgorithm=\U0001F600]");
+    assert(new MGF1ParameterSpec("\uFFFD").toString() == "MGF1ParameterSpec[hashAlgorithm=\uFFFD]");
+    assert(new MGF1ParameterSpec("MGF1ParameterSpec[hashAlgorithm=")
+            .toString() == "MGF1ParameterSpec[hashAlgorithm=MGF1ParameterSpec[hashAlgorithm=]");
+    assert(new MGF1ParameterSpec("]").toString() == "MGF1ParameterSpec[hashAlgorithm=]]");
 }
 // port:end

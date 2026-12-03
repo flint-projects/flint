@@ -36,10 +36,14 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 import flint.java.security.cert.certpath : CertPath;
 import flint.java.security.cert.certpathparameters : CertPathParameters;
 import flint.java.security.cert.certpathvalidatorresult : CertPathValidatorResult;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+import flint.java.security.nosuchproviderexception : NoSuchProviderException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidator sha256:9557af910338da2145ecbba333d2901b32da7a057749b99052bba4c37d08e589
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertPathValidator sha256:22b2882253d54dfb8aa04c5bb3eadddc2283c213e4e286fb401bb616462cc7a4
 /// A class for validating certification paths (also known as certificate chains). This class uses a provider-based
 /// architecture. To create a `CertPathValidator`, call one of the static `getInstance` methods, passing in the
 /// algorithm name of the `CertPathValidator` desired and optionally the name of the provider desired. Once a
@@ -189,5 +193,233 @@ class CertPathValidator
             throwNullPointerException();
         return validatorSpi.engineGetRevocationChecker();
     }
+}
+
+@("port:oracle java.security.cert.CertPathValidator#getDefaultType()")
+unittest
+{
+    assert(CertPathValidator.getDefaultType() == "PKIX");
+}
+
+@("port:oracle java.security.cert.CertPathValidator#getInstance(String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(CertPathValidator.getInstance(""))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("0"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("123"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance(" "))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("null algorithm name"))) is typeid(
+            NoSuchAlgorithmException));
+    assert(typeid(collectException(CertPathValidator.getInstance("CertPathValidator"))) is typeid(
+            NoSuchAlgorithmException));
+}
+
+@("port:oracle java.security.cert.CertPathValidator#getInstance(String,Provider)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(CertPathValidator.getInstance("",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("abc",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("ABC",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a-b",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("rwx",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("rw-r--r--",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("0",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("123",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("-1",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance(" ",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\u00E9t\u00E9",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\U0001F600",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\uFFFD",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("null algorithm name",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("CertPathValidator",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+}
+
+@("port:oracle java.security.cert.CertPathValidator#getInstance(String,String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(CertPathValidator.getInstance("", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("rw-r--r--",
+            "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("0", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance(" ", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\u00E9t\u00E9",
+            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\U0001F600",
+            "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\uFFFD", "\uFFFD"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("null algorithm name",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("CertPathValidator",
+            "CertPathValidator"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a", "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("0", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("123",
+            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\U0001F600",
+            "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("abc", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("0", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("-1", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance(" ", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("CertPathValidator",
+            "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\uFFFD", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\u00E9t\u00E9",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("null algorithm name",
+            " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("-1", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("-1", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance(" ", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("0",
+            "CertPathValidator"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("123", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("abc", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\u00E9t\u00E9",
+            " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("null algorithm name",
+            "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance(" ", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("ABC",
+            "CertPathValidator"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance(" ", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("123", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertPathValidator.getInstance("a-b",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("\u00E9t\u00E9",
+            "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertPathValidator.getInstance("null algorithm name",
+            " "))) is typeid(NoSuchProviderException));
+}
+
+@("port:oracle java.security.cert.CertPathValidator#getRevocationChecker()")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "a").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "abc").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "ABC").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "a-b").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "rwx").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "rw-r--r--").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "0").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "123").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "-1").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, " ").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "\u00E9t\u00E9").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "\U0001F600").getRevocationChecker())) is typeid(NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "\uFFFD").getRevocationChecker())) is typeid(NullPointerException));
+}
+
+@("port:oracle java.security.cert.CertPathValidator#validate(CertPath,CertPathParameters)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "a").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "abc").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "ABC").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "a-b").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "rwx").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "rw-r--r--").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "0").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "123").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "-1").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, " ").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "\u00E9t\u00E9").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "\U0001F600").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
+    assert(typeid(collectException(new CertPathValidator(cast(CertPathValidatorSpi) null,
+            cast(Provider) null, "\uFFFD").validate(cast(CertPath) null, cast(CertPathParameters) null))) is typeid(
+            NullPointerException));
 }
 // port:end

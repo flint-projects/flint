@@ -662,5 +662,10 @@
   "flint.java.lang.string": {
     "incremental_linked_bytes": 3050,
     "template_instances": 70
+  },
+  "flint.java.lang.clonenotsupportedexception": {
+    "control": "framework/java/closure/generated/controls/flint.java.lang.clonenotsupportedexception.d",
+    "incremental_linked_bytes": 4229,
+    "template_instances": 3
   }
 }

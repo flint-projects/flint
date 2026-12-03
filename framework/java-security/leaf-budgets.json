@@ -33,5 +33,543 @@
     "incremental_linked_bytes": 16976,
     "template_instances": 305,
     "control": "framework/java-security/closure/controls/securerandom.d"
+  },
+  "flint.java.security.algorithmconstraints": {
+    "incremental_linked_bytes": 10456,
+    "template_instances": 0
+  },
+  "flint.java.security.algorithmparametergenerator": {
+    "incremental_linked_bytes": 11010,
+    "template_instances": 84
+  },
+  "flint.java.security.algorithmparametergeneratorspi": {
+    "incremental_linked_bytes": 493,
+    "template_instances": 2
+  },
+  "flint.java.security.algorithmparameters": {
+    "incremental_linked_bytes": 16493,
+    "template_instances": 94
+  },
+  "flint.java.security.algorithmparametersspi": {
+    "incremental_linked_bytes": 511,
+    "template_instances": 2
+  },
+  "flint.java.security.authprovider": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.authprovider.d",
+    "incremental_linked_bytes": 546,
+    "template_instances": 33
+  },
+  "flint.java.security.cert.certificate": {
+    "incremental_linked_bytes": 10562,
+    "template_instances": 35
+  },
+  "flint.java.security.cert.certificateencodingexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.certificateencodingexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.certificateexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.certificateexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.certificateexpiredexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.certificateexpiredexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.certificatefactory": {
+    "incremental_linked_bytes": 10931,
+    "template_instances": 117
+  },
+  "flint.java.security.cert.certificatefactoryspi": {
+    "incremental_linked_bytes": 4202,
+    "template_instances": 83
+  },
+  "flint.java.security.cert.certificatenotyetvalidexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.certificatenotyetvalidexception.d",
+    "incremental_linked_bytes": 704,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.certificateparsingexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.certificateparsingexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.certpath": {
+    "incremental_linked_bytes": 10588,
+    "template_instances": 352
+  },
+  "flint.java.security.cert.certpathbuilder": {
+    "incremental_linked_bytes": 10914,
+    "template_instances": 116
+  },
+  "flint.java.security.cert.certpathbuilderexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.certpathbuilderexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.certpathbuilderresult": {
+    "incremental_linked_bytes": 441,
+    "template_instances": 36
+  },
+  "flint.java.security.cert.certpathbuilderspi": {
+    "incremental_linked_bytes": 4150,
+    "template_instances": 69
+  },
+  "flint.java.security.cert.certpathchecker": {
+    "incremental_linked_bytes": 423,
+    "template_instances": 0
+  },
+  "flint.java.security.cert.certpathparameters": {
+    "incremental_linked_bytes": 423,
+    "template_instances": 0
+  },
+  "flint.java.security.cert.certpathvalidator": {
+    "incremental_linked_bytes": 10914,
+    "template_instances": 116
+  },
+  "flint.java.security.cert.certpathvalidatorresult": {
+    "incremental_linked_bytes": 441,
+    "template_instances": 0
+  },
+  "flint.java.security.cert.certpathvalidatorspi": {
+    "incremental_linked_bytes": 4167,
+    "template_instances": 69
+  },
+  "flint.java.security.cert.certselector": {
+    "incremental_linked_bytes": 405,
+    "template_instances": 0
+  },
+  "flint.java.security.cert.certstore": {
+    "incremental_linked_bytes": 10588,
+    "template_instances": 22
+  },
+  "flint.java.security.cert.certstoreexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.certstoreexception.d",
+    "incremental_linked_bytes": 669,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.certstoreparameters": {
+    "incremental_linked_bytes": 423,
+    "template_instances": 0
+  },
+  "flint.java.security.cert.certstorespi": {
+    "incremental_linked_bytes": 458,
+    "template_instances": 54
+  },
+  "flint.java.security.cert.crl": {
+    "incremental_linked_bytes": 10553,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.crlexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.crlexception.d",
+    "incremental_linked_bytes": 652,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.crlselector": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.cert.extension": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.cert.ldapcertstoreparameters": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.ldapcertstoreparameters.d",
+    "incremental_linked_bytes": 10984,
+    "template_instances": 3
+  },
+  "flint.java.security.cert.pkixcertpathchecker": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.pkixcertpathchecker.d",
+    "incremental_linked_bytes": 572,
+    "template_instances": 406
+  },
+  "flint.java.security.cert.policynode": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 507
+  },
+  "flint.java.security.cert.policyqualifierinfo": {
+    "incremental_linked_bytes": 10579,
+    "template_instances": 63
+  },
+  "flint.java.security.cert.x509crlentry": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.x509crlentry.d",
+    "incremental_linked_bytes": 10905,
+    "template_instances": 183
+  },
+  "flint.java.security.cert.x509extension": {
+    "incremental_linked_bytes": 405,
+    "template_instances": 405
+  },
+  "flint.java.security.certificate": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.codesigner": {
+    "incremental_linked_bytes": 10570,
+    "template_instances": 203
+  },
+  "flint.java.security.digestinputstream": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.digestinputstream.d",
+    "incremental_linked_bytes": 7222,
+    "template_instances": 3
+  },
+  "flint.java.security.digestoutputstream": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.digestoutputstream.d",
+    "incremental_linked_bytes": 7275,
+    "template_instances": 3
+  },
+  "flint.java.security.drbgparameters": {
+    "incremental_linked_bytes": 476,
+    "template_instances": 2
+  },
+  "flint.java.security.guard": {
+    "incremental_linked_bytes": 370,
+    "template_instances": 0
+  },
+  "flint.java.security.guardedobject": {
+    "incremental_linked_bytes": 10606,
+    "template_instances": 3
+  },
+  "flint.java.security.interfaces.dsakey": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.dsakeypairgenerator": {
+    "incremental_linked_bytes": 441,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.dsaparams": {
+    "incremental_linked_bytes": 423,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.dsaprivatekey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.dsaprivatekey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.dsapublickey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.dsapublickey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.eckey": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.interfaces.ecprivatekey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.ecprivatekey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.ecpublickey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.ecpublickey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.edeckey": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.interfaces.edecprivatekey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.edecprivatekey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 108
+  },
+  "flint.java.security.interfaces.edecpublickey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.edecpublickey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.rsakey": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.rsamultiprimeprivatecrtkey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.rsamultiprimeprivatecrtkey.d",
+    "incremental_linked_bytes": 476,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.rsaprivatecrtkey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.rsaprivatecrtkey.d",
+    "incremental_linked_bytes": 441,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.rsaprivatekey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.rsaprivatekey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.rsapublickey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.rsapublickey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.interfaces.xeckey": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.interfaces.xecprivatekey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.xecprivatekey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 108
+  },
+  "flint.java.security.interfaces.xecpublickey": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.interfaces.xecpublickey.d",
+    "incremental_linked_bytes": 352,
+    "template_instances": 2
+  },
+  "flint.java.security.invalidalgorithmparameterexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.invalidalgorithmparameterexception.d",
+    "incremental_linked_bytes": 625,
+    "template_instances": 3
+  },
+  "flint.java.security.invalidkeyexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.invalidkeyexception.d",
+    "incremental_linked_bytes": 643,
+    "template_instances": 3
+  },
+  "flint.java.security.keyexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.keyexception.d",
+    "incremental_linked_bytes": 634,
+    "template_instances": 3
+  },
+  "flint.java.security.keyfactory": {
+    "incremental_linked_bytes": 11283,
+    "template_instances": 53
+  },
+  "flint.java.security.keyfactoryspi": {
+    "incremental_linked_bytes": 441,
+    "template_instances": 2
+  },
+  "flint.java.security.keymanagementexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.keymanagementexception.d",
+    "incremental_linked_bytes": 678,
+    "template_instances": 3
+  },
+  "flint.java.security.keypairgenerator": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.keypairgenerator.d",
+    "incremental_linked_bytes": 7125,
+    "template_instances": 44
+  },
+  "flint.java.security.keypairgeneratorspi": {
+    "incremental_linked_bytes": 4132,
+    "template_instances": 33
+  },
+  "flint.java.security.keystore": {
+    "incremental_linked_bytes": 10588,
+    "template_instances": 169
+  },
+  "flint.java.security.keystoreexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.keystoreexception.d",
+    "incremental_linked_bytes": 652,
+    "template_instances": 3
+  },
+  "flint.java.security.keystorespi": {
+    "incremental_linked_bytes": 4238,
+    "template_instances": 171
+  },
+  "flint.java.security.nosuchproviderexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.nosuchproviderexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.permission": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.permission.d",
+    "incremental_linked_bytes": 10658,
+    "template_instances": 6
+  },
+  "flint.java.security.permissioncollection": {
+    "incremental_linked_bytes": 511,
+    "template_instances": 37
+  },
+  "flint.java.security.securerandomparameters": {
+    "incremental_linked_bytes": 423,
+    "template_instances": 0
+  },
+  "flint.java.security.securerandomspi": {
+    "incremental_linked_bytes": 4220,
+    "template_instances": 35
+  },
+  "flint.java.security.signature": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.signature.d",
+    "incremental_linked_bytes": 1048,
+    "template_instances": 129
+  },
+  "flint.java.security.signatureexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.signatureexception.d",
+    "incremental_linked_bytes": 652,
+    "template_instances": 3
+  },
+  "flint.java.security.signaturespi": {
+    "incremental_linked_bytes": 11292,
+    "template_instances": 117
+  },
+  "flint.java.security.signedobject": {
+    "incremental_linked_bytes": 11811,
+    "template_instances": 104
+  },
+  "flint.java.security.spec.algorithmparameterspec": {
+    "incremental_linked_bytes": 441,
+    "template_instances": 0
+  },
+  "flint.java.security.spec.dsagenparameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.dsagenparameterspec.d",
+    "incremental_linked_bytes": 4141,
+    "template_instances": 38
+  },
+  "flint.java.security.spec.dsaparameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.dsaparameterspec.d",
+    "incremental_linked_bytes": 10843,
+    "template_instances": 4
+  },
+  "flint.java.security.spec.dsaprivatekeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.dsaprivatekeyspec.d",
+    "incremental_linked_bytes": 10755,
+    "template_instances": 4
+  },
+  "flint.java.security.spec.dsapublickeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.dsapublickeyspec.d",
+    "incremental_linked_bytes": 10755,
+    "template_instances": 4
+  },
+  "flint.java.security.spec.ecfield": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.spec.ecgenparameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.ecgenparameterspec.d",
+    "incremental_linked_bytes": 432,
+    "template_instances": 3
+  },
+  "flint.java.security.spec.ecpoint": {
+    "incremental_linked_bytes": 10658,
+    "template_instances": 36
+  },
+  "flint.java.security.spec.eddsaparameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.eddsaparameterspec.d",
+    "incremental_linked_bytes": 10562,
+    "template_instances": 65
+  },
+  "flint.java.security.spec.edecpoint": {
+    "incremental_linked_bytes": 10553,
+    "template_instances": 36
+  },
+  "flint.java.security.spec.edecprivatekeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.edecprivatekeyspec.d",
+    "incremental_linked_bytes": 10509,
+    "template_instances": 66
+  },
+  "flint.java.security.spec.edecpublickeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.edecpublickeyspec.d",
+    "incremental_linked_bytes": 10509,
+    "template_instances": 37
+  },
+  "flint.java.security.spec.ellipticcurve": {
+    "incremental_linked_bytes": 11393,
+    "template_instances": 64
+  },
+  "flint.java.security.spec.encodedkeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.encodedkeyspec.d",
+    "incremental_linked_bytes": 10482,
+    "template_instances": 68
+  },
+  "flint.java.security.spec.invalidkeyspecexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.invalidkeyspecexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.spec.invalidparameterspecexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.invalidparameterspecexception.d",
+    "incremental_linked_bytes": 704,
+    "template_instances": 3
+  },
+  "flint.java.security.spec.keyspec": {
+    "incremental_linked_bytes": 388,
+    "template_instances": 0
+  },
+  "flint.java.security.spec.mgf1parameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.mgf1parameterspec.d",
+    "incremental_linked_bytes": 10790,
+    "template_instances": 59
+  },
+  "flint.java.security.spec.namedparameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.namedparameterspec.d",
+    "incremental_linked_bytes": 10482,
+    "template_instances": 35
+  },
+  "flint.java.security.spec.pkcs8encodedkeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.pkcs8encodedkeyspec.d",
+    "incremental_linked_bytes": 837,
+    "template_instances": 3
+  },
+  "flint.java.security.spec.pssparameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.pssparameterspec.d",
+    "incremental_linked_bytes": 13149,
+    "template_instances": 126
+  },
+  "flint.java.security.spec.rsakeygenparameterspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.rsakeygenparameterspec.d",
+    "incremental_linked_bytes": 10614,
+    "template_instances": 4
+  },
+  "flint.java.security.spec.rsamultiprimeprivatecrtkeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.rsamultiprimeprivatecrtkeyspec.d",
+    "incremental_linked_bytes": 1655,
+    "template_instances": 53
+  },
+  "flint.java.security.spec.rsaotherprimeinfo": {
+    "incremental_linked_bytes": 10526,
+    "template_instances": 38
+  },
+  "flint.java.security.spec.rsaprivatecrtkeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.rsaprivatecrtkeyspec.d",
+    "incremental_linked_bytes": 977,
+    "template_instances": 4
+  },
+  "flint.java.security.spec.rsaprivatekeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.rsaprivatekeyspec.d",
+    "incremental_linked_bytes": 10694,
+    "template_instances": 4
+  },
+  "flint.java.security.spec.rsapublickeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.rsapublickeyspec.d",
+    "incremental_linked_bytes": 10694,
+    "template_instances": 4
+  },
+  "flint.java.security.spec.x509encodedkeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.x509encodedkeyspec.d",
+    "incremental_linked_bytes": 819,
+    "template_instances": 3
+  },
+  "flint.java.security.spec.xecprivatekeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.xecprivatekeyspec.d",
+    "incremental_linked_bytes": 10790,
+    "template_instances": 66
+  },
+  "flint.java.security.spec.xecpublickeyspec": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.xecpublickeyspec.d",
+    "incremental_linked_bytes": 10623,
+    "template_instances": 37
+  },
+  "flint.java.security.timestamp": {
+    "incremental_linked_bytes": 10632,
+    "template_instances": 206
+  },
+  "flint.java.security.unrecoverableentryexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.unrecoverableentryexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.unrecoverablekeyexception": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.unrecoverablekeyexception.d",
+    "incremental_linked_bytes": 687,
+    "template_instances": 3
+  },
+  "flint.java.security.unresolvedpermission": {
+    "control": "framework/java-security/closure/generated/controls/flint.java.security.unresolvedpermission.d",
+    "incremental_linked_bytes": 1475,
+    "template_instances": 77
   }
 }

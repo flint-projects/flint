@@ -34,7 +34,7 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SecureRandomSpi sha256:0e11f8f5812ad823a35aca953b2aa13dddc86b36fd58c4efcbad117fc3b0a7bf
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SecureRandomSpi sha256:a5fe9b7f5f3bcb0c96af77433b4e8de7b0b64f0c3a8c145410cf42c018f1066e
 /// This class defines the Service Provider Interface (SPI) for the `SecureRandom` class. All the abstract methods in
 /// this class must be implemented by each service provider who wishes to supply the implementation of a
 /// cryptographically strong pseudo-random number generator.
@@ -91,12 +91,27 @@ abstract class SecureRandomSpi
         return null;
     }
 
-    /// Returns a Human-readable string representation of this `SecureRandom`.
-    override string toString()
-    {
-        // port:body java.security.SecureRandomSpi#toString()
-        assert(0, "port:body java.security.SecureRandomSpi#toString()");
-        // port:end-body
-    }
+    // port:pending java.security.SecureRandomSpi#toString(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.SecureRandomSpi#engineGetParameters()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, SecureRandomSpi)];
+    storage[] = __traits(initSymbol, SecureRandomSpi)[];
+    auto self = cast(SecureRandomSpi) storage.ptr; // no constructor: the body never reads it
+    assert(self.SecureRandomSpi.engineGetParameters() is null);
+}
+
+@("port:oracle java.security.SecureRandomSpi#engineReseed(SecureRandomParameters)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, SecureRandomSpi)];
+    storage[] = __traits(initSymbol, SecureRandomSpi)[];
+    auto self = cast(SecureRandomSpi) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.SecureRandomSpi.engineReseed(
+            cast(SecureRandomParameters) null))) is typeid(UnsupportedOperationException));
 }
 // port:end

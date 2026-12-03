@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.DigestOutputStream",
+"bodies":{
+"java.security.DigestOutputStream#<init>(OutputStream,MessageDigest)":{"source":"f7193137775ee78018a18c9ea4e9bc3c9623729a6209e3cb27d83ffd2fdef709","cases":[
+{"args":["null","null"]}
+]}
+}
+}

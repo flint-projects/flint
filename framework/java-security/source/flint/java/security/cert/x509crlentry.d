@@ -39,7 +39,7 @@ import flint.java.util.list : List;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.X509CRLEntry sha256:91242f30b7b76ee2ae252e38cd5a201cd6722b4b1e029e74da07446956346b58
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.X509CRLEntry sha256:2b24d8c8dd34aa6bdf4282fcba69bd3935cf1f5cd612cdbae63bf889f387d1e0
 /// Abstract class for a revoked certificate in a CRL (Certificate Revocation List). The ASN.1 definition for
 /// revokedCertificates is: revokedCertificates SEQUENCE OF SEQUENCE { userCertificate CertificateSerialNumber,
 /// revocationDate ChoiceOfTime, crlEntryExtensions Extensions OPTIONAL -- if present, must be v2 } OPTIONAL
@@ -48,18 +48,6 @@ import flint.java.util.list : List;
 /// value -- of the type registered for use with -- the extnId object identifier value }
 abstract class X509CRLEntry : X509Extension
 {
-    mixin JavaObject;
-
-    /// Compares this CRL entry for equality with the given object. If the `other` object is an `instanceof`
-    /// `X509CRLEntry`, then its encoded form (the inner SEQUENCE) is retrieved and compared with the encoded form of
-    /// this CRL entry.
-    bool equals(Object other)
-    {
-        // port:body java.security.cert.X509CRLEntry#equals(Object)
-        assert(0, "port:body java.security.cert.X509CRLEntry#equals(Object)");
-        // port:end-body
-    }
-
     /// Returns a hashcode value for this CRL entry from its encoded form.
     int hashCode()
     {
@@ -92,6 +80,8 @@ abstract class X509CRLEntry : X509Extension
 
     /// Returns a string representation of this CRL entry.
     override abstract string toString();
+
+    // port:pending java.security.cert.X509CRLEntry#equals(Object): the body is not written yet (--strip-pending)
 
     // port:pending java.security.cert.X509CRLEntry#getCertificateIssuer(): type javax.security.auth.x500.X500Principal is not mapped to a D symbol
 

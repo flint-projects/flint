@@ -1,0 +1,8 @@
+{
+  "source": "closure/generated/flint.java.security.spec.edecprivatekeyspec.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.spec.keyspec"
+  ],
+  "data": []
+}

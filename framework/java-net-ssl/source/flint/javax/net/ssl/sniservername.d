@@ -34,7 +34,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIServerName sha256:c602cc9f2f99fad6baa89aeca3107525864819e910ed71059d02189e0002962d
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIServerName sha256:68eb2705164b487449ed8cb1cab361ac7c2308e7cb8c64307ed33f9767ed8ca8
 /// Instances of this class represent a server name in a Server Name Indication (SNI) extension. <P> The SNI extension
 /// is a feature that extends the SSL/TLS/DTLS protocols to indicate what server name the client is attempting to
 /// connect to during handshaking. See section 3, "Server Name Indication", of <A
@@ -42,8 +42,6 @@ import flint.java.lang.javaobject : JavaObject;
 /// Subclasses should not provide methods that can change the state of an instance once it has been created.
 abstract class SNIServerName
 {
-    mixin JavaObject;
-
     private int type;
     private byte[] encoded;
 
@@ -77,44 +75,12 @@ abstract class SNIServerName
         return encoded.dup;
     }
 
-    /// Indicates whether some other object is "equal to" this server name.
-    bool equals(Object other)
-    {
-        // port:body javax.net.ssl.SNIServerName#equals(Object)
-        assert(0, "port:body javax.net.ssl.SNIServerName#equals(Object)");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SNIServerName#equals(Object): the body is not written yet (--strip-pending)
 
-    /// Returns a hash code value for this server name. <P> The hash code value is generated using the name type and
-    /// encoded value of this server name.
-    int hashCode()
-    {
-        // port:body javax.net.ssl.SNIServerName#hashCode()
-        assert(0, "port:body javax.net.ssl.SNIServerName#hashCode()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SNIServerName#hashCode(): the body is not written yet (--strip-pending)
 
-    /// Returns a string representation of this server name, including the server name type and the encoded server name
-    /// value in this `SNIServerName` object. <P> The exact details of the representation are unspecified and subject to
-    /// change, but the following may be regarded as typical: "type=`<name type>`, value=`<name value>`" <P> In this
-    /// class, the format of "`<name type>`" is "[LITERAL] (INTEGER)", where the optional "LITERAL" is the literal name,
-    /// and INTEGER is the integer value of the name type. The format of "`<name value>`" is "XX:...:XX", where "XX" is
-    /// the hexadecimal digit representation of a byte value. For example, a returned value of a pseudo server name may
-    /// look like: "type=(31), value=77:77:77:2E:65:78:61:6D:70:6C:65:2E:63:6E" or "type=host_name (0),
-    /// value=77:77:77:2E:65:78:61:6D:70:6C:65:2E:63:6E" <P> Please NOTE that the exact details of the representation
-    /// are unspecified and subject to change, and subclasses may override the method with their own formats.
-    override string toString()
-    {
-        // port:body javax.net.ssl.SNIServerName#toString()
-        assert(0, "port:body javax.net.ssl.SNIServerName#toString()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SNIServerName#toHexString(byte[]): the body is not written yet (--strip-pending)
 
-    private static string toHexString(byte[] bytes)
-    {
-        // port:body javax.net.ssl.SNIServerName#toHexString(byte[])
-        assert(0, "port:body javax.net.ssl.SNIServerName#toHexString(byte[])");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SNIServerName#toString(): the body is not written yet (--strip-pending)
 }
 // port:end

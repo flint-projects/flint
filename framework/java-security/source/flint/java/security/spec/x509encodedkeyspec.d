@@ -33,7 +33,7 @@ import flint.java.security.spec.encodedkeyspec : EncodedKeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.X509EncodedKeySpec sha256:8c15d1ea130b4c87df80f86669990441ec7601a980574f4d4068d86f1517ddf9
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.X509EncodedKeySpec sha256:c9dd651cee09cca47d7236c5af0b843acc15fe11c8c77dc336fd6141940f00ac
 /// This class represents the ASN.1 encoding of a public key, encoded according to the ASN.1 type
 /// `SubjectPublicKeyInfo`. The `SubjectPublicKeyInfo` syntax is defined in the X.509 standard as follows:
 /// SubjectPublicKeyInfo ::= SEQUENCE { algorithm AlgorithmIdentifier, subjectPublicKey BIT STRING }
@@ -66,5 +66,14 @@ class X509EncodedKeySpec : EncodedKeySpec
         // port:translated java.security.spec.X509EncodedKeySpec#getFormat(): B1 B2
         return "X.509";
     }
+}
+
+@("port:oracle java.security.spec.X509EncodedKeySpec#getFormat()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, X509EncodedKeySpec)];
+    storage[] = __traits(initSymbol, X509EncodedKeySpec)[];
+    auto self = cast(X509EncodedKeySpec) storage.ptr; // no constructor: the body never reads it
+    assert(self.X509EncodedKeySpec.getFormat() == "X.509");
 }
 // port:end

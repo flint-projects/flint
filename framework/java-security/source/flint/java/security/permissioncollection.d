@@ -34,7 +34,7 @@ import flint.java.security.permission : Permission;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.PermissionCollection sha256:a2b7cc14e91499a6225979e3ff214a2523e86eddebfdbcc271829684cec908bf
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.PermissionCollection sha256:1e49f6795f2bc44bf1c9bf44793ccc930a1445bf072682cb6cab40fac2fb0770
 /// Abstract class representing a collection of Permission objects. With a `PermissionCollection`, you can: <UL> <LI>
 /// add a permission to the collection using the `add` method. <LI> check to see if a particular permission is implied
 /// in the collection, using the `implies` method. <LI> enumerate all the permissions, using the `elements` method.
@@ -91,18 +91,8 @@ abstract class PermissionCollection
         return this.readOnly;
     }
 
-    /// Returns a string describing this `PermissionCollection` object, providing information about all the permissions
-    /// it contains. The format is: super.toString() ( // enumerate all the Permission // objects and call toString() on
-    /// them, // one per line.. ) `super.toString` is a call to the `toString` method of this object's superclass, which
-    /// is `Object`. The result is this collection's type name followed by this object's hashcode, thus enabling clients
-    /// to differentiate different `PermissionCollection` objects, even if they contain the same permissions.
-    override string toString()
-    {
-        // port:body java.security.PermissionCollection#toString()
-        assert(0, "port:body java.security.PermissionCollection#toString()");
-        // port:end-body
-    }
-
     // port:pending java.security.PermissionCollection#elementsAsStream(): type java.util.stream.Stream is not mapped to a D symbol
+
+    // port:pending java.security.PermissionCollection#toString(): the body is not written yet (--strip-pending)
 }
 // port:end

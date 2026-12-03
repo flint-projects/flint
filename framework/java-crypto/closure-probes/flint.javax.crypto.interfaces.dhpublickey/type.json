@@ -1,0 +1,10 @@
+{
+  "source": "closure/generated/flint.javax.crypto.interfaces.dhpublickey.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.key",
+    "flint.java.security.publickey",
+    "flint.javax.crypto.interfaces.dhkey"
+  ],
+  "data": []
+}

@@ -35,7 +35,7 @@ import flint.java.io.outputstream : OutputStream;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestOutputStream sha256:9650d4e7763b3cf770561e0e57bf66616e77e20a4c9563c5ffa2f0e4873949a8
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestOutputStream sha256:3a8757884930489777f19e9c6db2998e760bf695f4632232d495b9432fc2d573
 /// A transparent stream that updates the associated message digest using the bits going through the stream. To complete
 /// the message digest computation, call one of the `digest` methods on the associated message digest after your calls
 /// to one of this digest output stream's `write` methods. It is possible to turn this stream on or off (see `on`). When
@@ -67,28 +67,6 @@ class DigestOutputStream : FilterOutputStream
         this.digest = digest;
     }
 
-    /// Updates the message digest (if the digest function is on) using the specified byte, and in any case writes the
-    /// byte to the output stream. That is, if the digest function is on (see `on`), this method calls `update` on the
-    /// message digest associated with this stream, passing it the byte `b`. This method then writes the byte to the
-    /// output stream, blocking until the byte is actually written.
-    override void write(int b)
-    {
-        // port:body java.security.DigestOutputStream#write(int)
-        assert(0, "port:body java.security.DigestOutputStream#write(int)");
-        // port:end-body
-    }
-
-    /// Updates the message digest (if the digest function is on) using the specified subarray, and in any case writes
-    /// the subarray to the output stream. That is, if the digest function is on (see `on`), this method calls `update`
-    /// on the message digest associated with this stream, passing it the subarray specifications. This method then
-    /// writes the subarray bytes to the output stream, blocking until the bytes are actually written.
-    override void write(scope const(ubyte)[] b, int off, int len)
-    {
-        // port:body java.security.DigestOutputStream#write(byte[],int,int)
-        assert(0, "port:body java.security.DigestOutputStream#write(byte[],int,int)");
-        // port:end-body
-    }
-
     /// Turns the digest function on or off. The default is on. When it is on, a call to one of the `write` methods
     /// results in an update on the message digest. But when it is off, the message digest is not updated.
     void on(bool on)
@@ -96,12 +74,16 @@ class DigestOutputStream : FilterOutputStream
         this.on_ = on;
     }
 
-    /// Prints a string representation of this digest output stream and its associated message digest object.
-    override string toString()
-    {
-        // port:body java.security.DigestOutputStream#toString()
-        assert(0, "port:body java.security.DigestOutputStream#toString()");
-        // port:end-body
-    }
+    // port:pending java.security.DigestOutputStream#toString(): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.DigestOutputStream#write(byte[],int,int): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.DigestOutputStream#write(int): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.DigestOutputStream#<init>(OutputStream,MessageDigest)")
+unittest
+{
+    new DigestOutputStream(cast(OutputStream) null, cast(MessageDigest) null);
 }
 // port:end

@@ -38,7 +38,7 @@ import flint.java.util.collection : Collection;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLParameters sha256:5636bd4e8cbab2b9b3af09ca028a2c2b10b410216063317088e20ea283664942
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLParameters sha256:4b81894929af015c5de8d96204889f5e2cef8a5b700cc4a360aa95ad937af2bb
 /// Encapsulates parameters for an SSL/TLS/DTLS connection. The parameters are the list of ciphersuites to be accepted
 /// in an SSL/TLS/DTLS handshake, the list of protocols to be allowed, the endpoint identification algorithm during
 /// SSL/TLS/DTLS handshaking, the Server Name Indication (SNI), the maximum network packet size, the algorithm
@@ -69,85 +69,7 @@ class SSLParameters
     private string[] signatureSchemes = null;
     private string[] namedGroups = null;
 
-    /// Constructs SSLParameters. The values of cipherSuites, protocols, cryptographic algorithm constraints, endpoint
-    /// identification algorithm, signature schemes, server names and server name matchers are set to `null`;
-    /// useCipherSuitesOrder, wantClientAuth and needClientAuth are set to `false`; enableRetransmissions is set to
-    /// `true`; maximum network packet size is set to `0`.
-    this()
-    {
-        // port:body javax.net.ssl.SSLParameters#<init>()
-        assert(0, "port:body javax.net.ssl.SSLParameters#<init>()");
-        // port:end-body
-    }
-
-    /// Constructs SSLParameters from the specified array of ciphersuites. Calling this constructor is equivalent to
-    /// calling the no-args constructor followed by `setCipherSuites(cipherSuites);`. Note that the standard list of
-    /// cipher suite names may be found in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#jsse-cipher-suite-names"> JSSE Cipher Suite Names</a> section
-    /// of the Java Security Standard Algorithm Names Specification. Providers may support cipher suite names not found
-    /// in this list.
-    this(string[] cipherSuites)
-    {
-        // port:body javax.net.ssl.SSLParameters#<init>(String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#<init>(String[])");
-        // port:end-body
-    }
-
-    /// Constructs SSLParameters from the specified array of ciphersuites and protocols. Calling this constructor is
-    /// equivalent to calling the no-args constructor followed by `setCipherSuites(cipherSuites);
-    /// setProtocols(protocols);`. Note that the standard list of cipher suite names may be found in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#jsse-cipher-suite-names"> JSSE Cipher Suite Names</a> section
-    /// of the Java Security Standard Algorithm Names Specification. Providers may support cipher suite names not found
-    /// in this list.
-    this(string[] cipherSuites, string[] protocols)
-    {
-        // port:body javax.net.ssl.SSLParameters#<init>(String[],String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#<init>(String[],String[])");
-        // port:end-body
-    }
-
-    private static string[] clone(string[] s)
-    {
-        // port:body javax.net.ssl.SSLParameters#clone(String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#clone(String[])");
-        // port:end-body
-    }
-
-    /// Returns a copy of the array of ciphersuites or null if none have been set. <P> The returned array includes
-    /// cipher suites from the list of standard cipher suite names in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#jsse-cipher-suite-names"> JSSE Cipher Suite Names</a> section
-    /// of the Java Security Standard Algorithm Names Specification, and may also include other cipher suites that the
-    /// provider supports.
-    string[] getCipherSuites()
-    {
-        // port:body javax.net.ssl.SSLParameters#getCipherSuites()
-        assert(0, "port:body javax.net.ssl.SSLParameters#getCipherSuites()");
-        // port:end-body
-    }
-
-    /// Sets the array of ciphersuites.
-    void setCipherSuites(string[] cipherSuites)
-    {
-        // port:body javax.net.ssl.SSLParameters#setCipherSuites(String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#setCipherSuites(String[])");
-        // port:end-body
-    }
-
-    /// Returns a copy of the array of protocols or null if none have been set.
-    string[] getProtocols()
-    {
-        // port:body javax.net.ssl.SSLParameters#getProtocols()
-        assert(0, "port:body javax.net.ssl.SSLParameters#getProtocols()");
-        // port:end-body
-    }
-
-    /// Sets the array of protocols.
-    void setProtocols(string[] protocols)
-    {
-        // port:body javax.net.ssl.SSLParameters#setProtocols(String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#setProtocols(String[])");
-        // port:end-body
-    }
+    @disable this();
 
     /// Returns whether client authentication should be requested.
     bool getWantClientAuth() const pure nothrow @nogc
@@ -206,16 +128,6 @@ class SSLParameters
         this.identificationAlgorithm = algorithm;
     }
 
-    /// Sets the desired `SNIServerName`s of the Server Name Indication (SNI) parameter. <P> This method is only useful
-    /// to `SSLSocket`s or `SSLEngine`s operating in client mode. <P> Note that the `serverNames` list is cloned to
-    /// protect against subsequent modification.
-    final void setServerNames(List!(SNIServerName) serverNames)
-    {
-        // port:body javax.net.ssl.SSLParameters#setServerNames(List)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setServerNames(List)");
-        // port:end-body
-    }
-
     /// Returns a `List` containing all `SNIServerName`s of the Server Name Indication (SNI) parameter, or null if none
     /// has been set. <P> This method is only useful to `SSLSocket`s or `SSLEngine`s operating in client mode. <P> For
     /// SSL/TLS/DTLS connections, the underlying SSL/TLS/DTLS provider may specify a default value for a certain server
@@ -229,16 +141,6 @@ class SSLParameters
     final List!(SNIServerName) getServerNames() pure nothrow @nogc
     {
         return this.sniNames;
-    }
-
-    /// Sets the `SNIMatcher`s of the Server Name Indication (SNI) parameter. <P> This method is only useful to
-    /// `SSLSocket`s or `SSLEngine`s operating in server mode. <P> Note that the `matchers` collection is cloned to
-    /// protect against subsequent modification.
-    final void setSNIMatchers(Collection!(SNIMatcher) matchers)
-    {
-        // port:body javax.net.ssl.SSLParameters#setSNIMatchers(Collection)
-        assert(0, "port:body javax.net.ssl.SSLParameters#setSNIMatchers(Collection)");
-        // port:end-body
     }
 
     /// Returns a `Collection` containing all `SNIMatcher`s of the Server Name Indication (SNI) parameter, or null if
@@ -300,103 +202,34 @@ class SSLParameters
         return applicationProtocols.dup;
     }
 
-    /// Sets the prioritized array of application-layer protocol names that can be negotiated over the SSL/TLS/DTLS
-    /// protocols. If application-layer protocols are supported by the underlying SSL/TLS implementation, this method
-    /// configures which values can be negotiated by protocols such as <a href="http://www.ietf.org/rfc/rfc7301.txt">
-    /// RFC 7301 </a>, the Application Layer Protocol Negotiation (ALPN). If this end of the connection is expected to
-    /// offer application protocol values, all protocols configured by this method will be sent to the peer. If this end
-    /// of the connection is expected to select the application protocol value, the `protocols` configured by this
-    /// method are compared with those sent by the peer. The first matched value becomes the negotiated value. If none
-    /// of the `protocols` were actually requested by the peer, the underlying protocol will determine what action to
-    /// take. (For example, ALPN will send a `"no_application_protocol"` alert and terminate the connection.) The
-    /// `String` values must be presented using the network byte representation expected by the peer. For example, if an
-    /// ALPN `String` should be exchanged using `UTF-8`, the `String` should be converted to its `byte[]` representation
-    /// and stored as a byte-oriented `String` before calling this method. <blockquote> // MEETEI MAYEK LETTERS HUK UN I
-    /// (Unicode 0xabcd->0xabcf): 2 bytes byte[] bytes = "\u005cuabcd\u005cuabce\u005cuabcf"
-    /// .getBytes(StandardCharsets.UTF_8); String HUK_UN_I = new String(bytes, StandardCharsets.ISO_8859_1); //
-    /// 0x00-0xFF: 1 byte String rfc7301Grease8A = "\u005cu008A\u005cu008A"; SSLParameters p =
-    /// sslSocket.getSSLParameters(); p.setApplicationProtocols(new String[] { "h2", "http/1.1", rfc7301Grease8A,
-    /// HUK_UN_I}); sslSocket.setSSLParameters(p); </blockquote>
-    void setApplicationProtocols(string[] protocols)
-    {
-        // port:body javax.net.ssl.SSLParameters#setApplicationProtocols(String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#setApplicationProtocols(String[])");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLParameters#<init>(): the body is not written yet (--strip-pending)
 
-    /// Returns a prioritized array of signature scheme names that can be used over the SSL/TLS/DTLS protocols. Note
-    /// that the standard list of signature scheme names are defined in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#signature-schemes"> Signature Schemes</a> section of the Java
-    /// Security Standard Algorithm Names Specification. Providers may support signature schemes not defined in this
-    /// list or may not use the recommended name for a certain signature scheme. The set of signature schemes that will
-    /// be used over the SSL/TLS/DTLS connections is determined by the returned array of this method and the underlying
-    /// provider-specific default signature schemes. If the returned array is `null`, then the underlying
-    /// provider-specific default signature schemes will be used over the SSL/TLS/DTLS connections. If the returned
-    /// array is empty (zero-length), then the signature scheme negotiation mechanism is turned off for SSL/TLS/DTLS
-    /// protocols, and the connections may not be able to be established if the negotiation mechanism is required by a
-    /// certain SSL/TLS/DTLS protocol. This parameter will override the underlying provider-specific default signature
-    /// schemes. If the returned array is not `null` or empty (zero-length), then the signature schemes in the returned
-    /// array will be used over the SSL/TLS/DTLS connections. This parameter will override the underlying
-    /// provider-specific default signature schemes. This method returns the most recent value passed to
-    /// `setSignatureSchemes` if that method has been called and otherwise returns the default signature schemes for
-    /// connection populated objects, or `null` for pre-populated objects.
-    string[] getSignatureSchemes()
-    {
-        // port:body javax.net.ssl.SSLParameters#getSignatureSchemes()
-        assert(0, "port:body javax.net.ssl.SSLParameters#getSignatureSchemes()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLParameters#<init>(String[]): the body is not written yet (--strip-pending)
 
-    /// Sets the prioritized array of signature scheme names that can be used over the SSL/TLS/DTLS protocols. Note that
-    /// the standard list of signature scheme names are defined in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#signature-schemes"> Signature Schemes</a> section of the Java
-    /// Security Standard Algorithm Names Specification. Providers may support signature schemes not defined in this
-    /// list or may not use the recommended name for a certain signature scheme. The set of signature schemes that will
-    /// be used over the SSL/TLS/DTLS connections is determined by the input parameter `signatureSchemes` array and the
-    /// underlying provider-specific default signature schemes. See `getSignatureSchemes` for specific details on how
-    /// the parameters are used in SSL/TLS/DTLS connections.
-    void setSignatureSchemes(string[] signatureSchemes)
-    {
-        // port:body javax.net.ssl.SSLParameters#setSignatureSchemes(String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#setSignatureSchemes(String[])");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLParameters#<init>(String[],String[]): the body is not written yet (--strip-pending)
 
-    /// Returns a prioritized array of key exchange named groups names that can be used over the SSL/TLS/DTLS protocols.
-    /// Note that the standard list of key exchange named groups are defined in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#named-groups"> Named Groups</a> section of the Java Security
-    /// Standard Algorithm Names Specification. Providers may support named groups not defined in this list or may not
-    /// use the recommended name for a certain named group. The set of named groups that will be used over the
-    /// SSL/TLS/DTLS connections is determined by the returned array of this method and the underlying provider-specific
-    /// default named groups. If the returned array is `null`, then the underlying provider-specific default named
-    /// groups will be used over the SSL/TLS/DTLS connections. If the returned array is empty (zero-length), then the
-    /// named group negotiation mechanism is turned off for SSL/TLS/DTLS protocols, and the connections may not be able
-    /// to be established if the negotiation mechanism is required by a certain SSL/TLS/DTLS protocol. This parameter
-    /// will override the underlying provider-specific default name groups. If the returned array is not `null` or empty
-    /// (zero-length), then the named groups in the returned array will be used over the SSL/TLS/DTLS connections. This
-    /// parameter will override the underlying provider-specific default named groups. This method returns the most
-    /// recent value passed to `setNamedGroups` if that method has been called and otherwise returns the default named
-    /// groups for connection populated objects, or `null` for pre-populated objects.
-    string[] getNamedGroups()
-    {
-        // port:body javax.net.ssl.SSLParameters#getNamedGroups()
-        assert(0, "port:body javax.net.ssl.SSLParameters#getNamedGroups()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLParameters#clone(String[]): the body is not written yet (--strip-pending)
 
-    /// Sets the prioritized array of key exchange named groups names that can be used over the SSL/TLS/DTLS protocols.
-    /// Note that the standard list of key exchange named groups are defined in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#named-groups"> Named Groups</a> section of the Java Security
-    /// Standard Algorithm Names Specification. Providers may support named groups not defined in this list or may not
-    /// use the recommended name for a certain named group. The set of named groups that will be used over the
-    /// SSL/TLS/DTLS connections is determined by the input parameter `namedGroups` array and the underlying
-    /// provider-specific default named groups. See `getNamedGroups` for specific details on how the parameters are used
-    /// in SSL/TLS/DTLS connections.
-    void setNamedGroups(string[] namedGroups)
-    {
-        // port:body javax.net.ssl.SSLParameters#setNamedGroups(String[])
-        assert(0, "port:body javax.net.ssl.SSLParameters#setNamedGroups(String[])");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLParameters#getCipherSuites(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#getNamedGroups(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#getProtocols(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#getSignatureSchemes(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#setApplicationProtocols(String[]): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#setCipherSuites(String[]): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#setNamedGroups(String[]): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#setProtocols(String[]): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#setSNIMatchers(Collection): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#setServerNames(List): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLParameters#setSignatureSchemes(String[]): the body is not written yet (--strip-pending)
 }
 // port:end

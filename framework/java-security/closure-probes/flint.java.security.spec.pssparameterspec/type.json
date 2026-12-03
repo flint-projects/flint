@@ -1,0 +1,9 @@
+{
+  "source": "closure/generated/flint.java.security.spec.pssparameterspec.d",
+  "leaves": [
+    "flint.java.internal.integers",
+    "flint.java.lang",
+    "flint.java.security.spec.algorithmparameterspec"
+  ],
+  "data": []
+}

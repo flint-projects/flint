@@ -35,13 +35,11 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.ECPoint sha256:246cb2e848ce787f7fdefe6c01576956d56c4674773577ec0b4c64955198e813
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.ECPoint sha256:67bdaf83824036e496535a4538df63104d97c0672bb2cd358917e91479a593bd
 /// This immutable class represents a point on an elliptic curve (EC) in affine coordinates. Other coordinate systems
 /// can extend this class to represent this point in other coordinates.
 class ECPoint
 {
-    mixin JavaObject;
-
     private BigInteger x;
     private BigInteger y;
 
@@ -75,22 +73,19 @@ class ECPoint
         return this.y;
     }
 
-    /// Compares this elliptic curve point for equality with the specified object.
-    bool equals(Object other)
-    {
-        // port:body java.security.spec.ECPoint#equals(Object)
-        assert(0, "port:body java.security.spec.ECPoint#equals(Object)");
-        // port:end-body
-    }
-
-    /// Returns a hash code value for this elliptic curve point.
-    int hashCode()
-    {
-        // port:body java.security.spec.ECPoint#hashCode()
-        assert(0, "port:body java.security.spec.ECPoint#hashCode()");
-        // port:end-body
-    }
-
     // port:pending java.security.spec.ECPoint#POINT_INFINITY: a constant whose initializer is not a literal
+
+    // port:pending java.security.spec.ECPoint#equals(Object): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.spec.ECPoint#hashCode(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.spec.ECPoint#<init>(BigInteger,BigInteger)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new ECPoint(cast(BigInteger) null,
+            cast(BigInteger) null))) is typeid(NullPointerException));
 }
 // port:end

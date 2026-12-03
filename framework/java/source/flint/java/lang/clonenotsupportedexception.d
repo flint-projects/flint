@@ -31,7 +31,7 @@ module flint.java.lang.clonenotsupportedexception;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.lang.CloneNotSupportedException sha256:d66d05b6f1aa0a135d794c32a790058754ee740df397d0e86540c8447da927a9
+// port:generated port-skeleton/1 openjdk@21.0.13 java.lang.CloneNotSupportedException sha256:1648038eddfef34353882bf66ba941c4391b0bbbf98b646dee59ff69dc209301
 /// Thrown to indicate that the `clone` method in class `Object` has been called to clone an object, but that the
 /// object's class does not implement the `Cloneable` interface. Applications that override the `clone` method can also
 /// throw this exception to indicate that an object could not or should not be cloned.
@@ -50,5 +50,11 @@ class CloneNotSupportedException : Exception
     {
         super(s, file, line);
     }
+}
+
+@("port:oracle java.lang.CloneNotSupportedException#<init>()")
+unittest
+{
+    new CloneNotSupportedException();
 }
 // port:end

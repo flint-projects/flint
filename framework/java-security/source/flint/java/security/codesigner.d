@@ -36,12 +36,10 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.CodeSigner sha256:cc623c28e66537946c3dec8a307f96377a7bf532951d9d807165e015a83619b6
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.CodeSigner sha256:a2c445169babcd28ae1591806d0a47ba33a6bcb2607805140e6be30e56c3781f
 /// This class encapsulates information about a code signer. It is immutable.
 final class CodeSigner
 {
-    mixin JavaObject;
-
     private CertPath signerCertPath;
     private Timestamp timestamp;
     private int myhash = -1;
@@ -70,32 +68,21 @@ final class CodeSigner
         return this.timestamp;
     }
 
-    /// Returns the hash code value for this code signer. The hash code is generated using the signer's certificate path
-    /// and the timestamp, if present.
-    int hashCode()
-    {
-        // port:body java.security.CodeSigner#hashCode()
-        assert(0, "port:body java.security.CodeSigner#hashCode()");
-        // port:end-body
-    }
+    // port:pending java.security.CodeSigner#equals(Object): the body is not written yet (--strip-pending)
 
-    /// Tests for equality between the specified object and this code signer. Two code signers are considered equal if
-    /// their signer certificate paths are equal and if their timestamps are equal, if present in both.
-    bool equals(Object other)
-    {
-        // port:body java.security.CodeSigner#equals(Object)
-        assert(0, "port:body java.security.CodeSigner#equals(Object)");
-        // port:end-body
-    }
-
-    /// Returns a string describing this code signer.
-    override string toString()
-    {
-        // port:body java.security.CodeSigner#toString()
-        assert(0, "port:body java.security.CodeSigner#toString()");
-        // port:end-body
-    }
+    // port:pending java.security.CodeSigner#hashCode(): the body is not written yet (--strip-pending)
 
     // port:pending java.security.CodeSigner#readObject(ObjectInputStream): type java.io.ObjectInputStream is excluded (jvm-platform)
+
+    // port:pending java.security.CodeSigner#toString(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.CodeSigner#<init>(CertPath,Timestamp)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new CodeSigner(cast(CertPath) null,
+            cast(Timestamp) null))) is typeid(NullPointerException));
 }
 // port:end

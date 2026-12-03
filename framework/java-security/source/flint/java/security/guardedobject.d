@@ -34,7 +34,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.GuardedObject sha256:958e62617e0da4e8e34fccf29b5787eaa8930526ec7c280146233e462582ff5e
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.GuardedObject sha256:138452b13d85bb7f8e1508dce1f7990cdd37365cc25efe98caaf76cb463a0362
 /// A GuardedObject is an object that is used to protect access to another object. A GuardedObject encapsulates a target
 /// object and a Guard object, such that access to the target object is possible only if the Guard object allows it.
 /// Once an object is encapsulated by a GuardedObject, access to that object is controlled by the `getObject` method,
@@ -53,13 +53,7 @@ class GuardedObject
         this.object = object;
     }
 
-    /// Retrieves the guarded object, or throws an exception if access to the guarded object is denied by the guard.
-    Any getObject()
-    {
-        // port:body java.security.GuardedObject#getObject()
-        assert(0, "port:body java.security.GuardedObject#getObject()");
-        // port:end-body
-    }
+    // port:pending java.security.GuardedObject#getObject(): the body is not written yet (--strip-pending)
 
     // port:pending java.security.GuardedObject#writeObject(java.io.ObjectOutputStream): type java.io.ObjectOutputStream is excluded (jvm-platform)
 }

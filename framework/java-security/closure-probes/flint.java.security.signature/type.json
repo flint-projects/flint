@@ -1,0 +1,8 @@
+{
+  "source": "closure/generated/flint.java.security.signature.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.signaturespi"
+  ],
+  "data": []
+}

@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.spec.XECPublicKeySpec",
+"bodies":{
+"java.security.spec.XECPublicKeySpec#<init>(AlgorithmParameterSpec,BigInteger)":{"source":"f3ae44d4730263731f78189f886b3cd449ba0f0f26a960c461ee77921f6740cf","cases":[
+{"args":["null","null"],"throws":"java.lang.NullPointerException"}
+]}
+}
+}

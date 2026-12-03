@@ -1,0 +1,8 @@
+{
+  "source": "closure/generated/flint.java.security.cert.x509crlentry.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.cert.x509extension"
+  ],
+  "data": []
+}

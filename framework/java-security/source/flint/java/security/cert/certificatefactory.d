@@ -38,10 +38,13 @@ import flint.java.io.inputstream : InputStream;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.list : List;
 import flint.java.util.collection : Collection;
+import flint.java.security.cert.certificateexception : CertificateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:a22835bdcb495841014a04637fdb4f32c03ccabc10a88b60fbf4ae3213e80084
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:e3fd982f3fa6d51bf1425fd9eb136aa6f879b1a7ed1b5bb13edebff29a192ea6
 /// This class defines the functionality of a certificate factory, which is used to generate certificate, certification
 /// path (`CertPath`) and certificate revocation list (CRL) objects from their encodings. For encodings consisting of
 /// multiple certificates, use `generateCertificates` when you want to parse a collection of possibly unrelated
@@ -174,116 +177,163 @@ class CertificateFactory
         return this.type;
     }
 
-    /// Generates a certificate object and initializes it with the data read from the input stream `inStream`. In order
-    /// to take advantage of the specialized certificate format supported by this certificate factory, the returned
-    /// certificate object can be typecast to the corresponding certificate class. For example, if this certificate
-    /// factory implements X.509 certificates, the returned certificate object can be typecast to the `X509Certificate`
-    /// class. In the case of a certificate factory for X.509 certificates, the certificate provided in `inStream` must
-    /// be DER-encoded and may be supplied in binary or printable (Base64) encoding. If the certificate is provided in
-    /// Base64 encoding, it must be bounded at the beginning by -----BEGIN CERTIFICATE-----, and must be bounded at the
-    /// end by -----END CERTIFICATE-----. Note that if the given input stream does not support `mark` and `reset`, this
-    /// method will consume the entire input stream. Otherwise, each call to this method consumes one certificate and
-    /// the read position of the input stream is positioned to the next available byte after the inherent
-    /// end-of-certificate marker. If the data in the input stream does not contain an inherent end-of-certificate
-    /// marker (other than EOF) and there is trailing data after the certificate is parsed, a `CertificateException` is
-    /// thrown.
-    final Certificate generateCertificate(InputStream inStream)
-    {
-        // port:body java.security.cert.CertificateFactory#generateCertificate(InputStream)
-        assert(0, "port:body java.security.cert.CertificateFactory#generateCertificate(InputStream)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#generateCRL(InputStream): the body is not written yet (--strip-pending)
 
-    /// Returns an iteration of the `CertPath` encodings supported by this certificate factory, with the default
-    /// encoding first. See the CertPath Encodings section in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
-    /// Specification</a> for information about standard encoding names and their formats. Attempts to modify the
-    /// returned `Iterator` via its `remove` method result in an `UnsupportedOperationException`.
-    final Iterator!string getCertPathEncodings()
-    {
-        // port:body java.security.cert.CertificateFactory#getCertPathEncodings()
-        assert(0, "port:body java.security.cert.CertificateFactory#getCertPathEncodings()");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#generateCRLs(InputStream): the body is not written yet (--strip-pending)
 
-    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
-    /// assumed to be in the default encoding. The name of the default encoding is the first element of the `Iterator`
-    /// returned by the `getCertPathEncodings` method.
-    final CertPath generateCertPath(InputStream inStream)
-    {
-        // port:body java.security.cert.CertificateFactory#generateCertPath(InputStream)
-        assert(0, "port:body java.security.cert.CertificateFactory#generateCertPath(InputStream)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#generateCertPath(InputStream): the body is not written yet (--strip-pending)
 
-    /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
-    /// assumed to be in the specified encoding. See the CertPath Encodings section in the <a href=
-    /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
-    /// Specification</a> for information about standard encoding names and their formats.
-    final CertPath generateCertPath(InputStream inStream, string encoding)
-    {
-        // port:body java.security.cert.CertificateFactory#generateCertPath(InputStream,String)
-        assert(0, "port:body java.security.cert.CertificateFactory#generateCertPath(InputStream,String)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#generateCertPath(InputStream,String): the body is not written yet (--strip-pending)
 
-    /// Generates a `CertPath` object and initializes it with a `List` of `Certificate`s. The certificates supplied must
-    /// be of a type supported by the `CertificateFactory`. They will be copied out of the supplied `List` object.
-    final CertPath generateCertPath(List!(Certificate) certificates)
-    {
-        // port:body java.security.cert.CertificateFactory#generateCertPath(List)
-        assert(0, "port:body java.security.cert.CertificateFactory#generateCertPath(List)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#generateCertPath(List): the body is not written yet (--strip-pending)
 
-    /// Returns a (possibly empty) collection view of the certificates read from the given input stream `inStream`. In
-    /// order to take advantage of the specialized certificate format supported by this certificate factory, each
-    /// element in the returned collection view can be typecast to the corresponding certificate class. For example, if
-    /// this certificate factory implements X.509 certificates, the elements in the returned collection can be typecast
-    /// to the `X509Certificate` class. In the case of a certificate factory for X.509 certificates, `inStream` may
-    /// contain a sequence of DER-encoded certificates in the formats described for `generateCertificate`. In addition,
-    /// `inStream` may contain a PKCS#7 certificate chain. This is a PKCS#7 SignedData object, with the only significant
-    /// field being certificates. In particular, the signature and the contents are ignored. This format allows multiple
-    /// certificates to be downloaded at once. If no certificates are present, an empty collection is returned. Note
-    /// that if the given input stream does not support `mark` and `reset`, this method will consume the entire input
-    /// stream.
-    final Collection!(Certificate) generateCertificates(InputStream inStream)
-    {
-        // port:body java.security.cert.CertificateFactory#generateCertificates(InputStream)
-        assert(0, "port:body java.security.cert.CertificateFactory#generateCertificates(InputStream)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#generateCertificate(InputStream): the body is not written yet (--strip-pending)
 
-    /// Generates a certificate revocation list (CRL) object and initializes it with the data read from the input stream
-    /// `inStream`. In order to take advantage of the specialized CRL format supported by this certificate factory, the
-    /// returned CRL object can be typecast to the corresponding CRL class. For example, if this certificate factory
-    /// implements X.509 CRLs, the returned CRL object can be typecast to the `X509CRL` class. Note that if the given
-    /// input stream does not support `mark` and `reset`, this method will consume the entire input stream. Otherwise,
-    /// each call to this method consumes one CRL and the read position of the input stream is positioned to the next
-    /// available byte after the inherent end-of-CRL marker. If the data in the input stream does not contain an
-    /// inherent end-of-CRL marker (other than EOF) and there is trailing data after the CRL is parsed, a `CRLException`
-    /// is thrown.
-    final CRL generateCRL(InputStream inStream)
-    {
-        // port:body java.security.cert.CertificateFactory#generateCRL(InputStream)
-        assert(0, "port:body java.security.cert.CertificateFactory#generateCRL(InputStream)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#generateCertificates(InputStream): the body is not written yet (--strip-pending)
 
-    /// Returns a (possibly empty) collection view of the CRLs read from the given input stream `inStream`. In order to
-    /// take advantage of the specialized CRL format supported by this certificate factory, each element in the returned
-    /// collection view can be typecast to the corresponding CRL class. For example, if this certificate factory
-    /// implements X.509 CRLs, the elements in the returned collection can be typecast to the `X509CRL` class. In the
-    /// case of a certificate factory for X.509 CRLs, `inStream` may contain a sequence of DER-encoded CRLs. In
-    /// addition, `inStream` may contain a PKCS#7 CRL set. This is a PKCS#7 SignedData object, with the only significant
-    /// field being crls. In particular, the signature and the contents are ignored. This format allows multiple CRLs to
-    /// be downloaded at once. If no CRLs are present, an empty collection is returned. Note that if the given input
-    /// stream does not support `mark` and `reset`, this method will consume the entire input stream.
-    final Collection!(CRL) generateCRLs(InputStream inStream)
-    {
-        // port:body java.security.cert.CertificateFactory#generateCRLs(InputStream)
-        assert(0, "port:body java.security.cert.CertificateFactory#generateCRLs(InputStream)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.CertificateFactory#getCertPathEncodings(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.cert.CertificateFactory#getInstance(String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(CertificateFactory.getInstance(""))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("abc"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("ABC"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a-b"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rwx"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("0"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("123"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("-1"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" "))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\u00E9t\u00E9"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("null type name"))) is typeid(CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance("CertificateFactory"))) is typeid(
+            CertificateException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" not found"))) is typeid(CertificateException));
+}
+
+@("port:oracle java.security.cert.CertificateFactory#getInstance(String,Provider)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(CertificateFactory.getInstance("",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("abc",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("ABC",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a-b",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rwx",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("0",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("123",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("-1",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" ",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\u00E9t\u00E9",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("null type name",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("CertificateFactory",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" not found",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+}
+
+@("port:oracle java.security.cert.CertificateFactory#getInstance(String,String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(CertificateFactory.getInstance("", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
+            "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("0", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" ", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\u00E9t\u00E9",
+            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
+            "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD",
+            "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("null type name",
+            "null type name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("CertificateFactory",
+            "CertificateFactory"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" not found",
+            " not found"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600", "a"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
+            "null type name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("-1", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("null type name",
+            "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a", " not found"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("", " not found"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("abc", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("abc",
+            "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("ABC", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\U0001F600",
+            "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("0",
+            "null type name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("0", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("0", "\U0001F600"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
+            "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
+            "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("0", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rw-r--r--",
+            "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("123", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("\uFFFD",
+            "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("-1", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" ", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" not found",
+            "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("-1",
+            "CertificateFactory"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance(" not found", "0"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("abc", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(CertificateFactory.getInstance("", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(CertificateFactory.getInstance("a-b", "a"))) is typeid(NoSuchProviderException));
 }
 // port:end

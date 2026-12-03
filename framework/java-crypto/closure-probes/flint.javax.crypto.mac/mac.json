@@ -1,5 +1,24 @@
 {
   "source": "closure/mac.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang.clonenotsupportedexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.security.generalsecurityexception",
+    "flint.java.security.internal.algorithmdata",
+    "flint.java.security.internal.algorithms",
+    "flint.java.security.internal.getinstance",
+    "flint.java.security.invalidalgorithmparameterexception",
+    "flint.java.security.invalidkeyexception",
+    "flint.java.security.key",
+    "flint.java.security.keyexception",
+    "flint.java.security.nosuchalgorithmexception",
+    "flint.java.security.provider",
+    "flint.java.security.providerexception",
+    "flint.javax.crypto.internal.macs",
+    "flint.javax.crypto.macspi",
+    "flint.javax.crypto.secretkey"
+  ],
   "data": []
 }

@@ -43,7 +43,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignatureSpi sha256:95166eced519a06320ae8a2811bcfb16e7bef6c50c87ae71c645b9c1a7a49916
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignatureSpi sha256:549d800e649d5c9abae3044f8b0523f22d2817fe7b31e8a95ddd656bdcae1f3e
 /// This class defines the Service Provider Interface (SPI) for the `Signature` class, which is used to provide the
 /// functionality of a digital signature algorithm. Digital signatures are used for authentication and integrity
 /// assurance of digital data. All the abstract methods in this class must be implemented by each cryptographic service
@@ -225,5 +225,28 @@ abstract class SignatureSpi
         throw new CloneNotSupportedException();
         // port:end-body
     }
+}
+
+@("port:oracle java.security.SignatureSpi#engineGetParameters()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, SignatureSpi)];
+    storage[] = __traits(initSymbol, SignatureSpi)[];
+    auto self = cast(SignatureSpi) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.SignatureSpi.engineGetParameters())) is typeid(UnsupportedOperationException));
+}
+
+@("port:oracle java.security.SignatureSpi#engineSetParameter(AlgorithmParameterSpec)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, SignatureSpi)];
+    storage[] = __traits(initSymbol, SignatureSpi)[];
+    auto self = cast(SignatureSpi) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.SignatureSpi.engineSetParameter(
+            cast(AlgorithmParameterSpec) null))) is typeid(UnsupportedOperationException));
 }
 // port:end

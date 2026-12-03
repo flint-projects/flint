@@ -39,7 +39,7 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherSpi sha256:d157b9cf1e2f43c7ea406700c8972ad7b9ad8ed83b0ba90bbb591bef1adbd9fb
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherSpi sha256:0a6fab58463374e909f09f926cd2f302706626bde547565045516786eda4a116
 /// This class defines the Service Provider Interface (SPI) for the `Cipher` class. All the abstract methods in this
 /// class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// particular cipher algorithm. In order to create an instance of `Cipher`, which encapsulates an instance of this
@@ -166,20 +166,6 @@ abstract class CipherSpi
     /// thrown.
     protected abstract int engineUpdate(byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset);
 
-    /// Continues a multiple-part encryption or decryption operation (depending on how this `CipherSpi` object was
-    /// initialized), processing another data part. All `input.remaining()` bytes starting at `input.position()` are
-    /// processed. The result is stored in the output buffer. Upon return, the input buffer's position will be equal to
-    /// its limit; its limit will not have changed. The output buffer's position will have advanced by n, where n is the
-    /// value returned by this method; the output buffer's limit will not have changed. If `output.remaining()` bytes
-    /// are insufficient to hold the result, a `ShortBufferException` is thrown. Subclasses should consider overriding
-    /// this method if they can process ByteBuffers more efficiently than byte arrays.
-    protected int engineUpdate(ByteBuffer input, ByteBuffer output)
-    {
-        // port:body javax.crypto.CipherSpi#engineUpdate(ByteBuffer,ByteBuffer)
-        assert(0, "port:body javax.crypto.CipherSpi#engineUpdate(ByteBuffer,ByteBuffer)");
-        // port:end-body
-    }
-
     /// Encrypts or decrypts data in a single-part operation, or finishes a multiple-part operation. The data is
     /// encrypted or decrypted, depending on how this `CipherSpi` object was initialized. The first `inputLen` bytes in
     /// the `input` buffer, starting at `inputOffset` inclusive, and any input bytes that may have been buffered during
@@ -205,38 +191,10 @@ abstract class CipherSpi
     /// need to be reset before it can be used again.
     protected abstract int engineDoFinal(byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset);
 
-    /// Encrypts or decrypts data in a single-part operation, or finishes a multiple-part operation. The data is
-    /// encrypted or decrypted, depending on how this `CipherSpi` object was initialized. All `input.remaining()` bytes
-    /// starting at `input.position()` are processed. If an AEAD mode such as GCM or CCM is being used, the
-    /// authentication tag is appended in the case of encryption, or verified in the case of decryption. The result is
-    /// stored in the output buffer. Upon return, the input buffer's position will be equal to its limit; its limit will
-    /// not have changed. The output buffer's position will have advanced by n, where n is the value returned by this
-    /// method; the output buffer's limit will not have changed. If `output.remaining()` bytes are insufficient to hold
-    /// the result, a `ShortBufferException` is thrown. Upon finishing, this method resets this `CipherSpi` object to
-    /// the state it was in when previously initialized via a call to `engineInit`. That is, the object is reset and
-    /// available to encrypt or decrypt (depending on the operation mode that was specified in the call to `engineInit`
-    /// more data. Note: if any exception is thrown, this `CipherSpi` object may need to be reset before it can be used
-    /// again. Subclasses should consider overriding this method if they can process ByteBuffers more efficiently than
-    /// byte arrays.
-    protected int engineDoFinal(ByteBuffer input, ByteBuffer output)
-    {
-        // port:body javax.crypto.CipherSpi#engineDoFinal(ByteBuffer,ByteBuffer)
-        assert(0, "port:body javax.crypto.CipherSpi#engineDoFinal(ByteBuffer,ByteBuffer)");
-        // port:end-body
-    }
-
     package static int getTempArraySize(int totalSize)
     {
         // port:translated javax.crypto.CipherSpi#getTempArraySize(int): B1 B2 B3 B12
         return Math.min(4096, totalSize);
-    }
-
-    /// Implementation for encryption using ByteBuffers. Used for both engineUpdate() and engineDoFinal().
-    private int bufferCrypt(ByteBuffer input, ByteBuffer output, bool isUpdate)
-    {
-        // port:body javax.crypto.CipherSpi#bufferCrypt(ByteBuffer,ByteBuffer,boolean)
-        assert(0, "port:body javax.crypto.CipherSpi#bufferCrypt(ByteBuffer,ByteBuffer,boolean)");
-        // port:end-body
     }
 
     /// Wrap a key. This concrete method has been added to this previously-defined abstract class. (For backwards
@@ -289,5 +247,67 @@ abstract class CipherSpi
         // port:translated javax.crypto.CipherSpi#engineUpdateAAD(ByteBuffer): B2 B11 B19
         throw new UnsupportedOperationException("The underlying Cipher implementation " ~ "does not support this method");
     }
+
+    // port:pending javax.crypto.CipherSpi#bufferCrypt(ByteBuffer,ByteBuffer,boolean): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherSpi#engineDoFinal(ByteBuffer,ByteBuffer): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherSpi#engineUpdate(ByteBuffer,ByteBuffer): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle javax.crypto.CipherSpi#engineGetKeySize(Key)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, CipherSpi)];
+    storage[] = __traits(initSymbol, CipherSpi)[];
+    auto self = cast(CipherSpi) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.CipherSpi.engineGetKeySize(cast(Key) null))) is typeid(
+            UnsupportedOperationException));
+}
+
+@("port:oracle javax.crypto.CipherSpi#engineUpdateAAD(ByteBuffer)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, CipherSpi)];
+    storage[] = __traits(initSymbol, CipherSpi)[];
+    auto self = cast(CipherSpi) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.CipherSpi.engineUpdateAAD(cast(ByteBuffer) null))) is typeid(
+            UnsupportedOperationException));
+}
+
+@("port:oracle javax.crypto.CipherSpi#getTempArraySize(int)")
+unittest
+{
+    assert(CipherSpi.getTempArraySize(0) == 0);
+    assert(CipherSpi.getTempArraySize(1) == 1);
+    assert(CipherSpi.getTempArraySize((-1)) == (-1));
+    assert(CipherSpi.getTempArraySize(2) == 2);
+    assert(CipherSpi.getTempArraySize(3) == 3);
+    assert(CipherSpi.getTempArraySize(7) == 7);
+    assert(CipherSpi.getTempArraySize(10) == 10);
+    assert(CipherSpi.getTempArraySize(31) == 31);
+    assert(CipherSpi.getTempArraySize(32) == 32);
+    assert(CipherSpi.getTempArraySize(63) == 63);
+    assert(CipherSpi.getTempArraySize(64) == 64);
+    assert(CipherSpi.getTempArraySize(100) == 100);
+    assert(CipherSpi.getTempArraySize((-100)) == (-100));
+    assert(CipherSpi.getTempArraySize(255) == 255);
+    assert(CipherSpi.getTempArraySize(256) == 256);
+    assert(CipherSpi.getTempArraySize(1000) == 1000);
+    assert(CipherSpi.getTempArraySize(65_535) == 4096);
+    assert(CipherSpi.getTempArraySize(65_536) == 4096);
+    assert(CipherSpi.getTempArraySize(2_147_483_647) == 4096);
+    assert(CipherSpi.getTempArraySize(int.min) == int.min);
+    assert(CipherSpi.getTempArraySize(2_147_483_646) == 4096);
+    assert(CipherSpi.getTempArraySize((-2_147_483_647)) == (-2_147_483_647));
+    assert(CipherSpi.getTempArraySize(305_419_896) == 4096);
+    assert(CipherSpi.getTempArraySize((-305_419_896)) == (-305_419_896));
+    assert(CipherSpi.getTempArraySize(4095) == 4095);
+    assert(CipherSpi.getTempArraySize(4096) == 4096);
+    assert(CipherSpi.getTempArraySize(4097) == 4096);
 }
 // port:end

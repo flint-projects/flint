@@ -1,0 +1,10 @@
+{
+  "source": "closure/generated/flint.java.security.algorithmparameters.d",
+  "leaves": [
+    "flint.java.internal.nullcheck",
+    "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
+  ],
+  "data": []
+}

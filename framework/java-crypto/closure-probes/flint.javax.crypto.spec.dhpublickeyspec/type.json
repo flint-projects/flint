@@ -1,0 +1,8 @@
+{
+  "source": "closure/generated/flint.javax.crypto.spec.dhpublickeyspec.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.spec.keyspec"
+  ],
+  "data": []
+}

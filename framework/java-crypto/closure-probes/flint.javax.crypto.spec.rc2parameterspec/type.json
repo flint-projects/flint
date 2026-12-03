@@ -1,0 +1,13 @@
+{
+  "source": "closure/generated/flint.javax.crypto.spec.rc2parameterspec.d",
+  "leaves": [
+    "flint.java.internal.arrays",
+    "flint.java.lang",
+    "flint.java.lang.arrayindexoutofboundsexception",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.string",
+    "flint.java.security.spec.algorithmparameterspec"
+  ],
+  "data": []
+}

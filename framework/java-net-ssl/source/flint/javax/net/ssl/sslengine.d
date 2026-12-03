@@ -40,7 +40,7 @@ import flint.java.util.list : List;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:8d56dec1fc4bd52dc8b95f75e8e35eb26ad387803c433f8cdc23ecfaf4a5392f
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:c836470ae49be0db5c04de14595e353d6a84be68c6bbdac43b347d4bb6c8dfe1
 /// A class which enables secure communications using protocols such as the Secure Sockets Layer (SSL) or <A
 /// HREF="http://www.ietf.org/rfc/rfc2246.txt"> IETF RFC 2246 "Transport Layer Security" (TLS) </A> protocols, but is
 /// transport independent. <P> The secure communications modes include: <UL> <LI> Integrity Protection. SSL/TLS/DTLS
@@ -358,29 +358,6 @@ abstract class SSLEngine
     /// Returns true if new SSL sessions may be established by this engine.
     abstract bool getEnableSessionCreation();
 
-    /// Returns the SSLParameters in effect for this SSLEngine. The ciphersuites and protocols of the returned
-    /// SSLParameters are always non-null.
-    SSLParameters getSSLParameters()
-    {
-        // port:body javax.net.ssl.SSLEngine#getSSLParameters()
-        assert(0, "port:body javax.net.ssl.SSLEngine#getSSLParameters()");
-        // port:end-body
-    }
-
-    /// Applies SSLParameters to this engine. This means: If `params.getCipherSuites()` is non-null,
-    /// `setEnabledCipherSuites()` is called with that value. If `params.getProtocols()` is non-null,
-    /// `setEnabledProtocols()` is called with that value. If `params.getNeedClientAuth()` or
-    /// `params.getWantClientAuth()` return `true`, `setNeedClientAuth(true)` and `setWantClientAuth(true)` are called,
-    /// respectively; otherwise `setWantClientAuth(false)` is called. If `params.getServerNames()` is non-null, the
-    /// engine will configure its server names with that value. If `params.getSNIMatchers()` is non-null, the engine
-    /// will configure its SNI matchers with that value.
-    void setSSLParameters(SSLParameters params)
-    {
-        // port:body javax.net.ssl.SSLEngine#setSSLParameters(SSLParameters)
-        assert(0, "port:body javax.net.ssl.SSLEngine#setSSLParameters(SSLParameters)");
-        // port:end-body
-    }
-
     /// Returns the most recent application protocol value negotiated for this connection. If supported by the
     /// underlying SSL/TLS/DTLS implementation, application name negotiation mechanisms such as <a
     /// href="http://www.ietf.org/rfc/rfc7301.txt"> RFC 7301 </a>, the Application-Layer Protocol Negotiation (ALPN),
@@ -400,37 +377,15 @@ abstract class SSLEngine
         throw new UnsupportedOperationException();
     }
 
-    /// Registers a callback function that selects an application protocol value for a SSL/TLS/DTLS handshake. The
-    /// function overrides any values supplied using `SSLParameters.setApplicationProtocols` and it supports the
-    /// following type parameters: <blockquote> <dl> <dt> `SSLEngine` <dd> The function's first argument allows the
-    /// current `SSLEngine` to be inspected, including the handshake session and configuration settings. <dt>
-    /// `List<String>` <dd> The function's second argument lists the application protocol names advertised by the TLS
-    /// peer. <dt> `String` <dd> The function's result is an application protocol name, or null to indicate that none of
-    /// the advertised names are acceptable. If the return value is an empty `String` then application protocol
-    /// indications will not be used. If the return value is null (no value chosen) or is a value that was not
-    /// advertised by the peer, the underlying protocol will determine what action to take. (For example, ALPN will send
-    /// a "no_application_protocol" alert and terminate the connection.) </dl> </blockquote> For example, the following
-    /// call registers a callback function that examines the TLS handshake parameters and selects an application
-    /// protocol name: `serverEngine.setHandshakeApplicationProtocolSelector( (serverEngine, clientProtocols) -> {
-    /// SSLSession session = serverEngine.getHandshakeSession(); return chooseApplicationProtocol( serverEngine,
-    /// clientProtocols, session.getProtocol(), session.getCipherSuite());`); }
-    void setHandshakeApplicationProtocolSelector(BiFunction!(SSLEngine, List!(string), string) selector)
-    {
-        // port:body javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction)
-        assert(0, "port:body javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction)");
-        // port:end-body
-    }
-
-    /// Retrieves the callback function that selects an application protocol value during a SSL/TLS/DTLS handshake. See
-    /// `setHandshakeApplicationProtocolSelector` for the function's type parameters.
-    BiFunction!(SSLEngine, List!(string), string) getHandshakeApplicationProtocolSelector()
-    {
-        // port:body javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector()
-        assert(0, "port:body javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector(): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLEngine#getHandshakeStatus(): type javax.net.ssl.SSLEngineResult.HandshakeStatus is not mapped to a D symbol
+
+    // port:pending javax.net.ssl.SSLEngine#getSSLParameters(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLEngine#setSSLParameters(SSLParameters): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLEngine#unwrap(ByteBuffer,ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
 
@@ -443,5 +398,39 @@ abstract class SSLEngine
     // port:pending javax.net.ssl.SSLEngine#wrap(ByteBuffer[],ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLEngine#wrap(ByteBuffer[],int,int,ByteBuffer): type javax.net.ssl.SSLEngineResult is not mapped to a D symbol
+}
+
+@("port:oracle javax.net.ssl.SSLEngine#getApplicationProtocol()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, SSLEngine)];
+    storage[] = __traits(initSymbol, SSLEngine)[];
+    auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.SSLEngine.getApplicationProtocol())) is typeid(UnsupportedOperationException));
+}
+
+@("port:oracle javax.net.ssl.SSLEngine#getHandshakeApplicationProtocol()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, SSLEngine)];
+    storage[] = __traits(initSymbol, SSLEngine)[];
+    auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.SSLEngine.getHandshakeApplicationProtocol())) is typeid(
+            UnsupportedOperationException));
+}
+
+@("port:oracle javax.net.ssl.SSLEngine#getHandshakeSession()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, SSLEngine)];
+    storage[] = __traits(initSymbol, SSLEngine)[];
+    auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.SSLEngine.getHandshakeSession())) is typeid(UnsupportedOperationException));
 }
 // port:end

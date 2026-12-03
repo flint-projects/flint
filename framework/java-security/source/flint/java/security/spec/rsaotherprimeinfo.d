@@ -34,7 +34,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAOtherPrimeInfo sha256:b78a5cf043c2b66138cdebf59c6dd1a3d845029732421d8a4ca70816bd4221b5
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.RSAOtherPrimeInfo sha256:22a1ca5703fab778f07def06bc8b1e4d10b9d49db87fdb6a507201c4e93a2b6a
 /// This class represents the triplet (prime, exponent, and coefficient) inside RSA's OtherPrimeInfo structure, as
 /// defined in the <a href="https://tools.ietf.org/rfc/rfc8017.txt">PKCS#1 v2.2</a> standard. The ASN.1 syntax of RSA's
 /// OtherPrimeInfo is as follows: OtherPrimeInfo ::= SEQUENCE { prime INTEGER, exponent INTEGER, coefficient INTEGER }
@@ -82,5 +82,14 @@ class RSAOtherPrimeInfo
     {
         return this.crtCoefficient;
     }
+}
+
+@("port:oracle java.security.spec.RSAOtherPrimeInfo#<init>(BigInteger,BigInteger,BigInteger)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new RSAOtherPrimeInfo(cast(BigInteger) null, cast(BigInteger) null,
+            cast(BigInteger) null))) is typeid(NullPointerException));
 }
 // port:end

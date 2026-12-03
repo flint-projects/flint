@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.spec.RSAOtherPrimeInfo",
+"bodies":{
+"java.security.spec.RSAOtherPrimeInfo#<init>(BigInteger,BigInteger,BigInteger)":{"source":"6b56de7a937f8779439fa3166193e224e0485fab3f706380fca40cfa74c24b6c","cases":[
+{"args":["null","null","null"],"throws":"java.lang.NullPointerException"}
+]}
+}
+}

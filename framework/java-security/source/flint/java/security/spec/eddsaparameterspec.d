@@ -35,7 +35,7 @@ import flint.java.util.optional : Optional;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdDSAParameterSpec sha256:dfb40b70b5ad432f5325697d3ebd2007d0b83566c1e845bdb92ce37e5c82e899
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdDSAParameterSpec sha256:a9f067d11b194b64ed4435ab509a03331337cb0d571177b7c4eb838b4170262a
 /// A class used to specify EdDSA signature and verification parameters. All algorithm modes in <a
 /// href="https://tools.ietf.org/html/rfc8032">RFC 8032: Edwards-Curve Digital Signature Algorithm (EdDSA)</a> can be
 /// specified using combinations of the settings in this class. If prehash is true, then the mode is Ed25519ph or
@@ -74,12 +74,6 @@ class EdDSAParameterSpec : AlgorithmParameterSpec
         return this.prehash;
     }
 
-    /// Get the context that the signature will use.
-    Optional!(byte[]) getContext()
-    {
-        // port:body java.security.spec.EdDSAParameterSpec#getContext()
-        assert(0, "port:body java.security.spec.EdDSAParameterSpec#getContext()");
-        // port:end-body
-    }
+    // port:pending java.security.spec.EdDSAParameterSpec#getContext(): the body is not written yet (--strip-pending)
 }
 // port:end

@@ -37,7 +37,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.Certificate sha256:d91978a5486d77bea34c69e8ebdd2b6a70621b5e4bbdaa221231b41e2bce18ec
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.Certificate sha256:092781b6a8ae63d6c6489b6769def792323307d46b6aaf2bc58b2cb333743a27
 /// Abstract class for managing a variety of identity certificates. An identity certificate is a binding of a principal
 /// to a public key which is vouched for by another principal. (A principal represents an entity such as an individual
 /// user, a group, or a corporation.) This class is an abstraction for certificates that have different formats but
@@ -47,8 +47,6 @@ import flint.engine.aot.any : Any;
 /// different sets of information, and they store and retrieve the information in different ways.
 abstract class Certificate
 {
-    mixin JavaObject;
-
     private string type;
     private int hash = -1;
 
@@ -62,23 +60,6 @@ abstract class Certificate
     final string getType() const pure nothrow @nogc
     {
         return this.type;
-    }
-
-    /// Compares this certificate for equality with the specified object. If the `other` object is an `instanceof`
-    /// `Certificate`, then its encoded form is retrieved and compared with the encoded form of this certificate.
-    bool equals(Object other)
-    {
-        // port:body java.security.cert.Certificate#equals(Object)
-        assert(0, "port:body java.security.cert.Certificate#equals(Object)");
-        // port:end-body
-    }
-
-    /// Returns a hashcode value for this certificate from its encoded form.
-    int hashCode()
-    {
-        // port:body java.security.cert.Certificate#hashCode()
-        assert(0, "port:body java.security.cert.Certificate#hashCode()");
-        // port:end-body
     }
 
     /// Returns the encoded form of this certificate. It is assumed that each certificate type would have only a single
@@ -109,15 +90,24 @@ abstract class Certificate
     /// Gets the public key from this certificate.
     abstract PublicKey getPublicKey();
 
-    /// Replace the `Certificate` to be serialized with a `CertificateRep` object containing the type and encoded bytes
-    /// of the `Certificate`.
-    protected Any writeReplace()
-    {
-        // port:body java.security.cert.Certificate#writeReplace()
-        assert(0, "port:body java.security.cert.Certificate#writeReplace()");
-        // port:end-body
-    }
+    // port:pending java.security.cert.Certificate#equals(Object): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.cert.Certificate#hashCode(): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.cert.Certificate#writeReplace(): the body is not written yet (--strip-pending)
 
     // port:pending java.security.cert.Certificate.CertificateRep: a nested class (R13)
+}
+
+@("port:oracle java.security.cert.Certificate#verify(PublicKey,Provider)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, Certificate)];
+    storage[] = __traits(initSymbol, Certificate)[];
+    auto self = cast(Certificate) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.Certificate.verify(cast(PublicKey) null,
+            cast(Provider) null))) is typeid(UnsupportedOperationException));
 }
 // port:end

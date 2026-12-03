@@ -1,0 +1,24 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.spec.NamedParameterSpec",
+"bodies":{
+"java.security.spec.NamedParameterSpec#<init>(String)":{"source":"474d2fa718fb41789d2764d034a9b59cc404a67bef0030846d816bca6fdec56b","observers":["getName"],"cases":[
+{"args":["s:"],"observed":["s:"]},
+{"args":["s:61"],"observed":["s:61"]},
+{"args":["s:61 62 63"],"observed":["s:61 62 63"]},
+{"args":["s:41 42 43"],"observed":["s:41 42 43"]},
+{"args":["s:61 2d 62"],"observed":["s:61 2d 62"]},
+{"args":["s:72 77 78"],"observed":["s:72 77 78"]},
+{"args":["s:72 77 2d 72 2d 2d 72 2d 2d"],"observed":["s:72 77 2d 72 2d 2d 72 2d 2d"]},
+{"args":["s:30"],"observed":["s:30"]},
+{"args":["s:31 32 33"],"observed":["s:31 32 33"]},
+{"args":["s:2d 31"],"observed":["s:2d 31"]},
+{"args":["s:20"],"observed":["s:20"]},
+{"args":["s:e9 74 e9"],"observed":["s:e9 74 e9"]},
+{"args":["s:d83d de00"],"observed":["s:d83d de00"]},
+{"args":["s:d800"],"observed":["s:d800"]},
+{"args":["s:73 74 64 4e 61 6d 65 20 6d 75 73 74 20 6e 6f 74 20 62 65 20 6e 75 6c 6c"],"observed":["s:73 74 64 4e 61 6d 65 20 6d 75 73 74 20 6e 6f 74 20 62 65 20 6e 75 6c 6c"]}
+]}
+}
+}

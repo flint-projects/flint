@@ -1,0 +1,10 @@
+{
+  "source": "closure/generated/flint.java.security.interfaces.dsaprivatekey.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.interfaces.dsakey",
+    "flint.java.security.key",
+    "flint.java.security.privatekey"
+  ],
+  "data": []
+}

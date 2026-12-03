@@ -37,13 +37,11 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Timestamp sha256:1ee569af8d46edeb78732fa051762af5c8a784658196039f2f541f5630e29c9b
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Timestamp sha256:d6d04302b2e21d26d438a9fd875c7175ac5ee74ea6517005a5099a4cad383e43
 /// This class encapsulates information about a signed timestamp. It is immutable. It includes the timestamp's date and
 /// time as well as information about the Timestamping Authority (TSA) which generated and signed the timestamp.
 final class Timestamp
 {
-    mixin JavaObject;
-
     private Date timestamp;
     private CertPath signerCertPath;
     private int myhash = -1;
@@ -77,38 +75,41 @@ final class Timestamp
         return this.signerCertPath;
     }
 
-    /// Returns the hash code value for this `Timestamp`. The hash code is generated using the date and time of the
-    /// `Timestamp` and the TSA's certificate path.
-    int hashCode()
-    {
-        // port:body java.security.Timestamp#hashCode()
-        assert(0, "port:body java.security.Timestamp#hashCode()");
-        // port:end-body
-    }
-
-    /// Tests for equality between the specified object and this `Timestamp`. Two timestamps are considered equal if the
-    /// date and time of their timestamp's and their signer's certificate paths are equal.
-    bool equals(Object other)
-    {
-        // port:body java.security.Timestamp#equals(Object)
-        assert(0, "port:body java.security.Timestamp#equals(Object)");
-        // port:end-body
-    }
-
-    /// Returns a string describing this `Timestamp`.
-    override string toString()
-    {
-        // port:body java.security.Timestamp#toString()
-        assert(0, "port:body java.security.Timestamp#toString()");
-        // port:end-body
-    }
-
     private static bool isNull(Date d, CertPath c) pure nothrow @nogc
     {
         // port:translated java.security.Timestamp#isNull(Date,CertPath): B1 B2 B3 B5
         return ((d is null) || (c is null));
     }
 
+    // port:pending java.security.Timestamp#equals(Object): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.Timestamp#hashCode(): the body is not written yet (--strip-pending)
+
     // port:pending java.security.Timestamp#readObject(ObjectInputStream): type java.io.ObjectInputStream is excluded (jvm-platform)
+
+    // port:pending java.security.Timestamp#toString(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.Timestamp#<init>(Date,CertPath)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new Timestamp(cast(Date) null, cast(CertPath) null))) is typeid(NullPointerException));
+}
+
+@("port:oracle java.security.Timestamp#getTimestamp()")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new Timestamp(cast(Date) null, cast(CertPath) null)
+            .getTimestamp())) is typeid(NullPointerException));
+}
+
+@("port:oracle java.security.Timestamp#isNull(Date,CertPath)")
+unittest
+{
+    assert(Timestamp.isNull(cast(Date) null, cast(CertPath) null));
 }
 // port:end

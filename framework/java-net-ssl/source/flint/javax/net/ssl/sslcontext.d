@@ -39,10 +39,13 @@ import flint.javax.net.ssl.sslsessioncontext : SSLSessionContext;
 import flint.java.security.securerandom : SecureRandom;
 import flint.javax.net.ssl.trustmanager : TrustManager;
 import flint.java.internal.nullcheck : throwNullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:804584f2a156aff5288b107a47d6a17e39db0d81714b2a8444fd22c7796c09ae
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:6a1f20dab9e9be52460b462fde77f3fa5556105f07c671aba3be4c6fcb94b51f
 /// Instances of this class represent a secure socket protocol implementation which acts as a factory for secure socket
 /// factories or `SSLEngine`s. This class is initialized with an optional set of key and trust managers and source of
 /// secure random bytes. Every implementation of the Java platform is required to support the following standard
@@ -56,33 +59,7 @@ class SSLContext
     private SSLContextSpi contextSpi;
     private string protocol;
 
-    /// Creates an SSLContext object.
-    protected this(SSLContextSpi contextSpi, Provider provider, string protocol)
-    {
-        // port:body javax.net.ssl.SSLContext#<init>(SSLContextSpi,Provider,String)
-        assert(0, "port:body javax.net.ssl.SSLContext#<init>(SSLContextSpi,Provider,String)");
-        // port:end-body
-    }
-
-    /// Returns the default SSL context. If a default context was set using the `SSLContext.setDefault()` method, it is
-    /// returned. Otherwise, the first call of this method triggers the call `SSLContext.getInstance("Default")`. If
-    /// successful, that object is made the default SSL context and returned. The default context is immediately usable
-    /// and does not require `initialization`.
-    static SSLContext getDefault()
-    {
-        // port:body javax.net.ssl.SSLContext#getDefault()
-        assert(0, "port:body javax.net.ssl.SSLContext#getDefault()");
-        // port:end-body
-    }
-
-    /// Sets the default SSL context. It will be returned by subsequent calls to `getDefault`. The default context must
-    /// be immediately usable and not require `initialization`.
-    static void setDefault(SSLContext context)
-    {
-        // port:body javax.net.ssl.SSLContext#setDefault(SSLContext)
-        assert(0, "port:body javax.net.ssl.SSLContext#setDefault(SSLContext)");
-        // port:end-body
-    }
+    @disable this();
 
     /// Returns a `SSLContext` object that implements the specified secure socket protocol. This method traverses the
     /// list of registered security Providers, starting with the most preferred Provider. A new SSLContext object
@@ -159,39 +136,6 @@ class SSLContext
         return this.provider;
     }
 
-    /// Initializes this context. Either of the first two parameters may be null in which case the installed security
-    /// providers will be searched for the highest priority implementation of the appropriate factory. Likewise, the
-    /// secure random parameter may be null in which case the default implementation will be used. <P> Only the first
-    /// instance of a particular key and/or trust manager implementation type in the array is used. (For example, only
-    /// the first javax.net.ssl.X509KeyManager in the array will be used.)
-    final void init(KeyManager[] km, TrustManager[] tm, SecureRandom random)
-    {
-        // port:body javax.net.ssl.SSLContext#init(KeyManager[],TrustManager[],SecureRandom)
-        assert(0, "port:body javax.net.ssl.SSLContext#init(KeyManager[],TrustManager[],SecureRandom)");
-        // port:end-body
-    }
-
-    /// Creates a new `SSLEngine` using this context. <P> Applications using this factory method are providing no hints
-    /// for an internal session reuse strategy. If hints are desired, `int)` should be used instead. <P> Some cipher
-    /// suites (such as Kerberos) require remote hostname information, in which case this factory method should not be
-    /// used.
-    final SSLEngine createSSLEngine()
-    {
-        // port:body javax.net.ssl.SSLContext#createSSLEngine()
-        assert(0, "port:body javax.net.ssl.SSLContext#createSSLEngine()");
-        // port:end-body
-    }
-
-    /// Creates a new `SSLEngine` using this context using advisory peer information. <P> Applications using this
-    /// factory method are providing hints for an internal session reuse strategy. <P> Some cipher suites (such as
-    /// Kerberos) require remote hostname information, in which case peerHost needs to be specified.
-    final SSLEngine createSSLEngine(string peerHost, int peerPort)
-    {
-        // port:body javax.net.ssl.SSLContext#createSSLEngine(String,int)
-        assert(0, "port:body javax.net.ssl.SSLContext#createSSLEngine(String,int)");
-        // port:end-body
-    }
-
     /// Returns the server session context, which represents the set of SSL sessions available for use during the
     /// handshake phase of server-side SSL sockets. <P> This context may be unavailable in some environments, in which
     /// case this method returns null. For example, when the underlying SSL provider does not provide an implementation
@@ -216,31 +160,29 @@ class SSLContext
         return SSLContextSpiAccess.engineGetClientSessionContext(contextSpi);
     }
 
-    /// Returns a copy of the SSLParameters indicating the default settings for this SSL context. The parameters will
-    /// always have the ciphersuites and protocols arrays set to non-null values.
-    final SSLParameters getDefaultSSLParameters()
-    {
-        // port:body javax.net.ssl.SSLContext#getDefaultSSLParameters()
-        assert(0, "port:body javax.net.ssl.SSLContext#getDefaultSSLParameters()");
-        // port:end-body
-    }
-
-    /// Returns a copy of the SSLParameters indicating the supported settings for this SSL context. The parameters will
-    /// always have the ciphersuites and protocols arrays set to non-null values.
-    final SSLParameters getSupportedSSLParameters()
-    {
-        // port:body javax.net.ssl.SSLContext#getSupportedSSLParameters()
-        assert(0, "port:body javax.net.ssl.SSLContext#getSupportedSSLParameters()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLContext#<init>(SSLContextSpi,Provider,String): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLContext#VH_DEFAULT_CONTEXT: a constant whose initializer is not a literal
 
+    // port:pending javax.net.ssl.SSLContext#createSSLEngine(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLContext#createSSLEngine(String,int): the body is not written yet (--strip-pending)
+
     // port:pending javax.net.ssl.SSLContext#defaultContext: mutable static state
+
+    // port:pending javax.net.ssl.SSLContext#getDefault(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLContext#getDefaultSSLParameters(): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLContext#getServerSocketFactory(): type javax.net.ssl.SSLServerSocketFactory is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLContext#getSocketFactory(): type javax.net.ssl.SSLSocketFactory is not mapped to a D symbol
+
+    // port:pending javax.net.ssl.SSLContext#getSupportedSSLParameters(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLContext#init(KeyManager[],TrustManager[],SecureRandom): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.SSLContext#setDefault(SSLContext): the body is not written yet (--strip-pending)
 }
 
 /// R28: Java's same-package access to `SSLContextSpi`'s protected members, which D's protected doesn't give this module.
@@ -257,5 +199,125 @@ private abstract class SSLContextSpiAccess : SSLContextSpi
     {
         return target.engineGetServerSessionContext();
     }
+}
+
+@("port:oracle javax.net.ssl.SSLContext#getInstance(String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(SSLContext.getInstance(""))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("a"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("0"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("123"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance(" "))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("null protocol name"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(SSLContext.getInstance("SSLContext"))) is typeid(NoSuchAlgorithmException));
+}
+
+@("port:oracle javax.net.ssl.SSLContext#getInstance(String,Provider)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(SSLContext.getInstance("", cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("a", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("abc",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("ABC",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("a-b",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("rwx",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("0", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("123",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("-1", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance(" ", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("\U0001F600",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("\uFFFD",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("null protocol name",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("SSLContext",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+}
+
+@("port:oracle javax.net.ssl.SSLContext#getInstance(String,String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(SSLContext.getInstance("", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("a", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("0", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance(" ", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9",
+            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\U0001F600",
+            "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("null protocol name",
+            "null protocol name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("SSLContext",
+            "SSLContext"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("SSLContext", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("a", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("-1", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("-1", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\U0001F600", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("abc", "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("rwx", "SSLContext"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("abc", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("rwx", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("a-b", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("", "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("abc", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("123", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance(" ", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("a", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("ABC", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\u00E9t\u00E9", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("0", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("a-b", "SSLContext"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("a", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("a-b", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("-1", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("\uFFFD", "SSLContext"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("abc", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(SSLContext.getInstance("0", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("\U0001F600", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(SSLContext.getInstance("rw-r--r--", "0"))) is typeid(NoSuchProviderException));
 }
 // port:end

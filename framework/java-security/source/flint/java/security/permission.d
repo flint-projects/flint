@@ -36,7 +36,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Permission sha256:fb32fdc15e417f4eded070dcbf3b41436aee2d3f02c70ec413f40eb00bc4de44
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Permission sha256:d03d4c5d7a76533c8a2ec7fb326c7b51ff1d9f405b09347cf052868dc40334ad
 /// Abstract class for representing access to a system resource. All permissions have a name (whose interpretation
 /// depends on the subclass), as well as abstract functions for defining the semantics of the particular Permission
 /// subclass. Most `Permission` objects also include an "actions" list that tells the actions that are permitted for the
@@ -114,14 +114,15 @@ abstract class Permission : Guard
         return null;
     }
 
-    /// Returns a string describing this `Permission`. The convention is to specify the class name, the permission name,
-    /// and the actions in the following format: '("ClassName" "name" "actions")', or '("ClassName" "name")' if actions
-    /// list is `null` or empty.
-    override string toString()
-    {
-        // port:body java.security.Permission#toString()
-        assert(0, "port:body java.security.Permission#toString()");
-        // port:end-body
-    }
+    // port:pending java.security.Permission#toString(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.Permission#newPermissionCollection()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, Permission)];
+    storage[] = __traits(initSymbol, Permission)[];
+    auto self = cast(Permission) storage.ptr; // no constructor: the body never reads it
+    assert(self.Permission.newPermissionCollection() is null);
 }
 // port:end

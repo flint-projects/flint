@@ -33,18 +33,14 @@ import flint.javax.crypto.cipher : Cipher;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.NullCipher sha256:c9acec87dd527a7cf6e08d9ef269a6e9254054f6847039c07f92c6d1cac90762
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.NullCipher sha256:bc1cbaa9b1d97f6edb0db50c8cabbc46ac561fbecd1f4aa99c004cdc42dbfd59
 /// The `NullCipher` class is a class that provides an "identity cipher" -- one that does not transform the plain text.
 /// As a consequence, the ciphertext is identical to the plaintext. All initialization methods do nothing, while the
 /// blocksize is set to 1 byte.
 class NullCipher : Cipher
 {
-    /// Creates a `NullCipher` object.
-    this()
-    {
-        // port:body javax.crypto.NullCipher#<init>()
-        assert(0, "port:body javax.crypto.NullCipher#<init>()");
-        // port:end-body
-    }
+    @disable this();
+
+    // port:pending javax.crypto.NullCipher#<init>(): the body is not written yet (--strip-pending)
 }
 // port:end

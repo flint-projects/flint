@@ -34,10 +34,13 @@ import flint.java.security.keypair : KeyPair;
 import flint.java.security.keypairgeneratorspi : KeyPairGeneratorSpi;
 import flint.java.security.provider : Provider;
 import flint.java.security.securerandom : SecureRandom;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGenerator sha256:cf0a6f2c09553931cbd3a8e3d912078aa3424242f8631881e694336ec7d95d99
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGenerator sha256:c80f2d0006fc66c4e7117ce72997f6040fcdd0bd73d674266782111a0f624941
 /// The `KeyPairGenerator` class is used to generate pairs of public and private keys. Key pair generators are
 /// constructed using the `getInstance` factory methods (static methods that return instances of a given class). A Key
 /// pair generator for a particular algorithm creates a public/private key pair that can be used with this algorithm. It
@@ -259,5 +262,200 @@ abstract class KeyPairGenerator : KeyPairGeneratorSpi
     // port:pending java.security.KeyPairGenerator#skipDebug: a constant whose initializer is not a literal
 
     // port:pending java.security.KeyPairGenerator.Delegate: a nested class (R13)
+}
+
+@("port:oracle java.security.KeyPairGenerator#disableFailover()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, KeyPairGenerator)];
+    storage[] = __traits(initSymbol, KeyPairGenerator)[];
+    auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
+    self.KeyPairGenerator.disableFailover();
+}
+
+@("port:oracle java.security.KeyPairGenerator#generateKeyPair()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, KeyPairGenerator)];
+    storage[] = __traits(initSymbol, KeyPairGenerator)[];
+    auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
+    assert(self.KeyPairGenerator.generateKeyPair() is null);
+}
+
+@("port:oracle java.security.KeyPairGenerator#getInstance(String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(KeyPairGenerator.getInstance(""))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("0"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("123"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance(" "))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("null algorithm name"))) is typeid(
+            NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("KeyPairGenerator"))) is typeid(
+            NoSuchAlgorithmException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance(" KeyPairGenerator not available"))) is typeid(
+            NoSuchAlgorithmException));
+}
+
+@("port:oracle java.security.KeyPairGenerator#getInstance(String,Provider)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(KeyPairGenerator.getInstance("",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("abc",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("ABC",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a-b",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rwx",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rw-r--r--",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("0",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("123",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("-1",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance(" ",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\u00E9t\u00E9",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\U0001F600",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\uFFFD",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("null algorithm name",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("KeyPairGenerator",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+}
+
+@("port:oracle java.security.KeyPairGenerator#getInstance(String,String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(KeyPairGenerator.getInstance("", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rw-r--r--",
+            "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("0", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance(" ", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\u00E9t\u00E9",
+            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\U0001F600",
+            "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("null algorithm name",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("KeyPairGenerator",
+            "KeyPairGenerator"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance(" ", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("123", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("abc", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("-1", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rw-r--r--",
+            "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\U0001F600",
+            "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\u00E9t\u00E9",
+            "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\U0001F600", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("abc", "\U0001F600"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\u00E9t\u00E9",
+            "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("abc", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("ABC", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("null algorithm name",
+            "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a-b", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rw-r--r--", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("a-b", "\U0001F600"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("KeyPairGenerator",
+            ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("rw-r--r--",
+            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("123", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("abc", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\u00E9t\u00E9",
+            "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("-1", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("-1", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("0", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(KeyPairGenerator.getInstance("\U0001F600", "-1"))) is typeid(NoSuchProviderException));
+}
+
+@("port:oracle java.security.KeyPairGenerator#initialize(AlgorithmParameterSpec,SecureRandom)")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, KeyPairGenerator)];
+    storage[] = __traits(initSymbol, KeyPairGenerator)[];
+    auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
+    self.KeyPairGenerator.initialize(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null);
+}
+
+@("port:oracle java.security.KeyPairGenerator#initialize(int,SecureRandom)")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, KeyPairGenerator)];
+    storage[] = __traits(initSymbol, KeyPairGenerator)[];
+    auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
+    self.KeyPairGenerator.initialize(0, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(1, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-1), cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(2, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(3, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(7, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(10, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(31, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(32, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(63, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(64, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(100, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-100), cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(255, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(256, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(1000, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(65_535, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(65_536, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(2_147_483_647, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(int.min, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(2_147_483_646, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-2_147_483_647), cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(305_419_896, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-305_419_896), cast(SecureRandom) null);
 }
 // port:end

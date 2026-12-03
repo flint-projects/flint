@@ -102,5 +102,26 @@
   "flint.javax.net.ssl.x509trustmanager": {
     "incremental_linked_bytes": 749,
     "template_instances": 0
+  },
+  "flint.javax.net.ssl.certpathtrustmanagerparameters": {
+    "control": "framework/java-net-ssl/closure/generated/controls/flint.javax.net.ssl.certpathtrustmanagerparameters.d",
+    "incremental_linked_bytes": 4440,
+    "template_instances": 3
+  },
+  "flint.javax.net.ssl.keymanagerfactory": {
+    "incremental_linked_bytes": 11433,
+    "template_instances": 221
+  },
+  "flint.javax.net.ssl.sslcontext": {
+    "incremental_linked_bytes": 11398,
+    "template_instances": 130
+  },
+  "flint.javax.net.ssl.sslparameters": {
+    "incremental_linked_bytes": 10301,
+    "template_instances": 394
+  },
+  "flint.javax.net.ssl.trustmanagerfactory": {
+    "incremental_linked_bytes": 11433,
+    "template_instances": 221
   }
 }

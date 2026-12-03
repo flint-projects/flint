@@ -2,16 +2,21 @@
   "source": "closure/messagedigest.d",
   "leaves": [
     "flint.java.lang",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.long_",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception",
     "flint.java.security.digestexception",
     "flint.java.security.ffi.digest",
     "flint.java.security.generalsecurityexception",
+    "flint.java.security.internal.algorithmdata",
+    "flint.java.security.internal.algorithms",
+    "flint.java.security.internal.getinstance",
     "flint.java.security.messagedigestspi",
     "flint.java.security.nosuchalgorithmexception",
-    "flint.java.security.providerexception",
-    "flint.java.lang.nullpointerexception",
-    "flint.java.lang.indexoutofboundsexception",
-    "flint.java.lang.runtimeexception",
-    "flint.java.lang.long_"
+    "flint.java.security.provider",
+    "flint.java.security.providerexception"
   ],
   "data": []
 }

@@ -40,7 +40,7 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanism sha256:b0c280c3eb55f80ec62550331b47ecfd9dcc7b53cbfc016971497b356192f58b
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.ExemptionMechanism sha256:ac826e88250c869837a43c1090ae9a8a4fe1cdaf32660e549a38c1aa6a734c30
 /// This class provides the functionality of an exemption mechanism, examples of which are key recovery, key weakening,
 /// and key escrow. Applications or applets that use an exemption mechanism may be granted stronger encryption
 /// capabilities than those which don't.
@@ -68,53 +68,10 @@ class ExemptionMechanism
         return this.mechanism;
     }
 
-    /// Returns an `ExemptionMechanism` object that implements the specified exemption mechanism algorithm. This method
-    /// traverses the list of registered security providers, starting with the most preferred provider. A new
-    /// `ExemptionMechanism` object encapsulating the `ExemptionMechanismSpi` implementation from the first provider
-    /// that supports the specified algorithm is returned. Note that the list of registered providers may be retrieved
-    /// via the `Security.getProviders()` method.
-    static ExemptionMechanism getInstance(string algorithm)
-    {
-        // port:body javax.crypto.ExemptionMechanism#getInstance(String)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#getInstance(String)");
-        // port:end-body
-    }
-
-    /// Returns an `ExemptionMechanism` object that implements the specified exemption mechanism algorithm. A new
-    /// `ExemptionMechanism` object encapsulating the `ExemptionMechanismSpi` implementation from the specified provider
-    /// is returned. The specified provider must be registered in the security provider list. Note that the list of
-    /// registered providers may be retrieved via the `Security.getProviders()` method.
-    static ExemptionMechanism getInstance(string algorithm, string provider)
-    {
-        // port:body javax.crypto.ExemptionMechanism#getInstance(String,String)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#getInstance(String,String)");
-        // port:end-body
-    }
-
-    /// Returns an `ExemptionMechanism` object that implements the specified exemption mechanism algorithm. A new
-    /// `ExemptionMechanism` object encapsulating the `ExemptionMechanismSpi` implementation from the specified provider
-    /// object is returned. Note that the specified provider object does not have to be registered in the provider list.
-    static ExemptionMechanism getInstance(string algorithm, Provider provider)
-    {
-        // port:body javax.crypto.ExemptionMechanism#getInstance(String,Provider)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#getInstance(String,Provider)");
-        // port:end-body
-    }
-
     /// Returns the provider of this `ExemptionMechanism` object.
     final Provider getProvider() pure nothrow @nogc
     {
         return this.provider;
-    }
-
-    /// Returns whether the result blob has been generated successfully by this exemption mechanism. The method also
-    /// makes sure that the key passed in is the same as the one this exemption mechanism used in initializing and
-    /// generating phases.
-    final bool isCryptoAllowed(Key key)
-    {
-        // port:body javax.crypto.ExemptionMechanism#isCryptoAllowed(Key)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#isCryptoAllowed(Key)");
-        // port:end-body
     }
 
     /// Returns the length in bytes that an output buffer would need to be in order to hold the result of the next
@@ -134,39 +91,6 @@ class ExemptionMechanism
         if (exmechSpi is null)
             throwNullPointerException();
         return ExemptionMechanismSpiAccess.engineGetOutputSize(exmechSpi, inputLen);
-    }
-
-    /// Initializes this exemption mechanism with a key. If this exemption mechanism requires any algorithm parameters
-    /// that cannot be derived from the given `key`, the underlying exemption mechanism implementation is supposed to
-    /// generate the required parameters itself (using provider-specific default values); in the case that algorithm
-    /// parameters must be specified by the caller, an `InvalidKeyException` is raised.
-    final void init(Key key)
-    {
-        // port:body javax.crypto.ExemptionMechanism#init(Key)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#init(Key)");
-        // port:end-body
-    }
-
-    /// Initializes this exemption mechanism with a key and a set of algorithm parameters. If this exemption mechanism
-    /// requires any algorithm parameters and `params` is `null`, the underlying exemption mechanism implementation is
-    /// supposed to generate the required parameters itself (using provider-specific default values); in the case that
-    /// algorithm parameters must be specified by the caller, an `InvalidAlgorithmParameterException` is raised.
-    final void init(Key key, AlgorithmParameterSpec params)
-    {
-        // port:body javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameterSpec)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameterSpec)");
-        // port:end-body
-    }
-
-    /// Initializes this exemption mechanism with a key and a set of algorithm parameters. If this exemption mechanism
-    /// requires any algorithm parameters and `params` is `null`, the underlying exemption mechanism implementation is
-    /// supposed to generate the required parameters itself (using provider-specific default values); in the case that
-    /// algorithm parameters must be specified by the caller, an `InvalidAlgorithmParameterException` is raised.
-    final void init(Key key, AlgorithmParameters params)
-    {
-        // port:body javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameters)
-        assert(0, "port:body javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameters)");
-        // port:end-body
     }
 
     /// Generates the exemption mechanism key blob.
@@ -218,6 +142,20 @@ class ExemptionMechanism
         done = true;
         return n;
     }
+
+    // port:pending javax.crypto.ExemptionMechanism#getInstance(String): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.ExemptionMechanism#getInstance(String,Provider): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.ExemptionMechanism#getInstance(String,String): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.ExemptionMechanism#init(Key): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameterSpec): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameters): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.ExemptionMechanism#isCryptoAllowed(Key): the body is not written yet (--strip-pending)
 }
 
 /// R28: Java's same-package access to `ExemptionMechanismSpi`'s protected members, which D's protected doesn't give this module.
@@ -239,5 +177,111 @@ private abstract class ExemptionMechanismSpiAccess : ExemptionMechanismSpi
     {
         return target.engineGetOutputSize(a0);
     }
+}
+
+@("port:oracle javax.crypto.ExemptionMechanism#getOutputSize(int)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "").getOutputSize(0))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "a").getOutputSize(1))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "abc").getOutputSize((-1)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "ABC").getOutputSize(2))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "a-b").getOutputSize(3))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rwx").getOutputSize(7))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rw-r--r--").getOutputSize(10))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "0").getOutputSize(31))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "123").getOutputSize(32))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "-1").getOutputSize(63))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, " ").getOutputSize(64))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "\u00E9t\u00E9").getOutputSize(100))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "\U0001F600").getOutputSize((-100)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "\uFFFD").getOutputSize(255))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "ExemptionMechanism not initialized").getOutputSize(256))) is typeid(
+            IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "Input size must be equal to ").getOutputSize(1000))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "or greater than zero").getOutputSize(65_535))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "").getOutputSize(65_536))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "a").getOutputSize(2_147_483_647))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "abc").getOutputSize(int.min))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "ABC").getOutputSize(2_147_483_646))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "a-b").getOutputSize((-2_147_483_647)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rwx").getOutputSize(305_419_896))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rw-r--r--").getOutputSize((-305_419_896)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "a-b").getOutputSize(65_535))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "abc").getOutputSize(3))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "\u00E9t\u00E9").getOutputSize(63))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "or greater than zero").getOutputSize(int.min))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "123").getOutputSize(32))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "a-b").getOutputSize(100))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "\u00E9t\u00E9").getOutputSize((-2_147_483_647)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rwx").getOutputSize((-2_147_483_647)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "\u00E9t\u00E9").getOutputSize(64))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "\uFFFD").getOutputSize(64))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "ExemptionMechanism not initialized").getOutputSize(2))) is typeid(
+            IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "Input size must be equal to ").getOutputSize(256))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rwx").getOutputSize(2_147_483_646))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "0").getOutputSize((-1)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "or greater than zero").getOutputSize(3))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "abc").getOutputSize(2_147_483_647))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "").getOutputSize(65_535))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "a-b").getOutputSize(63))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rw-r--r--").getOutputSize((-1)))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "or greater than zero").getOutputSize(2_147_483_646))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "0").getOutputSize(0))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "rw-r--r--").getOutputSize(100))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "-1").getOutputSize(0))) is typeid(IllegalStateException));
+    assert(typeid(collectException(new ExemptionMechanism(cast(ExemptionMechanismSpi) null,
+            cast(Provider) null, "Input size must be equal to ").getOutputSize(305_419_896))) is typeid(
+            IllegalStateException));
 }
 // port:end

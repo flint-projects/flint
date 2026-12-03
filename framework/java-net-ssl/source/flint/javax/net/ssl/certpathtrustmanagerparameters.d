@@ -34,28 +34,17 @@ import flint.javax.net.ssl.managerfactoryparameters : ManagerFactoryParameters;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.CertPathTrustManagerParameters sha256:9a9038293606db33830bceafa95f40e64eba22c0c923b1d966be2cecb68d83aa
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.CertPathTrustManagerParameters sha256:d66b5535b1cce5e5eaa83a071aa77871956738926bceae0355fac10b93ac45c4
 /// A wrapper for CertPathParameters. This class is used to pass validation settings to CertPath based `TrustManager`s
 /// using the `TrustManagerFactory.init()` method. Instances of this class are immutable.
 class CertPathTrustManagerParameters : ManagerFactoryParameters
 {
     private CertPathParameters parameters;
 
-    /// Construct new CertPathTrustManagerParameters from the specified parameters. The parameters are cloned to protect
-    /// against subsequent modification.
-    this(CertPathParameters parameters)
-    {
-        // port:body javax.net.ssl.CertPathTrustManagerParameters#<init>(CertPathParameters)
-        assert(0, "port:body javax.net.ssl.CertPathTrustManagerParameters#<init>(CertPathParameters)");
-        // port:end-body
-    }
+    @disable this();
 
-    /// Return a clone of the CertPathParameters encapsulated by this class.
-    CertPathParameters getParameters()
-    {
-        // port:body javax.net.ssl.CertPathTrustManagerParameters#getParameters()
-        assert(0, "port:body javax.net.ssl.CertPathTrustManagerParameters#getParameters()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.CertPathTrustManagerParameters#<init>(CertPathParameters): the body is not written yet (--strip-pending)
+
+    // port:pending javax.net.ssl.CertPathTrustManagerParameters#getParameters(): the body is not written yet (--strip-pending)
 }
 // port:end

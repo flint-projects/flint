@@ -1,0 +1,13 @@
+{
+  "source": "closure/generated/flint.javax.crypto.spec.secretkeyspec.d",
+  "leaves": [
+    "flint.java.internal.nullcheck",
+    "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.security.key",
+    "flint.java.security.spec.keyspec",
+    "flint.javax.crypto.secretkey"
+  ],
+  "data": []
+}

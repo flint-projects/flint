@@ -1,0 +1,9 @@
+{
+  "source": "closure/generated/flint.java.security.cert.certpathbuilderexception.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.lang.runtimeexception",
+    "flint.java.security.generalsecurityexception"
+  ],
+  "data": []
+}

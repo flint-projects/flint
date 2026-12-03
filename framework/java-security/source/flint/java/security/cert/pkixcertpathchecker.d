@@ -37,7 +37,7 @@ import flint.java.util.collection : Collection;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PKIXCertPathChecker sha256:be88a1cc462130b43777ca4be9befa66ce74f3ce7445100a8220c7f5d33342e9
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PKIXCertPathChecker sha256:b7463d0695478d1555df505a63a24db6638828689f3739c33d76b5b268467945
 /// An abstract class that performs one or more checks on an `X509Certificate`. A concrete implementation of the
 /// `PKIXCertPathChecker` class can be created to extend the PKIX certification path validation algorithm. For example,
 /// an implementation may check for and process a critical private extension of each certificate in a certification
@@ -89,21 +89,8 @@ abstract class PKIXCertPathChecker : CertPathChecker
     /// extensions. The certificates are presented in the order specified by the `init` method.
     abstract void check(Certificate cert, Collection!(string) unresolvedCritExts);
 
-    /// {@inheritDoc} This implementation calls `check(cert, java.util.Collections.<String>emptySet())`.
-    void check(Certificate cert)
-    {
-        // port:body java.security.cert.PKIXCertPathChecker#check(Certificate)
-        assert(0, "port:body java.security.cert.PKIXCertPathChecker#check(Certificate)");
-        // port:end-body
-    }
+    // port:pending java.security.cert.PKIXCertPathChecker#check(Certificate): the body is not written yet (--strip-pending)
 
-    /// Returns a clone of this object. Calls the `Object.clone()` method. All subclasses which maintain state must
-    /// support and override this method, if necessary.
-    Any clone()
-    {
-        // port:body java.security.cert.PKIXCertPathChecker#clone()
-        assert(0, "port:body java.security.cert.PKIXCertPathChecker#clone()");
-        // port:end-body
-    }
+    // port:pending java.security.cert.PKIXCertPathChecker#clone(): the body is not written yet (--strip-pending)
 }
 // port:end

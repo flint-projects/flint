@@ -37,7 +37,7 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherInputStream sha256:ca664aa62555151e9830815282529a1353606d2278e16671a92c0d03022febb7
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.CipherInputStream sha256:3819b7310455427b34ba90820361939431bffc0d9a664d8987f405a2251c0468
 /// A `CipherInputStream` is composed of an `InputStream` and a `Cipher` object so that read() methods return data that
 /// are read in from the underlying `InputStream` but have been additionally processed by the `Cipher` object. The
 /// `Cipher` object must be fully initialized before being used by a `CipherInputStream`. For example, if the `Cipher`
@@ -65,6 +65,8 @@ class CipherInputStream : FilterInputStream
     private int ofinish = 0;
     private bool closed = false;
 
+    @disable this();
+
     /// Ensure obuffer is big enough for the next update or doFinal operation, given the input length `inLen` (in bytes)
     /// The ostart and ofinish indices are reset to 0. If obuffer is null/zero-sized, do not allocate a new buffer. This
     /// reduces allocation for authenticated decryption that never returns data from update
@@ -84,66 +86,6 @@ class CipherInputStream : FilterInputStream
         }
         ostart = 0;
         ofinish = 0;
-    }
-
-    /// Private convenience function, read in data from the underlying input stream and process them with cipher. This
-    /// method is called when the processed bytes inside obuffer has been exhausted. Entry condition: ostart = ofinish
-    /// Exit condition: ostart = 0 AND ostart <= ofinish return (ofinish-ostart) (we have this many bytes for you)
-    /// return 0 (no data now, but could have more later) return -1 (absolutely no more data) Note: Exceptions are only
-    /// thrown after the stream is completely read. For AEAD ciphers a read() of any length will internally cause the
-    /// whole stream to be read fully and verify the authentication tag before returning decrypted data or exceptions.
-    private int getMoreData()
-    {
-        // port:body javax.crypto.CipherInputStream#getMoreData()
-        assert(0, "port:body javax.crypto.CipherInputStream#getMoreData()");
-        // port:end-body
-    }
-
-    /// Constructs a `CipherInputStream` from an `InputStream` and a `Cipher` object. Note: if the specified input
-    /// stream or cipher is `null`, a `NullPointerException` may be thrown later when they are used.
-    this(InputStream is_, Cipher c)
-    {
-        // port:body javax.crypto.CipherInputStream#<init>(InputStream,Cipher)
-        assert(0, "port:body javax.crypto.CipherInputStream#<init>(InputStream,Cipher)");
-        // port:end-body
-    }
-
-    /// Constructs a `CipherInputStream` from an `InputStream` without specifying a `Cipher` object. This has the effect
-    /// of constructing a `CipherInputStream` using a `NullCipher`. Note: if the specified input stream is `null`, a
-    /// `NullPointerException` may be thrown later when it is used.
-    protected this(InputStream is_)
-    {
-        // port:body javax.crypto.CipherInputStream#<init>(InputStream)
-        assert(0, "port:body javax.crypto.CipherInputStream#<init>(InputStream)");
-        // port:end-body
-    }
-
-    /// Reads the next byte of data from this input stream. The value byte is returned as an `int` in the range `0` to
-    /// `255`. If no byte is available because the end of the stream has been reached, the value `-1` is returned. This
-    /// method blocks until input data is available, the end of the stream is detected, or an exception is thrown.
-    override int read()
-    {
-        // port:body javax.crypto.CipherInputStream#read()
-        assert(0, "port:body javax.crypto.CipherInputStream#read()");
-        // port:end-body
-    }
-
-    /// Reads up to `b.length` bytes of data from this input stream into an array of bytes. The `read` method of
-    /// `InputStream` calls the `read` method of three arguments with the arguments `b`, `0`, and `b.length`.
-    override int read(scope ubyte[] b)
-    {
-        // port:body javax.crypto.CipherInputStream#read(byte[])
-        assert(0, "port:body javax.crypto.CipherInputStream#read(byte[])");
-        // port:end-body
-    }
-
-    /// Reads up to `len` bytes of data from this input stream into an array of bytes. This method blocks until some
-    /// input is available. If the first argument is `null`, up to `len` bytes are read and discarded.
-    override int read(scope ubyte[] b, int off, int len)
-    {
-        // port:body javax.crypto.CipherInputStream#read(byte[],int,int)
-        assert(0, "port:body javax.crypto.CipherInputStream#read(byte[],int,int)");
-        // port:end-body
     }
 
     /// Skips `n` bytes of input from the bytes that can be read from this input stream without blocking. Fewer bytes
@@ -174,20 +116,34 @@ class CipherInputStream : FilterInputStream
         return (ofinish - ostart);
     }
 
-    /// Closes this input stream and releases any system resources associated with the stream. The `close` method of
-    /// `CipherInputStream` calls the `close` method of its underlying input stream.
-    override void close()
-    {
-        // port:body javax.crypto.CipherInputStream#close()
-        assert(0, "port:body javax.crypto.CipherInputStream#close()");
-        // port:end-body
-    }
-
     /// Tests if this input stream supports the `mark` and `reset` methods, which it does not.
     override bool markSupported()
     {
         // port:translated javax.crypto.CipherInputStream#markSupported(): B1 B2
         return false;
     }
+
+    // port:pending javax.crypto.CipherInputStream#<init>(InputStream): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherInputStream#<init>(InputStream,Cipher): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherInputStream#close(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherInputStream#getMoreData(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherInputStream#read(): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherInputStream#read(byte[]): the body is not written yet (--strip-pending)
+
+    // port:pending javax.crypto.CipherInputStream#read(byte[],int,int): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle javax.crypto.CipherInputStream#markSupported()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, CipherInputStream)];
+    storage[] = __traits(initSymbol, CipherInputStream)[];
+    auto self = cast(CipherInputStream) storage.ptr; // no constructor: the body never reads it
+    assert(!self.CipherInputStream.markSupported());
 }
 // port:end

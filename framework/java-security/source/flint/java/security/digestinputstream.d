@@ -35,7 +35,7 @@ import flint.java.io.inputstream : InputStream;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestInputStream sha256:4ebd00268082cb19f9fd7fa234d53f9854124434d388ae94a82bd3b9118d8495
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.DigestInputStream sha256:c39c5f24dbfae4af3e32b1cdf824e7c7a836001ecfc524e8565a25e385c2b479
 /// A transparent stream that updates the associated message digest using the bits going through the stream. To complete
 /// the message digest computation, call one of the `digest` methods on the associated message digest after your calls
 /// to one of this digest input stream's `read` methods. It is possible to turn this stream on or off (see `on`). When
@@ -69,27 +69,6 @@ class DigestInputStream : FilterInputStream
         this.digest = digest;
     }
 
-    /// Reads a byte, and updates the message digest (if the digest function is on). That is, this method reads a byte
-    /// from the input stream, blocking until the byte is actually read. If the digest function is on (see `on`), this
-    /// method will then call `update` on the message digest associated with this stream, passing it the byte read.
-    override int read()
-    {
-        // port:body java.security.DigestInputStream#read()
-        assert(0, "port:body java.security.DigestInputStream#read()");
-        // port:end-body
-    }
-
-    /// Reads into a byte array, and updates the message digest (if the digest function is on). That is, this method
-    /// reads up to `len` bytes from the input stream into the array `b`, starting at offset `off`. This method blocks
-    /// until the data is actually read. If the digest function is on (see `on`), this method will then call `update` on
-    /// the message digest associated with this stream, passing it the data.
-    override int read(scope ubyte[] b, int off, int len)
-    {
-        // port:body java.security.DigestInputStream#read(byte[],int,int)
-        assert(0, "port:body java.security.DigestInputStream#read(byte[],int,int)");
-        // port:end-body
-    }
-
     /// Turns the digest function on or off. The default is on. When it is on, a call to one of the `read` methods
     /// results in an update on the message digest. But when it is off, the message digest is not updated.
     void on(bool on)
@@ -97,12 +76,16 @@ class DigestInputStream : FilterInputStream
         this.on_ = on;
     }
 
-    /// Prints a string representation of this digest input stream and its associated message digest object.
-    override string toString()
-    {
-        // port:body java.security.DigestInputStream#toString()
-        assert(0, "port:body java.security.DigestInputStream#toString()");
-        // port:end-body
-    }
+    // port:pending java.security.DigestInputStream#read(): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.DigestInputStream#read(byte[],int,int): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.DigestInputStream#toString(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.DigestInputStream#<init>(InputStream,MessageDigest)")
+unittest
+{
+    new DigestInputStream(cast(InputStream) null, cast(MessageDigest) null);
 }
 // port:end

@@ -1,0 +1,8 @@
+{
+  "source": "closure/generated/flint.java.security.spec.mgf1parameterspec.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.spec.algorithmparameterspec"
+  ],
+  "data": []
+}

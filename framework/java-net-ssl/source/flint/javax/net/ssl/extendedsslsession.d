@@ -35,7 +35,7 @@ import flint.java.util.list : List;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.ExtendedSSLSession sha256:7142664c615a1aa5bdffb1be233f22cc37fba18b06ea6afce1d0b0b1921ef044
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.ExtendedSSLSession sha256:669f55b1a98d535fcf11390925040c5dce497df28b7eff9fe72fce13936f0fbf
 /// Extends the `SSLSession` interface to support additional session attributes.
 abstract class ExtendedSSLSession : SSLSession
 {
@@ -56,27 +56,8 @@ abstract class ExtendedSSLSession : SSLSession
     /// information about standard algorithm names.
     abstract string[] getPeerSupportedSignatureAlgorithms();
 
-    /// Obtains a `List` containing all `SNIServerName`s of the requested Server Name Indication (SNI) extension. <P> In
-    /// server mode, unless the return `List` is empty, the server should use the requested server names to guide its
-    /// selection of an appropriate authentication certificate, and/or other aspects of security policy. <P> In client
-    /// mode, unless the return `List` is empty, the client should use the requested server names to guide its endpoint
-    /// identification of the peer's identity, and/or other aspects of security policy.
-    List!(SNIServerName) getRequestedServerNames()
-    {
-        // port:body javax.net.ssl.ExtendedSSLSession#getRequestedServerNames()
-        assert(0, "port:body javax.net.ssl.ExtendedSSLSession#getRequestedServerNames()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.ExtendedSSLSession#getRequestedServerNames(): the body is not written yet (--strip-pending)
 
-    /// Returns a `List` containing DER-encoded OCSP responses (using the ASN.1 type OCSPResponse defined in RFC 6960)
-    /// for the client to verify status of the server's certificate during handshaking. <P> This method only applies to
-    /// certificate-based server authentication. An `X509ExtendedTrustManager` will use the returned value for server
-    /// certificate validation.
-    List!(byte[]) getStatusResponses()
-    {
-        // port:body javax.net.ssl.ExtendedSSLSession#getStatusResponses()
-        assert(0, "port:body javax.net.ssl.ExtendedSSLSession#getStatusResponses()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.ExtendedSSLSession#getStatusResponses(): the body is not written yet (--strip-pending)
 }
 // port:end

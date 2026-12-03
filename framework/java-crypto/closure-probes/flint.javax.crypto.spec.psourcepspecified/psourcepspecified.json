@@ -1,5 +1,7 @@
 {
   "source": "closure/psourcepspecified.d",
-  "leaves": [],
+  "leaves": [
+    "flint.javax.crypto.spec.psource"
+  ],
   "data": []
 }

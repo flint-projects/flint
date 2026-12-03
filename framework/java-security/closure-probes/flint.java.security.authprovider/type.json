@@ -1,0 +1,8 @@
+{
+  "source": "closure/generated/flint.java.security.authprovider.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.provider"
+  ],
+  "data": []
+}

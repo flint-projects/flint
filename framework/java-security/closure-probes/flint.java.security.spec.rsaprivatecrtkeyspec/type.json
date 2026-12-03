@@ -1,0 +1,9 @@
+{
+  "source": "closure/generated/flint.java.security.spec.rsaprivatecrtkeyspec.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.spec.keyspec",
+    "flint.java.security.spec.rsaprivatekeyspec"
+  ],
+  "data": []
+}

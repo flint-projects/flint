@@ -39,7 +39,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.SecretKeySpec sha256:361955bc2a5c5f5aa66a018e1647d31274c8a9ab01da82c313e07f3a14ba2875
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.SecretKeySpec sha256:05387673230a7ae0608c3817e9ea9aea276f6fb5e484fd71fa17f026595247f7
 /// This class specifies a secret key in a provider-independent fashion. It can be used to construct a SecretKey from a
 /// byte array, without having to go through a (provider-based) SecretKeyFactory. This class is only useful for raw
 /// secret keys that can be represented as a byte array and have no key parameters associated with them, e.g., DES or
@@ -215,5 +215,14 @@ class SecretKeySpec : KeySpec, SecretKey
     }
 
     // port:pending javax.crypto.spec.SecretKeySpec#readObject(ObjectInputStream): type java.io.ObjectInputStream is excluded (jvm-platform)
+}
+
+@("port:oracle javax.crypto.spec.SecretKeySpec#getFormat()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, SecretKeySpec)];
+    storage[] = __traits(initSymbol, SecretKeySpec)[];
+    auto self = cast(SecretKeySpec) storage.ptr; // no constructor: the body never reads it
+    assert(self.SecretKeySpec.getFormat() == "RAW");
 }
 // port:end

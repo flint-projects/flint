@@ -33,7 +33,7 @@ import flint.java.lang.error : AssertionError;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.StandardConstants sha256:60330a83bfc86934d38abe164f890e1711748dbb06f9c9fc487e863c7c21b49e
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.StandardConstants sha256:7c99f08835ad30b09b4e0f9404113ccbc234e15fa8915fb7dd4daa930c4a0d68
 /// Standard constants definitions
 final class StandardConstants
 {
@@ -44,11 +44,8 @@ final class StandardConstants
     /// {@value}.
     enum int SNI_HOST_NAME = 0;
 
-    private this()
-    {
-        // port:body javax.net.ssl.StandardConstants#<init>()
-        assert(0, "port:body javax.net.ssl.StandardConstants#<init>()");
-        // port:end-body
-    }
+    @disable this();
+
+    // port:pending javax.net.ssl.StandardConstants#<init>(): the body is not written yet (--strip-pending)
 }
 // port:end

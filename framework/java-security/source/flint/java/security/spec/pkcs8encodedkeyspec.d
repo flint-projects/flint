@@ -33,7 +33,7 @@ import flint.java.security.spec.encodedkeyspec : EncodedKeySpec;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.PKCS8EncodedKeySpec sha256:e6f01d1e2df30e5ee01d07e7dfe7af8fad86625e56cbb59fc6e3cf61ee4f380a
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.PKCS8EncodedKeySpec sha256:f00c57c3d9186c8352e6d377b33a92a9cf028d15f8cb78a550a7820f8acfa720
 /// This class represents the ASN.1 encoding of a private key, encoded according to the ASN.1 type `PrivateKeyInfo`. The
 /// `PrivateKeyInfo` syntax is defined in the PKCS#8 standard as follows: PrivateKeyInfo ::= SEQUENCE { version Version,
 /// privateKeyAlgorithm PrivateKeyAlgorithmIdentifier, privateKey PrivateKey, attributes [0] IMPLICIT Attributes
@@ -68,5 +68,14 @@ class PKCS8EncodedKeySpec : EncodedKeySpec
         // port:translated java.security.spec.PKCS8EncodedKeySpec#getFormat(): B1 B2
         return "PKCS#8";
     }
+}
+
+@("port:oracle java.security.spec.PKCS8EncodedKeySpec#getFormat()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, PKCS8EncodedKeySpec)];
+    storage[] = __traits(initSymbol, PKCS8EncodedKeySpec)[];
+    auto self = cast(PKCS8EncodedKeySpec) storage.ptr; // no constructor: the body never reads it
+    assert(self.PKCS8EncodedKeySpec.getFormat() == "PKCS#8");
 }
 // port:end

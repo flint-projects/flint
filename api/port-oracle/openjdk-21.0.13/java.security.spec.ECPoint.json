@@ -1,0 +1,10 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.spec.ECPoint",
+"bodies":{
+"java.security.spec.ECPoint#<init>(BigInteger,BigInteger)":{"source":"e3da00c3d1cb247ff45dde35a09f84ed738f371495cd745dd69424ad234d911a","cases":[
+{"args":["null","null"],"throws":"java.lang.NullPointerException"}
+]}
+}
+}

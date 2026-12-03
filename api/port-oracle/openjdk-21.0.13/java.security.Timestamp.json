@@ -1,0 +1,16 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.Timestamp",
+"bodies":{
+"java.security.Timestamp#<init>(Date,CertPath)":{"source":"8ab08d68ed634b8f0b2ebe75056d6c4e580a11295925c94aa33a7c126cdcda35","cases":[
+{"args":["null","null"],"throws":"java.lang.NullPointerException"}
+]},
+"java.security.Timestamp#getTimestamp()":{"source":"9188496e313cec0589bac227d9c6210eb61ad8204727eaf76d8c82294f4e4335","ctor":"java.security.Timestamp#<init>(Date,CertPath)","cases":[
+{"ctor":["null","null"],"args":[],"throws":"java.lang.NullPointerException"}
+]},
+"java.security.Timestamp#isNull(Date,CertPath)":{"source":"67b2f5381a2ed09a38ed91b5614ae6780f2c5f23d3fe7f3b0e0cad767e87225b","cases":[
+{"args":["null","null"],"result":"true"}
+]}
+}
+}

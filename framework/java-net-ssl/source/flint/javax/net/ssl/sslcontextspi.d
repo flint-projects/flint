@@ -38,7 +38,7 @@ import flint.javax.net.ssl.sslparameters : SSLParameters;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContextSpi sha256:6c06e5f322a669175e8e45bb7aee35e6cb1f59221c3073d09758635d03c169cf
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContextSpi sha256:12460517e17e1ea1e1bfeba6bd4dc6deb37efcfb4920a460ccad00d8f00804ba
 /// This class defines the Service Provider Interface (SPI) for the `SSLContext` class. All the abstract methods in this
 /// class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// particular SSL context.
@@ -64,31 +64,13 @@ abstract class SSLContextSpi
     /// Returns a client `SSLSessionContext` object for this context.
     protected abstract SSLSessionContext engineGetClientSessionContext();
 
-    /// Returns a copy of the SSLParameters indicating the default settings for this SSL context. The parameters will
-    /// always have the ciphersuite and protocols arrays set to non-null values. The default implementation obtains the
-    /// parameters from an SSLSocket created by calling the `SocketFactory.createSocket()` method of this context's
-    /// SocketFactory.
-    protected SSLParameters engineGetDefaultSSLParameters()
-    {
-        // port:body javax.net.ssl.SSLContextSpi#engineGetDefaultSSLParameters()
-        assert(0, "port:body javax.net.ssl.SSLContextSpi#engineGetDefaultSSLParameters()");
-        // port:end-body
-    }
-
-    /// Returns a copy of the SSLParameters indicating the maximum supported settings for this SSL context. The
-    /// parameters will always have the ciphersuite and protocols arrays set to non-null values. The default
-    /// implementation obtains the parameters from an SSLSocket created by calling the `SocketFactory.createSocket()`
-    /// method of this context's SocketFactory.
-    protected SSLParameters engineGetSupportedSSLParameters()
-    {
-        // port:body javax.net.ssl.SSLContextSpi#engineGetSupportedSSLParameters()
-        assert(0, "port:body javax.net.ssl.SSLContextSpi#engineGetSupportedSSLParameters()");
-        // port:end-body
-    }
+    // port:pending javax.net.ssl.SSLContextSpi#engineGetDefaultSSLParameters(): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLContextSpi#engineGetServerSocketFactory(): type javax.net.ssl.SSLServerSocketFactory is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLContextSpi#engineGetSocketFactory(): type javax.net.ssl.SSLSocketFactory is not mapped to a D symbol
+
+    // port:pending javax.net.ssl.SSLContextSpi#engineGetSupportedSSLParameters(): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLContextSpi#getDefaultSocket(): type javax.net.ssl.SSLSocket is not mapped to a D symbol
 }

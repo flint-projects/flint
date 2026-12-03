@@ -1,5 +1,7 @@
 {
   "source": "closure/privatekey.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.security.key"
+  ],
   "data": []
 }

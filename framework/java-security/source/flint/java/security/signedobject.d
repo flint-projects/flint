@@ -37,7 +37,7 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignedObject sha256:89014a7b82d0557b4c78abd2f2bc984585ce573b3a5356b726e8d89ac82355f0
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignedObject sha256:1de589b4a249b1c62eb969d264aefd97365666a10702a28df8994aa2f1ed7cb1
 /// `SignedObject` is a class for the purpose of creating authentic runtime objects whose integrity cannot be
 /// compromised without being detected. More specifically, a `SignedObject` contains another Serializable object, the
 /// (to-be-)signed object and its signature. The signed object is a "deep copy" (in serialized form) of an original
@@ -72,14 +72,6 @@ final class SignedObject
     private byte[] content;
     private byte[] signature;
     private string thealgorithm;
-
-    /// Retrieves the encapsulated object. The encapsulated object is de-serialized before it is returned.
-    Any getObject()
-    {
-        // port:body java.security.SignedObject#getObject()
-        assert(0, "port:body java.security.SignedObject#getObject()");
-        // port:end-body
-    }
 
     /// Retrieves the signature on the signed object, in the form of a byte array.
     byte[] getSignature() pure nothrow
@@ -128,6 +120,8 @@ final class SignedObject
     }
 
     // port:pending java.security.SignedObject#<init>(Serializable,PrivateKey,Signature): type java.io.Serializable is not mapped to a D symbol
+
+    // port:pending java.security.SignedObject#getObject(): the body is not written yet (--strip-pending)
 
     // port:pending java.security.SignedObject#readObject(ObjectInputStream): type java.io.ObjectInputStream is excluded (jvm-platform)
 }

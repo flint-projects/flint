@@ -42,10 +42,12 @@ import flint.java.security.signatureexception : SignatureException;
 import flint.java.security.signaturespi : SignatureSpi;
 import flint.engine.aot.any : Any;
 import flint.java.security.cert.certificate : Certificate;
+import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
+import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Signature sha256:c151946d87277215738c548a2a5b00bf8e37ce76d655df23f4ed84e2fc76f4d7
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Signature sha256:35460da3d1a56e0a9492cc15c6bf1e04ce2143e33ad9de0a70f33039a8adafee
 /// The `Signature` class is used to provide applications the functionality of a digital signature algorithm. Digital
 /// signatures are used for authentication and integrity assurance of digital data. The signature algorithm can be,
 /// among others, the NIST standard DSA, using DSA and SHA-256. The DSA algorithm using the SHA-256 message digest
@@ -270,35 +272,6 @@ abstract class Signature : SignatureSpi
         // port:body java.security.Signature#initVerify(PublicKey,AlgorithmParameterSpec)
         engineInitVerify(publicKey, params);
         state = VERIFY;
-        // port:end-body
-    }
-
-    private static PublicKey getPublicKeyFromCert(Certificate cert)
-    {
-        // port:body java.security.Signature#getPublicKeyFromCert(Certificate)
-        assert(0, "port:body java.security.Signature#getPublicKeyFromCert(Certificate)");
-        // port:end-body
-    }
-
-    /// Initializes this object for verification, using the public key from the given certificate. If the certificate is
-    /// of type X.509 and has a key usage extension field marked as critical, and the value of the key usage extension
-    /// field implies that the public key in the certificate and its corresponding private key are not supposed to be
-    /// used for digital signatures, an `InvalidKeyException` is thrown.
-    final void initVerify(Certificate certificate)
-    {
-        // port:body java.security.Signature#initVerify(Certificate)
-        assert(0, "port:body java.security.Signature#initVerify(Certificate)");
-        // port:end-body
-    }
-
-    /// Initializes this object for verification, using the public key from the given certificate. If the certificate is
-    /// of type X.509 and has a key usage extension field marked as critical, and the value of the key usage extension
-    /// field implies that the public key in the certificate and its corresponding private key are not supposed to be
-    /// used for digital signatures, an `InvalidKeyException` is thrown.
-    package final void initVerify(Certificate certificate, AlgorithmParameterSpec params)
-    {
-        // port:body java.security.Signature#initVerify(Certificate,AlgorithmParameterSpec)
-        assert(0, "port:body java.security.Signature#initVerify(Certificate,AlgorithmParameterSpec)");
         // port:end-body
     }
 
@@ -547,6 +520,12 @@ abstract class Signature : SignatureSpi
 
     // port:pending java.security.Signature#getInstance(Instance,String): type Instance does not resolve to a pinned type
 
+    // port:pending java.security.Signature#getPublicKeyFromCert(Certificate): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.Signature#initVerify(Certificate): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.Signature#initVerify(Certificate,AlgorithmParameterSpec): the body is not written yet (--strip-pending)
+
     // port:pending java.security.Signature#pdebug: a constant whose initializer is not a literal
 
     // port:pending java.security.Signature#signatureInfo: a constant whose initializer is not a literal
@@ -554,5 +533,143 @@ abstract class Signature : SignatureSpi
     // port:pending java.security.Signature#skipDebug: a constant whose initializer is not a literal
 
     // port:pending java.security.Signature.Delegate: a nested class (R13)
+}
+
+@("port:oracle java.security.Signature#chooseFirstProvider()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, Signature)];
+    storage[] = __traits(initSymbol, Signature)[];
+    auto self = cast(Signature) storage.ptr; // no constructor: the body never reads it
+    self.Signature.chooseFirstProvider();
+}
+
+@("port:oracle java.security.Signature#getInstance(String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(Signature.getInstance(""))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("a"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("abc"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("ABC"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("a-b"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("rwx"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("rw-r--r--"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("0"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("123"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("-1"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance(" "))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("\u00E9t\u00E9"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("\U0001F600"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("\uFFFD"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("null algorithm name"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance("Signature"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance(" is disabled"))) is typeid(NoSuchAlgorithmException));
+    assert(typeid(collectException(Signature.getInstance(" Signature not available"))) is typeid(
+            NoSuchAlgorithmException));
+}
+
+@("port:oracle java.security.Signature#getInstance(String,Provider)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(Signature.getInstance("", cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("a", cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("abc", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("ABC", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("a-b", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("rwx", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("rw-r--r--",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("0", cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("123", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("-1", cast(Provider) null))) is typeid(
+            IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance(" ", cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("\u00E9t\u00E9",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("\U0001F600",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("\uFFFD",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("null algorithm name",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("Signature",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance(" is disabled",
+            cast(Provider) null))) is typeid(IllegalArgumentException));
+}
+
+@("port:oracle java.security.Signature#getInstance(String,String)")
+unittest
+{
+    import std.exception : collectException;
+
+    assert(typeid(collectException(Signature.getInstance("", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("a", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("ABC", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("a-b", "a-b"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("rwx", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("rw-r--r--", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("0", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("123", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("-1", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance(" ", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\u00E9t\u00E9",
+            "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\U0001F600", "\U0001F600"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\uFFFD", "\uFFFD"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("null algorithm name",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("Signature", "Signature"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance(" is disabled",
+            " is disabled"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\u00E9t\u00E9", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance(" ", " "))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance(" ", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\uFFFD", "0"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\uFFFD", " is disabled"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\u00E9t\u00E9",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\U0001F600",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("", "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance(" is disabled", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("abc", "-1"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("-1", "123"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("abc", "\u00E9t\u00E9"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\U0001F600", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("rwx",
+            "null algorithm name"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("0", "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("Signature", "a"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("ABC", "\U0001F600"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("\U0001F600", "\U0001F600"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("a", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("abc", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("ABC", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("\U0001F600", "\U0001F600"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("a-b", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("null algorithm name",
+            "ABC"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("ABC", "rw-r--r--"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("-1", "abc"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("null algorithm name", "0"))) is typeid(
+            NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("a", "rwx"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("ABC", "Signature"))) is typeid(NoSuchProviderException));
+    assert(typeid(collectException(Signature.getInstance("-1", ""))) is typeid(IllegalArgumentException));
+    assert(typeid(collectException(Signature.getInstance("Signature", "-1"))) is typeid(NoSuchProviderException));
 }
 // port:end

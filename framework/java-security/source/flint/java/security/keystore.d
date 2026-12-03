@@ -43,7 +43,7 @@ import flint.java.io.outputstream : OutputStream;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:bc57ec4699f94966ae2692885fe9de604286f6059661aa90a2c392906ecc4683
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:cf8caf4b832baaf6dbe64e02669f56decb4b643fdfef57646e4b97865911ad12
 /// This class represents a storage facility for cryptographic keys and certificates. A `KeyStore` manages different
 /// types of entries. Each type of entry implements the `KeyStore.Entry` interface. Three basic `KeyStore.Entry`
 /// implementations are provided: KeyStore.PrivateKeyEntry This type of entry holds a cryptographic `PrivateKey`, which
@@ -97,65 +97,7 @@ class KeyStore
     private KeyStoreSpi keyStoreSpi;
     private bool initialized;
 
-    /// Creates a `KeyStore` object of the given type, and encapsulates the given provider implementation (SPI object)
-    /// in it.
-    protected this(KeyStoreSpi keyStoreSpi, Provider provider, string type)
-    {
-        // port:body java.security.KeyStore#<init>(KeyStoreSpi,Provider,String)
-        assert(0, "port:body java.security.KeyStore#<init>(KeyStoreSpi,Provider,String)");
-        // port:end-body
-    }
-
-    private string getProviderName()
-    {
-        // port:body java.security.KeyStore#getProviderName()
-        assert(0, "port:body java.security.KeyStore#getProviderName()");
-        // port:end-body
-    }
-
-    /// Returns a `KeyStore` object of the specified type. This method traverses the list of registered security
-    /// providers, starting with the most preferred provider. A new `KeyStore` object encapsulating the `KeyStoreSpi`
-    /// implementation from the first provider that supports the specified type is returned. Note that the list of
-    /// registered providers may be retrieved via the `Security.getProviders()` method.
-    static KeyStore getInstance(string type)
-    {
-        // port:body java.security.KeyStore#getInstance(String)
-        assert(0, "port:body java.security.KeyStore#getInstance(String)");
-        // port:end-body
-    }
-
-    /// Returns a `KeyStore` object of the specified type. A new `KeyStore` object encapsulating the `KeyStoreSpi`
-    /// implementation from the specified provider is returned. The specified provider must be registered in the
-    /// security provider list. Note that the list of registered providers may be retrieved via the
-    /// `Security.getProviders()` method.
-    static KeyStore getInstance(string type, string provider)
-    {
-        // port:body java.security.KeyStore#getInstance(String,String)
-        assert(0, "port:body java.security.KeyStore#getInstance(String,String)");
-        // port:end-body
-    }
-
-    /// Returns a `KeyStore` object of the specified type. A new `KeyStore` object encapsulating the `KeyStoreSpi`
-    /// implementation from the specified provider object is returned. Note that the specified provider object does not
-    /// have to be registered in the provider list.
-    static KeyStore getInstance(string type, Provider provider)
-    {
-        // port:body java.security.KeyStore#getInstance(String,Provider)
-        assert(0, "port:body java.security.KeyStore#getInstance(String,Provider)");
-        // port:end-body
-    }
-
-    /// Returns the default keystore type as specified by the `keystore.type` security property, or the string `"jks"`
-    /// (acronym for `"Java keystore"`) if no such property exists. The default keystore type can be used by
-    /// applications that do not want to use a hard-coded keystore type when calling one of the `getInstance` methods,
-    /// and want to provide a default keystore type in case a user does not specify its own. The default keystore type
-    /// can be changed by setting the value of the `keystore.type` security property to the desired keystore type.
-    static string getDefaultType()
-    {
-        // port:body java.security.KeyStore#getDefaultType()
-        assert(0, "port:body java.security.KeyStore#getDefaultType()");
-        // port:end-body
-    }
+    @disable this();
 
     /// Returns the provider of this keystore.
     final Provider getProvider() pure nothrow @nogc
@@ -169,198 +111,73 @@ class KeyStore
         return this.type;
     }
 
-    /// Returns the key associated with the given alias, using the given password to recover it. The key must have been
-    /// associated with the alias by a call to `setKeyEntry`, or by a call to `setEntry` with a `PrivateKeyEntry` or
-    /// `SecretKeyEntry`.
-    final Key getKey(string alias_, wchar[] password)
-    {
-        // port:body java.security.KeyStore#getKey(String,char[])
-        assert(0, "port:body java.security.KeyStore#getKey(String,char[])");
-        // port:end-body
-    }
+    // port:pending java.security.KeyStore#<init>(KeyStoreSpi,Provider,String): the body is not written yet (--strip-pending)
 
-    /// Returns the certificate chain associated with the given alias. The certificate chain must have been associated
-    /// with the alias by a call to `setKeyEntry`, or by a call to `setEntry` with a `PrivateKeyEntry`.
-    final Certificate[] getCertificateChain(string alias_)
-    {
-        // port:body java.security.KeyStore#getCertificateChain(String)
-        assert(0, "port:body java.security.KeyStore#getCertificateChain(String)");
-        // port:end-body
-    }
+    // port:pending java.security.KeyStore#aliases(): the body is not written yet (--strip-pending)
 
-    /// Returns the certificate associated with the given alias. If the given alias name identifies an entry created by
-    /// a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`, then the
-    /// trusted certificate contained in that entry is returned. If the given alias name identifies an entry created by
-    /// a call to `setKeyEntry`, or created by a call to `setEntry` with a `PrivateKeyEntry`, then the first element of
-    /// the certificate chain in that entry is returned.
-    final Certificate getCertificate(string alias_)
-    {
-        // port:body java.security.KeyStore#getCertificate(String)
-        assert(0, "port:body java.security.KeyStore#getCertificate(String)");
-        // port:end-body
-    }
+    // port:pending java.security.KeyStore#containsAlias(String): the body is not written yet (--strip-pending)
 
-    /// Returns the creation date of the entry identified by the given alias.
-    final Date getCreationDate(string alias_)
-    {
-        // port:body java.security.KeyStore#getCreationDate(String)
-        assert(0, "port:body java.security.KeyStore#getCreationDate(String)");
-        // port:end-body
-    }
-
-    /// Assigns the given key to the given alias, protecting it with the given password. If the given key is of type
-    /// `java.security.PrivateKey`, it must be accompanied by a certificate chain certifying the corresponding public
-    /// key. If the given alias already exists, the keystore information associated with it is overridden by the given
-    /// key (and possibly certificate chain).
-    final void setKeyEntry(string alias_, Key key, wchar[] password, Certificate[] chain)
-    {
-        // port:body java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[])
-        assert(0, "port:body java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[])");
-        // port:end-body
-    }
-
-    /// Assigns the given key (that has already been protected) to the given alias. If the protected key is of type
-    /// `java.security.PrivateKey`, it must be accompanied by a certificate chain certifying the corresponding public
-    /// key. If the underlying keystore implementation is of type `jks`, `key` must be encoded as an
-    /// `EncryptedPrivateKeyInfo` as defined in the PKCS #8 standard. If the given alias already exists, the keystore
-    /// information associated with it is overridden by the given key (and possibly certificate chain).
-    final void setKeyEntry(string alias_, byte[] key, Certificate[] chain)
-    {
-        // port:body java.security.KeyStore#setKeyEntry(String,byte[],Certificate[])
-        assert(0, "port:body java.security.KeyStore#setKeyEntry(String,byte[],Certificate[])");
-        // port:end-body
-    }
-
-    /// Assigns the given trusted certificate to the given alias. If the given alias identifies an existing entry
-    /// created by a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`,
-    /// the trusted certificate in the existing entry is overridden by the given certificate.
-    final void setCertificateEntry(string alias_, Certificate cert)
-    {
-        // port:body java.security.KeyStore#setCertificateEntry(String,Certificate)
-        assert(0, "port:body java.security.KeyStore#setCertificateEntry(String,Certificate)");
-        // port:end-body
-    }
-
-    /// Deletes the entry identified by the given alias from this keystore.
-    final void deleteEntry(string alias_)
-    {
-        // port:body java.security.KeyStore#deleteEntry(String)
-        assert(0, "port:body java.security.KeyStore#deleteEntry(String)");
-        // port:end-body
-    }
-
-    /// Lists all the alias names of this keystore.
-    final Enumeration!string aliases()
-    {
-        // port:body java.security.KeyStore#aliases()
-        assert(0, "port:body java.security.KeyStore#aliases()");
-        // port:end-body
-    }
-
-    /// Checks if the given alias exists in this keystore.
-    final bool containsAlias(string alias_)
-    {
-        // port:body java.security.KeyStore#containsAlias(String)
-        assert(0, "port:body java.security.KeyStore#containsAlias(String)");
-        // port:end-body
-    }
-
-    /// Retrieves the number of entries in this keystore.
-    final int size()
-    {
-        // port:body java.security.KeyStore#size()
-        assert(0, "port:body java.security.KeyStore#size()");
-        // port:end-body
-    }
-
-    /// Returns `true` if the entry identified by the given alias was created by a call to `setKeyEntry`, or created by
-    /// a call to `setEntry` with a `PrivateKeyEntry` or a `SecretKeyEntry`.
-    final bool isKeyEntry(string alias_)
-    {
-        // port:body java.security.KeyStore#isKeyEntry(String)
-        assert(0, "port:body java.security.KeyStore#isKeyEntry(String)");
-        // port:end-body
-    }
-
-    /// Returns `true` if the entry identified by the given alias was created by a call to `setCertificateEntry`, or
-    /// created by a call to `setEntry` with a `TrustedCertificateEntry`.
-    final bool isCertificateEntry(string alias_)
-    {
-        // port:body java.security.KeyStore#isCertificateEntry(String)
-        assert(0, "port:body java.security.KeyStore#isCertificateEntry(String)");
-        // port:end-body
-    }
-
-    /// Returns the (alias) name of the first keystore entry whose certificate matches the given certificate. This
-    /// method attempts to match the given certificate with each keystore entry. If the entry being considered was
-    /// created by a call to `setCertificateEntry`, or created by a call to `setEntry` with a `TrustedCertificateEntry`,
-    /// then the given certificate is compared to that entry's certificate. If the entry being considered was created by
-    /// a call to `setKeyEntry`, or created by a call to `setEntry` with a `PrivateKeyEntry`, then the given certificate
-    /// is compared to the first element of that entry's certificate chain.
-    final string getCertificateAlias(Certificate cert)
-    {
-        // port:body java.security.KeyStore#getCertificateAlias(Certificate)
-        assert(0, "port:body java.security.KeyStore#getCertificateAlias(Certificate)");
-        // port:end-body
-    }
-
-    /// Stores this keystore to the given output stream, and protects its integrity with the given password.
-    final void store(OutputStream stream, wchar[] password)
-    {
-        // port:body java.security.KeyStore#store(OutputStream,char[])
-        assert(0, "port:body java.security.KeyStore#store(OutputStream,char[])");
-        // port:end-body
-    }
-
-    /// Loads this keystore from the given input stream. A password may be given to unlock the keystore (e.g. the
-    /// keystore resides on a hardware token device), or to check the integrity of the keystore data. If a password is
-    /// not given for integrity checking, then integrity checking is not performed. In order to create an empty
-    /// keystore, or if the keystore cannot be initialized from a stream, pass `null` as the `stream` argument. Note
-    /// that if this keystore has already been loaded, it is reinitialized and loaded again from the given input stream.
-    final void load(InputStream stream, wchar[] password)
-    {
-        // port:body java.security.KeyStore#load(InputStream,char[])
-        assert(0, "port:body java.security.KeyStore#load(InputStream,char[])");
-        // port:end-body
-    }
-
-    /// Returns a loaded keystore object of the appropriate keystore type. First the keystore type is determined by
-    /// probing the specified file. Then a keystore object is instantiated and loaded using the data from that file. A
-    /// password may be given to unlock the keystore (e.g. the keystore resides on a hardware token device), or to check
-    /// the integrity of the keystore data. If a password is not given for integrity checking, then integrity checking
-    /// is not performed. This method traverses the list of registered security `providers`, starting with the most
-    /// preferred provider. For each `KeyStoreSpi` implementation supported by a provider, it invokes the `engineProbe`
-    /// method to determine if it supports the specified keystore. A new `KeyStore` object is returned that encapsulates
-    /// the `KeyStoreSpi` implementation from the first provider that supports the specified file. Note that the list of
-    /// registered providers may be retrieved via the `Security.getProviders()` method.
-    static KeyStore getInstance(File file, wchar[] password)
-    {
-        // port:body java.security.KeyStore#getInstance(File,char[])
-        assert(0, "port:body java.security.KeyStore#getInstance(File,char[])");
-        // port:end-body
-    }
+    // port:pending java.security.KeyStore#deleteEntry(String): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#entryInstanceOf(String,Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
     // port:pending java.security.KeyStore#getAttributes(String): type java.security.KeyStore.Entry.Attribute is not mapped to a D symbol
 
+    // port:pending java.security.KeyStore#getCertificate(String): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getCertificateAlias(Certificate): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getCertificateChain(String): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getCreationDate(String): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getDefaultType(): the body is not written yet (--strip-pending)
+
     // port:pending java.security.KeyStore#getEntry(String,ProtectionParameter): type java.security.KeyStore.Entry is not mapped to a D symbol
 
     // port:pending java.security.KeyStore#getInstance(File,LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 
+    // port:pending java.security.KeyStore#getInstance(File,char[]): the body is not written yet (--strip-pending)
+
     // port:pending java.security.KeyStore#getInstance(File,char[],LoadStoreParameter,boolean): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 
+    // port:pending java.security.KeyStore#getInstance(String): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getInstance(String,Provider): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getInstance(String,String): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getKey(String,char[]): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#getProviderName(): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#isCertificateEntry(String): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#isKeyEntry(String): the body is not written yet (--strip-pending)
+
     // port:pending java.security.KeyStore#kdebug: a constant whose initializer is not a literal
+
+    // port:pending java.security.KeyStore#load(InputStream,char[]): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#load(LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
 
     // port:pending java.security.KeyStore#pdebug: a constant whose initializer is not a literal
 
+    // port:pending java.security.KeyStore#setCertificateEntry(String,Certificate): the body is not written yet (--strip-pending)
+
     // port:pending java.security.KeyStore#setEntry(String,Entry,ProtectionParameter): type java.security.KeyStore.Entry is not mapped to a D symbol
+
+    // port:pending java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[]): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#setKeyEntry(String,byte[],Certificate[]): the body is not written yet (--strip-pending)
+
+    // port:pending java.security.KeyStore#size(): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#skipDebug: a constant whose initializer is not a literal
 
     // port:pending java.security.KeyStore#store(LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
+
+    // port:pending java.security.KeyStore#store(OutputStream,char[]): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore.Builder: a nested class (R13)
 

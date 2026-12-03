@@ -1,0 +1,10 @@
+{
+  "source": "closure/generated/flint.java.security.spec.rsamultiprimeprivatecrtkeyspec.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.spec.keyspec",
+    "flint.java.security.spec.rsaotherprimeinfo",
+    "flint.java.security.spec.rsaprivatekeyspec"
+  ],
+  "data": []
+}

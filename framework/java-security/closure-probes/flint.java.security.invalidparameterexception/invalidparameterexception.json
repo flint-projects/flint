@@ -1,5 +1,7 @@
 {
   "source": "closure/invalidparameterexception.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.lang.runtimeexception"
+  ],
   "data": []
 }

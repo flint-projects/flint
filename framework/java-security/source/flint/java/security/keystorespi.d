@@ -39,7 +39,7 @@ import flint.java.io.outputstream : OutputStream;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStoreSpi sha256:720c7807d668d7b8d3d47a6a4d4ed26de16d743eeb0646bd9581af9be247eddc
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStoreSpi sha256:06fef6669b8ca62daa752f283fe41c9eb2af4c58970bf92ae2608280d3a5385e
 /// This class defines the Service Provider Interface (SPI) for the `KeyStore` class. All the abstract methods in this
 /// class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// keystore for a particular keystore type.
@@ -142,5 +142,17 @@ abstract class KeyStoreSpi
     // port:pending java.security.KeyStoreSpi#engineSetEntry(String,KeyStore.Entry,KeyStore.ProtectionParameter): type java.security.KeyStore.Entry is not mapped to a D symbol
 
     // port:pending java.security.KeyStoreSpi#engineStore(KeyStore.LoadStoreParameter): type java.security.KeyStore.LoadStoreParameter is not mapped to a D symbol
+}
+
+@("port:oracle java.security.KeyStoreSpi#engineProbe(InputStream)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    auto storage = new void[__traits(classInstanceSize, KeyStoreSpi)];
+    storage[] = __traits(initSymbol, KeyStoreSpi)[];
+    auto self = cast(KeyStoreSpi) storage.ptr; // no constructor: the body never reads it
+    assert(typeid(collectException(self.KeyStoreSpi.engineProbe(cast(InputStream) null))) is typeid(
+            NullPointerException));
 }
 // port:end

@@ -1,0 +1,11 @@
+{
+  "source": "closure/generated/flint.java.security.interfaces.rsaprivatecrtkey.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.security.interfaces.rsakey",
+    "flint.java.security.interfaces.rsaprivatekey",
+    "flint.java.security.key",
+    "flint.java.security.privatekey"
+  ],
+  "data": []
+}
