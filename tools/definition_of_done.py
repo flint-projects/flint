@@ -1081,46 +1081,107 @@ class AppOutcome:
     error: str | None = None
 
 
-def app_checks(app, run, flint, root=ROOT, ports=None, env=None):
-    """The allocation tests in both configurations, then the golden suite, of one app.
+def app_kinds(root=ROOT):
+    """An app's checks by the build each needs: the allocation tests of each test-profile compiler (its test
+    binary), then the golden suite (the release binary). Each kind primes its own platform-cache keys."""
+    return [('test', compiler) for compiler in test_compilers(root)] + [('accept', None)]
+
+
+class AppChecks:
+    """The allocation tests in both configurations and the golden suite of one app, one kind at a time.
 
     Each compiler's test binary is built once: `flint test --compiler <c>` builds and runs it as built, and the same
     command again with the static trim (FLINT_GC_STATIC_VERIFY=0, read by the test binary at run time, not by the
-    build) finds it up to date and only reruns it. `--compiler both` builds both compilers into one artifact path,
-    so the second configuration used to rebuild and relink both. Each configuration keeps its own database, and each
-    database sees the DMD run, then the LDC run, as before."""
-    outcome = AppOutcome()
-    env = dict(env or {})
-    try:
-        with app_database(app, root, ports) as database:
-            databases = [database() for _ in ALLOCATION_CONFIGURATIONS]
-            codes = {label: [] for label, _ in ALLOCATION_CONFIGURATIONS}
-            output = {label: '' for label, _ in ALLOCATION_CONFIGURATIONS}
-            for compiler in test_compilers(root):
-                for (label, extra), base in zip(ALLOCATION_CONFIGURATIONS, databases):
-                    code, out, err = run([flint, 'test', '-C', f'benchmarks/spring/flint/{app}', '--compiler', compiler,
-                                          '--verify'], env={**env, **extra, **base})
-                    codes[label].append(code)
-                    output[label] += out + err
-            for label, _ in ALLOCATION_CONFIGURATIONS:
-                code = next((c for c in codes[label] if c != 0), 0)
-                outcome.details[f'{app} {label}'] = 'pass' if code == 0 else f'exit {code}'
-                if code != 0:
-                    outcome.messages.append(f'{app}: its {label} fail (budgets in policy/request-allocations.json only '
-                                            'go down):')
-                    outcome.messages += tail(output[label], 10)
-    except DatabaseUnavailable as exc:
-        outcome.error = f'{app} needs PostgreSQL: {exc}'
+    build) finds it up to date and only reruns it. `--compiler both` built both compilers into one artifact path, so
+    the second configuration rebuilt and relinked both. Each configuration keeps its own database for the whole app
+    and sees the DMD run, then the LDC run, as before."""
+
+    def __init__(self, app, run, flint, root=ROOT, ports=None):
+        self.app, self.run, self.flint, self.root, self.ports = app, run, flint, root, ports
+        self.tests = {label: {} for label, _ in ALLOCATION_CONFIGURATIONS}  # label -> compiler -> (code, output)
+        self.accepted = None
+        self.error = None
+        self.stack = contextlib.ExitStack()
+        self.databases = None
+        self.tests_left = len(test_compilers(root))
+
+    def check(self, kind, env=None):
+        if self.error:
+            return
+        env = dict(env or {})
+        if kind[0] == 'test':
+            if self.databases is None:
+                try:
+                    database = self.stack.enter_context(app_database(self.app, self.root, self.ports))
+                except DatabaseUnavailable as exc:
+                    self.error = f'{self.app} needs PostgreSQL: {exc}'
+                    return
+                self.databases = [database() for _ in ALLOCATION_CONFIGURATIONS]
+            try:
+                for (label, extra), base in zip(ALLOCATION_CONFIGURATIONS, self.databases):
+                    code, out, err = self.run([self.flint, 'test', '-C', f'benchmarks/spring/flint/{self.app}',
+                                               '--compiler', kind[1], '--verify'], env={**env, **extra, **base})
+                    self.tests[label][kind[1]] = (code, out + err)
+            finally:
+                self.tests_left -= 1
+                if self.tests_left == 0:
+                    self.stack.close()  # the clusters stop before the golden suite starts its own, as before
+            return
+        if self.ports is not None:
+            env['FLINT_SPRING_PORTS'] = f'{self.ports.start}-{self.ports.stop - 1}'
+        self.accepted = self.run([sys.executable, 'tools/spring_bench.py', 'accept', self.app, '--impl', 'flint'],
+                                 env=env)
+
+    def close(self):
+        self.stack.close()
+
+    def outcome(self):
+        outcome = AppOutcome(error=self.error)
+        if self.error:
+            return outcome
+        for label, _ in ALLOCATION_CONFIGURATIONS:
+            # In the test profile's compiler order, whichever compiler ran first.
+            runs = [self.tests[label][compiler] for compiler in test_compilers(self.root)]
+            code = next((c for c, _ in runs if c != 0), 0)
+            outcome.details[f'{self.app} {label}'] = 'pass' if code == 0 else f'exit {code}'
+            if code != 0:
+                outcome.messages.append(f'{self.app}: its {label} fail (budgets in policy/request-allocations.json '
+                                        'only go down):')
+                outcome.messages += tail(''.join(text for _, text in runs), 10)
+        code, out, err = self.accepted
+        outcome.details[f'{self.app} acceptance'] = 'pass' if code == 0 else f'exit {code}'
+        if code != 0:
+            outcome.messages.append(f'{self.app}: the golden suite fails in exact mode (benchmarks/spring/suites):')
+            outcome.messages += tail(out + err, 10)
         return outcome
-    accept_env = dict(env)
-    if ports is not None:
-        accept_env['FLINT_SPRING_PORTS'] = f'{ports.start}-{ports.stop - 1}'
-    code, out, err = run([sys.executable, 'tools/spring_bench.py', 'accept', app, '--impl', 'flint'], env=accept_env)
-    outcome.details[f'{app} acceptance'] = 'pass' if code == 0 else f'exit {code}'
-    if code != 0:
-        outcome.messages.append(f'{app}: the golden suite fails in exact mode (benchmarks/spring/suites):')
-        outcome.messages += tail(out + err, 10)
-    return outcome
+
+
+def app_checks(app, run, flint, root=ROOT, ports=None, env=None):
+    """Every check of one app, in order, in one cache: the serial apps step."""
+    checks = AppChecks(app, run, flint, root, ports)
+    try:
+        for kind in app_kinds(root):
+            checks.check(kind, env)
+    finally:
+        checks.close()
+    return checks.outcome()
+
+
+def app_offsets(apps, kinds, database_apps):
+    """Where each app starts in the rotation of kinds, so the apps of one stage build different kinds.
+
+    Apps with a database start at 0: their test compilers keep their order, so each database sees the DMD run, then
+    the LDC run. The others take the free offsets in app order, then repeat them."""
+    offsets, used = [], {0} if any(app in database_apps for app in apps) else set()
+    for app in apps:
+        if app in database_apps:
+            offsets.append(0)
+            continue
+        free = [offset for offset in range(kinds) if offset not in used]
+        offset = free[0] if free else len(offsets) % kinds
+        offsets.append(offset)
+        used.add(offset)
+    return offsets
 
 
 def flint_budget(app, run, flint, budget, budget_cli):
@@ -1147,12 +1208,12 @@ def flint_budget(app, run, flint, budget, budget_cli):
 
 
 def applications(module, run, which='auto', flint=None, root=ROOT, budget=True, jobs=None):
-    """The apps step. With more than one job the apps' allocation tests and golden suites run at once, each app with
-    its own project directory and build, its own PostgreSQL clusters and loopback ports (app_ports), and its own copy
-    of the Flint cache (app_cache); `flint budget` then measures each app in turn, alone, as callgrind's pinned CPUs
-    expect. The report does not depend on the job count: details in app order, messages grouped by app, and an
-    environment error reports what the serial order had done before it. FLINT_DOD_APP_JOBS=1 (or
-    --serial-apps) runs the apps one after another in the shared cache, as before."""
+    """The apps step. With more than one job the apps run at once (run_apps_parallel), each with its own project
+    directory and build, its own PostgreSQL clusters and loopback ports (app_ports), and its own copy of the Flint
+    cache (app_cache); `flint budget` then measures each app in turn, alone, as callgrind's pinned CPUs expect. The
+    report does not depend on the job count: details in app order, messages grouped by app, and an environment error
+    reports what the serial order had done before it. FLINT_DOD_APP_JOBS=1 (or --serial-apps) runs the apps one after
+    another in the shared cache, as before."""
     if which == 'none':
         return Result('apps', 'skip', ['--apps none'])
     apps = using_apps(module, root) if which == 'auto' else [a for a in which.split(',') if a]
@@ -1164,10 +1225,7 @@ def applications(module, run, which='auto', flint=None, root=ROOT, budget=True, 
     budget_cli = budget and run([flint, 'budget', '--help'])[0] == 0
     jobs = app_jobs(len(apps)) if jobs is None else max(1, min(jobs, len(apps)))
     ports = [app_ports(index) for index in range(len(apps))]
-    if jobs == 1:
-        outcomes = None
-    else:
-        outcomes = run_apps_parallel(apps, run, flint, root, ports, jobs)
+    outcomes = None if jobs == 1 else run_apps_parallel(apps, run, flint, root, ports, jobs)
     for index, app in enumerate(apps):
         outcome = outcomes[index] if outcomes is not None else app_checks(app, run, flint, root, ports[index])
         if outcome.error:
@@ -1181,18 +1239,36 @@ def applications(module, run, which='auto', flint=None, root=ROOT, budget=True, 
 
 
 def run_apps_parallel(apps, run, flint, root, ports, jobs):
-    """app_checks of every app on `jobs` threads, each app in its own copy of the Flint cache, merged back after."""
+    """The apps' checks in stages. In each stage every app runs one kind of check (app_kinds), and the apps of a stage
+    run different kinds, rotated by app_offsets: a kind's platform modules are primed by one app, into that app's copy
+    of the cache, and merged back into the shared cache before the next stage copies it again. Running all of each app
+    at once instead primed every shared module once per app (three times the DUB builds of a cold platform: 587 s
+    against 138 s warm for flint:java on 2026-12-03). An app with a database keeps its kinds in order; the order of
+    the other apps' checks changes nothing they observe (each check is a fresh process)."""
     from concurrent.futures import ThreadPoolExecutor
 
-    def one(index):
+    kinds = app_kinds(root)
+    offsets = app_offsets(apps, len(kinds), postgres_apps(root))
+    checks = [AppChecks(app, run, flint, root, ports[index]) for index, app in enumerate(apps)]
+
+    def one(index, kind):
         cache = app_cache(apps[index], root)
         try:
-            return app_checks(apps[index], run, flint, root, ports[index], env={'FLINT_CACHE': str(cache)})
+            checks[index].check(kind, env={'FLINT_CACHE': str(cache)})
         finally:
             merge_app_cache(cache, root)
 
-    with ThreadPoolExecutor(jobs) as pool:
-        return list(pool.map(one, range(len(apps))))
+    try:
+        with ThreadPoolExecutor(jobs) as pool:
+            for stage in range(len(kinds)):
+                work = [pool.submit(one, index, kinds[(offsets[index] + stage) % len(kinds)])
+                        for index in range(len(apps))]
+                for future in work:
+                    future.result()
+    finally:
+        for item in checks:
+            item.close()
+    return [item.outcome() for item in checks]
 
 
 # ---------------------------------------------------------------------------------------------------------------

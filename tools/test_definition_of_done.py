@@ -777,10 +777,13 @@ class Apps(unittest.TestCase):
         tests = [(c[3], c[5], e) for c, e in zip(run.calls, run.envs) if c[1] == 'test']
         for app in ('petclinic-rest', 'gs-rest-service'):
             url = 'jdbc:postgresql://127.0.0.1:5999/petclinic-rest' if app == 'petclinic-rest' else '-'
-            # Each compiler's binary runs as built, then with the static trim, before the next compiler builds.
-            self.assertEqual([(compiler, e.get('POSTGRES_URL', '-'), e.get('FLINT_GC_STATIC_VERIFY', '-'))
-                              for path, compiler, e in tests if path.endswith('/' + app)],
-                             [('dmd', url, '-'), ('dmd', url, '0'), ('ldc2', url, '-'), ('ldc2', url, '0')])
+            # Each compiler's binary runs as built, then with the static trim, before the next compiler builds; the
+            # database app keeps DMD first, the other may start with any kind (run_apps_parallel).
+            runs = [(compiler, e.get('POSTGRES_URL', '-'), e.get('FLINT_GC_STATIC_VERIFY', '-'))
+                    for path, compiler, e in tests if path.endswith('/' + app)]
+            expected = [('dmd', url, '-'), ('dmd', url, '0'), ('ldc2', url, '-'), ('ldc2', url, '0')]
+            self.assertEqual(runs if app == 'petclinic-rest' else sorted(runs), expected)
+            self.assertEqual([r[:1] for r in runs[0::2]], [r[:1] for r in runs[1::2]])
 
     def test_only_petclinic_needs_postgresql(self):
         self.assertEqual(dod.postgres_apps(), {'petclinic-rest'})
@@ -898,9 +901,10 @@ class ParallelApps(unittest.TestCase):
                 caches.setdefault(app, set()).add(env.get('FLINT_CACHE'))
             if 'accept' in argv:
                 ports[app] = env['FLINT_SPRING_PORTS']
-        self.assertTrue(all(len(paths) == 1 and None not in paths for paths in caches.values()), caches)
-        self.assertEqual(len({path for paths in caches.values() for path in paths}), 3)
-        self.assertEqual(len(self.merged), 3)
+        # A fresh copy of the cache per app and stage, each merged back.
+        self.assertTrue(all(len(paths) == 3 and None not in paths for paths in caches.values()), caches)
+        self.assertEqual(len({path for paths in caches.values() for path in paths}), 9)
+        self.assertEqual(len(self.merged), 9)
         blocks = [range(int(p.split('-')[0]), int(p.split('-')[1]) + 1) for p in ports.values()]
         self.assertEqual(len(blocks), 3)
         self.assertFalse(set(blocks[0]) & set(blocks[1]) or set(blocks[1]) & set(blocks[2]) or set(blocks[0]) & set(blocks[2]))
@@ -910,6 +914,38 @@ class ParallelApps(unittest.TestCase):
         last_data_access = max(i for i, a in enumerate(order) if 'gs-relational-data-access' in ' '.join(a)
                                and 'budget' not in a)
         self.assertLess(first_petclinic, last_data_access)
+
+    def test_the_apps_of_a_stage_build_different_kinds(self):
+        run = self.runner(delays={'petclinic-rest': 0.0, 'gs-rest-service': 0.0, 'gs-relational-data-access': 0.0})
+        import threading
+        stages, lock = [], threading.Lock()
+        original = dod.AppChecks.check
+
+        def check(checks, kind, env=None):
+            with lock:
+                stages.append((checks.app, kind, env['FLINT_CACHE']))
+            return original(checks, kind, env)
+        dod.AppChecks.check = check
+        try:
+            dod.applications(module(), run, self.APPS, self.flint, jobs=3)
+        finally:
+            dod.AppChecks.check = original
+        kinds = dod.app_kinds()
+        self.assertEqual(len(stages), 9)
+        for stage in range(3):
+            built = [kind for _, kind, _ in stages[3 * stage:3 * stage + 3]]
+            self.assertEqual(sorted(built, key=str), sorted(kinds, key=str), stages)
+        by_app = {app: [kind for name, kind, _ in stages if name == app] for app in self.APPS.split(',')}
+        self.assertEqual(by_app['petclinic-rest'], kinds)  # the database app keeps DMD before LDC
+        for app, order in by_app.items():
+            self.assertEqual(sorted(order, key=str), sorted(kinds, key=str), app)
+
+    def test_offsets_rotate_and_put_database_apps_first(self):
+        self.assertEqual(dod.app_offsets(['p', 'g', 'd'], 3, {'p'}), [0, 1, 2])
+        self.assertEqual(dod.app_offsets(['g', 'p', 'd'], 3, {'p'}), [1, 0, 2])
+        self.assertEqual(dod.app_offsets(['g', 'd'], 3, set()), [0, 1])
+        self.assertEqual(dod.app_offsets(['a', 'b', 'c', 'e'], 3, set()), [0, 1, 2, 0])
+        self.assertEqual(dod.app_offsets(['p', 'q'], 3, {'p', 'q'}), [0, 0])
 
     def test_serial_mode_uses_the_shared_cache(self):
         run = self.runner()
