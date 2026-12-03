@@ -24,7 +24,7 @@
  */
 
 // Ported from openjdk 21.0.13: src/java.base/share/classes/sun/nio/ch/FileChannelImpl.java
-// Modified by the Flint authors: over flint.os.file and flint.os.filechannel: the stream's descriptor and position, or a descriptor FileChannel.open opened; locks tracked per channel; map over flint.os.filechannel's MappedRegion; no direct buffers.
+// Modified by the Flint authors: over flint.os.file: the stream's descriptor and position, or a descriptor FileChannel.open opened (internal.fileopen); locks tracked per channel; map is internal.filemapping's; no direct buffers.
 /++
 `sun.nio.ch.FileChannelImpl` and `FileLockImpl` over the `os.file` engine: the `FileChannel` that `getChannel`
 returns for a file stream. Internal to `flint:java-nio-channels-file`.
@@ -38,7 +38,6 @@ import flint.java.nio.channels.filechannel : FileChannel;
 import flint.java.nio.channels.filelock : FileLock;
 import flint.java.nio.channels.readablebytechannel : ReadableByteChannel;
 import flint.java.nio.channels.writablebytechannel : WritableByteChannel;
-import flint.java.nio.mappedbytebuffer : MappedByteBuffer, MappedMemory;
 
 @safe:
 
@@ -58,113 +57,6 @@ package(flint.java.nio.channels) FileChannel channelOf(Stream)(Stream stream, Fi
 package(flint.java.nio.channels) bool writableFile(File)(File file)
 {
     return file.writableMode;
-}
-
-/++
-`FileChannel.open` (`UnixChannelFactory.newFileChannel` and `UnixFileSystemProvider.newFileChannel`): the options'
-flags, their defaults and checks, the open, and the JDK's exception for a failure.
-+/
-package(flint.java.nio.channels) FileChannel openFileChannel(imported!"flint.java.nio.file.path".Path path,
-        scope const(imported!"flint.java.nio.file.standardopenoption".StandardOpenOption)[] options, bool noFollowLinks)
-{
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
-    import flint.os.filechannel : openChannel;
-
-    if (path is null)
-        throwNull();
-    auto flags = channelOptions(options);
-    flags.noFollowLinks = noFollowLinks;
-    if (!flags.read && !flags.write)
-    {
-        if (flags.append)
-            flags.write = true;
-        else
-            flags.read = true;
-    }
-    if (flags.read && flags.append)
-        throw new IllegalArgumentException("READ + APPEND not allowed");
-    if (flags.append && flags.truncateExisting)
-        throw new IllegalArgumentException("APPEND + TRUNCATE_EXISTING not allowed");
-    const file = path.toString();
-    enum int mode666 = 6 * 64 + 6 * 8 + 6; // UnixFileModeAttribute.ALL_READWRITE
-    const opened = openChannel(file, flags, mode666);
-    if (opened.failed)
-        throwOpenFailure(file, opened.error, !flags.createNew && (flags.noFollowLinks || flags.deleteOnClose));
-    return new FileChannelImpl(cast(int) opened.value, flags.read, flags.write, flags.append);
-}
-
-// UnixChannelFactory.Flags.toFlags for the standard options (SPARSE is ignored).
-private imported!"flint.os.filechannel".ChannelOptions channelOptions(scope const(
-        imported!"flint.java.nio.file.standardopenoption".StandardOpenOption)[] options) pure nothrow @nogc
-{
-    import flint.java.nio.file.standardopenoption : StandardOpenOption;
-    import flint.os.filechannel : ChannelOptions;
-
-    ChannelOptions flags;
-    foreach (option; options) final switch (option)
-    {
-    case StandardOpenOption.READ:
-        flags.read = true;
-        break;
-    case StandardOpenOption.WRITE:
-        flags.write = true;
-        break;
-    case StandardOpenOption.APPEND:
-        flags.append = true;
-        break;
-    case StandardOpenOption.TRUNCATE_EXISTING:
-        flags.truncateExisting = true;
-        break;
-    case StandardOpenOption.CREATE:
-        flags.create = true;
-        break;
-    case StandardOpenOption.CREATE_NEW:
-        flags.createNew = true;
-        break;
-    case StandardOpenOption.DELETE_ON_CLOSE:
-        flags.deleteOnClose = true;
-        break;
-    case StandardOpenOption.SPARSE:
-        break;
-    case StandardOpenOption.SYNC:
-        flags.sync = true;
-        break;
-    case StandardOpenOption.DSYNC:
-        flags.dataSync = true;
-        break;
-    }
-    return flags;
-}
-
-// UnixChannelFactory's ELOOP message under NOFOLLOW_LINKS, else UnixException.translateToIOException(file, null).
-private noreturn throwOpenFailure(string file, int error, bool noFollow)
-{
-    import flint.java.io.ioexception : IOException;
-    import flint.java.nio.file.accessdeniedexception : AccessDeniedException;
-    import flint.java.nio.file.filealreadyexistsexception : FileAlreadyExistsException;
-    import flint.java.nio.file.filesystemexception : FileSystemException;
-    import flint.java.nio.file.nosuchfileexception : NoSuchFileException;
-    import flint.os.filechannel : ChannelFailure, channelFailure;
-    import flint.os.file : fileErrorText;
-
-    char[24] scratch;
-    const reason = fileErrorText(error, scratch).idup;
-    final switch (channelFailure(error))
-    {
-    case ChannelFailure.accessDenied:
-        throw new AccessDeniedException(file, null, null);
-    case ChannelFailure.notFound:
-        throw new NoSuchFileException(file, null, null);
-    case ChannelFailure.alreadyExists:
-        throw new FileAlreadyExistsException(file, null, null);
-    case ChannelFailure.loop:
-        if (noFollow)
-            throw new IOException(reason ~ " (NOFOLLOW_LINKS specified)");
-        throw new FileSystemException(file, null, reason ~ " or unable to access attributes of symbolic link");
-    case ChannelFailure.noMemory:
-    case ChannelFailure.other:
-        throw new FileSystemException(file, null, reason);
-    }
 }
 
 /// `FileChannelImpl`: a channel over a stream's descriptor, sharing its position, or over a descriptor of its own.
@@ -187,7 +79,7 @@ final class FileChannelImpl : FileChannel
 
     // A channel over `descriptor`, which it owns: closing the channel closes it, as does the collector when the
     // channel is unreachable and still open (the JDK's Closer, registered with the common Cleaner).
-    private this(int descriptor, bool readable, bool writable, bool append)
+    package(flint.java.nio.channels) this(int descriptor, bool readable, bool writable, bool append)
     {
         ownFd_ = descriptor;
         readable_ = readable;
@@ -504,83 +396,6 @@ final class FileChannelImpl : FileChannel
         require(closeFile(fd), "Close failed");
     }
 
-    override MappedByteBuffer map(MapMode mode, long position, long size)
-    {
-        import flint.java.nio.mappedbytebuffer : newMappedByteBuffer;
-        import flint.os.filechannel : MapProtection, MappedRegion, resizeFile;
-        import flint.os.file : fileLength;
-
-        checkMap(mode, position, size);
-        const protection = mode == MapMode.READ_ONLY ? MapProtection.readOnly
-            : mode == MapMode.READ_WRITE ? MapProtection.readWrite : MapProtection.copyOnWrite;
-        const readOnly = !writable_ || protection == MapProtection.readOnly;
-        MappedRegion region;
-        long pagePosition;
-        synchronized (this)
-        {
-            const fileSize = check(fileLength(descriptor), "Size failed");
-            if (fileSize < position + size)
-            {
-                import flint.java.io.ioexception : IOException;
-
-                if (!writable_)
-                    throw new IOException("Channel not open for writing - cannot extend file to required size");
-                require(resizeFile(descriptor, position + size), "Truncation failed");
-            }
-            if (size == 0)
-                return newMappedByteBuffer(null, 0, 0, readOnly, null);
-            pagePosition = mapRegion(protection, position, cast(size_t) size, region);
-        }
-        return newMappedByteBuffer(cast(byte[]) region.bytes, cast(int) pagePosition, cast(int) size,
-                readOnly, new ChannelMapping(region));
-    }
-
-    // map's and mapInternal's checks, in the JDK's order.
-    private void checkMap(MapMode mode, long position, long size)
-    {
-        import flint.java.lang.nullpointerexception : NullPointerException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
-
-        if (size > int.max)
-            throw new IllegalArgumentException("Size exceeds Integer.MAX_VALUE");
-        if (mode == MapMode.init)
-            throw new NullPointerException("Mode is null");
-        ensureOpen();
-        if (position < 0L)
-            throw new IllegalArgumentException("Negative position");
-        if (size < 0L)
-            throw new IllegalArgumentException("Negative size");
-        if (position + size < 0)
-            throw new IllegalArgumentException("Position + size overflow");
-        if (mode != MapMode.READ_ONLY && !writable_)
-            throw new NonWritable;
-        if (!readable_)
-            throw new NonReadable;
-    }
-
-    // nd.map, with the JDK's retry after a collection when the address space is exhausted. Returns the page
-    // position of `position` in the mapping.
-    private long mapRegion(imported!"flint.os.filechannel".MapProtection protection, long position,
-            size_t size, out imported!"flint.os.filechannel".MappedRegion region)
-    {
-        import core.memory : GC;
-        import flint.java.io.ioexception : IOException;
-        import flint.os.filechannel : ChannelFailure, channelFailure, mapFile;
-
-        auto mapped = mapFile(descriptor, protection, position, size, region);
-        if (mapped.failed && channelFailure(mapped.error) == ChannelFailure.noMemory)
-        {
-            GC.collect();
-            mapped = mapFile(descriptor, protection, position, size, region);
-            if (mapped.failed && channelFailure(mapped.error) == ChannelFailure.noMemory)
-                throw new IOException("Map failed"); // Java's cause, OutOfMemoryError("Map failed"), is not ported
-
-        }
-        if (mapped.failed)
-            throwLastError(mapped.error, "Map failed");
-        return mapped.value;
-    }
-
     private FileLock takeLock(long position, long size, bool shared_, bool wait)
     {
         import flint.java.nio.channels.filelockinterruptionexception : FileLockInterruptionException;
@@ -623,64 +438,31 @@ final class FileChannelImpl : FileChannel
                 }
     }
 
-    private int descriptor()
+    /// The native descriptor, -1 once closed.
+    package(flint.java.nio.channels) int descriptor()
     {
         return fd_ !is null ? fd_.descriptor : ownFd_;
     }
 
-    private void ensureOpen()
+    /// Whether the channel reads and writes (`FileChannelImpl.readable` and `writable`).
+    package(flint.java.nio.channels) bool readable() const pure nothrow @nogc
+    {
+        return readable_;
+    }
+
+    /// ditto
+    package(flint.java.nio.channels) bool writable() const pure nothrow @nogc
+    {
+        return writable_;
+    }
+
+    /// Throw `ClosedChannelException` once the channel is closed.
+    package(flint.java.nio.channels) void ensureOpen()
     {
         import flint.java.nio.channels.closedchannelexception : ClosedChannelException;
 
         if (!isOpen())
             throw new ClosedChannelException;
-    }
-}
-
-/++
-The mapping behind the buffers `map` returns (`FileChannelImpl.Unmapper` and the `MappedMemoryUtils` natives): a
-`flint.os.filechannel.MappedRegion`, released when the collector finds no buffer referring to this object.
-+/
-private final class ChannelMapping : MappedMemory
-{
-    private imported!"flint.os.filechannel".MappedRegion region_;
-
-    this(imported!"flint.os.filechannel".MappedRegion region) pure nothrow @nogc
-    {
-        region_ = region;
-    }
-
-    bool isLoaded(size_t offset, size_t length)
-    {
-        const resident = region_.resident(offset, length);
-        if (resident.failed)
-            throwLastError(resident.error, "mincore failed");
-        return resident.value == 1;
-    }
-
-    void load(size_t offset, size_t length)
-    {
-        const loaded = region_.load(offset, length);
-        if (loaded.failed)
-            throwLastError(loaded.error, "madvise failed");
-    }
-
-    void force(size_t offset, size_t length)
-    {
-        import flint.java.io.ioexception : IOException;
-        import flint.java.io.uncheckedioexception : UncheckedIOException;
-        import flint.os.file : fileErrorText;
-
-        const synced = region_.sync(offset, length);
-        if (!synced.failed)
-            return;
-        char[24] scratch;
-        throw new UncheckedIOException(new IOException(fileErrorText(synced.error, scratch).idup));
-    }
-
-    void pin() pure nothrow @nogc
-    {
-        region_.pin();
     }
 }
 
@@ -724,8 +506,10 @@ final class FileLockImpl : FileLock
     }
 }
 
-private alias NonReadable = imported!"flint.java.nio.channels.nonreadablechannelexception".NonReadableChannelException;
-private alias NonWritable = imported!"flint.java.nio.channels.nonwritablechannelexception".NonWritableChannelException;
+package(flint.java.nio.channels) alias NonReadable = imported!"flint.java.nio.channels.nonreadablechannelexception"
+    .NonReadableChannelException;
+package(flint.java.nio.channels) alias NonWritable = imported!"flint.java.nio.channels.nonwritablechannelexception"
+    .NonWritableChannelException;
 
 // Read into `dst`'s remaining bytes with `call`, advancing its position; -1 at the end of the file, 0 when `dst` is
 // full.
@@ -761,20 +545,20 @@ private int transferOut(ByteBuffer src,
     return cast(int) outcome.value;
 }
 
-private void require(imported!"flint.os.file".FileOutcome outcome, string fallback)
+package(flint.java.nio.channels) void require(imported!"flint.os.file".FileOutcome outcome, string fallback)
 {
     if (outcome.failed)
         throwLastError(outcome.error, fallback);
 }
 
-private long check(imported!"flint.os.file".FileOutcome outcome, string fallback)
+package(flint.java.nio.channels) long check(imported!"flint.os.file".FileOutcome outcome, string fallback)
 {
     if (outcome.failed)
         throwLastError(outcome.error, fallback);
     return outcome.value;
 }
 
-private noreturn throwLastError(int error, string fallback)
+package(flint.java.nio.channels) noreturn throwLastError(int error, string fallback)
 {
     import flint.java.io.ioexception : IOException;
     import flint.os.file : fileErrorText;
@@ -783,7 +567,7 @@ private noreturn throwLastError(int error, string fallback)
     throw new IOException(error == 0 ? fallback : fileErrorText(error, scratch).idup);
 }
 
-pragma(inline, false) private noreturn throwNull() pure
+pragma(inline, false) package(flint.java.nio.channels) noreturn throwNull() pure
 {
     import flint.java.lang.nullpointerexception : NullPointerException;
 
