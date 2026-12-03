@@ -344,6 +344,9 @@ func (t *translator) arithmetic(op string, l, r expr) expr {
 		refuse("arithmetic", "%s on %s and %s", op, l.t, r.t)
 	}
 	result := Promote(l.t, r.t)
+	if t.inConstant && result.Floating() {
+		refuse("floating-point constant arithmetic", "%s (D may fold it at a higher precision)", op)
+	}
 	if (op == "/" || op == "%") && result.Integral() {
 		if r.konst == nil || *r.konst == 0 || *r.konst == -1 {
 			// B20: Java throws ArithmeticException on zero and wraps MIN / -1; D traps on both
@@ -558,6 +561,9 @@ func (t *translator) cast(n *Node) expr {
 			return e
 		}
 		refuse("cast", "%s to %s", e.t, target)
+	}
+	if t.inConstant && (e.t.Floating() || target.Floating()) && !e.t.Is(target) {
+		refuse("floating-point constant cast", "%s to %s", e.t, target)
 	}
 	if e.t.Floating() && target.Integral() {
 		// JLS 5.1.3: to int or long through Flint's saturating helper, then an ordinary narrowing

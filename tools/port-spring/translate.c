@@ -1806,6 +1806,23 @@ static bool body_walk(const JavaFile *java, TSNode node, bool first)
             body_node(java, body, NULL);
             putchar('}');
         }
+        if (kind(child, "field_declaration") || kind(child, "constant_declaration")) {
+            // a field initializer, keyed "=<name>" at the declaration's line (constants the porter translates)
+            for (uint32_t at = 0; at < ts_node_named_child_count(child); ++at) {
+                TSNode declarator = ts_node_named_child(child, at);
+                TSNode value = kind(declarator, "variable_declarator") ? member(declarator, "value") : (TSNode){0};
+                if (ts_node_is_null(value) || kind(value, "array_initializer"))
+                    continue;
+                fputs(first ? "\n{\"line\":" : ",\n{\"line\":", stdout);
+                first = false;
+                printf("%" PRIu32 ",\"name\":\"=", ts_node_start_point(child).row + 1);
+                Slice name = node_text(java, member(declarator, "name"));
+                fwrite(name.bytes, 1, name.length, stdout);
+                fputs("\",\"ast\":", stdout);
+                body_node(java, value, NULL);
+                putchar('}');
+            }
+        }
         first = body_walk(java, child, first);
     }
     return first;
