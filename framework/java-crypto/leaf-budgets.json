@@ -1,10 +1,10 @@
 {
   "flint.javax.crypto.aeadbadtagexception": {
-    "incremental_linked_bytes": 8488,
+    "incremental_linked_bytes": 9300,
     "template_instances": 270
   },
   "flint.javax.crypto.badpaddingexception": {
-    "incremental_linked_bytes": 7846,
+    "incremental_linked_bytes": 8724,
     "template_instances": 270
   },
   "flint.javax.crypto.cipherspi": {
@@ -12,11 +12,11 @@
     "template_instances": 305
   },
   "flint.javax.crypto.decapsulateexception": {
-    "incremental_linked_bytes": 7793,
+    "incremental_linked_bytes": 8676,
     "template_instances": 270
   },
   "flint.javax.crypto.exemptionmechanismexception": {
-    "incremental_linked_bytes": 7943,
+    "incremental_linked_bytes": 8812,
     "template_instances": 270
   },
   "flint.javax.crypto.exemptionmechanismspi": {
@@ -24,7 +24,7 @@
     "template_instances": 2
   },
   "flint.javax.crypto.illegalblocksizeexception": {
-    "incremental_linked_bytes": 7943,
+    "incremental_linked_bytes": 8812,
     "template_instances": 270
   },
   "flint.javax.crypto.interfaces.dhkey": {
@@ -48,7 +48,7 @@
     "template_instances": 305
   },
   "flint.javax.crypto.nosuchpaddingexception": {
-    "incremental_linked_bytes": 7943,
+    "incremental_linked_bytes": 8812,
     "template_instances": 270
   },
   "flint.javax.crypto.secretkeyfactoryspi": {
@@ -56,11 +56,11 @@
     "template_instances": 2
   },
   "flint.javax.crypto.shortbufferexception": {
-    "incremental_linked_bytes": 7907,
+    "incremental_linked_bytes": 8780,
     "template_instances": 270
   },
   "flint.javax.crypto.spec.psource": {
-    "incremental_linked_bytes": 2856,
+    "incremental_linked_bytes": 3916,
     "template_instances": 3
   }
 }

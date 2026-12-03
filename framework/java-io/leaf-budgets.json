@@ -1,10 +1,10 @@
 {
   "flint.java.io.interruptedioexception": {
-    "incremental_linked_bytes": 3652,
+    "incremental_linked_bytes": 5400,
     "template_instances": 247
   },
   "flint.java.io.unsupportedencodingexception": {
-    "incremental_linked_bytes": 3615,
+    "incremental_linked_bytes": 5428,
     "template_instances": 490,
     "template_compile": "separate"
   }

@@ -1,12 +1,12 @@
 {
   "flint.java.lang.error": {
     "control": "tools/jdk-closure-controls/d-exception.d",
-    "incremental_linked_bytes": 4559,
+    "incremental_linked_bytes": 5520,
     "template_instances": 69
   },
   "flint.java.lang.virtualmachineerror": {
     "control": "tools/jdk-closure-controls/d-exception.d",
-    "incremental_linked_bytes": 5360,
+    "incremental_linked_bytes": 6256,
     "template_instances": 44
   },
   "flint.java.lang.illegalmonitorstateexception": {
@@ -16,7 +16,7 @@
   },
   "flint.java.lang.interruptedexception": {
     "control": "tools/jdk-closure-controls/d-exception.d",
-    "incremental_linked_bytes": 3419,
+    "incremental_linked_bytes": 4492,
     "template_instances": 61
   },
   "flint.java.lang.nullpointerexception": {
@@ -36,8 +36,8 @@
   },
   "flint.java.lang.runtimeexception": {
     "control": "tools/jdk-closure-controls/d-exception.d",
-    "incremental_linked_bytes": 6926,
-    "template_instances": 87
+    "incremental_linked_bytes": 7944,
+    "template_instances": 90
   },
   "flint.java.io.closeable": {
     "incremental_linked_bytes": 2152,
@@ -89,7 +89,7 @@
     "template_instances": 29
   },
   "flint.java.lang.threadlocal": {
-    "incremental_linked_bytes": 18582,
+    "incremental_linked_bytes": 19356,
     "template_instances": 331
   },
   "flint.java.object": {
@@ -134,7 +134,7 @@
   },
   "flint.java.util.nosuchelementexception": {
     "control": "tools/jdk-closure-controls/runtime-exception.d",
-    "incremental_linked_bytes": 616,
+    "incremental_linked_bytes": 648,
     "template_compile": "separate",
     "template_instances": 498
   },
@@ -159,7 +159,7 @@
     "template_instances": 64
   },
   "flint.java.lang.inheritablethreadlocal": {
-    "incremental_linked_bytes": 19180,
+    "incremental_linked_bytes": 19892,
     "template_instances": 390
   },
   "flint.java.lang.integer": {
@@ -171,7 +171,7 @@
     "template_instances": 70
   },
   "flint.java.lang.thread": {
-    "incremental_linked_bytes": 11022,
+    "incremental_linked_bytes": 12444,
     "template_instances": 416
   },
   "flint.java.lang.character": {
@@ -283,27 +283,27 @@
     "template_instances": 37
   },
   "flint.java.util.queue": {
-    "incremental_linked_bytes": 2048,
+    "incremental_linked_bytes": 3340,
     "template_instances": 267
   },
   "flint.java.util.deque": {
-    "incremental_linked_bytes": 2048,
+    "incremental_linked_bytes": 3340,
     "template_instances": 381
   },
   "flint.java.net": {
-    "incremental_linked_bytes": 22286,
+    "incremental_linked_bytes": 22684,
     "template_instances": 310
   },
   "flint.java.net.urisyntaxexception": {
-    "incremental_linked_bytes": 10134,
+    "incremental_linked_bytes": 11524,
     "template_instances": 269
   },
   "flint.java.util.inputmismatchexception": {
-    "incremental_linked_bytes": 7124,
+    "incremental_linked_bytes": 8772,
     "template_instances": 248
   },
   "flint.java.util.eventobject": {
-    "incremental_linked_bytes": 6895,
+    "incremental_linked_bytes": 8404,
     "template_instances": 263
   },
   "flint.java.util.eventlistener": {
@@ -315,11 +315,11 @@
     "template_instances": 41
   },
   "flint.java.util.enumeration": {
-    "incremental_linked_bytes": 8576,
+    "incremental_linked_bytes": 10028,
     "template_instances": 264
   },
   "flint.java.util.stringtokenizer": {
-    "incremental_linked_bytes": 12721,
+    "incremental_linked_bytes": 13948,
     "template_instances": 270
   },
   "flint.java.lang.double_": {
@@ -335,16 +335,16 @@
     "template_instances": 36
   },
   "flint.java.util.toomanylistenersexception": {
-    "incremental_linked_bytes": 2662,
+    "incremental_linked_bytes": 3948,
     "template_instances": 36,
     "control": "tools/jdk-closure-controls/d-exception.d"
   },
   "flint.java.util.primitiveiterator": {
-    "incremental_linked_bytes": 9218,
+    "incremental_linked_bytes": 10172,
     "template_instances": 293
   },
   "flint.java.character": {
-    "incremental_linked_bytes": 7700,
+    "incremental_linked_bytes": 9020,
     "template_instances": 0
   },
   "flint.java.classref": {
@@ -352,7 +352,7 @@
     "template_instances": 6
   },
   "flint.java.lang": {
-    "incremental_linked_bytes": 73580,
+    "incremental_linked_bytes": 75172,
     "template_instances": 321
   },
   "flint.java.lang.character.decimaldigits": {
@@ -360,31 +360,31 @@
     "template_instances": 0
   },
   "flint.java.lang.throwable": {
-    "incremental_linked_bytes": 9636,
+    "incremental_linked_bytes": 11236,
     "template_instances": 81
   },
   "flint.java.nio.charset": {
-    "incremental_linked_bytes": 9612,
+    "incremental_linked_bytes": 11204,
     "template_instances": 267
   },
   "flint.java.sql": {
-    "incremental_linked_bytes": 3444,
+    "incremental_linked_bytes": 4764,
     "template_instances": 326
   },
   "flint.java.time": {
-    "incremental_linked_bytes": 88816,
+    "incremental_linked_bytes": 90552,
     "template_instances": 423
   },
   "flint.java.time.format": {
-    "incremental_linked_bytes": 32468,
+    "incremental_linked_bytes": 34060,
     "template_instances": 812
   },
   "flint.java.util.calendar": {
-    "incremental_linked_bytes": 21476,
+    "incremental_linked_bytes": 23068,
     "template_instances": 275
   },
   "flint.java.util.concurrent": {
-    "incremental_linked_bytes": 2116,
+    "incremental_linked_bytes": 3444,
     "template_instances": 243
   },
   "flint.java.util.concurrent.atomic.atomicboolean": {
@@ -400,15 +400,15 @@
     "template_instances": 269
   },
   "flint.java.util.date": {
-    "incremental_linked_bytes": 8428,
+    "incremental_linked_bytes": 9764,
     "template_instances": 307
   },
   "flint.java.util.descriptors": {
-    "incremental_linked_bytes": 8444,
+    "incremental_linked_bytes": 10212,
     "template_instances": 298
   },
   "flint.java.util.formatter": {
-    "incremental_linked_bytes": 73452,
+    "incremental_linked_bytes": 75044,
     "template_instances": 491
   },
   "flint.java.util.function_": {
@@ -416,15 +416,15 @@
     "template_instances": 35
   },
   "flint.java.util.stream": {
-    "incremental_linked_bytes": 52656,
+    "incremental_linked_bytes": 54464,
     "template_instances": 649
   },
   "flint.java.util.timezone": {
-    "incremental_linked_bytes": 10020,
+    "incremental_linked_bytes": 11612,
     "template_instances": 275
   },
   "flint.javax.sql": {
-    "incremental_linked_bytes": 2820,
+    "incremental_linked_bytes": 4148,
     "template_instances": 243
   },
   "flint.java.util.abstractcollection": {
@@ -519,101 +519,89 @@
     "incremental_linked_bytes": 46456,
     "template_instances": 404
   },
-  "flint.java.lang.arithmeticexception": {
-    "incremental_linked_bytes": 9113,
-    "template_instances": 37
+  "flint.java.io.bufferedinputstream": {
+    "incremental_linked_bytes": 22374,
+    "template_instances": 68
   },
-  "flint.java.io.filenotfoundexception": {
-    "incremental_linked_bytes": 6042,
-    "template_instances": 37
-  },
-  "flint.java.lang.comparable": {
-    "incremental_linked_bytes": 819,
-    "template_instances": 37
-  },
-  "flint.java.io.file": {
-    "incremental_linked_bytes": 16255,
-    "template_instances": 86
-  },
-  "flint.java.lang.numberformatexception": {
-    "incremental_linked_bytes": 9157,
-    "template_instances": 62
-  },
-  "flint.java.io.datainputstream": {
-    "incremental_linked_bytes": 29714,
-    "template_instances": 115
-  },
-  "flint.java.io.datainput": {
-    "incremental_linked_bytes": 1646,
-    "template_instances": 33
-  },
-  "flint.java.io.ioexception": {
-    "incremental_linked_bytes": 5179,
-    "template_instances": 61
-  },
-  "flint.java.io.writer": {
-    "incremental_linked_bytes": 14041,
+  "flint.java.io.bufferedoutputstream": {
+    "incremental_linked_bytes": 16241,
     "template_instances": 62
   },
   "flint.java.io.bufferedwriter": {
     "incremental_linked_bytes": 20196,
     "template_instances": 69
   },
-  "flint.java.io.stringwriter": {
-    "incremental_linked_bytes": 15748,
-    "template_instances": 58
+  "flint.java.io.bytearrayinputstream": {
+    "incremental_linked_bytes": 15238,
+    "template_instances": 68
   },
-  "flint.java.io.bufferedoutputstream": {
-    "incremental_linked_bytes": 16241,
-    "template_instances": 62
-  },
-  "flint.java.io.printstream": {
-    "incremental_linked_bytes": 35671,
-    "template_instances": 46
-  },
-  "flint.java.lang.string": {
-    "incremental_linked_bytes": 3050,
-    "template_instances": 70
-  },
-  "flint.java.io.fileinputstream": {
-    "incremental_linked_bytes": 27865,
-    "template_instances": 70
-  },
-  "flint.java.io.filterinputstream": {
-    "incremental_linked_bytes": 17957,
-    "template_instances": 40
-  },
-  "flint.java.io.outputstreamwriter": {
-    "incremental_linked_bytes": 23290,
-    "template_instances": 79
-  },
-  "flint.java.io.dataoutputstream": {
-    "incremental_linked_bytes": 23378,
-    "template_instances": 87
+  "flint.java.io.bytearrayoutputstream": {
+    "incremental_linked_bytes": 16364,
+    "template_instances": 122
   },
   "flint.java.io.chararraywriter": {
     "incremental_linked_bytes": 17974,
     "template_instances": 74
   },
-  "flint.java.lang.classcastexception": {
-    "incremental_linked_bytes": 9113,
+  "flint.java.io.datainput": {
+    "incremental_linked_bytes": 1646,
+    "template_instances": 33
+  },
+  "flint.java.io.datainputstream": {
+    "incremental_linked_bytes": 29714,
+    "template_instances": 115
+  },
+  "flint.java.io.dataoutput": {
+    "incremental_linked_bytes": 1505,
+    "template_instances": 33
+  },
+  "flint.java.io.dataoutputstream": {
+    "incremental_linked_bytes": 23378,
+    "template_instances": 87
+  },
+  "flint.java.io.eofexception": {
+    "incremental_linked_bytes": 6007,
     "template_instances": 37
   },
-  "flint.java.io.bytearrayinputstream": {
-    "incremental_linked_bytes": 15238,
-    "template_instances": 68
+  "flint.java.io.file": {
+    "incremental_linked_bytes": 16255,
+    "template_instances": 86
   },
-  "flint.java.io.utfdataformatexception": {
+  "flint.java.io.fileinputstream": {
+    "incremental_linked_bytes": 27865,
+    "template_instances": 70
+  },
+  "flint.java.io.filenotfoundexception": {
     "incremental_linked_bytes": 6042,
     "template_instances": 37
   },
-  "flint.java.lang.iterable": {
-    "incremental_linked_bytes": 8919,
-    "template_instances": 46
+  "flint.java.io.filterinputstream": {
+    "incremental_linked_bytes": 17957,
+    "template_instances": 40
   },
-  "flint.java.lang.instantiationexception": {
-    "incremental_linked_bytes": 9174,
+  "flint.java.io.filteroutputstream": {
+    "incremental_linked_bytes": 13531,
+    "template_instances": 40
+  },
+  "flint.java.io.inputstream": {
+    "incremental_linked_bytes": 16364,
+    "template_instances": 71
+  },
+  "flint.java.io.ioexception": {
+    "incremental_linked_bytes": 5179,
+    "template_instances": 61
+  },
+  "flint.java.io.outputstream": {
+    "incremental_linked_bytes": 11859,
     "template_instances": 37
+  },
+  "flint.java.io.outputstreamwriter": {
+    "incremental_linked_bytes": 23290,
+    "template_instances": 79
+  },
+  "flint.java.io.printstream": {
+    "incremental_linked_bytes": 35671,
+    "template_instances": 46
   },
   "flint.java.io.printwriter": {
     "incremental_linked_bytes": 19748,
@@ -623,44 +611,56 @@
     "incremental_linked_bytes": 21846,
     "template_instances": 66
   },
-  "flint.java.io.filteroutputstream": {
-    "incremental_linked_bytes": 13531,
-    "template_instances": 40
-  },
-  "flint.java.io.eofexception": {
-    "incremental_linked_bytes": 6007,
-    "template_instances": 37
-  },
-  "flint.java.io.dataoutput": {
-    "incremental_linked_bytes": 1505,
-    "template_instances": 33
-  },
-  "flint.java.io.bytearrayoutputstream": {
-    "incremental_linked_bytes": 16364,
-    "template_instances": 122
-  },
   "flint.java.io.sequenceinputstream": {
     "incremental_linked_bytes": 19035,
     "template_instances": 42
+  },
+  "flint.java.io.stringwriter": {
+    "incremental_linked_bytes": 15748,
+    "template_instances": 58
   },
   "flint.java.io.uncheckedioexception": {
     "incremental_linked_bytes": 10367,
     "template_instances": 39
   },
-  "flint.java.io.bufferedinputstream": {
-    "incremental_linked_bytes": 22374,
-    "template_instances": 68
-  },
-  "flint.java.io.inputstream": {
-    "incremental_linked_bytes": 16364,
-    "template_instances": 71
-  },
-  "flint.java.io.outputstream": {
-    "incremental_linked_bytes": 11859,
+  "flint.java.io.utfdataformatexception": {
+    "incremental_linked_bytes": 6042,
     "template_instances": 37
+  },
+  "flint.java.io.writer": {
+    "incremental_linked_bytes": 14041,
+    "template_instances": 62
+  },
+  "flint.java.lang.arithmeticexception": {
+    "incremental_linked_bytes": 9113,
+    "template_instances": 37
+  },
+  "flint.java.lang.classcastexception": {
+    "incremental_linked_bytes": 9113,
+    "template_instances": 37
+  },
+  "flint.java.lang.comparable": {
+    "incremental_linked_bytes": 819,
+    "template_instances": 37
+  },
+  "flint.java.lang.instantiationexception": {
+    "incremental_linked_bytes": 9174,
+    "template_instances": 37
+  },
+  "flint.java.lang.iterable": {
+    "incremental_linked_bytes": 8919,
+    "template_instances": 46
+  },
+  "flint.java.lang.numberformatexception": {
+    "incremental_linked_bytes": 9157,
+    "template_instances": 62
   },
   "flint.java.lang.objectmethods": {
     "incremental_linked_bytes": 4563,
     "template_instances": 39
+  },
+  "flint.java.lang.string": {
+    "incremental_linked_bytes": 3050,
+    "template_instances": 70
   }
 }
