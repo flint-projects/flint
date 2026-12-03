@@ -51,7 +51,7 @@ class CannotGetJdbcConnectionException : DataAccessResourceFailureException
     /// Constructor for `CannotGetJdbcConnectionException`.
     this(string msg, string file = __FILE__, size_t line = __LINE__)
     {
-        super(msg, null, file, line);
+        super(msg, file, line); // Java: super(msg), the cause left open (R8)
     }
 
     /// Constructor for `CannotGetJdbcConnectionException`, with the root cause.
@@ -84,7 +84,7 @@ class IncorrectResultSetColumnCountException : DataRetrievalFailureException
     /// Constructor for `IncorrectResultSetColumnCountException`, with a message.
     this(string msg, int expectedCount, int actualCount, string file = __FILE__, size_t line = __LINE__)
     {
-        super(msg, null, file, line);
+        super(msg, file, line); // Java: super(msg), the cause left open (R8)
         this.expectedCount = expectedCount;
         this.actualCount = actualCount;
     }
@@ -175,7 +175,7 @@ deprecated("since Spring 6.2") class LobRetrievalFailureException : DataRetrieva
     /// Constructor for `LobRetrievalFailureException`.
     this(string msg, string file = __FILE__, size_t line = __LINE__)
     {
-        super(msg, null, file, line);
+        super(msg, file, line); // Java: super(msg), the cause left open (R8)
     }
 
     /// Constructor for `LobRetrievalFailureException`, with an I/O root cause.

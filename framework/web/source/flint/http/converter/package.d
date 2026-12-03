@@ -271,15 +271,29 @@ class ByteArrayHttpMessageConverter : AbstractHttpMessageConverter
     }
 }
 
-/// `HttpMessageConversionException`.
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.converter.HttpMessageConversionException sha256:ee70581b2973c4ea69b60aa7050f2cb750f2e638ff1bdf2c4558005f810b8d2c
+/// Thrown by `HttpMessageConverter` implementations when a conversion attempt fails.
 class HttpMessageConversionException : NestedRuntimeException
 {
-    ///
-    this(string message, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Create a new HttpMessageConversionException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, file, line);
+    }
+
+    /// Create a new HttpMessageConversionException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
     }
 }
+// port:end
 
 /// `HttpMessageNotReadableException`: the body could not be read (400).
 class HttpMessageNotReadableException : HttpMessageConversionException
@@ -301,12 +315,26 @@ class HttpMessageNotReadableException : HttpMessageConversionException
     }
 }
 
-/// `HttpMessageNotWritableException`: the body could not be written (500).
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.http.converter.HttpMessageNotWritableException sha256:9df2855f61454202fc654225073ef0180d431e39addb436c612e99647afeb504
+/// Thrown by `HttpMessageConverter` implementations when the `HttpMessageConverter.write` method fails.
 class HttpMessageNotWritableException : HttpMessageConversionException
 {
-    ///
-    this(string message, Throwable cause = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Create a new HttpMessageNotWritableException.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(message, cause, file, line);
+        super(msg, file, line);
+    }
+
+    /// Create a new HttpMessageNotWritableException.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        super(msg, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string msg, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(msg, cast(Throwable) null, file, line);
     }
 }
+// port:end
