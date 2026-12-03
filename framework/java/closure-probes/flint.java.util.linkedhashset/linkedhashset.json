@@ -30,7 +30,11 @@
     "flint.java.util.rawcollection",
     "flint.java.util.rawmap",
     "flint.java.util.set",
-    "flint.java.util.timezone"
+    "flint.java.util.timezone",
+    "flint.java.lang.iterable",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception"
   ],
   "source": "closure/linkedhashset.d"
 }

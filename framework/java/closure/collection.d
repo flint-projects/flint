@@ -15,9 +15,8 @@ private final class ProbeCollection : Collection!int
         return null;
     }
 
-    override void forEach(void delegate(int) @safe action)
-    {
-    }
+    // Both forEach overloads come from Iterable's defaults, reached through the probe's own leaf.
+    mixin Collection!int.Defaults;
 
     override int opApply(scope int delegate(int) @safe dg)
     {
@@ -88,7 +87,7 @@ private final class ProbeCollection : Collection!int
         return cast(int) items.length;
     }
 
-    override string toString()
+    override string toString() const
     {
         return "[]";
     }

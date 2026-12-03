@@ -7,6 +7,6 @@ import flint.java.util.comparator : Comparator;
 int main(string[] args)
 {
     auto comparator = Comparator!int.naturalOrder();
-    const value = cast(int) (args.length % 7);
+    const value = cast(int)(args.length % 7);
     return (comparator.compare(value, 3) < 0 ? 0 : 1) & 127;
 }

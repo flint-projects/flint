@@ -24,7 +24,7 @@ private final class ProbeIterator : Iterator!int
     }
 }
 
-int main(string[] args)
+int main()
 {
     Iterator!int iterator = new ProbeIterator;
     return (iterator.hasNext() ? iterator.next() : 0) & 127;

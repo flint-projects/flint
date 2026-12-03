@@ -1,0 +1,18 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.io.bytearrayinputstream",
+    "flint.java.io.closeable",
+    "flint.java.io.file",
+    "flint.java.io.filenotfoundexception",
+    "flint.java.io.inputstream",
+    "flint.java.io.internal.checks",
+    "flint.java.io.ioexception",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.string"
+  ],
+  "source": "closure/io-fileinputstream.d"
+}

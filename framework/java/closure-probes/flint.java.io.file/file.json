@@ -1,0 +1,10 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.io.internal.checks",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.string"
+  ],
+  "source": "closure/io-file.d"
+}

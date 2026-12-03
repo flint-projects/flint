@@ -1,0 +1,8 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception"
+  ],
+  "source": "closure/iterable.d"
+}

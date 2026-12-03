@@ -1,6 +1,6 @@
 module app;
 
-import flint.java.io : ByteArrayInputStream;
+import flint.java.io.bytearrayinputstream : ByteArrayInputStream;
 
 @safe:
 
