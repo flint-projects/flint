@@ -45,7 +45,7 @@ import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:c6c1be805ea7445c5755c43b3c036f7bd331f695e357cfbf39f39cca3f67fe22
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLContext sha256:98f5c3c88f784cb82b3388924110eab39c5bd921b3431913437f167ce3c9c426
 /// Instances of this class represent a secure socket protocol implementation which acts as a factory for secure socket
 /// factories or `SSLEngine`s. This class is initialized with an optional set of key and trust managers and source of
 /// secure random bytes. Every implementation of the Java platform is required to support the following standard
@@ -136,6 +136,19 @@ class SSLContext
         return this.provider;
     }
 
+    /// Initializes this context. Either of the first two parameters may be null in which case the installed security
+    /// providers will be searched for the highest priority implementation of the appropriate factory. Likewise, the
+    /// secure random parameter may be null in which case the default implementation will be used. <P> Only the first
+    /// instance of a particular key and/or trust manager implementation type in the array is used. (For example, only
+    /// the first javax.net.ssl.X509KeyManager in the array will be used.)
+    final void init(KeyManager[] km, TrustManager[] tm, SecureRandom random)
+    {
+        // port:translated javax.net.ssl.SSLContext#init(KeyManager[],TrustManager[],SecureRandom): B3 B12 B22
+        if (contextSpi is null)
+            throwNullPointerException();
+        SSLContextSpiAccess.engineInit(contextSpi, km, tm, random);
+    }
+
     /// Returns the server session context, which represents the set of SSL sessions available for use during the
     /// handshake phase of server-side SSL sockets. <P> This context may be unavailable in some environments, in which
     /// case this method returns null. For example, when the underlying SSL provider does not provide an implementation
@@ -180,8 +193,6 @@ class SSLContext
 
     // port:pending javax.net.ssl.SSLContext#getSupportedSSLParameters(): the body is not written yet (--strip-pending)
 
-    // port:pending javax.net.ssl.SSLContext#init(KeyManager[],TrustManager[],SecureRandom): the body is not written yet (--strip-pending)
-
     // port:pending javax.net.ssl.SSLContext#setDefault(SSLContext): the body is not written yet (--strip-pending)
 }
 
@@ -198,6 +209,11 @@ private abstract class SSLContextSpiAccess : SSLContextSpi
     static SSLSessionContext engineGetServerSessionContext(SSLContextSpi target)
     {
         return target.engineGetServerSessionContext();
+    }
+
+    static void engineInit(SSLContextSpi target, KeyManager[] a0, TrustManager[] a1, SecureRandom a2)
+    {
+        target.engineInit(a0, a1, a2);
     }
 }
 

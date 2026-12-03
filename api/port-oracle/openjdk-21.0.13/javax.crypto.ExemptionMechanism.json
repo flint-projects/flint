@@ -52,6 +52,54 @@
 {"ctor":["null","null","s:72 77 2d 72 2d 2d 72 2d 2d"],"args":["100"],"throws":"java.lang.IllegalStateException"},
 {"ctor":["null","null","s:2d 31"],"args":["0"],"throws":"java.lang.IllegalStateException"},
 {"ctor":["null","null","s:49 6e 70 75 74 20 73 69 7a 65 20 6d 75 73 74 20 62 65 20 65 71 75 61 6c 20 74 6f 20"],"args":["305419896"],"throws":"java.lang.IllegalStateException"}
+]},
+"javax.crypto.ExemptionMechanism#init(Key)":{"source":"c8461f2edd09da7feed2cd0244e4b285142d9970c0f5859439c1e11e1e41be22","ctor":"javax.crypto.ExemptionMechanism#<init>(ExemptionMechanismSpi,Provider,String)","cases":[
+{"ctor":["null","null","s:"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61 62 63"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:41 42 43"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61 2d 62"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:72 77 78"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:72 77 2d 72 2d 2d 72 2d 2d"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:30"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:31 32 33"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:2d 31"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:20"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:e9 74 e9"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:d83d de00"],"args":["null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:d800"],"args":["null"],"throws":"java.lang.NullPointerException"}
+]},
+"javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameterSpec)":{"source":"020666445479a3318c1b64880aefb041ae5fb8febcf3666cce029a44cbdccd46","ctor":"javax.crypto.ExemptionMechanism#<init>(ExemptionMechanismSpi,Provider,String)","cases":[
+{"ctor":["null","null","s:"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61 62 63"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:41 42 43"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61 2d 62"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:72 77 78"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:72 77 2d 72 2d 2d 72 2d 2d"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:30"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:31 32 33"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:2d 31"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:20"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:e9 74 e9"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:d83d de00"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:d800"],"args":["null","null"],"throws":"java.lang.NullPointerException"}
+]},
+"javax.crypto.ExemptionMechanism#init(Key,AlgorithmParameters)":{"source":"020666445479a3318c1b64880aefb041ae5fb8febcf3666cce029a44cbdccd46","ctor":"javax.crypto.ExemptionMechanism#<init>(ExemptionMechanismSpi,Provider,String)","cases":[
+{"ctor":["null","null","s:"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61 62 63"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:41 42 43"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:61 2d 62"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:72 77 78"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:72 77 2d 72 2d 2d 72 2d 2d"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:30"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:31 32 33"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:2d 31"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:20"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:e9 74 e9"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:d83d de00"],"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"ctor":["null","null","s:d800"],"args":["null","null"],"throws":"java.lang.NullPointerException"}
 ]}
 }
 }
