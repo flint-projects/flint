@@ -239,15 +239,15 @@ public class GenAlgorithms {
             }
         }
         out.append('"');
-        // Long attribute values become "..." ~ "..." pieces, so the generated lines stay within 120 columns.
+        // Long values become "..." ~ "..." pieces on their own lines, so the table stays within 120 columns.
         String text = out.toString();
         StringBuilder wrapped = new StringBuilder();
-        while (text.length() > 62) {
-            int cut = 60;
+        while (text.length() > 92) {
+            int cut = 90;
             while (text.charAt(cut - 1) == '\\') {
                 cut--;
             }
-            wrapped.append(text, 0, cut).append("\" ~ \"");
+            wrapped.append(text, 0, cut).append("\" ~\n            \"");
             text = text.substring(cut);
         }
         return wrapped.append(text).toString();
@@ -296,7 +296,8 @@ public class GenAlgorithms {
         out.append("    string nativeName; /// The OpenSSL algorithm the kind uses, or empty.\n");
         out.append("    string attributes; /// Newline-separated `name=value` attributes.\n");
         out.append("}\n\n/// The services, sorted by `ServiceType`, then provider preference, then name.\n");
-        out.append("immutable Algorithm[] algorithms = [\n");
+        // The rows are laid out here, one field per line where they are long: dfmt would join split literals.
+        out.append("// dfmt off\nimmutable Algorithm[] algorithms = [\n");
         int[] starts = new int[SERVICES.length + 1];
         int index = 0;
         for (int s = 0; s <= SERVICES.length; s++) {
@@ -309,10 +310,11 @@ public class GenAlgorithms {
             String service = SERVICES[r.service];
             out.append("    Algorithm(ServiceType.").append(member(service)).append(", ProviderId.")
                 .append(PROVIDER_IDS[r.provider]).append(", Kind.").append(r.kind).append(", ").append(r.keySize)
-                .append(", ").append(literal(r.name)).append(", ").append(literal(r.aliases)).append(", ")
-                .append(literal(r.nativeName)).append(", ").append(literal(r.attributes)).append("),\n");
+                .append(",\n        ").append(literal(r.name)).append(",\n        ").append(literal(r.aliases))
+                .append(",\n        ").append(literal(r.nativeName)).append(",\n        ").append(literal(r.attributes))
+                .append("),\n");
         }
-        out.append("];\n\n/// `algorithms[serviceStart[t] .. serviceStart[t + 1]]` are the services of type `t`.\n");
+        out.append("];\n// dfmt on\n\n/// `algorithms[serviceStart[t] .. serviceStart[t + 1]]` are the services of type `t`.\n");
         out.append("immutable ushort[ServiceType.max + 2] serviceStart = [");
         for (int s = 0; s < starts.length; s++) {
             out.append(s == 0 ? "" : ", ").append(starts[s]);
