@@ -130,6 +130,9 @@ type Plan struct {
 	Storage   *string              `json:"storage"`
 	Accessors *map[string][]string `json:"accessors"`
 	Methods   map[string][]string  `json:"methods"`
+	// OracleSamples are static factory calls with literal arguments (`getInstance("USD")`) the body oracle samples a
+	// D value type with, beside its own constants: a value type has no null (fix P4).
+	OracleSamples []string `json:"oracleSamples"`
 }
 
 // KindText is str(plan.get('kind')): "None" when absent.
