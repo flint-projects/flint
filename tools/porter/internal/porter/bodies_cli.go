@@ -314,6 +314,18 @@ func (b *BodyTranslator) Report(files Files) *py.Dict {
 		hand.Set(k, b.HandReport[k])
 	}
 	b.mu.Unlock()
-	return py.NewDict().Set("bodies", count).Set("oracleVerified", passed).Set("refusedForms", forms.MostCommon(30)).
-		Set("handWritten", hand).Set("rules", rules.MostCommon(40)).Set("compileRefused", refused)
+	unchecked := py.NewDict()
+	b.mu.Lock()
+	uncheckedKeys := make([]string, 0, len(b.NoOracle))
+	for k := range b.NoOracle {
+		uncheckedKeys = append(uncheckedKeys, k)
+	}
+	sort.Strings(uncheckedKeys)
+	for _, k := range uncheckedKeys {
+		unchecked.Set(k, "no oracle: "+b.NoOracle[k])
+	}
+	b.mu.Unlock()
+	return py.NewDict().Set("bodies", count).Set("oracleVerified", passed).Set("noOracle", unchecked).
+		Set("refusedForms", forms.MostCommon(30)).Set("handWritten", hand).Set("rules", rules.MostCommon(40)).
+		Set("compileRefused", refused)
 }

@@ -98,6 +98,21 @@ type BodyTranslator struct {
 	batch        map[string]*Row // element -> the row a batch type's derivation gives it
 	Unlock       map[string][]string
 	UnlockOther  map[string]string // why an --unlock translation failed anyway
+	// nullR26 are the bodies whose recorded null-String cases threw NullPointerException on Temurin: R26's
+	// documented difference (a null D string is ""), so their rows cite R26
+	nullR26 map[string]bool
+	// NoOracle are bodies kept without a replay: element -> why the oracle can't check them
+	NoOracle map[string]string
+}
+
+// adaptedByOracle reports whether the oracle found R26's null-String difference in a body.
+func (b *BodyTranslator) adaptedByOracle(element string) bool {
+	if b == nil {
+		return false
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.nullR26[element]
 }
 
 type bodyFile struct {
@@ -112,7 +127,7 @@ func NewBodyTranslator(helper string) *BodyTranslator {
 		info: map[string]*oracleInfo{}, classes: map[string]*classInfo{}, hand: map[string]*oracleInfo{},
 		HandReport: map[string]string{}, handDone: map[string]bool{}, kinds: map[string]bool{}, batch: map[string]*Row{}, replay: map[string]*replayText{}, passed: map[string]bool{},
 		Outcome: map[string]string{}, Shape: map[string]string{},
-		Forms: map[string][]string{}}
+		Forms: map[string][]string{}, nullR26: map[string]bool{}, NoOracle: map[string]string{}}
 }
 
 // Supported reports whether the helper has the --bodies mode.
@@ -1277,7 +1292,7 @@ func (b *BodyTranslator) rememberHand(ctx *context, hand []*sibling) {
 		info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
 			name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
 			receiver: readsReceiver(ctx, ast), ctor: s.ctor, params: s.params, returns: s.returns,
-			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast)}
+			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast), blocks: body.Blocking(ast)}
 		b.mu.Lock()
 		b.info[s.element] = info
 		b.hand[s.element] = info

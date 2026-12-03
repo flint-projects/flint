@@ -364,6 +364,9 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 			rules[r] = true
 		}
 	}
+	if ctx.u.Bodies.adaptedByOracle(element) {
+		rules["R26"] = true // Temurin threw NullPointerException for a null String the D body takes as ""
+	}
 	if isDefault {
 		rules["R3"] = true
 	}
@@ -475,6 +478,9 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 		for _, r := range g.Adapted {
 			rules[r] = true
 		}
+	}
+	if ctx.u.Bodies.adaptedByOracle(element) {
+		rules["R26"] = true
 	}
 	parts = append(parts, "this("+strings.Join(params, ", ")+")"+suffix)
 	region, err := ctx.body(element, "    ")

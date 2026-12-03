@@ -419,3 +419,37 @@ func TestNullIntoAnObjectFieldIsAnyInit(t *testing.T) {
 		t.Fatalf("%v %v", r, err)
 	}
 }
+
+func TestOracleSkipsNullStringsAndRecordsR26Once(t *testing.T) {
+	for _, v := range Samples(TString) {
+		if v == "null" {
+			t.Error("a null String is R26's empty string: not sampled")
+		}
+	}
+	npe, empty := "java.lang.NullPointerException", "s:"
+	cases := []Case{{Args: []Value{"null"}, Throws: npe}, {Args: []Value{empty}, Result: &empty}}
+	if n, threw := NullStrings(cases, []JType{TString}, nil); n != 1 || !threw {
+		t.Error(n, threw)
+	}
+	text, err := DReplay("p.S#f(String)", ReplayTarget{Call: "S.f"}, []JType{TString}, TString, cases,
+		func(string) (string, error) { return "NullPointerException", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(text, "R26") != 1 || strings.Contains(text, "collectException") ||
+		!strings.Contains(text, `assert(S.f("") == "");`) {
+		t.Error(text)
+	}
+}
+
+func TestBlockingCallsAreNeverMadeOnTemurin(t *testing.T) {
+	for _, b := range sample(t).Bodies {
+		why := Blocking(b.AST)
+		if (b.Name == "parkIt") != (why != "") {
+			t.Errorf("%s: %q", b.Name, why)
+		}
+		if b.Name == "parkIt" && !strings.Contains(why, "LockSupport.park") {
+			t.Error(why)
+		}
+	}
+}
