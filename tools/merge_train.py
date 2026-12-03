@@ -511,7 +511,16 @@ def load_verifiers(store):
     """The configured verifiers: coordination/train/verifiers.json if present ({"verifiers": [...]}), else posidon."""
     path = store.root / VERIFIERS_FILE
     entries = json.loads(path.read_text())['verifiers'] if path.is_file() else DEFAULT_VERIFIERS
-    return [RemoteVerifier(entry) for entry in entries if entry.get('enabled', True)]
+    return [RemoteVerifier(entry) for entry in entries if entry.get('enabled', True) and not entry.get('batched')]
+
+
+def load_batch_verifier(store):
+    """The verifier whose entry says `"batched": true` (owner, 2026-12-03): it judges flint budget for batches of
+    landed main, not per submission, so no submission waits on it. None when there is none."""
+    path = store.root / VERIFIERS_FILE
+    entries = json.loads(path.read_text())['verifiers'] if path.is_file() else []
+    found = [RemoteVerifier(e) for e in entries if e.get('enabled', True) and e.get('batched')]
+    return found[0] if found else None
 
 
 class RemoteVerifier:
@@ -1317,6 +1326,7 @@ def serve(store, train, agent='merge-train', poll=15, once=False, log=print):
                     store.release(SLOT, agent, 'merge train')
                     train.verifications = 0
         daily_main_budget(store, train, agent, log)
+        batched_budget(store, train, agent, log)
         if once:
             guard.close()
             return
@@ -1334,7 +1344,8 @@ def daily_main_budget(store, train, agent, log, now=None):
     state_path = store.root / 'train' / 'main-budget-daily.json'
     state = json.loads(state_path.read_text()) if state_path.is_file() else {}
     now = time.time() if now is None else now
-    if now - state.get('last', 0) < DAILY_HOURS * 3600 or train.budget_verifier() is None:
+    verifier = train.budget_verifier() or load_batch_verifier(store)
+    if now - state.get('last', 0) < DAILY_HOURS * 3600 or verifier is None:
         return None
     lease = store.leases().get(SLOT)
     queue, _, _ = store.queue_view(SLOT)
@@ -1346,7 +1357,7 @@ def daily_main_budget(store, train, agent, log, now=None):
         return None
     try:
         base = train._fetch()
-        ok, out = train.verify(base, train.budget_verifier(), mode='budget', apps=list(APPS))
+        ok, out = train.verify(base, verifier, mode='budget', apps=list(APPS))
         notes = store.root / 'notes' / 'main-budget-daily'
         notes.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(now))
@@ -1367,6 +1378,79 @@ def daily_main_budget(store, train, agent, log, now=None):
         return state
     finally:
         store.release(SLOT, agent, 'daily main budget')
+        train.verifications = 0
+
+
+BATCH_HOURS = 3
+
+
+def batched_budget(store, train, agent, log, now=None):
+    """Owner, 2026-12-03: submissions land on their acceptance verifiers alone, and flint budget is judged once per
+    batch of landed main. Every BATCH_HOURS, between trains, while apps-landing is free and not paused: if any path
+    that can change the apps' build landed since the last measured main (build_relevant; otherwise the binaries are
+    identical and there is nothing to measure), run one interleaved A/B of the last measured main against current main
+    on the batched verifier (tools/budget_ab.py). Green: that main becomes the measured base. Red: the coordinator is
+    sent the misses and the commit range to bisect, and the base moves on so the same regression is not re-reported;
+    the range stays listed in coordination/train/batch-budget.json until the coordinator clears it. No verdict: it
+    retries at the next batch."""
+    verifier = load_batch_verifier(store)
+    state_path = store.root / 'train' / 'batch-budget.json'
+    state = json.loads(state_path.read_text()) if state_path.is_file() else {}
+    now = time.time() if now is None else now
+    if verifier is None or now - state.get('last', 0) < BATCH_HOURS * 3600:
+        return None
+    lease = store.leases().get(SLOT)
+    queue, _, _ = store.queue_view(SLOT)
+    if (lease and store.lease_live(lease)) or queue.get('paused'):
+        return None
+
+    def save(**changes):
+        state.update(changes, last=now)
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        state_path.write_text(json.dumps(state, indent=1) + '\n')
+
+    main = train._fetch()
+    measured = state.get('measured')
+    if not measured:
+        save(measured=main, note='first batch: main is the base')
+        log(f'{agent_utc()} batch budget: {main[:12]} is the first measured base')
+        return state
+    if main == measured:
+        save()
+        return state
+    paths = train.changed(measured, main)
+    relevant = build_relevant(paths, closure_paths(train.worktree), train.closure_names(),
+                              show=lambda path: (train.show(measured, path), train.show(main, path)))
+    if not relevant:
+        save(measured=main, note=f'{measured[:12]}..{main[:12]}: nothing in the apps build changed, binaries identical')
+        log(f'{agent_utc()} batch budget: {measured[:12]}..{main[:12]} changes nothing the apps build; no A/B')
+        return state
+    try:
+        store.claim(SLOT, agent, 'other', None, 180)
+    except SystemExit:
+        return None
+    try:
+        train.base = measured
+        ok, out = train.verify(main, verifier, mode='ab', apps=list(APPS), ab_base=measured)
+        path = train.keep_log('batch-budget', out)
+        store.event('train-batch-budget', base=measured, main=main, ok=ok, log=path)
+        if ok is None:
+            save(note=f'no verdict for {measured[:12]}..{main[:12]}; retrying next batch', log=path)
+        else:
+            open_ranges = state.get('regressions', [])
+            if ok is False:
+                misses = budget_misses(out)
+                summary = '; '.join(f"{a} '{e}' {b} -> {x} (+{pct:.2f}%)" for a, e, b, x, pct, _ in misses[:10])
+                open_ranges = open_ranges + [{'range': f'{measured}..{main}', 'misses': len(misses), 'log': path}]
+                if train.mail:
+                    train._send('coordinator', f'merge train: batch flint budget {measured[:12]}..{main[:12]} on '
+                                f'{verifier.name}: {len(misses)} endpoint(s) over tolerance: {summary}. Bisect that '
+                                f'range and fix forward. Log: {path}')
+            save(measured=main, ok=ok, log=path, regressions=open_ranges)
+        log(f'{agent_utc()} batch budget: {json.dumps(state)}')
+        return state
+    finally:
+        store.release(SLOT, agent, 'batch budget')
         train.verifications = 0
 
 

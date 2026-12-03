@@ -1,0 +1,109 @@
+"""Check the merge train's batched flint budget (owner, 2026-12-03): the batched verifier leaves per-submission
+verification, a batch that changes nothing the apps build is not measured, and a red batch reports its range."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import merge_train as mt  # noqa: E402
+
+
+class Store:
+    def __init__(self, root):
+        self.root, self.events = Path(root), []
+
+    def leases(self):
+        return {}
+
+    def lease_live(self, lease):
+        return False
+
+    def queue_view(self, slot):
+        return {}, None, None
+
+    def claim(self, *args):
+        pass
+
+    def release(self, *args):
+        pass
+
+    def event(self, kind, **fields):
+        self.events.append((kind, fields))
+
+
+class Train:
+    mail = True
+
+    def __init__(self, main, changed, ab):
+        self.main, self._changed, self.ab, self.sent, self.verified, self.verifications = main, changed, ab, [], None, 0
+        self.worktree = Path('.')
+
+    def _fetch(self):
+        return self.main
+
+    def changed(self, old, new):
+        return self._changed
+
+    def closure_names(self):
+        return {'java'}
+
+    def show(self, commit, path):
+        return ''
+
+    def verify(self, commit, verifier, mode, apps, ab_base):
+        self.verified = (commit, mode, ab_base)
+        return self.ab
+
+    def keep_log(self, kind, log):
+        return '/tmp/batch.log'
+
+    def _send(self, role, text):
+        self.sent.append(text)
+
+
+class BatchedBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.saved = (mt.closure_paths, mt.budget_misses)
+        mt.closure_paths = lambda root: ('framework/java/',)
+        mt.budget_misses = lambda out: [('petclinic-rest', 'list pets', 100, 105, 5.0, None)]
+        self.directory = tempfile.TemporaryDirectory()
+        root = Path(self.directory.name)
+        (root / 'train').mkdir()
+        (root / 'train' / 'verifiers.json').write_text(json.dumps({'verifiers': [
+            {'name': 'posidon', 'host': 'h', 'push_to': 'x', 'budget': True, 'batched': True},
+            {'name': 'desktop', 'host': 'd', 'push_to': 'y'}]}))
+        self.store = Store(root)
+        self.state = root / 'train' / 'batch-budget.json'
+
+    def tearDown(self):
+        mt.closure_paths, mt.budget_misses = self.saved
+        self.directory.cleanup()
+
+    def run_batch(self, main, changed, ab, hours):
+        train = Train(main, changed, ab)
+        mt.batched_budget(self.store, train, 'merge-train', lambda line: None, now=10_000_000 + hours * 3600)
+        return train, json.loads(self.state.read_text())
+
+    def test_the_batched_verifier_leaves_per_submission_verification(self):
+        self.assertEqual([v.name for v in mt.load_verifiers(self.store)], ['desktop'])
+        self.assertEqual(mt.load_batch_verifier(self.store).name, 'posidon')
+
+    def test_batches(self):
+        _, state = self.run_batch('a' * 40, [], (True, ''), 0)
+        self.assertEqual(state['measured'], 'a' * 40)  # the first batch only records its base
+        train, state = self.run_batch('b' * 40, ['docs/x.md'], (True, ''), 4)
+        self.assertIsNone(train.verified)  # nothing the apps build changed: identical binaries, no A/B
+        self.assertEqual(state['measured'], 'b' * 40)
+        train, state = self.run_batch('c' * 40, ['framework/java/source/x.d'], (False, ''), 8)
+        self.assertEqual(train.verified, ('c' * 40, 'ab', 'b' * 40))
+        self.assertEqual(state['regressions'][0]['range'], 'b' * 40 + '..' + 'c' * 40)
+        self.assertEqual(state['measured'], 'c' * 40)
+        self.assertTrue(train.sent)
+        train, _ = self.run_batch('d' * 40, ['framework/java/source/y.d'], (True, ''), 9)
+        self.assertIsNone(train.verified)  # within BATCH_HOURS of the last batch: nothing runs
+
+
+if __name__ == '__main__':
+    unittest.main()
