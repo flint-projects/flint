@@ -620,6 +620,33 @@ func Overrides(u *Universe, typeID, sig string) bool {
 	return false
 }
 
+// ThrowableChainDeclares answers, for a Throwable whose D base facts are unknown (its base is generated in the same
+// batch), whether the D base chain will declare a method Java inherits: druntime's Throwable, Exception and Error
+// declare none of Java's (getMessage, getCause, getLocalizedMessage), so the chain declares it only where a Flint class
+// below them does: every landed Flint exception keeps Java's getMessage, getCause and initCause (RuntimeException,
+// IOException, Error_), and a class of the batch declares what its Java declaration has. known is false when the
+// chain leaves the pinned types.
+func ThrowableChainDeclares(u *Universe, typeID, sig string) (declared, known bool) {
+	seen := map[string]bool{}
+	for parent := ParentOf(u, typeID); parent != "" && !seen[parent]; parent = ParentOf(u, parent) {
+		seen[parent] = true
+		if _, druntime := dThrowables[parent]; druntime {
+			return false, true
+		}
+		if row := u.Rows[parent]; row != nil && (row.Status == "ported" || row.Status == "adapted") {
+			// a landed Flint exception keeps Java's getMessage, getCause and initCause (flint.java.lang's
+			// convention, R8): its D class or one below druntime's declares them
+			return true, true
+		}
+		for _, m := range u.Types[parent].T.Members {
+			if m.Kind == "method" && m.Signature != nil && *m.Signature == sig && !has(m.Modifiers, "static") {
+				return true, true // generated in the batch with it
+			}
+		}
+	}
+	return false, false
+}
+
 // ---- derivation ----
 
 // AccessorItem is what accessors.derive reads of one accessor.

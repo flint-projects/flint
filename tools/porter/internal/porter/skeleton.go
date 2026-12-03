@@ -303,6 +303,13 @@ func deriveMethod(method *Callable, ctx *context, plan *Plan) (memberText, error
 	}
 	javaOverride := annotated(method.Annotations, "Override")
 	overrides := !static && !ctx.iface && sig != "toString()" && Overrides(ctx.u, ctx.typeID, sig)
+	if overrides && ctx.throwable && ctx.baseMembers == nil {
+		// the base is generated in this batch, so its D facts are unknown: an override of a member only Java's
+		// Throwable declares (getMessage) overrides something only below druntime's classes (P3)
+		if declared, known := ThrowableChainDeclares(ctx.u, ctx.typeID, sig); known && !declared {
+			overrides = false
+		}
+	}
 	_, filledBody := ctx.filled[element]
 	stripsAnyway := ctx.strip && body != "" && !filledBody && ctx.generated[element] == nil
 	if overrides && ctx.baseMembers != nil && !ctx.baseMembers[name] && !stripsAnyway {
