@@ -325,7 +325,7 @@ func InputsOf(element string, params []JType, values map[string]bool, literals .
 		}
 		out = append(out, c)
 	}
-	return out
+	return withNullTwins(params, out)
 }
 
 // ---- Java ----
@@ -1306,6 +1306,9 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			"    scope (exit)\n        sandbox.leave();\n")
 	}
 	b.WriteString(target.Setup)
+	if n := emptyAsNull(cases, params, target.CtorParams); n > 0 {
+		fmt.Fprintf(&b, "    // R26: %d recorded case(s) with an empty array, where Java tells it from null, are not replayed.\n", n)
+	}
 	if n, _ := NullStrings(cases, params, target.CtorParams); n > 0 {
 		if nullArrays(cases, params, target.CtorParams) == 0 {
 			fmt.Fprintf(&b, "    // R26: %d recorded case(s) with a null String argument are not replayed (a null D string is \"\").\n", n)
@@ -1314,7 +1317,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		}
 	}
 	for _, c := range cases {
-		if nullString(c, params, target.CtorParams) {
+		if nullString(c, params, target.CtorParams) || r26Empty(c, cases, params, target.CtorParams) {
 			continue
 		}
 		args, err := dArgs(c.Args, params, target.Names, target.Values)

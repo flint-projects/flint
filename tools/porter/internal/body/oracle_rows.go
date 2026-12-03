@@ -345,3 +345,84 @@ func observedExpectation(invoke, r string, returns JType, exception func(string)
 	}
 	return "{ " + strings.Join(lines, " ") + " }", nil
 }
+
+// withNullTwins adds, for each sampled case that passes an empty array, the same case with null there when the sample
+// lacks it (oracle.json "arrays" null): r26Empty compares the two.
+func withNullTwins(params []JType, cases [][]Value) [][]Value {
+	if !tables.ArraySampling().Null {
+		return cases
+	}
+	seen := map[string]bool{}
+	for _, c := range cases {
+		seen[strings.Join(c, "\x00")] = true
+	}
+	out := cases
+	for _, c := range cases {
+		for i, v := range c {
+			if v != "[]" || params[i].Kind != Array {
+				continue
+			}
+			twin := append([]Value{}, c...)
+			twin[i] = "null"
+			if key := strings.Join(twin, "\x00"); !seen[key] {
+				seen[key] = true
+				out = append(out, twin)
+			}
+		}
+	}
+	return out
+}
+
+// r26Empty reports whether a case passes an empty array where Java tells it from null: its outcome differs from the
+// recorded case that passes null there instead. D can't tell the two apart (R26), and a body may follow either
+// (B32's `x is null` follows null), so the case isn't replayed.
+func r26Empty(c Case, cases []Case, params, ctorParams []JType) bool {
+	in := append(append([]Value{}, c.Ctor...), c.Args...)
+	types := append(append([]JType{}, ctorParams...), params...)
+	if len(c.Ctor) != len(ctorParams) {
+		types = append([]JType{}, params...)
+		in = c.Args
+	}
+	for i, v := range in {
+		if v != "[]" || i >= len(types) || types[i].Kind != Array {
+			continue
+		}
+		for _, o := range cases {
+			other := append(append([]Value{}, o.Ctor...), o.Args...)
+			if len(c.Ctor) != len(ctorParams) {
+				other = o.Args
+			}
+			if len(other) != len(in) || other[i] != "null" {
+				continue
+			}
+			same := true
+			for j := range in {
+				same = same && (j == i || other[j] == in[j])
+			}
+			if same && outcome(o) != outcome(c) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// emptyAsNull counts the cases r26Empty leaves out.
+func emptyAsNull(cases []Case, params, ctorParams []JType) int {
+	n := 0
+	for _, c := range cases {
+		if !nullString(c, params, ctorParams) && r26Empty(c, cases, params, ctorParams) {
+			n++
+		}
+	}
+	return n
+}
+
+// outcome is a case's recorded result or thrown class, its observations included.
+func outcome(c Case) string {
+	r := "!" + c.Throws
+	if c.Result != nil {
+		r = *c.Result
+	}
+	return r + "|" + strings.Join(c.Observed, "|")
+}

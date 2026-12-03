@@ -38,7 +38,7 @@
   "shapes": [[], [1], [0, 1, 2], [6, 7]],
   "referenceShapes": [[]],
   "null": true,
-  "reason": "An array parameter of primitives or Strings is sampled as null and as each shape: the element type's own samples at the shape's indices (wrapping), so empty, one element, several, and a pair of boundary values. An array of a reference type is sampled as null and as each referenceShapes length (empty). A null array is recorded on Temurin but not replayed, as a null String isn't: D can't tell it from an empty one (R26). An array result is compared element by element; a null one is compared as empty (R26), and one holding a non-null object isn't compared."
+  "reason": "An array parameter of primitives or Strings is sampled as null and as each shape: the element type's own samples at the shape's indices (wrapping), so empty, one element, several, and a pair of boundary values. An array of a reference type is sampled as null and as each referenceShapes length (empty). A null array is recorded on Temurin but not replayed, as a null String isn't: D can't tell it from an empty one (R26). Nor is an empty array whose Java outcome differs from the same case's with null (each sampled empty array gets that null twin): D can't tell the two apart, and a body may follow either (B32's x is null follows null). An array result is compared element by element; a null one is compared as empty (R26), and one holding a non-null object isn't compared."
  },
  "results": [
   {

@@ -100,8 +100,9 @@ func TestArrayResultsCompareElementByElement(t *testing.T) {
 // TestNullArraysAreRecordedButNotReplayed: D can't tell a null array from an empty one (R26), so a case passing
 // null is left out, said once, and a NullPointerException marks the row as R26's.
 func TestNullArraysAreRecordedButNotReplayed(t *testing.T) {
-	npe, zero := "java.lang.NullPointerException", "0"
-	cases := []Case{{Args: []Value{"null"}, Throws: npe}, {Args: []Value{"[]"}, Result: &zero}}
+	npe, zero, one := "java.lang.NullPointerException", "0", "1"
+	cases := []Case{{Args: []Value{"null"}, Throws: npe}, {Args: []Value{"[]"}, Result: &zero},
+		{Args: []Value{"[1]"}, Result: &one}}
 	if n, threw := NullStrings(cases, []JType{byteArray}, nil); n != 1 || !threw {
 		t.Error(n, threw)
 	}
@@ -110,7 +111,7 @@ func TestNullArraysAreRecordedButNotReplayed(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(text, "null String or array argument") || strings.Contains(text, "collectException") ||
-		!strings.Contains(text, "assert(S.f(cast(byte[]) []) == 0);") {
+		!strings.Contains(text, "assert(S.f(cast(byte[]) [cast(byte) 1]) == 1);") {
 		t.Error(text)
 	}
 }
@@ -205,5 +206,34 @@ func TestAbstractReceiversAreBlackHoles(t *testing.T) {
 	if !strings.Contains(driver, "Constructor<?> k = concreteWith(c, int.class);") ||
 		!strings.Contains(driver, "make(0, 0, k, new Object[] {1}, true, m);") {
 		t.Error("the driver makes the subclass and skips unmade receivers")
+	}
+}
+
+// TestEmptyArraysJavaTellsFromNullAreNotReplayed: an empty array whose Java outcome differs from null's is R26's
+// ambiguity (B32's `x is null` follows null), so its case isn't replayed; one whose outcome agrees is.
+func TestEmptyArraysJavaTellsFromNullAreNotReplayed(t *testing.T) {
+	zero := "0"
+	iae, npe := "java.lang.IllegalArgumentException", "java.lang.NullPointerException"
+	cases := []Case{{Args: []Value{"null", "1"}, Throws: iae}, {Args: []Value{"[]", "1"}, Result: &zero},
+		{Args: []Value{"null", "2"}, Throws: npe}, {Args: []Value{"[]", "2"}, Throws: npe}}
+	params := []JType{byteArray, TInt}
+	if !r26Empty(cases[1], cases, params, nil) || r26Empty(cases[3], cases, params, nil) {
+		t.Error("only the empty case whose outcome differs from null's is R26's")
+	}
+	text, err := DReplay("p.S#f(byte[],int)", ReplayTarget{Call: "S.f"}, params, TInt, cases,
+		func(string) (string, error) { return "NullPointerException", nil })
+	if err != nil || !strings.Contains(text, "1 recorded case(s) with an empty array") ||
+		strings.Contains(text, "== 0") || !strings.Contains(text, "S.f(cast(byte[]) [], 2)") {
+		t.Error(text, err)
+	}
+	sampled := InputsOf("p.S#g(byte[],long,long,int)", []JType{byteArray, TLong, TLong, TInt}, nil)
+	keys := map[string]bool{}
+	for _, c := range sampled {
+		keys[strings.Join(c, " ")] = true
+	}
+	for _, c := range sampled {
+		if c[0] == "[]" && !keys["null "+strings.Join(c[1:], " ")] {
+			t.Error("a sampled empty array has its null twin:", c)
+		}
 	}
 }
