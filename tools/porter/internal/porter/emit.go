@@ -303,6 +303,9 @@ func WrittenBodies(text string) (map[string][]string, map[string]bool) {
 		}
 		i = j
 	}
+	for k, v := range HandBlocks(text) { // P4: a type's hand block is kept like a written body
+		filled[k] = v
+	}
 	return filled, open
 }
 
@@ -1096,6 +1099,12 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 			}
 		}
 	}
+	own := make(map[string][]string, len(filled))
+	for k, v := range filled {
+		own[k] = v
+	}
+	filled = own
+	p.carryUnmarked(items, order, filled)
 	byPackage := map[string][]*Item{}
 	for _, t := range order {
 		byPackage[items[t].Package] = append(byPackage[items[t].Package], items[t])

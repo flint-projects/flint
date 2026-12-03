@@ -749,6 +749,11 @@ type Facts struct {
 // Derive is skeletons.derive.
 func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, strip bool) (*Derived, error) {
 	decl, scope, typeID := item.Class, item.Scope, item.Type
+	hand, hasHand := filled[HandKey(typeID)] // P4: the type's D-only members and engine hooks
+	var handPending map[string]string
+	if hasHand {
+		decl, handPending = withHand(typeID, decl, hand)
+	}
 	iface := decl.Kind == "interface"
 	plan, ok := u.Plans[typeID]
 	if !ok {
@@ -837,6 +842,9 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	}
 	d := &Derived{Rows: map[string]RowStatus{}, Pending: map[string]string{}}
 	d.setRow(typeID, status(typeRules))
+	for _, k := range sortedPending(handPending) {
+		d.setPending(k, handPending[k])
+	}
 	d.TypeParams = typeParams
 	names := FieldNames(decl)
 	for _, f := range decl.Fields {
@@ -867,7 +875,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if len(decl.Initializers) > 0 {
 		computed = true
 	}
-	nestedMembers, hoisted := embedNested(item, d) // R13
+	nestedMembers, hoisted := embedNested(item, decl, d) // R13
 	members = append(members, nestedMembers...)
 	constructors, stripped := 0, false
 	ctorTexts := map[*Callable]string{}
@@ -908,7 +916,8 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 			}
 		}
 	}
-	if computed && len(decl.Constructors) == 0 && !iface {
+	handCtors := hasHand && memberNamesOf(strings.Join(hand, "\n"))["this"]
+	if computed && len(decl.Constructors) == 0 && !iface && !handCtors {
 		element := typeID + "#<init>()"
 		region, err := ctx.body(element, "    ")
 		if err != nil {
@@ -921,7 +930,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 			}
 		}
 	}
-	if stripped && constructors == 0 && !iface {
+	if stripped && constructors == 0 && !iface && !handCtors {
 		members = append(members, lined{decl.Line, "@disable this();"})
 	}
 	var mixins []string
@@ -1012,6 +1021,9 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 		blocks = append(blocks, "/// R3: implementors mix the default methods in with `mixin "+name+".Defaults;`.\n"+
 			"mixin template Defaults()\n{\n"+strings.Join(inner, "\n\n")+"\n}")
+	}
+	if hasHand {
+		blocks = append(blocks, handText(typeID, hand))
 	}
 	pendingKeys := make([]string, 0, len(d.Pending))
 	for k := range d.Pending {

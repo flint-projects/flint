@@ -177,12 +177,12 @@ func deriveEnum(item *Item, u *Universe) (*Derived, error) {
 
 // embedNested is Derive's R13 step: the nested types of decl as lined members (static and inner ones in place, an
 // alias for a hoisted one), the hoisted types' text, and a pending line for each nested type not emitted.
-func embedNested(item *Item, d *Derived) (members []lined, hoisted []string) {
+func embedNested(item *Item, decl *TypeDecl, d *Derived) (members []lined, hoisted []string) {
 	children := map[string]*Item{}
 	for _, c := range item.Nested {
 		children[c.Type] = c
 	}
-	for _, nested := range item.Class.Types {
+	for _, nested := range decl.Types {
 		id := item.Type + "." + nested.Name
 		child, nd := children[id], item.nested[id]
 		if child == nil || nd == nil {
