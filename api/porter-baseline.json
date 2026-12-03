@@ -2714,7 +2714,6 @@
   }
  },
  "regenerationBlocked": {
-  "javax.net.ssl.SSLSessionContext": "W6 2026-12-03: R27 now declares getIds() (Enumeration!(byte[])), which pulls flint.java.util.enumeration's template instances into the leaf and its importers (sslsession, extendedsslsession, hostnameverifier): over their ADR-036 leaf budgets (2,388 O3 bytes > 405, 248 DMD template instances > 0). Regenerate it with a measured api-growth-rule raise in its own cap commit (W1/W3 owners).",
   "org.springframework.beans.factory.aot.AotException": "W6 2026-12-02: regenerating declares the (String, Throwable) constructor now that Throwable is mapped, and then AotBeanProcessingException (its constructors pending on the unmapped RegisteredBean) has no constructor D accepts under a base without a default constructor, so the batch cannot compile. Regenerate the three together once RegisteredBean is mapped.",
   "org.springframework.beans.factory.aot.AotProcessingException": "W6 2026-12-02: as AotException: its (String, Throwable) constructor now derives, and AotBeanProcessingException below it then has no constructor D accepts. Regenerate with AotException once RegisteredBean is mapped."
  }
