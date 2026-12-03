@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-14",
+ "deviation": "`DateFormatSymbols` keeps no time zone names: `getZoneStrings` returns a copy of what `setZoneStrings` set and otherwise throws `UnsupportedOperationException`, and `equals` and `hashCode` compare and hash the zone strings as set, a locale's own zone names counting as unset. Java loads the locale's zone names (`TimeZoneNameUtility.getZoneStrings`) on first use, so its `hashCode` differs from Flint's unless zone strings were set, and two instances of locales whose zone names differ but whose other symbols agree are unequal in Java and equal in Flint.",
+ "reason": "The locale engine has no time zone name data (CLDR TimeZoneNames for every zone and locale), and `SimpleDateFormat` in Flint does not format localized zone names yet. Throwing instead of answering with partial data keeps every answer Temurin's; the equality and hash rules keep `DateFormatSymbols` usable as a value without that data."
+}

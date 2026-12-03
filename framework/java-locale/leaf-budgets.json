@@ -7,6 +7,10 @@
     "incremental_linked_bytes": 92678,
     "template_instances": 54
   },
+  "flint.java.text.dateformatsymbols": {
+    "incremental_linked_bytes": 43006,
+    "template_instances": 272
+  },
   "flint.java.util.currency": {
     "incremental_linked_bytes": 26950,
     "template_instances": 406
