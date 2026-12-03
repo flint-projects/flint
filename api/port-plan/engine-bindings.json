@@ -213,6 +213,62 @@
       },
       "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
     },
+    "java.lang.Object#notify()": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.objectNotify",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$0",
+      "throws": {
+        "null": "NullPointerException for a null receiver, first",
+        "owner": "IllegalMonitorStateException \"current thread is not owner\" when the calling thread does not hold the receiver's monitor"
+      },
+      "note": "Wakes the longest waiter of the receiver's wait set; it returns from wait once it holds the monitor again."
+    },
+    "java.lang.Object#notifyAll()": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.objectNotifyAll",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$0",
+      "throws": {
+        "null": "NullPointerException for a null receiver, first",
+        "owner": "IllegalMonitorStateException \"current thread is not owner\" when the calling thread does not hold the receiver's monitor"
+      },
+      "note": "Wakes every waiter of the receiver's wait set."
+    },
+    "java.lang.Object#wait()": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.objectWait",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$0, 0L",
+      "throws": {
+        "null": "NullPointerException for a null receiver, first",
+        "owner": "IllegalMonitorStateException \"current thread is not owner\" when the calling thread does not hold the receiver's monitor",
+        "interrupted": "InterruptedException (status cleared) when the thread is interrupted before the wait, or during it without being notified first"
+      },
+      "note": "As wait(0L): waits on the receiver's flint.conc.monitor entry until notified or interrupted. The receiver is entered with enterSynchronized, not D's synchronized (B27 must emit the same monitor)."
+    },
+    "java.lang.Object#wait(long)": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.objectWait",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$0, $1",
+      "throws": {
+        "null": "NullPointerException for a null receiver, first",
+        "negative": "IllegalArgumentException \"timeout value is negative\" for a negative timeout, before the owner check",
+        "owner": "IllegalMonitorStateException \"current thread is not owner\" when the calling thread does not hold the receiver's monitor",
+        "interrupted": "InterruptedException (status cleared) when the thread is interrupted before the wait, or during it without being notified first"
+      },
+      "note": "Releases every hold on the receiver's monitor, waits on its wait set (flint.conc.monitor over flint.conc.parklock) until notified, the timeout in milliseconds passes (0: none), or Thread.interrupt; then holds it again as often as before. A task fiber suspends without blocking its worker. HotSpot's check order (ObjectSynchronizer::wait, ObjectMonitor::wait)."
+    },
+    "java.lang.Object#wait(long,int)": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.objectWait",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$0, $1, $2",
+      "throws": {
+        "null": "NullPointerException for a null receiver, first",
+        "negative": "IllegalArgumentException \"timeout value is negative\" for a negative timeout, before the owner check",
+        "owner": "IllegalMonitorStateException \"current thread is not owner\" when the calling thread does not hold the receiver's monitor",
+        "interrupted": "InterruptedException (status cleared) when the thread is interrupted before the wait, or during it without being notified first",
+        "nanos": "IllegalArgumentException \"nanosecond timeout value out of range\" for nanos outside 0 .. 999999, after the negative-timeout check"
+      },
+      "note": "Object.wait(long,int): one millisecond more when nanos > 0 and the timeout is below Long.MAX_VALUE, then wait(long)."
+    },
     "java.lang.System#currentTimeMillis()": {
       "d": "flint.engine.aot.clock.currentTimeMillis",
       "module": "flint.engine.aot.clock",
@@ -226,6 +282,15 @@
       "args": "",
       "throws": {},
       "note": "CLOCK_MONOTONIC nanoseconds."
+    },
+    "java.lang.Thread#holdsLock(Object)": {
+      "d": "flint.java.util.concurrent.locks.internal.monitor.holdsMonitor",
+      "module": "flint.java.util.concurrent.locks.internal.monitor",
+      "args": "$1",
+      "throws": {
+        "null": "NullPointerException for a null object"
+      },
+      "note": "Whether the calling logical thread holds the object's flint.conc.monitor entry (enterSynchronized); D synchronized monitors are not seen."
     },
     "java.lang.VirtualThreads#park()": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
