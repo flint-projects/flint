@@ -50,6 +50,31 @@ var dThrowables = map[string]string{"java.lang.Throwable": "Throwable", "java.la
 // jdkGetter is what every JDK hand port's plan records for a trivial getter (jdk-port.md rule 6).
 var jdkGetter = []string{"const", "pure", "nothrow", "@nogc"}
 
+// constReturnable reports whether a const method can return a field of D type dtype unchanged: a value type, a string
+// or a Nullable of one. A class, interface or mutable array field would come back const and no longer convert.
+func constReturnable(dtype string) bool {
+	switch dtype {
+	case "bool", "byte", "ubyte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double", "real", "char",
+		"wchar", "dchar", "string":
+		return true
+	}
+	if inner, ok := strings.CutPrefix(dtype, "Nullable!"); ok {
+		return constReturnable(strings.TrimSuffix(strings.TrimPrefix(inner, "("), ")"))
+	}
+	return false
+}
+
+// withoutConst is attributes without "const".
+func withoutConst(attributes []string) []string {
+	var out []string
+	for _, a := range attributes {
+		if a != "const" {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
 // DName is accessors.d_name: `$` becomes `_` and a D keyword takes R19's underscore.
 func DName(name string) string {
 	name = strings.ReplaceAll(name, "$", "_")
@@ -672,7 +697,8 @@ func DeriveAccessor(item *AccessorItem, u *Universe, defaultPlan *Plan) (*Derive
 	if plan.Accessors != nil {
 		attributes = append(attributes, (*plan.Accessors)[item.Kind]...)
 	}
-	if plan.Accessors == nil && item.Kind == "getter" && !structured[plan.kind()] && IsJDK(u, item.TypeID) {
+	jdkDefault := plan.Accessors == nil && item.Kind == "getter" && !structured[plan.kind()] && IsJDK(u, item.TypeID)
+	if jdkDefault {
 		attributes = append([]string(nil), jdkGetter...)
 	}
 	field := DName(item.Declarator.Name)
@@ -691,6 +717,9 @@ func DeriveAccessor(item *AccessorItem, u *Universe, defaultPlan *Plan) (*Derive
 		}
 		head = strings.Join(prefix, " ") + " " + dtype + " " + name + "()"
 		body = "return this." + field + ";"
+		if jdkDefault && !constReturnable(dtype) {
+			attributes = withoutConst(attributes) // a const getter can't return a mutable class or array field
+		}
 	} else {
 		parameter := method.Parameters[0]
 		nullable := annotated(parameter.Annotations, "Nullable") || fieldNullable

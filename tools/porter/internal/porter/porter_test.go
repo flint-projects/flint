@@ -894,3 +894,17 @@ func TestClassifierPrecedence(t *testing.T) {
 		}
 	}
 }
+
+func TestConstReturnable(t *testing.T) {
+	for dtype, want := range map[string]bool{"int": true, "string": true, "Nullable!string": true,
+		"Nullable!(long)": true, "Provider": false, "byte[]": false, "BigInteger": false, "Nullable!Provider": false,
+		"List!(string)": false} {
+		if got := constReturnable(dtype); got != want {
+			t.Errorf("%s: %v, want %v", dtype, got, want)
+		}
+	}
+	if got := withoutConst([]string{"const", "pure", "nothrow", "@nogc"}); !reflect.DeepEqual(got,
+		[]string{"pure", "nothrow", "@nogc"}) {
+		t.Error(got)
+	}
+}
