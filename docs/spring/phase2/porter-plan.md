@@ -1,5 +1,7 @@
 # The mechanical porter: plan and correctness gate
 
+> **2026-12-03:** [ADR-037](../../adr/ADR-037-java-to-d-compiler.md) turns the porter into a Java-to-D compiler. It gets a typed front end (the pinned Temurin javac), a Flint IR with the rulebook as passes, and optimizer passes tied to Flint's metrics. Generated code is never hand-edited. The Go porter is ported to Flint once the design is stable.
+
 Owner direction, 2026-11-27: reduce the manual porting work to a science. The port then finishes much faster and uses far fewer AI credits, and a verifiable gate proves the porter correct, performance included. The coordinator's decision entry of the same date records this. The porter grows out of `flint port-spring` (tools/port-spring, rulebook v2), owned by sol-translator.
 
 ## Why now
