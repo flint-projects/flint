@@ -213,6 +213,66 @@
    },
    "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
   },
+  "java.lang.ref.PhantomReference#refersTo0(Object)": {
+   "d": "flint.engine.aot.weak.WeakHandle.refersTo",
+   "module": "flint.engine.aot.weak",
+   "args": "cast(Object) obj",
+   "throws": {},
+   "note": "As Reference.refersTo0."
+  },
+  "java.lang.ref.Reference#<init>(T,ReferenceQueue)": {
+   "d": "flint.engine.aot.weak.WeakHandle.create",
+   "module": "flint.engine.aot.weak",
+   "args": "cast(Object) referent, this (the owner), queue.handle_ (omit for a null queue); release() from the owner's destructor",
+   "throws": {
+    "isNull": "out of memory: core.exception.onOutOfMemoryError"
+   },
+   "note": "Registers the referent with the collector through a dispose event on its monitor; replaces the VM's discovered/pending lists and the reference handler thread."
+  },
+  "java.lang.ref.Reference#clear0()": {
+   "d": "flint.engine.aot.weak.WeakHandle.clear",
+   "module": "flint.engine.aot.weak",
+   "args": "",
+   "throws": {},
+   "note": "Clears without queueing."
+  },
+  "java.lang.ref.Reference#get0()": {
+   "d": "flint.engine.aot.weak.WeakHandle.get",
+   "module": "flint.engine.aot.weak",
+   "args": "cast(T) of the result",
+   "throws": {},
+   "note": "Waits out a collection in progress through GC.addrOf; must not run in a destructor."
+  },
+  "java.lang.ref.Reference#refersTo0(Object)": {
+   "d": "flint.engine.aot.weak.WeakHandle.refersTo",
+   "module": "flint.engine.aot.weak",
+   "args": "cast(Object) obj",
+   "throws": {},
+   "note": "Address comparison; never resurrects the referent."
+  },
+  "java.lang.ref.ReferenceQueue#enqueue(Reference)": {
+   "d": "flint.engine.aot.weak.WeakHandle.enqueue",
+   "module": "flint.engine.aot.weak",
+   "args": "on the reference's own handle (Reference.enqueue clears first)",
+   "throws": {},
+   "note": "False without a queue or once queued; the collector's own enqueue happens in the referent's dispose event."
+  },
+  "java.lang.ref.ReferenceQueue#reallyPoll()": {
+   "d": "flint.engine.aot.weak.QueueHandle.poll",
+   "module": "flint.engine.aot.weak",
+   "args": "under the queue object's monitor (single consumer); cast to Reference!T",
+   "throws": {},
+   "note": "Most recent first, as Java's queue; owners already finalized are skipped."
+  },
+  "java.lang.ref.ReferenceQueue#remove0(long)": {
+   "d": "flint.engine.aot.weak.QueueHandle.poll",
+   "module": "flint.engine.aot.weak",
+   "args": "polled between Thread.sleep steps of 1 to 10 ms until the timeout",
+   "throws": {
+    "interrupted": "InterruptedException from Thread.sleep"
+   },
+   "note": "No lock/condition: the dispose event may not take locks, so waiters poll."
+  },
   "jdk.internal.ref.FileCleanable#register(FileDescriptor)": {
    "d": "flint.os.file.closeFile",
    "module": "flint.os.file",

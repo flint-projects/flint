@@ -1,0 +1,7 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang.ref_.reference"
+  ],
+  "source": "closure/phantom-reference-queue.d"
+}

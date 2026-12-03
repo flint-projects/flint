@@ -1,0 +1,14 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang.internal.threadcontrol",
+    "flint.java.lang.internal.threadlifecycle",
+    "flint.java.lang.interruptedexception",
+    "flint.java.lang.ref_.reference",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.thread",
+    "flint.java.nativethreadidentity",
+    "flint.java.nativethreadlifecycle"
+  ],
+  "source": "closure/reference-queue-poll.d"
+}

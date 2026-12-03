@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,141 | 1,367 | 169 | 1,963 | 11,950 |
+| framework | openjdk@21.0.13 | 3,152 | 1,378 | 169 | 1,963 | 11,928 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -288,6 +288,8 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.lang.IllegalStateException#<init>(Throwable)` | `flint.java.lang.runtimeexception.IllegalStateException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.RuntimeException#<init>(Throwable)` | `flint.java.lang.runtimeexception.RuntimeException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.UnsupportedOperationException#<init>(Throwable)` | `flint.java.lang.unsupportedoperationexception.UnsupportedOperationException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
+| framework | `java.lang.ref.Reference#get()` | `flint.java.lang.ref_.Reference.get` | Waits out a collection in progress (GC lock), so it must not run in a destructor. |
+| framework | `java.lang.ref.Reference#reachabilityFence(Object)` | `flint.java.lang.ref_.Reference.reachabilityFence` | A non-inlined empty function, so the argument stays live until the call. |
 | framework | `java.math.BigInteger` | `flint.java.math.BigInteger` | A null byte-array argument counts as empty under R26. Java throws NullPointerException. |
 | framework | `java.math.MathContext` | `flint.java.math.mathcontext.MathContext` | A null context string counts as empty text under R26. Java throws NullPointerException. |
 | framework | `java.math.RoundingMode` | `flint.java.math.roundingmode.RoundingMode` | A null name counts as empty text under R26. Java throws NullPointerException. |
@@ -2728,6 +2730,22 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.annotation.Retention#value` | `flint.java.lang.annotation.Retention.value` | [R2](api-mapping.md#r2-annotations) |  |
 | `java.lang.annotation.Target` | `flint.java.lang.annotation.Target` | [R2](api-mapping.md#r2-annotations) |  |
 | `java.lang.annotation.Target#value` | `flint.java.lang.annotation.Target.value` | [R2](api-mapping.md#r2-annotations) |  |
+
+#### java.lang.ref
+
+| Java | Flint | Rules | Note |
+| --- | --- | --- | --- |
+| `java.lang.ref.PhantomReference` | `flint.java.lang.ref_.PhantomReference` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords), [R27](api-mapping.md#r27-generic-types-and-generic-methods) | PhantomReference!T (R27); get() is always null. Over the gc.weak engine (flint.engine.aot.weak): the collector clears the referent and queues the reference during the collection that finds the referent unreachable. Verified against Temurin 21.0.13 for every deterministic step (framework/java/tests/references_test.d). |
+| `java.lang.ref.PhantomReference#<init>(T,ReferenceQueue)` | `flint.java.lang.ref_.PhantomReference.this` | [R27](api-mapping.md#r27-generic-types-and-generic-methods) | ReferenceQueue<? super T> is ReferenceQueue!T (R27). |
+| `java.lang.ref.Reference` | `flint.java.lang.ref_.Reference` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords), [R27](api-mapping.md#r27-generic-types-and-generic-methods) | Reference!T in flint.java.lang.ref_ (R19). Sealed in Java: the constructor is package-private. Over the gc.weak engine (flint.engine.aot.weak): the collector clears the referent and queues the reference during the collection that finds the referent unreachable. Verified against Temurin 21.0.13 for every deterministic step (framework/java/tests/references_test.d). |
+| `java.lang.ref.ReferenceQueue` | `flint.java.lang.ref_.ReferenceQueue` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords), [R27](api-mapping.md#r27-generic-types-and-generic-methods) | ReferenceQueue!T (R27): the gc.weak engine's lock-free queue, most recent first as in Java. Over the gc.weak engine (flint.engine.aot.weak): the collector clears the referent and queues the reference during the collection that finds the referent unreachable. Verified against Temurin 21.0.13 for every deterministic step (framework/java/tests/references_test.d). |
+| `java.lang.ref.ReferenceQueue#poll()` | `flint.java.lang.ref_.ReferenceQueue.poll` | [R27](api-mapping.md#r27-generic-types-and-generic-methods) | Reference<? extends T> is Reference!T (R27). |
+| `java.lang.ref.ReferenceQueue#remove()` | `flint.java.lang.ref_.ReferenceQueue.remove` | [R27](api-mapping.md#r27-generic-types-and-generic-methods) | Reference<? extends T> is Reference!T (R27). Waits by sleeping the logical thread (Thread.sleep) in 1 to 10 ms steps between polls instead of on a lock, so a reference queued meanwhile is seen within about 10 ms; an interrupt throws InterruptedException as in Java. |
+| `java.lang.ref.ReferenceQueue#remove(long)` | `flint.java.lang.ref_.ReferenceQueue.remove` | [R27](api-mapping.md#r27-generic-types-and-generic-methods) | Reference<? extends T> is Reference!T (R27). Waits by sleeping the logical thread (Thread.sleep) in 1 to 10 ms steps between polls instead of on a lock, so a reference queued meanwhile is seen within about 10 ms; an interrupt throws InterruptedException as in Java. |
+| `java.lang.ref.SoftReference` | `flint.java.lang.ref_.SoftReference` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords), [R27](api-mapping.md#r27-generic-types-and-generic-methods) | SoftReference!T (R27). D's collector has no memory-pressure signal, so a soft reference is cleared as a weak one is, once nothing else holds the referent; Java permits clearing soft references at any time. Over the gc.weak engine (flint.engine.aot.weak): the collector clears the referent and queues the reference during the collection that finds the referent unreachable. Verified against Temurin 21.0.13 for every deterministic step (framework/java/tests/references_test.d). |
+| `java.lang.ref.SoftReference#<init>(T,ReferenceQueue)` | `flint.java.lang.ref_.SoftReference.this` | [R27](api-mapping.md#r27-generic-types-and-generic-methods) | ReferenceQueue<? super T> is ReferenceQueue!T (R27). |
+| `java.lang.ref.WeakReference` | `flint.java.lang.ref_.WeakReference` | [R19](api-mapping.md#r19-java-names-that-are-d-keywords), [R27](api-mapping.md#r27-generic-types-and-generic-methods) | WeakReference!T (R27). Over the gc.weak engine (flint.engine.aot.weak): the collector clears the referent and queues the reference during the collection that finds the referent unreachable. Verified against Temurin 21.0.13 for every deterministic step (framework/java/tests/references_test.d). |
+| `java.lang.ref.WeakReference#<init>(T,ReferenceQueue)` | `flint.java.lang.ref_.WeakReference.this` | [R27](api-mapping.md#r27-generic-types-and-generic-methods) | ReferenceQueue<? super T> is ReferenceQueue!T (R27). |
 
 #### java.math
 
@@ -12034,7 +12052,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.io | 374 | 0 |
 | java.lang | 1,463 | 0 |
 | java.lang.annotation | 13 | 0 |
-| java.lang.ref | 29 | 0 |
+| java.lang.ref | 7 | 0 |
 | java.math | 91 | 0 |
 | java.net | 493 | 0 |
 | java.net.spi | 0 | 1 |
@@ -13000,6 +13018,13 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.lang.annotation.IncompleteAnnotationException#<init>(Class,String)` | 2 | Waits on IncompleteAnnotationException. |
 | framework | `java.lang.annotation.IncompleteAnnotationException#annotationType()` | 2 | Waits on IncompleteAnnotationException. |
 | framework | `java.lang.annotation.IncompleteAnnotationException#elementName()` | 2 | Waits on IncompleteAnnotationException. |
+| framework | `java.lang.ref.Cleaner` | 2 | Cleaner runs cleaning actions on its own thread; it waits on the Thread facade's start and daemon support over java-sys and a ReferenceQueue consumer loop, which the gc.weak engine already provides. |
+| framework | `java.lang.ref.Cleaner#create()` | 2 | Cleaner runs cleaning actions on its own thread; it waits on the Thread facade's start and daemon support over java-sys and a ReferenceQueue consumer loop, which the gc.weak engine already provides. |
+| framework | `java.lang.ref.Cleaner#create(ThreadFactory)` | 2 | Cleaner runs cleaning actions on its own thread; it waits on the Thread facade's start and daemon support over java-sys and a ReferenceQueue consumer loop, which the gc.weak engine already provides. |
+| framework | `java.lang.ref.Cleaner#register(Object,Runnable)` | 2 | Cleaner runs cleaning actions on its own thread; it waits on the Thread facade's start and daemon support over java-sys and a ReferenceQueue consumer loop, which the gc.weak engine already provides. |
+| framework | `java.lang.ref.Cleaner.Cleanable` | 2 | Cleaner runs cleaning actions on its own thread; it waits on the Thread facade's start and daemon support over java-sys and a ReferenceQueue consumer loop, which the gc.weak engine already provides. |
+| framework | `java.lang.ref.Cleaner.Cleanable#clean()` | 2 | Cleaner runs cleaning actions on its own thread; it waits on the Thread facade's start and daemon support over java-sys and a ReferenceQueue consumer loop, which the gc.weak engine already provides. |
+| framework | `java.lang.ref.Reference#clone()` | 2 | Java's Reference.clone always throws CloneNotSupportedException; D objects have no clone to override, so there is nothing to call. |
 | framework | `java.net.Inet6Address#getByAddress(String,byte[],NetworkInterface)` | 2 | Requires NetworkInterface and its address enumeration to derive the numeric scope. |
 | framework | `java.net.Inet6Address#getScopedInterface()` | 2 | Requires NetworkInterface. Addresses built by this leaf never carry a scoped interface. |
 | framework | `java.net.InetAddress#getCanonicalHostName()` | 2 | Always performs a reverse lookup. Name resolution through the Flint engines (java.net.spi InetAddressResolver) is pending; this leaf builds addresses from raw bytes only. |
