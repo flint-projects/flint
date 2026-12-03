@@ -120,6 +120,7 @@
     "flint.engine.codec.archives.archives",
     "flint.engine.codec.runtime.streams",
     "flint.conc.wait.current",
+    "flint.conc.parker.currentHook",
     "flint.engine.desktop.ffi.webkit.initialized",
     "flint.engine.desktop.ffi.wkwebview.initialized",
     "flint.engine.desktop.runtime.windows",
