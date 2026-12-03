@@ -395,6 +395,22 @@ func TestReferenceCallsCheckNullFirst(t *testing.T) {
 	}
 }
 
+// An unbraced else whose statement needs B22's check first gets braces: the check and the statement together are the
+// branch (X509CRLSelector#setDateAndTime's `else this.x = new Date(x.getTime());` ran unconditionally without them).
+func TestACheckBeforeAnUnbracedBranchKeepsItInTheBranch(t *testing.T) {
+	obj := JType{Kind: Ref, Name: "java.lang.Object"}
+	r, err := translate(t, "hashOr", Member{Params: []Param{{Name: "b", D: "b", Type: TBoolean}, {Name: "o", D: "o",
+		Type: obj}}, Returns: TInt, Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "int n = 0;\nif (b)\n    n = 1;\nelse\n{\n    if (o is null)\n        throwNullPointerException();\n" +
+		"    n = o.hashCode();\n}\nreturn n;"
+	if got := strings.Join(r.Lines, "\n"); got != want {
+		t.Fatalf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestEqualsBindsThePatternAndReadsTheOtherField(t *testing.T) {
 	r, err := translate(t, "equals", Member{Params: []Param{{Name: "obj", D: "other", Type: JType{Kind: Ref,
 		Name: "java.lang.Object"}}}, Returns: TBoolean})

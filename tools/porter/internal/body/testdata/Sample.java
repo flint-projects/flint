@@ -113,4 +113,13 @@ public class Sample {
     static void wake(Sample other) { other.notifyAll(); }
 
     void setCount(int count) { this.count = count + this.count; }
+
+    static int hashOr(boolean b, Object o) {
+        int n = 0;
+        if (b)
+            n = 1;
+        else
+            n = o.hashCode();
+        return n;
+    }
 }

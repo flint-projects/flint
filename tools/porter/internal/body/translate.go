@@ -95,6 +95,7 @@ type translator struct {
 	missing    map[string]bool // D locals known non-null (a binding after if (!(x instanceof T t)) return ...)
 	accessed   map[string]bool // callees reached through R28 forwarders
 	breaks     int             // switch nesting, where a bare break leaves the switch
+	several    bool            // the statement just written came out as more than one D statement (nested)
 	inConstant bool            // a constant initializer (B33): no floating-point arithmetic
 }
 
@@ -213,17 +214,24 @@ func (t *translator) block(n *Node, braces bool) {
 	}
 }
 
-// nested writes the body of an if, loop or else: a block keeps its braces, a single statement is indented.
+// nested writes the body of an if, loop or else: a block keeps its braces, a single statement is indented. A single
+// statement that comes out as several D statements (B22's checks, B25's bindings or B29's receivers in front of it, or
+// B18's check before an assignment) gets braces, so the whole of it stays the body.
 func (t *translator) nested(n *Node) {
 	if n.K == "block" {
 		t.block(n, true)
 		return
 	}
+	mark := len(t.lines)
 	t.depth++
 	t.push()
 	t.statement(n)
 	t.pop()
 	t.depth--
+	if t.several {
+		lines := append([]string{strings.Repeat("    ", t.depth) + "{"}, t.lines[mark:]...)
+		t.lines = append(append(t.lines[:mark], lines...), strings.Repeat("    ", t.depth)+"}")
+	}
 }
 
 // stmtState is what B22 needs of the statement being translated: whether a null check may move in front of it,
@@ -234,6 +242,8 @@ type stmtState struct {
 	// pre are what goes before the statement, in Java's evaluation order: B22 null checks ("?" and the reference)
 	// and declarations (B25 bindings, B29 receivers)
 	pre []string
+	// several: the statement writes more than one D statement of its own (B18's check before an assignment)
+	several bool
 }
 
 // hoistable kinds evaluate their expressions once, before anything else in the statement runs.
@@ -259,6 +269,7 @@ func (t *translator) statement(n *Node) {
 		}
 		t.lines = append(t.lines[:mark], append(lines, t.lines[mark:]...)...)
 	}
+	t.several = len(t.stmt.pre) > 0 || t.stmt.several
 	t.stmt = saved
 }
 
@@ -505,6 +516,7 @@ func (t *translator) expressionStatement(e *Node) {
 			t.use(B9)
 			left := t.target(e.Field("left"))
 			t.emit(left.text + " = " + t.coerce(v, left.t, "assignment") + ";")
+			t.stmt.several = v.t.Kind == Ref // the check went before the assignment
 			return
 		}
 	}
