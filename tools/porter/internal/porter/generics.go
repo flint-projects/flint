@@ -196,6 +196,9 @@ func genericReference(full, base string, args []string, nullable, element bool, 
 		}
 		dargs[i] = d
 	}
+	if err := reachGuard(scope, full, row.DName()); err != nil {
+		return "", err
+	}
 	target := lastPart(row.DName())
 	useSymbol(scope, target, row.DName())
 	text := target + templateArguments(dargs)
@@ -240,6 +243,9 @@ func wildcardBound(u *Universe, generic string, params []TypeParameter, i int, s
 		return "", Unsupportedf("type %s has templated storage", full)
 	}
 	rules["R27"] = true
+	if err := reachGuard(scope, full, row.DName()); err != nil {
+		return "", err
+	}
 	target := lastPart(row.DName())
 	useSymbol(scope, target, row.DName())
 	return target, nil
