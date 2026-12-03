@@ -34,5 +34,9 @@
   "flint.java.util.concurrent.locks.locksupport": {
     "incremental_linked_bytes": 15509,
     "template_instances": 31
+  },
+  "flint.java.util.concurrent.blockingqueue": {
+    "incremental_linked_bytes": 5619,
+    "template_instances": 178
   }
 }

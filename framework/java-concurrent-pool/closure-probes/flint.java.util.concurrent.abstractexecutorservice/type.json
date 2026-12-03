@@ -1,0 +1,10 @@
+{
+  "source": "closure/generated/flint.java.util.concurrent.abstractexecutorservice.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.lang.autocloseable",
+    "flint.java.util.concurrent.executor",
+    "flint.java.util.concurrent.executorservice"
+  ],
+  "data": []
+}

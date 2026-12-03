@@ -1,1 +1,27 @@
-{}
+{
+  "flint.java.util.concurrent.abstractexecutorservice": {
+    "control": "framework/java-concurrent-pool/closure/generated/controls/flint.java.util.concurrent.abstractexecutorservice.d",
+    "incremental_linked_bytes": 2447,
+    "template_instances": 602
+  },
+  "flint.java.util.concurrent.executors": {
+    "incremental_linked_bytes": 22681,
+    "template_instances": 556
+  },
+  "flint.java.util.concurrent.rejectedexecutionhandler": {
+    "incremental_linked_bytes": 22356,
+    "template_instances": 486
+  },
+  "flint.java.util.concurrent.scheduledthreadpoolexecutor": {
+    "incremental_linked_bytes": 184625,
+    "template_instances": 1003
+  },
+  "flint.java.util.concurrent.threadfactory": {
+    "incremental_linked_bytes": 423,
+    "template_instances": 30
+  },
+  "flint.java.util.concurrent.threadpoolexecutor": {
+    "incremental_linked_bytes": 165423,
+    "template_instances": 911
+  }
+}

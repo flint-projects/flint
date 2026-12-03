@@ -1,0 +1,11 @@
+{
+  "source": "closure/generated/flint.java.util.concurrent.blockingqueue.d",
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.lang.iterable",
+    "flint.java.util.collection",
+    "flint.java.util.queue",
+    "flint.java.util.rawcollection"
+  ],
+  "data": []
+}

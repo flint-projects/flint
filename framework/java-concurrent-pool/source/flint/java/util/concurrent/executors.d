@@ -45,10 +45,12 @@ import flint.java.lang.runnable : Runnable;
 import flint.java.util.concurrent.scheduledexecutorservice : ScheduledExecutorService;
 import flint.java.util.concurrent.threadfactory : ThreadFactory;
 import flint.engine.aot.any : Any;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.Executors sha256:902de2a51aeac1c1d7dd191fce2e2642f89d8e57c3dfaf9cef14239c54e704af
+// port:generated port-skeleton/1 openjdk@21.0.13 java.util.concurrent.Executors sha256:d74643d022ee594d795c555028be74a7a7051a893fc73bb70f4bd63d2c95c978
 /// Factory and utility methods for `Executor`, `ExecutorService`, `ScheduledExecutorService`, `ThreadFactory`, and
 /// `Callable` classes defined in this package. This class supports the following kinds of methods: Methods that create
 /// and return an `ExecutorService` set up with commonly useful configuration settings. Methods that create and return a
@@ -72,25 +74,6 @@ class Executors
         import flint.java.util.concurrent : TimeUnit;
 
         return new ThreadPoolExecutor(nThreads, nThreads, 0L, TimeUnit.MILLISECONDS, new LinkedTaskQueue());
-        // port:end-body
-    }
-
-    /// Creates a thread pool that maintains enough threads to support the given parallelism level, and may use multiple
-    /// queues to reduce contention. The parallelism level corresponds to the maximum number of threads actively engaged
-    /// in, or available to engage in, task processing. The actual number of threads may grow and shrink dynamically. A
-    /// work-stealing pool makes no guarantees about the order in which submitted tasks are executed.
-    static ExecutorService newWorkStealingPool(int parallelism)
-    {
-        // port:body java.util.concurrent.Executors#newWorkStealingPool(int)
-        assert(0, "port:body java.util.concurrent.Executors#newWorkStealingPool(int)");
-        // port:end-body
-    }
-
-    /// Creates a work-stealing thread pool using the number of `available processors` as its target parallelism level.
-    static ExecutorService newWorkStealingPool()
-    {
-        // port:body java.util.concurrent.Executors#newWorkStealingPool()
-        assert(0, "port:body java.util.concurrent.Executors#newWorkStealingPool()");
         // port:end-body
     }
 
@@ -167,26 +150,6 @@ class Executors
         import flint.java.util.concurrent : TimeUnit;
 
         return new ThreadPoolExecutor(0, int.max, 60L, TimeUnit.SECONDS, new HandoffTaskQueue(), threadFactory);
-        // port:end-body
-    }
-
-    /// Creates an Executor that starts a new Thread for each task. The number of threads created by the Executor is
-    /// unbounded. Invoking `cancel(true)` on a `Future` representing the pending result of a task submitted to the
-    /// Executor will `interrupt` the thread executing the task.
-    static ExecutorService newThreadPerTaskExecutor(ThreadFactory threadFactory)
-    {
-        // port:body java.util.concurrent.Executors#newThreadPerTaskExecutor(ThreadFactory)
-        assert(0, "port:body java.util.concurrent.Executors#newThreadPerTaskExecutor(ThreadFactory)");
-        // port:end-body
-    }
-
-    /// Creates an Executor that starts a new virtual Thread for each task. The number of threads created by the
-    /// Executor is unbounded. This method is equivalent to invoking `newThreadPerTaskExecutor(ThreadFactory)` with a
-    /// thread factory that creates virtual threads.
-    static ExecutorService newVirtualThreadPerTaskExecutor()
-    {
-        // port:body java.util.concurrent.Executors#newVirtualThreadPerTaskExecutor()
-        assert(0, "port:body java.util.concurrent.Executors#newVirtualThreadPerTaskExecutor()");
         // port:end-body
     }
 
@@ -368,6 +331,14 @@ class Executors
 
     // port:pending java.util.concurrent.Executors#callable(PrivilegedExceptionAction): type java.security.PrivilegedExceptionAction is excluded (jvm-platform)
 
+    // port:pending java.util.concurrent.Executors#newThreadPerTaskExecutor(ThreadFactory): the body is not written yet (--strip-pending)
+
+    // port:pending java.util.concurrent.Executors#newVirtualThreadPerTaskExecutor(): the body is not written yet (--strip-pending)
+
+    // port:pending java.util.concurrent.Executors#newWorkStealingPool(): the body is not written yet (--strip-pending)
+
+    // port:pending java.util.concurrent.Executors#newWorkStealingPool(int): the body is not written yet (--strip-pending)
+
     // port:pending java.util.concurrent.Executors.AutoShutdownDelegatedExecutorService: a nested class (R13)
 
     // port:pending java.util.concurrent.Executors.DefaultThreadFactory: a nested class (R13)
@@ -383,5 +354,239 @@ class Executors
     // port:pending java.util.concurrent.Executors.PrivilegedThreadFactory: a nested class (R13)
 
     // port:pending java.util.concurrent.Executors.RunnableAdapter: a nested class (R13)
+}
+
+@("port:oracle java.util.concurrent.Executors#newCachedThreadPool(ThreadFactory)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NullPointerException(collectException(Executors.newCachedThreadPool(cast(ThreadFactory) null))));
+}
+
+@("port:oracle java.util.concurrent.Executors#newFixedThreadPool(int,ThreadFactory)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!IllegalArgumentException(collectException(Executors.newFixedThreadPool(0, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(1, cast(ThreadFactory) null))));
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool((-1), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(2, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(3, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(7, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(10, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(31, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(32, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(63, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(64, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(100, cast(ThreadFactory) null))));
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool((-100), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(255, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(256, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newFixedThreadPool(1000, cast(ThreadFactory) null))));
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool(65_535, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool(65_536, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool(2_147_483_647, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool(int.min, cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool(2_147_483_646, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool((-2_147_483_647), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool(305_419_896, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newFixedThreadPool((-305_419_896), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+}
+
+@("port:oracle java.util.concurrent.Executors#newScheduledThreadPool(int,ThreadFactory)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NullPointerException(collectException(Executors.newScheduledThreadPool(0, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newScheduledThreadPool(1, cast(ThreadFactory) null))));
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool((-1), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!NullPointerException(collectException(Executors.newScheduledThreadPool(2, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newScheduledThreadPool(3, cast(ThreadFactory) null))));
+    assert(threw!NullPointerException(collectException(Executors.newScheduledThreadPool(7, cast(ThreadFactory) null))));
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(10, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(31, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(32, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(63, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(64, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(100, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool((-100), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(255, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(256, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(1000, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(65_535, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(65_536, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(2_147_483_647, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(int.min, cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(2_147_483_646, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool((-2_147_483_647), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool(305_419_896, cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(Executors.newScheduledThreadPool((-305_419_896), cast(ThreadFactory) null));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+}
+
+@("port:oracle java.util.concurrent.Executors#newSingleThreadExecutor(ThreadFactory)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    assert(threw!NullPointerException(collectException(Executors.newSingleThreadExecutor(cast(ThreadFactory) null))));
+}
+
+@("port:oracle java.util.concurrent.Executors#newSingleThreadScheduledExecutor(ThreadFactory)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(Executors.newSingleThreadScheduledExecutor(cast(ThreadFactory) null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.util.concurrent.Executors#unconfigurableExecutorService(ExecutorService)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(Executors.unconfigurableExecutorService(cast(ExecutorService) null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.util.concurrent.Executors#unconfigurableScheduledExecutorService(ScheduledExecutorService)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    {
+        auto thrown = collectException(
+                Executors.unconfigurableScheduledExecutorService(cast(ScheduledExecutorService) null));
+        assert(threw!NullPointerException(thrown));
+    }
 }
 // port:end
