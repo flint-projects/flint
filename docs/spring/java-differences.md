@@ -182,7 +182,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | ai | spring-ai@v2.1.0 | 258 | 397 | 0 | 0 | 15,141 |
 | boot | spring-boot@v4.2.0 | 50 | 108 | 0 | 2,133 | 13,312 |
 | data-commons | spring-data-commons@4.2.0 | 298 | 301 | 0 | 0 | 3,383 |
-| framework | spring-framework@v7.1.0 | 3,764 | 1,590 | 236 | 4,870 | 29,610 |
+| framework | spring-framework@v7.1.0 | 3,766 | 1,590 | 238 | 4,870 | 29,608 |
 | framework | jakarta-annotation@3.0.0 | 22 | 1 | 0 | 21 | 8 |
 | framework | jakarta-validation@3.1.1 | 148 | 62 | 0 | 0 | 332 |
 | framework | jakarta-persistence@3.2.0 | 112 | 414 | 0 | 1 | 897 |
@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,084 | 1,338 | 158 | 1,963 | 12,036 |
+| framework | openjdk@21.0.13 | 3,095 | 1,338 | 169 | 1,963 | 12,025 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -12037,11 +12037,11 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.spi | 0 | 43 |
 | java.util.stream | 219 | 0 |
 | java.util.zip | 139 | 0 |
-| javax.crypto | 231 | 0 |
+| javax.crypto | 224 | 0 |
 | javax.crypto.interfaces | 0 | 12 |
 | javax.crypto.spec | 99 | 0 |
 | javax.net | 0 | 15 |
-| javax.net.ssl | 0 | 260 |
+| javax.net.ssl | 0 | 256 |
 | javax.security.auth | 0 | 49 |
 | javax.security.auth.callback | 0 | 71 |
 | javax.security.auth.login | 0 | 64 |
@@ -12172,7 +12172,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | org.springframework.format.number.money | 16 | 0 |
 | org.springframework.format.support | 30 | 0 |
 | org.springframework.http | 215 | 9 |
-| org.springframework.http.client | 125 | 0 |
+| org.springframework.http.client | 123 | 0 |
 | org.springframework.http.client.observation | 31 | 0 |
 | org.springframework.http.client.reactive | 0 | 107 |
 | org.springframework.http.client.support | 36 | 0 |
