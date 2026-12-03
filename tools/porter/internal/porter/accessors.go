@@ -98,6 +98,9 @@ func newUsed() *Used { return &Used{M: map[string]string{}} }
 
 // Set records a D name.
 func (u *Used) Set(name, symbol string) {
+	if leafResolver != nil {
+		symbol = leafResolver.Resolve(symbol)
+	}
 	if _, ok := u.M[name]; !ok {
 		u.Keys = append(u.Keys, name)
 	}

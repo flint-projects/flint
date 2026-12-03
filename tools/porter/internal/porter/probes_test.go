@@ -27,7 +27,7 @@ func TestGroupDigitsFollowsTheNumberStyleCheck(t *testing.T) {
 }
 
 func TestProbeSourceImportsOnlyItsLeaf(t *testing.T) {
-	text := ProbeSource("flint.java.security.spec.keyspec", "KeySpec")
+	text := ProbeSource("flint.java.security.spec.keyspec", "KeySpec", "KeySpec")
 	for _, want := range []string{"module app;", "import flint.java.security.spec.keyspec : KeySpec;", "@safe:",
 		"typeid(KeySpec).toString()", "args.length > 0"} {
 		if !strings.Contains(text, want) {
@@ -135,5 +135,49 @@ func TestControlNamesTheLeafsBases(t *testing.T) {
 	}
 	if c := controlSource("module m;\n\nclass E : Exception\n{\n}\n"); !strings.Contains(c, "typeid(Exception)") {
 		t.Errorf("druntime bases need no import:\n%s", c)
+	}
+}
+
+func TestProbesInstantiateTemplates(t *testing.T) {
+	leaf := "module flint.java.nio.file.attribute.fileattribute;\n\ninterface FileAttribute(T)\n{\n}\n"
+	if got := probeType(leaf, "FileAttribute"); got != "FileAttribute!Object" {
+		t.Errorf("got %q", got)
+	}
+	if got := probeType("class Pair(K, V) : Base\n{\n}\n", "Pair"); got != "Pair!(Object, Object)" {
+		t.Errorf("got %q", got)
+	}
+	if got := probeType("class Plain\n{\n}\n", "Plain"); got != "Plain" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestLeafResolverImportsTheDeclaringLeaf(t *testing.T) {
+	root := t.TempDir()
+	write := func(path, text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(filepath.Join(root, "dub.sdl"), "subPackage \"framework/java\"\nsubPackage \"framework/java-other\"\n")
+	write(filepath.Join(root, "framework/java/dub.sdl"), "name \"java\"\n")
+	write(filepath.Join(root, "framework/java-other/dub.sdl"), "name \"java-other\"\n")
+	src := filepath.Join(root, "framework/java/source/flint/java/util")
+	write(filepath.Join(src, "package.d"), "module flint.java.util;\n\npublic import flint.java.util.locale : Locale;\n"+
+		"public import flint.java.util.far : Far;\n\nclass List\n{\n}\n")
+	write(filepath.Join(src, "locale.d"), "module flint.java.util.locale;\n\nstruct Locale\n{\n}\n")
+	write(filepath.Join(root, "framework/java-other/source/flint/java/util/far.d"), "module flint.java.util.far;\n\nstruct Far\n{\n}\n")
+	l := &LeafResolver{repo: NewRepo(root)}
+	for symbol, want := range map[string]string{
+		"flint.java.util.Locale": "flint.java.util.locale.Locale", // re-exported from a leaf in the same root
+		"flint.java.util.Far":    "flint.java.util.Far",           // a leaf in another DUB package: keep
+		"flint.java.util.List":   "flint.java.util.List",          // declared in the aggregate itself
+	} {
+		if got := l.Resolve(symbol); got != want {
+			t.Errorf("Resolve(%s) = %s, want %s", symbol, got, want)
+		}
 	}
 }

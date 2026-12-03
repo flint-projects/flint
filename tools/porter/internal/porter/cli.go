@@ -659,6 +659,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	u.Predict = predict && yield
 	u.Project = project
 	p := &Porter{U: u, Helper: NewHelper(helper), Repo: NewRepo(root)}
+	p.Repo.UseLeafImports()
 	if len(newPackages) > 0 {
 		return NewPackagesMain(u, p.Helper, root, NewPackagesOptions{Prefixes: newPackages, DryRun: dryRun}, stdout,
 			stderr)
