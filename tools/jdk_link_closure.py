@@ -13,6 +13,7 @@ from pathlib import Path
 from d_source import declared_module, imported_modules, tokens
 from measure_builds import copy_workspace, dub_invocation, elf_loadable_bytes, native_profiles, template_instances
 from request_allocation_ratchet import git
+import git_objects
 from workspace import dependencies, package_repos
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -379,8 +380,7 @@ def baseline_group_counts(root):
 
 
 def committed_text(root, commit, path):
-    result = git(root, 'show', f'{commit}:{path}', check=False)
-    return result.stdout if result.returncode == 0 else None
+    return git_objects.show(root, commit, path)  # one cat-file process, not a `git show` per file
 
 
 def probe_record(root, commit, package, leaf, probe):

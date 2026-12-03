@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from request_allocation_ratchet import git
+import git_objects
 
 PENDING = 'policy/jdk-licence-pending.json'
 GPL_CLASSPATH = 'GPL-2.0-only WITH Classpath-exception-2.0'
@@ -48,8 +49,8 @@ def pending_at(root, eligible):
     commits = git(root, 'log', '--first-parent', '--reverse', '--format=%H', 'HEAD', '--', PENDING).stdout.split()
     versions = []
     for commit in commits:
-        shown = git(root, 'show', f'{commit}:{PENDING}', check=False)
-        versions.append((commit[:12], pending_names(shown.stdout) if not shown.returncode else set()))
+        shown = git_objects.show(root, commit, PENDING)
+        versions.append((commit[:12], pending_names(shown) if shown is not None else set()))
     versions.append(('working tree', pending))
     for (_, previous), (label, current) in zip(versions, versions[1:]):
         added = current - previous

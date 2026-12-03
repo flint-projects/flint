@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+import git_objects
 
 FILE = 'policy/request-allocations.json'
 KEYS = ('allocations', 'bytes')
@@ -68,8 +69,7 @@ def check(root):
     commits = git(root, 'log', '--first-parent', '--reverse', '--format=%H', '--', FILE).stdout.split()
     versions = []
     for commit in commits:
-        shown = git(root, 'show', f'{commit}:{FILE}', check=False)
-        versions.append((commit[:12], budgets(shown.stdout if shown.returncode == 0 else None)))
+        versions.append((commit[:12], budgets(git_objects.show(root, commit, FILE))))
     path = Path(root) / FILE
     versions.append(('the working tree', budgets(path.read_text(encoding='utf-8') if path.is_file() else None)))
     return raises(versions)

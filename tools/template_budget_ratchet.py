@@ -31,6 +31,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+import git_objects
 
 FILES = ('policy/packages.json', 'policy/framework.json')
 KEY = 'template_instances'
@@ -126,8 +127,7 @@ def git(root, *arguments, check=True):
 def committed(root, commit):
     texts = []
     for path in FILES:
-        shown = git(root, 'show', f'{commit}:{path}', check=False)
-        texts.append(shown.stdout if shown.returncode == 0 else None)
+        texts.append(git_objects.show(root, commit, path))
     return budgets(texts)
 
 
