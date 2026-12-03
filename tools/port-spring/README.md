@@ -158,6 +158,7 @@ How a batch is built:
 Placeholders never land (coordinator, 2026-11-27). A draft holds `assert(0)` placeholders and writes no mapping rows. Once the lane has written the bodies it can, `--strip-pending` leaves out every member whose body is still a placeholder and lists it as `// port:pending <element>: the body is not written yet (--strip-pending)`. That member's row stays deferred, the way hand ports treat unported members:
 - If every constructor of a class is left out, the class gets `@disable this();`, since D's implicit constructor would be API that Java doesn't have.
 - An unwritten R3 default leaves the interface along with its `Defaults` body.
+- A Java override whose D base chain doesn't declare the method (the base's member was stripped, or its hand port leaves it out) is left out too, as `overrides <name>, which the D base chain does not declare`: a D `override` would override nothing (`Signature.clone` once `SignatureSpi.clone` is stripped).
 - A class that no longer compiles because of a stripped member (an interface method it must implement) is left out. Its draft region stays and is reported under `keptRegions` until its bodies are written.
 
 Then `--in-place` writes the rows for every declared element whose body is derived or written. Each row carries `"generated": "port-skeleton/1"`. A hand row that is ported or adapted is never replaced. The gate's corpus skips rows with porter provenance, so generated types never count as reproducing themselves.

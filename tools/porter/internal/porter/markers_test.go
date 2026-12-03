@@ -135,3 +135,42 @@ func TestElementIDsKeepArrayDimensions(t *testing.T) {
 		}
 	}
 }
+
+const specialJava = `package org.springframework.example;
+
+public class Special extends Counter {
+
+    public Special() { super("special"); }
+
+    @Override
+    public int increment() { return 0; }
+}
+`
+
+func TestStripPendingDropsAnOverrideOfAStrippedBaseMember(t *testing.T) {
+	f := newSkeletonFixture(t)
+	counter := f.u.Types["org.springframework.example.Counter"].T
+	counter.Members = append(counter.Members, Member{Kind: "method", Name: "increment", Signature: sp("increment()"),
+		Visibility: sp("public")})
+	item := f.addJava(t, "org.springframework.example.Special", "class", "class", specialJava, []string{"Counter"})
+	element := "org.springframework.example.Special#increment()"
+	filled := map[string][]string{element: {"return 0;"}}
+	// the D base declares increment: an override
+	d, err := Derive(item, f.u, Facts{Members: map[string]bool{"increment": true}}, filled, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := d.Pending[element]; ok {
+		t.Error(d.Pending)
+	}
+	contains(t, d.Text, "override int increment()")
+	// --strip-pending stripped the base's increment (its body isn't written): Special's override goes too
+	d, err = Derive(item, f.u, Facts{Members: map[string]bool{"getCount": true}}, filled, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(d.Pending[element], "which the D base chain does not declare") {
+		t.Error(d.Pending)
+	}
+	lacks(t, d.Text, "override int increment()")
+}
