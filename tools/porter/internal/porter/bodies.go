@@ -60,7 +60,8 @@ type Translated struct {
 	Lines   []string
 	Rules   []string
 	Attrs   body.Attrs
-	Adapted []string // mapping rules the body's row cites (R26)
+	Adapted []string      // mapping rules the body's row cites (R26)
+	Access  []*accessNeed // R28's forwarders the body calls
 }
 
 // BodyTranslator runs the C helper's --bodies mode once per Java file and records what every derivation translated.
@@ -207,7 +208,8 @@ type typeEnv struct {
 	siblings      map[string][]*sibling
 	available     map[string]bool
 	attrs         map[string]body.Attrs
-	assume        bool // the --unlock pass: pending fields read as missing elements
+	assume        bool                   // the --unlock pass: pending fields read as missing elements
+	access        map[string]*accessNeed // R28's forwarders the bodies may call, by call text
 }
 
 func (e *typeEnv) field(name string) (*Field, *Declarator) {
@@ -553,6 +555,13 @@ func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool)
 				spelled = lastPart(spelled) // called through the receiver
 			}
 			c.D = spelled
+			if need := e.protectedAccess(typeID, m, c); need != nil { // R28
+				c.Access = need.call()
+				if e.access == nil {
+					e.access = map[string]*accessNeed{}
+				}
+				e.access[need.call()+"("+strings.Join(need.params, ",")+")"] = need
+			}
 		}
 		return c
 	}
@@ -838,6 +847,12 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 				continue
 			}
 			out[el] = &Translated{Lines: res.Lines, Rules: res.Rules, Attrs: res.Attrs, Adapted: res.Adapted}
+			text := strings.Join(res.Lines, "\n")
+			for _, need := range env.access {
+				if strings.Contains(text, need.call()+"(") {
+					out[el].Access = append(out[el].Access, need)
+				}
+			}
 			b.remember(ctx, bySibling[el], res, file)
 			b.record(el, "", res.Rules)
 		} else if reason, ok := refusals[el]; ok {
