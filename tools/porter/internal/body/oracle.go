@@ -1332,17 +1332,34 @@ func Literals(ast *Node) map[string][]Value {
 	return out
 }
 
+// fileCreators are the java.io classes whose constructors create or truncate a file.
+var fileCreators = map[string]bool{"FileOutputStream": true, "FileWriter": true, "RandomAccessFile": true}
+
+func lastDotted(s string) string {
+	if i := strings.LastIndexByte(s, '.'); i >= 0 {
+		return s[i+1:]
+	}
+	return s
+}
+
 // Blocking is why the oracle never calls a body on Temurin ("" when it may): the body makes a call that blocks or
 // crashes the JVM when the oracle's sampled object makes it (a deterministic list). LockSupport.park, parkNanos and
 // parkUntil wait for a permit nobody gives; LockSupport.setBlocker writes through Unsafe at a field offset of a
 // Thread the oracle may have made without a constructor; Object.wait waits for a notify nobody sends. Such bodies
-// are verified by their unittests instead.
+// are verified by their unittests instead. A body that creates or truncates a file (new FileOutputStream, FileWriter,
+// RandomAccessFile) is never replayed either: its committed replay would create the sampled names ("abc", "a-b")
+// in whatever directory the package tests run from.
 func Blocking(ast *Node) string {
 	why := ""
 	if ast == nil {
 		return why
 	}
 	ast.Walk(func(n *Node) bool {
+		if why == "" && n.K == "object_creation_expression" {
+			if t := n.Field("type"); t != nil && fileCreators[lastDotted(t.Text())] {
+				why = "it creates or truncates a file (new " + lastDotted(t.Text()) + ")"
+			}
+		}
 		if why != "" || n.K != "method_invocation" {
 			return why == ""
 		}
