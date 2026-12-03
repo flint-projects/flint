@@ -1416,7 +1416,7 @@ func (b *BodyTranslator) rememberHand(ctx *context, hand []*sibling) {
 		info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
 			name: s.method.Name, dClass: replayClass(ctx.item), dMember: DName(s.method.Name), static: s.static,
 			receiver: readsReceiver(ctx, ast), ctor: s.ctor, params: s.params, returns: s.returns,
-			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast), blocks: body.Blocking(ast),
+			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast), blocks: body.Blocking(ast), sandbox: body.Sandboxed(ast),
 			names: paramNames(ctx, s)}
 		b.mu.Lock()
 		b.info[s.element] = info

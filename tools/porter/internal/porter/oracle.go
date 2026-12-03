@@ -45,6 +45,7 @@ type oracleInfo struct {
 	extra     [][]body.Value    // a lane's own inputs from the golden file
 	noOracle  string            // why a hand body can't be sampled
 	blocks    string            // why the oracle never calls it on Temurin (body.Blocking)
+	sandbox   string            // why it records and replays in a private directory of its own (body.Sandboxed)
 	names     map[string]string // the D spelling of each reference parameter type (typed nulls in the replay)
 	values    map[string]bool   // the reference parameter types that are D value types: never null
 }
@@ -182,7 +183,8 @@ func (b *BodyTranslator) remember(ctx *context, s *sibling, res *body.Result, fi
 	info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
 		name: s.method.Name, dClass: replayClass(ctx.item), dMember: DName(s.method.Name), static: s.static,
 		receiver: res.Receiver, ctor: s.ctor, params: s.params, returns: s.returns, digest: body.SourceDigest(ast),
-		literals: body.Literals(ast), blocks: body.Blocking(ast), names: map[string]string{}}
+		literals: body.Literals(ast), blocks: body.Blocking(ast), sandbox: body.Sandboxed(ast),
+		names: map[string]string{}}
 	info.names = paramNames(ctx, s)
 	b.mu.Lock()
 	b.info[s.element] = info
@@ -694,6 +696,7 @@ func (p *Porter) replayTarget(info *oracleInfo) body.ReplayTarget {
 			"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
 	}
 	target.Names, target.Values = names, info.values
+	target.Sandbox = info.sandbox != ""
 	return target
 }
 
@@ -890,10 +893,34 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 	}
 	sort.Strings(keys)
 	out, why := map[string][]body.Case{}, map[string]string{}
+	// A body that touches the file system (body.Sandboxed) runs in a JVM of its own, in a fresh working directory:
+	// what one body creates can't change another's outcome, and nothing is left where the porter runs.
+	sandboxed := map[string]bool{}
+	for _, info := range bodies {
+		if info.sandbox != "" {
+			sandboxed[info.element] = true
+		}
+	}
+	var shared []body.OracleBody
+	for i, c := range calls {
+		if !sandboxed[c.Element] {
+			shared = append(shared, c)
+			continue
+		}
+		p.javaRuns([]body.OracleBody{c}, keys, filepath.Join(scratch, fmt.Sprintf("oracle-java-sandbox-%d", i)), out,
+			why, log)
+	}
+	p.javaRuns(shared, keys, filepath.Join(scratch, "oracle-java"), out, why, log)
+	return out, why
+}
+
+// javaRuns records calls on Temurin into out and why, running again without a call that crashed the JVM.
+func (p *Porter) javaRuns(calls []body.OracleBody, keys []string, scratch string, out map[string][]body.Case,
+	why map[string]string, log func(string)) {
 	// A call that crashes the JVM ends the run: the bodies before it keep their cases, it gets no oracle, and the
 	// rest run again without it.
 	for attempt := 0; len(calls) > 0 && attempt < 8; attempt++ {
-		stdout, stderr, err := p.javaOnce(calls, keys, filepath.Join(scratch, fmt.Sprintf("oracle-java-%d", attempt)))
+		stdout, stderr, err := p.javaOnce(calls, keys, filepath.Join(scratch, fmt.Sprintf("attempt-%d", attempt)))
 		done := parseJava(calls, stdout, out, why, log)
 		if err == nil {
 			for _, c := range calls {
@@ -922,7 +949,6 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			why[c.Element] = "Temurin did not run the body"
 		}
 	}
-	return out, why
 }
 
 // javaOnce runs the driver over calls once.
@@ -941,10 +967,16 @@ func (p *Porter) javaOnce(calls []body.OracleBody, opens []string, dir string) (
 	}
 	args = append(args, source)
 	cmd := exec.Command(java, args...)
-	cmd.Dir = dir
+	// the driver runs in a fresh working directory, removed afterwards: the files the bodies create stay in it
+	work, err := os.MkdirTemp(dir, "cwd-")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(work)
+	cmd.Dir = work
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	err := cmd.Run()
+	err = cmd.Run()
 	return &stdout, stderr.String(), err
 }
 
