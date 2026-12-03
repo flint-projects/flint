@@ -70,7 +70,7 @@ func fenceLongLines(text string) string {
 		}
 		// the declaration's first line, then its continuation lines (deeper than the first)
 		head := i
-		for head > fenced+1 && indentOf(lines[head]) > indentOf(lines[head-1]) &&
+		for head > fenced+1 && strings.TrimSpace(lines[head-1]) != "" && indentOf(lines[head]) > indentOf(lines[head-1]) &&
 			!strings.HasSuffix(strings.TrimSpace(lines[head-1]), "{") &&
 			!strings.HasSuffix(strings.TrimSpace(lines[head-1]), ";") {
 			head--

@@ -113,7 +113,8 @@ func TestAdjacentFencedDeclarations(t *testing.T) {
 	lines := []string{"class PlaceholderResolutionException : IllegalArgumentException", "{"}
 	lines = append(lines, ctor("package ", "string value", "p.P#<init>(String,String,String)")...)
 	lines = append(lines, "")
-	lines = append(lines, ctor("private ", "List!(string) values", "p.P#<init>(String,String,List)")...)
+	// the second has no DDoc: a blank line, not a continuation, comes before it
+	lines = append(lines, ctor("private ", "List!(string) values", "p.P#<init>(String,String,List)")[1:]...)
 	lines = append(lines, "}")
 	got := LayOut(root, strings.Join(lines, "\n"))
 	if hasLongCodeLine(got) || strings.Count(got, "// dfmt off") != 2 || strings.Count(got, "{") != strings.Count(got, "}") ||
