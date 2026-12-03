@@ -40,9 +40,9 @@ func DigestText(body string) string {
 	for _, line := range py.SplitLines(body, false) {
 		trimmed := py.Strip(line)
 		switch {
-		case strings.HasPrefix(trimmed, Body):
+		case strings.HasPrefix(trimmed, Body), strings.HasPrefix(trimmed, HandMarker): // P4: a hand block too
 			inside = true
-		case trimmed == BodyEnd:
+		case trimmed == BodyEnd, trimmed == HandEnd:
 			inside = false
 		case !inside:
 			b.WriteString(line + "\n")
