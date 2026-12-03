@@ -1,0 +1,5 @@
+{"schema":"flint.fir-facts/1","symbols":{"flint.s.flow.Flow":{"ctors":[[],["int n"]],"kind":"class","members":[
+"__ctor",
+"run",
+"size"
+],"sigs":{"run":[{"params":["int n","string s","Object o","int[] a"],"returns":"int"}],"size":[{"returns":"int"}]}}}}

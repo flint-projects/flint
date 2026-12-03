@@ -1,0 +1,8 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"type","sym":"T:$Circle"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.lang.Override"},
+{"kind":"type","sym":"T:java.lang.String"},
+{"kind":"type","sym":"T:java.util.Dictionary"},
+{"kind":"type","sym":"T:jdk.internal.vm.annotation.ForceInline"}
+]}

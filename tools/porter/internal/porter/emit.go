@@ -411,6 +411,16 @@ func (p *Porter) ModuleHeader(group []*Item) (string, error) {
 	if err != nil {
 		panic(err)
 	}
+	fileSet := map[string]bool{}
+	for _, it := range items {
+		fileSet[str(p.U.Types[it.Type].T.File)] = true
+	}
+	licence, _ := LicenceLine(entry)
+	return moduleHeaderText(LicenceHeader(java), project, tag, sortedKeys(fileSet), licence), nil
+}
+
+// LicenceHeader is a Java file's leading licence comments, as a ported module's header repeats them.
+func LicenceHeader(java string) string {
 	java = py.LStrip(java)
 	var header string
 	if strings.HasPrefix(java, "/*") {
@@ -438,15 +448,12 @@ func (p *Porter) ModuleHeader(group []*Item) (string, error) {
 			}
 		}
 	}
-	fileSet := map[string]bool{}
-	for _, it := range items {
-		fileSet[str(p.U.Types[it.Type].T.File)] = true
-	}
-	var files []string
-	for f := range fileSet {
-		files = append(files, f)
-	}
-	sort.Strings(files)
+	return header
+}
+
+// moduleHeaderText is a new module's licence header: the Java files' licence comments, the files it is ported from
+// (sorted), the upstream's licence line and the modification notice.
+func moduleHeaderText(header, project, tag string, files []string, licence string) string {
 	dirOf := func(f string) string {
 		if i := strings.LastIndex(f, "/"); i >= 0 {
 			return f[:i]
@@ -479,12 +486,11 @@ func (p *Porter) ModuleHeader(group []*Item) (string, error) {
 	if directory != "" {
 		marker += directory + "/"
 	}
-	licence, _ := LicenceLine(entry)
 	out := strings.TrimRight(header, "\n") + "\n" + marker + "\n" + strings.Join(lines, "\n") + "\n"
 	if licence != "" {
 		out += "// " + licence + "\n"
 	}
-	return out + "// Modified by the Flint authors.\n\n", nil
+	return out + "// Modified by the Flint authors.\n\n"
 }
 
 var (

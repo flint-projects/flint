@@ -5,6 +5,7 @@ package ir
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -12,7 +13,7 @@ import (
 
 // Problem is one broken invariant (compiler-ir.md 1.4): the invariant's ID, where, and what.
 type Problem struct {
-	Inv  string // schema, pos, I1, I3, I4, I6, I9
+	Inv  string // schema, pos, I1, I3, I4, I6, I7, I9
 	Unit string
 	Path string
 	Msg  string
@@ -53,11 +54,13 @@ func (ps Problems) Has(inv string) bool {
 //     local is declared in its method, and a K<n> is one of its class's captures;
 //   - I4 stage purity: every kind, and every J-only form, appears only in the stages that admit it;
 //   - I6 provenance: every unit's declaration names the pass that produced it, and every by names a pass that ran;
+//   - I7 refusals (B8): after lowering, a Refused node is a pending member or nested type, in a Type's members and
+//     with its element; a refusal anywhere else makes its whole member pending, so the lowering replaces the member;
 //   - I9 determinism: units, world symbols and inferred type arguments are sorted and unique; no declaration
 //     symbol is declared twice.
 //
-// Not checked yet: I2 (needs the context types, B4), I5 (effect summaries, B5), I7's policy (pending members, B8),
-// I8 (hand blocks arrive with B3), I10 (optimizer facts, Phase C), I11 (adapted rows, B3).
+// Not checked yet: I2 (needs the context types, B4), I5 (effect summaries, B5), I8 (hand blocks arrive with B3),
+// I10 (optimizer facts, Phase C), I11 (adapted rows, B3).
 
 // Verify checks the corpus's invariants.
 func Verify(c *Corpus) Problems {
@@ -81,8 +84,15 @@ func Verify(c *Corpus) Problems {
 	}
 	for _, u := range c.Units {
 		v.unit = u.Name
-		if len(u.Decls) != 1 || u.Decls[0] == nil || u.Decls[0].K != "Type" || u.Decls[0].Sym != "T:"+u.Name {
+		if len(u.Decls) == 0 || u.Decls[0] == nil || u.Decls[0].K != "Type" || u.Decls[0].Sym != "T:"+u.Name {
 			v.add("schema", u.Name, "", "a unit holds exactly one top-level Type, T:%s", u.Name)
+		}
+		for i, d := range u.Decls {
+			// stage L adds module-level functions after the type (R28's forwarders); stage J has the type alone
+			if i > 0 && (d == nil || d.K != "Method" || c.Header.Stage == StageJ) {
+				v.add("schema", u.Name, fmt.Sprintf("/decls[%d]", i), "a unit holds exactly one top-level Type, T:%s, "+
+					"and in stage L module-level Methods after it", u.Name)
+			}
 		}
 		for i, d := range u.Decls {
 			if d == nil {
@@ -156,6 +166,9 @@ func sortedUnique(list []string) bool {
 	return true
 }
 
+// memberPath is the path of a node in a Type's members.
+var memberPath = regexp.MustCompile(`/members\[\d+\]$`)
+
 // ctx is what a node's checks need from its ancestors.
 type ctx struct {
 	implicit bool            // the node or an ancestor is implicit
@@ -199,6 +212,14 @@ func (v *verifier) node(n *Node, path string, c ctx) {
 		v.add("I4", v.unit, path, "%s in stage %s", n.K, v.c.Header.Stage)
 	}
 	v.stageForms(n, path)
+	if n.K == "Refused" && v.c.Header.Stage != StageJ {
+		if !memberPath.MatchString(path) {
+			v.add("I7", v.unit, path, "a refusal outside a type's members in stage %s (its member is pending)",
+				v.c.Header.Stage)
+		} else if n.Element == "" {
+			v.add("I7", v.unit, path, "a pending member without its element")
+		}
+	}
 	if len(n.P) != 2 && !c.implicit {
 		v.add("pos", v.unit, path, "%s without a source position", n.K)
 	}

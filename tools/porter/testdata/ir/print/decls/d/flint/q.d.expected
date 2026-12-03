@@ -1,0 +1,43 @@
+/*
+ * Copyright 2002-2024 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0.
+ */
+// Ported from spring-framework 6.2.0: spring-core/src/main/java/q/
+// Alpha.java, Beta.java
+// SPDX-License-Identifier: Apache-2.0
+// Modified by the Flint authors.
+
+/// The Java package `q`.
+module flint.q;
+
+import flint.java.util.dictionary : Dictionary;
+
+@safe:
+
+// port:generated port-skeleton/1 spring-framework@6.2.0 q.Alpha sha256:0b0c01379ee6de5b72dc13b0cc61a6a78bc34baa069b5dbf5ff070543644d545
+enum Alpha
+{
+    /// The first.
+    FIRST,
+    SECOND = 2,
+}
+// port:end
+
+// port:generated port-skeleton/1 spring-framework@6.2.0 q.Beta sha256:37d96ff20e9378a9959b523295a11f30b89006f3d8e51b7d4849e7a047fbe839
+class Beta(K, V)
+{
+    private Dictionary!(K, V) table;
+
+    static this()
+    {
+        register("Beta");
+    }
+
+    T convert(T)(T x)
+    {
+        // port:translated q.Beta#convert(T): B1
+        return x;
+    }
+}
+// port:end

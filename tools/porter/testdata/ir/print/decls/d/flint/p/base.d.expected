@@ -1,0 +1,65 @@
+/*
+ * Copyright (c) 2026, Fixture. All rights reserved.
+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ */
+// Ported from openjdk 21.0.13: src/java.base/share/classes/p/
+// Base.java
+// SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+// Modified by the Flint authors.
+
+/// The Java type `p.Base`.
+module flint.p.base;
+
+@safe:
+
+// port:generated port-skeleton/1 openjdk@21.0.13 p.Base sha256:c172ef9d2fc95adc0b00ea3e9d488d961632d0fde34e8a4b4b8b7f74f63acf8d
+/// The base of the fixture's classes.
+abstract class Base
+{
+    /// The limit.
+    enum int LIMIT = 100_000;
+    private string name_;
+
+    /// The name.
+    final string name() => name_;
+
+    protected this(string name)
+    {
+        // port:body p.Base#<init>(String)
+        assert(0, "port:body p.Base#<init>(String)");
+        // port:end-body
+    }
+
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        // port:body p.Base#<init>(String,String,long)
+        assert(0, "port:body p.Base#<init>(String,String,long)");
+        // port:end-body
+    }
+
+    /// The size.
+    abstract int size();
+
+    string describe()
+    {
+        // port:body p.Base#describe()
+        auto n = size();
+
+        return name_;
+        // port:end-body
+    }
+
+    protected abstract int hidden();
+
+    package void internal()
+    {
+        // port:body p.Base#internal()
+        assert(0, "port:body p.Base#internal()");
+        // port:end-body
+    }
+
+    // port:pending p.Base#reflect(): a native method
+
+    // port:pending p.Base.Inner: a nested class (R13)
+}
+// port:end

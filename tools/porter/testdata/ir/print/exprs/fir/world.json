@@ -1,0 +1,15 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"field","sym":"F:e.Exprs.LIMIT:I"},
+{"kind":"field","sym":"F:e.Point.x:I"},
+{"kind":"field","sym":"F:java.lang.Integer.MAX_VALUE:I"},
+{"kind":"method","sym":"M:e.Exprs$1.<init>()V"},
+{"kind":"method","sym":"M:e.Point.<init>(II)V"},
+{"kind":"method","sym":"M:e.Point.norm(I)I"},
+{"kind":"method","sym":"M:e.Point.secret()I"},
+{"kind":"type","sym":"T:e.Point"},
+{"kind":"type","sym":"T:java.lang.Class"},
+{"kind":"type","sym":"T:java.lang.IllegalStateException"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.lang.Runnable"},
+{"kind":"type","sym":"T:java.lang.String"}
+]}

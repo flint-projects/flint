@@ -1,0 +1,69 @@
+/*
+ * Copyright (c) 2026, Fixture. All rights reserved.
+ * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+ */
+// Ported from openjdk 21.0.13: src/java.base/share/classes/p/
+// Circle.java
+// SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+// Modified by the Flint authors.
+
+/// The Java type `p.Circle`.
+module flint.p.circle;
+
+import flint.p.base : Base;
+import flint.p.shape : Shape;
+import flint.java.lang.javaobject : JavaObject;
+
+@safe:
+
+// port:generated port-skeleton/1 openjdk@21.0.13 p.Circle sha256:69a18872ec65d1807fbdc33012624b2e940a15e1b779964c44d124b53731dd2a
+deprecated("use Ellipse") final class Circle : Base, Shape
+{
+    mixin Shape.Defaults;
+
+    mixin JavaObject;
+
+    /// The radius.
+    protected double radius = 1.0;
+
+    this(string name, double r) pure
+    {
+        // port:translated p.Circle#<init>(String,double): B9 B23
+        super(name);
+        radius = r;
+    }
+
+    override double area() pure nothrow @nogc
+    {
+        // port:translated p.Circle#area(): B1 B3 B4
+        return radius * radius;
+    }
+
+    @inline_(true)
+    bool equals(Object obj)
+    {
+        // port:body p.Circle#equals(Object)
+        assert(0, "port:body p.Circle#equals(Object)");
+        // port:end-body
+    }
+
+    override int size()
+    {
+        // port:translated p.Circle#size(): B1 B2
+        return 1;
+    }
+
+    alias describe = Shape.describe;
+
+    // port:hand p.Circle
+    private int cache;
+    int cached() => cache;
+    // port:end-hand
+
+    static class Unit
+    {
+    }
+}
+
+package(flint) double radiusOf(Circle c) => c.radius;
+// port:end

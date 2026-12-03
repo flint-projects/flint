@@ -12,7 +12,7 @@ package ir
 // Schema is the serialized form's schema id; Minor rises when an optional field is added (compiler-ir.md 1.5).
 const (
 	Schema = "flint.fir/1"
-	Minor  = 0
+	Minor  = 1 // 1: the stage-L declaration and printing fields (B8)
 )
 
 // Stages of the IR.
@@ -124,6 +124,20 @@ type Node struct {
 	Form string `json:"form,omitempty"`
 	Why  string `json:"why,omitempty"`
 	Rule string `json:"rule,omitempty"`
+
+	// Stage L: what the D printer reads (Minor 1, B8; compiler-ir.md 1.6 "Stage L as printed").
+	Element     string   `json:"element,omitempty"`     // the element ID: the mapping row, region and pending key
+	DName       string   `json:"dName,omitempty"`       // the D name (R19), or the D member a reference names
+	DType       string   `json:"dType,omitempty"`       // the D type spelling: a field's, a parameter's, a result
+	DKind       string   `json:"dKind,omitempty"`       // a Type's D aggregate: class, interface, struct, enum
+	DMods       []string `json:"dMods,omitempty"`       // the D words before a declaration, in order
+	Attrs       []string `json:"attrs,omitempty"`       // the D attributes after a function's parameters
+	Bases       []string `json:"bases,omitempty"`       // a Type's D base list
+	Mixins      []string `json:"mixins,omitempty"`      // a Type's mixed-in templates, in order
+	Doc         string   `json:"doc,omitempty"`         // the D documentation text, before wrapping
+	Imports     []string `json:"imports,omitempty"`     // a Type's NAME=D symbol imports, sorted by name
+	Origin      string   `json:"origin,omitempty"`      // a Method's origin: implicit (D supplies it; nothing printed)
+	Annotations []*Node  `json:"annotations,omitempty"` // UDAs and annotations, in source order
 }
 
 // Unit is one top-level Java type with everything nested in it: <unit>.json.
@@ -134,6 +148,13 @@ type Unit struct {
 	Package string  `json:"package,omitempty"`
 	Module  string  `json:"module,omitempty"`
 	Decls   []*Node `json:"decls"`
+
+	// Stage L: the D module the unit prints into and its header (Minor 1, B8).
+	DModule     string `json:"dModule,omitempty"`     // the D module
+	Upstream    string `json:"upstream,omitempty"`    // project@tag, as the region marker writes it
+	Licence     string `json:"licence,omitempty"`     // the Java file's leading licence comments, verbatim
+	LicenceLine string `json:"licenceLine,omitempty"` // the upstream's licence line ("SPDX-License-Identifier: ...")
+	Leaf        bool   `json:"leaf,omitempty"`        // a JDK leaf module: one Java type (jdk-port.md rule 1)
 }
 
 // PassStamp names a pass that ran, with its version.

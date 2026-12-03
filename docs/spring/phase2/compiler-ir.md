@@ -371,6 +371,84 @@ There are two seed cases:
   enum switches, and float, double, char and non-ASCII constants. Its jtree was recorded with the Phase A plugin on
   Temurin 21.0.13.
 
+### 1.7 Stage L as printed, as built in B8 (`tools/porter/internal/porter/ir*.go`)
+
+B8 adds the printer, `Derived` and D facts read from stage L, and `settle`. Where it differs from 1.2, 2.1 and 7,
+this section is normative. Nothing in the existing pipeline calls it: `Porter.Emit` stays the only path, and no
+generated file changes.
+
+**Fields (`flint.fir/1` minor 1).** Stage L gives the printer every D word; the printer decides nothing.
+- **Declarations:** `element` (the row, region and pending key), `dName`, `dType`, `dKind` (a Type's class,
+  interface, struct, union or enum), `dMods` (the D words before a declaration, in order: `deprecated(...)`,
+  visibility, `static`, `override`, `abstract`, `final`, `enum`), `attrs` (after a function's parameters), `bases`,
+  `mixins`, `doc` (D documentation text, before wrapping), `imports` (a Type's `NAME=D symbol`, sorted) and
+  `annotations` (`Annotation` nodes; one with a `dName` prints as a UDA, one without has no run-time effect).
+- **`origin: implicit`** on a constructor: D supplies it (a row, no text).
+- **Bodies:** a `Block` (translated statements, under `// port:translated <element>: <rules>`, the rules being the
+  union of the body's nodes' rules, I6); a `HandBlock` of `kind: body` (a `port:body` region; an unwritten one holds
+  the placeholder statement); or an expression (`=> x`, R24's accessors). A member's `HandBlock` without a kind is a
+  `port:hand` block.
+- **References:** `dName` on `GetField`, `GetStatic` and `Call`, `callee` on `GetStatic`, `Call` and `Access` (a D
+  spelling that isn't the Java name), `dType` on `Var`, `Hoist`, `New`, `NewArray`, `Cast`, `Conv`, `InstanceOf`,
+  `ClassLit` and `DynCast`, and `init` on `Param` (a default argument).
+- **A new kind, `DSym`** (`callee`): a D symbol by name, such as an enum member, a D type's static, or `__FILE__`.
+- **Units:** `dModule`, `upstream` (`project@tag`), `licence` (the Java file's leading comments), `licenceLine` and
+  `leaf` (a JDK leaf module). In stage L a unit's `Type` may be followed by module-level `Method`s (R28's
+  forwarders).
+- **I7** is checked: after lowering, a `Refused` node sits only in a Type's `members`, with its `element` (a pending
+  member or nested type).
+
+**The printer** (`Printer`, `irprint.go`) prints a D module per `dModule` (units in type-id order), with
+`ModuleHeader`'s licence header, the selective imports the code names, `@safe:` and one `port:generated` region per
+type. A type's text is `LayOut` of its documentation, head and blocks:
+- mixins;
+- each run of fields (or enum members) as one block;
+- each other member;
+- R3's `mixin template Defaults` (an interface's `default` methods);
+- the `// port:pending` lines, sorted by element.
+
+Then come its module-level functions. Statements and expressions print as the body translator spells them: an
+operand is parenthesized unless it is an atom. Literals print from javac's constant (`c`) through the body
+translator's spellers (`body.Spell*`), the one literal printer of finding 8.3. A UDA goes on its own line, a label on
+its statement's line, and a blank line follows a local class, as the pinned dfmt lays them out. A form with no D
+spelling is an error: `Yield`, `SwitchExpr`, J-only forms, an instance `Init`, and a `Refused` in a body.
+
+**`Derived` from the IR** (`DerivedFromIR`): the printed text, a row per declaration with an `element` (adapted when
+its `rules` are set), the pending members, the unwritten bodies, the imports and the type parameters.
+
+**D facts from the IR** (`IRFacts`, `irderive.go`): what `describe!(T)` reports of a generated type, read off its
+declarations:
+- its constructors' parameters, spelled as a description spells them (`size_t` as `ulong`, a `__LINE__` default as
+  `cast(ulong)__LINE__`);
+- its non-private function names (with the members `mixin JavaObject` and `mixin I.Defaults` add, overload aliases,
+  and the names a `port:hand` block declares);
+- whether it declares `mixin template Defaults`;
+- its functions' signatures;
+- its base class.
+
+`AssembleFacts` turns them into the `Facts` a derivation reads, as `Porter.baseFacts` does from descriptions, and
+`DFactsFromDescription` reads a real description into the same form. A test compiles the printed goldens and compares
+the two. The one difference found is that `describe!(T)` drops a protected constructor, because it reads
+constructors through `getOverloads(T, "__ctor")` from its probe module. The IR keeps it, so a subclass's
+`super(...)` to it is no longer refused.
+
+**`settle`** (`Settle`, `irsettle.go`) runs lowering rounds over the batch. Each round reads the facts of the
+types the previous round generated from their stage-L declarations, and only hand-written D is described. It stops
+when a round repeats the previous one's types and bytes (canonical FIR), with `Porter.Emit`'s rule for types that
+trade places: once a generated set repeats, the batch restarts from the union and only shrinks. The lowering is a
+parameter: B3–B7's passes, and until then the measurement bridge (`TrivialLower`).
+
+**Golden data:** `tools/porter/testdata/ir/print/<case>/`:
+- `case.json` (`flint.fir-print/1`, with the expected error of a negative case);
+- `fir/` (a stage-L corpus);
+- `d/<module path>.d.expected` (not `.d`, which the porter gate and the D tools read as source);
+- `derived.json` (`flint.fir-derived/1`);
+- `facts.json` (`flint.fir-facts/1`: each type's facts, and the assembled `Facts` of each type with bases).
+
+The cases are `decls`, `stmts`, `exprs`, `no-yield`, `no-switch-expr` and `refused-body`. Together they hold every
+kind stage L admits (`TestPrintGoldenCoverage`). Every printed module is the pinned dfmt's fixed point
+(`TestPrintGoldenDfmt`).
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order
