@@ -1339,15 +1339,6 @@ func Literals(ast *Node) map[string][]Value {
 	return out
 }
 
-// fileStreams are the java.io classes whose constructors open, create or truncate a file by name.
-var fileStreams = map[string]bool{"FileOutputStream": true, "FileWriter": true, "RandomAccessFile": true,
-	"FileInputStream": true, "FileReader": true, "PrintWriter": true, "PrintStream": true}
-
-// fileOperations are java.io.File's methods that change the file system.
-var fileOperations = map[string]bool{"createNewFile": true, "mkdir": true, "mkdirs": true, "delete": true,
-	"deleteOnExit": true, "renameTo": true, "createTempFile": true, "setLastModified": true, "setReadOnly": true,
-	"setWritable": true, "setReadable": true, "setExecutable": true}
-
 // Sandboxed is why a body's oracle runs in a fresh private directory per body ("" when it needn't): it constructs a
 // file stream or calls a File operation that changes the file system, so the names it samples ("abc", "a-b") are
 // files. Temurin records it in a fresh working directory of its own, and its replay enters
@@ -1361,10 +1352,10 @@ func Sandboxed(ast *Node) string {
 		switch {
 		case why != "":
 		case n.K == "object_creation_expression":
-			if t := n.Field("type"); t != nil && fileStreams[lastDotted(t.Text())] {
+			if t := n.Field("type"); t != nil && tables.FileStream(lastDotted(t.Text())) {
 				why = "it opens a file (new " + lastDotted(t.Text()) + ")"
 			}
-		case n.K == "method_invocation" && fileOperations[n.Field("name").Text()]:
+		case n.K == "method_invocation" && tables.FileOperation(n.Field("name").Text()):
 			why = "it changes the file system (" + n.Field("name").Text() + ")"
 		}
 		return why == ""
