@@ -898,6 +898,58 @@
       "args": "receiver: the ChildProcess for pid ($1); force ($3)",
       "throws": {},
       "note": "SIGTERM or SIGKILL through the pidfd, nothing once reaped (no pid reuse). Documentation row: ProcessImpl.destroy is a hand port."
+    },
+    "sun.nio.ch.EPoll#create()": {
+      "d": "flint.engine.reactor.poller.Poller.open",
+      "module": "flint.engine.reactor.poller",
+      "args": "none; the poller also opens its doorbell (eventfd, a pipe off Linux) for wakeup",
+      "throws": {
+        "failed": "IOException: the error message"
+      },
+      "note": "kqueue on macOS. Documentation row: the default selector is a hand port."
+    },
+    "sun.nio.ch.EPoll#ctl(int,int,int,int)": {
+      "d": "flint.engine.reactor.poller.Poller.watch",
+      "module": "flint.engine.reactor.poller",
+      "args": "fd; the key's token; previous and desired read/write interest (EPOLL_CTL_ADD, MOD, DEL follow from them)",
+      "throws": {
+        "failed": "IOException \"could not watch the channel\""
+      },
+      "note": "Called when interestOps changes, not at the next selection. Documentation row."
+    },
+    "sun.nio.ch.EPoll#wait(int,long,int,int)": {
+      "d": "flint.engine.reactor.poller.Poller.wait",
+      "module": "flint.engine.reactor.poller",
+      "args": "PollEvent buffer; timeout milliseconds (negative: none, 0: no wait)",
+      "throws": {
+        "failed": "IOException: the error message"
+      },
+      "note": "A wakeup is drained and not reported. Documentation row."
+    },
+    "sun.nio.ch.EPollSelectorImpl#wakeup()": {
+      "d": "flint.engine.reactor.poller.Poller.wakeup",
+      "module": "flint.engine.reactor.poller",
+      "args": "none",
+      "throws": {},
+      "note": "Rings the doorbell; also what an interrupt of the selecting thread runs. Documentation row."
+    },
+    "sun.nio.ch.IOUtil#makePipe(boolean)": {
+      "d": "flint.os.pipe.openPipePair",
+      "module": "flint.os.pipe",
+      "args": "out reader, out writer: close-on-exec, above the standard descriptors, blocking",
+      "throws": {
+        "failed": "IOException: errorText(error)"
+      },
+      "note": "Documentation row: the default Pipe is a hand port."
+    },
+    "sun.nio.ch.IOUtil#configureBlocking(FileDescriptor,boolean)": {
+      "d": "flint.os.pipe.setBlocking",
+      "module": "flint.os.pipe",
+      "args": "fd; blocking",
+      "throws": {
+        "failed": "IOException: errorText(error)"
+      },
+      "note": "Documentation row."
     }
   }
 }
