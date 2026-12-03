@@ -61,7 +61,10 @@ abstract class MacSpi
     {
         // port:body javax.crypto.MacSpi#engineUpdate(ByteBuffer)
         import flint.javax.crypto.cipherspi : CipherSpi;
+        import flint.java.internal.nullcheck : throwNullPointerException;
 
+        if (input is null) // R8: Java dereferences it first, so it throws NullPointerException
+            throwNullPointerException();
         if (!input.hasRemaining())
             return;
         if (input.hasArray())

@@ -115,7 +115,10 @@ abstract class SignatureSpi
     {
         // port:body java.security.SignatureSpi#engineUpdate(ByteBuffer)
         import flint.java.security.providerexception : ProviderException;
+        import flint.java.internal.nullcheck : throwNullPointerException;
 
+        if (input is null) // R8: Java dereferences it first, so it throws NullPointerException
+            throwNullPointerException();
         if (!input.hasRemaining())
             return;
         try
@@ -179,6 +182,15 @@ abstract class SignatureSpi
     protected bool engineVerify(byte[] sigBytes, int offset, int length)
     {
         // port:body java.security.SignatureSpi#engineVerify(byte[],int,int)
+        import flint.java.internal.arrays : checkIndex;
+
+        // Java allocates `new byte[length]`, then copies through System.arraycopy: a negative length throws
+        // NegativeArraySizeException and a bad offset or length ArrayIndexOutOfBoundsException (with Flint's index
+        // message, not HotSpot's arraycopy one); a null array is empty (R26).
+        checkSize(length);
+        const last = cast(long) offset + length;
+        if (offset < 0 || last > sigBytes.length)
+            checkIndex(offset < 0 ? offset : cast(int)(last < int.max ? last : int.max), sigBytes.length);
         return engineVerify(sigBytes[offset .. offset + length].dup);
         // port:end-body
     }
