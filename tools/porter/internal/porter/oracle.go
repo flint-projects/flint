@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -39,9 +40,10 @@ type oracleInfo struct {
 	observers []*classMember
 	hand      bool // a lane wrote it (a port:body region): never refused, reported
 	literals  map[string][]body.Value
-	extra     [][]body.Value // a lane's own inputs from the golden file
-	noOracle  string         // why a hand body can't be sampled
-	blocks    string         // why the oracle never calls it on Temurin (body.Blocking)
+	extra     [][]body.Value    // a lane's own inputs from the golden file
+	noOracle  string            // why a hand body can't be sampled
+	blocks    string            // why the oracle never calls it on Temurin (body.Blocking)
+	names     map[string]string // the D spelling of each reference parameter type (typed nulls in the replay)
 }
 
 // classMember is a constructor or a zero-argument observer of a type, as the oracle can call it.
@@ -55,12 +57,13 @@ type classMember struct {
 type classInfo struct {
 	abstract, noCtors bool
 	ctors, observers  []*classMember
+	names             map[string]string // the D spelling of the constructors' reference parameter types
 }
 
 // noteClass records a type's constructors and observers whose types the oracle can sample and compare.
 func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
 	info := &classInfo{abstract: has(ctx.decl.Modifiers, "abstract") || ctx.javaInterface,
-		noCtors: len(ctx.decl.Constructors) == 0}
+		noCtors: len(ctx.decl.Constructors) == 0, names: map[string]string{}}
 	typed := func(params []Param) ([]body.JType, bool) {
 		var out []body.JType
 		for _, p := range params {
@@ -72,6 +75,7 @@ func (b *BodyTranslator) noteClass(ctx *context, env *typeEnv) {
 				return nil, false
 			}
 			out = append(out, t)
+			referenceName(env, t, info.names, false)
 		}
 		return out, true
 	}
@@ -170,10 +174,141 @@ func (b *BodyTranslator) remember(ctx *context, s *sibling, res *body.Result, fi
 	info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
 		name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
 		receiver: res.Receiver, ctor: s.ctor, params: s.params, returns: s.returns, digest: body.SourceDigest(ast),
-		literals: body.Literals(ast), blocks: body.Blocking(ast)}
+		literals: body.Literals(ast), blocks: body.Blocking(ast), names: map[string]string{}}
+	info.names = paramNames(ctx, s)
 	b.mu.Lock()
 	b.info[s.element] = info
 	b.mu.Unlock()
+}
+
+// referenceName records how the type's module spells a reference type (a nested type through its outer one, a
+// hoisted one by its own name), for the replay's typed nulls and sampled objects. A Java Object is R23's Any, or D's
+// Object in R11's equals(Object).
+func referenceName(env *typeEnv, t body.JType, names map[string]string, equals bool) {
+	switch {
+	case t.Kind != body.Ref || t.IsAny() || t.Name == body.Unknown:
+		return
+	case t.Name == "java.lang.Object" && equals:
+		names[t.Name] = "Object"
+		return
+	case t.Name == "java.lang.Object":
+		names[t.Name] = "Any"
+		return
+	}
+	if d, err := env.D(t); err == nil {
+		names[t.Name] = d
+	}
+}
+
+// paramNames are the D spellings of a member's reference parameter types.
+func paramNames(ctx *context, s *sibling) map[string]string {
+	names := map[string]string{}
+	env := &typeEnv{u: ctx.u, ctx: ctx}
+	equals := s.method != nil && Signature(s.method) == "equals(Object)"
+	for _, t := range s.params {
+		referenceName(env, t, names, equals)
+	}
+	return names
+}
+
+// objectSamples gives each reference parameter type the oracle can build one non-null sample beside null: a public
+// constructor of the class whose parameters are all primitives or Strings, declared by its D port (a mapped row that
+// keeps Java's signature, or the batch's own), on a class D doesn't declare abstract. A Java Object parameter that is
+// R23's Any also gets a String. Types it can't build keep null alone (porter-plan gate (c); P3).
+func (p *Porter) objectSamples(info *oracleInfo, types []body.JType) {
+	for _, t := range types {
+		if t.Kind != body.Ref || info.names[t.Name] == "" {
+			continue
+		}
+		var sample body.Value
+		if info.names[t.Name] == "Any" {
+			sample = body.Samples(body.TString)[2]
+		} else if n, ok := p.buildable(t.Name); ok {
+			sample = n.Value()
+		} else {
+			continue
+		}
+		key := t.Name
+		have := false
+		for _, v := range info.literals[key] {
+			have = have || v == sample
+		}
+		if !have {
+			literals := map[string][]body.Value{}
+			for k, v := range info.literals {
+				literals[k] = v
+			}
+			literals[key] = append(append([]body.Value{}, literals[key]...), sample)
+			info.literals = literals
+		}
+	}
+}
+
+var abstractDeclRe = regexp.MustCompile(`(?m)^\s*(?:(?:public|private|package|protected|final|static|deprecated)\s+)*abstract\s+(?:(?:public|private|package|protected|final|static|deprecated)\s+)*class\s+(\w+)\b`)
+
+// buildable is the object sample of a class: its public constructor with the fewest parameters, all primitives or
+// Strings, that its D port declares.
+func (p *Porter) buildable(typeID string) (body.NewValue, bool) {
+	entry, ok := p.U.Types[typeID]
+	if !ok || entry.T.Kind != "class" || str(entry.T.Visibility) != "public" {
+		return body.NewValue{}, false
+	}
+	row := MappedRow(p.U, typeID)
+	b := p.U.Bodies
+	if row == nil || row.DName() == "" || b == nil || b.DeclaredKind == nil {
+		return body.NewValue{}, false
+	}
+	symbol := row.DName()
+	for _, module := range []string{headPart(symbol), symbol} {
+		for _, m := range abstractDeclRe.FindAllStringSubmatch(b.DeclaredKind(module), -1) {
+			if m[1] == lastPart(symbol) {
+				return body.NewValue{}, false
+			}
+		}
+	}
+	var best *body.NewValue
+	for _, m := range entry.T.Members {
+		if m.Kind != "constructor" || str(m.Visibility) != "public" || m.Signature == nil {
+			continue
+		}
+		ctorRow := p.U.Rows[typeID+"#"+*m.Signature]
+		if ctorRow == nil {
+			ctorRow = b.batchRow(typeID + "#" + *m.Signature)
+		}
+		if ctorRow == nil || (ctorRow.Status != "ported" && ctorRow.Status != "adapted") {
+			continue
+		}
+		keeps := true
+		for _, r := range ctorRow.Rules {
+			keeps = keeps && (r == "R1" || r == "R14" || r == "R19")
+		}
+		n := body.NewValue{Type: typeID}
+		for _, param := range m.Parameters {
+			fields := strings.Fields(param)
+			if len(fields) != 2 {
+				keeps = false
+				break
+			}
+			t := body.TString
+			if fields[0] != "String" {
+				if _, prim := body.PrimD[fields[0]]; !prim {
+					keeps = false
+					break
+				}
+				t = body.JType{Kind: body.Prim, Name: fields[0]}
+			}
+			samples := body.Samples(t)
+			n.Params = append(n.Params, t)
+			n.Args = append(n.Args, samples[min(1, len(samples)-1)])
+		}
+		if keeps && (best == nil || len(n.Params) < len(best.Params)) {
+			best = &n
+		}
+	}
+	if best == nil {
+		return body.NewValue{}, false
+	}
+	return *best, true
 }
 
 // replays is the unittest text Derive appends after a type: one block per generated body with a replay.
@@ -314,54 +449,36 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 		need = append(need, info)
 	}
 	if len(need) > 0 {
+		for _, info := range need {
+			types := append([]body.JType{}, info.params...)
+			if info.maker != nil {
+				types = append(types, info.maker.params...)
+			}
+			b.mu.Lock()
+			class := b.classes[info.typeID]
+			b.mu.Unlock()
+			if class != nil {
+				for k, v := range class.names {
+					if info.names[k] == "" {
+						info.names[k] = v
+					}
+				}
+			}
+			p.objectSamples(info, types)
+		}
 		goldens := p.recordGoldens(need, scratch, opts, log)
 		for _, info := range need {
 			g := goldens[info.element]
 			if g == nil {
 				continue // refused while recording
 			}
-			target := body.ReplayTarget{Call: info.dClass + "." + info.dMember}
-			switch {
-			case info.ctor:
-				target = body.ReplayTarget{New: info.dClass}
-				for _, o := range info.observers {
-					target.Observers = append(target.Observers, o.dName)
-					target.ObserverTypes = append(target.ObserverTypes, o.returns)
-				}
-			case info.maker != nil:
-				target = body.ReplayTarget{Call: info.dMember, New: info.dClass, CtorParams: info.maker.params}
-			case !info.static:
-				// a non-virtual call: LDC leaves an abstract class's vtable empty
-				target.Call = "self." + info.dClass + "." + info.dMember
-				target.Setup = "    auto storage = new void[__traits(classInstanceSize, " + info.dClass + ")];\n" +
-					"    storage[] = __traits(initSymbol, " + info.dClass + ")[];\n" +
-					"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
-			}
-			var imports [][2]string
-			exception := func(java string) (string, error) {
-				row := MappedRow(p.U, java)
-				if row == nil || row.DName() == "" {
-					return "", fmt.Errorf("the thrown %s is not mapped", java)
-				}
-				imports = append(imports, [2]string{lastPart(row.DName()), row.DName()})
-				return lastPart(row.DName()), nil
-			}
-			if _, npe := body.NullStrings(g.Cases, info.params, target.CtorParams); npe {
-				b.mu.Lock()
-				b.nullR26[info.element] = true
-				b.mu.Unlock()
-			}
-			text, err := body.DReplay(info.element, target, info.params, info.returns, g.Cases, exception)
+			r, err := p.replayOf(info, g)
 			if err != nil {
 				changed = b.fail(info.element, "no oracle: "+err.Error()) || changed
 				continue
 			}
-			if text, err = formatTop(p.U.Root, text); err != nil {
-				changed = b.fail(info.element, "no oracle: "+err.Error()) || changed
-				continue
-			}
 			b.mu.Lock()
-			b.replay[info.element] = &replayText{text: text, imports: imports}
+			b.replay[info.element] = r
 			b.mu.Unlock()
 			changed = true
 		}
@@ -436,6 +553,95 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 		}
 	}
 	return changed
+}
+
+// replayOf is a body's port:oracle unittest from its golden, laid out by dfmt: what --oracle writes beside the type
+// and what the gate regenerates (porter-plan gate (d)).
+func (p *Porter) replayOf(info *oracleInfo, g *body.Golden) (*replayText, error) {
+	b := p.U.Bodies
+	names := map[string]string{}
+	b.mu.Lock()
+	if class := b.classes[info.typeID]; class != nil {
+		for k, v := range class.names {
+			names[k] = v
+		}
+	}
+	b.mu.Unlock()
+	for k, v := range info.names {
+		names[k] = v
+	}
+	target := body.ReplayTarget{Call: info.dClass + "." + info.dMember}
+	switch {
+	case info.ctor:
+		target = body.ReplayTarget{New: info.dClass}
+		for _, o := range info.observers {
+			target.Observers = append(target.Observers, o.dName)
+			target.ObserverTypes = append(target.ObserverTypes, o.returns)
+		}
+	case info.maker != nil:
+		target = body.ReplayTarget{Call: info.dMember, New: info.dClass, CtorParams: info.maker.params}
+	case !info.static:
+		// a non-virtual call: LDC leaves an abstract class's vtable empty
+		target.Call = "self." + info.dClass + "." + info.dMember
+		target.Setup = "    auto storage = new void[__traits(classInstanceSize, " + info.dClass + ")];\n" +
+			"    storage[] = __traits(initSymbol, " + info.dClass + ")[];\n" +
+			"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
+	}
+	target.Names = names
+	var imports [][2]string
+	exception := func(java string) (string, error) {
+		row := MappedRow(p.U, java)
+		if row == nil || row.DName() == "" {
+			return "", fmt.Errorf("the thrown %s is not mapped", java)
+		}
+		imports = append(imports, [2]string{lastPart(row.DName()), row.DName()})
+		return lastPart(row.DName()), nil
+	}
+	if _, npe := body.NullStrings(g.Cases, info.params, target.CtorParams); npe {
+		b.mu.Lock()
+		b.nullR26[info.element] = true
+		b.mu.Unlock()
+	}
+	text, err := body.DReplay(info.element, target, info.params, info.returns, g.Cases, exception)
+	if err != nil {
+		return nil, err
+	}
+	if text, err = formatTop(p.U.Root, text); err != nil {
+		return nil, err
+	}
+	if long := body.LongLines(text); len(long) > 0 {
+		return nil, fmt.Errorf("dfmt leaves replay line %d over %d columns", long[0], body.LineLimit)
+	}
+	return &replayText{text: text, imports: imports}, nil
+}
+
+// ReplayGoldens writes the replays of the given bodies from their committed goldens, without recording or running
+// anything: the gate's regeneration of pipeline output. A body whose golden is missing or stale (another Java
+// digest, receiver constructor or observers) gets none, so its region no longer regenerates as committed.
+func (p *Porter) ReplayGoldens(result *EmitResult, elements []string) {
+	b := p.U.Bodies
+	for _, el := range elements {
+		b.mu.Lock()
+		info := b.info[el]
+		b.mu.Unlock()
+		if info == nil || b.plan(info, result.Derived[info.typeID]) != "" {
+			continue
+		}
+		g := readGolden(p.goldenPath(p.U.Root, info))
+		if g == nil {
+			continue
+		}
+		old := g.Bodies[el]
+		if old == nil || old.Source != info.digest || old.Ctor != info.makerElement() ||
+			strings.Join(old.Observers, ",") != strings.Join(info.observerNames(), ",") {
+			continue
+		}
+		if r, err := p.replayOf(info, old); err == nil {
+			b.mu.Lock()
+			b.replay[el] = r
+			b.mu.Unlock()
+		}
+	}
 }
 
 // recordGoldens loads each body's golden or records it on Temurin; a body whose recording fails is refused.
@@ -603,7 +809,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 	log func(string)) map[string]bool {
 	cases := map[string][]body.Case{}
 	bad := map[string]bool{}
-	seen := map[string]int{}
+	seen, skipped := map[string]int{}, map[string]int{}
 	scanner := bufio.NewScanner(stdout)
 	scanner.Buffer(make([]byte, 1<<20), 1<<24)
 	for scanner.Scan() {
@@ -622,6 +828,10 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			log("oracle: Temurin cannot call " + el + ": " + parts[3])
 			why[el] = "Temurin cannot call it: " + head(parts[3], 160)
 			bad[el] = true
+			continue
+		}
+		if parts[2] == "S" { // a sampled object could not be built on Temurin: the case is left out
+			skipped[el]++
 			continue
 		}
 		if parts[2] == "T" {
@@ -684,7 +894,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 		if n >= len(c.Inputs) || bad[c.Element] && why[c.Element] != "" {
 			done[c.Element] = true
 		}
-		if !bad[c.Element] && len(cases[c.Element]) == len(c.Inputs) {
+		if !bad[c.Element] && len(cases[c.Element])+skipped[c.Element] == len(c.Inputs) {
 			out[c.Element] = cases[c.Element]
 		} else if done[c.Element] && why[c.Element] == "" {
 			why[c.Element] = "Temurin gave a result the oracle can't compare"

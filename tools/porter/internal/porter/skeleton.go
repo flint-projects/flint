@@ -1009,7 +1009,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	if inner != "" {
 		body = head + "\n{\n" + inner + "\n}"
 	}
-	d.Text = WrapLongLines(joinLines(ddoc(decl.Javadoc, 0), []string{body}))
+	d.Text = LayOut(u.Root, joinLines(ddoc(decl.Javadoc, 0), []string{body}))
 	d.Text += accessText(ctx) // R28
 	if u.Bodies != nil {
 		d.Text += u.Bodies.replays(ctx)

@@ -15,6 +15,7 @@ type expr struct {
 	t     JType
 	atom  bool
 	konst *int64
+	lit   *string // a string literal's value (B19 folds concatenated literals)
 }
 
 func paren(e expr) string {
@@ -96,7 +97,8 @@ func (t *translator) expr(n *Node) expr {
 		if err != nil {
 			refuse("literal", "%v", err)
 		}
-		return expr{text: stringD(utf8Of(units)), t: TString, atom: true}
+		value := utf8Of(units)
+		return expr{text: stringD(value), t: TString, atom: true, lit: &value}
 	case "identifier":
 		return t.name(n.Text())
 	case "this":
@@ -455,6 +457,12 @@ func (t *translator) concat(l, r expr) expr {
 		if e.t.Kind != Str {
 			refuse("string conversion", "of %s", e.t)
 		}
+	}
+	if l.lit != nil && r.lit != nil {
+		// "a" + "b" is one constant in Java too (JLS 15.29): one literal, which dfmt can wrap where it can't always
+		// wrap `"a" ~ "b"`
+		value := *l.lit + *r.lit
+		return expr{text: stringD(value), t: TString, atom: true, lit: &value}
 	}
 	t.attrs.NoGC = false
 	return expr{text: paren(l) + " ~ " + paren(r), t: TString}

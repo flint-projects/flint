@@ -208,17 +208,29 @@ func TestSwitchFallThroughIsExplicit(t *testing.T) {
 	}
 }
 
-func TestStringsAreUTF8AndConcatenationAllocates(t *testing.T) {
+func TestStringsAreUTF8AndLiteralConcatenationFolds(t *testing.T) {
 	r, err := translate(t, "text", Member{Params: []Param{{Name: "b", D: "b", Type: TBoolean}}, Returns: TString,
 		Static: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(r.Lines, "\n"); got != "return b ? \"yes\\u00E9\" : (\"no\" ~ \"\\t\");" {
+	// "no" + "\t" is one Java constant: one D literal, which dfmt can wrap
+	if got := strings.Join(r.Lines, "\n"); got != "return b ? \"yes\\u00E9\" : \"no\\t\";" {
 		t.Fatalf("got %s", got)
 	}
-	if r.Attrs.NoGC || !r.Attrs.Pure || !r.Attrs.Nothrow {
+	if !r.Attrs.NoGC || !r.Attrs.Pure || !r.Attrs.Nothrow {
 		t.Fatalf("attrs %v", r.Attrs)
+	}
+	r, err = translate(t, "tagged", Member{Params: []Param{{Name: "s", D: "s", Type: TString}}, Returns: TString,
+		Static: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(r.Lines, "\n"); got != "return (s ~ \"-\") ~ \"x\";" {
+		t.Fatalf("got %s", got)
+	}
+	if r.Attrs.NoGC {
+		t.Fatalf("a concatenation with a variable allocates: attrs %v", r.Attrs)
 	}
 }
 
@@ -460,7 +472,7 @@ func TestOracleSkipsNullStringsAndRecordsR26Once(t *testing.T) {
 func TestBlockingCallsAreNeverMadeOnTemurin(t *testing.T) {
 	for _, b := range sample(t).Bodies {
 		why := Blocking(b.AST)
-		if (b.Name == "parkIt" || b.Name == "parkU") != (why != "") {
+		if (b.Name == "parkIt" || b.Name == "parkU" || b.Name == "awaitHere") != (why != "") {
 			t.Errorf("%s: %q", b.Name, why)
 		}
 		if b.Name == "parkIt" && !strings.Contains(why, "LockSupport.park") {
@@ -485,7 +497,27 @@ func TestOracleNullReferencesAreTyped(t *testing.T) {
 	if got, _ := DValue("null", provider); got != "cast(Provider) null" {
 		t.Error(got)
 	}
-	if got, _ := DValue("null", JType{Kind: Ref, Name: AnyName}); got != "null" {
+	// R23: an Object parameter is Any, whose null is Any.init (a bare null does not convert to the struct)
+	if got, _ := DValue("null", JType{Kind: Ref, Name: AnyName}); got != "Any.init" {
 		t.Error(got)
+	}
+	object := JType{Kind: Ref, Name: "java.lang.Object"}
+	service := JType{Kind: Ref, Name: "java.security.Provider.Service"}
+	names := map[string]string{"java.lang.Object": "Any", service.Name: "ProviderService",
+		"java.security.spec.ECGenParameterSpec": "ECGenParameterSpec"}
+	sample := NewValue{Type: "java.security.spec.ECGenParameterSpec", Params: []JType{TString, TInt},
+		Args: []Value{"s:61 62", "-1"}}.Value()
+	got, err := dArgs([]Value{"null", "null", "s:61", sample}, []JType{object, service, object,
+		{Kind: Ref, Name: "java.security.spec.AlgorithmParameterSpec"}}, names)
+	want := []string{"Any.init", "cast(ProviderService) null", `Any.of("a")`, `new ECGenParameterSpec("ab", (-1))`}
+	if err != nil || strings.Join(got, "; ") != strings.Join(want, "; ") {
+		t.Error(got, err)
+	}
+	if n, ok := ParseNew(sample); !ok || n.Type != "java.security.spec.ECGenParameterSpec" || len(n.Args) != 2 {
+		t.Error(n, ok)
+	}
+	if java := JavaValue(sample, JType{Kind: Ref}); java != `built(() -> load("java.security.spec.ECGenParameterSpec")`+
+		`.getConstructor(String.class, int.class).newInstance("\u0061\u0062", -1))` {
+		t.Error(java)
 	}
 }

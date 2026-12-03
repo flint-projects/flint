@@ -804,7 +804,7 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 			}
 			if err == nil {
 				var lines []string
-				if lines, err = formatBody(ctx.u.Root, res.Lines); err == nil {
+				if lines, err = formatFitted(ctx.u.Root, res.Lines); err == nil {
 					res.Lines = lines
 				}
 			}
@@ -1069,6 +1069,29 @@ func formatBody(root string, lines []string) ([]string, error) {
 	return formatted, nil
 }
 
+// formatFitted is formatBody for a translated body whose lines must stay within D-Scanner's 120 columns: where dfmt
+// leaves a line over the limit, the body's long string literals are split with `~` (a form dfmt wraps) and it is
+// laid out again; a body that still has a long line is refused.
+func formatFitted(root string, lines []string) ([]string, error) {
+	out, err := formatBody(root, lines)
+	if err != nil || !tooLong(out) {
+		return out, err
+	}
+	split := make([]string, len(lines))
+	for i, l := range lines {
+		split[i] = body.SplitLongStrings(l, 60)
+	}
+	if out, err = formatBody(root, split); err != nil || !tooLong(out) {
+		return out, err
+	}
+	return nil, body.Refuse("line layout", "dfmt leaves a line over %d columns", body.LineLimit)
+}
+
+// tooLong reports whether a body laid out at a top-level class method's depth has a code line over the limit.
+func tooLong(lines []string) bool {
+	return len(body.LongLines(Indented("        "+strings.Join(lines, "\n"), "        "))) > 0
+}
+
 // formatTop lays a top-level declaration (a replay unittest) out as dfmt does.
 func formatTop(root, text string) (string, error) {
 	const head = "module flint_porter_format;\n\n"
@@ -1315,7 +1338,8 @@ func (b *BodyTranslator) rememberHand(ctx *context, hand []*sibling) {
 		info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
 			name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
 			receiver: readsReceiver(ctx, ast), ctor: s.ctor, params: s.params, returns: s.returns,
-			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast), blocks: body.Blocking(ast)}
+			digest: body.SourceDigest(ast), hand: true, literals: body.Literals(ast), blocks: body.Blocking(ast),
+			names: paramNames(ctx, s)}
 		b.mu.Lock()
 		b.info[s.element] = info
 		b.hand[s.element] = info

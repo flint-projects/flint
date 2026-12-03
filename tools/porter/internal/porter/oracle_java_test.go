@@ -60,3 +60,31 @@ func TestABodyWithoutAnOracleLandsAndIsReported(t *testing.T) {
 		t.Error(v)
 	}
 }
+
+// TestNestedParameterTypesLoadByBinaryName runs a body whose parameter is a nested class on the pinned Temurin: the
+// driver loads java.util.Locale.Category as java.util.Locale$Category instead of failing with ClassNotFoundException
+// (the Provider.Service parameter of Signature.isSpi).
+func TestNestedParameterTypesLoadByBinaryName(t *testing.T) {
+	cache := os.Getenv("FLINT_API_CACHE")
+	if cache == "" {
+		home, _ := os.UserHomeDir()
+		cache = filepath.Join(home, ".flint", "cache", "api")
+	}
+	if _, err := os.Stat(filepath.Join(cache, OracleJava, "bin", "java")); err != nil {
+		t.Skip("no pinned Temurin under " + cache)
+	}
+	p := &Porter{U: &Universe{Cache: cache, Types: map[string]*TypeEntry{}}}
+	category := body.JType{Kind: body.Ref, Name: "java.util.Locale.Category"}
+	getDefault := &oracleInfo{element: "java.util.Locale#getDefault(Locale.Category)", typeID: "java.util.Locale",
+		name: "getDefault", static: true, params: []body.JType{category},
+		returns: body.JType{Kind: body.Ref, Name: "java.util.Locale"}}
+	out, why := p.runJava([]*oracleInfo{getDefault}, t.TempDir(), func(string) {})
+	if cases := out[getDefault.element]; len(cases) != 1 || cases[0].Throws != "java.lang.NullPointerException" {
+		t.Fatal("Locale.getDefault(null) does not throw NullPointerException on Temurin:", cases, why)
+	}
+	entry := body.JType{Kind: body.Ref, Name: "java.util.Map.Entry"}
+	if !strings.Contains(body.JavaDriver([]body.OracleBody{{Element: "e", Type: "p.C", Name: "f",
+		Params: []body.JType{entry}, Returns: body.TVoid}}), `load("java.util.Map.Entry")`) {
+		t.Error("a reference parameter's class is not loaded through load()")
+	}
+}
