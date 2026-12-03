@@ -377,3 +377,32 @@ func TestEqualsBindsThePatternAndReadsTheOtherField(t *testing.T) {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
 }
+
+func TestOracleSamplesTheBodysLiteralsAndLaneInputs(t *testing.T) {
+	var ast *Node
+	for _, b := range sample(t).Bodies {
+		if b.Name == "sw" {
+			ast = b.AST
+		}
+	}
+	lits := Literals(ast)
+	if strings.Join(lits["int"], ",") != "-1,0,1,2,9,10,11,3,19,20,21,4,5,6" {
+		t.Fatalf("int literals: %v", lits["int"])
+	}
+	in := Inputs("p.Sample#sw(int)", []JType{TInt}, lits)
+	found := false
+	for _, c := range in {
+		found = found || c[0] == "21"
+	}
+	if !found {
+		t.Fatal("a body literal is not sampled")
+	}
+	g := &Golden{Extra: [][]Value{{"1024", "160"}}, Cases: []Case{{Ctor: []Value{"1024"}, Args: []Value{"160"}}}}
+	if !g.HasExtra() {
+		t.Fatal("an extra input with its case is missing")
+	}
+	g.Extra = append(g.Extra, []Value{"2048", "224"})
+	if g.HasExtra() {
+		t.Fatal("an unrecorded extra input passes")
+	}
+}

@@ -179,3 +179,11 @@ The order changed on 2026-11-27 18:45Z: skeleton mode moves ahead of M3, because
          - `--body-yield` gives 159 of 2,292 bodies, over 767 deferred types; 519 of the refused bodies need only callees.
          - The whole-JDK emit with `--oracle` gives 286 skeletons in 316 modules, 0 compile errors, and 20 bodies translated and verified on DMD and LDC (B11 11, B1 8, B2 8, B3 5, B12 3, B5 2, B7 2). It adds `SSLEngine`'s goldens.
        - The unlock ranking is long-tailed: no single callee unlocks more than 4 bodies on its own (6 in combination); the top 40 unlock 93 bodies, and all 193 ranked callees together unlock 247.
+   - **M5, fourth part: the JDK lane procedure (W5 round 4, 2026-12-03).** Mechanical translation is near its ceiling, so lanes write the remaining bodies, a whole type at a time, in the order `--body-yield --unlock`'s `"types"` ranking gives (on fp/main its top type, `DecimalFormatSymbols`, unlocks 22 generated bodies; 165 types unlock 389). The oracle verifies every hand-written body as it does translated ones: `--oracle` and `--pipeline --oracle` record goldens for `port:body` regions a lane filled, with the same sampling and golden layout keyed by the Java body's digest, write their replays, and run them on DMD and LDC. A disagreement fails the run, and no rows are written. Sampling now includes the body's own literals (oracle schema `flint.port-oracle/2`), and a golden's `"extra"` lists the inputs a lane adds. The commands are in tools/port-spring/README.md, "The JDK lane procedure":
+     1. `--body-yield --unlock` to choose the types;
+     2. `--emit <package> --translate-bodies --in-place` for a draft;
+     3. write the `port:body` regions;
+     4. optionally add `"extra"` inputs;
+     5. `--pipeline --emit <package> --oracle --commit "<message>"`.
+
+     The skeleton porter also gives Java `float`, `double` and `char` fields their Java default of 0, where D's `.init` is NaN or 0xFFFF.

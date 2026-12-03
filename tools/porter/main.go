@@ -9,6 +9,10 @@
 //	flint-porter --helper H --cache C --emit PKG_OR_TYPE... (--output DIR | --in-place) [--strip-pending]
 //	flint-porter --helper H --cache C --new-packages JAVA_PACKAGE_PREFIX|all... [--dry-run]
 //	flint-porter --sync-packages DUB_PACKAGE... [--audit DEFINITION_OF_DONE_REPORT]
+//	flint-porter --helper H --cache C --emit PKG... (--output DIR | --in-place) [--strip-pending]
+//	             [--translate-bodies | --oracle]
+//	flint-porter --helper H --cache C --pipeline --emit PKG... [--oracle] [--jobs N] [--commit MESSAGE]
+//	flint-porter --helper H --cache C --body-yield [--unlock] [--project P] [--json F]
 //
 // The repository is the checkout that holds the binary (.flint/bin/flint-porter), or FLINT_ROOT when set.
 package main

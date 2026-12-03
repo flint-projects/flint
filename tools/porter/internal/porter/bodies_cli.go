@@ -303,5 +303,17 @@ func (b *BodyTranslator) Report(files Files) *py.Dict {
 		}
 	}
 	b.outcomeMu.Unlock()
-	return py.NewDict().Set("bodies", count).Set("oracleVerified", passed).Set("refusedForms", forms.MostCommon(30)).Set("rules", rules.MostCommon(40)).Set("compileRefused", refused)
+	hand := py.NewDict()
+	b.mu.Lock()
+	handKeys := make([]string, 0, len(b.HandReport))
+	for k := range b.HandReport {
+		handKeys = append(handKeys, k)
+	}
+	sort.Strings(handKeys)
+	for _, k := range handKeys {
+		hand.Set(k, b.HandReport[k])
+	}
+	b.mu.Unlock()
+	return py.NewDict().Set("bodies", count).Set("oracleVerified", passed).Set("refusedForms", forms.MostCommon(30)).
+		Set("handWritten", hand).Set("rules", rules.MostCommon(40)).Set("compileRefused", refused)
 }

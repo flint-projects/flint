@@ -37,6 +37,10 @@ type oracleInfo struct {
 	// set per oracle round: the constructor that makes a receiver, or a constructor body's observers
 	maker     *classMember
 	observers []*classMember
+	hand      bool // a lane wrote it (a port:body region): never refused, reported
+	literals  map[string][]body.Value
+	extra     [][]body.Value // a lane's own inputs from the golden file
+	noOracle  string         // why a hand body can't be sampled
 }
 
 // classMember is a constructor or a zero-argument observer of a type, as the oracle can call it.
@@ -164,7 +168,8 @@ func (b *BodyTranslator) remember(ctx *context, s *sibling, res *body.Result, fi
 	ast := file.Find(s.line(), s.name())
 	info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
 		name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
-		receiver: res.Receiver, ctor: s.ctor, params: s.params, returns: s.returns, digest: body.SourceDigest(ast)}
+		receiver: res.Receiver, ctor: s.ctor, params: s.params, returns: s.returns, digest: body.SourceDigest(ast),
+		literals: body.Literals(ast)}
 	b.mu.Lock()
 	b.info[s.element] = info
 	b.mu.Unlock()
@@ -175,6 +180,11 @@ func (b *BodyTranslator) replays(ctx *context) string {
 	var elements []string
 	for el := range ctx.generated {
 		elements = append(elements, el)
+	}
+	for el := range ctx.filled { // the batch's filled bodies: only this type's
+		if strings.HasPrefix(el, ctx.typeID+"#") {
+			elements = append(elements, el)
+		}
 	}
 	sort.Strings(elements)
 	var out strings.Builder
@@ -261,6 +271,14 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 			modules[item.Module] = item.Place
 		}
 	}
+	// bodies lanes wrote by hand in the emitted types: replayed like translated ones, but reported, never refused
+	b.mu.Lock()
+	for el, info := range b.hand {
+		if d := result.Derived[info.typeID]; d != nil && !b.handDone[el] {
+			present[el] = true
+		}
+	}
+	b.mu.Unlock()
 	var elements []string
 	for el := range present {
 		elements = append(elements, el)
@@ -276,13 +294,15 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 			continue
 		}
 		if info == nil {
-			b.Refuse(el, "no oracle: the body was not recorded")
-			changed = true
+			changed = b.fail(el, "no oracle: the body was not recorded") || changed
+			continue
+		}
+		if info.noOracle != "" {
+			changed = b.fail(el, "no oracle: "+info.noOracle) || changed
 			continue
 		}
 		if why := b.plan(info, result.Derived[info.typeID]); why != "" {
-			b.Refuse(el, "no oracle: "+why)
-			changed = true
+			changed = b.fail(el, "no oracle: "+why) || changed
 			continue
 		}
 		need = append(need, info)
@@ -322,13 +342,11 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 			}
 			text, err := body.DReplay(info.element, target, info.params, info.returns, g.Cases, exception)
 			if err != nil {
-				b.Refuse(info.element, "no oracle: "+err.Error())
-				changed = true
+				changed = b.fail(info.element, "no oracle: "+err.Error()) || changed
 				continue
 			}
 			if text, err = formatTop(p.U.Root, text); err != nil {
-				b.Refuse(info.element, "no oracle: "+err.Error())
-				changed = true
+				changed = b.fail(info.element, "no oracle: "+err.Error()) || changed
 				continue
 			}
 			b.mu.Lock()
@@ -395,8 +413,14 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 		}
 		b.mu.Unlock()
 		if failure != "" {
-			b.Refuse(el, "oracle: "+failure)
-			changed = true
+			changed = b.fail(el, "oracle: "+failure) || changed
+		} else {
+			b.mu.Lock()
+			if b.hand[el] != nil {
+				b.handDone[el] = true
+				b.HandReport[el] = "verified"
+			}
+			b.mu.Unlock()
 		}
 	}
 	return changed
@@ -423,8 +447,12 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 			}
 			files[path] = g
 		}
-		if old := g.Bodies[info.element]; old != nil && old.Source == info.digest && old.Ctor == info.makerElement() &&
-			strings.Join(old.Observers, ",") == strings.Join(info.observerNames(), ",") {
+		old := g.Bodies[info.element]
+		if old != nil {
+			info.extra = old.Extra // a lane's own inputs (the golden's "extra") are recorded with the sampled ones
+		}
+		if old != nil && old.Source == info.digest && old.Ctor == info.makerElement() &&
+			strings.Join(old.Observers, ",") == strings.Join(info.observerNames(), ",") && old.HasExtra() {
 			out[info.element] = old
 			continue
 		}
@@ -435,11 +463,11 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 		for _, info := range record {
 			cases, err := recorded[info.element], recorded[info.element] == nil
 			if err {
-				b.Refuse(info.element, "no oracle: Temurin did not run the body")
+				b.fail(info.element, "no oracle: Temurin did not run the body")
 				continue
 			}
 			g := &body.Golden{Source: info.digest, Ctor: info.makerElement(), Observers: info.observerNames(),
-				Cases: cases}
+				Extra: info.extra, Cases: cases}
 			files[p.goldenPath(opts.GoldenRoot, info)].Bodies[info.element] = g
 			out[info.element] = g
 		}
@@ -469,7 +497,8 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 	opens := map[string]bool{}
 	for _, info := range bodies {
 		call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
-			Params: info.params, Returns: info.returns, Inputs: body.Inputs(info.element, info.params)}
+			Params: info.params, Returns: info.returns,
+			Inputs: append(body.Inputs(info.element, info.params, info.literals), info.extra...)}
 		switch {
 		case info.ctor:
 			call.Name, call.Ctor, call.Observers = "<init>", info.params, info.observerNames()
@@ -481,7 +510,8 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			if call.Ctor == nil {
 				call.Ctor = []body.JType{}
 			}
-			call.Inputs = body.Inputs(info.element, append(append([]body.JType{}, info.maker.params...), info.params...))
+			call.Inputs = append(body.Inputs(info.element, append(append([]body.JType{}, info.maker.params...),
+				info.params...), info.literals), info.extra...)
 		}
 		calls = append(calls, call)
 		if entry, ok := p.U.Types[info.typeID]; ok && entry.T.Module != nil && entry.T.Package != nil {
@@ -710,4 +740,36 @@ func (b *BodyTranslator) invalidate(ctor string) {
 			delete(b.passed, el)
 		}
 	}
+}
+
+// fail refuses a translated body (true: the emit derives again) or reports a hand-written one (false: the lane's
+// body stays, and the emit fails at the end).
+func (b *BodyTranslator) fail(element, reason string) bool {
+	b.mu.Lock()
+	hand := b.hand[element] != nil
+	if hand {
+		b.handDone[element] = true
+		b.HandReport[element] = reason
+		delete(b.replay, element)
+	}
+	b.mu.Unlock()
+	if hand {
+		return false
+	}
+	b.Refuse(element, reason)
+	return true
+}
+
+// HandFailures are the hand-written bodies whose oracle failed (not those without one).
+func (b *BodyTranslator) HandFailures() []string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	var out []string
+	for el, r := range b.HandReport {
+		if strings.HasPrefix(r, "oracle:") {
+			out = append(out, el)
+		}
+	}
+	sort.Strings(out)
+	return out
 }

@@ -1,9 +1,9 @@
 {
-"schema":"flint.port-oracle/1",
+"schema":"flint.port-oracle/2",
 "java":"temurin-jdk-21.0.13+9",
 "type":"java.nio.file.attribute.PosixFilePermissions",
 "bodies":{
-"java.nio.file.attribute.PosixFilePermissions#isR(char)":{"source":"e04b607595f5caf893b63fb9fad469356e2939e6731549a9993fc1f1db814fa4","cases":[
+"java.nio.file.attribute.PosixFilePermissions#isR(char)":{"source":"1cdf4e25ca23f447195cfa02b8cf256c27ecd973fe3bf583a441c252132bb510","cases":[
 {"args":["97"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["122"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["65"],"throws":"java.lang.IllegalArgumentException"},
@@ -26,7 +26,7 @@
 {"args":["127"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["128"],"throws":"java.lang.IllegalArgumentException"}
 ]},
-"java.nio.file.attribute.PosixFilePermissions#isSet(char,char)":{"source":"335452eb671d130f15d920371358f99ae7c3ebb66cd291b9755ab8f6414d6d25","cases":[
+"java.nio.file.attribute.PosixFilePermissions#isSet(char,char)":{"source":"41d386a2c1937c933dca4b8f4bd04ee4ba4de0e446c718323574e67b387f80ed","cases":[
 {"args":["97","97"],"result":"true"},
 {"args":["122","122"],"result":"true"},
 {"args":["65","65"],"result":"true"},
@@ -76,7 +76,7 @@
 {"args":["0","57"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["65","95"],"throws":"java.lang.IllegalArgumentException"}
 ]},
-"java.nio.file.attribute.PosixFilePermissions#isW(char)":{"source":"4ac578a6f87974d6e45d8ebf1f0b515bf9190e546c66d4af249896c720a4520c","cases":[
+"java.nio.file.attribute.PosixFilePermissions#isW(char)":{"source":"fbec917b7b09c1f77a04ecada812009a5660a02c0fcb6cf22cb4f5809b535b1b","cases":[
 {"args":["97"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["122"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["65"],"throws":"java.lang.IllegalArgumentException"},
@@ -99,7 +99,7 @@
 {"args":["127"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["128"],"throws":"java.lang.IllegalArgumentException"}
 ]},
-"java.nio.file.attribute.PosixFilePermissions#isX(char)":{"source":"6740a0700619595215594b466754163aa6c8967bd82595f8a1f14156db08b957","cases":[
+"java.nio.file.attribute.PosixFilePermissions#isX(char)":{"source":"6cc548b1d68474c067d8dedae890073f3a324e34656736d670dca2fb7f3c7bfc","cases":[
 {"args":["97"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["122"],"throws":"java.lang.IllegalArgumentException"},
 {"args":["65"],"throws":"java.lang.IllegalArgumentException"},
