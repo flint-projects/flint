@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,095 | 1,338 | 169 | 1,963 | 12,025 |
+| framework | openjdk@21.0.13 | 3,119 | 1,348 | 178 | 1,963 | 11,991 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -2672,6 +2672,11 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.StringBuffer#append(String)` | `flint.java.lang.StringBuffer.append` | [R5](api-mapping.md#r5-optional-and-nullable-values) | A null D string is distinguished with `is null` and appends the literal null, as Java does. |
 | `java.lang.StringBuffer#append(char)` | `flint.java.lang.StringBuffer.append` | [R14](api-mapping.md#r14-strings-and-text) | A wchar is one UTF-16 code unit, including a surrogate half (R14). |
 | `java.lang.StringBuffer#toString()` | `flint.java.lang.StringBuffer.toString` | [R14](api-mapping.md#r14-strings-and-text) | A UTF-16 snapshot encoded as D UTF-8; a lone surrogate becomes U+FFFD (R14). |
+| `java.lang.Thread` | `flint.java.lang.thread.Thread` | [R1](api-mapping.md#r1-packages-and-names) | A logical thread is a reactor task fiber (with flint:java-fiber's identity provider) or a native thread. No ThreadGroup, priority, daemon flag, context class loader or stack inspection; Java's virtual threads correspond to task fibers. |
+| `java.lang.Thread#currentThread()` | `flint.java.lang.thread.Thread.currentThread` | [R1](api-mapping.md#r1-packages-and-names) | The calling task fiber's or native thread's one Thread object, created on first use. |
+| `java.lang.Thread#getState()` | `flint.java.lang.thread.Thread.getState` | [R8](api-mapping.md#r8-exceptions) | Reports NEW, RUNNABLE or TERMINATED; the blocked and waiting states are declared but not observed. |
+| `java.lang.Thread#setName(String)` | `flint.java.lang.thread.Thread.setName` | [R8](api-mapping.md#r8-exceptions) | Not synchronized: a D string store is atomic and Java orders nothing else with it. |
+| `java.lang.Thread#start()` | `flint.java.lang.thread.Thread.start` | [R8](api-mapping.md#r8-exceptions) | Runs run() on a new OS thread, as a platform thread does; a second start throws IllegalStateException. |
 | `java.lang.ThreadLocal` | `flint.java.lang.ThreadLocal` | [D-JDK-6](api-mapping.md#deviations) | Bindings hold keys strongly until remove() or the owning thread or fiber ends. Java holds keys weakly, so an unreachable ThreadLocal need not keep its value alive. |
 | `java.lang.ThreadLocal#withInitial(Supplier)` | `flint.java.lang.ThreadLocal.withInitial` | [R8](api-mapping.md#r8-exceptions), [R9](api-mapping.md#r9-functional-interfaces), [D-7](api-mapping.md#deviations), [D-JDK-6](api-mapping.md#deviations) | Accepts covariant reference suppliers and a concrete D delegate. Bare null selects the Java Supplier overload. All null forms throw the canonical NullPointerException during factory invocation. |
 | `java.lang.Throwable` | `flint.java.lang.throwable.Throwable` | [R8](api-mapping.md#r8-exceptions) | The native D Throwable is shared with D Exception and its subclasses. |
@@ -3661,6 +3666,12 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.concurrent.locks.Lock` | `flint.java.util.concurrent.locks.Lock` | [R1](api-mapping.md#r1-packages-and-names) | The canonical locks package re-exports this interface from the internal contracts leaf. |
 | `java.util.concurrent.locks.Lock#lockInterruptibly()` | `flint.java.util.concurrent.locks.Lock.lockInterruptibly` | [R8](api-mapping.md#r8-exceptions) |  |
 | `java.util.concurrent.locks.Lock#tryLock(long,TimeUnit)` | `flint.java.util.concurrent.locks.Lock.tryLock` | [R5](api-mapping.md#r5-optional-and-nullable-values), [R8](api-mapping.md#r8-exceptions) |  |
+| `java.util.concurrent.locks.LockSupport#getBlocker(Thread)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.getBlocker` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.concurrent.locks.LockSupport#park(Object)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.park` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.concurrent.locks.LockSupport#parkNanos(Object,long)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.parkNanos` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.concurrent.locks.LockSupport#parkUntil(Object,long)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.parkUntil` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.concurrent.locks.LockSupport#setBlocker(Thread,Object)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.setBlocker` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.concurrent.locks.LockSupport#setCurrentBlocker(Object)` | `flint.java.util.concurrent.locks.locksupport.LockSupport.setCurrentBlocker` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.concurrent.locks.ReadWriteLock` | `flint.java.util.concurrent.locks.ReadWriteLock` | [R1](api-mapping.md#r1-packages-and-names) | The canonical locks package re-exports this interface from the internal contracts leaf. |
 
 #### java.util.function
@@ -12001,7 +12012,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 449 | 0 |
-| java.lang | 1,463 | 0 |
+| java.lang | 1,438 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 29 | 0 |
 | java.math | 91 | 0 |
@@ -12029,7 +12040,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util | 1,635 | 0 |
 | java.util.concurrent | 1,137 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
-| java.util.concurrent.locks | 196 | 0 |
+| java.util.concurrent.locks | 187 | 0 |
 | java.util.function | 32 | 0 |
 | java.util.jar | 32 | 2 |
 | java.util.random | 67 | 0 |
