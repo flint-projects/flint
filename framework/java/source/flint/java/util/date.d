@@ -12,7 +12,8 @@ proleptic Gregorian calendar; Java switches to the Julian calendar before 1582-1
 +/
 module flint.java.util.date;
 
-import flint.java.lang : Comparable, JavaObject;
+import flint.java.lang.comparable : Comparable;
+import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
@@ -38,7 +39,8 @@ class Date : Comparable!Date
     /// The `Date` of `instant`. Throws `IllegalArgumentException` when it is too large for epoch milliseconds.
     static Date from(imported!"flint.java.time".Instant instant)
     {
-        import flint.java.lang : ArithmeticException, IllegalArgumentException;
+        import flint.java.lang.arithmeticexception : ArithmeticException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         enum millisPerSecond = 1_000;
         enum firstSecond = long.min / millisPerSecond - 1;

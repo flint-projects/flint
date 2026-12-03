@@ -4,8 +4,13 @@
 // Modified by the Flint authors.
 module flint.data.domain.range;
 
-import flint.java.lang : IllegalArgumentException, JavaObject, NullPointerException, valueOf;
-import flint.java.util : Comparator, Objects, Optional, compareNatural;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : valueOf;
+import flint.java.util.comparator : Comparator, compareNatural;
+import flint.java.util.objects : Objects;
+import flint.java.util.optional : Optional;
 import flint.java.util.function_ : Function;
 
 @safe:

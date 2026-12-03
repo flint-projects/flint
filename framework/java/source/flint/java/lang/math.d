@@ -138,7 +138,7 @@ private double floorOrCeil(double a, double negativeBoundary, double positiveBou
 
 private noreturn throwArithmetic()(string message) pure
 {
-    import flint.java.lang : ArithmeticException;
+    import flint.java.lang.arithmeticexception : ArithmeticException;
 
     throw new ArithmeticException(message);
 }
@@ -188,7 +188,7 @@ private long javaRemainder()(long x, long y) pure
 // Java's `min + " > " + max` for the integral clamp overloads.
 private noreturn throwClampRange()(long min, long max) pure
 {
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     char[43] text = void;
     size_t at = text.length;
@@ -216,7 +216,7 @@ private noreturn throwClampRange()(long min, long max) pure
 // Java's `IllegalArgumentException(message)` for the floating-point clamp overloads.
 private noreturn throwIllegalArgument()(string message) pure
 {
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(message);
 }

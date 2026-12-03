@@ -21,7 +21,7 @@ import flint.engine.aot.any : Any;
 import flint.jakarta.servlet : DispatcherType, Filter, FilterChain, FilterConfig, ServletContext,
     ServletException, ServletRequest, ServletResponse;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.web.context : ServletContextAware;
 
 @safe:

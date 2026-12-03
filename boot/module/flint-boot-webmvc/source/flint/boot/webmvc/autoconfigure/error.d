@@ -28,7 +28,7 @@ import flint.engine.aot.name : typeNameOf;
 import flint.http : HttpStatus, MediaType, ResponseEntity;
 import flint.jakarta.servlet : RequestDispatcher;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.util : LinkedHashMap;
+import flint.java.util.linkedhashmap : LinkedHashMap;
 import flint.stereotype : Controller;
 import flint.web : HttpMediaTypeNotAcceptableException;
 import flint.web.bind.annotation : ExceptionHandler, RequestMapping;
@@ -54,7 +54,7 @@ abstract class AbstractErrorController : ErrorController
     /// Over `errorAttributes` and `errorViewResolvers`.
     this(ErrorAttributes errorAttributes, ErrorViewResolver[] errorViewResolvers = null)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (errorAttributes is null)
             throw new IllegalArgumentException("'errorAttributes' must not be null");
@@ -144,7 +144,7 @@ class BasicErrorController : AbstractErrorController
     /// Over `errorAttributes`, `errorProperties` and `errorViewResolvers`.
     this(ErrorAttributes errorAttributes, ErrorProperties errorProperties, ErrorViewResolver[] resolvers = null)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         super(errorAttributes, resolvers);
         if (errorProperties is null)

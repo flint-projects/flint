@@ -7,7 +7,8 @@ offered: `parallel()` returns the same sequential stream.
 +/
 module flint.java.util.stream;
 
-import flint.java.lang : IllegalStateException, valueOf;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.string : valueOf;
 public import flint.java.util.stream.collector : Collector;
 import flint.java.util.function_ : BiConsumer, Consumer, DoubleConsumer, IntConsumer, IntFunction,
     LongConsumer, Supplier, ToIntFunction, ToLongFunction;
@@ -960,19 +961,19 @@ private final class StreamIterator(T) : Iterator!T
 
     void remove()
     {
-        import flint.java.lang : UnsupportedOperationException;
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
         throw new UnsupportedOperationException("remove");
     }
 }
 
-private import flint.java.lang : IllegalArgumentException;
+private import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 // Java's eager `Objects.requireNonNull` on a stage or terminal callback, before the source is taken (R8). One
 // out-of-line cold throw keeps each operation's common path small.
 pragma(inline, false) private noreturn throwNullPointerException(string message = null)
 {
-    import flint.java.lang : NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
 
     throw new NullPointerException(message);
 }

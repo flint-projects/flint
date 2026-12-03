@@ -22,7 +22,9 @@ import flint.aop.support.class_filters : ClassFilters, ClassPredicate, asClassFi
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, MethodDescriptor;
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
-import flint.java.lang : IllegalArgumentException, JavaObject, stringHashCode;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
 
 @safe:
 

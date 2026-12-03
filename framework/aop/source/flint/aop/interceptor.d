@@ -13,7 +13,8 @@ import flint.aopalliance.intercept : MethodInterceptor, MethodInvocation;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : MemberDescriptorRef;
 import flint.engine.aot.objects : objectToString;
-import flint.java.lang : ClassCastException, IllegalArgumentException, IllegalStateException;
+import flint.java.lang.classcastexception : ClassCastException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 
 @safe:
 

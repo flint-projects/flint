@@ -43,8 +43,9 @@ import flint.jdbc.core.simple : JdbcClient;
 import flint.jdbc.support : JdbcTransactionManager, SQLExceptionTranslator;
 import flint.boot.convert : ChronoUnit, DurationUnit;
 import core.time : Duration;
-import flint.java.util : Optional;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.util.optional : Optional;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 
 @safe:
 
@@ -406,7 +407,7 @@ string determineDriverClassName(DataSourceProperties properties)
 // Boot's findDriverClassName.
 package string findDriverClassName(DataSourceProperties properties)
 {
-    import flint.java.lang : IllegalStateException;
+    import flint.java.lang.runtimeexception : IllegalStateException;
 
     if (properties.getDriverClassName().length)
     {

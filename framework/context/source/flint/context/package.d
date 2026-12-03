@@ -36,8 +36,9 @@ import flint.beans.factory.config : ConfigurableListableBeanFactory;
 import flint.core.env : ConfigurableEnvironment, Environment, EnvironmentCapable;
 import flint.core.io : ResourceLoader;
 import flint.engine.aot.any : Any;
-import flint.java.lang : Runnable, RuntimeException;
-import flint.java.util : Locale;
+import flint.java.lang.runnable : Runnable;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.util.locale : Locale;
 
 @safe:
 
@@ -442,7 +443,7 @@ interface SmartLifecycle : Lifecycle, Phased
         }
 
         /// `stop()`, then `callback.run()`.
-        void stop(imported!"flint.java.lang".Runnable callback)
+        void stop(imported!"flint.java.lang.runnable".Runnable callback)
         {
             (cast(imported!"flint.context".Lifecycle) this).stop();
             callback.run();

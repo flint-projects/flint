@@ -18,7 +18,8 @@ $(UL
 module flint.java.sql;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : AutoCloseable, javaToString;
+import flint.java.lang.autocloseable : AutoCloseable;
+import flint.java.lang.runtimeexception : javaToString;
 import flint.java.util.properties : Properties;
 
 @safe:

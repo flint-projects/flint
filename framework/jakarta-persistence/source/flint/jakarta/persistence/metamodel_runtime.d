@@ -114,7 +114,7 @@ interface PluralAttribute(X, C, E) : Attribute!(X, C), Bindable!E
 /// Describes a collection-valued attribute.
 template CollectionAttribute(X, E)
 {
-    import flint.java.util : Collection;
+    import flint.java.util.collection : Collection;
 
     interface CollectionAttribute : PluralAttribute!(X, Collection!E, E)
     {
@@ -124,7 +124,7 @@ template CollectionAttribute(X, E)
 /// Describes a set-valued attribute.
 template SetAttribute(X, E)
 {
-    import flint.java.util : Set;
+    import flint.java.util.set : Set;
 
     interface SetAttribute : PluralAttribute!(X, Set!E, E)
     {
@@ -134,7 +134,7 @@ template SetAttribute(X, E)
 /// Describes a list-valued attribute.
 template ListAttribute(X, E)
 {
-    import flint.java.util : List;
+    import flint.java.util.list : List;
 
     interface ListAttribute : PluralAttribute!(X, List!E, E)
     {
@@ -144,7 +144,7 @@ template ListAttribute(X, E)
 /// Describes a map-valued attribute with keys K and values V.
 template MapAttribute(X, K, V)
 {
-    import flint.java.util : Map;
+    import flint.java.util.map : Map;
 
     interface MapAttribute : PluralAttribute!(X, Map!(K, V), V)
     {

@@ -30,7 +30,9 @@
 module flint.java.util.optional;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : NullPointerException, javaEquals, javaHashCode, valueOf;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.objectmethods : javaEquals, javaHashCode;
+import flint.java.lang.string : valueOf;
 import flint.java.util.stream : Stream;
 import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.objects : Objects;
@@ -212,4 +214,3 @@ struct Optional(T)
         return present_ ? "Optional[" ~ valueOf(value_) ~ "]" : "Optional.empty";
     }
 }
-

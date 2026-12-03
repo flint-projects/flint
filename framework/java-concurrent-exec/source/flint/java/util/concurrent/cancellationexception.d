@@ -2,7 +2,7 @@
 /// Java SE 21 CancellationException, implemented from the public contract.
 module flint.java.util.concurrent.cancellationexception;
 
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 
 @safe:
 

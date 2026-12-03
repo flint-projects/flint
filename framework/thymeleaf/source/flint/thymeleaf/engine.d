@@ -20,7 +20,8 @@
  */
 module flint.thymeleaf.engine;
 
-import flint.java.lang : IllegalArgumentException, NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

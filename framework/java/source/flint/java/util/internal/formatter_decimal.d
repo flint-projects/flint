@@ -111,7 +111,7 @@ private void decimalDigits(double magnitude, out string whole, out string fracti
 /// The shortest decimal digits and the point position after applying any exponent.
 private string decimalSignificand(double magnitude, out ptrdiff_t position)
 {
-    import flint.java.lang : doubleToString;
+    import flint.java.lang.string : doubleToString;
 
     const text = doubleToString(magnitude);
     size_t e;

@@ -30,7 +30,8 @@ D enum with Spring's constants in order, and its static `fromSuffix` is a free f
 module flint.util.unit;
 
 import flint.engine.aot.text : decimal;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, Long;
+import flint.java.lang.long_ : Long;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.lang.math : Math;
 import flint.util : StringUtils;
 

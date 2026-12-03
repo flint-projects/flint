@@ -332,7 +332,7 @@ class DelegatingFilterProxyRegistrationBean : AbstractFilterRegistrationBean, Ap
     /// For the filter bean `targetBeanName`; `servletRegistrationBeans` restrict it to those servlets.
     this(string targetBeanName, ServletRegistrationBean[] servletRegistrationBeans...)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (targetBeanName.length == 0)
             throw new IllegalArgumentException("'targetBeanName' must not be empty");
@@ -360,7 +360,7 @@ class DelegatingFilterProxyRegistrationBean : AbstractFilterRegistrationBean, Ap
     /// A proxy to the filter bean.
     override Filter getFilter()
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         if (applicationContext is null)
             throw new IllegalStateException("ApplicationContext has not been injected");

@@ -10,7 +10,8 @@ module flint.test.json;
 
 import flint.jackson.databind : JsonMapper;
 import flint.jackson.databind.node : JsonNode;
-import flint.java.lang : AssertionError, IllegalStateException;
+import flint.java.lang.error : AssertionError;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import std.typecons : Nullable;
 
 @safe:

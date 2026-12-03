@@ -21,9 +21,17 @@ module flint.micrometer.common;
 
 import flint.engine.aot.objects : objectToString, statelessInstance;
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : Comparable, IllegalArgumentException, Iterable, JavaObject,
-    NullPointerException, UnsupportedOperationException, javaEquals, javaHashCode, stringHashCode;
-import flint.java.util : Iterator, NoSuchElementException, stableSort;
+import flint.java.lang.comparable : Comparable;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.objectmethods : javaEquals, javaHashCode;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.comparator : stableSort;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.function_ : Function;
 import flint.java.util.stream : Stream;
 

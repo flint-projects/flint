@@ -35,9 +35,12 @@
 /// ported, so the leaf stays small and links only the whitespace predicate.
 module flint.java.util.scanner;
 
-import flint.java.lang : IllegalStateException, NullPointerException, UnsupportedOperationException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.lang.internal.characterwhitespace : isWhitespace;
-import flint.java.util : Iterator, NoSuchElementException;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 
 @safe:
 

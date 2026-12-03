@@ -22,7 +22,8 @@
  */
 module flint.thymeleaf.exceptions;
 
-import flint.java.lang : Integer, RuntimeException;
+import flint.java.lang.integer : Integer;
+import flint.java.lang.runtimeexception : RuntimeException;
 import std.typecons : Nullable;
 
 @safe:

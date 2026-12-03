@@ -30,7 +30,7 @@
 module flint.java.util.iterator;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.util.function_.consumer : Consumer;
 
 @safe:

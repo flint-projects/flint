@@ -42,7 +42,7 @@ import flint.core.convert : TypeDescriptor;
 import flint.core.env : EnumerablePropertySource, MutablePropertySources, StandardEnvironment;
 import flint.engine.aot.any : Any;
 import flint.boot.internal.core_env : CommandLineArgs, parseCommandLine;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.boot.internal.log : Log, LogSettings;
 import flint.boot.logging : LogLevel;
 
@@ -179,7 +179,7 @@ enum WebApplicationType
 
 // `@AliasFor(annotation = Configuration.class)`, as a constant (dfmt 0.15 cannot parse named UDA arguments).
 private enum aliasOfConfiguration = AliasFor("proxyBeanMethods",
-            imported!"flint.java.lang".ClassRef("flint.context.annotation.Configuration"));
+            imported!"flint.java.classref".ClassRef("flint.context.annotation.Configuration"));
 
 /// Marks the application's `@Configuration` class; `@FlintBootApplication` carries it, so the application class is
 /// a bean (its runners run, its `@Bean` methods register).

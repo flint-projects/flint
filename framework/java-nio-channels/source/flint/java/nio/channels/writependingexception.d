@@ -32,7 +32,7 @@
  */
 module flint.java.nio.channels.writependingexception;
 
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 
 @safe:
 

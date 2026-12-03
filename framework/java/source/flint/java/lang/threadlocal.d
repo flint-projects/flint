@@ -93,7 +93,7 @@ class ThreadLocal(T)
 
     private static auto requiredBindings()
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         auto bindings = currentBindings(true);
         if (bindings is null)
@@ -120,7 +120,7 @@ private final class SuppliedThreadLocal(T, S = T) : ThreadLocal!T
 private noreturn throwNullPointerException()
 {
     pragma(inline, false);
-    import flint.java.lang : NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
 
     throw new NullPointerException();
 }

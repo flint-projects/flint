@@ -117,7 +117,7 @@ interface Predicate(T)
     /// Java's `Predicate.not(target)`.
     static Predicate!T not(Predicate!T target)
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         if (target is null)
             throw new NullPointerException("target");
@@ -127,7 +127,7 @@ interface Predicate(T)
     /// The default `and`, `or` and `negate` implementations (R3): implementors mix this in.
     mixin template Defaults(Element = T)
     {
-        import flint.java.lang : NullPointerException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
 
         /// Both this and `other`, short-circuiting.
         override Predicate!Element and(Predicate!Element other) @safe

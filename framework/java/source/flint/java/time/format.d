@@ -16,7 +16,8 @@ produces.
 module flint.java.time.format;
 
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : ArithmeticException, IllegalArgumentException, IllegalStateException;
+import flint.java.lang.arithmeticexception : ArithmeticException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.time : DateTimeException, Duration, Instant, LocalDate, LocalDateTime, LocalTime,
     OffsetDateTime, ZoneId, ZoneOffset, ZonedDateTime, checkRange;
 import std.typecons : Nullable;

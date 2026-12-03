@@ -32,7 +32,7 @@
  */
 module flint.java.nio.channels.closedchannelexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

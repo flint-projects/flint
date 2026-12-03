@@ -34,7 +34,7 @@ empty `byte[]` where Java throws `NullPointerException`.
 module flint.java.net.datagrampacket;
 
 import flint.engine.aot.text : decimal;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.net.inetaddress : InetAddress;
 import flint.java.net.inetsocketaddress : InetSocketAddress;
 import flint.java.net.socketaddress : SocketAddress;

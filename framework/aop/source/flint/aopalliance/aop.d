@@ -7,7 +7,7 @@
  */
 module flint.aopalliance.aop;
 
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 

@@ -2,7 +2,7 @@
 /// Java SE 21 Future, implemented from the public contract.
 module flint.java.util.concurrent.future;
 
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.java.lang.runnable : Runnable;
 import flint.java.util.concurrent : TimeUnit;
 import flint.java.util.concurrent.executionexception : ExecutionException;
@@ -58,30 +58,31 @@ interface Future(V)
         typeof(this.get()) resultNow()
         {
             if (!isDone())
-                throw new imported!"flint.java.lang".IllegalStateException("Task has not completed");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task has not completed");
             if (isCancelled())
-                throw new imported!"flint.java.lang".IllegalStateException("Task was cancelled");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task was cancelled");
             try
                 return this.get();
             catch (imported!"flint.java.util.concurrent.executionexception".ExecutionException failure)
-                throw new imported!"flint.java.lang".IllegalStateException("Task completed with exception", failure);
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
+                        "Task completed with exception", failure);
             catch (imported!"flint.java.lang.interruptedexception".InterruptedException)
-                throw new imported!"flint.java.lang".IllegalStateException("Task was interrupted");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task was interrupted");
         }
 
         Throwable exceptionNow()
         {
             if (!isDone())
-                throw new imported!"flint.java.lang".IllegalStateException("Task has not completed");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task has not completed");
             if (isCancelled())
-                throw new imported!"flint.java.lang".IllegalStateException("Task was cancelled");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task was cancelled");
             try
                 this.get();
             catch (imported!"flint.java.util.concurrent.executionexception".ExecutionException failure)
                 return failure.getCause();
             catch (imported!"flint.java.lang.interruptedexception".InterruptedException)
-                throw new imported!"flint.java.lang".IllegalStateException("Task was interrupted");
-            throw new imported!"flint.java.lang".IllegalStateException("Task completed with a result");
+                throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task was interrupted");
+            throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task completed with a result");
         }
 
         typeof(this).State state()
@@ -95,7 +96,7 @@ interface Future(V)
                 catch (imported!"flint.java.util.concurrent.executionexception".ExecutionException failure)
                     return typeof(this).State.FAILED;
                 catch (imported!"flint.java.lang.interruptedexception".InterruptedException)
-                    throw new imported!"flint.java.lang".IllegalStateException("Task was interrupted");
+                    throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("Task was interrupted");
                 return typeof(this).State.SUCCESS;
             }
             return typeof(this).State.RUNNING;

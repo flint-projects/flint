@@ -246,7 +246,7 @@ final class FastPathTable : FastPath
         {
             // JacksonJsonHttpMessageConverter.writeInternal's wrapping; what it streamed before failing goes out
             // first, as the generic path's response would hold it.
-            import flint.java.io : IOException;
+            import flint.java.io.ioexception : IOException;
 
             Exception ex = cast(IOException) e !is null ? e : new HttpMessageNotWritableException(
                     "Could not write JSON: " ~ e.msg, e);
@@ -316,7 +316,7 @@ final class FastPathTable : FastPath
             route.jackson.writeTo(content, &buffer.put);
         catch (Exception e)
         {
-            import flint.java.io : IOException;
+            import flint.java.io.ioexception : IOException;
 
             Exception ex = cast(IOException) e !is null ? e : new HttpMessageNotWritableException(
                     "Could not write JSON: " ~ e.msg, e);

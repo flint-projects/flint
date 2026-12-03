@@ -17,8 +17,9 @@ The reactive transaction types arrive with Phase 2.
 module flint.transaction;
 
 import flint.core : NestedRuntimeException;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, UnsupportedOperationException, javaToString;
-import flint.java.util : Collection;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, javaToString;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.collection : Collection;
 
 @safe:
 

@@ -13,7 +13,7 @@ a silent GMT would be a wrong offset. Zones have no daylight saving time. The si
 +/
 module flint.java.util.timezone;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.util.date : Date;
 
 @safe:

@@ -5,8 +5,9 @@
 module flint.boot.test.util;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : NullPointerException;
-import flint.java.util : Map, MapEntry;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.util.map : Map;
+import flint.java.util.mapentry : MapEntry;
 import std.typecons : Nullable;
 
 @safe:

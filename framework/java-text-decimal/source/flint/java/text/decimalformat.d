@@ -2,7 +2,8 @@
 /// The public `java.text.DecimalFormat` over the private java-text decimal renderers.
 module flint.java.text.decimalformat;
 
-import flint.java.lang : IllegalArgumentException, NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.text.decimalformatsymbols : DecimalFormatSymbols;
 import flint.java.text.internal.decimaldigitlist : FixedRoundingMode, FixedRoundingStatus;
 import flint.java.text.internal.decimalexponent : renderExponentLong;

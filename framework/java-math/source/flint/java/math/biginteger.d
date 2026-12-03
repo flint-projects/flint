@@ -1,8 +1,12 @@
 /// Immutable arbitrary-precision integers (Java SE 21, rules R1, R5, R7, R8 and R11).
 module flint.java.math.biginteger;
 
-import flint.java.lang : ArithmeticException, Comparable, IndexOutOfBoundsException, JavaObject,
-    NullPointerException, NumberFormatException;
+import flint.java.lang.arithmeticexception : ArithmeticException;
+import flint.java.lang.comparable : Comparable;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.numberformatexception : NumberFormatException;
 import flint.java.lang.number : Number;
 import flint.java.math.internal.bits : bitwiseLimbs, BitwiseOp, flipLimbs, lowestSetBit, shlLimbs,
     shrLimbs, signedBitCount, testTwosComplementBit;

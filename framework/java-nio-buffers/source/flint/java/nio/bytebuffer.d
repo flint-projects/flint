@@ -33,8 +33,11 @@ module flint.java.nio.bytebuffer;
 
 import core.bitop : bswap;
 import flint.engine.aot.any : Any;
-import flint.java.lang : Comparable, IllegalArgumentException, JavaObject, NullPointerException,
-    UnsupportedOperationException;
+import flint.java.lang.comparable : Comparable;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.buffer : Buffer, arraySize, boundMessage, checkIndex, checkRange, labelledValue;
 import flint.java.nio.bufferoverflowexception : BufferOverflowException;
 import flint.java.nio.bufferunderflowexception : BufferUnderflowException;

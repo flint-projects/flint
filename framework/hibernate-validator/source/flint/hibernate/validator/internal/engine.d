@@ -29,7 +29,8 @@ import flint.jakarta.validation : Constraint, ConstraintViolation, ElementKind, 
     Path, UnexpectedTypeException, Valid, ValidationException, Validator, ValidatorFactory;
 import flint.jakarta.validation.executable : ExecutableValidator;
 import flint.jakarta.validation.metadata : ConstraintDescriptor;
-import flint.java.util : RawCollection, RawMap;
+import flint.java.util.rawcollection : RawCollection;
+import flint.java.util.rawmap : RawMap;
 
 @safe:
 

@@ -2,7 +2,7 @@
 module flint.java.net.internal.formutf8;
 
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.lang.character.decimaldigits : javaDecimalDigit;
 
 @safe:

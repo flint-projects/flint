@@ -62,7 +62,7 @@ int toInt(Level level) pure nothrow @nogc
 Level intToLevel(int levelInt) pure
 {
     import flint.engine.aot.text : decimal;
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     switch (levelInt)
     {

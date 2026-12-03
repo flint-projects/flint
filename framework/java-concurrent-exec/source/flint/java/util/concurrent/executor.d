@@ -44,7 +44,7 @@ private final class DelegateTask : Runnable
 
 pragma(inline, false) private noreturn rejectNullCommand()
 {
-    import flint.java.lang : NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
 
     throw new NullPointerException;
 }

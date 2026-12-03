@@ -35,7 +35,7 @@ import flint.core : NestedRuntimeException;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, MethodDescriptor;
 import flint.engine.aot.objects : statelessInstance;
-import flint.java.lang : UnsupportedOperationException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
 @safe:
 

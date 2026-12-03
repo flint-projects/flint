@@ -17,7 +17,8 @@ import flint.boot.jdbc.health : DataSourceHealthIndicator;
 import flint.context : ApplicationContext;
 import flint.context.annotation : Bean;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 import flint.javax.sql : DataSource;
 
 @safe:

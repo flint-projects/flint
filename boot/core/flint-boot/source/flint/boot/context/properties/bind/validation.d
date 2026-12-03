@@ -10,7 +10,7 @@
 module flint.boot.context.properties.bind.validation;
 
 import flint.boot.context.properties.source : ConfigurationProperty, ConfigurationPropertyName;
-import flint.java.lang : RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 import flint.validation : FieldError, ObjectError;
 
 @safe:

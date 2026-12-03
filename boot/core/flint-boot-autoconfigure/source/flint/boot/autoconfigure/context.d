@@ -19,7 +19,7 @@ import flint.context.support : AbstractResourceBasedMessageSource, ResourceBundl
 import flint.engine.aot.name : typeNameOf;
 import flint.boot.convert : ChronoUnit, DurationUnit;
 import core.time : Duration;
-import flint.java.util : Optional;
+import flint.java.util.optional : Optional;
 
 @safe:
 
@@ -153,7 +153,7 @@ class ResourceBasedMessageSourceConfigurer
     /// Over `properties`.
     this(MessageSourceProperties properties)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (properties is null)
             throw new IllegalArgumentException("'properties' must not be null");
@@ -163,7 +163,7 @@ class ResourceBasedMessageSourceConfigurer
     /// Configure `messageSource`: basenames, encoding, locale fallback, cache, message format and default message.
     void configure(AbstractResourceBasedMessageSource messageSource)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (messageSource is null)
             throw new IllegalArgumentException("'messageSource' must not be null");

@@ -102,7 +102,7 @@ private F requireFunction(F)(F function_)
 
 pragma(inline, false) private noreturn throwNullFunction()
 {
-    import flint.java.lang : NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
 
     throw new NullPointerException();
 }
@@ -218,7 +218,7 @@ private R finishByCast(R, A)(A container)
         return container;
     else static if ((is(A == class) || is(A == interface)) && (is(R == class) || is(R == interface)))
     {
-        import flint.java.lang : ClassCastException;
+        import flint.java.lang.classcastexception : ClassCastException;
 
         auto result = cast(R) container;
         if (result is null && container !is null)
@@ -227,7 +227,7 @@ private R finishByCast(R, A)(A container)
     }
     else
     {
-        import flint.java.lang : ClassCastException;
+        import flint.java.lang.classcastexception : ClassCastException;
 
         throw new ClassCastException(A.stringof ~ " cannot be cast to " ~ R.stringof);
     }

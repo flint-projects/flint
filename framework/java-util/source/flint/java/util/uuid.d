@@ -2,7 +2,8 @@
 module flint.java.util.uuid;
 
 import flint.engine.aot.objects : assumeClass;
-import flint.java.lang : Comparable, NullPointerException;
+import flint.java.lang.comparable : Comparable;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
@@ -23,7 +24,7 @@ final class UUID : Comparable!UUID
     static UUID randomUUID()
     {
         import flint.conc.random : fillSecureRandom;
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         ubyte[16] entropy;
         const result = fillSecureRandom(entropy[]);
@@ -43,7 +44,7 @@ final class UUID : Comparable!UUID
     +/
     static UUID fromString(string name)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (utf16Length(name) > 36)
             throw new IllegalArgumentException("UUID string too large");
@@ -126,7 +127,7 @@ final class UUID : Comparable!UUID
 
     private void requireTimeBased() const pure
     {
-        import flint.java.lang : UnsupportedOperationException;
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
         if (version_() != 1)
             throw new UnsupportedOperationException("Not a time-based UUID");
@@ -214,7 +215,7 @@ private size_t utf16Length(scope const(char)[] text) pure nothrow @nogc
 // splits fields; the value must fit Java's signed `long` before the masks in `fromString` apply.
 private long parseHexField(string field)
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
     import flint.java.lang.character : digit;
 
     if (field.length == 0)
@@ -288,7 +289,7 @@ private bool nextBmpUnit(scope const(char)[] text, ref size_t index, out uint un
 // Java's `NumberFormatException.forCharSequence` for one field.
 private noreturn fieldError(string field, size_t index)
 {
-    import flint.java.lang : NumberFormatException;
+    import flint.java.lang.numberformatexception : NumberFormatException;
 
     throw new NumberFormatException(fieldErrorMessage(field, index));
 }
@@ -322,7 +323,7 @@ private string fieldErrorMessage(string field, size_t index) pure nothrow
 // Java's `IllegalArgumentException("Invalid UUID string: " + name)`.
 private noreturn invalidUuidString(string name)
 {
-    import flint.java.lang : IllegalArgumentException;
+    import flint.java.lang.runtimeexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(invalidUuidMessage(name));
 }

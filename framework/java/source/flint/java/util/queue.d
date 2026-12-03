@@ -27,7 +27,7 @@
 // Modified by the Flint authors.
 module flint.java.util.queue;
 
-import flint.java.util : Collection;
+import flint.java.util.collection : Collection;
 
 @safe:
 

@@ -42,9 +42,16 @@ module flint.java.util.concurrent.copyonwritearraylist;
 
 import core.sync.mutex : Mutex;
 import flint.conc.slot : ProcessSlot;
-import flint.java.lang : IndexOutOfBoundsException, UnsupportedOperationException, javaEquals, javaHashCode, valueOf;
-import flint.java.util : AbstractList, Collection, Comparator, Iterator, List,
-    NoSuchElementException, compareNatural, stableSort;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.objectmethods : javaEquals, javaHashCode;
+import flint.java.lang.string : valueOf;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.abstractlist : AbstractList;
+import flint.java.util.collection : Collection;
+import flint.java.util.comparator : Comparator, compareNatural, stableSort;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 
 @safe:
 

@@ -6,7 +6,7 @@ module flint.data.mapping.persistent_property_path;
 
 import flint.core.convert.converter : Converter;
 import flint.data.mapping : PersistentProperty;
-import flint.java.lang : Iterable;
+import flint.java.lang.iterable : Iterable;
 
 @safe:
 

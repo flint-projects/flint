@@ -6,8 +6,12 @@ module flint.data.support;
 
 import flint.data.domain.scroll_position : KeysetScrollPosition, ScrollPosition;
 import flint.data.domain.window : Window;
-import flint.java.lang : IllegalArgumentException, NullPointerException, UnsupportedOperationException;
-import flint.java.util : Iterator, List, NoSuchElementException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.list : List;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.function_ : Function;
 public import flint.data.support.is_new_strategy : IsNewStrategy, PersistableIsNewStrategy;
 public import flint.data.support.pageable_execution_utils : PageableExecutionUtils;

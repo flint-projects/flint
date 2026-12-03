@@ -2,7 +2,7 @@
 module flint.java.math.mathcontext;
 
 import flint.engine.aot.text : decimal;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.math.internal.mathcontextparse : modePrefix, precisionPrefix;
 import flint.java.math.roundingmode : RoundingMode, modeName = name;
 

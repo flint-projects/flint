@@ -23,7 +23,7 @@ import flint.jackson.core : JsonGenerator, JsonParser, JsonToken;
 import flint.jackson.databind.cfg : DateTimeFeature, MapperConfig;
 public import flint.jackson.databind.cfg : JavaTimeFormat;
 import flint.jackson.databind.exc : InvalidFormatException, MismatchedInputException;
-import flint.java.lang : ArithmeticException;
+import flint.java.lang.arithmeticexception : ArithmeticException;
 import flint.java.time : DateTimeException, Duration, Instant, LocalDate, LocalDateTime, LocalTime,
     OffsetDateTime, ZoneId, ZoneOffset, ZonedDateTime;
 import flint.java.time.format : DateTimeFormatter, DateTimeParseException, ResolverStyle;

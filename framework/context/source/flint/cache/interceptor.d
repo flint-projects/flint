@@ -13,8 +13,15 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, DescriptorTable, MemberDescriptorRef, MemberKind,
     MethodDescriptor, TypeKind;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.lang : IllegalArgumentException, JavaObject, NullPointerException, javaHashCode, stringHashCode;
-import flint.java.util : Collection, Collections, LinkedHashSet, Set;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.objectmethods : javaHashCode;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.string : stringHashCode;
+import flint.java.util.collection : Collection;
+import flint.java.util.collections : Collections;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.set : Set;
 import flint.util : Assert;
 import std.typecons : Nullable;
 

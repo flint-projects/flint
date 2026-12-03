@@ -30,7 +30,9 @@
 module flint.java.util.properties;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang : IllegalArgumentException, NullPointerException, System;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.system : System;
 import flint.java.util.set : Set;
 import flint.java.util.linkedhashset : LinkedHashSet;
 import flint.java.util.linkedhashmap : LinkedHashMap;
@@ -101,7 +103,7 @@ class Properties : LinkedHashMap!(string, string)
 
     /// Store these properties, preceded by `comments` (may be null) and a date comment, as ISO-8859-1 bytes,
     /// leaving `output` open. Java declares `IOException`; D has no checked exceptions (R8, D-8).
-    void store(imported!"flint.java.io".OutputStream output, string comments)
+    void store(imported!"flint.java.io.outputstream".OutputStream output, string comments)
     {
         if (output is null)
             throw new NullPointerException();
@@ -119,7 +121,7 @@ class Properties : LinkedHashMap!(string, string)
 
     /// Store these properties, preceded by `comments` (may be null) and a date comment. Java declares `IOException`;
     /// D has no checked exceptions (R8, D-8).
-    void store(imported!"flint.java.io".Writer writer, string comments)
+    void store(imported!"flint.java.io.writer".Writer writer, string comments)
     {
         if (writer is null)
             throw new NullPointerException();
@@ -130,7 +132,7 @@ class Properties : LinkedHashMap!(string, string)
     /// Java's `Properties.list(PrintWriter)`: `-- listing properties --`, then `key=value` for every own entry,
     /// without the defaults. A value over 40 UTF-16 units is cut to 37 units plus `...` (R14). Java's `Hashtable`
     /// order is unspecified; this writes insertion order. Values are written raw, not escaped as `store` does.
-    void list(imported!"flint.java.io".PrintWriter output)
+    void list(imported!"flint.java.io.printwriter".PrintWriter output)
     {
         if (output is null)
             throw new NullPointerException();
@@ -377,7 +379,7 @@ class Properties : LinkedHashMap!(string, string)
     }
 
     /// Load ISO-8859-1 properties from `stream`, leaving it open.
-    void load(imported!"flint.java.io".InputStream stream)
+    void load(imported!"flint.java.io.inputstream".InputStream stream)
     {
         if (stream is null)
             throw new NullPointerException();
@@ -395,7 +397,7 @@ class Properties : LinkedHashMap!(string, string)
 
     private static struct PropertyInput
     {
-        imported!"flint.java.io".InputStream stream;
+        imported!"flint.java.io.inputstream".InputStream stream;
         ubyte[8192] buffer;
         size_t position;
         size_t limit;
@@ -673,4 +675,3 @@ class Properties : LinkedHashMap!(string, string)
         return value;
     }
 }
-

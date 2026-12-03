@@ -29,7 +29,7 @@
 /** Thrown to indicate that there is an error creating or accessing a Socket. */
 module flint.java.net.socketexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

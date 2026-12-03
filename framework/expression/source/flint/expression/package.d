@@ -24,8 +24,9 @@ module flint.expression;
 import flint.core.convert : TypeDescriptor;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.text : decimal;
-import flint.java.lang : NullPointerException, RuntimeException;
-import flint.java.util : List;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.util.list : List;
 import flint.java.util.function_ : Supplier;
 
 @safe:
@@ -96,7 +97,8 @@ interface EvaluationContext
         static if (includePropertyAccessors)
         {
             private import flint.expression : PropertyAccessor;
-            private import flint.java.util : Collections, List;
+            private import flint.java.util.collections : Collections;
+            private import flint.java.util.list : List;
 
             override List!PropertyAccessor getPropertyAccessors()
             {

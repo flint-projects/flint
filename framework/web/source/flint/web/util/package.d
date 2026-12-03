@@ -12,7 +12,7 @@ not ported). `UriComponentsBuilder` is a final class with Java's chained setters
 +/
 module flint.web.util;
 
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.net : URI;
 
 @safe:

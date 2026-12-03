@@ -9,7 +9,7 @@ module flint.aop.aspectj.autoproxy;
 import flint.aop : Advisor;
 import flint.aop.aspectj : AspectJAopUtils;
 import flint.core.annotation.types : AnnotationAwareOrderComparator;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

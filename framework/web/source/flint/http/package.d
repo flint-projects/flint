@@ -14,7 +14,9 @@ are structs (ADR-030 section 5); Java enums with methods follow proposed rule R1
 +/
 module flint.http;
 
-import flint.java.lang : IllegalArgumentException, NumberFormatException, UnsupportedOperationException;
+import flint.java.lang.numberformatexception : NumberFormatException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.net : URI;
 import flint.engine.aot.any : Any;
 import flint.java.nio.charset : Charset;

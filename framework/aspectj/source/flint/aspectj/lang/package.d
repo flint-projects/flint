@@ -47,7 +47,7 @@ module flint.aspectj.lang;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor;
-import flint.java.lang : RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : RuntimeException, javaToString;
 import std.typecons : Nullable;
 
 @safe:

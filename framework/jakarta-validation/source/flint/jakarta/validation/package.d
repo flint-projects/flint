@@ -21,7 +21,8 @@ module flint.jakarta.validation;
 
 import flint.engine.aot.any : Any;
 import flint.jakarta.validation.metadata : ConstraintDescriptor;
-import flint.java.lang : ClassRef, RuntimeException;
+import flint.java.classref : ClassRef;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 

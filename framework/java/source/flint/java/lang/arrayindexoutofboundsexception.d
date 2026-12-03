@@ -31,7 +31,8 @@
  */
 module flint.java.lang.arrayindexoutofboundsexception;
 
-import flint.java.lang : IndexOutOfBoundsException, decimal;
+import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+import flint.java.lang.string : decimal;
 
 @safe:
 

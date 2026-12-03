@@ -7,7 +7,7 @@ module flint.data.mapping.model.abstract_persistent_property;
 import flint.data.core : TypeInformation;
 import flint.data.mapping : PersistentEntity, PersistentProperty;
 import flint.java.classref : ClassRef;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

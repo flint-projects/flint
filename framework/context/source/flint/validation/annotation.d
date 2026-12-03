@@ -11,7 +11,7 @@ handler parameters (`flint.validation.annotation.Validated`) and on beans whose 
 +/
 module flint.validation.annotation;
 
-import flint.java.lang : ClassRef;
+import flint.java.classref : ClassRef;
 
 @safe:
 

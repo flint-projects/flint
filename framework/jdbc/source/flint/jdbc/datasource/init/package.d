@@ -19,7 +19,7 @@ module flint.jdbc.datasource.init;
 import flint.beans.factory : DisposableBean, InitializingBean;
 import flint.core.io : Resource;
 import flint.dao : DataAccessException;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.sql : Connection, SQLException, SQLWarning, Statement;
 import flint.javax.sql : DataSource;
 import flint.jdbc.datasource : DataSourceUtils;

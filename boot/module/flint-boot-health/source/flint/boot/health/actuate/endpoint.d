@@ -20,7 +20,7 @@ import flint.boot.health.contributor : CompositeHealthContributor, Health, Healt
 import flint.boot.health.registry : HealthContributorRegistry;
 import flint.engine.aot.any : Any;
 import flint.jackson.annotation : JsonIgnore, JsonInclude, JsonProperty;
-import flint.java.util : LinkedHashMap;
+import flint.java.util.linkedhashmap : LinkedHashMap;
 
 // `@JsonInclude(Include.NON_EMPTY)`.
 private enum JsonInclude nonEmpty = JsonInclude(JsonInclude.Include.NON_EMPTY);
@@ -399,7 +399,7 @@ abstract class HealthEndpointSupport
     /// Over `registry` and `groups`.
     protected this(HealthContributorRegistry registry, HealthEndpointGroups groups)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (registry is null)
             throw new IllegalArgumentException("'registry' must not be null");

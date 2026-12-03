@@ -19,7 +19,7 @@ module flint.engine.servlet.exchange;
 
 import core.atomic : MemoryOrder, atomicLoad, atomicOp, atomicStore, cas, pause;
 import core.thread : Thread;
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 
 @safe:
 

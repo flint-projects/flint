@@ -12,7 +12,9 @@ module flint.boot.web.error;
 import flint.context : MessageSourceResolvable;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
-import flint.java.util : ArrayList, List, Map;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 
 @safe:
 

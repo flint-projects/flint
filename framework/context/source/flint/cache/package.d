@@ -6,8 +6,8 @@
 module flint.cache;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : RuntimeException;
-import flint.java.util : Collection;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.util.collection : Collection;
 import flint.java.util.concurrent.callable : Callable;
 
 @safe:
@@ -46,7 +46,8 @@ interface Cache
     private static T typedValue(T)(Any value, bool hasTypeToken)
     {
         import flint.engine.aot.name : typeNameOf;
-        import flint.java.lang : ClassCastException, IllegalStateException;
+        import flint.java.lang.classcastexception : ClassCastException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         if (value.isNull())
             return T.init;

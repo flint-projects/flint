@@ -5,7 +5,8 @@ The web layer passes URIs around (`ResponseEntity.created`, `HttpHeaders.setLoca
 module flint.java.net;
 
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : IllegalArgumentException, NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.net.urisyntaxexception : URISyntaxException;
 
 @safe:

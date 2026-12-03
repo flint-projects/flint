@@ -38,8 +38,17 @@ import flint.core.convert : ConversionService, TypeDescriptor;
 import flint.core.convert.support : ConfigurableConversionService, DefaultConversionService;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, UnsupportedOperationException, valueOf;
-import flint.java.util : HashMap, Iterator, LinkedHashMap, LinkedHashSet, List, Map, NoSuchElementException, Set;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.string : valueOf;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.hashmap : HashMap;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.set : Set;
 import flint.java.util.stream : Stream;
 import flint.util : Assert, PropertyPlaceholderHelper, StringUtils;
 
@@ -1670,7 +1679,7 @@ abstract class AbstractEnvironment : ConfigurableEnvironment
     protected bool suppressGetenvAccess()
     {
         import flint.engine.aot.host : environmentVariable;
-        import flint.java.lang : Boolean;
+        import flint.java.lang.boolean : Boolean;
 
         if (systemProperties !is null)
         {

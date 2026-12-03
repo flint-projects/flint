@@ -95,7 +95,7 @@ Any buildEntries(const Descriptor d, Any[] keys, Any[] values, Any existing = An
 
 private RawCollection collectionOf(ref Any value)
 {
-    import flint.java.lang : ClassCastException;
+    import flint.java.lang.classcastexception : ClassCastException;
 
     auto collection = cast(RawCollection) value.asObject();
     if (collection is null && !value.isNull())
@@ -105,7 +105,7 @@ private RawCollection collectionOf(ref Any value)
 
 private RawMap mapOf(ref Any value)
 {
-    import flint.java.lang : ClassCastException;
+    import flint.java.lang.classcastexception : ClassCastException;
 
     auto map = cast(RawMap) value.asObject();
     if (map is null && !value.isNull())

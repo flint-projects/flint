@@ -30,7 +30,7 @@ module flint.java.util.stringtokenizer;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.util : NoSuchElementException;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.enumeration : Enumeration;
 
 @safe:

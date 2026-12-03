@@ -11,8 +11,13 @@ as a `Set!E`.
 +/
 module flint.java.util.internal.enumbitset;
 
-import flint.java.lang : UnsupportedOperationException, javaHashCode;
-import flint.java.util : AbstractCollection, Collection, Iterator, NoSuchElementException, Set;
+import flint.java.lang.objectmethods : javaHashCode;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.abstractcollection : AbstractCollection;
+import flint.java.util.collection : Collection;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.set : Set;
 
 @safe:
 

@@ -13,7 +13,7 @@
 /// Databind-level annotations: `@JsonNaming`.
 module flint.jackson.databind.annotation;
 
-import flint.java.lang : ClassRef;
+import flint.java.classref : ClassRef;
 
 @safe:
 

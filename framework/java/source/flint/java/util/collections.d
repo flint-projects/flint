@@ -31,13 +31,14 @@ module flint.java.util.collections;
 
 import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.objects : statelessInstance;
-import flint.java.lang : UnsupportedOperationException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.comparator : Comparator;
 import flint.java.util.list : List;
 import flint.java.util.set : Set;
 import flint.java.util.abstractlist : AbstractList;
-import flint.java.util.arraylist : EmptyList, ImmutableList, UnmodifiableListIterator, isErasedListElement, ErasedUnmodifiableList;
+import flint.java.util.arraylist : EmptyList, ImmutableList, UnmodifiableListIterator,
+    isErasedListElement, ErasedUnmodifiableList;
 import flint.java.util.linkedhashset : LinkedHashSet;
 import flint.java.util.map : Map;
 import flint.java.util.linkedhashmap : LinkedHashMap;

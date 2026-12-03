@@ -8,7 +8,7 @@ import flint.cache.annotation : Cacheable, CacheConfig, CacheEvict, CachePut, Ca
 import flint.core.annotation.types : AnnotationConfigurationException;
 import flint.engine.aot.descriptor : Descriptor, MergedAnnotation;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.util : StringUtils;
 
 @safe:

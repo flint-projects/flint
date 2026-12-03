@@ -7,8 +7,10 @@ module flint.data.core.type_information;
 
 import flint.engine.aot.descriptor : Descriptor, DescriptorTable, TypeKind;
 import flint.java.classref : ClassRef, classOf;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, JavaObject,
-    NullPointerException, stringHashCode;
+import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.string : stringHashCode;
 
 @safe:
 

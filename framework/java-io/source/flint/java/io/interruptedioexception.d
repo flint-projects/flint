@@ -28,7 +28,7 @@
 
 module flint.java.io.interruptedioexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

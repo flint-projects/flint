@@ -33,8 +33,13 @@ import flint.engine.aot.proxy : Advisor, Invocation, Proceed;
 import flint.engine.aot.registry : canonicalClassName;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.reactor.local : FiberLocal;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException, javaToString;
-import flint.java.util : ArrayList, Collection, Collections, LinkedHashSet, List;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
+    RuntimeException, javaToString;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collection : Collection;
+import flint.java.util.collections : Collections;
+import flint.java.util.linkedhashset : LinkedHashSet;
+import flint.java.util.list : List;
 import flint.slf4j : Logger, LoggerFactory;
 import flint.transaction : NoTransactionException, PlatformTransactionManager,
     TransactionDefinition, TransactionManager, TransactionStatus, TransactionSystemException;
@@ -196,7 +201,8 @@ class DefaultTransactionAttribute : DefaultTransactionDefinition, TransactionAtt
 /// determine whether a transaction should commit or rollback after an exception has been thrown.
 class RollbackRuleAttribute
 {
-    import flint.java.lang : JavaObject, stringHashCode;
+    import flint.java.lang.javaobject : JavaObject;
+    import flint.java.lang.string : stringHashCode;
 
     /// The rollback rule for `RuntimeException`, as for EJB.
     static RollbackRuleAttribute ROLLBACK_ON_RUNTIME_EXCEPTIONS()
@@ -489,7 +495,7 @@ private bool contains(string haystack, string needle)
 /// `Integer.parseInt`: a decimal `int`, or a `RuntimeException`.
 private int parseSeconds(string text)
 {
-    import flint.java.lang : Integer;
+    import flint.java.lang.integer : Integer;
 
     return Integer.parseInt(text);
 }

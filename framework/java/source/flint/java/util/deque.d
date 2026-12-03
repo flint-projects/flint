@@ -28,8 +28,11 @@
 module flint.java.util.deque;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang : Iterable, javaEquals, valueOf;
-import flint.java.util : Collection, Iterator;
+import flint.java.lang.iterable : Iterable;
+import flint.java.lang.objectmethods : javaEquals;
+import flint.java.lang.string : valueOf;
+import flint.java.util.collection : Collection;
+import flint.java.util.iterator : Iterator;
 import flint.java.util.queue : Queue;
 
 @safe:

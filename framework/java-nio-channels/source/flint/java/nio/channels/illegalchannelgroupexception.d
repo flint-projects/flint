@@ -32,7 +32,7 @@
  */
 module flint.java.nio.channels.illegalchannelgroupexception;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

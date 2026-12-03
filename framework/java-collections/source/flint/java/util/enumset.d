@@ -30,9 +30,16 @@
 module flint.java.util.enumset;
 
 import core.bitop : bsf, popcnt;
-import flint.java.lang : ClassCastException, IllegalArgumentException, IllegalStateException,
-    NullPointerException, javaHashCode, valueOf;
-import flint.java.util : AbstractCollection, Collection, Iterator, NoSuchElementException, Set;
+import flint.java.lang.classcastexception : ClassCastException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.objectmethods : javaHashCode;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.string : valueOf;
+import flint.java.util.abstractcollection : AbstractCollection;
+import flint.java.util.collection : Collection;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.set : Set;
 
 @safe:
 

@@ -19,8 +19,9 @@ import flint.engine.aot.fast : FastDispatch, FastExchange, FastOutcome;
 import flint.http : HttpHeaders, HttpMethod, HttpStatus, HttpStatusCode, MediaType, ProblemDetail;
 import flint.jakarta.servlet : RequestDispatcher, ServletException, ServletRequest, ServletResponse;
 import flint.jakarta.servlet.http : HttpServlet, HttpServletRequest, HttpServletResponse;
-import flint.java.lang : IllegalStateException;
-import flint.java.util : LinkedHashMap, Locale;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.locale : Locale;
 import flint.web : ErrorResponse, skipBacktrace;
 
 @safe:
@@ -937,7 +938,8 @@ class DispatcherServlet : HttpServlet, FastDispatch
 // druntime's message for any other D throwable (as boot's DefaultErrorAttributes reads it, dad69381).
 private const(char)[] messageOf(Throwable error)
 {
-    import flint.java.lang : AssertionError, RuntimeException;
+    import flint.java.lang.error : AssertionError;
+    import flint.java.lang.runtimeexception : RuntimeException;
     import flint.validation : BindException;
 
     // A BindException (MethodArgumentNotValidException among them) builds its message in getMessage.

@@ -40,7 +40,8 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, DescriptorTable,
     EngineMergedAnnotation = MergedAnnotation, findAnnotation;
 import flint.engine.aot.name : canonicalTypeName, typeNameOf;
-import flint.java.util : NoSuchElementException, Optional;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.optional : Optional;
 
 @safe:
 

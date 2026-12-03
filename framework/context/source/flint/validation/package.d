@@ -24,9 +24,14 @@ import flint.context : MessageSourceResolvable;
 import flint.context.support : DefaultMessageSourceResolvable;
 import flint.engine.aot.any : Any, AnyTypeException;
 import flint.engine.aot.descriptor : Descriptor, DescriptorTable;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, RuntimeException,
-    UnsupportedOperationException, valueOf;
-import flint.java.util : ArrayList, Collections, List, Map, RawMap;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.string : valueOf;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.collections : Collections;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
+import flint.java.util.rawmap : RawMap;
 import flint.java.util.function_ : Function;
 import flint.util : Assert, StringUtils;
 
@@ -1176,7 +1181,8 @@ private Any readIndexed(Any container, string key, DescriptorTable descriptors)
 /// Element `key` of a `flint.java.util` collection (by position) or map (by key text).
 private Any readJavaElement(Object object, string key)
 {
-    import flint.java.util : RawCollection, RawMap;
+    import flint.java.util.rawcollection : RawCollection;
+    import flint.java.util.rawmap : RawMap;
 
     if (auto collection = cast(RawCollection) object)
     {

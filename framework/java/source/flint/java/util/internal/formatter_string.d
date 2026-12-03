@@ -17,7 +17,7 @@ package(flint.java) string formatString(const ref FormatOptions spec, Any argume
 /// `String.valueOf` of the argument.
 private string stringText(Any argument)
 {
-    import flint.java.lang : doubleToString, floatToString;
+    import flint.java.lang.string : doubleToString, floatToString;
 
     if (argument.isNull)
         return "null";

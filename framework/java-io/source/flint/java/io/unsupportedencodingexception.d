@@ -1,7 +1,7 @@
 /** Java SE's checked exception for an unsupported encoding name. */
 module flint.java.io.unsupportedencodingexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

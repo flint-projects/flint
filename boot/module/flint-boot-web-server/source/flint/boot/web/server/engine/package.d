@@ -189,7 +189,7 @@ class FlintServletWebServerFactory : ConfigurableServletWebServerFactory
     /// Set the port; 0 picks a free port.
     void setPort(int port)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (port < 0 || port > ushort.max)
             throw new IllegalArgumentException("Port must be between 0 and 65535");
@@ -217,7 +217,7 @@ class FlintServletWebServerFactory : ConfigurableServletWebServerFactory
     /// Set the context path: empty, or starting and not ending with `/`.
     void setContextPath(string contextPath)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (contextPath.length && (contextPath[0] != '/' || contextPath[$ - 1] == '/'))
             throw new IllegalArgumentException("ContextPath must start with '/' and not end with '/'");
@@ -257,7 +257,7 @@ class FlintServletWebServerFactory : ConfigurableServletWebServerFactory
     /// Set the reactor threads serving requests (`server.flint.threads`); 0 is every CPU, up to 16.
     void setThreads(int threads)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (threads < 0 || threads > 16)
             throw new IllegalArgumentException("Threads must be between 0 and 16");
@@ -274,7 +274,7 @@ class FlintServletWebServerFactory : ConfigurableServletWebServerFactory
     /// `setMaxThreads`; requests past it wait on their connections. 0 runs one handler per connection slot.
     void setMaxHandlers(int maxHandlers)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (maxHandlers < 0)
             throw new IllegalArgumentException("Max handlers must not be negative");

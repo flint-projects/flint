@@ -13,8 +13,8 @@ module flint.jdbc;
 import flint.dao : DataAccessResourceFailureException, DataRetrievalFailureException,
     IncorrectUpdateSemanticsDataAccessException,
     InvalidDataAccessResourceUsageException, UncategorizedDataAccessException;
-import flint.java.io : IOException;
-import flint.java.lang : IllegalStateException;
+import flint.java.io.ioexception : IOException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.java.sql : SQLException, SQLWarning;
 
 @safe:

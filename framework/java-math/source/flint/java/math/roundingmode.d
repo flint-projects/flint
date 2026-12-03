@@ -1,7 +1,7 @@
 /// Java SE 21 rounding directions and legacy BigDecimal mode codes (rules R7 and R20).
 module flint.java.math.roundingmode;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

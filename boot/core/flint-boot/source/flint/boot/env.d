@@ -12,7 +12,7 @@
 /// column a value came from.
 module flint.boot.env;
 
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.boot.origin : Origin, OriginTrackedValue, TextResourceOrigin;
 
 @safe:
@@ -581,7 +581,7 @@ final class OriginTrackedYamlLoader
 private void requireUtf8(scope const(char)[] text)
 {
     import flint.engine.aot.text : isValidUtf8;
-    import flint.java.io : IOException;
+    import flint.java.io.ioexception : IOException;
 
     if (!isValidUtf8(text))
         throw new IOException("Malformed input: the resource is not valid UTF-8");

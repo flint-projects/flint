@@ -32,9 +32,9 @@ import flint.http : HttpRequest;
 import flint.http : HttpStatusCode;
 import flint.java.net : URI;
 import std.typecons : Nullable;
-import flint.java.util : Map;
+import flint.java.util.map : Map;
 import flint.engine.aot.any : Any;
-import flint.java.io : OutputStream;
+import flint.java.io.outputstream : OutputStream;
 
 @safe:
 

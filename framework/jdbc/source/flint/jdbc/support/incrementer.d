@@ -32,7 +32,7 @@ module flint.jdbc.support.incrementer;
 import flint.javax.sql : DataSource;
 import flint.beans.factory : InitializingBean;
 import std.typecons : Nullable;
-import flint.java.util : Set;
+import flint.java.util.set : Set;
 
 @safe:
 

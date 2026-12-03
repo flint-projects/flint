@@ -30,7 +30,7 @@ class Cookie
     /// A cookie with `name` and `value`. Throws `IllegalArgumentException` for an invalid name.
     this(string name, string value)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         if (name.length == 0)
             throw new IllegalArgumentException("Cookie name must not be null or empty");
@@ -89,7 +89,7 @@ class Cookie
     int getMaxAge() const pure
     {
         import flint.engine.aot.text : parseLong;
-        import flint.java.lang : NumberFormatException;
+        import flint.java.lang.numberformatexception : NumberFormatException;
 
         const maxAge = getAttribute("Max-Age");
         if (maxAge is null)

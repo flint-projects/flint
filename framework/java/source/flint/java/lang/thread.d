@@ -552,7 +552,7 @@ private string defaultName(long id)
 private noreturn throwNullPointerException()
 {
     pragma(inline, false);
-    import flint.java.lang : NullPointerException;
+    import flint.java.lang.nullpointerexception : NullPointerException;
 
     throw new NullPointerException();
 }

@@ -6,7 +6,8 @@ module flint.data.support.is_new_strategy;
 
 import flint.data.domain.persistable : PersistableState;
 import flint.engine.aot.objects : statelessInstance;
-import flint.java.lang : IllegalArgumentException, NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

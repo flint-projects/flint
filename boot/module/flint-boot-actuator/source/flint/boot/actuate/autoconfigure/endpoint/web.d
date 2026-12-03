@@ -9,7 +9,8 @@
 module flint.boot.actuate.autoconfigure.endpoint.web;
 
 import flint.boot.context.properties : ConfigurationProperties;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 
 @safe:
 

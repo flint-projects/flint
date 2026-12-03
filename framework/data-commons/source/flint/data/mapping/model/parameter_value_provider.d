@@ -8,7 +8,8 @@ module flint.data.mapping.model.parameter_value_provider;
 import flint.data.mapping : MappingException, Parameter, PersistentEntity, PersistentProperty;
 import flint.engine.aot.any : Any;
 import flint.java.classref : ClassRef, classOf;
-import flint.java.lang : IllegalArgumentException, NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import std.meta : AliasSeq;
 import std.typecons : Nullable;
 

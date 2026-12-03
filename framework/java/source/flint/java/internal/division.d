@@ -4,7 +4,7 @@
 /// both.
 module flint.java.internal.division;
 
-import flint.java.lang : ArithmeticException;
+import flint.java.lang.arithmeticexception : ArithmeticException;
 
 @safe:
 

@@ -41,8 +41,9 @@ import std.typecons : Nullable;
 import flint.beans : BeansException, FatalBeanException;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.lang : NullPointerException;
-import flint.java.util : LinkedHashMap, Map;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.map : Map;
 import flint.java.util.stream : Stream;
 import flint.core.env : Environment;
 
@@ -274,7 +275,8 @@ private final class BeanObjectProvider(T) : ObjectProvider!T
         auto items = instances();
         // Imported here so flint.beans.factory's interfaces do not link the ordering code (S-9).
         auto comparator = imported!"flint.core.annotation.types".AnnotationAwareOrderComparator.INSTANCE();
-        imported!"flint.java.util".stableSort(items, (T a, T b) => comparator.compare(cast(Object) a, cast(Object) b));
+        alias stableSort = imported!"flint.java.util.comparator".stableSort;
+        stableSort(items, (T a, T b) => comparator.compare(cast(Object) a, cast(Object) b));
         return Stream!T.ofArray(items);
     }
 
@@ -408,7 +410,7 @@ class NoUniqueBeanDefinitionException : NoSuchBeanDefinitionException
             names ~= (i ? "," : "") ~ name;
         super(ForType.init,
                 "No qualifying bean of type '" ~ type ~ "' available: expected single matching bean but found "
-                ~ imported!"flint.java.lang".valueOf(cast(int) beanNamesFound.length) ~ ": " ~ names);
+                ~ imported!"flint.java.lang.string".valueOf(cast(int) beanNamesFound.length) ~ ": " ~ names);
         this.beanNamesFound = beanNamesFound;
     }
 

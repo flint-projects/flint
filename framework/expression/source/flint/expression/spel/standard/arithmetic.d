@@ -28,7 +28,7 @@ import flint.engine.aot.text : decodeUtf8;
 import flint.expression.spel : SpelMessage;
 import flint.expression.spel.standard.literal : LiteralName, LiteralParser, literalName, startsIdentifier;
 import flint.expression.spel.standard.property : PropertySeparator, PropertyStep, readSeparator;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import std.ascii : isAlpha, isDigit, toLower;
 
 @safe:

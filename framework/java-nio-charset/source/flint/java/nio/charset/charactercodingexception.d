@@ -32,7 +32,7 @@
  */
 module flint.java.nio.charset.charactercodingexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

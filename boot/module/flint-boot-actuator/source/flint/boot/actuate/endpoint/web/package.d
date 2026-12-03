@@ -12,7 +12,7 @@ module flint.boot.actuate.endpoint.web;
 
 import flint.boot.actuate.endpoint : EndpointId;
 import flint.engine.aot.any : Any;
-import flint.java.util : LinkedHashMap;
+import flint.java.util.linkedhashmap : LinkedHashMap;
 
 @safe:
 
@@ -25,7 +25,7 @@ class Link
     /// A link to `href`, templated when it contains `{`.
     this(string href)
     {
-        import flint.java.lang : IllegalArgumentException;
+        import flint.java.lang.runtimeexception : IllegalArgumentException;
         import std.algorithm.searching : canFind;
 
         if (href is null)

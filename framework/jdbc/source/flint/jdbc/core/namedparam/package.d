@@ -24,9 +24,13 @@ import flint.dao.support : DataAccessUtils;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, PropertyDescriptor, descriptorOf;
 import flint.engine.aot.objects : objectToString;
-import flint.java.lang : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.sql : PreparedStatement, ResultSet;
-import flint.java.util : ArrayList, HashMap, LinkedHashMap, List, Map;
+import flint.java.util.arraylist : ArrayList;
+import flint.java.util.hashmap : HashMap;
+import flint.java.util.linkedhashmap : LinkedHashMap;
+import flint.java.util.list : List;
+import flint.java.util.map : Map;
 import flint.javax.sql : DataSource;
 import flint.jdbc.core : BatchPreparedStatementSetter, beanDescriptorOf, ColumnMapRowMapper,
     JdbcOperations, JdbcTemplate, PreparedStatementCallback, PreparedStatementCreator,
@@ -1582,7 +1586,7 @@ unittest
 unittest
 {
     import flint.java.sql : Types;
-    import flint.java.util : HashMap;
+    import flint.java.util.hashmap : HashMap;
 
     auto callers = new HashMap!(string, Any);
     callers.put("id", Any.of(7));

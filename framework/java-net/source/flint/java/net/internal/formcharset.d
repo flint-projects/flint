@@ -1,7 +1,7 @@
 /** Shared charset classification for Java form codecs. */
 module flint.java.net.internal.formcharset;
 
-import flint.java.lang : NullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.nio.charset : Charset, StandardCharsets;
 
 @safe:

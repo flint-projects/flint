@@ -41,8 +41,14 @@ module flint.java.util.concurrent.copyonwritearrayset;
 
 import core.sync.mutex : Mutex;
 import flint.conc.slot : ProcessSlot;
-import flint.java.lang : UnsupportedOperationException, javaEquals, javaHashCode, valueOf;
-import flint.java.util : AbstractCollection, Collection, Iterator, NoSuchElementException, Set;
+import flint.java.lang.objectmethods : javaEquals, javaHashCode;
+import flint.java.lang.string : valueOf;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+import flint.java.util.abstractcollection : AbstractCollection;
+import flint.java.util.collection : Collection;
+import flint.java.util.iterator : Iterator;
+import flint.java.util.nosuchelementexception : NoSuchElementException;
+import flint.java.util.set : Set;
 
 @safe:
 

@@ -2,7 +2,7 @@
 /// Java SE 21 RejectedExecutionException from the public contract.
 module flint.java.util.concurrent.rejectedexecutionexception;
 
-import flint.java.lang : RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : RuntimeException, javaToString;
 
 @safe:
 

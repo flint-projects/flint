@@ -23,7 +23,7 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : DescriptorTable, PropertyDescriptor;
 import flint.engine.aot.name : canonicalTypeName;
 import flint.expression : EvaluationContext, PropertyAccessor, TypedValue;
-import flint.java.util : List;
+import flint.java.util.list : List;
 import std.ascii : isAlphaNum;
 
 @safe:

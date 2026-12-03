@@ -29,7 +29,7 @@
 /** Thrown when a URL connection's service is unknown or it is read-only. */
 module flint.java.net.unknownserviceexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

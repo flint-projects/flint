@@ -25,7 +25,7 @@ import core.time : Duration;
 import flint.context.annotation : Bean, Configuration, Import;
 import flint.core.annotation : classOf;
 import flint.engine.aot.name : typeNameOf;
-import flint.java.util : Optional;
+import flint.java.util.optional : Optional;
 import flint.transaction : ConfigurableTransactionManager, PlatformTransactionManager,
     TransactionExecutionListener, TransactionManager;
 import flint.transaction.annotation : EnableTransactionManagement;

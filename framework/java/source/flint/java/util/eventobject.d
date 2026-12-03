@@ -28,7 +28,7 @@
 
 module flint.java.util.eventobject;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

@@ -2,7 +2,7 @@
 module flint.java.net.internal.formencode;
 
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.net.internal.formcharset : Mode, isSingleByte, representation;
 import flint.java.nio.charset : Charset, StandardCharsets;
 

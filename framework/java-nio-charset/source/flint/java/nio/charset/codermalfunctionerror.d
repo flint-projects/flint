@@ -29,7 +29,7 @@
  */
 module flint.java.nio.charset.codermalfunctionerror;
 
-import flint.java.lang : IllegalStateException, javaToString;
+import flint.java.lang.runtimeexception : IllegalStateException, javaToString;
 
 @safe:
 

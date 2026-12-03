@@ -168,7 +168,7 @@ abstract class AbstractScriptDatabaseInitializer : ResourceLoaderAware, Initiali
     protected bool isEmbeddedDatabase()
     {
         import flint.engine.aot.text : enumName;
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         throw new IllegalStateException("Database initialization mode is '" ~ enumName(
                 settings.getMode()) ~ "' and database type is unknown");
@@ -196,7 +196,7 @@ abstract class AbstractScriptDatabaseInitializer : ResourceLoaderAware, Initiali
 
     private Resource[] getScripts(string[] locations, string type)
     {
-        import flint.java.lang : IllegalStateException;
+        import flint.java.lang.runtimeexception : IllegalStateException;
 
         Resource[] resources;
         foreach (location; locations)

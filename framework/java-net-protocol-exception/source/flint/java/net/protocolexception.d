@@ -29,7 +29,7 @@
 /** Thrown to indicate an error in the underlying protocol, such as a TCP error. */
 module flint.java.net.protocolexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

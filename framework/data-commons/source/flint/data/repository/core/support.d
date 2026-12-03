@@ -11,7 +11,7 @@ import flint.data.mapping : PersistentEntity, PersistentEntityIdentity, Primitiv
 import flint.data.repository.core : EntityInformation;
 import flint.engine.aot.any : Any;
 import flint.java.classref : ClassRef, classOf;
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 

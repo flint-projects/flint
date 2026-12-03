@@ -6,8 +6,8 @@ module flint.beans.propertymatches;
 
 import flint.engine.aot.descriptor : descriptorOf;
 import flint.engine.aot.text : decodeUtf8;
-import flint.java.lang : NullPointerException;
-import flint.java.util : stableSort;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.util.comparator : stableSort;
 
 @safe:
 

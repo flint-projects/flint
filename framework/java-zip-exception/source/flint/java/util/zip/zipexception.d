@@ -28,7 +28,7 @@
 
 module flint.java.util.zip.zipexception;
 
-import flint.java.io : IOException;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 

@@ -31,7 +31,9 @@
 /** `java.nio.charset.CharsetDecoder`. */
 module flint.java.nio.charset.charsetdecoder;
 
-import flint.java.lang : NullPointerException, RuntimeException, UnsupportedOperationException;
+import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.nio.charbuffer : CharBuffer;
 import flint.java.nio.charset : Charset;

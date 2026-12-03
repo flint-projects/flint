@@ -32,7 +32,7 @@
  */
 module flint.java.nio.invalidmarkexception;
 
-import flint.java.lang : IllegalStateException;
+import flint.java.lang.runtimeexception : IllegalStateException;
 
 @safe:
 

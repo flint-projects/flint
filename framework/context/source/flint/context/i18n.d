@@ -15,8 +15,8 @@
 module flint.context.i18n;
 
 import flint.engine.reactor.local : FiberLocal;
-import flint.java.lang : IllegalStateException;
-import flint.java.util : Locale;
+import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.util.locale : Locale;
 
 @safe:
 

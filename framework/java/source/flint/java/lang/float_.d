@@ -98,7 +98,7 @@ struct Float
     static float parseFloat()(string s)
     {
         import flint.java.internal.math.floatingdecimal : FloatingDecimalStatus, parseDouble;
-        import flint.java.lang : NumberFormatException;
+        import flint.java.lang.numberformatexception : NumberFormatException;
         import flint.java.lang.nullpointerexception : NullPointerException;
 
         if (s is null)

@@ -1,7 +1,7 @@
 /// Text parser for the Java MathContext constructor.
 module flint.java.math.internal.mathcontextparse;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.math.internal.radixparse : digitAt;
 import flint.java.math.roundingmode : RoundingMode, valueOf;
 

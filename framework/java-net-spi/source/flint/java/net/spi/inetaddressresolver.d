@@ -32,7 +32,7 @@
 +/
 module flint.java.net.spi.inetaddressresolver;
 
-import flint.java.lang : IllegalArgumentException;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.net.inetaddress : InetAddress;
 import flint.java.util.stream : Stream;
 

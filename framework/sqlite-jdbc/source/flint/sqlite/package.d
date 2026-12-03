@@ -11,7 +11,7 @@ module flint.sqlite;
 
 import flint.engine.jdbc : FlintDriver, enableSqlite;
 import flint.java.sql : Connection, Driver_ = Driver, DriverManager;
-import flint.java.util : Properties;
+import flint.java.util.properties : Properties;
 
 @safe:
 
