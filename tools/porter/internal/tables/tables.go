@@ -214,6 +214,11 @@ type Oracle struct {
 	} `json:"vmLimits"`
 	Blocking     []*Blocking `json:"blocking"`
 	BlockingNote string      `json:"blockingNote"`
+	Sandbox      struct {
+		FileStreams    []string `json:"fileStreams"`
+		FileOperations []string `json:"fileOperations"`
+		Reason         string   `json:"reason"`
+	} `json:"sandbox"`
 }
 
 // ControlFlowExceptions is control-flow-exceptions.json (O5's table; no pass reads it yet).
@@ -394,7 +399,8 @@ func (t *Tables) index() error {
 	for name, list := range map[string][]string{
 		"druntime": t.JavaObject.DruntimeClasses.Names, "objectMembers": t.JavaObject.ObjectMembers.Names,
 		"finalMethods": t.JavaObject.FinalMethods.Names, "arraySupertypes": t.JavaObject.ArraySupertypes.Names,
-		"vmLimits": t.Oracle.VMLimits.Throwables,
+		"vmLimits": t.Oracle.VMLimits.Throwables, "fileStreams": t.Oracle.Sandbox.FileStreams,
+		"fileOperations": t.Oracle.Sandbox.FileOperations,
 	} {
 		t.sets[name] = map[string]bool{}
 		for _, n := range list {
@@ -665,6 +671,12 @@ func CallTimeoutMillis() int { return T().Oracle.CallTimeoutMillis }
 
 // VMLimit reports whether a Throwable comes from Temurin's own limits.
 func VMLimit(java string) bool { return T().sets["vmLimits"][java] }
+
+// FileStream reports whether a java.io class's constructor opens a file by name (the oracle's sandbox).
+func FileStream(simple string) bool { return T().sets["fileStreams"][simple] }
+
+// FileOperation reports whether a java.io.File method changes the file system (the oracle's sandbox).
+func FileOperation(name string) bool { return T().sets["fileOperations"][name] }
 
 // BlockingRows are the calls the oracle never runs on Temurin.
 func BlockingRows() []*Blocking { return T().Oracle.Blocking }

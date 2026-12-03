@@ -28,5 +28,10 @@
    "why": "it calls Object.wait, which blocks until a notify"
   }
  ],
- "blockingNote": "Matched by method name and receiver spelling (\"\" is an unqualified call) until the typed tree names the callee's symbol (Phase A's jtree)."
+ "blockingNote": "Matched by method name and receiver spelling (\"\" is an unqualified call) until the typed tree names the callee's symbol (Phase A's jtree).",
+ "sandbox": {
+  "fileStreams": ["FileOutputStream", "FileWriter", "RandomAccessFile", "FileInputStream", "FileReader", "PrintWriter", "PrintStream"],
+  "fileOperations": ["createNewFile", "mkdir", "mkdirs", "delete", "deleteOnExit", "renameTo", "createTempFile", "setLastModified", "setReadOnly", "setWritable", "setReadable", "setExecutable"],
+  "reason": "a body that constructs one of these java.io file classes, or calls one of these java.io.File operations, records on Temurin in a JVM of its own in a fresh working directory, and its replay runs in flint.java.internal.oraclesandbox's private directory (body.Sandboxed): the names it samples are files"
+ }
 }

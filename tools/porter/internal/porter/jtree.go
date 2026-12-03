@@ -366,11 +366,23 @@ func (c *jtreeChecker) Call(n *body.Node, callee *body.Callee) {
 	}
 }
 
-var exprKinds = map[string]string{"identifier": "ident", "field_access": "select", "method_invocation": "call",
-	"object_creation_expression": "new"}
+// exprKind is the jtree kind of a tree-sitter expression node the checker types (flint.jtree/1's own names).
+func exprKind(k string) string {
+	switch k {
+	case "identifier":
+		return "ident"
+	case "field_access":
+		return "select"
+	case "method_invocation":
+		return "call"
+	case "object_creation_expression":
+		return "new"
+	}
+	return ""
+}
 
 func (c *jtreeChecker) Expr(n *body.Node, t body.JType) {
-	kind := exprKinds[n.K]
+	kind := exprKind(n.K)
 	key := c.key(n)
 	j := c.find(n, kind)
 	if j == nil || j.T == "" {
