@@ -346,16 +346,12 @@ func DeriveConstructor(ctor *Callable, decl *TypeDecl, scope *Scope, names map[s
 		b.WriteString("    " + s + "\n")
 	}
 	b.WriteString("}")
-	sig := make([]string, len(ctor.Parameters))
-	for i, p := range ctor.Parameters {
-		sig[i] = EraseType(p.TypeText())
-	}
 	sorted := rules.Sorted()
 	status := "ported"
 	if len(sorted) > 0 {
 		status = "adapted"
 	}
-	return b.String(), status, sorted, "<init>(" + strings.Join(sig, ",") + ")", nil
+	return b.String(), status, sorted, "<init>(" + parameterTypes(ctor.Parameters) + ")", nil
 }
 
 // BeanWithImports is bean_types.with_imports: the text behind the rulebook-type imports `module` lacks.

@@ -26,7 +26,7 @@ import flint.java.util.list : List;
 
 @safe:
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBufferFactory sha256:cbc3630b99bc641de62a8e995b7bb4b2da257b02d6dcad24ccfacb86f87a6e31
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBufferFactory sha256:09ad73f57dd94538514f7f28615a1306fb76452a9c7822cab464afbdb1e1a23c
 /// A factory for `DataBuffers`, allowing for allocation and wrapping of data buffers.
 interface DataBufferFactory
 {
@@ -41,7 +41,7 @@ interface DataBufferFactory
 
     // port:pending org.springframework.core.io.buffer.DataBufferFactory#wrap(ByteBuffer): type org.springframework.core.io.buffer.DataBuffer is not mapped to a D symbol
 
-    // port:pending org.springframework.core.io.buffer.DataBufferFactory#wrap(byte): type org.springframework.core.io.buffer.DataBuffer is not mapped to a D symbol
+    // port:pending org.springframework.core.io.buffer.DataBufferFactory#wrap(byte[]): type org.springframework.core.io.buffer.DataBuffer is not mapped to a D symbol
 }
 // port:end
 
@@ -66,7 +66,7 @@ class DataBufferLimitException : IllegalStateException
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBufferMatcher sha256:133d266dd495f050970df1a6eb39d37fcebdec9ac15255e8f4590b3968a3bc0d
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBufferMatcher sha256:6dc62fdaf770194981dfe35d2121bf7c1f3e0f6d70e67172ce368a5b306835df
 /// Contract to find delimiter(s) against one or more data buffers that can be passed one at a time to the
 /// `match(DataBuffer)` method.
 interface DataBufferMatcher
@@ -79,11 +79,11 @@ interface DataBufferMatcher
 
     // port:pending org.springframework.core.io.buffer.DataBufferMatcher#match(DataBuffer): type org.springframework.core.io.buffer.DataBuffer is not mapped to a D symbol
 
-    // port:pending org.springframework.core.io.buffer.DataBufferMatcher#of(byte): varargs (R7)
+    // port:pending org.springframework.core.io.buffer.DataBufferMatcher#of(byte[]...): varargs (R7)
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBuffers sha256:d3cd811f21de95a35fe9723881357c7114c1dbcd4ebd5bd0eae68bdaf19eaad3
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBuffers sha256:3f39cf87d1f8aa2619e431b3d968aa39c66f44cf2f1c3a5e2b57f2deef427350
 /// Utility methods for working with `DataBuffers` that do not require Reactor or Reactive Streams on the classpath, and
 /// can therefore be used in any application. `DataBufferUtils` extends this class and adds the methods that are based
 /// on Reactive Streams. This class must not depend on it.
@@ -91,11 +91,13 @@ abstract class DataBuffers
 {
     // port:pending org.springframework.core.io.buffer.DataBuffers#RELEASE_CONSUMER: a constant whose initializer is not a literal
 
-    // port:pending org.springframework.core.io.buffer.DataBuffers#createMatcher(byte): type NestedMatcher does not resolve to a pinned type
+    // port:pending org.springframework.core.io.buffer.DataBuffers#createMatcher(byte[]): type NestedMatcher does not resolve to a pinned type
 
     // port:pending org.springframework.core.io.buffer.DataBuffers#logger: a constant whose initializer is not a literal
 
-    // port:pending org.springframework.core.io.buffer.DataBuffers#matcher(byte): varargs (R7)
+    // port:pending org.springframework.core.io.buffer.DataBuffers#matcher(byte[]): the body is not written yet (--strip-pending)
+
+    // port:pending org.springframework.core.io.buffer.DataBuffers#matcher(byte[]...): varargs (R7)
 
     // port:pending org.springframework.core.io.buffer.DataBuffers#release(DataBuffer): type org.springframework.core.io.buffer.DataBuffer is not mapped to a D symbol
 

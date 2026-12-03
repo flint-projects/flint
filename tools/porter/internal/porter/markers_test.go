@@ -92,3 +92,46 @@ func TestContendedAndValueBasedHaveNoEffect(t *testing.T) {
 		}
 	}
 }
+
+const updatesJava = `package org.springframework.example;
+
+public abstract class Updates {
+
+    public abstract void update(byte input);
+
+    public abstract void update(byte[] input);
+
+    public abstract void update(byte input[], int offset, int length);
+
+    public abstract void update(String... parts);
+
+    public Updates(java.util.List<String>[] lists) { }
+}
+`
+
+func TestElementIDsKeepArrayDimensions(t *testing.T) {
+	f := newSkeletonFixture(t)
+	item := f.addJava(t, "org.springframework.example.Updates", "class", "abstract class", updatesJava, nil)
+	var got []string
+	for _, m := range item.Class.Methods {
+		got = append(got, Signature(m))
+	}
+	want := []string{"update(byte)", "update(byte[])", "update(byte[],int,int)", "update(String...)"}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Error(got)
+	}
+	if s := ctorSignature(item.Class.Constructors[0]); s != "<init>(java.util.List[])" { // qualified as written, as the manifest spells it
+		t.Error(s)
+	}
+	d, err := Derive(item, f.u, Facts{}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the C-style declarator is an array parameter in D too
+	contains(t, d.Text, "abstract void update(byte[] input, int offset, int length);")
+	for _, el := range []string{"update(byte)", "update(byte[])", "update(byte[],int,int)"} {
+		if _, ok := d.Rows["org.springframework.example.Updates#"+el]; !ok {
+			t.Error("no row for", el, d.RowKeys)
+		}
+	}
+}

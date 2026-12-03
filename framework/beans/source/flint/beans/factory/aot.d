@@ -71,7 +71,7 @@ class AotProcessingException : AotException
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.AutowiredArguments sha256:27a423bd592b0bca968bf5fc9e3fac5e1a88ca8b06bc5f786228acd8ad93cc90
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.AutowiredArguments sha256:1be209540ac7dfea582b21e489f747b81aa0ac70bc1bb4aac116d3f874183945
 /// Resolved arguments to be autowired.
 interface AutowiredArguments
 {
@@ -84,7 +84,7 @@ interface AutowiredArguments
 
     // port:pending org.springframework.beans.factory.aot.AutowiredArguments#getObject(int): the body is not written yet (--strip-pending)
 
-    // port:pending org.springframework.beans.factory.aot.AutowiredArguments#of(Object): the body is not written yet (--strip-pending)
+    // port:pending org.springframework.beans.factory.aot.AutowiredArguments#of(Object[]): the body is not written yet (--strip-pending)
 }
 // port:end
 
@@ -276,7 +276,7 @@ interface BeanRegistrationsCode
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.CodeWarnings sha256:5e3d403b5bb702f340fc94542f38532949a9aa7aa56110f28640cff0a07bb3c6
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.CodeWarnings sha256:4f4ac381b5ae78cc6bff0e18268b10401355c7d713cbf9870b424bbc7e18d205
 /// Helper class to register warnings that the compiler may trigger on generated code.
 class CodeWarnings
 {
@@ -286,7 +286,7 @@ class CodeWarnings
 
     // port:pending org.springframework.beans.factory.aot.CodeWarnings#<init>(): the body is not written yet (--strip-pending)
 
-    // port:pending org.springframework.beans.factory.aot.CodeWarnings#detectDeprecation(AnnotatedElement): varargs (R7)
+    // port:pending org.springframework.beans.factory.aot.CodeWarnings#detectDeprecation(AnnotatedElement...): varargs (R7)
 
     // port:pending org.springframework.beans.factory.aot.CodeWarnings#detectDeprecation(ResolvableType): type org.springframework.core.ResolvableType is excluded (runtime-reflection)
 

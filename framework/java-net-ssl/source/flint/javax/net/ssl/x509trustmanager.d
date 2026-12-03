@@ -33,15 +33,15 @@ import flint.javax.net.ssl.trustmanager : TrustManager;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509TrustManager sha256:2ad55584b0d9bec57df0148be9c8032303fc93ca31a68870cd0a50b9181bc0b0
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.X509TrustManager sha256:1e534535a888868bc6f4c5411c7eadaedbe6f35b6fc6c8d0b7d764167e8de5bb
 /// Instance of this interface manage which X509 certificates may be used to authenticate the remote side of a secure
 /// socket. Decisions may be based on trusted certificate authorities, certificate revocation lists, online status
 /// checking or other means.
 interface X509TrustManager : TrustManager
 {
-    // port:pending javax.net.ssl.X509TrustManager#checkClientTrusted(X509Certificate,String): type java.security.cert.X509Certificate is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509TrustManager#checkClientTrusted(X509Certificate[],String): type java.security.cert.X509Certificate is not mapped to a D symbol
 
-    // port:pending javax.net.ssl.X509TrustManager#checkServerTrusted(X509Certificate,String): type java.security.cert.X509Certificate is not mapped to a D symbol
+    // port:pending javax.net.ssl.X509TrustManager#checkServerTrusted(X509Certificate[],String): type java.security.cert.X509Certificate is not mapped to a D symbol
 
     // port:pending javax.net.ssl.X509TrustManager#getAcceptedIssuers(): type java.security.cert.X509Certificate is not mapped to a D symbol
 }

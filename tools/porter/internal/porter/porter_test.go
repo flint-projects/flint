@@ -313,15 +313,15 @@ func TestSkeletonPendingMembers(t *testing.T) {
 	d := f.derive(t, "Counter", Facts{}, nil, false)
 	for element, reason := range map[string]string{
 		"org.springframework.example.Counter#convert(Class)": "a generic virtual method (R27: D templates are not virtual)",
-		"org.springframework.example.Counter#log(String)":    "varargs (R7)",
+		"org.springframework.example.Counter#log(String...)":    "varargs (R7)",
 		"org.springframework.example.Counter.Snapshot":       "a nested class (R13)",
 	} {
 		if d.Pending[element] != reason {
 			t.Errorf("%s: %q", element, d.Pending[element])
 		}
 	}
-	contains(t, d.Text, "    // port:pending org.springframework.example.Counter#log(String): varargs (R7)")
-	if _, ok := d.Rows["org.springframework.example.Counter#log(String)"]; ok {
+	contains(t, d.Text, "    // port:pending org.springframework.example.Counter#log(String...): varargs (R7)")
+	if _, ok := d.Rows["org.springframework.example.Counter#log(String...)"]; ok {
 		t.Error("a pending member has no row")
 	}
 }

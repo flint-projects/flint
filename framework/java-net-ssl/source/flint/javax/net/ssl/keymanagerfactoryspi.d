@@ -34,7 +34,7 @@ import flint.javax.net.ssl.managerfactoryparameters : ManagerFactoryParameters;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.KeyManagerFactorySpi sha256:1fc1447049f28f479265f28cafaff2f2a24892d4213a023ecbb5e1667137a523
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.KeyManagerFactorySpi sha256:167f37c28fa98b082ad92da67fcfc7637e40c2854d67965170299376d5ed9700
 /// This class defines the Service Provider Interface (SPI) for the KeyManagerFactory class. All the abstract methods in
 /// this class must be implemented by each cryptographic service provider who wishes to supply the implementation of a
 /// particular key manager factory.
@@ -50,6 +50,6 @@ abstract class KeyManagerFactorySpi
     /// Returns one key manager for each type of key material.
     protected abstract KeyManager[] engineGetKeyManagers();
 
-    // port:pending javax.net.ssl.KeyManagerFactorySpi#engineInit(KeyStore,char): type java.security.KeyStore is not mapped to a D symbol
+    // port:pending javax.net.ssl.KeyManagerFactorySpi#engineInit(KeyStore,char[]): type java.security.KeyStore is not mapped to a D symbol
 }
 // port:end

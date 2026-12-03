@@ -34,7 +34,7 @@ import flint.javax.net.ssl.sniservername : SNIServerName;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIHostName sha256:d5bc6d014fb6daea13c64d5a8025b9a82c6729e2969eacd5abf7082ce4316e4f
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SNIHostName sha256:ad9cf5e4c109becdce1fd2898e1ee237c71673505d4c588fd0ef8347e6470fc5
 /// Instances of this class represent a server name of type `host_name` in a Server Name Indication (SNI) extension. <P>
 /// As described in section 3, "Server Name Indication", of <A HREF="http://www.ietf.org/rfc/rfc6066.txt">TLS Extensions
 /// (RFC 6066)</A>, "HostName" contains the fully qualified DNS hostname of the server, as understood by the client. The
@@ -59,7 +59,7 @@ final class SNIHostName : SNIServerName
 
     // port:pending javax.net.ssl.SNIHostName#<init>(String): the body is not written yet (--strip-pending)
 
-    // port:pending javax.net.ssl.SNIHostName#<init>(byte): the body is not written yet (--strip-pending)
+    // port:pending javax.net.ssl.SNIHostName#<init>(byte[]): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SNIHostName#checkHostName(): the body is not written yet (--strip-pending)
 
