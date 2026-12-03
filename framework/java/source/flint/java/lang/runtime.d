@@ -41,8 +41,33 @@ heap limit. `exit` leaves through C `exit` (its `atexit` handlers run); shutdown
 are none to run. `exec` (no `Process` yet), `version` (`Runtime.Version`), the shutdown hooks, `load` and
 `loadLibrary` (JNI, excluded) are not declared.
 +/
+// port:generated port-skeleton/1 openjdk@21.0.13 java.lang.Runtime sha256:e691fc63226950761633771f5fdab5963c43b56d1cdeaafb387eac416b9a18da
+/// Every Java application has a single instance of class `Runtime` that allows the application to interface with the
+/// environment in which the application is running. The current runtime can be obtained from the `getRuntime` method.
+/// An application cannot create its own instance of this class. <h2><a id="shutdown">Shutdown Sequence</a></h2> The
+/// Java Virtual Machine initiates the shutdown sequence in response to one of several events: when the number of `live`
+/// non-daemon threads drops to zero for the first time (see note below on the JNI Invocation API); when the
+/// `Runtime.exit` or `System.exit` method is called for the first time; or when some external event occurs, such as an
+/// interrupt or a signal is received from the operating system. At the beginning of the shutdown sequence, the
+/// registered shutdown hooks are `started` in some unspecified order. They run concurrently with any daemon or
+/// non-daemon threads that were `alive` at the beginning of the shutdown sequence. After the shutdown sequence has
+/// begun, registration and de-registration of shutdown hooks with `addShutdownHook` and `removeShutdownHook` is
+/// prohibited. However, creating and starting new threads is permitted. New threads run concurrently with the
+/// registered shutdown hooks and with any daemon or non-daemon threads that are already running. The shutdown sequence
+/// finishes when all shutdown hooks have terminated. At this point, the Java Virtual Machine terminates as described
+/// below. It is possible that one or more shutdown hooks do not terminate, for example, because of an infinite loop. In
+/// this case, the shutdown sequence will never finish. Other threads and shutdown hooks continue to run and can
+/// terminate the JVM via the `halt` method. Prior to the beginning of the shutdown sequence, it is possible for a
+/// program to start a shutdown hook by calling its `start` method explicitly. If this occurs, the behavior of the
+/// shutdown sequence is unspecified. <h2><a id="termination">Java Virtual Machine Termination</a></h2> The JVM
+/// terminates when the shutdown sequence finishes or when `halt` is called. In contrast to `exit`, the `halt` method
+/// does not initiate the shutdown sequence. When the JVM terminates, all threads are immediately prevented from
+/// executing any further Java code. This includes shutdown hooks as well as daemon and non-daemon threads. This means,
+/// for example, that: threads' current methods do not complete normally or abruptly; `finally` clauses are not
+/// executed; `uncaught exception handlers` are not run; and resources opened with try-with-resources are not `closed`;
 final class Runtime
 {
+    // port:hand java.lang.Runtime
     private this() pure nothrow @nogc
     {
     }
@@ -112,4 +137,40 @@ final class Runtime
     void runFinalization() pure nothrow @nogc
     {
     }
+    // port:end-hand
+
+    // port:pending java.lang.Runtime#addShutdownHook(Thread): the body is not written yet (--strip-pending)
+
+    // port:pending java.lang.Runtime#currentRuntime: a constant whose initializer is not a literal
+
+    // port:pending java.lang.Runtime#exec(String): type java.lang.Process is not mapped to a D symbol
+
+    // port:pending java.lang.Runtime#exec(String,String[]): type java.lang.Process is not mapped to a D symbol
+
+    // port:pending java.lang.Runtime#exec(String,String[],File): type java.lang.Process is not mapped to a D symbol
+
+    // port:pending java.lang.Runtime#exec(String[]): type java.lang.Process is not mapped to a D symbol
+
+    // port:pending java.lang.Runtime#exec(String[],String[]): type java.lang.Process is not mapped to a D symbol
+
+    // port:pending java.lang.Runtime#exec(String[],String[],File): type java.lang.Process is not mapped to a D symbol
+
+    // port:pending java.lang.Runtime#load(String): method annotation @CallerSensitive
+
+    // port:pending java.lang.Runtime#load0(Class,String): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
+
+    // port:pending java.lang.Runtime#loadLibrary(String): method annotation @CallerSensitive
+
+    // port:pending java.lang.Runtime#loadLibrary0(Class,String): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
+
+    // port:pending java.lang.Runtime#removeShutdownHook(Thread): the body is not written yet (--strip-pending)
+
+    // port:pending java.lang.Runtime#version: mutable static state
+
+    // port:pending java.lang.Runtime#version(): type java.lang.Runtime.Version is not mapped to a D symbol
+
+    // port:pending java.lang.Runtime.Version: a nested class (R13): does not compile (dmd): Error: class `flint.java.lang.runtime.Runtime.Version` interface function `int compareTo(Version other) @safe` is not implemented
+
+    // port:pending java.lang.Runtime.VersionPattern: a nested class (R13)
 }
+// port:end
