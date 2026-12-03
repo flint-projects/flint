@@ -151,3 +151,53 @@ void withAllLocales(scope void delegate() @safe check)
         registerLocaleTables(null);
     check();
 }
+
+/// The UTF-16 length and Java `String.hashCode` of a UTF-8 string, as the collation goldens record rules.
+int[2] javaLengthAndHash(scope const(char)[] text) pure nothrow @nogc
+{
+    int length;
+    int hash;
+    void unit(uint u)
+    {
+        ++length;
+        hash = 31 * hash + cast(int) u;
+    }
+
+    for (size_t i; i < text.length;)
+    {
+        const lead = cast(ubyte) text[i];
+        uint cp;
+        size_t n;
+        if (lead < 0x80)
+        {
+            cp = lead;
+            n = 1;
+        }
+        else if (lead < 0xE0)
+        {
+            cp = lead & 0x1F;
+            n = 2;
+        }
+        else if (lead < 0xF0)
+        {
+            cp = lead & 0x0F;
+            n = 3;
+        }
+        else
+        {
+            cp = lead & 0x07;
+            n = 4;
+        }
+        foreach (j; 1 .. n)
+            cp = cp << 6 | (text[i + j] & 0x3F);
+        i += n;
+        if (cp < 0x10000)
+            unit(cp);
+        else
+        {
+            unit(0xD800 + ((cp - 0x10000) >> 10));
+            unit(0xDC00 + ((cp - 0x10000) & 0x3FF));
+        }
+    }
+    return [length, hash];
+}

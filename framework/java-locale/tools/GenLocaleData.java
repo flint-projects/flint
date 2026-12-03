@@ -94,6 +94,13 @@ public class GenLocaleData {
         // Before anything reads them: the sort below reorders the CLDR adapter's own array, from which Java builds
         // its available-locale lists.
         availableLocales = availableLocales();
+        if (base) {
+            Set<String> names = new HashSet<>();
+            for (Locale l : availableLocales)
+                names.add(l.toString());
+            if (!names.equals(BASE_AVAILABLE))
+                throw new IllegalStateException("java.base's available locales changed: " + names);
+        }
         Locale[] available = adapter.getAvailableLocales();
         Arrays.sort(available, (a, b) -> a.toLanguageTag().compareTo(b.toLanguageTag()));
 
@@ -188,7 +195,7 @@ public class GenLocaleData {
         // The complete set again, cut into one partition per language family (flint.java.locale.languages).
         if (!base)
             new Partitions(new Category[] {numbers, dates, symbols, currencyNames, localeNames, jreNumbers, jreDates,
-                jreSymbols, jreCurrencyNames, jreLocaleNames}).run(root, checked);
+                jreSymbols, jreCurrencyNames, jreLocaleNames, jreCollation}, collationTexts).run(root, checked);
         write(data.resolve("available.d"), availableModule());
 
         // A java.base-only runtime answers every other locale from root, so its goldens sample the corpus.
@@ -201,6 +208,32 @@ public class GenLocaleData {
         write(golden.resolve("dates.tsv"), datesGolden(rows));
         write(golden.resolve("names.tsv"), namesGolden(rows));
         write(golden.resolve("available.tsv"), availableGolden());
+        write(golden.resolve("collation.tsv"), collationGolden(corpus, jreCollation));
+    }
+
+    // The collation types whose rules the COMPAT bundles keep (Rule.<type>), each tried with these locales.
+    static final String[] COLLATION_TYPES = {"sv-u-co-trad", "sv-SE-u-co-trad", "sv-u-co-standard", "es-u-co-trad",
+        "fr-u-co-trad"};
+
+    // tag, then the UTF-16 length and String.hashCode of LocaleResources.getCollationData() of the adapter
+    // Collator.getInstance uses (the tailoring appended to the root rules), for the corpus and COLLATION_TYPES.
+    static String collationGolden(List<String> corpus, Category collation) {
+        if (collation != null)
+            for (var bundle : collation.bundles.values())
+                for (String k : bundle.keySet())
+                    if (!k.equals("Rule") && !k.equals("Rule.trad"))
+                        throw new IllegalStateException("collation type without a golden locale: " + k);
+        StringBuilder b = new StringBuilder("# tag\tUTF-16 length\tString.hashCode of the CollationData rules\n");
+        List<String> tags = new ArrayList<>(corpus);
+        tags.addAll(Arrays.asList(COLLATION_TYPES));
+        for (String tag : tags) {
+            Locale l = locale(tag);
+            var a = (sun.util.locale.provider.JRELocaleProviderAdapter) LocaleProviderAdapter.getAdapter(
+                java.text.spi.CollatorProvider.class, l);
+            String rules = a.getLocaleResources(l).getCollationData();
+            b.append(tag).append('\t').append(rules.length()).append('\t').append(rules.hashCode()).append('\n');
+        }
+        return b.toString();
     }
 
     // Replaces each CollationData value by the index of its text in the returned list (equal texts share one).
@@ -769,8 +802,12 @@ public class GenLocaleData {
         "wchar", "while", "with");
     // The LocaleTables order of the stores, and their D names.
     static final String[] STORE_NAMES = {"numbers", "dates", "currencySymbols", "currencyNames", "localeNames",
-        "compatNumbers", "compatDates", "compatCurrencySymbols", "compatCurrencyNames", "compatLocaleNames"};
-    static final String[] TAG_NAMES = {"cldrTags", "compatFormatTags", "compatCurrencyTags", "compatLocaleNameTags"};
+        "compatNumbers", "compatDates", "compatCurrencySymbols", "compatCurrencyNames", "compatLocaleNames",
+        "compatCollation"};
+    static final String[] TAG_NAMES = {"cldrTags", "compatFormatTags", "compatCurrencyTags", "compatLocaleNameTags",
+        "compatCollationTags"};
+    // Locale.getAvailableLocales() of a runtime without jdk.localedata (Locale.toString()), checked by the base run.
+    static final Set<String> BASE_AVAILABLE = Set.of("", "en", "en_US", "en_US_POSIX", "en_US_#Latn");
     static final Set<String> LEGACY_LANGUAGES = Set.of("ja", "th", "no");
 
     static String language(String key) {
@@ -826,8 +863,11 @@ public class GenLocaleData {
         }
 
         @SuppressWarnings("unchecked")
-        Partitions(Category[] stores) throws Exception {
+        final List<String> collationTexts;
+
+        Partitions(Category[] stores, List<String> collationTexts) throws Exception {
             this.stores = stores;
+            this.collationTexts = collationTexts;
             for (var e : ((Map<String, String>) metaInfo("getLanguageAliasMap")).entrySet())
                 aliases.put(e.getKey(), key(Locale.forLanguageTag(e.getValue())));
             for (var e : ((Map<Locale, String[]>) metaInfo("parentLocales")).entrySet())
@@ -835,7 +875,7 @@ public class GenLocaleData {
                     parents.put(key(Locale.forLanguageTag(child)), key(e.getKey()));
             parents.remove("___");
             tags = new Set[] {languageTags(adapter, "AvailableLocales"), languageTags(jre, "FormatData"),
-                languageTags(jre, "CurrencyNames"), languageTags(jre, "LocaleNames")};
+                languageTags(jre, "CurrencyNames"), languageTags(jre, "LocaleNames"), languageTags(jre, "CollationData")};
         }
 
         String find(String language) {
@@ -905,6 +945,10 @@ public class GenLocaleData {
                 p.owned.add(e.getKey());
                 owner.put(e.getKey(), p);
             }
+            // Every locale of Java's available-locale lists is java.base's or some family's.
+            for (Locale l : availableLocales)
+                if (!BASE_AVAILABLE.contains(l.toString()) && !owner.containsKey(l.getLanguage()))
+                    throw new IllegalStateException("available locale of no family: " + l);
             TreeMap<String, Partition> named = new TreeMap<>();
             for (Partition p : partitions.values()) {
                 // A family is named by its language with the most bundles (no for no, nb and nn).
@@ -1000,7 +1044,9 @@ public class GenLocaleData {
             p.consulted[7] = ownsTag(tags[2], p) || p.roots[2] != null;
             p.consulted[8] = ownsTag(tags[2], p) || p.roots[3] != null;
             p.consulted[9] = ownsTag(tags[3], p) || legacy || p.roots[4] != null;
-            for (int i = 5; i < 10; i++) {
+            // Collator.getInstance always reaches COMPAT: it supports root, CLDR has no collator provider.
+            p.consulted[10] = true;
+            for (int i = 5; i < STORE_NAMES.length; i++) {
                 if (!p.consulted[i])
                     continue;
                 for (String l : p.owned)
@@ -1028,7 +1074,7 @@ public class GenLocaleData {
                 for (Locale c : ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT)
                         .getCandidateLocales("", l.stripExtensions()))
                     candidates.add(key(c));
-                for (int i = 5; i < 10; i++)
+                for (int i = 5; i < STORE_NAMES.length; i++)
                     if (p.consulted[i])
                         verifyChain(p, i, candidates.toArray(new String[0]), l, true);
                 String what = p.name + " " + l.toLanguageTag();
@@ -1118,7 +1164,8 @@ public class GenLocaleData {
             for (int i = 0; i < STORE_NAMES.length; i++) {
                 Category c = stores[i];
                 String n = STORE_NAMES[i];
-                String init = storeArrays(b, n, c, List.of("___"), List.of("___"), Set.of(), "null");
+                String init = storeArrays(b, n, c, List.of("___"), List.of("___"), Set.of(), "null",
+                    i == 10 ? textMap(rootTexts()) : v -> v);
                 b.append("/// Java's root bundle of the ").append(c.name).append(" store.\n");
                 b.append("immutable BundleStore ").append(n).append(" = ").append(init).append(";\n\n");
                 b.append("/// A store without bundles whose chains are the root bundle of the ").append(c.name)
@@ -1148,6 +1195,14 @@ public class GenLocaleData {
                         keySet.add(k);
             }
             List<String> index = new ArrayList<>(keySet);
+            // The collation texts the partition's bundles name, after the root bundle's (which the shared root store
+            // numbers from 0).
+            List<Integer> texts = rootTexts();
+            for (String k : index)
+                if (stores[10].bundles.containsKey(k))
+                    for (Object v : stores[10].bundles.get(k).values())
+                        if (!texts.contains(Integer.parseInt((String) v)))
+                            texts.add(Integer.parseInt((String) v));
             boolean usesRoot = false;
             String[] storeRefs = new String[STORE_NAMES.length];
             for (int i = 0; i < STORE_NAMES.length; i++) {
@@ -1170,19 +1225,26 @@ public class GenLocaleData {
                     usesRoot = true;
                     continue;
                 }
-                String init = storeArrays(body, n, c, order, index, omitted, rootRef);
+                String init = storeArrays(body, n, c, order, index, omitted, rootRef,
+                    i == 10 ? textMap(texts) : v -> v);
                 body.append("private immutable BundleStore ").append(n).append(" = ").append(init).append(";\n\n");
                 storeRefs[i] = "&" + n;
             }
-            b.append("import ").append(LAYOUT).append(" : BundleIndex, BundleStore, LocaleTables, TagSet, joined;\n");
+            b.append("import ").append(LAYOUT)
+                .append(" : AvailableLocales, BundleIndex, BundleStore, LocaleTables, TagSet, joined;\n");
             if (usesRoot)
                 b.append("import root = ").append(PACKAGE).append(".lang.root;\n");
             b.append("\n@safe:\n\n");
             b.append("/// The partition's tables.\nimmutable LocaleTables tables = LocaleTables(&index, ")
-                .append(String.join(", ", storeRefs));
-            for (String t : TAG_NAMES)
-                b.append(", &").append(t);
-            b.append(", languages[]);\n\n");
+                .append(String.join(", ", Arrays.copyOf(storeRefs, 10)));
+            for (int i = 0; i < 4; i++)
+                b.append(", &").append(TAG_NAMES[i]);
+            List<Locale> availableAll = new ArrayList<>();
+            for (Locale l : availableLocales)
+                if (p.owned.contains(l.getLanguage()) && !BASE_AVAILABLE.contains(l.toString()))
+                    availableAll.add(l);
+            b.append(", languages[], ").append(availableAll.isEmpty() ? "null" : "&available").append(", ")
+                .append(storeRefs[10]).append(", &compatCollationTags, collationTexts[]);\n\n");
             b.append("private immutable string[").append(p.owned.size()).append("] languages = [");
             for (String l : p.owned)
                 b.append('"').append(l).append("\", ");
@@ -1215,6 +1277,23 @@ public class GenLocaleData {
             pool(b, "parentPool", parentPool);
             array(b, "uint", "parents", parentRefs);
             b.append(body);
+            // The family's locales of Java's available locales (without java.base's), sorted by language tag.
+            if (!availableAll.isEmpty()) {
+                b.append("private immutable AvailableLocales available = AvailableLocales(availableTagPool, ")
+                    .append("availableTags);\n\n");
+                Pool availablePool = new Pool();
+                List<Integer> availableRefs = new ArrayList<>();
+                for (Locale l : availableAll)
+                    availableRefs.add(availablePool.ref(availableTag(l)));
+                pool(b, "availableTagPool", availablePool);
+                array(b, "uint", "availableTags", availableRefs);
+            }
+            b.append("private immutable string[").append(texts.size()).append("] collationTexts = [");
+            for (int i = 0; i < texts.size(); i++)
+                b.append(i == 0 ? "" : ", ").append("collationText").append(i);
+            b.append("];\n\n");
+            for (int i = 0; i < texts.size(); i++)
+                literal(b, "collationText" + i, collationTexts.get(texts.get(i)), false);
             for (int i = 0; i < TAG_NAMES.length; i++) {
                 Pool tagPool = new Pool();
                 List<Integer> refs = new ArrayList<>();
@@ -1232,8 +1311,22 @@ public class GenLocaleData {
         // One store's arrays, named after `n`, holding the bundles `order` (sorted by `index`) of `c`: bundle
         // locales index `index`, parents are store positions or the shared root (65_534). Returns the BundleStore
         // initializer.
+        // The collation texts of the root bundle, as indexes into the complete set's texts.
+        List<Integer> rootTexts() {
+            List<Integer> out = new ArrayList<>();
+            for (Object v : stores[10].bundles.get("___").values())
+                if (!out.contains(Integer.parseInt((String) v)))
+                    out.add(Integer.parseInt((String) v));
+            return out;
+        }
+
+        // A collation store value (an index into the complete set's texts) as an index into `texts`.
+        static java.util.function.UnaryOperator<Object> textMap(List<Integer> texts) {
+            return v -> Integer.toString(texts.indexOf(Integer.parseInt((String) v)));
+        }
+
         static String storeArrays(StringBuilder b, String n, Category c, List<String> order, List<String> index,
-                Set<String> omitted, String rootRef) {
+                Set<String> omitted, String rootRef, java.util.function.UnaryOperator<Object> map) {
             TreeSet<String> keyNames = new TreeSet<>();
             for (String bundle : order)
                 keyNames.addAll(c.kept(bundle).keySet());
@@ -1269,11 +1362,12 @@ public class GenLocaleData {
                 starts.add(entryKeys.size());
                 selfStarts.add(selfKeys.size());
                 for (var entry : c.kept(bundle).entrySet()) {
-                    if (entry.getKey().equals(entry.getValue())) {
+                    Object value = map.apply(entry.getValue());
+                    if (entry.getKey().equals(value)) {
                         selfKeys.add(keyList.indexOf(entry.getKey()));
                         continue;
                     }
-                    String[] items = entry.getValue() instanceof String s ? new String[] {s} : (String[]) entry.getValue();
+                    String[] items = value instanceof String s ? new String[] {s} : (String[]) value;
                     String id = String.join("\u0000", items) + "\u0001" + items.length;
                     Integer start = arrays.get(id);
                     if (start == null) {

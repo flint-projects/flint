@@ -1241,5 +1241,41 @@ immutable BundleStore compatLocaleNames = BundleStore(true, compatLocaleNamesBun
 /// A store without bundles whose chains are the root bundle of the jrelocalenames store.
 immutable BundleStore compatLocaleNamesRoot = {plainCandidates: true, root: &compatLocaleNames};
 
+private immutable ushort[1] compatCollationBundleLocales = [0,];
+
+private immutable ushort[1] compatCollationBundleParents = [65_535,];
+
+private immutable uint[2] compatCollationBundleStarts = [0, 1,];
+
+private immutable ushort[0] compatCollationOmittedLocales = [];
+
+private immutable string compatCollationKeyPool = joined(["Rule"]);
+
+private immutable uint[1] compatCollationKeyRefs = [4,];
+
+private immutable ushort[1] compatCollationEntryKeys = [0,];
+
+private immutable uint[1] compatCollationEntryValues = [1,];
+
+private immutable string compatCollationValuePool = joined(["0"]);
+
+private immutable uint[1] compatCollationValueRefs = [1,];
+
+private immutable uint[0] compatCollationSelfStarts = [];
+
+private immutable ushort[0] compatCollationSelfKeys = [];
+
+/// Java's root bundle of the jrecollation store.
+immutable BundleStore compatCollation = BundleStore(true,
+        compatCollationBundleLocales, compatCollationBundleParents,
+        compatCollationBundleStarts, compatCollationOmittedLocales, compatCollationKeyPool,
+        compatCollationKeyRefs,
+        compatCollationEntryKeys,
+        compatCollationEntryValues, compatCollationValuePool,
+        compatCollationValueRefs, compatCollationSelfStarts, compatCollationSelfKeys, null);
+
+/// A store without bundles whose chains are the root bundle of the jrecollation store.
+immutable BundleStore compatCollationRoot = {plainCandidates: true, root: &compatCollation};
+
 /// A store without bundles or root: one the partition's locales never read.
 immutable BundleStore empty;

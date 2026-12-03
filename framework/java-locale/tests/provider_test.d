@@ -160,3 +160,43 @@ unittest
         assert(collationRules(LocaleId("nn", null, "NO"), null) == collationRules(LocaleId("no"), null));
     });
 }
+
+/// Checks the engine's collation tailoring for the locale of a collation.tsv row (`LocaleResources.getCollationData`
+/// of the adapter `Collator.getInstance` uses), and returns that locale's language.
+string checkCollationRow(const string[] row)
+{
+    import flint.java.util.currency_test : corpusLocale;
+    import flint.java.util.internal.locale.golden_support : javaLengthAndHash;
+
+    const locale = corpusLocale(row[0]);
+    const co = locale.getUnicodeLocaleType("co");
+    const rules = collationRules(LocaleId.of(locale), co.isNull ? null : co.get);
+    const expected = [cast(int) number(row[1]), cast(int) number(row[2])];
+    assert(javaLengthAndHash(rules) == expected, row[0]);
+    return locale.getLanguage();
+}
+
+private long number(string text)
+{
+    long value;
+    const negative = text.length && text[0] == '-';
+    foreach (c; text[negative .. $])
+        value = value * 10 + (c - '0');
+    return negative ? -value : value;
+}
+
+private void checkCollations(string set)()
+{
+    size_t checked;
+    foreach (row; rows(import(set ~ "collation.tsv")))
+    {
+        checkCollationRow(row);
+        ++checked;
+    }
+    assert(checked > 1100);
+}
+
+unittest
+{
+    inBothSets!checkCollations();
+}
