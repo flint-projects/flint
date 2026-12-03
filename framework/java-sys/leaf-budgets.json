@@ -13,5 +13,10 @@
     "incremental_linked_bytes": 6566,
     "template_instances": 184,
     "control": "framework/java-sys/bench/baseline/source/app.d"
+  },
+  "flint.java.nativedaemonthread": {
+    "incremental_linked_bytes": 14964,
+    "template_instances": 131,
+    "control": "framework/java-sys/bench/baseline/source/app.d"
   }
 }

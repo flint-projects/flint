@@ -1,0 +1,19 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang.internal.threadcontrol",
+    "flint.java.lang.internal.threadlifecycle",
+    "flint.java.lang.interruptedexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.ref_.phantomreference",
+    "flint.java.lang.ref_.reference",
+    "flint.java.lang.ref_.referencequeue",
+    "flint.java.lang.runnable",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.thread",
+    "flint.java.nativedaemonthread",
+    "flint.java.nativethreadidentity",
+    "flint.java.nativethreadlifecycle"
+  ],
+  "source": "closure/cleaner-clean.d"
+}
