@@ -41,6 +41,7 @@ type oracleInfo struct {
 	literals  map[string][]body.Value
 	extra     [][]body.Value // a lane's own inputs from the golden file
 	noOracle  string         // why a hand body can't be sampled
+	blocks    string         // why the oracle never calls it on Temurin (body.Blocking)
 }
 
 // classMember is a constructor or a zero-argument observer of a type, as the oracle can call it.
@@ -169,7 +170,7 @@ func (b *BodyTranslator) remember(ctx *context, s *sibling, res *body.Result, fi
 	info := &oracleInfo{element: s.element, typeID: ctx.typeID, project: ctx.item.Project, tag: ctx.item.Tag,
 		name: s.method.Name, dClass: DName(ctx.decl.Name), dMember: DName(s.method.Name), static: s.static,
 		receiver: res.Receiver, ctor: s.ctor, params: s.params, returns: s.returns, digest: body.SourceDigest(ast),
-		literals: body.Literals(ast)}
+		literals: body.Literals(ast), blocks: body.Blocking(ast)}
 	b.mu.Lock()
 	b.info[s.element] = info
 	b.mu.Unlock()
@@ -289,8 +290,9 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 	for _, el := range elements {
 		b.mu.Lock()
 		info, replayed, passed := b.info[el], b.replay[el] != nil, b.passed[el]
+		_, unchecked := b.NoOracle[el]
 		b.mu.Unlock()
-		if passed || replayed {
+		if passed || replayed || unchecked {
 			continue
 		}
 		if info == nil {
@@ -299,6 +301,10 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 		}
 		if info.noOracle != "" {
 			changed = b.fail(el, "no oracle: "+info.noOracle) || changed
+			continue
+		}
+		if info.blocks != "" {
+			changed = b.fail(el, "no oracle: "+info.blocks) || changed
 			continue
 		}
 		if why := b.plan(info, result.Derived[info.typeID]); why != "" {
@@ -340,6 +346,11 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 				imports = append(imports, [2]string{lastPart(row.DName()), row.DName()})
 				return lastPart(row.DName()), nil
 			}
+			if _, npe := body.NullStrings(g.Cases, info.params, target.CtorParams); npe {
+				b.mu.Lock()
+				b.nullR26[info.element] = true
+				b.mu.Unlock()
+			}
 			text, err := body.DReplay(info.element, target, info.params, info.returns, g.Cases, exception)
 			if err != nil {
 				changed = b.fail(info.element, "no oracle: "+err.Error()) || changed
@@ -364,8 +375,9 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 	for _, el := range elements {
 		b.mu.Lock()
 		info, passed := b.info[el], b.passed[el]
+		_, unchecked := b.NoOracle[el]
 		b.mu.Unlock()
-		if passed || info == nil {
+		if passed || info == nil || unchecked || b.handDoneOf(el) {
 			continue
 		}
 		for _, t := range result.Order {
@@ -459,11 +471,15 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 		record = append(record, info)
 	}
 	if len(record) > 0 {
-		recorded := p.runJava(record, scratch, log)
+		recorded, why := p.runJava(record, scratch, log)
 		for _, info := range record {
-			cases, err := recorded[info.element], recorded[info.element] == nil
-			if err {
-				b.fail(info.element, "no oracle: Temurin did not run the body")
+			cases := recorded[info.element]
+			if cases == nil {
+				reason := why[info.element]
+				if reason == "" {
+					reason = "Temurin did not run the body"
+				}
+				b.fail(info.element, "no oracle: "+reason)
 				continue
 			}
 			g := &body.Golden{Source: info.digest, Ctor: info.makerElement(), Observers: info.observerNames(),
@@ -486,13 +502,10 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 	return out
 }
 
-// runJava records the bodies on the pinned Temurin: element -> cases, nil for a body the driver could not call.
-func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string)) map[string][]body.Case {
-	java := filepath.Join(p.U.Cache, OracleJava, "bin", "java")
-	dir := filepath.Join(scratch, "oracle-java")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		panic(err)
-	}
+// runJava records the bodies on the pinned Temurin: element -> cases, and element -> why a body has none (it blocks,
+// it crashed the JVM, or the driver could not call it).
+func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string)) (map[string][]body.Case,
+	map[string]string) {
 	var calls []body.OracleBody
 	opens := map[string]bool{}
 	for _, info := range bodies {
@@ -520,17 +533,59 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			opens[*entry.T.Module+"/"+*entry.T.Package] = true
 		}
 	}
-	source := filepath.Join(dir, "Driver.java")
-	if err := os.WriteFile(source, []byte(body.JavaDriver(calls)), 0o644); err != nil {
-		panic(err)
-	}
-	args := []string{"-Xshare:auto", "-XX:TieredStopAtLevel=1"}
 	keys := make([]string, 0, len(opens))
 	for k := range opens {
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
-	for _, k := range keys {
+	out, why := map[string][]body.Case{}, map[string]string{}
+	// A call that crashes the JVM ends the run: the bodies before it keep their cases, it gets no oracle, and the
+	// rest run again without it.
+	for attempt := 0; len(calls) > 0 && attempt < 8; attempt++ {
+		stdout, stderr, err := p.javaOnce(calls, keys, filepath.Join(scratch, fmt.Sprintf("oracle-java-%d", attempt)))
+		done := parseJava(calls, stdout, out, why, log)
+		if err == nil {
+			for _, c := range calls {
+				if !done[c.Element] && why[c.Element] == "" {
+					why[c.Element] = "Temurin did not run the body"
+				}
+			}
+			break
+		}
+		crashed := -1
+		for i, c := range calls {
+			if !done[c.Element] && why[c.Element] == "" {
+				crashed = i
+				break
+			}
+		}
+		if crashed < 0 {
+			log(fmt.Sprintf("oracle: Temurin failed: %v: %s", err, head(stderr, 1500)))
+			break
+		}
+		why[calls[crashed].Element] = "the JVM exited while running it (" + strings.TrimSpace(head(stderr, 160)) + ")"
+		calls = calls[crashed+1:]
+	}
+	for _, c := range calls {
+		if _, ok := out[c.Element]; !ok && why[c.Element] == "" {
+			why[c.Element] = "Temurin did not run the body"
+		}
+	}
+	return out, why
+}
+
+// javaOnce runs the driver over calls once.
+func (p *Porter) javaOnce(calls []body.OracleBody, opens []string, dir string) (*bytes.Buffer, string, error) {
+	java := filepath.Join(p.U.Cache, OracleJava, "bin", "java")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		panic(err)
+	}
+	source := filepath.Join(dir, "Driver.java")
+	if err := os.WriteFile(source, []byte(body.JavaDriver(calls)), 0o644); err != nil {
+		panic(err)
+	}
+	args := []string{"-Xshare:auto", "-XX:TieredStopAtLevel=1"}
+	for _, k := range opens {
 		args = append(args, "--add-opens", k+"=ALL-UNNAMED")
 	}
 	args = append(args, source)
@@ -538,13 +593,18 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 	cmd.Dir = dir
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		log(fmt.Sprintf("oracle: Temurin failed: %v: %s", err, head(stderr.String(), 1500)))
-		return nil
-	}
-	out := map[string][]body.Case{}
+	err := cmd.Run()
+	return &stdout, stderr.String(), err
+}
+
+// parseJava reads the driver's lines into out (complete bodies only) and why; it returns the bodies whose run
+// finished, with or without cases.
+func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]body.Case, why map[string]string,
+	log func(string)) map[string]bool {
+	cases := map[string][]body.Case{}
 	bad := map[string]bool{}
-	scanner := bufio.NewScanner(&stdout)
+	seen := map[string]int{}
+	scanner := bufio.NewScanner(stdout)
 	scanner.Buffer(make([]byte, 1<<20), 1<<24)
 	for scanner.Scan() {
 		parts := strings.SplitN(scanner.Text(), "\t", 4)
@@ -557,8 +617,23 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			continue
 		}
 		el := calls[bi].Element
-		in := calls[bi].Inputs[max(ci, 0)]
-		if ci >= 0 && calls[bi].Name != "<init>" && calls[bi].Ctor != nil {
+		seen[el]++
+		if ci < 0 {
+			log("oracle: Temurin cannot call " + el + ": " + parts[3])
+			why[el] = "Temurin cannot call it: " + head(parts[3], 160)
+			bad[el] = true
+			continue
+		}
+		if parts[2] == "T" {
+			if why[el] == "" {
+				why[el] = fmt.Sprintf("a call does not return within %d ms on Temurin (it blocks)",
+					body.CallTimeoutMillis)
+			}
+			bad[el] = true
+			continue
+		}
+		in := calls[bi].Inputs[ci]
+		if calls[bi].Name != "<init>" && calls[bi].Ctor != nil {
 			n := len(calls[bi].Ctor)
 			c := body.Case{Ctor: in[:n], Args: in[n:]}
 			switch parts[2] {
@@ -571,15 +646,10 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 				bad[el] = true
 				continue
 			}
-			out[el] = append(out[el], c)
+			cases[el] = append(cases[el], c)
 			continue
 		}
-		if ci < 0 {
-			log("oracle: Temurin cannot call " + el + ": " + parts[3])
-			bad[el] = true
-			continue
-		}
-		c := body.Case{Args: calls[bi].Inputs[ci]}
+		c := body.Case{Args: in}
 		switch parts[2] {
 		case "R":
 			v := parts[3]
@@ -606,17 +676,21 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			bad[el] = true
 			continue
 		}
-		out[el] = append(out[el], c)
+		cases[el] = append(cases[el], c)
 	}
-	for el := range bad {
-		delete(out, el)
-	}
+	done := map[string]bool{}
 	for _, c := range calls {
-		if len(out[c.Element]) != len(c.Inputs) {
-			delete(out, c.Element)
+		n := seen[c.Element]
+		if n >= len(c.Inputs) || bad[c.Element] && why[c.Element] != "" {
+			done[c.Element] = true
+		}
+		if !bad[c.Element] && len(cases[c.Element]) == len(c.Inputs) {
+			out[c.Element] = cases[c.Element]
+		} else if done[c.Element] && why[c.Element] == "" {
+			why[c.Element] = "Temurin gave a result the oracle can't compare"
 		}
 	}
-	return out
+	return done
 }
 
 func head(s string, n int) string {
@@ -756,6 +830,15 @@ func (b *BodyTranslator) fail(element, reason string) bool {
 	if hand {
 		return false
 	}
+	if why, ok := strings.CutPrefix(reason, "no oracle: "); ok {
+		// a body the oracle can't sample or compare lands without a replay, like a hand body without one; the
+		// report lists it, and its unittests are the lane's (README, "The JDK lane procedure")
+		b.mu.Lock()
+		b.NoOracle[element] = why
+		delete(b.replay, element)
+		b.mu.Unlock()
+		return false
+	}
 	b.Refuse(element, reason)
 	return true
 }
@@ -772,4 +855,10 @@ func (b *BodyTranslator) HandFailures() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+func (b *BodyTranslator) handDoneOf(element string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.handDone[element] && b.HandReport[element] != "verified" && b.replay[element] == nil
 }

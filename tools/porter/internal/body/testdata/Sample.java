@@ -101,4 +101,6 @@ public class Sample {
     void clearValue() { value = null; }
 
     boolean hasValue() { return value != null; }
+
+    static void parkIt(Object blocker) { LockSupport.park(blocker); }
 }

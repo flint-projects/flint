@@ -25,6 +25,10 @@ const OracleVersion = "flint.port-oracle/2"
 // MaxCases bounds the inputs of one body.
 const MaxCases = 48
 
+// CallTimeoutMillis bounds one call on Temurin: a body still running then blocks (a park without a permit, a
+// wait) and gets no oracle.
+const CallTimeoutMillis = 5000
+
 // Value is one sampled or recorded value in its canonical text: integral and char values in decimal (a char is its
 // UTF-16 unit), booleans as true/false, float and double as their canonical bit pattern ("f:" or "d:" and decimal
 // Float.floatToIntBits / Double.doubleToLongBits), strings as "s:" and their UTF-16 units in lower-case hex joined by
@@ -195,8 +199,9 @@ func strs(vs ...string) []Value {
 func Samples(t JType) []Value {
 	switch t.Kind {
 	case Str:
+		// no null: a null D string is the empty string (R26), a documented difference the replay can't show
 		s := strs("", "a", "abc", "ABC", "a-b", "rwx", "rw-r--r--", "0", "123", "-1", " ", "été", "\U0001F600")
-		return append(s, StringValue([]uint16{0xd800}), "null")
+		return append(s, StringValue([]uint16{0xd800}))
 	case Ref:
 		return []Value{"null"}
 	}
@@ -436,7 +441,39 @@ public class Driver {
         if (v instanceof Number || v instanceof Boolean) return v.toString();
         return "ref";
     }
+    // Every call runs on a daemon worker with a time limit: a body that blocks (a park with no permit, a wait)
+    // prints T for its remaining cases instead of hanging the recording, and main exits past the stuck worker.
+    static java.util.concurrent.ExecutorService worker = newWorker();
+    static java.util.Set<Integer> timedOut = new java.util.HashSet<>();
+    static java.util.concurrent.ExecutorService newWorker() {
+        return java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "flint-port-oracle");
+            t.setDaemon(true);
+            return t;
+        });
+    }
+    static void timed(int body, int index, java.util.concurrent.Callable<String> call) {
+        String out;
+        if (timedOut.contains(body)) {
+            out = "T\ttimeout";
+        } else {
+            java.util.concurrent.Future<String> f = worker.submit(call);
+            try {
+                out = f.get(` + fmt.Sprint(CallTimeoutMillis) + `, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (java.util.concurrent.TimeoutException e) {
+                f.cancel(true);
+                worker.shutdownNow();
+                worker = newWorker();
+                timedOut.add(body);
+                out = "T\ttimeout";
+            } catch (Throwable e) {
+                out = "X\t" + e;
+            }
+        }
+        System.out.println(body + "\t" + index + "\t" + out);
+    }
     static void run(int body, int index, Method m, Object self, Object... args) {
+        timed(body, index, () -> {
         String out;
         try {
             out = "R\t" + canon(m.invoke(self, args), m.getReturnType());
@@ -445,9 +482,11 @@ public class Driver {
         } catch (Throwable e) {
             out = "X\t" + e;
         }
-        System.out.println(body + "\t" + index + "\t" + out);
+        return out;
+        });
     }
     static void make(int body, int index, Constructor<?> k, Object[] cargs, Method m, Object... args) {
+        timed(body, index, () -> {
         String out;
         try {
             Object self = k.newInstance(cargs);
@@ -457,9 +496,11 @@ public class Driver {
         } catch (Throwable e) {
             out = "X\t" + e;
         }
-        System.out.println(body + "\t" + index + "\t" + out);
+        return out;
+        });
     }
     static void observe(int body, int index, Constructor<?> k, Method[] observers, Object... cargs) {
+        timed(body, index, () -> {
         String out;
         try {
             Object self = k.newInstance(cargs);
@@ -478,14 +519,15 @@ public class Driver {
         } catch (Throwable e) {
             out = "X\t" + e;
         }
-        System.out.println(body + "\t" + index + "\t" + out);
+        return out;
+        });
     }
     public static void main(String[] a) throws Exception {
 `)
 	for i := range bodies {
 		fmt.Fprintf(&b, "        try { body%d(); } catch (Throwable e) { System.out.println(\"%d\\t-1\\tX\\t\" + e); }\n", i, i)
 	}
-	b.WriteString("    }\n")
+	b.WriteString("        System.out.flush();\n        Runtime.getRuntime().halt(0); // past any worker a timed-out call left blocked\n    }\n")
 	for i, body := range bodies {
 		classes := make([]string, len(body.Params))
 		for j, p := range body.Params {
@@ -667,6 +709,33 @@ type ReplayTarget struct {
 	ObserverTypes    []JType
 }
 
+// NullStrings counts the cases that pass a null String (as a receiver constructor's or the body's argument): R26
+// makes a null D string the empty string, so they are not replayed. npe reports whether Temurin threw
+// NullPointerException for any of them, the difference the body's row then cites as R26.
+func NullStrings(cases []Case, params, ctorParams []JType) (n int, npe bool) {
+	for _, c := range cases {
+		if nullString(c, params, ctorParams) {
+			n++
+			npe = npe || c.Throws == "java.lang.NullPointerException"
+		}
+	}
+	return n, npe
+}
+
+func nullString(c Case, params, ctorParams []JType) bool {
+	for i, v := range c.Args {
+		if v == "null" && i < len(params) && params[i].Kind == Str {
+			return true
+		}
+	}
+	for i, v := range c.Ctor {
+		if v == "null" && i < len(ctorParams) && ctorParams[i].Kind == Str {
+			return true
+		}
+	}
+	return false
+}
+
 func dArgs(in []Value, types []JType) ([]string, error) {
 	out := make([]string, len(in))
 	for i, v := range in {
@@ -735,6 +804,9 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		needsFloat = needsFloat || t.Floating()
 	}
 	for _, c := range cases {
+		if nullString(c, params, target.CtorParams) {
+			continue
+		}
 		thrown = thrown || c.Throws != ""
 		for _, o := range c.Observed {
 			thrown = thrown || strings.HasPrefix(o, "!")
@@ -747,7 +819,13 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		b.WriteString("    import std.exception : collectException;\n\n")
 	}
 	b.WriteString(target.Setup)
+	if n, _ := NullStrings(cases, params, target.CtorParams); n > 0 {
+		fmt.Fprintf(&b, "    // R26: %d recorded case(s) with a null String argument are not replayed (a null D string is \"\").\n", n)
+	}
 	for _, c := range cases {
+		if nullString(c, params, target.CtorParams) {
+			continue
+		}
 		args, err := dArgs(c.Args, params)
 		if err != nil {
 			return "", err
@@ -873,4 +951,40 @@ func Literals(ast *Node) map[string][]Value {
 		return true
 	})
 	return out
+}
+
+// parkReceivers are the receivers of the JDK's park calls: LockSupport, and its Unsafe instance.
+var parkReceivers = map[string]bool{"LockSupport": true, "java.util.concurrent.locks.LockSupport": true, "U": true,
+	"UNSAFE": true, "unsafe": true, "Unsafe": true}
+
+// Blocking is why the oracle never calls a body on Temurin ("" when it may): the body makes a call that blocks or
+// crashes the JVM when the oracle's sampled object makes it (a deterministic list). LockSupport.park, parkNanos and
+// parkUntil wait for a permit nobody gives; LockSupport.setBlocker writes through Unsafe at a field offset of a
+// Thread the oracle may have made without a constructor; Object.wait waits for a notify nobody sends. Such bodies
+// are verified by their unittests instead.
+func Blocking(ast *Node) string {
+	why := ""
+	if ast == nil {
+		return why
+	}
+	ast.Walk(func(n *Node) bool {
+		if why != "" || n.K != "method_invocation" {
+			return why == ""
+		}
+		name, object := n.Field("name").Text(), n.Field("object")
+		receiver := ""
+		if object != nil {
+			receiver = dotted(object)
+		}
+		switch {
+		case (name == "park" || name == "parkNanos" || name == "parkUntil") && (object == nil || parkReceivers[receiver]):
+			why = "it calls " + strings.TrimPrefix(receiver+"."+name, ".") + ", which blocks without a permit"
+		case name == "setBlocker" && (object == nil || parkReceivers[receiver]):
+			why = "it calls setBlocker, which writes a Thread's parkBlocker through Unsafe"
+		case name == "wait" && (object == nil || object.K == "this") && len(n.Field("arguments").Kids()) <= 2:
+			why = "it calls Object.wait, which blocks until a notify"
+		}
+		return why == ""
+	})
+	return why
 }
