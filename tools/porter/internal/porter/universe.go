@@ -140,6 +140,9 @@ type Plan struct {
 	// State "hand" says the D port's private state is hand-designed (an engine's), so a private instance field the
 	// porter can't declare is pending instead of refusing the type (P4).
 	State string `json:"state"`
+	// Nested "pending" keeps the type's nested types pending instead of emitting them under R13 (P4): for a type
+	// whose emitted nested types would raise its leaf's cap beyond what the porter may raise on its own.
+	Nested string `json:"nested"`
 }
 
 // KindText is str(plan.get('kind')): "None" when absent.

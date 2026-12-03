@@ -21,7 +21,9 @@ import (
 //     inner class of a generic type would lose its outer object there and stays pending.
 //
 // Anything else (private and package-private nested types, annotations, records, enums with fields, methods or
-// interfaces) stays a `// port:pending <id>: a nested <kind> (R13)` line, as before. A nested type whose derivation
+// interfaces, serialization proxies with readResolve or writeReplace, nested types ported by hand, and the nested
+// types of a type whose port plan says "nested": "pending") stays a `// port:pending <id>: a nested <kind> (R13)`
+// line, as before. A nested type whose derivation
 // fails, or that the compile check points into, is pending with the reason, without its outer type.
 
 // javaStatic reports whether a member type is static in Java: declared static, an interface, enum, record or
@@ -36,12 +38,22 @@ func generic(decl *TypeDecl) bool { return py.Strip(str(decl.TypeParameters)) !=
 // nestedPlan is why a nested type isn't emitted under R13, or "".
 func nestedPlan(u *Universe, outer *Item, decl *TypeDecl) string {
 	id := outer.Type + "." + decl.Name
+	if plan := u.Plans[outer.Type]; plan != nil && plan.Nested == "pending" {
+		return "the port plan keeps the nested types pending"
+	}
 	entry, ok := u.Types[id]
 	if !ok || (str(entry.T.Visibility) != "public" && str(entry.T.Visibility) != "protected") {
 		return "not public API"
 	}
 	if row := u.Rows[id]; row != nil && (row.Status == "ported" || row.Status == "adapted") && row.Generated == nil {
 		return "ported by hand" // Provider.Service, PSource.PSpecified: hoisted by hand, their rows map them
+	}
+	for _, m := range decl.Methods {
+		if (m.Name == "readResolve" || m.Name == "writeReplace") && len(m.Parameters) == 0 {
+			// Certificate.CertificateRep, CertPath.CertPathRep: serialization proxies (jdk-port.md: Java serialization
+			// is excluded)
+			return "a serialization proxy"
+		}
 	}
 	switch decl.Kind {
 	case "class", "interface":

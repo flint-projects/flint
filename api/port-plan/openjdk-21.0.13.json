@@ -655,6 +655,20 @@
 "d": "Path",
 "status": "ported"
 },
+"java.security.DrbgParameters": {
+"kind": "class",
+"module": "flint.java.security.drbgparameters",
+"d": "DrbgParameters",
+"status": "ported",
+"nested": "pending"
+},
+"java.security.KeyStore": {
+"kind": "class",
+"module": "flint.java.security.keystore",
+"d": "KeyStore",
+"status": "ported",
+"nested": "pending"
+},
 "java.sql.BatchUpdateException": {
 "kind": "class",
 "module": "flint.java.sql",
