@@ -33,7 +33,7 @@ import flint.javax.net.ssl.sslexception : SSLException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLKeyException sha256:e94d00aa7985466cc57f4c536b10c0a49abd7367988dff3b1e1e7e033632ef62
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLKeyException sha256:05aa7750876a439a67df355b6b579a33baf98b40988f82696fa78fbad46ba675
 /// Reports a bad SSL key. Normally, this indicates misconfiguration of the server or client SSL certificate and private
 /// key.
 class SSLKeyException : SSLException
@@ -48,6 +48,12 @@ class SSLKeyException : SSLException
     this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
         super(message, cause, file, line);
+    }
+
+    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
     }
 }
 // port:end
