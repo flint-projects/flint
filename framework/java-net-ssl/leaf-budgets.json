@@ -1,7 +1,7 @@
 {
   "flint.javax.net.ssl.extendedsslsession": {
     "incremental_linked_bytes": 977,
-    "template_instances": 2
+    "template_instances": 247
   },
   "flint.javax.net.ssl.handshakecompletedlistener": {
     "incremental_linked_bytes": 793,
@@ -9,7 +9,7 @@
   },
   "flint.javax.net.ssl.hostnameverifier": {
     "incremental_linked_bytes": 405,
-    "template_instances": 0
+    "template_instances": 246
   },
   "flint.javax.net.ssl.keymanager": {
     "incremental_linked_bytes": 388,
@@ -65,15 +65,15 @@
   },
   "flint.javax.net.ssl.sslsession": {
     "incremental_linked_bytes": 388,
-    "template_instances": 0
+    "template_instances": 246
   },
   "flint.javax.net.ssl.sslsessionbindinglistener": {
     "incremental_linked_bytes": 793,
     "template_instances": 0
   },
   "flint.javax.net.ssl.sslsessioncontext": {
-    "incremental_linked_bytes": 405,
-    "template_instances": 0
+    "incremental_linked_bytes": 2388,
+    "template_instances": 248
   },
   "flint.javax.net.ssl.standardconstants": {
     "incremental_linked_bytes": 441,
