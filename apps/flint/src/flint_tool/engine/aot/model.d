@@ -414,6 +414,9 @@ final class Model
     bool[string] present;
     /// `@CanonicalName` renames: a renamed type's canonical name by its declaring module's name for it.
     string[string] canonicalOf;
+    /// `@CanonicalName` templates, from the canonical-name lists' `canonicalTemplates` (the extraction spells an
+    /// instance by its template's declaring module): a moved template's canonical name by its declared one.
+    string[string] canonicalTemplateOf;
 
     /// Add a module and its annotation types.
     void add(ModuleModel item)
@@ -428,7 +431,8 @@ final class Model
 
     /// Apply engine-aot's `@CanonicalName`, as its `typeNameOf` does: a type that declares one takes that name, and so
     /// does every exact reference to it (supertypes, fields, parameters, return types). A template instance keeps its
-    /// spelling, arguments included. Idempotent; run before planning.
+    /// arguments' spelling, but an instance of a template that declares one (`canonicalTemplateOf`) spells the
+    /// template by it, at any depth. Idempotent; run before planning.
     void canonicalize()
     {
         import flint_tool.engine.aot.names : canonicalNameAttribute;
@@ -445,7 +449,7 @@ final class Model
                 }
             }
         }
-        if (!canonicalOf.length)
+        if (!canonicalOf.length && !canonicalTemplateOf.length)
             return;
         foreach (ref item; modules)
         {
@@ -458,6 +462,7 @@ final class Model
     {
         if (auto name = decl.fqn in canonicalOf)
             decl.fqn = *name;
+        decl.fqn = renameTemplates(decl.fqn);
         foreach (ref supertype; decl.supertypes)
             renameIn(supertype);
         foreach (ref field; decl.fields)
@@ -487,10 +492,24 @@ final class Model
                     reference.modules ~= packageOf(*name);
             }
         }
+        if (reference.template_.length)
+        {
+            if (auto name = reference.template_ in canonicalTemplateOf)
+            {
+                import std.algorithm.searching : canFind;
+
+                reference.template_ = *name;
+                if (!reference.modules.canFind(packageOf(*name)))
+                    reference.modules ~= packageOf(*name);
+            }
+        }
+        reference.name = renameTemplates(reference.name);
+        reference.canonical = renameTemplates(reference.canonical);
         foreach (ref supertype; reference.supertypes)
         {
             if (auto name = supertype in canonicalOf)
                 supertype = *name;
+            supertype = renameTemplates(supertype);
         }
         foreach (ref element; reference.element)
             renameIn(element);
@@ -498,11 +517,44 @@ final class Model
             renameIn(argument);
     }
 
+    /// `name` with every instance of a `canonicalTemplateOf` template spelled by its canonical name (`a.b.list.List!`
+    /// becomes `a.b.List!`), only where the template's name starts a qualified name.
+    string renameTemplates(string name) const
+    {
+        import std.string : indexOf;
+
+        if (!canonicalTemplateOf.length || name.indexOf('!') < 0)
+            return name;
+        foreach (from, to; canonicalTemplateOf)
+        {
+            string result;
+            size_t copied, i;
+            while (i + from.length < name.length)
+            {
+                const before = i ? name[i - 1] : ' ';
+                const starts = !(before == '.' || before == '_' || (before >= 'a' && before <= 'z')
+                        || (before >= 'A' && before <= 'Z') || (before >= '0' && before <= '9'));
+                if (starts && name[i + from.length] == '!' && name[i .. i + from.length] == from)
+                {
+                    result ~= name[copied .. i] ~ to;
+                    i += from.length;
+                    copied = i;
+                }
+                else
+                    i++;
+            }
+            if (copied)
+                name = result ~ name[copied .. $];
+        }
+        return name;
+    }
+
     /// A type by fully qualified name (its canonical name, or the name its declaring module gives it), or null.
     const(TypeDecl)* type(string fqn) const
     {
         if (auto name = fqn in canonicalOf)
             fqn = *name;
+        fqn = renameTemplates(fqn);
         foreach (ref item; modules)
         {
             foreach (ref decl; item.types)

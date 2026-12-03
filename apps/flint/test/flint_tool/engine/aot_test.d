@@ -1019,10 +1019,49 @@ unittest
     expect(generated.canFind(`"moved.Payload"`)).toBeTrue();
     expect(generated.canFind(`"moved.internal.leaf.MovedService"`)).toBeFalse();
     expect(generated.canFind(`"moved.internal.leaf.DerivedService"`)).toBeTrue();
+    // A moved template's instances are named by the public module as well.
+    expect(generated.canFind(`moved.internal.leaf.Box!`)).toBeFalse();
     // The package's canonical-name list reaches the registry, which installs it with the populate function.
     const registry = readText(buildPath(project, ".flint", "generated", "aot", "flint_aot_registry.d"));
     expect(registry.canFind(`CanonicalEntry("moved.internal.leaf.MovedService", "moved.MovedService")`)).toBeTrue();
     expect(registry.canFind("installRegistry(&installation);")).toBeTrue();
+}
+
+@("@CanonicalName on a template: the model spells every instance of a moved template by its canonical name")
+unittest
+{
+    import flint_tool.engine.aot.model : Model, ModuleModel, TypeDecl, TypeRef;
+
+    auto model = new Model;
+    model.canonicalTemplateOf["a.util.list.List"] = "a.util.List";
+    TypeRef element = TypeRef("a.util.list.List!(app.Owner)", ["a.util.list", "app"], "interface", null,
+            "a.util.list.List", [TypeRef("app.Owner", ["app"], "class")], null, "a.util.list.List!(app.Owner)");
+    TypeRef nested = TypeRef("m.Map!(string, a.util.list.List!(app.Owner))", [
+        "m", "a.util.list", "app"
+    ], "interface", null, "m.Map", [TypeRef("string"), element], null, "m.Map!(string, a.util.list.List!(app.Owner))");
+    TypeDecl decl;
+    decl.fqn = "app.Holder";
+    decl.supertypes = [element];
+    decl.fields.length = 1;
+    decl.fields[0].type = nested;
+    ModuleModel item;
+    item.types = [decl];
+    model.modules = [item];
+    model.canonicalize();
+    model.canonicalize(); // idempotent
+    const holder = model.modules[0].types[0];
+    expect(holder.supertypes[0].name).toEqual("a.util.List!(app.Owner)");
+    expect(holder.supertypes[0].template_).toEqual("a.util.List");
+    expect(holder.supertypes[0].canonical).toEqual("a.util.List!(app.Owner)");
+    // The canonical module re-exports the template, so generated code that spells it imports that module.
+    expect(holder.supertypes[0].modules).toEqual(["a.util.list", "app", "a.util"]);
+    expect(holder.fields[0].type.name).toEqual("m.Map!(string, a.util.List!(app.Owner))");
+    expect(holder.fields[0].type.template_).toEqual("m.Map");
+    expect(holder.fields[0].type.arguments[1].template_).toEqual("a.util.List");
+    // Only a whole qualified template name is renamed.
+    expect(model.renameTemplates("xa.util.list.List!int")).toEqual("xa.util.list.List!int");
+    expect(model.renameTemplates("b.a.util.list.List!int")).toEqual("b.a.util.list.List!int");
+    expect(model.renameTemplates("a.util.list.Lists!int")).toEqual("a.util.list.Lists!int");
 }
 
 @("an advised method inherited from an ancestor outside the sources keeps its declaring class and descriptor")

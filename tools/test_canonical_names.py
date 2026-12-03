@@ -82,6 +82,42 @@ class CanonicalNamesTest(unittest.TestCase):
                                 '["flint.demo.internal.leaf.Moved", "flint.demo.Moved"],',
                                 '["flint.demo.internal.leaf.Moved.Inner", "flint.demo.Moved.Inner"],'])
 
+    def test_lists_templates_in_their_own_table_once_per_overload_set(self):
+        leaf = '''module flint.demo.list;
+
+import flint.engine.aot.name : CanonicalName;
+
+/// Moved template, two constrained overloads.
+@CanonicalName("flint.demo.List")
+class List(T) if (is(T == int)) : Object
+{
+}
+
+/// ditto
+@CanonicalName("flint.demo.List")
+class List(T) if (!is(T == int))
+{
+}
+
+/// A moved interface template.
+@CanonicalName("flint.demo.Seq")
+interface Seq(T)
+{
+}
+'''
+        package(self.root, 'demo', 'flint.demo', {'flint/demo/list.d': leaf})
+        files, problems = canonical_names.expected(self.root)
+        self.assertEqual(problems, [])
+        (_, text), = files.items()
+        lines = text.splitlines()
+        start = lines.index('static immutable string[2][] canonicalTemplates = [')
+        self.assertEqual(lines[start + 1:lines.index('// dfmt on')], [
+            '    ["flint.demo.list.List!", "flint.demo.List!"],',
+            '    ["flint.demo.list.Seq!", "flint.demo.Seq!"],',
+            '];'])
+        # No moved class: the class table is empty.
+        self.assertIn('static immutable string[2][] canonicalNames = [\n];', text)
+
     def test_a_pair_over_the_line_limit_takes_one_line_per_name_outside_dfmt(self):
         long_leaf = ('''module flint.demo.internal.averyveryverylongleafmodulename;
 
@@ -132,7 +168,7 @@ final class AnExceptionalClassNameThatIsLong
     def test_rejects_what_cannot_be_listed(self):
         cases = {
             'function-local': 'void f()\n{\n    @CanonicalName("a.B") class B {}\n}\n',
-            'template': '@CanonicalName("a.B") class B(T) {}\n',
+            'nested template': 'class A\n{\n    @CanonicalName("a.B") class B(T) {}\n}\n',
             'enum': '@CanonicalName("a.B") enum B { x }\n',
             'alias': '@CanonicalName("a.B") alias B = int;\n',
             'no name': '@CanonicalName class B {}\n',

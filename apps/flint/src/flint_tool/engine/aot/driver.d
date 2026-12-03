@@ -908,6 +908,8 @@ private bool generate(const ref AotRequest request, scope const SourceModule[] s
             input.userModules ~= source.name;
     }
     model.present = state.present.dup;
+    if (!movedTemplates(request, model.canonicalTemplateOf, outcome))
+        return false;
     model.canonicalize();
     Plan plan = analyze(model, input);
     if (plan.unknownClasses.length)
@@ -954,6 +956,51 @@ private bool movedClasses(const ref AotRequest request, out string[2][] merged, 
     return true;
 }
 
+/// The moved templates of the same lists (their `canonicalTemplates` rows): a template's canonical name by its declared
+/// name, both without the `!`. False, with FLINT-E1144, when two templates claim one canonical name.
+private bool movedTemplates(const ref AotRequest request, out string[string] renames, ref AotOutcome outcome)
+{
+    import std.algorithm.sorting : sort;
+    import std.file : readText;
+    import std.path : buildPath;
+    import std.string : lineSplitter;
+
+    string[] directories = [buildPath(request.root, "src")];
+    foreach (flag; request.importPaths)
+        directories ~= flag.length > 2 && flag[0 .. 2] == "-I" ? flag[2 .. $] : flag;
+    string[] lists;
+    foreach (directory; directories)
+        findCanonicalNameLists(directory, 0, lists);
+    string[string] byCanonical;
+    foreach (path; lists.sort)
+    {
+        foreach (line; readText(path).lineSplitter)
+        {
+            string[2] row;
+            if (!movedClassRow(line, row) || !isTemplateRow(row))
+                continue;
+            const declared = row[0][0 .. $ - 1], canonical = row[1][0 .. $ - 1];
+            if (const previous = canonical in byCanonical)
+            {
+                if (*previous == declared)
+                    continue;
+                outcome.diagnostics ~= Diagnostic("FLINT-E1144",
+                        canonical ~ " is claimed by both " ~ *previous ~ " and " ~ declared, path, 0);
+                return false;
+            }
+            byCanonical[canonical] = declared;
+            renames[declared] = canonical;
+        }
+    }
+    return true;
+}
+
+// A `canonicalTemplates` row: both names end with the instance's `!`.
+private bool isTemplateRow(const ref string[2] row) pure nothrow @nogc
+{
+    return row[0].length > 1 && row[0][$ - 1] == '!' && row[1].length > 1 && row[1][$ - 1] == '!';
+}
+
 // Every `internal/canonical_names.d` at most six directories below `directory`: a package module's own `internal`
 // directory (flint/java/internal, flint/boot/autoconfigure/internal). Only directories are listed, never file trees.
 private void findCanonicalNameLists(string directory, size_t depth, ref string[] lists)
@@ -998,7 +1045,7 @@ private bool readMovedClasses(string path, ref string[2][string] byCanonical, re
     foreach (line; text.lineSplitter)
     {
         string[2] row;
-        if (!movedClassRow(line, row))
+        if (!movedClassRow(line, row) || isTemplateRow(row))
             continue;
         if (const previous = row[1] in byCanonical)
         {
