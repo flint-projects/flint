@@ -5,17 +5,17 @@
     "control": "framework/java-security/closure/generalsecurityexception.d"
   },
   "flint.java.security.generalsecurityexception": {
-    "incremental_linked_bytes": 8236,
+    "incremental_linked_bytes": 13993,
     "template_instances": 482,
     "control": "framework/java-security/closure/controls/generalsecurityexception.d"
   },
   "flint.java.security.messagedigest": {
-    "incremental_linked_bytes": 19468,
+    "incremental_linked_bytes": 50588,
     "template_instances": 550,
     "control": "framework/java-security/closure/controls/messagedigest.d"
   },
   "flint.java.security.messagedigestspi": {
-    "incremental_linked_bytes": 11628,
+    "incremental_linked_bytes": 17409,
     "template_instances": 508,
     "control": "framework/java-security/closure/controls/messagedigestspi.d"
   },
@@ -25,12 +25,12 @@
     "control": "framework/java-security/closure/generalsecurityexception.d"
   },
   "flint.java.security.providerexception": {
-    "incremental_linked_bytes": 854,
+    "incremental_linked_bytes": 6493,
     "template_instances": 482,
     "control": "framework/java-security/closure/controls/providerexception.d"
   },
   "flint.java.security.securerandom": {
-    "incremental_linked_bytes": 16976,
+    "incremental_linked_bytes": 47976,
     "template_instances": 305,
     "control": "framework/java-security/closure/controls/securerandom.d"
   },
