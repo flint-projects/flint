@@ -1784,38 +1784,6 @@
    "elements": 12,
    "reason": "W6 2026-12-02, dependency: The skeleton names a type from a module its package has no direct DUB dependency on, and the hand port adapts the signature to avoid it (AGENTS.md: a direct import needs a direct dependency; the porter can't add one). Justified. First: contentLength(): dependency: :core has no DUB dependency declaring flint.java.net.url, flint.java.nio.channels.readablebytechannel, flint.java.nio.file"
   },
-  "org.springframework.dao.CannotAcquireLockException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `CannotAcquireLockException.__ctor public pure nothrow @safe CannotAcquireLockException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / genera"
-  },
-  "org.springframework.dao.CannotSerializeTransactionException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `CannotSerializeTransactionException.__ctor public pure nothrow @safe CannotSerializeTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothr"
-  },
-  "org.springframework.dao.ConcurrencyFailureException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `ConcurrencyFailureException.__ctor public pure nothrow @safe ConcurrencyFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / gene"
-  },
-  "org.springframework.dao.DataAccessException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataAccessException.__ctor public pure nothrow @safe DataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `DataAcces"
-  },
-  "org.springframework.dao.DataAccessResourceFailureException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataAccessResourceFailureException.__ctor public pure nothrow @safe DataAccessResourceFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow"
-  },
-  "org.springframework.dao.DataIntegrityViolationException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataIntegrityViolationException.__ctor public pure nothrow @safe DataIntegrityViolationException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
-  },
-  "org.springframework.dao.DataRetrievalFailureException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DataRetrievalFailureException.__ctor public pure nothrow @safe DataRetrievalFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / "
-  },
-  "org.springframework.dao.DuplicateKeyException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `DuplicateKeyException.__ctor public pure nothrow @safe DuplicateKeyException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Dupli"
-  },
   "org.springframework.dao.EmptyResultDataAccessException": {
    "elements": 3,
    "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String,int): api+mapping: dmd: hand `EmptyResultDataAccessException.__ctor public pure nothrow @safe EmptyResultDataAccessException(string msg, int expectedSize, Throwable ex = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure "
@@ -1827,50 +1795,6 @@
   "org.springframework.dao.IncorrectUpdateSemanticsDataAccessException": {
    "elements": 2,
    "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `IncorrectUpdateSemanticsDataAccessException.__ctor public pure nothrow @safe IncorrectUpdateSemanticsDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LI"
-  },
-  "org.springframework.dao.InvalidDataAccessApiUsageException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `InvalidDataAccessApiUsageException.__ctor public pure nothrow @safe InvalidDataAccessApiUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow"
-  },
-  "org.springframework.dao.InvalidDataAccessResourceUsageException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `InvalidDataAccessResourceUsageException.__ctor public pure nothrow @safe InvalidDataAccessResourceUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pu"
-  },
-  "org.springframework.dao.NonTransientDataAccessException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `NonTransientDataAccessException.__ctor public pure nothrow @safe NonTransientDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
-  },
-  "org.springframework.dao.NonTransientDataAccessResourceException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `NonTransientDataAccessResourceException.__ctor public pure nothrow @safe NonTransientDataAccessResourceException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pu"
-  },
-  "org.springframework.dao.OptimisticLockingFailureException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `OptimisticLockingFailureException.__ctor public pure nothrow @safe OptimisticLockingFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @"
-  },
-  "org.springframework.dao.PessimisticLockingFailureException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `PessimisticLockingFailureException.__ctor public pure nothrow @safe PessimisticLockingFailureException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow"
-  },
-  "org.springframework.dao.QueryTimeoutException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `QueryTimeoutException.__ctor public pure nothrow @safe QueryTimeoutException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Query"
-  },
-  "org.springframework.dao.RecoverableDataAccessException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `RecoverableDataAccessException.__ctor public pure nothrow @safe RecoverableDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` "
-  },
-  "org.springframework.dao.TransientDataAccessException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `TransientDataAccessException.__ctor public pure nothrow @safe TransientDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / ge"
-  },
-  "org.springframework.dao.TransientDataAccessResourceException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransientDataAccessResourceException.__ctor public pure nothrow @safe TransientDataAccessResourceException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure not"
-  },
-  "org.springframework.dao.TypeMismatchDataAccessException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api+mapping: dmd: hand `TypeMismatchDataAccessException.__ctor public pure nothrow @safe TypeMismatchDataAccessException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe"
   },
   "org.springframework.dao.UncategorizedDataAccessException": {
    "elements": 1,
@@ -1972,17 +1896,9 @@
    "elements": 3,
    "reason": "triage: org.springframework.http.InvalidMediaTypeException#<init>(String,String): compile+mapping: dmd: the spliced :web does not compile: Error: function `@safe string flint.http.InvalidMediaTypeException.getMessage()` does not override any function | hand ported [], porter adapted ['R26']"
   },
-  "org.springframework.http.converter.HttpMessageConversionException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `HttpMessageConversionException.__ctor public pure nothrow @safe HttpMessageConversionException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @sa"
-  },
   "org.springframework.http.converter.HttpMessageNotReadableException": {
    "elements": 2,
    "reason": "triage: org.springframework.http.converter.HttpMessageNotReadableException#<init>(String,HttpInputMessage): api: dmd: hand `HttpMessageNotReadableException.__ctor public pure nothrow @safe HttpMessageNotReadableException(string message, Throwable cause, HttpInputMessage httpInputMessage, string file = __FILE__, "
-  },
-  "org.springframework.http.converter.HttpMessageNotWritableException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `HttpMessageNotWritableException.__ctor public pure nothrow @safe HttpMessageNotWritableException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @"
   },
   "org.springframework.http.server.ServletServerHttpResponse": {
    "elements": 7,
@@ -2128,17 +2044,9 @@
    "elements": 2,
    "reason": "triage: org.springframework.jdbc.datasource.init.ResourceDatabasePopulator#<init>(): api: dmd: hand has 3 lines, generated 1"
   },
-  "org.springframework.jdbc.datasource.init.ScriptException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `ScriptException.__ctor public @safe ScriptException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ScriptException.__ctor public pure noth"
-  },
   "org.springframework.jdbc.datasource.init.ScriptUtils": {
    "elements": 7,
    "reason": "triage: org.springframework.jdbc.datasource.init.ScriptUtils#DEFAULT_BLOCK_COMMENT_END_DELIMITER: compile: dmd: the spliced :jdbc does not compile: Error: no property `DEFAULT_COMMENT_PREFIXES` for type `flint.jdbc.datasource.init.ScriptUtils`"
-  },
-  "org.springframework.jdbc.datasource.init.UncategorizedScriptException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `UncategorizedScriptException.__ctor public @safe UncategorizedScriptException(string message, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `Uncategorized"
   },
   "org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator": {
    "elements": 3,
@@ -2352,22 +2260,6 @@
    "elements": 72,
    "reason": "triage: org.springframework.test.web.servlet.result.StatusResultMatchers#<init>(): dependency: :framework-test has no DUB dependency declaring flint.http.HttpStatus"
   },
-  "org.springframework.transaction.CannotCreateTransactionException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `CannotCreateTransactionException.__ctor public pure nothrow @safe CannotCreateTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @sa"
-  },
-  "org.springframework.transaction.IllegalTransactionStateException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `IllegalTransactionStateException.__ctor public pure nothrow @safe IllegalTransactionStateException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @sa"
-  },
-  "org.springframework.transaction.NestedTransactionNotSupportedException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `NestedTransactionNotSupportedException.__ctor public pure nothrow @safe NestedTransactionNotSupportedException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure"
-  },
-  "org.springframework.transaction.NoTransactionException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `NoTransactionException.__ctor public pure nothrow @safe NoTransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `NoT"
-  },
   "org.springframework.transaction.SavepointManager": {
    "elements": 3,
    "reason": "triage: org.springframework.transaction.SavepointManager#createSavepoint(): api+mapping: dmd: hand `SavepointManager.createSavepoint public @safe Object() @safe virtual abstract` / generated `SavepointManager.createSavepoint public @safe Any() @safe virtual abstract` | hand ported [], por"
@@ -2376,33 +2268,13 @@
    "elements": 1,
    "reason": "triage: org.springframework.transaction.TransactionDefinition#getName(): api+mapping: dmd: hand `TransactionDefinition.getName public @safe string() @safe virtual abstract` / generated `TransactionDefinition.getName public @safe Nullable!string() @safe virtual abstract` | hand adapted "
   },
-  "org.springframework.transaction.TransactionException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionException.__ctor public pure nothrow @safe TransactionException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Transac"
-  },
   "org.springframework.transaction.TransactionExecutionListener": {
    "elements": 6,
    "reason": "triage: org.springframework.transaction.TransactionExecutionListener#afterBegin(TransactionExecution,Throwable): api: dmd: hand has 1 lines, generated 0"
   },
-  "org.springframework.transaction.TransactionSuspensionNotSupportedException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionSuspensionNotSupportedException.__ctor public pure nothrow @safe TransactionSuspensionNotSupportedException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE"
-  },
   "org.springframework.transaction.TransactionSystemException": {
    "elements": 2,
    "reason": "triage: org.springframework.transaction.TransactionSystemException#<init>(String): api: dmd: hand `TransactionSystemException.__ctor public pure nothrow @safe TransactionSystemException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure not"
-  },
-  "org.springframework.transaction.TransactionTimedOutException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionTimedOutException.__ctor public pure nothrow @safe TransactionTimedOutException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / ge"
-  },
-  "org.springframework.transaction.TransactionUsageException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `TransactionUsageException.__ctor public pure nothrow @safe TransactionUsageException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generate"
-  },
-  "org.springframework.transaction.UnexpectedRollbackException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(String): api: dmd: hand `UnexpectedRollbackException.__ctor public pure nothrow @safe UnexpectedRollbackException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / gene"
   },
   "org.springframework.transaction.interceptor.DefaultTransactionAttribute": {
    "elements": 13,
