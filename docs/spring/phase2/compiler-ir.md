@@ -1180,8 +1180,12 @@ The design fixes these, found while mapping the rules. None of them is changed h
 4. **20 of 76 binding rows carry prose arguments,** so `resolveBinding` refuses them. Bindings v2 (§3) gives them
    structure.
 5. **`buildable()` reads constructor rows from the type-row map, which holds no member rows** (porter-p4, left
-   alone). Outside a batch, a hand-ported class is therefore never built as an oracle sample. B9 fixes this, and
-   its goldens are recorded again in their own commit.
+   alone). Outside a batch, a hand-ported class is therefore never built as an oracle sample. **Fixed in B9**: the
+   constructor's row comes from its repository's mapping. No committed golden records again, because a golden is
+   reused while its body digest, receiver constructor and observers match, whatever the inputs. A fresh recording
+   would now add an object sample to 12 of the 149 replayed bodies (`flint-porter tv --audit-inputs`): `new
+   SecureRandom()` for AlgorithmParameterGenerator, KeyGenerator and KeyPairGenerator(Spi), `new Date()` for
+   Timestamp, and `new NamedParameterSpec("a")` for EdECPublicKeySpec. Recording them again is a separate round.
 6. **The batch fixpoint compiles D to learn what it just generated.** `Porter.Emit` re-derives and `baseFacts`
    describes generated bases through an overlay. porter-plan M3 measured 37 minutes for a whole Spring upstream,
    "mostly the compile-check rounds that regenerate the batch", and the Go port keeps those rounds. B8 takes the

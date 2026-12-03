@@ -367,7 +367,9 @@ func (p *Porter) buildable(typeID string) (body.NewValue, bool) {
 		if m.Kind != "constructor" || str(m.Visibility) != "public" || m.Signature == nil {
 			continue
 		}
-		ctorRow := p.U.Rows[typeID+"#"+*m.Signature]
+		// a constructor's row comes from its repo's mapping (the universe's Rows keep only type rows), else from
+		// the batch's own derivation
+		ctorRow := p.U.Row(entry.Project, entry.Tag, typeID+"#"+*m.Signature)
 		if ctorRow == nil {
 			ctorRow = b.batchRow(typeID + "#" + *m.Signature)
 		}

@@ -261,3 +261,31 @@ func TestValueSamplesReadMemberRowsFromTheMapping(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+// TestObjectSamplesReadConstructorRowsFromTheMapping: the universe keeps type rows only, so a hand-ported class's
+// constructor row comes from its repository's mapping (java.security.SecureRandom#<init>() in
+// api/framework/mapping.json), and the class is built as an object sample outside a batch (porter-p4's finding).
+func TestObjectSamplesReadConstructorRowsFromTheMapping(t *testing.T) {
+	public := sp("public")
+	random := manifestType("java.security.SecureRandom", "class", "java.security", nil,
+		Member{Kind: "constructor", Name: "SecureRandom", Visibility: public, Signature: sp("<init>()")},
+		Member{Kind: "constructor", Name: "SecureRandom", Visibility: public, Signature: sp("<init>(byte[])"),
+			Parameters: []string{"byte[] seed"}})
+	random.Visibility = public
+	u := classifiedUniverse(map[string]*TypeEntry{"java.security.SecureRandom": {"jdk", "1", random}},
+		map[string]*Row{"java.security.SecureRandom": row("flint.java.security.securerandom.SecureRandom")})
+	u.Classifiers["framework"] = NewClassifier([]string{"java.security.SecureRandom",
+		"java.security.SecureRandom#<init>()"}, map[string]*Row{
+		"java.security.SecureRandom":          row("flint.java.security.securerandom.SecureRandom"),
+		"java.security.SecureRandom#<init>()": row("flint.java.security.securerandom.SecureRandom.this")})
+	u.Bodies = NewBodyTranslator("helper")
+	u.Bodies.DeclaredKind = func(string) string { return "class SecureRandom : Random\n{\n}\n" }
+	n, ok := (&Porter{U: u}).buildable("java.security.SecureRandom")
+	if !ok || n.Value() != "new:java.security.SecureRandom()=" {
+		t.Fatal(ok, n.Value())
+	}
+	u.Bodies.DeclaredKind = func(string) string { return "abstract class SecureRandom : Random\n{\n}\n" }
+	if _, ok := (&Porter{U: u}).buildable("java.security.SecureRandom"); ok {
+		t.Error("a class its D port declares abstract is not built")
+	}
+}
