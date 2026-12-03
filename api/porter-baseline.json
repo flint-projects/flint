@@ -14,7 +14,6 @@
   "skeleton": 1142
  },
  "blocked": {
-  ":framework-test/dmd": "W6 2026-12-02: framework-test's tests fail on main without any splice: exception_handler_exception_resolver_tests.d:680 (exception not handled) and exception_handler_method_resolver_tests.d:37 (no handler method resolved), after the stranded-backlog merge. Owner: framework-web.",
   ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
  },
  "divergences": {
