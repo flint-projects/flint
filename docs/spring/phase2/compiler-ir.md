@@ -934,3 +934,30 @@ The design fixes these, found while mapping the rules. None of them is changed h
    facts from the IR.
 7. **B25 lowers `instanceof` to `cast(T) x`.** Each target type is a `_d_cast!T` instance, and for a new type in a
    first-sorted leaf that is the first-object hazard. O1 and O10 replace it with an exact check on final classes.
+
+## Coordinator decisions (2026-12-03)
+
+1. **O1 in library mode never finalizes open public API.** A public or protected class or method that Java leaves
+   non-final stays virtual, because Spring users subclass framework types (ADR-030, drop-in). O1 finalizes only:
+   - what Java makes `final`;
+   - private and package-private members;
+   - effectively final classes (no constructor reachable outside their package).
+
+   Closed-world finalization and devirtualization run in **app mode** at `flint build`, where Flint AOT knows every
+   subclass.
+2. **Flint AOT generates subclasses** (AOP proxies for `@Transactional`, `@Cacheable`, `@Async`, `@Retryable`,
+   `@PreAuthorize` and `@Validated`; plan section 1). App-mode O1 counts them as part of the closed world. Library
+   mode is unaffected under decision 1.
+3. **The Flint port's wall-time bound is ≤ 1.0× the Go compiler's whole-JDK time.** The port is a showcase of
+   Flint against Go, so it may not be slower.
+4. **`volatile` is a Phase B priority.** Java `volatile` fields come out as plain D fields today (`deriveFields`,
+   skeleton.go). Eight generated JDK types are affected, all publish-once or benign-race patterns:
+   - the `spi` holders of KeyFactory, KeyPairGenerator, KeyGenerator and SecretKeyFactory;
+   - PermissionCollection.readOnly;
+   - SSLContext.defaultContext;
+   - DateFormatSymbols.cachedHashCode;
+   - KeyStore.
+
+   Practical risk is low, but it doesn't match the memory model. B3 declares them on conc's
+   ProcessSlot/ProcessWord, B4 lowers their reads and writes to atomic loads and stores, and the eight types
+   regenerate.
