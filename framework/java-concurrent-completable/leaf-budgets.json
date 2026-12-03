@@ -1,10 +1,10 @@
 {
   "flint.java.util.concurrent.completablefuture": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 199435,
+    "template_instances": 1149
   },
   "flint.java.util.concurrent.completionstage": {
-    "incremental_linked_bytes": 1000000,
-    "template_instances": 100000
+    "incremental_linked_bytes": 199541,
+    "template_instances": 776
   }
 }
