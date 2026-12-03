@@ -143,7 +143,7 @@ func DeriveBean(item *BeanItem, u *Universe, baseOverloads [][]string, baseMembe
 		}
 		bases = append(bases, b)
 	}
-	for _, i := range SplitArguments(str(decl.Interfaces)) {
+	for _, i := range JavaInterfaces(decl, scope) {
 		b, err := BaseName(i, scope)
 		if err != nil {
 			return nil, err

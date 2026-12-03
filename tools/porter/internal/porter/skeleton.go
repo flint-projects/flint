@@ -20,7 +20,14 @@ var Ignored = map[string]bool{"Override": true, "SuppressWarnings": true, "Nulla
 	"Contract": true, "Serial": true, "SafeVarargs": true, "CheckReturnValue": true, "FunctionalInterface": true,
 	"Deprecated": true, "NullMarked": true, "NullUnmarked": true,
 	// NO_EFFECT: JDK annotations that change nothing a D port observes.
-	"IntrinsicCandidate": true, "Stable": true, "Hidden": true, "ReservedStackAccess": true, "Native": true}
+	"IntrinsicCandidate": true, "Stable": true, "Hidden": true, "ReservedStackAccess": true, "Native": true,
+	// NO_EFFECT: @jdk.internal.vm.annotation.Contended pads a field (or a group of fields) onto its own cache line
+	// in HotSpot's object layout, against false sharing; it changes no value or behaviour, and a D port lays out
+	// its own storage (flint:conc's padded words where it matters).
+	"Contended": true,
+	// NO_EFFECT: @jdk.internal.ValueBased marks a class whose instances' identity must not be relied on; it only
+	// drives javac's synchronization lint and HotSpot's -XX:DiagnoseSyncOnValueBasedClasses diagnostics.
+	"ValueBased": true}
 
 // Inline maps HotSpot's inlining directives to D's pragma(inline).
 var Inline = map[string]string{"ForceInline": "pragma(inline, true)", "DontInline": "pragma(inline, false)"}
@@ -580,9 +587,29 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 	return lines, members, pending, computed, nil
 }
 
+// markerInterfaces are the Java interfaces a D port leaves out of its base list (rulebook, "Exclusions"): Java
+// serialization is out of scope (jvm-platform), and Cloneable declares nothing (each class that supports clone()
+// declares it). The hand ports drop both the same way (Date, ArrayDeque, BitSet), and the type keeps its row.
+var markerInterfaces = map[string]bool{"java.io.Serializable": true, "java.lang.Cloneable": true}
+
+// JavaInterfaces are a type's implemented (or, for an interface, extended) Java interfaces as written, without the
+// marker interfaces a D port leaves out.
+func JavaInterfaces(decl *TypeDecl, scope *Scope) []string {
+	var out []string
+	for _, name := range SplitArguments(str(decl.Interfaces)) {
+		stripped, _ := StripAnnotations(name)
+		stripped, _, _ = strings.Cut(stripped, "<")
+		if full, err := scope.Resolve(py.Strip(stripped)); err == nil && markerInterfaces[full] {
+			continue
+		}
+		out = append(out, name)
+	}
+	return out
+}
+
 func (c *context) defaultsOf(bases []string) ([]string, error) {
 	var found []string
-	java := SplitArguments(str(c.decl.Interfaces))
+	java := JavaInterfaces(c.decl, c.scope)
 	offset := len(bases) - len(java)
 	for i, name := range java {
 		dName := bases[offset+i]
@@ -688,7 +715,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		return nil, Unsupportedf("plan kind %s for a Java %s", plan.KindText(), decl.Kind)
 	}
 	if iface && *plan.Kind == "abstract class" {
-		if str(decl.Interfaces) != "" {
+		if len(JavaInterfaces(decl, scope)) > 0 {
 			return nil, Unsupportedf("an interface ported as an abstract class (D-3) that extends interfaces")
 		}
 		iface = false // R3's deviation D-3: an interface implemented selectively is an abstract class
@@ -716,7 +743,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 		bases = append(bases, b)
 	}
-	for _, i := range SplitArguments(str(decl.Interfaces)) {
+	for _, i := range JavaInterfaces(decl, scope) {
 		b, err := baseName(i)
 		if err != nil {
 			return nil, err

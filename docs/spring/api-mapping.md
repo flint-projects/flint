@@ -530,6 +530,8 @@ An excluded element names one of these categories in `api/mapping.json`:
 | `jvm-language` | the Kotlin and Groovy DSLs, Kotlin coroutines bridges |
 | `deferred` | XML bean definitions and anything planned but not yet scheduled; must name the phase |
 
+**Marker interfaces out of scope.** A type that implements (or an interface that extends) `java.io.Serializable` or `java.lang.Cloneable` leaves it out of its D base list and keeps its own classification, as the hand ports already do (`Date`, `ArrayDeque`, `BitSet`). Java serialization is `jvm-platform`. `Cloneable` declares nothing: each class that supports `clone()` declares it, with its Java signature (R23's `Any` for `Object`) and Java's semantics, including `CloneNotSupportedException` where Java throws it. The porter applies this (`markerInterfaces`, `tools/porter/internal/porter/skeleton.go`). Coordinator workstream P2, 2026-12-03.
+
 ## API-layer internals allowed to reflect
 
 These may use `__traits`, mixins and generated code, in addition to the AGENTS.md list:

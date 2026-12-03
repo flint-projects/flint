@@ -172,7 +172,8 @@ OpenJDK types (the upstream whose licence-matrix entry is `openjdk`) follow the 
 - **Rules.**
   - Java `char` is `wchar` under R14 (one UTF-16 code unit), in `java.*` and `javax.*` types only.
   - A trivial getter of a JDK type without a plan entry is `const pure nothrow @nogc` (rule 6), the attributes every reproduced JDK hand getter carries.
-  - HotSpot's compiler hints (`@IntrinsicCandidate`, `@ForceInline`, `@Stable`, …) and qualified annotations (`@java.io.Serial`) are ignored.
+  - HotSpot's compiler hints (`@IntrinsicCandidate`, `@ForceInline`, `@Stable`, …) and qualified annotations (`@java.io.Serial`) are ignored. So are `@jdk.internal.vm.annotation.Contended` (it pads fields onto their own cache lines in HotSpot's layout; a D port lays out its own storage) and `@jdk.internal.ValueBased` (it only drives javac's lint and HotSpot's synchronization diagnostics). Each ignored annotation is a `NO_EFFECT` entry of `Ignored` in `skeleton.go`, with its reason.
+  - `java.io.Serializable` and `java.lang.Cloneable` leave the D base list (rulebook, "Exclusions").
   - druntime's `Throwable`, `Exception`, `Error` and `Object` are never imported.
 
 `--yield --predict --project openjdk` reports the JDK alone. Emitting every JDK package in one batch takes about 6 minutes on venus (2026-12-02: 234 types, 809 elements with rows, no compile errors). The main remaining refusals:

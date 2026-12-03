@@ -851,7 +851,7 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 			}
 		}
 		for _, item := range g.items {
-			for _, name := range SplitArguments(str(item.Class.Interfaces)) {
+			for _, name := range JavaInterfaces(item.Class, item.Scope) {
 				stripped, _ := StripAnnotations(name)
 				full, err := item.Scope.Resolve(strings.SplitN(stripped, "<", 2)[0])
 				if err != nil {
