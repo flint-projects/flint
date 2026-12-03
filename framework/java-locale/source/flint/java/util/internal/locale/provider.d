@@ -231,8 +231,11 @@ BundleRef dateBundle(scope const LocaleId locale) nothrow @nogc
 {
     import base = flint.java.util.internal.locale.data.base.dates;
 
-    const set = registrationFor(locale).set;
-    return set ? bundleOf(set.dates, set.index, locale) : baseBundleOf(&base.store, locale);
+    // Through the resolver, so a program that reads only java.base's dates does not link the general machinery.
+    const registration = registrationFor(locale);
+    if (registration.set)
+        return registration.resolver.dateBundle(registration.set, locale);
+    return baseBundleOf(&base.store, locale);
 }
 
 /// The CLDR currency symbol bundles (`CurrencyNames` upper-case keys) of `locale` in the active data set.
@@ -282,7 +285,7 @@ or null), else the bundle's default numbering system, else the plain key.
 +/
 LocaleStrings numberStrings(scope const LocaleId locale, scope const(char)[] nu, scope const(char)[] type) nothrow @nogc
 {
-    const common = nu.length ? Common.none : commonLocale(locale);
+    const common = nu.length ? Common.none : formatCommonData(locale);
     if (common != Common.none)
     {
         if (type == "NumberElements")
@@ -462,11 +465,14 @@ struct LocaleResolver
     bool function(Tables, scope const LocaleId) nothrow @nogc formatAdapterIsCompat;
     /// `collationRules`.
     string function(Tables, scope const LocaleId, scope Text) nothrow @nogc collationRules;
+    /// `dateBundle`.
+    BundleRef function(Tables, scope const LocaleId) nothrow @nogc dateBundle;
 }
 
 /// The resolver for a complete set: Java's adapter choice, chains and provider pool over the set's tag sets.
-immutable LocaleResolver completeResolver = LocaleResolver(&setNumberStrings, &setFormatDateBundle,
-        &setCurrencySymbol, &setCurrencyDisplayName, &setLocaleName, &setAdapterIsCompat, &setCollationRules);
+immutable LocaleResolver completeResolver = LocaleResolver(&setNumberStrings,
+        &setFormatDateBundle, &setCurrencySymbol,
+        &setCurrencyDisplayName, &setLocaleName, &setAdapterIsCompat, &setCollationRules, &setDateBundle);
 
 /// A registered set and the resolver that reads it.
 private struct Registration
@@ -736,6 +742,11 @@ private LocaleStrings setNumberStrings(immutable(LocaleTables)* set, scope const
     return numberStringsIn(bundleOf(store, set.index, locale), nu, type);
 }
 
+private BundleRef setDateBundle(immutable(LocaleTables)* set, scope const LocaleId locale) nothrow @nogc
+{
+    return bundleOf(set.dates, set.index, locale);
+}
+
 private BundleRef setFormatDateBundle(immutable(LocaleTables)* set, scope const LocaleId locale) nothrow @nogc
 {
     return bundleOf(setAdapterIsCompat(set, locale) ? set.compatDates : set.dates, set.index, locale);
@@ -938,11 +949,35 @@ unittest
 // Root and English fast paths (jdk-port.md rule 4): the default locales' number data and dollar sign without the
 // tables. The tests check them against the tables.
 
-private enum Common
+/// The root and English data the engine keeps as constants (`formatCommonData`).
+enum CommonData : ubyte
 {
-    none,
-    root,
-    english, /// en and en_US
+    none, /// Read from the tables.
+    root, /// CLDR root's.
+    english, /// CLDR en's (en and en_US).
+}
+
+private alias Common = CommonData;
+
+/++
+Whether the `java.text` format services read `locale`'s data from CLDR's root or English bundle, which the
+engine's callers may keep as constants instead of reading a table (jdk-port.md rule 4): with a registered set, root
+(without extensions), en and en_US; without one (D-JDK-12), every locale that java.base's CLDR adapter serves from
+root or en: no script (whose irregular parents the tables hold), not a COMPAT locale, and not en_US_POSIX. The
+numbering system (`nu`) and the calendar are the caller's to check. Reads no table.
++/
+CommonData formatCommonData(scope const LocaleId locale) nothrow @nogc
+{
+    if (registrationFor(locale).set)
+        return commonLocale(locale);
+    if (locale.script.length || baseAdapterIsCompat(locale))
+        return Common.none;
+    if (locale.language != "en")
+        return Common.root;
+    size_t end;
+    while (end < locale.variant.length && locale.variant[end] != '_')
+        ++end;
+    return locale.region == "US" && locale.variant[0 .. end] == "POSIX" ? Common.none : Common.english;
 }
 
 private Common commonLocale(scope const LocaleId locale) pure nothrow @nogc
