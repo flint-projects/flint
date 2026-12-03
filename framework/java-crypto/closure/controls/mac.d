@@ -6,8 +6,8 @@ module mac_control;
 private struct EvpMac;
 private struct EvpMd;
 
-pragma(mangle, "EVP_MAC_fetch") extern (C) private EvpMac* macFetch(void* context, const(char)* name,
-        const(char)* properties);
+pragma(mangle, "EVP_MAC_fetch") extern (C) private EvpMac* macFetch(void* context,
+        const(char)* name, const(char)* properties);
 pragma(mangle, "EVP_MAC_free") extern (C) private void macFree(EvpMac* mac);
 pragma(mangle, "EVP_MD_fetch") extern (C) private EvpMd* mdFetch(void* context, const(char)* name,
         const(char)* properties);

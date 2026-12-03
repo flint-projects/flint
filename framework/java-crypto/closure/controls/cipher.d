@@ -6,8 +6,8 @@ module cipher_control;
 private struct EvpCipher;
 private struct EvpCipherContext;
 
-pragma(mangle, "EVP_CIPHER_fetch") extern (C) private EvpCipher* cipherFetch(void* context, const(char)* name,
-        const(char)* properties);
+pragma(mangle, "EVP_CIPHER_fetch") extern (C) private EvpCipher* cipherFetch(void* context,
+        const(char)* name, const(char)* properties);
 pragma(mangle, "EVP_CIPHER_get_block_size") extern (C) private int blockSize(const(EvpCipher)* cipher);
 pragma(mangle, "EVP_CIPHER_free") extern (C) private void cipherFree(EvpCipher* cipher);
 pragma(mangle, "EVP_CIPHER_CTX_new") extern (C) private EvpCipherContext* contextNew();

@@ -83,7 +83,11 @@ final class UnresolvedPermission : Permission
         this.actions = actions;
         // Java keeps only the signer certificates of X.509 chains; Flint has no X509Certificate, so no certificate is
         // one and, as Java does for such an array, the whole (copied) array is kept.
-        this.certs = certs is null ? null : certs.dup;
+        if (certs !is null)
+        {
+            this.certs = new Certificate[certs.length];
+            this.certs[] = certs[];
+        }
         // port:end-body
     }
 

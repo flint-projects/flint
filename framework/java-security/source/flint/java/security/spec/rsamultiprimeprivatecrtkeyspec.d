@@ -72,14 +72,14 @@ class RSAMultiPrimePrivateCrtKeySpec : RSAPrivateKeySpec
         import flint.java.lang.runtimeexception : IllegalArgumentException;
 
         super(modulus, privateExponent, keyParams);
-        nonNull(modulus, "modulus");
-        nonNull(privateExponent, "privateExponent");
-        this.publicExponent = nonNull(publicExponent, "publicExponent");
-        this.primeP = nonNull(primeP, "primeP");
-        this.primeQ = nonNull(primeQ, "primeQ");
-        this.primeExponentP = nonNull(primeExponentP, "primeExponentP");
-        this.primeExponentQ = nonNull(primeExponentQ, "primeExponentQ");
-        this.crtCoefficient = nonNull(crtCoefficient, "crtCoefficient");
+        nonNull(modulus, "the modulus parameter must be non-null");
+        nonNull(privateExponent, "the privateExponent parameter must be non-null");
+        this.publicExponent = nonNull(publicExponent, "the publicExponent parameter must be non-null");
+        this.primeP = nonNull(primeP, "the primeP parameter must be non-null");
+        this.primeQ = nonNull(primeQ, "the primeQ parameter must be non-null");
+        this.primeExponentP = nonNull(primeExponentP, "the primeExponentP parameter must be non-null");
+        this.primeExponentQ = nonNull(primeExponentQ, "the primeExponentQ parameter must be non-null");
+        this.crtCoefficient = nonNull(crtCoefficient, "the crtCoefficient parameter must be non-null");
         if (otherPrimeInfo is null)
             this.otherPrimeInfo = null;
         else if (otherPrimeInfo.length == 0)
@@ -136,12 +136,12 @@ class RSAMultiPrimePrivateCrtKeySpec : RSAPrivateKeySpec
 }
 // port:end
 
-// Objects.requireNonNull(value, "the <name> parameter must be non-null"), as the constructor checks each component.
-private BigInteger nonNull(BigInteger value, string name)
+// Objects.requireNonNull(value, message), as the constructor checks each component.
+private BigInteger nonNull(BigInteger value, string message)
 {
     import flint.java.lang.nullpointerexception : NullPointerException;
 
     if (value is null)
-        throw new NullPointerException("the " ~ name ~ " parameter must be non-null");
+        throw new NullPointerException(message);
     return value;
 }
