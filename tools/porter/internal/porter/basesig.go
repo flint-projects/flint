@@ -113,7 +113,8 @@ func splitParameter(p string) (string, string) {
 // base's overloads differs from the derived (returns, params) only in byte signedness or parameter storage classes.
 func baseSignature(base []DSig, returns string, params []string) (string, []string, bool) {
 	for _, b := range base {
-		if len(b.Params) != len(params) || canonicalType(b.Returns) != canonicalType(returns) {
+		if len(b.Params) != len(params) ||
+			(canonicalType(b.Returns) != canonicalType(returns) && !narrowedObject(returns, b.Returns)) {
 			continue
 		}
 		out := make([]string, len(params))
@@ -133,4 +134,15 @@ func baseSignature(base []DSig, returns string, params []string) (string, []stri
 		}
 	}
 	return "", nil, false
+}
+
+// narrowedObject reports whether a base narrows a Java Object result (R23's Any) to one of its own class types: E2's
+// Collator.clone() returns Collator, so RuleBasedCollator's clone(), Object in Java, overrides it only with that
+// result (D's covariant return) (P4).
+func narrowedObject(ours, theirs string) bool {
+	if ours != "Any" || theirs == "" || theirs == "Any" {
+		return false
+	}
+	first := theirs[0]
+	return first >= 'A' && first <= 'Z' && !strings.ContainsAny(theirs, "[]!*(")
 }
