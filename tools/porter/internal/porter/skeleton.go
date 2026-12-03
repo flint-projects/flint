@@ -623,7 +623,7 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 				if AsUnsupported(err) == nil {
 					return nil, nil, nil, false, err
 				}
-				if has(modifiers, "private") && !has(modifiers, "static") {
+				if has(modifiers, "private") && !has(modifiers, "static") && !handState(ctx) {
 					return nil, nil, nil, false, err // a private instance field is state every body needs
 				}
 				pending = append(pending, pendingEntry{element, err.Error()})
@@ -631,6 +631,15 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 		}
 	}
 	return lines, members, pending, computed, nil
+}
+
+// handState reports whether the type's port plan says its private state is hand-designed ("state": "hand", P4):
+// E2's RuleBasedCollator keeps its tables in the collation engine's CollationTables, not in Java's package-private
+// RBCollationTables. A private instance field the porter can't declare is then pending, not a refusal: the API is
+// what the porter compares and generates, and bodies that read the field wait for it.
+func handState(ctx *context) bool {
+	plan := ctx.u.Plans[ctx.typeID]
+	return plan != nil && plan.State == "hand"
 }
 
 // markerInterfaces are the Java interfaces a D port leaves out of its base list (rulebook, "Exclusions"): Java
