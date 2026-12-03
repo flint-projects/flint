@@ -74,6 +74,9 @@ package(flint.java) final class ThreadState
     // `java.util.concurrent.locks`' per-thread park state (its permit and Java's `parkBlocker`), attached on
     // first use. Erased, so this package depends on neither flint:conc nor the locks package.
     private Object parking_;
+    // Run around each native park: set on a daemon thread (`flint.java.nativedaemonthread`), null otherwise.
+    package(flint.java) void function() @safe nothrow @nogc beforePark;
+    package(flint.java) void function() @safe nothrow @nogc afterPark;
 
     this()
     {
@@ -156,7 +159,9 @@ package(flint.java) final class ThreadState
 Java's `Thread` over a logical thread: a reactor task fiber when `flint:java-fiber` installs its identity
 provider, and a native thread otherwise. `currentThread` returns the calling logical thread's one object.
 
-`start` runs `run` on a new OS thread, as Java's platform-thread `Thread` does. `join` and `sleep` wait on the
+`start` runs `run` on a new OS thread, as Java's platform-thread `Thread` does. A daemon thread (`setDaemon`) does not
+hold the process open: once `main` returns and every other thread started here has ended, the process exits without
+waiting for it, as Java's does. `join` and `sleep` wait on the
 calling logical thread's interrupt state, so `interrupt` ends them. The spawn, join and sleep primitives come
 from an installable provider (`flint:java-sys` installs the native fallback); `flint:java` itself never
 imports the reactor.
@@ -188,12 +193,24 @@ class Thread
     private Runnable target_;
     private UncaughtExceptionHandler uncaughtHandler_;
     private Throwable uncaught_;
+    // The daemon spawner (`setDaemon(true)` instantiates it), or null for a user thread: only programs that make a
+    // daemon thread link the daemon-thread engine.
+    private bool function(Thread, void delegate() @safe nothrow) @safe daemon_;
     private shared uint started_;
     private shared uint alive_;
     private shared uint joinGeneration_;
 
     /// A thread with no task; a subclass overrides `run`.
     this()
+    {
+        this(Adopted.no);
+        auto creator = currentThreadIfKnown();
+        if (creator !is null)
+            daemon_ = creator.daemon_;
+    }
+
+    // The object for a logical thread `currentThread` adopts: a user thread, with no creator to inherit from.
+    private this(Adopted)
     {
         state_ = new ThreadState;
         id_ = atomicOp!"+="(nextThreadId, 1L) + 1;
@@ -230,7 +247,7 @@ class Thread
             return threadSlot!Thread(existing);
         // A logical thread that this facade did not start is running by definition: Java's currentThread() is
         // always alive and RUNNABLE, and starting it again is an IllegalThreadStateException.
-        auto adopted = new Thread();
+        auto adopted = new Thread(Adopted.yes);
         atomicStore(adopted.started_, 1u);
         atomicStore(adopted.alive_, 1u);
         return threadSlot!Thread(provider(true, adopted));
@@ -241,6 +258,13 @@ class Thread
     /// can read it.
     package(flint.java) static ThreadState currentThreadState() nothrow @nogc
     {
+        auto self = currentThreadIfKnown();
+        return self is null ? null : self.state_;
+    }
+
+    // The calling logical thread's `Thread` when it has one already; never creates it.
+    private static Thread currentThreadIfKnown() nothrow @nogc
+    {
         import flint.java.lang.internal.threadcontrol : selectThreadIdentityProvider;
         import flint.java.lang.sys.threadslot : threadSlot;
         import flint.java.nativethreadidentity : spawnedThreadIdentity;
@@ -248,7 +272,7 @@ class Thread
         auto identity = selectThreadIdentityProvider(&nativeIdentity)(false, null);
         if (identity is null)
             identity = spawnedThreadIdentity();
-        return identity is null ? null : threadSlot!Thread(identity).state_;
+        return identity is null ? null : threadSlot!Thread(identity);
     }
 
     /// Java's `run`: run the target, if there is one. A subclass overrides this.
@@ -267,12 +291,29 @@ class Thread
         if (!cas(&started_, 0u, 1u))
             throwIllegalThreadState();
         atomicStore(alive_, 1u);
-        if (!selectThreadSpawner(&nativeSpawn!())(this, &dispatch!()))
+        auto spawn = daemon_ !is null ? daemon_ : selectThreadSpawner(&nativeSpawn!());
+        if (!spawn(this, &dispatch!()))
         {
             atomicStore(alive_, 0u);
             atomicStore(started_, 0u);
             throwStartFailed();
         }
+    }
+
+    /// Whether this is a daemon thread, one that does not keep the process running. A new thread is one when the
+    /// thread that created it is; `main` and threads this facade did not start are not. Java's `isDaemon`.
+    final bool isDaemon() nothrow @nogc
+    {
+        return daemon_ !is null;
+    }
+
+    /// Mark this thread as a daemon thread or a user thread, before it starts. Java's `setDaemon`: an
+    /// `IllegalStateException` (Java's `IllegalThreadStateException`) while the thread is alive.
+    void setDaemon()(bool on)
+    {
+        if (isAlive())
+            throwIllegalThreadState();
+        daemon_ = on ? &nativeDaemonSpawn!() : null;
     }
 
     /// Whether the thread has started and has not finished `run`. Java's `isAlive`.
@@ -512,6 +553,17 @@ private bool nativeSpawn()(Thread owner, void delegate() @safe nothrow
     return spawn(owner, body, &owner.markTerminated, &owner.joinWord());
 }
 
+// A daemon thread's spawner: flint:java-sys's daemon threads, whose waits run the daemon park brackets.
+private bool nativeDaemonSpawn()(Thread owner, void delegate() @safe nothrow 
+        body) @safe
+{
+    import flint.java.nativedaemonthread : daemonAfterPark, daemonBeforePark, spawn = nativeDaemonThreadSpawn;
+
+    owner.state_.beforePark = &daemonBeforePark;
+    owner.state_.afterPark = &daemonAfterPark;
+    return spawn(owner, body, &owner.markTerminated, &owner.joinWord());
+}
+
 private void nativeJoin()(Thread target, ThreadState waiter, long timeoutNanos) @safe nothrow
 {
     import flint.java.nativethreadlifecycle : InterruptWait, WakeDelegate, join = nativeThreadJoin;
@@ -519,7 +571,8 @@ private void nativeJoin()(Thread target, ThreadState waiter, long timeoutNanos) 
     InterruptWait wait;
     if (waiter !is null)
         wait = InterruptWait(() => waiter.isInterrupted(), &waiter.generation(),
-                (WakeDelegate wake) => waiter.install(InterruptSink(wake)), (ulong token) => waiter.retire(token));
+                (WakeDelegate wake) => waiter.install(InterruptSink(wake)),
+                (ulong token) => waiter.retire(token), waiter.beforePark, waiter.afterPark);
     join(&target.aliveWord(), &target.joinWord(), timeoutNanos, wait);
 }
 
@@ -530,7 +583,8 @@ private void nativeSleep()(ThreadState state, long timeoutNanos) @safe nothrow
     InterruptWait wait;
     if (state !is null)
         wait = InterruptWait(() => state.isInterrupted(), &state.generation(),
-                (WakeDelegate wake) => state.install(InterruptSink(wake)), (ulong token) => state.retire(token));
+                (WakeDelegate wake) => state.install(InterruptSink(wake)),
+                (ulong token) => state.retire(token), state.beforePark, state.afterPark);
     sleep(wait, timeoutNanos);
 }
 
@@ -554,6 +608,12 @@ private Object nativeIdentity(bool create, Object candidate) @safe nothrow @nogc
 }
 
 private shared long nextThreadId;
+
+private enum Adopted : bool
+{
+    no,
+    yes,
+}
 
 private string defaultName(long id)
 {
