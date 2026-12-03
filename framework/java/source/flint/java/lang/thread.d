@@ -213,7 +213,12 @@ class Thread
             existing = spawnedThreadIdentity();
         if (existing !is null)
             return threadSlot!Thread(existing);
-        return threadSlot!Thread(provider(true, new Thread()));
+        // A logical thread that this facade did not start is running by definition: Java's currentThread() is
+        // always alive and RUNNABLE, and starting it again is an IllegalThreadStateException.
+        auto adopted = new Thread();
+        atomicStore(adopted.started_, 1u);
+        atomicStore(adopted.alive_, 1u);
+        return threadSlot!Thread(provider(true, adopted));
     }
 
     /// The calling logical thread's interrupt state without creating its `Thread`, or null when the logical
