@@ -1,0 +1,671 @@
+# nfd	string	NFD (code points) | quoted	string	length	hashCode
+nfd	-	-
+nfd	61	61
+nfd	41	41
+nfd	62	62
+nfd	42	42
+nfd	61.62	61.62
+nfd	41.62	41.62
+nfd	61.42	61.42
+nfd	41.42	41.42
+nfd	61.62.63	61.62.63
+nfd	41.42.43	41.42.43
+nfd	61.62.43	61.62.43
+nfd	61.61	61.61
+nfd	61.61.61	61.61.61
+nfd	62.61	62.61
+nfd	7a	7a
+nfd	5a	5a
+nfd	e0	61.300
+nfd	c0	41.300
+nfd	61.300	61.300
+nfd	41.300	41.300
+nfd	e1	61.301
+nfd	61.301	61.301
+nfd	e2	61.302
+nfd	e4	61.308
+nfd	61.308	61.308
+nfd	e5	61.30a
+nfd	e6	e6
+nfd	c6	c6
+nfd	61.65	61.65
+nfd	41.45	41.45
+nfd	f6	6f.308
+nfd	6f.308	6f.308
+nfd	6f.65	6f.65
+nfd	f8	f8
+nfd	153	153
+nfd	fc	75.308
+nfd	75.308	75.308
+nfd	75.65	75.65
+nfd	df	df
+nfd	73.73	73.73
+nfd	53.53	53.53
+nfd	e7	63.327
+nfd	63.327	63.327
+nfd	63.6f.74.65	63.6f.74.65
+nfd	63.6f.74.e9	63.6f.74.65.301
+nfd	63.f4.74.65	63.6f.302.74.65
+nfd	63.f4.74.e9	63.6f.302.74.65.301
+nfd	63.68	63.68
+nfd	43.68	43.68
+nfd	43.48	43.48
+nfd	63.68.61	63.68.61
+nfd	63	63
+nfd	64	64
+nfd	68	68
+nfd	69	69
+nfd	131	131
+nfd	49	49
+nfd	130	49.307
+nfd	69.307	69.307
+nfd	6c.6c	6c.6c
+nfd	6c	6c
+nfd	6d	6d
+nfd	f1	6e.303
+nfd	6e.303	6e.303
+nfd	6e	6e
+nfd	6f	6f
+nfd	10d	63.30c
+nfd	161	73.30c
+nfd	17e	7a.30c
+nfd	73	73
+nfd	159	72.30c
+nfd	72	72
+nfd	11b	65.30c
+nfd	65	65
+nfd	e9	65.301
+nfd	e8	65.300
+nfd	ea	65.302
+nfd	eb	65.308
+nfd	105	61.328
+nfd	119	65.328
+nfd	142	142
+nfd	144	6e.301
+nfd	15b	73.301
+nfd	17a	7a.301
+nfd	17c	7a.307
+nfd	f0	f0
+nfd	fe	fe
+nfd	79	79
+nfd	fd	79.301
+nfd	77	77
+nfd	76	76
+nfd	76.77	76.77
+nfd	77.76	77.76
+nfd	78	78
+nfd	1b0	75.31b
+nfd	1a1	6f.31b
+nfd	103	61.306
+nfd	111	111
+nfd	1ea1	61.323
+nfd	1ec7	65.323.302
+nfd	31	31
+nfd	32	32
+nfd	31.30	31.30
+nfd	39	39
+nfd	30	30
+nfd	661	661
+nfd	bd	bd
+nfd	2460	2460
+nfd	ff11	ff11
+nfd	20	20
+nfd	61.20.62	61.20.62
+nfd	61.62.20	61.62.20
+nfd	20.61.62	20.61.62
+nfd	61.2d.62	61.2d.62
+nfd	61.62.2d	61.62.2d
+nfd	61.5f.62	61.5f.62
+nfd	61.2e.62	61.2e.62
+nfd	61.2c.62	61.2c.62
+nfd	61.27.62	61.27.62
+nfd	9	9
+nfd	a	a
+nfd	61.9.62	61.9.62
+nfd	a0	a0
+nfd	3000	3000
+nfd	2d	2d
+nfd	ad	ad
+nfd	61.ad.62	61.ad.62
+nfd	21	21
+nfd	3f	3f
+nfd	2e	2e
+nfd	2c	2c
+nfd	3b	3b
+nfd	3a	3a
+nfd	40	40
+nfd	23	23
+nfd	24	24
+nfd	25	25
+nfd	26	26
+nfd	2a	2a
+nfd	28	28
+nfd	29	29
+nfd	5b	5b
+nfd	5d	5d
+nfd	7b	7b
+nfd	7d	7d
+nfd	2b	2b
+nfd	3d	3d
+nfd	3c	3c
+nfd	3e	3e
+nfd	2f	2f
+nfd	5c	5c
+nfd	7c	7c
+nfd	7e	7e
+nfd	5e	5e
+nfd	60	60
+nfd	27	27
+nfd	22	22
+nfd	0	0
+nfd	1	1
+nfd	61.1	61.1
+nfd	61.2	61.2
+nfd	1.61	1.61
+nfd	200b	200b
+nfd	61.200b.62	61.200b.62
+nfd	200d	200d
+nfd	7f	7f
+nfd	a3	a3
+nfd	20ac	20ac
+nfd	a5	a5
+nfd	a9	a9
+nfd	b0	b0
+nfd	430	430
+nfd	410	410
+nfd	431	431
+nfd	451	435.308
+nfd	435	435
+nfd	456	456
+nfd	457	456.308
+nfd	491	491
+nfd	433	433
+nfd	45e	443.306
+nfd	443	443
+nfd	44a	44a
+nfd	44c	44c
+nfd	458	458
+nfd	459	459
+nfd	45a	45a
+nfd	3b1	3b1
+nfd	391	391
+nfd	3ac	3b1.301
+nfd	3b2	3b2
+nfd	3c2	3c2
+nfd	3c3	3c3
+nfd	5d0	5d0
+nfd	5d1	5d1
+nfd	627	627
+nfd	628	628
+nfd	623	627.654
+nfd	645	645
+nfd	915	915
+nfd	916	916
+nfd	915.93c	915.93c
+nfd	958	915.93c
+nfd	e01	e01
+nfd	e02	e02
+nfd	e40.e01	e40.e01
+nfd	e01.e40	e01.e40
+nfd	e44.e01	e44.e01
+nfd	e01.e32	e01.e32
+nfd	ec0.e81	ec0.e81
+nfd	e81	e81
+nfd	3042	3042
+nfd	30a2	30a2
+nfd	3044	3044
+nfd	30a4	30a4
+nfd	304b	304b
+nfd	304c	304b.3099
+nfd	30ab	30ab
+nfd	30ac	30ab.3099
+nfd	ff71	ff71
+nfd	4e00	4e00
+nfd	4e8c	4e8c
+nfd	4e09	4e09
+nfd	963f	963f
+nfd	554a	554a
+nfd	5416	5416
+nfd	4e2d	4e2d
+nfd	6587	6587
+nfd	6f22	6f22
+nfd	5b57	5b57
+nfd	5b78	5b78
+nfd	5b66	5b66
+nfd	ac00	1100.1161
+nfd	ac01	1100.1161.11a8
+nfd	b098	1102.1161
+nfd	1100.1161	1100.1161
+nfd	1100.1161.11a8	1100.1161.11a8
+nfd	d55c	1112.1161.11ab
+nfd	ae00	1100.1173.11af
+nfd	1f600	1f600
+nfd	1f601	1f601
+nfd	10000	10000
+nfd	1d400	1d400
+nfd	61.1f600	61.1f600
+nfd	20000	20000
+nfd	ffff	ffff
+nfd	fffd	fffd
+nfd	fb01	fb01
+nfd	66.69	66.69
+nfd	2126	3a9
+nfd	3a9	3a9
+nfd	212b	41.30a
+nfd	c5	41.30a
+nfd	1e9b.323	17f.323.307
+nfd	71.307.323	71.323.307
+nfd	71.323.307	71.323.307
+nfd	1e0b.323	64.323.307
+nfd	1e0d.307	64.323.307
+nfd	64.323.307	64.323.307
+nfd	e0.316	61.316.300
+nfd	61.316.300	61.316.300
+nfd	61.300.316	61.316.300
+nfd	300	300
+nfd	301.61	301.61
+nfd	345	345
+nfd	41.70.70.6c.65	41.70.70.6c.65
+nfd	61.70.70.6c.65	61.70.70.6c.65
+nfd	41.50.50.4c.45	41.50.50.4c.45
+nfd	61.70.70.6c.69.63.61.74.69.6f.6e	61.70.70.6c.69.63.61.74.69.6f.6e
+nfd	42.61.6e.61.6e.61	42.61.6e.61.6e.61
+nfd	62.61.6e.61.6e.61	62.61.6e.61.6e.61
+nfd	63.68.65.72.72.79	63.68.65.72.72.79
+nfd	43.68.65.72.72.79	43.68.65.72.72.79
+nfd	7a.65.62.72.61	7a.65.62.72.61
+nfd	5a.65.62.72.61	5a.65.62.72.61
+nfd	c4.72.67.65.72	41.308.72.67.65.72
+nfd	41.72.67.65.72	41.72.67.65.72
+nfd	e4.72.67.65.72	61.308.72.67.65.72
+nfd	4f.73.74.65.72.6e	4f.73.74.65.72.6e
+nfd	d6.73.74.65.72.72.65.69.63.68	4f.308.73.74.65.72.72.65.69.63.68
+nfd	53.74.72.61.73.73.65	53.74.72.61.73.73.65
+nfd	53.74.72.61.df.65	53.74.72.61.df.65
+nfd	72.65.73.75.6d.65	72.65.73.75.6d.65
+nfd	72.e9.73.75.6d.e9	72.65.301.73.75.6d.65.301
+nfd	52.65.73.75.6d.65	52.65.73.75.6d.65
+nfd	52.e9.73.75.6d.e9	52.65.301.73.75.6d.65.301
+nfd	6c.69.65	6c.69.65
+nfd	6c.69.64	6c.69.64
+nfd	6c.6c.61.6d.61	6c.6c.61.6d.61
+nfd	6c.75.7a	6c.75.7a
+nfd	63.68.69.63.6f	63.68.69.63.6f
+nfd	63.75.6e.61	63.75.6e.61
+nfd	64.61.6d.61	64.61.6d.61
+nfd	10d.61.6a	63.30c.61.6a
+nfd	63.69.7a.69	63.69.7a.69
+nfd	68.72.61.64	68.72.61.64
+nfd	63.68.72.74	63.68.72.74
+nfd	49.62.72.61.68.69.6d	49.62.72.61.68.69.6d
+nfd	130.73.74.61.6e.62.75.6c	49.307.73.74.61.6e.62.75.6c
+nfd	69.73.74.61.6e.62.75.6c	69.73.74.61.6e.62.75.6c
+nfd	49.7a.6d.69.72	49.7a.6d.69.72
+nfd	131.73.131.6b	131.73.131.6b
+nfd	76.61	76.61
+nfd	77.e4	77.61.308
+nfd	77.61	77.61
+nfd	e5.72	61.30a.72
+nfd	f6.6c	6f.308.6c
+nfd	e6.62.6c.65	e6.62.6c.65
+nfd	f8.6c	f8.6c
+nfd	fc.62.65.72	75.308.62.65.72
+nfd	447.430.439	447.430.438.306
+nfd	447.430.441	447.430.441
+nfd	43c.438.440	43c.438.440
+nfd	4e2d.6587	4e2d.6587
+nfd	65e5.672c	65e5.672c
+nfd	d55c.ad6d.c5b4	1112.1161.11ab.1100.116e.11a8.110b.1165
+nfd	e20.e32.e29.e32.e44.e17.e22	e20.e32.e29.e32.e44.e17.e22
+nfd	54.69.1ebf.6e.67.20.56.69.1ec7.74	54.69.65.302.301.6e.67.20.56.69.65.323.302.74
+quoted	-	0	0
+quoted	61	1	97
+quoted	41	1	65
+quoted	62	1	98
+quoted	42	1	66
+quoted	61.62	2	3105
+quoted	41.62	2	2113
+quoted	61.42	2	3073
+quoted	41.42	2	2081
+quoted	61.62.63	3	96354
+quoted	41.42.43	3	64578
+quoted	61.62.43	3	96322
+quoted	61.61	2	3104
+quoted	61.61.61	3	96321
+quoted	62.61	2	3135
+quoted	7a	1	122
+quoted	5a	1	90
+quoted	e0	2	3775
+quoted	c0	2	2783
+quoted	61.300	2	3775
+quoted	41.300	2	2783
+quoted	e1	2	3776
+quoted	61.301	2	3776
+quoted	e2	2	3777
+quoted	e4	2	3783
+quoted	61.308	2	3783
+quoted	e5	2	3785
+quoted	e6	1	230
+quoted	c6	1	198
+quoted	61.65	2	3108
+quoted	41.45	2	2084
+quoted	f6	2	4217
+quoted	6f.308	2	4217
+quoted	6f.65	2	3542
+quoted	f8	1	248
+quoted	153	1	339
+quoted	fc	2	4403
+quoted	75.308	2	4403
+quoted	75.65	2	3728
+quoted	df	1	223
+quoted	73.73	2	3680
+quoted	53.53	2	2656
+quoted	e7	2	3876
+quoted	63.327	2	3876
+quoted	63.6f.74.65	4	3059677
+quoted	63.6f.74.e9	5	94850756
+quoted	63.f4.74.65	5	95479047
+quoted	63.f4.74.e9	6	-1335116070
+quoted	63.68	2	3173
+quoted	43.68	2	2181
+quoted	43.48	2	2149
+quoted	63.68.61	3	98460
+quoted	63	1	99
+quoted	64	1	100
+quoted	68	1	104
+quoted	69	1	105
+quoted	131	1	305
+quoted	49	1	73
+quoted	130	2	3038
+quoted	69.307	2	4030
+quoted	6c.6c	2	3456
+quoted	6c	1	108
+quoted	6d	1	109
+quoted	f1	2	4181
+quoted	6e.303	2	4181
+quoted	6e	1	110
+quoted	6f	1	111
+quoted	10d	2	3849
+quoted	161	2	4345
+quoted	17e	2	4562
+quoted	73	1	115
+quoted	159	2	4314
+quoted	72	1	114
+quoted	11b	2	3911
+quoted	65	1	101
+quoted	e9	2	3900
+quoted	e8	2	3899
+quoted	ea	2	3901
+quoted	eb	2	3907
+quoted	105	2	3815
+quoted	119	2	3939
+quoted	142	1	322
+quoted	144	2	4179
+quoted	15b	2	4334
+quoted	17a	2	4551
+quoted	17c	2	4557
+quoted	f0	1	240
+quoted	fe	1	254
+quoted	79	1	121
+quoted	fd	2	4520
+quoted	77	1	119
+quoted	76	1	118
+quoted	76.77	2	3777
+quoted	77.76	2	3807
+quoted	78	1	120
+quoted	1b0	2	4422
+quoted	1a1	2	4236
+quoted	103	2	3781
+quoted	111	1	273
+quoted	1ea1	2	3810
+quoted	1ec7	3	122724
+quoted	31	1	49
+quoted	32	1	50
+quoted	31.30	2	1567
+quoted	39	1	57
+quoted	30	1	48
+quoted	661	1	1633
+quoted	bd	1	189
+quoted	2460	1	9312
+quoted	ff11	1	65297
+quoted	20	1	32
+quoted	61.20.62	3	94307
+quoted	61.62.20	3	96287
+quoted	20.61.62	3	33857
+quoted	61.2d.62	3	94710
+quoted	61.62.2d	3	96300
+quoted	61.5f.62	3	96260
+quoted	61.2e.62	3	94741
+quoted	61.2c.62	3	94679
+quoted	61.27.62	3	94524
+quoted	9	1	9
+quoted	a	1	10
+quoted	61.9.62	3	93594
+quoted	a0	1	160
+quoted	3000	1	12288
+quoted	2d	1	45
+quoted	ad	1	173
+quoted	61.ad.62	3	98678
+quoted	21	1	33
+quoted	3f	1	63
+quoted	2e	1	46
+quoted	2c	1	44
+quoted	3b	1	59
+quoted	3a	1	58
+quoted	40	1	64
+quoted	23	1	35
+quoted	24	1	36
+quoted	25	1	37
+quoted	26	1	38
+quoted	2a	1	42
+quoted	28	1	40
+quoted	29	1	41
+quoted	5b	1	91
+quoted	5d	1	93
+quoted	7b	1	123
+quoted	7d	1	125
+quoted	2b	1	43
+quoted	3d	1	61
+quoted	3c	1	60
+quoted	3e	1	62
+quoted	2f	1	47
+quoted	5c	1	92
+quoted	7c	1	124
+quoted	7e	1	126
+quoted	5e	1	94
+quoted	60	1	96
+quoted	27	1	39
+quoted	22	1	34
+quoted	0	1	0
+quoted	1	1	1
+quoted	61.1	2	3008
+quoted	61.2	2	3009
+quoted	1.61	2	128
+quoted	200b	1	8203
+quoted	61.200b.62	3	347608
+quoted	200d	1	8205
+quoted	7f	1	127
+quoted	a3	1	163
+quoted	20ac	1	8364
+quoted	a5	1	165
+quoted	a9	1	169
+quoted	b0	1	176
+quoted	430	1	1072
+quoted	410	1	1040
+quoted	431	1	1073
+quoted	451	2	34163
+quoted	435	1	1077
+quoted	456	1	1110
+quoted	457	2	35186
+quoted	491	1	1169
+quoted	433	1	1075
+quoted	45e	2	34595
+quoted	443	1	1091
+quoted	44a	1	1098
+quoted	44c	1	1100
+quoted	458	1	1112
+quoted	459	1	1113
+quoted	45a	1	1114
+quoted	3b1	1	945
+quoted	391	1	913
+quoted	3ac	2	30064
+quoted	3b2	1	946
+quoted	3c2	1	962
+quoted	3c3	1	963
+quoted	5d0	1	1488
+quoted	5d1	1	1489
+quoted	627	1	1575
+quoted	628	1	1576
+quoted	623	2	50445
+quoted	645	1	1605
+quoted	915	1	2325
+quoted	916	1	2326
+quoted	915.93c	2	74439
+quoted	958	2	74439
+quoted	e01	1	3585
+quoted	e02	1	3586
+quoted	e40.e01	2	116673
+quoted	e01.e40	2	114783
+quoted	e44.e01	2	116797
+quoted	e01.e32	2	114769
+quoted	ec0.e81	2	120769
+quoted	e81	1	3713
+quoted	3042	1	12354
+quoted	30a2	1	12450
+quoted	3044	1	12356
+quoted	30a4	1	12452
+quoted	304b	1	12363
+quoted	304c	2	395694
+quoted	30ab	1	12459
+quoted	30ac	2	398670
+quoted	ff71	1	65393
+quoted	4e00	1	19968
+quoted	4e8c	1	20108
+quoted	4e09	1	19977
+quoted	963f	1	38463
+quoted	554a	1	21834
+quoted	5416	1	21526
+quoted	4e2d	1	20013
+quoted	6587	1	25991
+quoted	6f22	1	28450
+quoted	5b57	1	23383
+quoted	5b78	1	23416
+quoted	5b66	1	23398
+quoted	ac00	1	44032
+quoted	ac01	1	44033
+quoted	b098	1	45208
+quoted	1100.1161	2	139361
+quoted	1100.1161.11a8	3	4324711
+quoted	d55c	1	54620
+quoted	ae00	1	44544
+quoted	1f600	2	1772899
+quoted	1f601	2	1772900
+quoted	10000	2	1770496
+quoted	1d400	2	1772139
+quoted	61.1f600	3	1866116
+quoted	20000	2	1772480
+quoted	ffff	1	65535
+quoted	fffd	1	65533
+quoted	fb01	1	64257
+quoted	66.69	2	3267
+quoted	2126	1	937
+quoted	3a9	1	937
+quoted	212b	2	2793
+quoted	c5	2	2793
+quoted	1e9b.323	3	392891
+quoted	71.307.323	3	133421
+quoted	71.323.307	3	134261
+quoted	1e0b.323	3	120928
+quoted	1e0d.307	3	121768
+quoted	64.323.307	3	121768
+quoted	e0.316	3	117815
+quoted	61.316.300	3	118475
+quoted	61.300.316	3	117815
+quoted	300	1	768
+quoted	301.61	2	23936
+quoted	345	1	837
+quoted	41.70.70.6c.65	5	63476538
+quoted	61.70.70.6c.65	5	93029210
+quoted	41.50.50.4c.45	5	62491450
+quoted	61.70.70.6c.69.63.61.74.69.6f.6e	11	1554253136
+quoted	42.61.6e.61.6e.61	6	1982479237
+quoted	62.61.6e.61.6e.61	6	-1396355227
+quoted	63.68.65.72.72.79	6	-1361513063
+quoted	43.68.65.72.72.79	6	2017321401
+quoted	7a.65.62.72.61	5	115776262
+quoted	5a.65.62.72.61	5	86223590
+quoted	c4.72.67.65.72	6	-1713921783
+quoted	41.72.67.65.72	5	63527267
+quoted	e4.72.67.65.72	6	-797788951
+quoted	4f.73.74.65.72.6e	6	-1923502991
+quoted	d6.73.74.65.72.72.65.69.63.68	11	-976482060
+quoted	53.74.72.61.73.73.65	7	-217338987
+quoted	53.74.72.61.df.65	6	-1808122922
+quoted	72.65.73.75.6d.65	6	-934426579
+quoted	72.e9.73.75.6d.e9	8	1206220889
+quoted	52.65.73.75.6d.65	6	-1850559411
+quoted	52.e9.73.75.6d.e9	8	1270865017
+quoted	6c.69.65	3	107144
+quoted	6c.69.64	3	107143
+quoted	6c.6c.61.6d.61	5	103054389
+quoted	6c.75.7a	3	107537
+quoted	63.68.69.63.6f	5	94630928
+quoted	63.75.6e.61	4	3065253
+quoted	64.61.6d.61	4	3075793
+quoted	10d.61.6a	4	3702002
+quoted	63.69.7a.69	4	3054101
+quoted	68.72.61.64	4	3210925
+quoted	63.68.72.74	4	3052903
+quoted	49.62.72.61.68.69.6d	7	-1017776796
+quoted	130.73.74.61.6e.62.75.6c	9	1360767949
+quoted	69.73.74.61.6e.62.75.6c	8	709137634
+quoted	49.7a.6d.69.72	5	71159653
+quoted	131.73.131.6b	4	9206332
+quoted	76.61	2	3755
+quoted	77.e4	3	118142
+quoted	77.61	2	3786
+quoted	e5.72	3	117449
+quoted	f6.6c	3	130835
+quoted	e6.62.6c.65	4	6949557
+quoted	f8.6c	2	7796
+quoted	fc.62.65.72	5	131267196
+quoted	447.430.439	4	33685591
+quoted	447.430.441	3	1086616
+quoted	43c.438.440	3	1076292
+quoted	4e2d.6587	2	646394
+quoted	65e5.672c	2	835047
+quoted	d55c.ad6d.c5b4	3	53916739
+quoted	e20.e32.e29.e32.e44.e17.e22	7	996541844
+quoted	54.69.1ebf.6e.67.20.56.69.1ec7.74	14	1487087451
+quoted	#850:681002966	851	2086385171
+quoted	#851:-363744470	852	253430925
+quoted	#28261:1288025921	28322	-1609264617
+quoted	#15661:-312656138	15726	816466266
+quoted	#1022:738824426	1023	1464240039
+quoted	#964:1221173300	965	1050033457
+quoted	#863:-119507236	864	35115967
+quoted	#22766:1578773894	22777	518809298
+quoted	#1260:-1605959073	1261	429424220
+quoted	#1496:1630941385	1505	1564776550
+quoted	#1258:1953670530	1259	1727855807
+quoted	#1240:-198950262	1252	-375409325
+quoted	#1504:-453359490	1521	-1992462140
+quoted	#937:2133765106	938	-495783659
+quoted	#1142:936344444	1171	-896678821
+quoted	#1290:1269847717	1318	-1135637983
+quoted	#953:-355431561	954	371468954
+quoted	#934:1127362191	935	1465496652
+quoted	#1023:-309362738	1024	703684785
+quoted	#971:-1560107435	972	-1332223304
+quoted	#17303:317974659	17363	-360349919
+quoted	#945:-43922727	947	-943178516
+quoted	#959:2087079061	960	-675232392
+quoted	#981:1380622347	982	1475738798
+quoted	#930:-2116330608	931	1300056013
+quoted	#1003:1359362520	1004	85535291
+quoted	#1003:-1739220743	1004	1281919324
+quoted	#939:1150782075	940	-404811042
+quoted	#966:-475701597	968	-167166266
+quoted	#1503:-26585020	1520	284973040
+quoted	#874:-2085397906	875	202383787
+quoted	#878:189382240	883	1437541048

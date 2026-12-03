@@ -1,0 +1,38 @@
+{
+  "source": "closure/collator-compare.d",
+  "leaves": [
+    "flint.java.lang.comparable",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.text.collationkey",
+    "flint.java.text.internal.collation.builder",
+    "flint.java.text.internal.collation.normalizer",
+    "flint.java.text.internal.collation.tables",
+    "flint.java.text.internal.utf16units",
+    "flint.java.util.comparator",
+    "flint.java.util.internal.locale.provider",
+    "flint.java.util.locale"
+  ],
+  "data": [
+    "flint.java.text.internal.breaks.data.graphemetypes",
+    "flint.java.text.internal.breaks.data.line",
+    "flint.java.text.internal.breaks.data.sentence",
+    "flint.java.text.internal.breaks.data.word",
+    "flint.java.text.internal.collation.data.combiningclasses",
+    "flint.java.text.internal.collation.data.decompositions",
+    "flint.java.text.internal.collation.data.rules",
+    "flint.java.util.internal.locale.data.base.currencynames",
+    "flint.java.util.internal.locale.data.base.currencysymbols",
+    "flint.java.util.internal.locale.data.base.dates",
+    "flint.java.util.internal.locale.data.base.index",
+    "flint.java.util.internal.locale.data.base.jrecurrencynames",
+    "flint.java.util.internal.locale.data.base.jrecurrencysymbols",
+    "flint.java.util.internal.locale.data.base.jredates",
+    "flint.java.util.internal.locale.data.base.jrelocalenames",
+    "flint.java.util.internal.locale.data.base.jrenumbers",
+    "flint.java.util.internal.locale.data.base.localenames",
+    "flint.java.util.internal.locale.data.base.numbers",
+    "flint.java.util.internal.locale.data.currencies",
+    "flint.java.util.internal.locale.data.layout"
+  ]
+}

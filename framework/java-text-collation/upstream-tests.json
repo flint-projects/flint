@@ -1,0 +1,199 @@
+{
+  "schema": "flint.upstream-tests/1",
+  "upstream": "openjdk@21.0.13",
+  "module": "java-text-collation",
+  "test_packages": [
+    ":java-text-collation"
+  ],
+  "classes": {
+    "java/text/Collator/APITest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Original Flint tests check getInstance, strength and decomposition (with Java's messages), equals, hashCode, clone, collation keys and RuleBasedCollator over custom and malformed rules (52 rule strings against Temurin).",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/Bug5047314.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six); each compare and key terminates on the corpus, which includes the Thai and Lao strings of that bug.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/Bug6271411.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. CollationElementIterator walks, offsets (setOffset at every offset) and expansions are checked against Temurin for 600 cases.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/Bug6970930.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. compare(null, ...) has no D form: a null String is the empty one (R26), which the original Flint test pins for compare, equals and getCollationKey.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/Bug7200119.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Collator.getAvailableLocales is deferred in the mapping until the locale engine keeps the adapters' locale lists; the original Flint test pins that it is not declared.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/CollationKeyTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. CollationKey is an abstract class with a protected constructor, which the closure probe (closure/collation-key.d) extends.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/CollationKeyTestImpl.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. A helper of CollationKeyTest, which is plain GPL as well.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/CurrencyCollate.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including the currency symbols.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/DanishTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Danish at every strength.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/DummyTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. RuleBasedCollator over custom rules (52 rule strings) is checked against Temurin.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/EnglishTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including en_US and root at every strength.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/FinnishTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Finnish.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/FrenchTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including French (secondary order reversed) at every strength.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/G7Test.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including the G7 locales.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/GermanTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including German.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/IteratorTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. CollationElementIterator walks, offsets and expansions are checked against Temurin for 600 cases.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/JapaneseTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Japanese at every strength.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/KoreanTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Korean.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/MonkeyTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six).",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/Regression.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six); the rules of 1,150 locales and the builder over custom and malformed rules are checked as well.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/RuleBasedCollatorTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. RuleBasedCollator over custom rules and the getInstance rules of 1,150 locales are checked against Temurin.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/SpanishTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Spanish (and es-u-co-trad, which Java collates with the root rules).",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/SurrogatesTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including supplementary characters, and custom rules with them.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/Test4401726.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six).",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/ThaiTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Thai (prevowel reordering) at every strength.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/TurkishTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Turkish.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    },
+    "java/text/Collator/VietnameseTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Covered by original Flint tests against Temurin 21.0.13+9 goldens written by tools/GenCollationData.java: collation keys and comparisons of 319 strings in 100 configurations (52 locales, every strength and decomposition for six), including Vietnamese.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-collation/tests/collator_test.d"
+      ]
+    }
+  }
+}

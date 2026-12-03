@@ -1,0 +1,10 @@
+{
+  "flint.java.text.collationkey": {
+    "incremental_linked_bytes": 8563,
+    "template_instances": 60
+  },
+  "flint.java.text.collator": {
+    "incremental_linked_bytes": 110955,
+    "template_instances": 460
+  }
+}
