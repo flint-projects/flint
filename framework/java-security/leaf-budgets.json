@@ -359,7 +359,7 @@
   },
   "flint.java.security.keystore": {
     "incremental_linked_bytes": 11281,
-    "template_instances": 169
+    "template_instances": 174
   },
   "flint.java.security.keystoreexception": {
     "control": "framework/java-security/closure/generated/controls/flint.java.security.keystoreexception.d",
