@@ -24,6 +24,10 @@ type Var struct {
 	Final  bool   // not assignable (a static final constant is a D enum)
 	Static bool   // static state: reading it mutable makes a body impure
 	Member string // the element id when it is the class's own member (the fixpoint drops bodies over stripped ones)
+	// Missing is the element id of a field that has no D declaration (only an Assume translation gets one).
+	Missing string
+	// Inherited marks a supertype's field (B30): read only.
+	Inherited bool
 }
 
 // Callee is a method or constructor a call can resolve to.
@@ -38,6 +42,10 @@ type Callee struct {
 	Ctor    bool
 	// Unmapped is why the overload has no D target (it still takes part in overload resolution).
 	Unmapped string
+	// Element is the callee's element id, for the --unlock analysis.
+	Element string
+	// Inherited marks a supertype's method called unqualified (B30).
+	Inherited bool
 }
 
 // Env is what the porter tells the translator about the body's class and the mapped API around it. Every method

@@ -24,6 +24,8 @@ type Member struct {
 	This    string // the class's type id
 	// Synchronized is a `synchronized` method: its body runs holding the object's monitor (B27).
 	Synchronized bool
+	// Assume translates on through unmapped callees, recording them in Result.Missing (--unlock).
+	Assume bool
 }
 
 // Result is a translated body.
@@ -36,6 +38,8 @@ type Result struct {
 	Adapted []string
 	// Receiver reports whether the body reads its object's state (this, an instance field or instance method).
 	Receiver bool
+	// Missing are the callees (element ids) an Assume translation went through without a D target.
+	Missing []string
 }
 
 // AttrText is the attribute suffix for a declaration: "pure nothrow @nogc" or a subset, possibly "".
@@ -81,7 +85,8 @@ type translator struct {
 	noHoist  bool
 	cond     int // depth of conditionally evaluated operands (&&, ||, ?:)
 	chained  int
-	nonNull  map[string]bool // D locals known non-null (a binding after if (!(x instanceof T t)) return ...)
+	nonNull  map[string]bool
+	missing  map[string]bool // D locals known non-null (a binding after if (!(x instanceof T t)) return ...)
 	breaks   int             // switch nesting, where a bare break leaves the switch
 }
 
@@ -97,7 +102,8 @@ func Translate(env Env, ast *Node, m Member) (res *Result, err error) {
 		}
 	}()
 	t := &translator{env: env, member: m, depth: 0, rules: map[string]bool{}, attrs: All, refs: map[string]bool{},
-		used: map[string]bool{}, adapted: map[string]bool{}, nonNull: map[string]bool{}}
+		used: map[string]bool{}, adapted: map[string]bool{}, nonNull: map[string]bool{},
+		missing: map[string]bool{}}
 	t.push()
 	for _, p := range m.Params {
 		t.scopes[0][p.Name] = &local{d: p.D, t: p.Type, java: p.Name}
@@ -122,6 +128,10 @@ func Translate(env Env, ast *Node, m Member) (res *Result, err error) {
 		t.emit("}")
 	}
 	res = &Result{Lines: t.lines, Attrs: t.attrs, Receiver: t.receiver}
+	for m := range t.missing {
+		res.Missing = append(res.Missing, m)
+	}
+	sort.Strings(res.Missing)
 	for r := range t.rules {
 		res.Rules = append(res.Rules, r)
 	}
@@ -396,7 +406,9 @@ func (t *translator) local(n *Node) {
 		var init string
 		if value != nil {
 			if value.K == "array_initializer" {
-				refuse("array initializer", "")
+				if inferred || jt.Kind != Array {
+					refuse("array initializer", "")
+				}
 			}
 			if inferred {
 				e := t.expr(value)
@@ -404,6 +416,8 @@ func (t *translator) local(n *Node) {
 					refuse("var", "of %s", e.t)
 				}
 				vt, init = e.t, e.text
+			} else if value.K == "array_initializer" {
+				init = t.arrayLiteral(value, *jt.Elem).text
 			} else {
 				init = t.convert(value, jt, "assignment")
 			}
@@ -529,9 +543,7 @@ func (t *translator) nullCheck(x expr, message []*Node) {
 		args = append(args, t.expr(m))
 	}
 	c := t.choose("new NullPointerException", callees, args)
-	if c.Unmapped != "" {
-		refuse("unmapped constructor", "%s", c.Unmapped)
-	}
+	t.mapped(c, "unmapped constructor")
 	texts := make([]string, len(args))
 	for i, a := range args {
 		texts[i] = t.coerce(a, c.Params[i], "argument")
@@ -785,9 +797,7 @@ func (t *translator) delegation(n *Node) {
 	must(err)
 	args := t.args(n)
 	c := t.choose(n.Field("constructor").K, callees, args)
-	if c.Unmapped != "" {
-		refuse("unmapped constructor", "%s", c.Unmapped)
-	}
+	t.mapped(c, "unmapped constructor")
 	t.use(B23)
 	if c.Member != "" {
 		t.refs[c.Member] = true
@@ -910,4 +920,20 @@ func (t *translator) tryStatement(n *Node) {
 			t.block(body, true)
 		}
 	}
+}
+
+// mapped refuses a callee without a D target, or under Member.Assume records it as missing and goes on (the
+// --unlock analysis: what a body would need to translate).
+func (t *translator) mapped(c *Callee, form string) {
+	if c.Unmapped == "" {
+		return
+	}
+	if t.member.Assume && c.Element != "" {
+		t.missing[c.Element] = true
+		if c.D == "" {
+			c.D = "missing"
+		}
+		return
+	}
+	refuse(form, "%s", c.Unmapped)
 }

@@ -935,6 +935,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	d.Text = joinLines(ddoc(decl.Javadoc, 0), []string{body})
 	if u.Bodies != nil {
 		d.Text += u.Bodies.replays(ctx)
+		u.Bodies.noteDeclared(item.Symbol, d)
 	}
 	d.Name = name
 	d.Imports = scope.Used.clone()

@@ -70,6 +70,17 @@ func (p *Porter) BodyYield(project, jsonPath string, stdout io.Writer) int {
 	}
 	report := py.NewDict().Set("types", len(jobs)).Set("skeletons", skeletons).Set("bodies", len(elements)).Set("translated", translated).
 		Set("refused", forms.MostCommon(40)).Set("rules", rules.MostCommon(40))
+	if b.Unlock != nil {
+		unlock := b.UnlockRanking(40)
+		report.Set("unlock", unlock)
+		if jsonPath != "" {
+			path := strings.TrimSuffix(jsonPath, filepath.Ext(jsonPath)) + ".unlock.json"
+			full := b.UnlockRanking(0)
+			if err := os.WriteFile(path, []byte(py.Dumps(full, 1, true, false)+"\n"), 0o644); err != nil {
+				panic(err)
+			}
+		}
+	}
 	if jsonPath != "" {
 		if err := os.MkdirAll(filepath.Dir(jsonPath), 0o755); err != nil {
 			panic(err)
@@ -80,6 +91,112 @@ func (p *Porter) BodyYield(project, jsonPath string, stdout io.Writer) int {
 	}
 	fmt.Fprintln(stdout, py.Dumps(report, 1, false, false))
 	return 0
+}
+
+// UnlockRanking orders the missing callees by how many refused bodies providing them would translate,
+// transitively (a body whose needs are met becomes a provided element too). The list is greedy: each entry is the
+// callee that adds the most bodies given every entry before it ("adds"), with its count alone ("alone") and how
+// many bodies the list has unlocked so far ("total"). limit 0 lists every callee that unlocks anything.
+func (b *BodyTranslator) UnlockRanking(limit int) *py.Dict {
+	b.outcomeMu.Lock()
+	needs := map[string][]string{}
+	blocked, other := 0, 0
+	for el, need := range b.Unlock {
+		if b.Outcome[el] == "" {
+			continue // translated after all
+		}
+		if need == nil {
+			other++
+			continue
+		}
+		blocked++
+		needs[el] = need
+	}
+	b.outcomeMu.Unlock()
+	closure := func(provided map[string]bool) int {
+		have := map[string]bool{}
+		for k := range provided {
+			have[k] = true
+		}
+		count := 0
+		for changed := true; changed; {
+			changed = false
+			for el, need := range needs {
+				if have[el] {
+					continue
+				}
+				ok := true
+				for _, n := range need {
+					if !have[n] {
+						ok = false
+						break
+					}
+				}
+				if ok {
+					have[el] = true
+					count++
+					changed = true
+				}
+			}
+		}
+		return count
+	}
+	candidates := map[string]bool{}
+	for _, need := range needs {
+		for _, n := range need {
+			candidates[n] = true
+		}
+	}
+	alone := map[string]int{}
+	names := make([]string, 0, len(candidates))
+	for c := range candidates {
+		alone[c] = closure(map[string]bool{c: true})
+		if alone[c] > 0 {
+			names = append(names, c)
+		}
+	}
+	sort.Slice(names, func(i, j int) bool {
+		if alone[names[i]] != alone[names[j]] {
+			return alone[names[i]] > alone[names[j]]
+		}
+		return names[i] < names[j]
+	})
+	provided := map[string]bool{}
+	total := 0
+	var list []any
+	for limit == 0 || len(list) < limit {
+		best, bestGain := "", 0
+		for _, c := range names {
+			if provided[c] {
+				continue
+			}
+			provided[c] = true
+			gain := closure(provided) - total
+			delete(provided, c)
+			if gain > bestGain || (gain == bestGain && gain > 0 && alone[c] > alone[best]) {
+				best, bestGain = c, gain
+			}
+		}
+		if best == "" {
+			break
+		}
+		provided[best] = true
+		total += bestGain
+		_, isBody := needs[best]
+		list = append(list, py.NewDict().Set("element", best).Set("adds", bestGain).Set("alone", alone[best]).
+			Set("total", total).Set("translatable", isBody))
+	}
+	forms := py.NewCounter()
+	b.outcomeMu.Lock()
+	for el, why := range b.UnlockOther {
+		if b.Outcome[el] != "" {
+			form, _, _ := strings.Cut(why, ":")
+			forms.Add(form, 1)
+		}
+	}
+	b.outcomeMu.Unlock()
+	return py.NewDict().Set("refusedBodies", blocked+other).Set("blockedOnlyByCallees", blocked).
+		Set("blockedByOtherForms", other).Set("otherForms", forms.MostCommon(25)).Set("ranking", list)
 }
 
 // Report is the emit summary's translated-body entry: how many bodies the written modules carry, by rule, and the

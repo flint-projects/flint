@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -85,6 +86,14 @@ type BodyTranslator struct {
 	Forms     map[string][]string // element -> rules of a translated body
 	// Shape is "static" for a body the oracle can sample whatever it reads (static, sampleable parameters).
 	Shape map[string]string
+	// Unlock, when set, records for every refused body the callees it would need (--unlock): element -> missing
+	// element ids, or nil for a body that needs more than callees.
+	// DeclaredKind returns the D source of a module ("" when unknown), for value-type detection.
+	DeclaredKind func(module string) string
+	kinds        map[string]bool
+	batch        map[string]*Row // element -> the row a batch type's derivation gives it
+	Unlock       map[string][]string
+	UnlockOther  map[string]string // why an --unlock translation failed anyway
 }
 
 type bodyFile struct {
@@ -96,7 +105,7 @@ type bodyFile struct {
 // NewBodyTranslator wraps a helper binary that has the --bodies mode.
 func NewBodyTranslator(helper string) *BodyTranslator {
 	return &BodyTranslator{Helper: helper, files: map[string]*bodyFile{}, refused: map[string]string{},
-		info: map[string]*oracleInfo{}, classes: map[string]*classInfo{}, replay: map[string]*replayText{}, passed: map[string]bool{},
+		info: map[string]*oracleInfo{}, classes: map[string]*classInfo{}, kinds: map[string]bool{}, batch: map[string]*Row{}, replay: map[string]*replayText{}, passed: map[string]bool{},
 		Outcome: map[string]string{}, Shape: map[string]string{},
 		Forms: map[string][]string{}}
 }
@@ -178,6 +187,7 @@ type typeEnv struct {
 	siblings      map[string][]*sibling
 	available     map[string]bool
 	attrs         map[string]body.Attrs
+	assume        bool // the --unlock pass: pending fields read as missing elements
 }
 
 func (e *typeEnv) field(name string) (*Field, *Declarator) {
@@ -194,11 +204,15 @@ func (e *typeEnv) field(name string) (*Field, *Declarator) {
 func (e *typeEnv) Field(name string) (*body.Var, error) {
 	f, d := e.field(name)
 	if f == nil {
-		return nil, body.Refuse("inherited or outer field", "%s", name)
+		return e.inheritedField(name)
 	}
 	element := e.ctx.typeID + "#" + name
 	if reason, ok := e.pendingFields[element]; ok {
-		return nil, body.Refuse("pending field", "%s: %s", name, reason)
+		if !e.assume {
+			return nil, body.Refuse("pending field", "%s: %s", name, reason)
+		}
+		jt, _ := e.looseType(str(f.Type) + str(d.Dimensions))
+		return &body.Var{D: DName(name), Type: jt, Static: has(f.Modifiers, "static"), Missing: element}, nil
 	}
 	jt, err := e.Type(str(f.Type) + str(d.Dimensions))
 	if err != nil {
@@ -250,7 +264,13 @@ func (e *typeEnv) StaticField(typeID, name string) (*body.Var, error) {
 func (e *typeEnv) mapped(entry *TypeEntry, element string) (string, error) {
 	row := e.u.Row(entry.Project, entry.Tag, element)
 	if row == nil || (row.Status != "ported" && row.Status != "adapted") || row.DName() == "" {
-		return "", body.Refuse("unmapped callee", "%s", element)
+		// a member the same batch declares (its body derived or translated in an earlier pass) maps as it will
+		// land
+		batch := e.u.Bodies.batchRow(element)
+		if batch == nil {
+			return "", body.Refuse("unmapped callee", "%s", element)
+		}
+		row = batch
 	}
 	for _, r := range row.Rules {
 		switch r {
@@ -384,11 +404,39 @@ func (e *typeEnv) Methods(typeID, name string, static bool) ([]*body.Callee, err
 			if s.ctor || (typeID != "" && static && !s.static) {
 				continue
 			}
+			c := &body.Callee{D: DName(name), Params: s.params, Returns: s.returns, Static: s.static,
+				Member: s.element, Element: s.element, Attrs: e.attrs[s.element],
+				Varargs: s.method != nil && variadic(s.method)}
 			if s.err != nil {
-				return nil, s.err
+				c.Unmapped, c.Member = s.err.Error(), ""
 			}
-			out = append(out, &body.Callee{D: DName(name), Params: s.params, Returns: s.returns, Static: s.static,
-				Member: s.element, Attrs: e.attrs[s.element], Varargs: s.method != nil && variadic(s.method)})
+			out = append(out, c)
+		}
+		// inherited overloads take part too (B30), through the pinned supertypes; an overridden one is the class's
+		seen := map[string]bool{}
+		for _, s := range e.siblings[name] {
+			if s.method != nil {
+				seen[Signature(s.method)] = true
+			}
+		}
+		if typeID == "" && name != "<init>" {
+			supers := e.supertypes(e.ctx.typeID, false)
+			for _, owner := range supers[1:] {
+				entry := e.u.Types[owner]
+				for _, m := range entry.T.Members {
+					if m.Kind != "method" || m.Name != name || seen[str(m.Signature)] ||
+						str(m.Visibility) == "private" {
+						continue
+					}
+					seen[str(m.Signature)] = true
+					c := e.callee(entry, owner, m, has(m.Modifiers, "static"))
+					if c.Unmapped == "" {
+						c.D = lastPart(c.D) // inherited: named unqualified in the class
+					}
+					c.Inherited = true
+					out = append(out, c)
+				}
+			}
 		}
 		if len(out) == 0 {
 			return nil, body.Refuse("inherited or outer method", "%s", name)
@@ -438,13 +486,16 @@ func (e *typeEnv) supertypes(typeID string, static bool) []string {
 // callee is one manifest method of owner as the translator sees it: typed, and spelled in D when it is mapped.
 func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool) *body.Callee {
 	{
-		c := &body.Callee{Static: static}
+		c := &body.Callee{Static: static, Element: typeID + "#" + str(m.Signature)}
 		if len(m.TypeParameters) > 0 {
 			c.Unmapped = "a generic callee"
 		}
 		ret, err := e.typeIn(str(m.Type), typeID)
-		if err != nil && c.Unmapped == "" {
-			c.Unmapped = err.Error()
+		if err != nil {
+			ret = body.JType{Kind: body.Ref, Name: body.Unknown}
+			if c.Unmapped == "" {
+				c.Unmapped = err.Error()
+			}
 		}
 		c.Returns = ret
 		for _, p := range m.Parameters {
@@ -456,8 +507,11 @@ func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool)
 				c.Varargs = true
 			}
 			pt, err := e.typeIn(text, typeID)
-			if err != nil && c.Unmapped == "" {
-				c.Unmapped = err.Error()
+			if err != nil {
+				pt = body.JType{Kind: body.Ref, Name: body.Unknown}
+				if c.Unmapped == "" {
+					c.Unmapped = err.Error()
+				}
 			}
 			c.Params = append(c.Params, pt)
 		}
@@ -477,7 +531,39 @@ func (e *typeEnv) callee(entry *TypeEntry, typeID string, m Member, static bool)
 
 func (e *typeEnv) ValueType(typeID string) bool {
 	plan := e.u.Plans[typeID]
-	return plan != nil && structured[plan.kind()]
+	if plan != nil && structured[plan.kind()] {
+		return true
+	}
+	row := MappedRow(e.u, typeID)
+	b := e.u.Bodies
+	return row != nil && row.DName() != "" && b != nil && b.DeclaredKind != nil &&
+		b.valueKind(b.DeclaredKind, row.DName())
+}
+
+var valueDeclRe = regexp.MustCompile(`(?m)^\s*(?:(?:public|private|package|protected|final|static)\s+)*(struct|enum|class|interface|union)\s+(\w+)\b`)
+
+// valueKind reports whether the D declaration of a symbol is a struct, enum or union, reading its module's source
+// once (DeclaredKind finds the text of a module).
+func (b *BodyTranslator) valueKind(source func(module string) string, symbol string) bool {
+	b.mu.Lock()
+	if v, ok := b.kinds[symbol]; ok {
+		b.mu.Unlock()
+		return v
+	}
+	b.mu.Unlock()
+	name := lastPart(symbol)
+	value := false
+	for _, module := range []string{headPart(symbol), symbol} {
+		for _, m := range valueDeclRe.FindAllStringSubmatch(source(module), -1) {
+			if m[2] == name {
+				value = m[1] == "struct" || m[1] == "enum" || m[1] == "union"
+			}
+		}
+	}
+	b.mu.Lock()
+	b.kinds[symbol] = value
+	b.mu.Unlock()
+	return value
 }
 
 func (e *typeEnv) NullCheck() (string, string) {
@@ -490,15 +576,16 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 		return nil, body.Refuse("unpinned type", "%s", typeID)
 	}
 	row := MappedRow(e.u, typeID)
-	if row == nil || row.DName() == "" {
-		return nil, body.Refuse("unmapped type", "%s", typeID)
-	}
 	var out []*body.Callee
 	for _, m := range entry.T.Members {
 		if m.Kind != "constructor" {
 			continue
 		}
-		c := &body.Callee{Ctor: true, Returns: body.JType{Kind: body.Ref, Name: typeID}}
+		c := &body.Callee{Ctor: true, Returns: body.JType{Kind: body.Ref, Name: typeID},
+			Element: typeID + "#" + str(m.Signature)}
+		if row == nil || row.DName() == "" {
+			c.Unmapped = "unmapped type " + typeID
+		}
 		for _, p := range m.Parameters {
 			text := strings.TrimSpace(p)
 			if i := strings.LastIndex(text, " "); i >= 0 {
@@ -508,8 +595,11 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 				c.Varargs = true
 			}
 			pt, err := e.typeIn(text, typeID)
-			if err != nil && c.Unmapped == "" {
-				c.Unmapped = err.Error()
+			if err != nil {
+				pt = body.JType{Kind: body.Ref, Name: body.Unknown}
+				if c.Unmapped == "" {
+					c.Unmapped = err.Error()
+				}
 			}
 			c.Params = append(c.Params, pt)
 		}
@@ -524,7 +614,9 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 				}
 			}
 		}
-		c.D = lastPart(row.DName())
+		if row != nil {
+			c.D = lastPart(row.DName())
+		}
 		if Throwable(e.u, typeID) || dThrowables[typeID] != "" {
 			// R8's message constructors are `pure nothrow` in every Flint exception family
 			stringsOnly := true
@@ -538,7 +630,9 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 	if len(out) == 0 {
 		return nil, body.Refuse("no constructor", "%s", typeID)
 	}
-	e.ctx.scope.Used.Set(lastPart(row.DName()), row.DName())
+	if row != nil && row.DName() != "" {
+		e.ctx.scope.Used.Set(lastPart(row.DName()), row.DName())
+	}
 	return out, nil
 }
 
@@ -582,13 +676,12 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 	for _, m := range ctx.decl.Methods {
 		s := &sibling{method: m, element: ctx.typeID + "#" + Signature(m), static: has(m.Modifiers, "static"),
 			virtual: virtualIn(ctx, m)}
-		s.returns, s.err = env.Type(str(m.Type) + str(m.Dimensions))
+		s.returns, s.err = env.looseType(str(m.Type) + str(m.Dimensions))
 		for _, p := range m.Parameters {
-			if s.err != nil {
-				break
+			pt, err := env.looseType(p.TypeText())
+			if s.err == nil {
+				s.err = err
 			}
-			var pt body.JType
-			pt, s.err = env.Type(p.TypeText())
 			s.params = append(s.params, pt)
 		}
 		if str(m.TypeParameters) != "" {
@@ -599,11 +692,10 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 	for _, c := range ctx.decl.Constructors {
 		s := &sibling{method: c, ctor: true, element: ctx.typeID + "#" + ctorSignature(c), returns: body.TVoid}
 		for _, p := range c.Parameters {
-			if s.err != nil {
-				break
+			pt, err := env.looseType(p.TypeText())
+			if s.err == nil {
+				s.err = err
 			}
-			var pt body.JType
-			pt, s.err = env.Type(p.TypeText())
 			s.params = append(s.params, pt)
 		}
 		env.siblings["<init>"] = append(env.siblings["<init>"], s)
@@ -688,6 +780,9 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 		if !changed {
 			break
 		}
+	}
+	if b.Unlock != nil {
+		b.unlockPass(env, file, candidates, results, refusals)
 	}
 	out := map[string]*Translated{}
 	elements := make([]string, 0, len(candidates))
@@ -954,11 +1049,12 @@ func (e *typeEnv) Delegations(self bool) ([]*body.Callee, func([]string) ([]stri
 	if self {
 		var out []*body.Callee
 		for _, s := range e.siblings["<init>"] {
+			c := &body.Callee{D: "this", Params: s.params, Returns: body.TVoid, Ctor: true, Member: s.element,
+				Element: s.element, Attrs: e.attrs[s.element]}
 			if s.err != nil {
-				return nil, nil, s.err
+				c.Unmapped, c.Member = s.err.Error(), ""
 			}
-			out = append(out, &body.Callee{D: "this", Params: s.params, Returns: body.TVoid, Ctor: true,
-				Member: s.element, Attrs: e.attrs[s.element]})
+			out = append(out, c)
 		}
 		if e.ctx.throwable {
 			complete = func(args []string) ([]string, error) { return append(args, "file", "line"), nil }
@@ -987,4 +1083,141 @@ func (e *typeEnv) Delegations(self bool) ([]*body.Callee, func([]string) ([]stri
 		}
 	}
 	return callees, complete, nil
+}
+
+// looseType is Type, with an unresolvable type as body.Unknown so overload resolution still sees the arity.
+func (e *typeEnv) looseType(text string) (body.JType, error) {
+	t, err := e.Type(text)
+	if err != nil {
+		return body.JType{Kind: body.Ref, Name: body.Unknown}, err
+	}
+	return t, nil
+}
+
+// unlockPass translates every refused body again assuming its missing callees and pending fields exist, and
+// records what it would need (Unlock). Members of the class that are themselves pending count as missing.
+func (b *BodyTranslator) unlockPass(env *typeEnv, file *body.File, candidates []*sibling,
+	results map[string]*body.Result, refusals map[string]string) {
+	env.assume = true
+	defer func() { env.assume = false }()
+	for _, c := range candidates {
+		if res, ok := results[c.element]; ok && res != nil {
+			continue
+		}
+		var need []string
+		ok := false
+		if c.err != nil {
+			b.outcomeMu.Lock()
+			b.UnlockOther[c.element] = "signature: " + c.err.Error()
+			b.outcomeMu.Unlock()
+		}
+		if c.err == nil {
+			if ast := file.Find(c.line(), c.name()); ast != nil {
+				params := make([]body.Param, len(c.params))
+				for i, p := range c.method.Parameters {
+					params[i] = body.Param{Name: p.Name, D: DName(p.Name), Type: c.params[i]}
+					if !c.ctor && Signature(c.method) == "equals(Object)" {
+						params[i].D = "other"
+					}
+				}
+				res, err := body.Translate(env, ast, body.Member{Params: params, Returns: c.returns, Static: c.static,
+					Ctor: c.ctor, This: env.ctx.typeID, Synchronized: has(c.method.Modifiers, "synchronized"),
+					Assume: true})
+				if err != nil {
+					b.outcomeMu.Lock()
+					b.UnlockOther[c.element] = err.Error()
+					b.outcomeMu.Unlock()
+				}
+				if err == nil {
+					ok = true
+					seen := map[string]bool{}
+					for _, m := range res.Missing {
+						seen[m] = true
+					}
+					for _, r := range res.Refs {
+						if !env.available[r] && r != c.element {
+							seen[r] = true
+						}
+					}
+					for m := range seen {
+						need = append(need, m)
+					}
+					sort.Strings(need)
+				}
+			}
+		}
+		b.outcomeMu.Lock()
+		if ok {
+			b.Unlock[c.element] = need
+		} else {
+			b.Unlock[c.element] = nil
+		}
+		b.outcomeMu.Unlock()
+	}
+}
+
+// inheritedField is B30: a public or protected field of a pinned supertype, read through its mapped D symbol (an
+// R24 accessor reads the same without parentheses). It is never assignable here.
+func (e *typeEnv) inheritedField(name string) (*body.Var, error) {
+	supers := e.supertypes(e.ctx.typeID, false)
+	for _, owner := range supers[1:] {
+		entry := e.u.Types[owner]
+		for _, m := range entry.T.Members {
+			if m.Kind != "field" || m.Name != name || str(m.Visibility) == "private" {
+				continue
+			}
+			element := owner + "#" + name
+			jt, err := e.typeIn(str(m.Type), owner)
+			if err != nil {
+				jt = body.JType{Kind: body.Ref, Name: body.Unknown}
+			}
+			static := has(m.Modifiers, "static")
+			final := has(m.Modifiers, "final")
+			row := e.u.Row(entry.Project, entry.Tag, element)
+			if err != nil || row == nil || (row.Status != "ported" && row.Status != "adapted") || row.DName() == "" {
+				if e.assume {
+					return &body.Var{D: DName(name), Type: jt, Static: static, Final: true, Missing: element,
+						Inherited: true}, nil
+				}
+				return nil, body.Refuse("unmapped inherited field", "%s", element)
+			}
+			for _, r := range row.Rules {
+				if r != "R24" && r != "R1" && r != "R14" && r != "R19" {
+					return nil, body.Refuse("inherited field adapted by "+r, "%s", element)
+				}
+			}
+			if static && !final {
+				return nil, body.Refuse("mutable static of a supertype", "%s", element)
+			}
+			return &body.Var{D: lastPart(row.DName()), Type: jt, Static: static, Final: true, Inherited: true}, nil
+		}
+	}
+	return nil, body.Refuse("inherited or outer field", "%s", name)
+}
+
+// noteDeclared records the members a batch type declares in D (an emit's derivation), so other types' bodies in the
+// batch can call them before their rows land.
+func (b *BodyTranslator) noteDeclared(symbol string, d *Derived) {
+	if symbol == "" {
+		return
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, el := range d.RowKeys {
+		if d.IsBody(el) || !strings.Contains(el, "#") {
+			continue
+		}
+		rs := d.Rows[el]
+		member := MemberSymbol(symbol, el)
+		b.batch[el] = &Row{Status: rs.Status, D: &member, Rules: rs.Rules}
+	}
+}
+
+func (b *BodyTranslator) batchRow(element string) *Row {
+	if b == nil {
+		return nil
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.batch[element]
 }
