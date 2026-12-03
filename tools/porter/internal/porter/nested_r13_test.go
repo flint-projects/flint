@@ -138,6 +138,17 @@ func TestR13NestedTypesAreEmittedWithTheirOuterType(t *testing.T) {
 	contains(t, d.Text, "    enum Mode\n    {\n        FAST,\n        SAFE,\n    }")
 	contains(t, d.Text, "// port:pending org.example.Outer.Hidden: a nested class (R13)")
 	contains(t, d.Text, "// port:pending org.example.Outer.Rich: a nested enum (R13)")
+	// a nested type ported by hand (hoisted, with its own rows) is left to its hand port
+	p.U.Rows["org.example.Outer.Listener"] = row("flint.example.outer.OuterListener")
+	p.NestItems(outer)
+	if again, err := DeriveTree(outer, p.U, map[string]Facts{}, nil, false, nil, nil); err != nil {
+		t.Fatal(err)
+	} else {
+		contains(t, again.Text, "// port:pending org.example.Outer.Listener: a nested interface (R13)\n")
+		lacks(t, again.Text, "interface Listener")
+	}
+	delete(p.U.Rows, "org.example.Outer.Listener")
+	p.NestItems(outer)
 	// JLS 8.5: Plain inherits Entry's member type Attribute, spelled through the outer types
 	contains(t, d.Text, "    static final class Plain : Outer.Entry\n")
 	contains(t, d.Text, "        Outer.Entry.Attribute first()\n")
