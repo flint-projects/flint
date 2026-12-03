@@ -71,16 +71,16 @@ class AotProcessingException : AotException
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.AutowiredArguments sha256:b0946c12c5442c10428aae05017347730982eadd655138a3e93632606b09559b
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.AutowiredArguments sha256:27a423bd592b0bca968bf5fc9e3fac5e1a88ca8b06bc5f786228acd8ad93cc90
 /// Resolved arguments to be autowired.
 interface AutowiredArguments
 {
     /// Return the arguments as an object array.
     Any[] toArray();
 
-    // port:pending org.springframework.beans.factory.aot.AutowiredArguments#get(int): a generic method
+    // port:pending org.springframework.beans.factory.aot.AutowiredArguments#get(int): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.aot.AutowiredArguments#get(int,Class): a generic method
+    // port:pending org.springframework.beans.factory.aot.AutowiredArguments#get(int,Class): a generic virtual method (R27: D templates are not virtual)
 
     // port:pending org.springframework.beans.factory.aot.AutowiredArguments#getObject(int): the body is not written yet (--strip-pending)
 
@@ -157,7 +157,7 @@ interface BeanFactoryInitializationCode
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.BeanRegistrationAotContribution sha256:8285bff1a16c67dfbfb4288130550987356f84f4d35432d31874c04245bb6223
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.BeanRegistrationAotContribution sha256:578bf938b9ce77fcc1a9a18ebfbbc305e1386c7cd065968828e39bb19ca8d342
 /// AOT contribution from a `BeanRegistrationAotProcessor` used to register a single bean definition.
 interface BeanRegistrationAotContribution
 {
@@ -167,7 +167,7 @@ interface BeanRegistrationAotContribution
 
     // port:pending org.springframework.beans.factory.aot.BeanRegistrationAotContribution#customizeBeanRegistrationCodeFragments(GenerationContext,BeanRegistrationCodeFragments): type org.springframework.aot.generate.GenerationContext is excluded (runtime-reflection)
 
-    // port:pending org.springframework.beans.factory.aot.BeanRegistrationAotContribution#withCustomCodeFragments(UnaryOperator): generic type UnaryOperator<...>
+    // port:pending org.springframework.beans.factory.aot.BeanRegistrationAotContribution#withCustomCodeFragments(UnaryOperator): the body is not written yet (--strip-pending)
 }
 // port:end
 
@@ -276,7 +276,7 @@ interface BeanRegistrationsCode
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.CodeWarnings sha256:7116bc97a7322bdaecf4d1b8f815d0268e7213033506f82ed7472f625a6e96a0
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.aot.CodeWarnings sha256:5e3d403b5bb702f340fc94542f38532949a9aa7aa56110f28640cff0a07bb3c6
 /// Helper class to register warnings that the compiler may trigger on generated code.
 class CodeWarnings
 {
@@ -290,7 +290,7 @@ class CodeWarnings
 
     // port:pending org.springframework.beans.factory.aot.CodeWarnings#detectDeprecation(ResolvableType): type org.springframework.core.ResolvableType is excluded (runtime-reflection)
 
-    // port:pending org.springframework.beans.factory.aot.CodeWarnings#detectDeprecation(Stream): generic type Stream<...>
+    // port:pending org.springframework.beans.factory.aot.CodeWarnings#detectDeprecation(Stream): type java.util.stream.Stream is not mapped to a D symbol
 
     // port:pending org.springframework.beans.factory.aot.CodeWarnings#generateValueCode(): type CodeBlock does not resolve to a pinned type
 
@@ -302,7 +302,7 @@ class CodeWarnings
 
     // port:pending org.springframework.beans.factory.aot.CodeWarnings#registerDeprecationIfNecessary(AnnotatedElement): type java.lang.reflect.AnnotatedElement is excluded (runtime-reflection)
 
-    // port:pending org.springframework.beans.factory.aot.CodeWarnings#suppress(Consumer): generic type Consumer<...>
+    // port:pending org.springframework.beans.factory.aot.CodeWarnings#suppress(Consumer): type AnnotationSpec.Builder does not resolve to a pinned type
 
     // port:pending org.springframework.beans.factory.aot.CodeWarnings#suppress(MethodSpec.Builder): type MethodSpec.Builder does not resolve to a pinned type
 

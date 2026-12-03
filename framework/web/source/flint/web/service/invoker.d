@@ -28,7 +28,7 @@ import flint.core : MethodParameter;
 
 @safe:
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.web.service.invoker.HttpExchangeAdapter sha256:74897242af590a5e0d28e5896f5ef79380ff7ca19fc05e09239f8126bffc93bd
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.web.service.invoker.HttpExchangeAdapter sha256:94e4ed1492645e24ba3e50bfcd3cbbdebcdf51efd1f90a81e4472f407f76a166
 /// Contract to abstract an HTTP client from `HttpServiceProxyFactory` and make it pluggable. For reactive clients, see
 /// `ReactorHttpExchangeAdapter`.
 interface HttpExchangeAdapter
@@ -38,11 +38,11 @@ interface HttpExchangeAdapter
 
     // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchange(HttpRequestValues): type org.springframework.web.service.invoker.HttpRequestValues is not mapped to a D symbol
 
-    // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchangeForBodilessEntity(HttpRequestValues): generic type ResponseEntity<...>
+    // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchangeForBodilessEntity(HttpRequestValues): type org.springframework.http.ResponseEntity has templated storage
 
-    // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchangeForBody(HttpRequestValues,ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchangeForBody(HttpRequestValues,ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchangeForEntity(HttpRequestValues,ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchangeForEntity(HttpRequestValues,ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
     // port:pending org.springframework.web.service.invoker.HttpExchangeAdapter#exchangeForHeaders(HttpRequestValues): type org.springframework.web.service.invoker.HttpRequestValues is not mapped to a D symbol
 }
@@ -66,7 +66,7 @@ interface HttpServiceArgumentResolver
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.web.service.invoker.ReactorHttpExchangeAdapter sha256:88e1d9a5c69fc7a16e50d6215d0b43ef3dc135c75eb8382e77a37527b9b295fc
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.web.service.invoker.ReactorHttpExchangeAdapter sha256:bda2573f332f952e816bb250b512c55f4af13ba4feb78836c0b8af01a5372551
 /// Contract to abstract a reactive, HTTP client from `HttpServiceProxyFactory` and make it pluggable.
 interface ReactorHttpExchangeAdapter : HttpExchangeAdapter
 {
@@ -78,13 +78,13 @@ interface ReactorHttpExchangeAdapter : HttpExchangeAdapter
 
     // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForBodilessEntityMono(HttpRequestValues): type Mono does not resolve to a pinned type
 
-    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForBodyFlux(HttpRequestValues,ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForBodyFlux(HttpRequestValues,ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForBodyMono(HttpRequestValues,ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForBodyMono(HttpRequestValues,ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForEntityFlux(HttpRequestValues,ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForEntityFlux(HttpRequestValues,ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForEntityMono(HttpRequestValues,ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForEntityMono(HttpRequestValues,ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
     // port:pending org.springframework.web.service.invoker.ReactorHttpExchangeAdapter#exchangeForHeadersMono(HttpRequestValues): type Mono does not resolve to a pinned type
 

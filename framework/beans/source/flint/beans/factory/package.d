@@ -869,7 +869,7 @@ class BeanExpressionException : FatalBeanException
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanFactoryUtils sha256:5e9dc6346feffc126059c436dcaf284eb4cdc6c26b592f9cf26408414eb4b9a9
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanFactoryUtils sha256:4377f7040a257f563dbeb99ec47c440b12bd190de7c1f5961fb49e21e834d3b6
 /// Convenience methods operating on bean factories, in particular on the `ListableBeanFactory` interface. Returns bean
 /// counts, bean names or bean instances, taking into account the nesting hierarchy of a bean factory (which the methods
 /// defined on the ListableBeanFactory interface don't, in contrast to the methods defined on the BeanFactory
@@ -893,17 +893,17 @@ abstract class BeanFactoryUtils
 
     // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanNamesIncludingAncestors(ListableBeanFactory): the body is not written yet (--strip-pending)
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfType(ListableBeanFactory,Class): a generic method
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfType(ListableBeanFactory,Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfType(ListableBeanFactory,Class,boolean,boolean): a generic method
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfType(ListableBeanFactory,Class,boolean,boolean): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfTypeIncludingAncestors(ListableBeanFactory,Class): a generic method
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfTypeIncludingAncestors(ListableBeanFactory,Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfTypeIncludingAncestors(ListableBeanFactory,Class,boolean,boolean): a generic method
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beanOfTypeIncludingAncestors(ListableBeanFactory,Class,boolean,boolean): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beansOfTypeIncludingAncestors(ListableBeanFactory,Class): a generic method
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beansOfTypeIncludingAncestors(ListableBeanFactory,Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beansOfTypeIncludingAncestors(ListableBeanFactory,Class,boolean,boolean): a generic method
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#beansOfTypeIncludingAncestors(ListableBeanFactory,Class,boolean,boolean): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
     // port:pending org.springframework.beans.factory.BeanFactoryUtils#countBeansIncludingAncestors(ListableBeanFactory): the body is not written yet (--strip-pending)
 
@@ -919,7 +919,7 @@ abstract class BeanFactoryUtils
 
     // port:pending org.springframework.beans.factory.BeanFactoryUtils#transformedBeanNameCache: a constant whose initializer is not a literal
 
-    // port:pending org.springframework.beans.factory.BeanFactoryUtils#uniqueBean(Class,Map): a generic method
+    // port:pending org.springframework.beans.factory.BeanFactoryUtils#uniqueBean(Class,Map): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 }
 // port:end
 
@@ -956,7 +956,7 @@ interface BeanRegistrar
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanRegistry sha256:82d5578ebfd245eb071b77c587647826fa3eebcd19c60de0ad96995454f7ec62
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.beans.factory.BeanRegistry sha256:caf850b1c1c876c6db25f55179146f9338f0adf8de79335191a1e5c76a0bd9bf
 /// Used in `Environment)` to expose programmatic bean registration capabilities.
 interface BeanRegistry
 {
@@ -971,23 +971,23 @@ interface BeanRegistry
 
     // port:pending org.springframework.beans.factory.BeanRegistry#containsBean(Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#containsBean(ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#containsBean(ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(Class): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(Class): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(Class,Consumer): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(Class,Consumer): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(ParameterizedTypeReference,Consumer): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(ParameterizedTypeReference,Consumer): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,Class): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,Class): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,Class,Consumer): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,Class,Consumer): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,ParameterizedTypeReference): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,ParameterizedTypeReference): a generic virtual method (R27: D templates are not virtual)
 
-    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,ParameterizedTypeReference,Consumer): a generic method
+    // port:pending org.springframework.beans.factory.BeanRegistry#registerBean(String,ParameterizedTypeReference,Consumer): a generic virtual method (R27: D templates are not virtual)
 
     // port:pending org.springframework.beans.factory.BeanRegistry.Spec: a nested interface (R13)
 

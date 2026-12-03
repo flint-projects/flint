@@ -83,7 +83,7 @@ interface DataBufferMatcher
 }
 // port:end
 
-// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBuffers sha256:99946ee361445d2f51972bec4696219cc76e9325642935625d06e12f771d67c8
+// port:generated port-skeleton/1 spring-framework@v7.1.0 org.springframework.core.io.buffer.DataBuffers sha256:d3cd811f21de95a35fe9723881357c7114c1dbcd4ebd5bd0eae68bdaf19eaad3
 /// Utility methods for working with `DataBuffers` that do not require Reactor or Reactive Streams on the classpath, and
 /// can therefore be used in any application. `DataBufferUtils` extends this class and adds the methods that are based
 /// on Reactive Streams. This class must not depend on it.
@@ -99,11 +99,11 @@ abstract class DataBuffers
 
     // port:pending org.springframework.core.io.buffer.DataBuffers#release(DataBuffer): type org.springframework.core.io.buffer.DataBuffer is not mapped to a D symbol
 
-    // port:pending org.springframework.core.io.buffer.DataBuffers#releaseConsumer(): generic type Consumer<...>
+    // port:pending org.springframework.core.io.buffer.DataBuffers#releaseConsumer(): type org.springframework.core.io.buffer.DataBuffer is not mapped to a D symbol
 
-    // port:pending org.springframework.core.io.buffer.DataBuffers#retain(T): a generic method
+    // port:pending org.springframework.core.io.buffer.DataBuffers#retain(T): the body is not written yet (--strip-pending)
 
-    // port:pending org.springframework.core.io.buffer.DataBuffers#touch(T,Object): a generic method
+    // port:pending org.springframework.core.io.buffer.DataBuffers#touch(T,Object): the body is not written yet (--strip-pending)
 
     // port:pending org.springframework.core.io.buffer.DataBuffers.AbstractNestedMatcher: a nested class (R13)
 
