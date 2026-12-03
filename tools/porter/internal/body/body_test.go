@@ -639,3 +639,35 @@ func TestJavaStringsEscapeWhatJavacUnescapesFirst(t *testing.T) {
 		t.Error(j)
 	}
 }
+
+// valueEnv is fakeEnv where java.util.Locale is a D value type.
+type valueEnv struct{ fakeEnv }
+
+func (valueEnv) ValueType(typeID string) bool { return typeID == "java.util.Locale" }
+
+// TestANullTestOfAValueTypeIsRefused: a D struct or enum (Locale, an R15 enum) is never null, so Java's `x == null`
+// has no D counterpart and the body is refused by name instead of failing the compile check; two values still
+// compare.
+func TestANullTestOfAValueTypeIsRefused(t *testing.T) {
+	locale := expr{text: "locale", t: JType{Kind: Ref, Name: "java.util.Locale"}}
+	null := expr{text: "null", t: TNull}
+	refusal := func(l, r expr) (refused *Refusal) {
+		defer func() {
+			if p := recover(); p != nil {
+				refused = p.(*Refusal)
+			}
+		}()
+		tr := &translator{env: valueEnv{}, adapted: map[string]bool{}, rules: map[string]bool{}}
+		tr.equality("==", l, r)
+		return nil
+	}
+	if r := refusal(locale, null); r == nil || r.Form != "null test of a D value type" {
+		t.Error("locale == null:", r)
+	}
+	if r := refusal(null, locale); r == nil {
+		t.Error("null == locale is translated")
+	}
+	if r := refusal(locale, locale); r != nil {
+		t.Error("two values do not compare:", r)
+	}
+}
