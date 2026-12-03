@@ -15,5 +15,17 @@
   "flint.java.io.pipedoutputstream": {
     "incremental_linked_bytes": 29606,
     "template_instances": 39
+  },
+  "flint.java.io.reader": {
+    "incremental_linked_bytes": 17737,
+    "template_instances": 137
+  },
+  "flint.java.io.pipedreader": {
+    "incremental_linked_bytes": 30877,
+    "template_instances": 154
+  },
+  "flint.java.io.pipedwriter": {
+    "incremental_linked_bytes": 33055,
+    "template_instances": 101
   }
 }
