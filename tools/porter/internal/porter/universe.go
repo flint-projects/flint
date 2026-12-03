@@ -382,7 +382,18 @@ func (u *Universe) Predicted(typeID string) *Row {
 	pkg := entry.T.PackageOr(headPart(typeID))
 	name := sliceFrom(typeID, py.Len(pkg)+1)
 	if strings.Contains(name, ".") {
-		return nil // a nested type follows R13 inside its outer type's port
+		// R13: a nested type is declared inside its outer type's port, or hoisted beside a generic one; only a
+		// batch emits it (its outer type's emit), so it is predicted only there
+		outer := headPart(typeID)
+		orow := MappedRow(u, outer)
+		if u.Batch == nil || orow == nil || orow.DName() == "" {
+			return nil
+		}
+		d := orow.DName() + "." + DName(lastPart(typeID))
+		if o, ok := u.Types[outer]; ok && len(o.T.TypeParameters) > 0 {
+			d = headPart(orow.DName()) + "." + lastPart(orow.DName()) + DName(lastPart(typeID))
+		}
+		return &Row{Status: "predicted", D: &d, Predicted: true}
 	}
 	if IsJDK(u, typeID) {
 		_, symbol := JDKLeaf(pkg, name)
