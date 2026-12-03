@@ -1148,6 +1148,21 @@
 "d": "ConcurrentModificationException",
 "status": "ported"
 },
+"java.util.Currency": {
+"kind": "struct",
+"module": "flint.java.util.currency",
+"d": "Currency",
+"status": "adapted",
+"rules": [
+"R11"
+],
+"oracleSamples": [
+"getInstance(\"USD\")",
+"getInstance(\"EUR\")",
+"getInstance(\"JPY\")",
+"getInstance(\"XXX\")"
+]
+},
 "java.util.Date": {
 "kind": "class",
 "module": "flint.java.util",
