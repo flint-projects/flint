@@ -245,3 +245,19 @@ func TestCurrencyIsAValueTypeByItsPlan(t *testing.T) {
 		t.Error("the porter emits no struct yet:", err)
 	}
 }
+
+// TestValueSamplesReadMemberRowsFromTheMapping: the universe keeps type rows only, so a constant's row comes from
+// its repository's mapping (java.util.Locale#US in api/framework/mapping.json), as in a real run.
+func TestValueSamplesReadMemberRowsFromTheMapping(t *testing.T) {
+	static := []string{"static", "final"}
+	locale := manifestType("java.util.Locale", "class", "java.util", nil,
+		Member{Kind: "field", Name: "US", Visibility: sp("public"), Modifiers: static, Type: sp("Locale")})
+	u := classifiedUniverse(map[string]*TypeEntry{"java.util.Locale": {"jdk", "1", locale}},
+		map[string]*Row{"java.util.Locale": row("flint.java.util.locale.Locale")})
+	u.Classifiers["framework"] = NewClassifier([]string{"java.util.Locale", "java.util.Locale#US"},
+		map[string]*Row{"java.util.Locale": row("flint.java.util.locale.Locale"),
+			"java.util.Locale#US": {Status: "adapted", D: sp("flint.java.util.locale.Locale.US"), Rules: []string{"R11"}}})
+	if got := (&Porter{U: u}).valueSamples("java.util.Locale"); len(got) != 1 || got[0] != "static:java.util.Locale#US" {
+		t.Error(got)
+	}
+}
