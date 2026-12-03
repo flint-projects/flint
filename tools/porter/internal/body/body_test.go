@@ -539,7 +539,7 @@ func TestOracleNullReferencesAreTyped(t *testing.T) {
 	sample := NewValue{Type: "java.security.spec.ECGenParameterSpec", Params: []JType{TString, TInt},
 		Args: []Value{"s:61 62", "-1"}}.Value()
 	got, err := dArgs([]Value{"null", "null", "s:61", sample}, []JType{object, service, object,
-		{Kind: Ref, Name: "java.security.spec.AlgorithmParameterSpec"}}, names)
+		{Kind: Ref, Name: "java.security.spec.AlgorithmParameterSpec"}}, names, nil)
 	want := []string{"Any.init", "cast(ProviderService) null", `Any.of("a")`, `new ECGenParameterSpec("ab", (-1))`}
 	if err != nil || strings.Join(got, "; ") != strings.Join(want, "; ") {
 		t.Error(got, err)
@@ -587,5 +587,45 @@ func TestArraysWidenToObjectInOverloadResolution(t *testing.T) {
 	}
 	if got := tr.coerce(expr{text: "cbuf", t: chars, atom: true}, object, "argument"); got != "cbuf" {
 		t.Fatal(got)
+	}
+}
+
+// TestValueTypesAreSampledWithoutNull: a D value type (Locale, a struct) has no null, so its pool is the constants and
+// factory calls it is given, spelled through the type in Java and in D, and a sampled object of it is built without
+// new.
+func TestValueTypesAreSampledWithoutNull(t *testing.T) {
+	locale := JType{Kind: Ref, Name: "java.util.Locale"}
+	us, fr := StaticValue(locale.Name, "US"), StaticValue(locale.Name, "FRANCE")
+	values := map[string]bool{locale.Name: true}
+	in := InputsOf("p.C#f(Locale,int)", []JType{locale, TInt}, values, map[string][]Value{locale.Name: {us, fr}})
+	for _, c := range in {
+		if c[0] == "null" {
+			t.Fatal("a value type is sampled with null")
+		}
+	}
+	if len(in) == 0 || len(InputsOf("p.C#g(Locale)", []JType{locale}, values)) != 0 {
+		t.Fatal("a value type without samples has no inputs, one with samples has some")
+	}
+	if j := JavaValue(us, locale); j != `built(() -> load("java.util.Locale").getField("US").get(null))` {
+		t.Error(j)
+	}
+	usd := CallValue("java.util.Currency", `getInstance("USD")`)
+	if j := JavaValue(usd, JType{Kind: Ref}); j != `built(() -> java.util.Currency.getInstance("USD"))` {
+		t.Error(j)
+	}
+	for _, bad := range []string{`getInstance("a\"b")`, `getInstance(x)`, `getInstance("é")`, `a.b()`} {
+		if CallValue("java.util.Currency", bad) != "" {
+			t.Error("not a literal factory call:", bad)
+		}
+	}
+	names := map[string]string{locale.Name: "Locale", "java.util.Currency": "Currency"}
+	built := NewValue{Type: locale.Name, Params: []JType{TString}, Args: []Value{"s:66 72"}}.Value()
+	got, err := dArgs([]Value{us, usd, built}, []JType{locale, {Kind: Ref, Name: "java.util.Currency"}, locale},
+		names, map[string]bool{locale.Name: true, "java.util.Currency": true})
+	if want := `Locale.US; Currency.getInstance("USD"); Locale("fr")`; err != nil || strings.Join(got, "; ") != want {
+		t.Error(got, err)
+	}
+	if _, err := dArgs([]Value{"null"}, []JType{locale}, names, values); err == nil {
+		t.Error("a null value type is replayed")
 	}
 }

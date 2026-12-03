@@ -235,10 +235,19 @@ func Samples(t JType) []Value {
 // Inputs are a body's sampled argument lists: every combination when there are few, else a deterministic sample
 // seeded by the element (each value of each parameter still appears).
 func Inputs(element string, params []JType, literals ...map[string][]Value) [][]Value {
+	return InputsOf(element, params, nil, literals...)
+}
+
+// InputsOf is Inputs where the reference types in values are D value types (a struct or enum such as Locale): they
+// can't be null in D, so their pool is only the samples the literals give them (constants, factory calls).
+func InputsOf(element string, params []JType, values map[string]bool, literals ...map[string][]Value) [][]Value {
 	pools := make([][]Value, len(params))
 	total := 1
 	for i, p := range params {
 		pools[i] = Samples(p)
+		if p.Kind == Ref && values[p.Name] {
+			pools[i] = nil
+		}
 		for _, l := range literals {
 			pools[i] = merge(pools[i], l[poolKey(p)])
 		}
@@ -373,10 +382,50 @@ func ParseNew(v Value) (NewValue, bool) {
 	return n, true
 }
 
+// A value sample of a D value type (a struct or enum, which has no null): one of the type's own constants,
+// `static:<type id>#<FIELD>` (Locale.US, RoundingMode.UP), or a static factory call with literal arguments from the
+// type's port plan, `call:<type id>#<method>(<arguments>)` (Currency.getInstance("USD")). Both are spelled the same
+// way in Java and in D, through the type.
+const (
+	staticPrefix = "static:"
+	callPrefix   = "call:"
+)
+
+// StaticValue is the canonical form of a constant of a type.
+func StaticValue(typeID, field string) Value { return staticPrefix + typeID + "#" + field }
+
+var factoryCallRe = regexp.MustCompile(`^([A-Za-z_]\w*)\(((?:"[ !#-\[\]-~]*"|-?\d+L?)(?:, ?(?:"[ !#-\[\]-~]*"|-?\d+L?))*)?\)$`)
+
+// CallValue is the canonical form of a static factory call of a type, or "" when the call isn't a method name with
+// ASCII string and integer literal arguments only (the forms Java and D spell alike).
+func CallValue(typeID, call string) Value {
+	if !factoryCallRe.MatchString(call) {
+		return ""
+	}
+	return callPrefix + typeID + "#" + call
+}
+
+// valueSample splits a static or call sample into (type id, member text).
+func valueSample(v Value) (string, string, bool) {
+	for _, prefix := range []string{staticPrefix, callPrefix} {
+		if rest, ok := strings.CutPrefix(v, prefix); ok {
+			typeID, member, found := strings.Cut(rest, "#")
+			return typeID, member, found
+		}
+	}
+	return "", "", false
+}
+
 // JavaValue spells a canonical value as a Java expression of the type.
 func JavaValue(v Value, t JType) string {
 	if v == "null" {
 		return "null"
+	}
+	if typeID, member, ok := valueSample(v); ok {
+		if strings.HasPrefix(v, staticPrefix) {
+			return "built(() -> load(\"" + typeID + "\").getField(\"" + member + "\").get(null))"
+		}
+		return "built(() -> " + typeID + "." + member + ")"
 	}
 	if n, ok := ParseNew(v); ok {
 		// built by reflection inside a guard: a constructor that throws, or a class that turns out abstract, skips
@@ -782,6 +831,9 @@ type ReplayTarget struct {
 	ObserverTypes    []JType
 	// Names spell the reference parameter types in the replay's module (Java type id -> D type), for typed nulls.
 	Names map[string]string
+	// Values are the reference types that are D value types (struct or enum): sampled without null, a sampled
+	// object built without new.
+	Values map[string]bool
 	// Spread writes each case that doesn't fit one line with every argument and expected value in a local of its
 	// own (long strings built piece by piece), for a replay whose compact form dfmt leaves over 120 columns.
 	Spread bool
@@ -841,7 +893,7 @@ func nullOf(t JType, names map[string]string) string {
 	return "cast(" + simple + ") null"
 }
 
-func dArgs(in []Value, types []JType, names map[string]string) ([]string, error) {
+func dArgs(in []Value, types []JType, names map[string]string, values map[string]bool) ([]string, error) {
 	out := make([]string, len(in))
 	for i, v := range in {
 		if n, ok := ParseNew(v); ok {
@@ -849,12 +901,29 @@ func dArgs(in []Value, types []JType, names map[string]string) ([]string, error)
 			if spelled == "" {
 				return nil, fmt.Errorf("no D spelling of the sampled %s", n.Type)
 			}
-			args, err := dArgs(n.Args, n.Params, nil)
+			args, err := dArgs(n.Args, n.Params, nil, nil)
 			if err != nil {
 				return nil, err
 			}
 			out[i] = "new " + spelled + "(" + strings.Join(args, ", ") + ")"
+			if values[n.Type] {
+				out[i] = spelled + "(" + strings.Join(args, ", ") + ")" // a struct is built without new
+			}
 			continue
+		}
+		if typeID, member, ok := valueSample(v); ok {
+			spelled := names[typeID]
+			if spelled == "" {
+				return nil, fmt.Errorf("no D spelling of the sampled %s", typeID)
+			}
+			if strings.HasPrefix(v, staticPrefix) {
+				member = dName(member)
+			}
+			out[i] = spelled + "." + member
+			continue
+		}
+		if v == "null" && types[i].Kind == Ref && values[types[i].Name] {
+			return nil, fmt.Errorf("a null %s, a D value type", types[i].Name)
 		}
 		if v == "null" && types[i].Kind != Str {
 			out[i] = nullOf(types[i], names)
@@ -977,7 +1046,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		if nullString(c, params, target.CtorParams) {
 			continue
 		}
-		args, err := dArgs(c.Args, params, target.Names)
+		args, err := dArgs(c.Args, params, target.Names, target.Values)
 		if err != nil {
 			return "", err
 		}
@@ -986,7 +1055,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		case target.New != "" && target.Call == "": // a constructor body
 			invoke = "new " + target.New + "(" + strings.Join(args, ", ") + ")"
 		case target.New != "":
-			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names)
+			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names, target.Values)
 			if err != nil {
 				return "", err
 			}
@@ -996,7 +1065,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
 		}
 		if target.Spread {
-			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names)
+			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names, target.Values)
 			if err != nil {
 				return "", err
 			}
