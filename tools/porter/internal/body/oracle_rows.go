@@ -265,7 +265,7 @@ func arrayD(v Value, t JType, names map[string]string) (string, error) {
 			parts[i] = "null" // a null String element is "" in D (R26)
 			continue
 		}
-		d, err := DValue(e, *t.Elem)
+		d, err := elementD(e, *t.Elem)
 		if err != nil {
 			return "", err
 		}
@@ -530,4 +530,17 @@ func r14Twinned(cases []Case, params, ctorParams []JType) int {
 		}
 	}
 	return n
+}
+
+// elementD spells an array element inside the literal's own cast: an integral or char value as its plain number (the
+// cast converts it), anything else as DValue does.
+func elementD(v Value, t JType) (string, error) {
+	if !t.Integral() || strings.Contains(v, ":") {
+		return DValue(v, t)
+	}
+	n, err := strconv.ParseInt(v, 10, 64)
+	if err != nil {
+		return "", err
+	}
+	return intD(n, t.Name == "long"), nil
 }

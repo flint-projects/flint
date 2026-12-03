@@ -1216,14 +1216,23 @@ func tooLong(lines []string) bool {
 // formatTop lays a top-level declaration (a replay unittest) out as dfmt does.
 func formatTop(root, text string) (string, error) {
 	const head = "module flint_porter_format;\n\n"
-	out, err := formatter.run(root, head+text+"\n")
-	if err != nil {
-		return "", err
+	in := head + text + "\n"
+	// dfmt isn't always its own fixed point (a wrapped array literal's continuation indent moves on a second run), so
+	// it runs until the text stops changing, as the quality gate's dfmt check reads it
+	for pass := 0; pass < 3; pass++ {
+		out, err := formatter.run(root, in)
+		if err != nil {
+			return "", err
+		}
+		if !strings.HasPrefix(out, head) {
+			return "", fmt.Errorf("dfmt: unexpected layout")
+		}
+		if out == in {
+			break
+		}
+		in = out
 	}
-	if !strings.HasPrefix(out, head) {
-		return "", fmt.Errorf("dfmt: unexpected layout")
-	}
-	return strings.TrimSuffix(out[len(head):], "\n"), nil
+	return strings.TrimSuffix(in[len(head):], "\n"), nil
 }
 
 func (b *BodyTranslator) noteShape(s *sibling) {

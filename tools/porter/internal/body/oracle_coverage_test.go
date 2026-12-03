@@ -67,7 +67,7 @@ func TestArraysSpellInJavaAndD(t *testing.T) {
 	args, err := dArgs([]Value{"[1,-1]", "[s:,s:61]", "[]"}, []JType{byteArray, stringArray, certArray},
 		map[string]string{"java.security.cert.Certificate": "Certificate"}, nil)
 	if err != nil || strings.Join(args, " | ") !=
-		`cast(byte[]) [cast(byte) 1, cast(byte) (-1)] | cast(string[]) ["", "a"] | cast(Certificate[]) null` {
+		`cast(byte[]) [1, -1] | cast(string[]) ["", "a"] | cast(Certificate[]) null` {
 		t.Error(args, err)
 	}
 }
@@ -80,7 +80,7 @@ func TestArrayResultsCompareElementByElement(t *testing.T) {
 		t    JType
 		want string
 	}{
-		{"[1,-1]", byteArray, "assert(f() == cast(byte[]) [cast(byte) 1, cast(byte) (-1)]);"},
+		{"[1,-1]", byteArray, "assert(f() == cast(byte[]) [1, -1]);"},
 		{"null", byteArray, "assert(f().length == 0);"},
 		{"[]", stringArray, "assert(f().length == 0);"},
 		{"[d:0,d:9221120237041090560]", doubleArray, "{ auto elements = f(); assert(elements.length == 2); " +
@@ -111,7 +111,7 @@ func TestNullArraysAreRecordedButNotReplayed(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(text, "null String or array argument") || strings.Contains(text, "collectException") ||
-		!strings.Contains(text, "assert(S.f(cast(byte[]) [cast(byte) 1]) == 1);") {
+		!strings.Contains(text, "assert(S.f(cast(byte[]) [1]) == 1);") {
 		t.Error(text)
 	}
 }
