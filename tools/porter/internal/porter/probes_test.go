@@ -88,6 +88,47 @@ func TestSettleProbesAddsLeavesOnlyToThePortersProbes(t *testing.T) {
 	}
 }
 
+// TestSettleProbesGivesHandProbesOnlyPorterLeaves: a lane's probe with another name (a JCA facade's mac.json) that
+// now links a leaf the porter wrote declares it after settling; a hand-written leaf it links stays the lane's call.
+func TestSettleProbesGivesHandProbesOnlyPorterLeaves(t *testing.T) {
+	root := t.TempDir()
+	pkg := filepath.Join(root, "framework", "java-x")
+	write := func(path, text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(filepath.Join(root, "dub.sdl"), "subPackage \"framework/java-x\"\n")
+	write(filepath.Join(pkg, "dub.sdl"), "name \"java-x\"\n")
+	write(filepath.Join(pkg, "source", "flint", "java", "x", "gen.d"), "module flint.java.x.gen;\n\n"+
+		"// port:generated port-skeleton/1 openjdk@21.0.13 java.x.Gen sha256:00\nclass Gen\n{\n}\n// port:end\n")
+	write(filepath.Join(pkg, "source", "flint", "java", "x", "hand.d"), "module flint.java.x.hand;\n\nclass Hand\n{\n}\n")
+	write(filepath.Join(pkg, probeDirectory, "flint.java.x.mac", "mac.json"),
+		`{"source": "closure/mac.d", "leaves": ["flint.java.x.mac"], "data": ["table"]}`)
+	report := filepath.Join(root, "audit.out")
+	write(report, strings.Join([]string{
+		`"new violation: link|java-x|flint.java.x.mac|mac|O3|undeclared leaf flint.java.x.gen",`,
+		`"new violation: link|java-x|flint.java.x.mac|mac|O3|undeclared leaf flint.java.x.hand",`,
+	}, "\n"))
+	_, changed, err := NewRepo(root).SettleProbes("java-x", report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mac ProbeRecord
+	text, _ := os.ReadFile(filepath.Join(pkg, probeDirectory, "flint.java.x.mac", "mac.json"))
+	if err := json.Unmarshal(text, &mac); err != nil {
+		t.Fatal(err)
+	}
+	if changed != 1 || strings.Join(mac.Leaves, ",") != "flint.java.x.gen,flint.java.x.mac" || mac.Source != "closure/mac.d" ||
+		strings.Join(mac.Data, ",") != "table" {
+		t.Fatalf("changed %d record %+v", changed, mac)
+	}
+}
+
 func TestBudgetRowsAppendAndReplaceWithoutTouchingOtherRows(t *testing.T) {
 	dir := t.TempDir()
 	existing := "{\n  \"flint.java.x.a\": {\n    \"incremental_linked_bytes\": 5,\n    \"template_instances\": 1\n  }\n}\n"

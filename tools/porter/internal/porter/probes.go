@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Closure probes for generated JDK leaves (docs/spring/phase2/jdk-port.md, "The link-closure gate"). Every public
@@ -40,6 +41,16 @@ type ProbeRecord struct {
 	Source string   `json:"source"`
 	Leaves []string `json:"leaves"`
 	Data   []string `json:"data"`
+}
+
+// generatedProbe reports whether a probe record is the porter's own (its source under closure/generated).
+func generatedProbe(path string) bool {
+	text, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	var record ProbeRecord
+	return json.Unmarshal(text, &record) == nil && strings.HasPrefix(record.Source, probeSourceDir+"/")
 }
 
 // packageDir is the directory of a DUB sub-package, by its name.
@@ -81,6 +92,57 @@ func generatedLeaves(dir string) (map[string]string, map[string]string, error) {
 		return nil
 	})
 	return out, paths, err
+}
+
+// porterLeaves answers whether a module is a leaf the porter wrote: its file holds exactly one generated region and
+// is not a package module. A lane's hand probe may declare such leaves when the porter's types reach into it; the
+// porter never adds a hand-written leaf to a lane's probe.
+func (r *Repo) porterLeaves() func(string) bool {
+	var once sync.Once
+	var index Index
+	var mu sync.Mutex
+	cache := map[string]bool{}
+	return func(module string) bool {
+		once.Do(func() { index = r.ModuleIndex(r.ImportRoots()) })
+		mu.Lock()
+		defer mu.Unlock()
+		if v, ok := cache[module]; ok {
+			return v
+		}
+		v := false
+		if places := index[module]; len(places) == 1 && filepath.Base(places[0].Path) != "package.d" {
+			v = len(generatedTypeRe.FindAllString(r.Text(places[0].Path), -1)) == 1
+		}
+		cache[module] = v
+		return v
+	}
+}
+
+// settleHandProbe adds the porter-written leaves among a lane's probe's undeclared ones to its record; the lane's
+// own leaves, data and source stay as they are.
+func settleHandProbe(path string, undeclared []string, porterLeaf func(string) bool) (bool, error) {
+	var record ProbeRecord
+	text, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	if err := json.Unmarshal(text, &record); err != nil {
+		return false, fmt.Errorf("%s: %w", path, err)
+	}
+	have := map[string]bool{}
+	for _, l := range record.Leaves {
+		have[l] = true
+	}
+	grew := false
+	for _, l := range undeclared {
+		if !have[l] && porterLeaf(l) {
+			record.Leaves, have[l], grew = append(record.Leaves, l), true, true
+		}
+	}
+	if grew {
+		return true, writeRecord(path, record)
+	}
+	return false, nil
 }
 
 // controlSource is the control program a leaf's budget is measured against: it names the leaf's D bases the way
@@ -234,6 +296,8 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 	}
 	defer file.Close()
 	add := map[string]map[string]bool{}
+	hand := map[string][]string{} // a lane's probe record -> its undeclared leaves
+	porterLeaf := r.porterLeaves()
 	records := map[string]bool{}
 	rowModule := map[string][2]string{} // module-record row -> (probe leaf, retained module)
 	var rows []string
@@ -241,12 +305,14 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 	scanner.Buffer(make([]byte, 1<<20), 1<<24)
 	for scanner.Scan() {
 		m := violationRe.FindStringSubmatch(scanner.Text())
-		if m == nil || m[2] != pkg || m[4] != probeName {
+		if m == nil || m[2] != pkg {
 			continue
 		}
 		leaf := m[3]
-		path := filepath.Join(dir, probeDirectory, leaf, probeName+".json")
-		if !isFile(path) {
+		if m[4] != probeName || !generatedProbe(filepath.Join(dir, probeDirectory, leaf, probeName+".json")) {
+			if path := filepath.Join(dir, probeDirectory, leaf, m[4]+".json"); m[5] == "undeclared leaf" && isFile(path) {
+				hand[path] = append(hand[path], m[6])
+			}
 			continue
 		}
 		if add[leaf] == nil {
@@ -299,6 +365,20 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 			if err := writeRecord(path, record); err != nil {
 				return nil, 0, err
 			}
+		}
+	}
+	paths := make([]string, 0, len(hand))
+	for path := range hand {
+		paths = append(paths, path)
+	}
+	sort.Strings(paths)
+	for _, path := range paths {
+		grew, err := settleHandProbe(path, hand[path], porterLeaf)
+		if err != nil {
+			return nil, 0, err
+		}
+		if grew {
+			changed++
 		}
 	}
 	// A module the probe now declares as a leaf retains its records lawfully: no baseline row for it.
