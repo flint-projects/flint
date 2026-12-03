@@ -829,7 +829,7 @@ L findRegionOverride(L)(const L locale)
 
 /// The language tag `tag` with `region` as its region subtag, replaced or inserted after the language, extended
 /// languages and script.
-private string withRegion(string tag, scope const(char)[] region) pure nothrow
+private string withRegion()(string tag, scope const(char)[] region) pure nothrow
 {
     static size_t subtagEnd(string text, size_t start) pure nothrow @nogc
     {
