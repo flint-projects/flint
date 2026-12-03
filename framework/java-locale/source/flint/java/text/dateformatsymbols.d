@@ -58,7 +58,7 @@ import flint.engine.aot.any : Any;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.text.DateFormatSymbols sha256:afcb007033628df7ebdedb0611b28e64c31dc47bb18a2b9656b0bdf03b62397f
+// port:generated port-skeleton/1 openjdk@21.0.13 java.text.DateFormatSymbols sha256:ef19ba8f6cc11ced855ec3a347c061d0acaf1403918ca7da0764a3852a073437
 /// `DateFormatSymbols` is a public class for encapsulating localizable date-time formatting data, such as the names of
 /// the months, the names of the days of the week, and the time zone data. `SimpleDateFormat` uses `DateFormatSymbols`
 /// to encapsulate this information. Typically you shouldn't use `DateFormatSymbols` directly. Rather, you are
@@ -633,3 +633,4 @@ class DateFormatSymbols
 
     // port:pending java.text.DateFormatSymbols#writeObject(ObjectOutputStream): type java.io.ObjectOutputStream is excluded (jvm-platform)
 }
+// port:end
