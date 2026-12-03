@@ -1,30 +1,30 @@
 {
   "flint.java.nio.doublebuffer": {
-    "incremental_linked_bytes": 29238,
+    "incremental_linked_bytes": 29502,
     "template_instances": 585,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   },
   "flint.java.nio.floatbuffer": {
-    "incremental_linked_bytes": 28851,
+    "incremental_linked_bytes": 29115,
     "template_instances": 584,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   },
   "flint.java.nio.intbuffer": {
-    "incremental_linked_bytes": 28605,
+    "incremental_linked_bytes": 28869,
     "template_instances": 569,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   },
   "flint.java.nio.longbuffer": {
-    "incremental_linked_bytes": 28895,
+    "incremental_linked_bytes": 29159,
     "template_instances": 581,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"
   },
   "flint.java.nio.shortbuffer": {
-    "incremental_linked_bytes": 27876,
+    "incremental_linked_bytes": 28140,
     "template_instances": 581,
     "control": "framework/java-nio-numeric-buffers/bench/baseline/source/app.d",
     "template_compile": "separate"

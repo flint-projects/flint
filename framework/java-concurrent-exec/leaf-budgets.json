@@ -25,7 +25,7 @@
     "control": "framework/java-concurrent-exec/closure/futuretask_provider.d"
   },
   "flint.java.util.concurrent.executor": {
-    "incremental_linked_bytes": 5540,
+    "incremental_linked_bytes": 5804,
     "template_instances": 286
   },
   "flint.java.util.concurrent.scheduledfuture": {
