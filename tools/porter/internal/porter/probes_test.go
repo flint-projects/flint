@@ -174,6 +174,9 @@ func TestControlNamesTheLeafsBases(t *testing.T) {
 	if controlSource("module m;\n\ninterface I\n{\n}\n") != "" {
 		t.Error("a type without bases has no control")
 	}
+	if c := controlSource("module m;\n\nclass E : Exception\n{\n}\n"); strings.Contains(c, "\n\n\n") {
+		t.Fatalf("a control with only D bases has two blank lines, which dfmt rejects:\n%s", c)
+	}
 	if c := controlSource("module m;\n\nclass E : Exception\n{\n}\n"); !strings.Contains(c, "typeid(Exception)") {
 		t.Errorf("druntime bases need no import:\n%s", c)
 	}
