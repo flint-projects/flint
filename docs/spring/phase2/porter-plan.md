@@ -166,3 +166,13 @@ The order changed on 2026-11-27 18:45Z: skeleton mode moves ahead of M3, because
        - array creation and access, 58.
 
        B22's checks turned about 200 earlier refusals into unmapped-callee refusals, so the yield follows the mapped types.
+   - M5, third part (W5 round 3, 2026-12-03): the porter drives the work in dependency order.
+     - **`--body-yield --unlock [--json F]`** translates every refused body again, assuming its missing callees exist: unmapped or unpinned methods and constructors, the class's own pending members, inherited members and pending fields. It records what each body needs. `F.unlock.json` ranks the missing elements greedily by how many refused bodies they unlock, transitively: a body whose needs are met counts as provided too. Each entry has `adds`, `total` and `alone`, and `translatable` marks a missing element that is itself a body the translator writes once its own needs exist. This is the hand-port priority list for lanes.
+     - **The emit resolves callees in the same batch.** A body may call a member of another type in the same batch that an earlier pass declared, as its row will land.
+     - **New forms:** B30, inherited members through the pinned supertypes; B31, arrays through `flint.java.internal.arrays` (`ArrayIndexOutOfBoundsException` and `NegativeArraySizeException` as Java throws them, with D's bounds checks on); B32, slice null comparisons (R26). B24 now reuses the existing `flint.java.internal.integers.javaLength`, replacing the `utf16` module.
+     - **Porter fixes.** Value types are detected from the D declaration: `Instant` is a struct, so no `is null` on it. `java.lang.Object` is no longer emitted as a class.
+     - **Not changed:** `flint.java.internal.division` still imports `ArithmeticException` from the `flint.java.lang` aggregate, because no leaf declares it (`package.d`, line 62). Moving it to its own leaf is for sol-framework.
+     - **Measured.**
+       - `--body-yield`: 170 of 2,335 bodies translate. 2,165 are refused: 529 need only callees, and 1,636 also need other forms or signatures. Of those 1,636, 570 are signatures (182 type variables in erased generic types, 125 R23 `Object`), 135 calls on unresolvable receivers, 68 unresolved overloads and 57 varargs.
+       - Whole-JDK emit with `--oracle`: 245 skeletons, 0 compile errors, and still 17 verified bodies. The new forms translate bodies only in types the emit can't land yet.
+       - The unlock ranking is long-tailed: no single callee unlocks more than 4 bodies on its own (6 in combination); the top 40 unlock 93 bodies, and all 193 ranked callees together unlock 247.

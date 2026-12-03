@@ -224,6 +224,8 @@ func EmitTypes(u *Universe, selectors []string) []string {
 			deferred[t] = true
 		}
 	}
+	// java.lang.Object is D's own Object (druntime, R11/R23): never a generated class, which D rejects by name
+	delete(deferred, "java.lang.Object")
 	found := map[string]bool{}
 	for _, selector := range selectors {
 		if _, ok := u.Types[selector]; ok {
@@ -565,7 +567,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	var emit, only, probes, newPackages, syncPackages, pipelinePackages []string
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
-	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle bool
+	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
 	modes := 0
 	fail := func(msg string) int {
 		fmt.Fprint(stderr, usage)
@@ -629,6 +631,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			bodyYield = true
 		case "--oracle":
 			oracle, translateBodies = true, true
+		case "--unlock":
+			unlock = true
 		default:
 			return fail("unrecognized arguments: " + a)
 		}
@@ -698,12 +702,22 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	}
 	if translateBodies || bodyYield {
 		u.Bodies = NewBodyTranslator(helper)
+		u.Bodies.DeclaredKind = func(module string) string {
+			places := p.Index()[module]
+			if len(places) == 0 {
+				return ""
+			}
+			return p.Repo.Text(places[0].Path)
+		}
 		if !u.Bodies.Supported() {
 			fmt.Fprintln(stderr, "error: the helper has no --bodies mode; rebuild tools/port-spring")
 			return 2
 		}
 	}
 	if bodyYield {
+		if unlock {
+			u.Bodies.Unlock, u.Bodies.UnlockOther = map[string][]string{}, map[string]string{}
+		}
 		return p.BodyYield(project, jsonPath, stdout)
 	}
 	if len(emit) > 0 {

@@ -123,6 +123,10 @@ func (t *translator) expr(n *Node) expr {
 		return t.call(n)
 	case "instanceof_expression":
 		return t.instanceOf(n)
+	case "array_access":
+		return t.arrayElement(n)
+	case "array_creation_expression":
+		return t.newArray(n)
 	case "update_expression":
 		refuse("++/-- inside an expression", "")
 	case "assignment_expression":
@@ -144,6 +148,15 @@ func (t *translator) name(java string) expr {
 }
 
 func (t *translator) fieldRead(v *Var) expr {
+	if v.Inherited {
+		t.use(B30)
+	}
+	if v.Missing != "" {
+		if !t.member.Assume {
+			refuse("pending field", "%s", v.Missing)
+		}
+		t.missing[v.Missing] = true
+	}
 	if v.Member != "" {
 		t.refs[v.Member] = true
 	}
@@ -370,6 +383,20 @@ func (t *translator) equality(op string, l, r expr) expr {
 	switch {
 	case l.t.Numeric() && r.t.Numeric(), l.t.Bool() && r.t.Bool():
 		return expr{text: paren(l) + " " + op + " " + paren(r), t: TBoolean}
+	case (l.t.Kind == Str || l.t.Kind == Array) && r.t.Kind == Null, (r.t.Kind == Str || r.t.Kind == Array) && l.t.Kind == Null:
+		// B32: a String or array compared with null is D's `is null` on the slice; an empty D slice can be null
+		// where Java's empty array isn't (R26)
+		t.use(B32)
+		t.adapted["R26"] = true
+		x := l
+		if l.t.Kind == Null {
+			x = r
+		}
+		dop := "is"
+		if op == "!=" {
+			dop = "!is"
+		}
+		return expr{text: paren(x) + " " + dop + " null", t: TBoolean}
 	case (l.t.Kind == Ref || l.t.Kind == Null) && (r.t.Kind == Ref || r.t.Kind == Null):
 		if l.t.Kind == Null && r.t.Kind == Null {
 			refuse("null == null", "")
@@ -572,12 +599,18 @@ func (t *translator) target(n *Node) expr {
 			}
 			return t.fieldWrite(v)
 		}
+	case "array_access":
+		e := t.arrayElement(n)
+		return expr{text: e.text, t: e.t, atom: true}
 	}
 	refuse("assignment target", "%s", n.K)
 	return expr{}
 }
 
 func (t *translator) fieldWrite(v *Var) expr {
+	if v.Inherited {
+		refuse("inherited field write", "%s", v.D)
+	}
 	if v.Final && !t.member.Ctor {
 		refuse("final field write", "%s", v.D)
 	}
@@ -597,7 +630,18 @@ func (t *translator) assignment(n *Node) expr {
 	op := n.Field("operator").K
 	left := t.target(n.Field("left"))
 	if op == "=" {
-		return expr{text: left.text + " = " + t.convert(n.Field("right"), left.t, "assignment"), t: left.t}
+		before := t.stmt.effects
+		t.stmt.effects = false
+		value := t.convert(n.Field("right"), left.t, "assignment")
+		if n.Field("left").K == "array_access" && t.stmt.effects {
+			// Java checks the index after evaluating the value; D's order differs, so the value may have no effect
+			refuse("array store", "of a value with an effect")
+		}
+		t.stmt.effects = t.stmt.effects || before
+		return expr{text: left.text + " = " + value, t: left.t}
+	}
+	if n.Field("left").K == "array_access" {
+		refuse("compound array store", "")
 	}
 	binop := compound[op]
 	r := t.expr(n.Field("right"))
@@ -734,8 +778,9 @@ func (t *translator) call(n *Node) expr {
 	must(err)
 	args := t.args(n)
 	c := t.choose(name, callees, args)
-	if c.Unmapped != "" {
-		refuse("unmapped callee", "%s", c.Unmapped)
+	t.mapped(c, "unmapped callee")
+	if c.Inherited {
+		t.use(B30)
 	}
 	if !c.Static && t.member.Static {
 		refuse("instance method from a static member", "%s", name)
@@ -765,6 +810,13 @@ func (t *translator) referenceCall(object *Node, name string, n *Node) expr {
 	switch recv.t.Kind {
 	case Ref:
 	case Array:
+		if name == "clone" && len(n.Field("arguments").Kids()) == 0 {
+			// B31: a copy of the elements; a null D slice copies to null where Java throws (R26)
+			t.use(B31)
+			t.adapted["R26"] = true
+			t.attrs.NoGC = false
+			return expr{text: recv.text + ".dup", t: recv.t, atom: true}
+		}
 		refuse("array method", "%s", name)
 	default:
 		refuse("instance call on a reference", "%s.%s of %s", object.Text(), name, recv.t)
@@ -774,9 +826,7 @@ func (t *translator) referenceCall(object *Node, name string, n *Node) expr {
 	before := t.stmt.effects
 	args := t.args(n)
 	c := t.choose(name, callees, args)
-	if c.Unmapped != "" {
-		refuse("unmapped callee", "%s", c.Unmapped)
-	}
+	t.mapped(c, "unmapped callee")
 	value := t.env.ValueType(recv.t.Name)
 	if !value {
 		switch {
@@ -816,6 +866,8 @@ func invocable(a, p JType) bool {
 		return Widens(a, p)
 	case a.Kind == Null:
 		return p.Reference() && p.Kind != Str
+	case p.Kind == Ref && p.Name == Unknown:
+		return a.Reference() // a parameter type that doesn't resolve: the callee is unmapped anyway
 	}
 	return false
 }
@@ -890,9 +942,7 @@ func (t *translator) newObject(n *Node) expr {
 	must(err)
 	args := t.args(n)
 	c := t.choose("new "+typeText, callees, args)
-	if c.Unmapped != "" {
-		refuse("unmapped constructor", "%s", c.Unmapped)
-	}
+	t.mapped(c, "unmapped constructor")
 	t.attrs = t.attrs.Meet(c.Attrs)
 	t.attrs.NoGC = false
 	texts := make([]string, len(args))
@@ -927,8 +977,8 @@ func (t *translator) stringCall(object *Node, name string, n *Node) (expr, bool)
 	case name == "length" && len(args) == 0:
 		t.use(B24)
 		t.adapted["R26"] = true
-		t.env.Import(helperUTF16, "utf16Length")
-		return expr{text: "utf16Length(" + recv.text + ")", t: TInt, atom: true}, true
+		t.env.Import(helperIntegers, "javaLength")
+		return expr{text: "cast(int) javaLength(" + recv.text + ")", t: TInt}, true
 	case name == "isEmpty" && len(args) == 0:
 		t.use(B21)
 		t.adapted["R26"] = true
@@ -945,7 +995,8 @@ func (t *translator) stringCall(object *Node, name string, n *Node) (expr, bool)
 const (
 	helperPrimitives = "flint.java.internal.primitives"
 	helperDivision   = "flint.java.internal.division"
-	helperUTF16      = "flint.java.internal.utf16"
+	helperIntegers   = "flint.java.internal.integers"
+	helperArrays     = "flint.java.internal.arrays"
 )
 
 // instanceOf is B25: `x instanceof T` on a class reference variable is D's dynamic cast, `cast(T) x !is null`. A
@@ -1032,9 +1083,7 @@ func (t *translator) chainedCall(object *Node, name string, n *Node) expr {
 		refuse("chained call", "%s() with arguments that have an effect", name)
 	}
 	c := t.choose(name, callees, args)
-	if c.Unmapped != "" {
-		refuse("unmapped callee", "%s", c.Unmapped)
-	}
+	t.mapped(c, "unmapped callee")
 	if !t.env.ValueType(inner.t.Name) {
 		t.stmt.pre = append(t.stmt.pre, "?"+local)
 		t.attrs.Nothrow, t.attrs.NoGC = false, false
@@ -1047,4 +1096,98 @@ func (t *translator) chainedCall(object *Node, name string, n *Node) expr {
 	}
 	t.stmt.effects = true
 	return expr{text: local + "." + c.D + "(" + strings.Join(texts, ", ") + ")", t: c.Returns, atom: true}
+}
+
+// Unknown names a reference type that doesn't resolve (an unmapped callee's parameter or result).
+const Unknown = "?"
+
+// arrayElement is B31: `a[i]` on an array variable is `a[checkIndex(i, a.length)]`, so an index outside the array
+// throws ArrayIndexOutOfBoundsException as Java does (D's own bounds check stays on behind it). A null D array is
+// empty, so Java's NullPointerException becomes that exception (R26).
+func (t *translator) arrayElement(n *Node) expr {
+	array, index := n.Field("array"), n.Field("index")
+	if !t.variable(array) {
+		refuse("array access", "on %s", array.K)
+	}
+	a := t.expr(array)
+	if a.t.Kind != Array {
+		refuse("array access", "on %s", a.t)
+	}
+	i := t.expr(index)
+	if !i.t.Integral() || i.t.Name == "long" {
+		refuse("array index", "of %s", i.t)
+	}
+	t.use(B31)
+	t.adapted["R26"] = true
+	t.env.Import(helperArrays, "checkIndex")
+	t.attrs.Nothrow, t.attrs.NoGC = false, false
+	t.stmt.effects = true
+	return expr{text: a.text + "[checkIndex(" + i.text + ", " + a.text + ".length)]", t: *a.t.Elem, atom: true}
+}
+
+// zeroInit reports whether D's default value of an element type is Java's (float, double and char differ).
+func zeroInit(t JType) bool {
+	return t.Kind != Prim || (t.Name != "float" && t.Name != "double" && t.Name != "char")
+}
+
+// newArray is B31: `new T[n]` is `new T[](checkSize(n))` (NegativeArraySizeException for a negative size) for an
+// element type whose D default is Java's; `new T[] {...}` is a D array literal of converted elements.
+func (t *translator) newArray(n *Node) expr {
+	if len(firstKindAll(n, "annotation")) > 0 {
+		refuse("annotated array type", "")
+	}
+	elem, err := t.env.Type(n.Field("type").Text())
+	must(err)
+	dims := n.Fields("dimensions")
+	if value := n.Field("value"); value != nil {
+		if len(dims) != 1 || dims[0].K != "dimensions" || strings.Count(dims[0].Text(), "[") != 1 {
+			refuse("array creation", "%s", n.Text())
+		}
+		return t.arrayLiteral(value, elem)
+	}
+	if len(dims) != 1 || dims[0].K != "dimensions_expr" {
+		refuse("multidimensional array creation", "%s", n.Text())
+	}
+	if !zeroInit(elem) {
+		refuse("array creation", "of %s (D's default element differs from Java's)", elem)
+	}
+	size := t.expr(dims[0].Kids()[0])
+	if !size.t.Integral() || size.t.Name == "long" {
+		refuse("array size", "of %s", size.t)
+	}
+	d, err := t.env.D(elem)
+	must(err)
+	t.use(B31)
+	t.env.Import(helperArrays, "checkSize")
+	t.attrs.Nothrow, t.attrs.NoGC = false, false
+	t.stmt.effects = true
+	return expr{text: "new " + d + "[](checkSize(" + size.text + "))", t: JType{Kind: Array, Elem: &elem}, atom: true}
+}
+
+// arrayLiteral is an array initializer's elements as a D array literal (an empty one is null: R26).
+func (t *translator) arrayLiteral(value *Node, elem JType) expr {
+	if elem.Kind == Array {
+		refuse("nested array initializer", "")
+	}
+	t.use(B31)
+	var parts []string
+	for _, e := range value.Kids() {
+		parts = append(parts, t.convert(e, elem, "assignment"))
+	}
+	t.attrs.NoGC = false
+	if len(parts) == 0 {
+		t.adapted["R26"] = true
+		return expr{text: "null", t: JType{Kind: Array, Elem: &elem}, atom: true}
+	}
+	return expr{text: "[" + strings.Join(parts, ", ") + "]", t: JType{Kind: Array, Elem: &elem}, atom: true}
+}
+
+func firstKindAll(n *Node, kind string) []*Node {
+	var out []*Node
+	for _, c := range n.C {
+		if c.K == kind {
+			out = append(out, c)
+		}
+	}
+	return out
 }
