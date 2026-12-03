@@ -1,29 +1,5 @@
 {
   "classes": {
-    "java/util/concurrent/CompletableFuture/Basic.java": {
-      "phase": "2",
-      "status": "deferred"
-    },
-    "java/util/concurrent/CompletableFuture/CompletableFutureOrTimeoutExceptionallyTest.java": {
-      "phase": "2",
-      "status": "deferred"
-    },
-    "java/util/concurrent/CompletableFuture/LostInterrupt.java": {
-      "phase": "2",
-      "status": "deferred"
-    },
-    "java/util/concurrent/CompletableFuture/SwallowedInterruptedException.java": {
-      "phase": "2",
-      "status": "deferred"
-    },
-    "java/util/concurrent/CompletableFuture/ThenComposeAsyncTest.java": {
-      "phase": "2",
-      "status": "deferred"
-    },
-    "java/util/concurrent/CompletableFuture/ThenComposeExceptionTest.java": {
-      "phase": "2",
-      "status": "deferred"
-    },
     "java/util/concurrent/ExecutorCompletionService/ExecutorCompletionServiceLoops.java": {
       "phase": "2",
       "status": "deferred"

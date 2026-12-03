@@ -1,0 +1,52 @@
+{
+  "classes": {
+    "java/util/concurrent/CompletableFuture/Basic.java": {
+      "covered_by": [
+        "framework/java-concurrent-completable/tests/completablefuture_test.d"
+      ],
+      "reason": "plain-gpl: GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); completion, dependents, exceptional and cancelled results, combinators, allOf/anyOf and the async variants are covered by the original tests.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/CompletableFuture/CompletableFutureOrTimeoutExceptionallyTest.java": {
+      "covered_by": [
+        "framework/java-concurrent-completable/tests/completablefuture_test.d"
+      ],
+      "reason": "plain-gpl: GPL-2.0 test without the Classpath exception is not copied; orTimeout, completeOnTimeout and exceptional recovery are covered by the original tests.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/CompletableFuture/LostInterrupt.java": {
+      "covered_by": [
+        "framework/java-concurrent-completable/tests/completablefuture_test.d"
+      ],
+      "reason": "plain-gpl: GPL-2.0 test without the Classpath exception is not copied; an interrupted join keeping the interrupt status is covered by the original tests.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/CompletableFuture/SwallowedInterruptedException.java": {
+      "covered_by": [
+        "framework/java-concurrent-completable/tests/completablefuture_test.d"
+      ],
+      "reason": "plain-gpl: GPL-2.0 test without the Classpath exception is not copied; get throwing InterruptedException and clearing the status is covered by the original tests.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/CompletableFuture/ThenComposeAsyncTest.java": {
+      "covered_by": [
+        "framework/java-concurrent-completable/tests/completablefuture_test.d"
+      ],
+      "reason": "plain-gpl: GPL-2.0 test without the Classpath exception is not copied; thenComposeAsync is covered by the original tests.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/CompletableFuture/ThenComposeExceptionTest.java": {
+      "covered_by": [
+        "framework/java-concurrent-completable/tests/completablefuture_test.d"
+      ],
+      "reason": "plain-gpl: GPL-2.0 test without the Classpath exception is not copied; thenCompose relaying a failed or null stage is covered by the original tests.",
+      "status": "excluded"
+    }
+  },
+  "module": "java-concurrent-completable",
+  "schema": "flint.upstream-tests/1",
+  "test_packages": [
+    ":java-concurrent-completable"
+  ],
+  "upstream": "openjdk@21.0.13"
+}
