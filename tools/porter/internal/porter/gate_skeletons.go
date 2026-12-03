@@ -80,6 +80,17 @@ func (g *Gate) CompareSkeletons(jobs []GateJob, scratch string) *SkeletonCompare
 		derived := map[string]*Derived{}
 		var live []*SkeletonItem
 		for _, item := range byPackage[pkgs[i]] {
+			item.Item.Scope.Unreachable = func(m string) string {
+				for _, p := range index[m] {
+					if has(roots[i], p.Root) {
+						return ""
+					}
+				}
+				if len(index[m]) == 0 {
+					return ""
+				}
+				return g.Repo.PackageOf(index[m][0].Path)
+			}
 			d, err := Derive(item.Item, g.U, facts[i][item.Type], nil, false)
 			if err != nil {
 				if AsUnsupported(err) == nil {

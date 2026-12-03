@@ -355,3 +355,58 @@ func TestStrippedJavaObjectNeedsEqualsAndHashCode(t *testing.T) {
 	// Without --strip-pending both are declared, as before.
 	contains(t, f.derive(t, "Counter", Facts{}, nil, false).Text, "mixin JavaObject;")
 }
+
+// A member whose signature names a type the owning DUB package cannot reach stays pending, and the type still
+// derives; nothing it would import from that package is recorded (Spring's Cache#retrieve and CompletableFuture).
+func TestUnreachableSignatureTypeLeavesTheMemberPending(t *testing.T) {
+	u, items := newGenericFixture(t)
+	item := items["Box"]
+	asked := map[string]bool{}
+	item.Scope.Unreachable = func(module string) string {
+		asked[module] = true
+		if module == "flint.java.util.concurrent.future" {
+			return "java-concurrent-exec"
+		}
+		return ""
+	}
+	d, err := Derive(item, u, Facts{}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.Pending["java.util.Box#pending()"]; got != "type in an unreachable package: java-concurrent-exec" {
+		t.Errorf("pending(): %q", got)
+	}
+	if strings.Contains(d.Text, "pending();") {
+		t.Error("the unreachable member is declared")
+	}
+	if _, ok := d.Imports.M["Future"]; ok {
+		t.Errorf("Future is imported: %v", d.Imports.M)
+	}
+	contains(t, d.Text, "    abstract E first();")
+	contains(t, d.Text, "    abstract Holder!Marker anyHolder();")
+	if !asked["flint.java.util.concurrent.future"] {
+		t.Errorf("the guard was not consulted: %v", asked)
+	}
+	// Only that member moved: a reachable or unknown module changes nothing, and the type itself is exempt.
+	item.Scope.Unreachable = nil
+	base, err := Derive(item, u, Facts{}, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(d.Pending) != len(base.Pending)+1 || base.Pending["java.util.Box#pending()"] != "" {
+		t.Errorf("guarded %v, unguarded %v", d.Pending, base.Pending)
+	}
+	item.Scope.Unreachable = func(string) string { return "" }
+	d, err = Derive(item, u, Facts{}, nil, false)
+	if err != nil || !reflect.DeepEqual(d.Pending, base.Pending) || d.Text != base.Text {
+		t.Fatal(err, d.Pending)
+	}
+	contains(t, d.Text, "    abstract Future!Object pending();")
+	item.Scope.Unreachable = func(string) string { return "everything" }
+	if err := reachGuard(item.Scope, item.Scope.Self, "flint.java.util.box.Box"); err != nil {
+		t.Error(err)
+	}
+	if err := reachGuard(&Scope{}, "java.util.X", "flint.x.X"); err != nil {
+		t.Error(err)
+	}
+}

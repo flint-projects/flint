@@ -1124,6 +1124,14 @@ func (p *Porter) Emit(typeIDs []string, scratch string, filled map[string][]stri
 			}
 		}
 		reachable[i] = reach
+		for _, item := range byPackage[pkg] {
+			item.Scope.Unreachable = func(m string) string {
+				if reach[m] || len(index[m]) == 0 {
+					return ""
+				}
+				return p.Repo.PackageOf(index[m][0].Path)
+			}
+		}
 	}
 	all := make([]*Item, len(order))
 	for i, t := range order {

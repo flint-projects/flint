@@ -170,6 +170,24 @@ type Scope struct {
 	// Self is the scope's type id, and SelfRow the row a batch gives it (R27: a type may always name itself).
 	Self    string
 	SelfRow *Row
+	// Unreachable names the DUB package that declares a D module the scope's package cannot reach (neither a
+	// direct nor a transitive dependency), or "" when it can or the module is unknown. Nil checks nothing.
+	Unreachable func(module string) string
+}
+
+// reachGuard refuses a signature type whose D module the owning package cannot reach, so the member naming it stays
+// pending ("type in an unreachable package: <pkg>") instead of the whole type diverging. The type itself is exempt.
+func reachGuard(scope *Scope, full, symbol string) error {
+	if scope == nil || scope.Unreachable == nil || full == scope.Self {
+		return nil
+	}
+	if leafResolver != nil {
+		symbol = leafResolver.Resolve(symbol)
+	}
+	if pkg := scope.Unreachable(headPart(symbol)); pkg != "" {
+		return Unsupportedf("type in an unreachable package: %s", pkg)
+	}
+	return nil
 }
 
 // ChainLink is one (type id, declaration) from the top-level type to the scope's type.
@@ -429,6 +447,9 @@ func DType(java string, nullable bool, scope *Scope, rules Rules, element, throw
 		return "", err
 	}
 	target, name, imported := NestedRef(scope.U, full, row)
+	if err := reachGuard(scope, full, imported); err != nil {
+		return "", err
+	}
 	scope.Used.Set(name, imported)
 	if nullable && !element && structured[plan.kind()] {
 		rules["R5"] = true
