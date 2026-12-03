@@ -1,0 +1,16 @@
+{
+  "source": "closure/generated/flint.java.io.filewriter.d",
+  "leaves": [
+    "flint.java.io.closeable",
+    "flint.java.io.flushable",
+    "flint.java.io.internal.text",
+    "flint.java.io.ioexception",
+    "flint.java.io.outputstreamwriter",
+    "flint.java.io.writer",
+    "flint.java.lang",
+    "flint.java.lang.autocloseable",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.runtimeexception"
+  ],
+  "data": []
+}

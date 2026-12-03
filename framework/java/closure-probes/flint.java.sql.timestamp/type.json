@@ -1,0 +1,12 @@
+{
+  "source": "closure/generated/flint.java.sql.timestamp.d",
+  "leaves": [
+    "flint.java.internal.nullcheck",
+    "flint.java.lang",
+    "flint.java.lang.comparable",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.util.date"
+  ],
+  "data": []
+}

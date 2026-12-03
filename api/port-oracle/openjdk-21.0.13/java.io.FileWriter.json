@@ -1,0 +1,63 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.io.FileWriter",
+"bodies":{
+"java.io.FileWriter#<init>(File)":{"source":"6462983d02b4566397a91177b0ed64f9a9989994540819ecd02f350534c52d9b","cases":[
+{"args":["null"],"throws":"java.lang.NullPointerException"}
+]},
+"java.io.FileWriter#<init>(File,boolean)":{"source":"92c9229a3339d07a98104c71d7f0bc0ccd85b9bf59084e446d8b9b3a6303ad04","cases":[
+{"args":["null","true"],"throws":"java.lang.NullPointerException"},
+{"args":["null","false"],"throws":"java.lang.NullPointerException"}
+]},
+"java.io.FileWriter#<init>(FileDescriptor)":{"source":"0b260dcccaacd40bf3a04d37f4dab70772b8c12d56ec5b66ff94237452f87577","cases":[
+{"args":["null"],"throws":"java.lang.NullPointerException"}
+]},
+"java.io.FileWriter#<init>(String)":{"source":"dfa1765034da6b5c0bc4d2fa96e5719fa708f5fafd4db9d5a7dab69d54070f37","cases":[
+{"args":["s:"],"throws":"java.io.FileNotFoundException"},
+{"args":["s:61"]},
+{"args":["s:61 62 63"]},
+{"args":["s:41 42 43"]},
+{"args":["s:61 2d 62"]},
+{"args":["s:72 77 78"]},
+{"args":["s:72 77 2d 72 2d 2d 72 2d 2d"]},
+{"args":["s:30"]},
+{"args":["s:31 32 33"]},
+{"args":["s:2d 31"]},
+{"args":["s:20"]},
+{"args":["s:e9 74 e9"]},
+{"args":["s:d83d de00"]},
+{"args":["s:d800"]}
+]},
+"java.io.FileWriter#<init>(String,boolean)":{"source":"042977645c273e3bfba5ca20a40fae2dd452357c1907fab27daad29fa2fd0cc5","cases":[
+{"args":["s:","true"],"throws":"java.io.FileNotFoundException"},
+{"args":["s:","false"],"throws":"java.io.FileNotFoundException"},
+{"args":["s:61","true"]},
+{"args":["s:61","false"]},
+{"args":["s:61 62 63","true"]},
+{"args":["s:61 62 63","false"]},
+{"args":["s:41 42 43","true"]},
+{"args":["s:41 42 43","false"]},
+{"args":["s:61 2d 62","true"]},
+{"args":["s:61 2d 62","false"]},
+{"args":["s:72 77 78","true"]},
+{"args":["s:72 77 78","false"]},
+{"args":["s:72 77 2d 72 2d 2d 72 2d 2d","true"]},
+{"args":["s:72 77 2d 72 2d 2d 72 2d 2d","false"]},
+{"args":["s:30","true"]},
+{"args":["s:30","false"]},
+{"args":["s:31 32 33","true"]},
+{"args":["s:31 32 33","false"]},
+{"args":["s:2d 31","true"]},
+{"args":["s:2d 31","false"]},
+{"args":["s:20","true"]},
+{"args":["s:20","false"]},
+{"args":["s:e9 74 e9","true"]},
+{"args":["s:e9 74 e9","false"]},
+{"args":["s:d83d de00","true"]},
+{"args":["s:d83d de00","false"]},
+{"args":["s:d800","true"]},
+{"args":["s:d800","false"]}
+]}
+}
+}
