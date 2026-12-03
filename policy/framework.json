@@ -746,6 +746,51 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-concurrent-completable": {
+   "directory": "framework/java-concurrent-completable",
+   "module": "flint.java.util.concurrent.completablefuture",
+   "java_types": [
+    "java.util.concurrent.CompletableFuture",
+    "java.util.concurrent.CompletionStage"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "dependencies": [
+    "arena",
+    "conc",
+    "java",
+    "java-concurrent",
+    "java-concurrent-exec",
+    "java-concurrent-forkjoin",
+    "java-concurrent-sync"
+   ],
+   "bench": {
+    "fixture": "framework/java-concurrent-completable/bench",
+    "baseline": "framework/java-concurrent-completable/bench/baseline",
+    "edit_source": "framework/java-concurrent-completable/source/flint/java/util/concurrent/completablefuture.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 1000000,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 100000
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ],
+   "also": [
+    "flint.java.util.concurrent.completionstage",
+    "flint.java.util.concurrent.internal.delayscheduler"
+   ]
+  },
   "java-concurrent-forkjoin": {
    "directory": "framework/java-concurrent-forkjoin",
    "module": "flint.java.util.concurrent.forkjoinpool",

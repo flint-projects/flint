@@ -5403,12 +5403,6 @@
       "java/util/EnumSet/SmallEnumIteratorRemoveResilience.java"
     ],
     "java-concurrent": [
-      "java/util/concurrent/CompletableFuture/Basic.java",
-      "java/util/concurrent/CompletableFuture/CompletableFutureOrTimeoutExceptionallyTest.java",
-      "java/util/concurrent/CompletableFuture/LostInterrupt.java",
-      "java/util/concurrent/CompletableFuture/SwallowedInterruptedException.java",
-      "java/util/concurrent/CompletableFuture/ThenComposeAsyncTest.java",
-      "java/util/concurrent/CompletableFuture/ThenComposeExceptionTest.java",
       "java/util/concurrent/ExecutorCompletionService/ExecutorCompletionServiceLoops.java",
       "java/util/concurrent/Executors/AutoShutdown.java",
       "java/util/concurrent/Executors/PrivilegedCallables.java",

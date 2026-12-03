@@ -355,6 +355,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-concurrent-completable": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-concurrent-copyonwrite": {
       "repo": "framework",
       "version": "monorepo"
