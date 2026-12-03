@@ -1,0 +1,7 @@
+{
+  "source": "closure/completion_stage.d",
+  "leaves": [
+    "flint.java.util.concurrent.completionstage"
+  ],
+  "data": []
+}
