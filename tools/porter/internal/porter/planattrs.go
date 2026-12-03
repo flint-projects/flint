@@ -46,3 +46,12 @@ func withCtorAttributes(text string, attrs []string) string {
 	}
 	return text
 }
+
+// codeIdentifiers is the set of identifiers in D text outside comments.
+func codeIdentifiers(text string) map[string]bool {
+	out := map[string]bool{}
+	for _, t := range Scan(text) {
+		out[t.Text] = true
+	}
+	return out
+}

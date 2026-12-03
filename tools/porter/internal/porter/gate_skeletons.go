@@ -487,7 +487,7 @@ func (g *Gate) compareSkeletonPackage(pkg string, group []*SkeletonItem, derived
 				}
 				detail := FirstDifference(strings.Join(before[member], "\n"), strings.Join(after[member], "\n"))
 				elements.Diverge(element, kind, compiler+": "+detail)
-				if kind == "attributes" && ci == 0 {
+				if (kind == "attributes" || sameStrings(withoutConst(before[member]), withoutConst(after[member]))) && ci == 0 {
 					// The hand's attributes, when every overload of the member agrees: the port plan's "methods"
 					// entry that reproduces them (porter-plan.md).
 					seen := map[string]bool{}
@@ -668,4 +668,16 @@ func ListedRegenerations(baseline *py.Dict, failed []RegenFailure) ([]string, ma
 		}
 	}
 	return out, hit
+}
+
+// withoutConst is WithoutAttributes, also ignoring `const` and `inout`: an element that differs only in those is
+// reproduced by its port plan "methods" entry too.
+func withoutConst(lines []string) []string {
+	out := WithoutAttributes(lines)
+	for i, line := range out {
+		line = strings.ReplaceAll(line+" ", " const ", " ")
+		line = strings.ReplaceAll(line, " inout ", " ")
+		out[i] = strings.TrimSuffix(line, " ")
+	}
+	return out
 }
