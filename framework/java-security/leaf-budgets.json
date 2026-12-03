@@ -5,17 +5,17 @@
     "control": "framework/java-security/closure/generalsecurityexception.d"
   },
   "flint.java.security.generalsecurityexception": {
-    "incremental_linked_bytes": 13993,
+    "incremental_linked_bytes": 14233,
     "template_instances": 482,
     "control": "framework/java-security/closure/controls/generalsecurityexception.d"
   },
   "flint.java.security.messagedigest": {
-    "incremental_linked_bytes": 50588,
+    "incremental_linked_bytes": 50812,
     "template_instances": 550,
     "control": "framework/java-security/closure/controls/messagedigest.d"
   },
   "flint.java.security.messagedigestspi": {
-    "incremental_linked_bytes": 17409,
+    "incremental_linked_bytes": 17649,
     "template_instances": 508,
     "control": "framework/java-security/closure/controls/messagedigestspi.d"
   },
@@ -25,12 +25,12 @@
     "control": "framework/java-security/closure/generalsecurityexception.d"
   },
   "flint.java.security.providerexception": {
-    "incremental_linked_bytes": 6493,
+    "incremental_linked_bytes": 6733,
     "template_instances": 482,
     "control": "framework/java-security/closure/controls/providerexception.d"
   },
   "flint.java.security.securerandom": {
-    "incremental_linked_bytes": 47976,
+    "incremental_linked_bytes": 48200,
     "template_instances": 305,
     "control": "framework/java-security/closure/controls/securerandom.d"
   },
@@ -177,8 +177,8 @@
   },
   "flint.java.security.cert.ldapcertstoreparameters": {
     "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.ldapcertstoreparameters.d",
-    "incremental_linked_bytes": 10984,
-    "template_instances": 3
+    "incremental_linked_bytes": 12537,
+    "template_instances": 61
   },
   "flint.java.security.cert.pkixcertpathchecker": {
     "control": "framework/java-security/closure/generated/controls/flint.java.security.cert.pkixcertpathchecker.d",
@@ -468,7 +468,7 @@
   },
   "flint.java.security.spec.ellipticcurve": {
     "incremental_linked_bytes": 11393,
-    "template_instances": 64
+    "template_instances": 71
   },
   "flint.java.security.spec.encodedkeyspec": {
     "control": "framework/java-security/closure/generated/controls/flint.java.security.spec.encodedkeyspec.d",
@@ -569,8 +569,8 @@
   },
   "flint.java.security.unresolvedpermission": {
     "control": "framework/java-security/closure/generated/controls/flint.java.security.unresolvedpermission.d",
-    "incremental_linked_bytes": 1475,
-    "template_instances": 79
+    "incremental_linked_bytes": 2652,
+    "template_instances": 82
   },
   "flint.java.security.key": {
     "incremental_linked_bytes": 370,
