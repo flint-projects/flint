@@ -1,5 +1,90 @@
 {
-  "classes": {},
+  "classes": {
+    "java/util/concurrent/Executors/AutoShutdown.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); it checks that an unreachable newSingleThreadExecutor is shut down by a Cleaner, which this port does not register (see AutoShutdownDelegatedExecutorService); the owner shuts the executor down.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/Executors/PrivilegedCallables.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); it exercises SecurityManager access-control contexts, which Flint does not have; privilegedCallable returns the callable after its null check.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/Executors/Throws.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); null-argument and rejection behaviour of the factories is covered by tests/thread_pool_executor_test.d and tests/scheduled_thread_pool_executor_test.d and by the Temurin oracle replays of the factory bodies.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/Executors/UnreferencedExecutor.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); it checks that unreferenced executors shut down through Cleaners and the GC, which this port does not do.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ScheduledThreadPoolExecutor/BasicCancelTest.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); cancellation of delayed and periodic tasks and removeOnCancel are covered by tests/scheduled_thread_pool_executor_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ScheduledThreadPoolExecutor/DecorateTask.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); decorateTask is a protected generic virtual hook, excluded under R27.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ScheduledThreadPoolExecutor/DelayOverflow.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); deadlines saturate at long.max in the scheduling templates and in reschedule; no original test covers delays near long.max yet.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ScheduledThreadPoolExecutor/GCRetention.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); it measures GC reachability of cancelled tasks through weak references, which the D collector does not make observable the same way.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ScheduledThreadPoolExecutor/ZeroCorePoolSize.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); a zero-core pool starts one thread for queued work through ensurePrestart, as in Java; not separately tested yet.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ScheduledThreadPoolExecutor/ZeroCoreThreads.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); zero-core behaviour follows Java's ensurePrestart path; not separately tested yet.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/ConfigChanges.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); core/maximum size, keep-alive and core time-out changes and their argument checks are covered by tests/thread_pool_executor_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/CoreThreadTimeOut.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); core thread time-out is covered by tests/thread_pool_executor_test.d (idle threads time out).",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/Custom.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); subclass hooks (beforeExecute, afterExecute, terminated) are covered by tests/thread_pool_executor_test.d; custom newTaskFor is R27-excluded.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/FlakyThreadFactory.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); a ThreadFactory that throws or returns null makes addWorker fail and release its slot, as in Java; not separately tested yet.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/ModifyCorePoolSize.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); setCorePoolSize is covered by tests/thread_pool_executor_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/ScheduledTickleService.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); periodic scheduling across shutdown is covered by tests/scheduled_thread_pool_executor_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/SelfInterrupt.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); interrupt handling of workers (idle interrupts cleared before a task, shutdownNow interrupts) is covered by tests/thread_pool_executor_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/ShutdownNowExecuteRace.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); shutdownNow and execute are serialized by mainLock; shutdownNow is covered by tests/thread_pool_executor_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/ThreadRestarts.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); a worker that dies from a throwing task is replaced; covered by tests/thread_pool_executor_test.d (hooks test).",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/ThrowingTasks.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); throwing tasks reach afterExecute and the worker is replaced; covered by tests/thread_pool_executor_test.d.",
+      "status": "excluded"
+    },
+    "java/util/concurrent/ThreadPoolExecutor/TimeOutShrink.java": {
+      "reason": "GPL-2.0 test without the Classpath exception is not copied (jdk-port.md); a pool above its core size shrinks back after the keep-alive time; covered by tests/thread_pool_executor_test.d.",
+      "status": "excluded"
+    }
+  },
   "module": "java-concurrent-pool",
   "schema": "flint.upstream-tests/1",
   "test_packages": [

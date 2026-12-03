@@ -109,8 +109,8 @@ private ThreadPoolExecutor fixedPool(int threads, BlockingQueue!Runnable queue =
 {
     import flint.java.util.concurrent.internal.poolqueues : LinkedTaskQueue;
 
-    return new ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS,
-            queue is null ? new LinkedTaskQueue() : queue);
+    return new ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS, queue is null
+            ? new LinkedTaskQueue() : queue);
 }
 
 @("ThreadPoolExecutor: runs every task on its threads and terminates after shutdown")
@@ -146,10 +146,18 @@ unittest
     assert(pool.awaitTermination(1, TimeUnit.SECONDS));
     pool.close();
 
-    assert(throws!IllegalArgumentException(() { new ThreadPoolExecutor(-1, 1, 0, TimeUnit.SECONDS, newQueue()); }));
-    assert(throws!IllegalArgumentException(() { new ThreadPoolExecutor(2, 1, 0, TimeUnit.SECONDS, newQueue()); }));
-    assert(throws!IllegalArgumentException(() { new ThreadPoolExecutor(0, 0, 0, TimeUnit.SECONDS, newQueue()); }));
-    assert(throws!IllegalArgumentException(() { new ThreadPoolExecutor(1, 1, -1, TimeUnit.SECONDS, newQueue()); }));
+    assert(throws!IllegalArgumentException(() {
+            new ThreadPoolExecutor(-1, 1, 0, TimeUnit.SECONDS, newQueue());
+        }));
+    assert(throws!IllegalArgumentException(() {
+            new ThreadPoolExecutor(2, 1, 0, TimeUnit.SECONDS, newQueue());
+        }));
+    assert(throws!IllegalArgumentException(() {
+            new ThreadPoolExecutor(0, 0, 0, TimeUnit.SECONDS, newQueue());
+        }));
+    assert(throws!IllegalArgumentException(() {
+            new ThreadPoolExecutor(1, 1, -1, TimeUnit.SECONDS, newQueue());
+        }));
     assert(throws!NullPointerException(() { new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, null); }));
     assert(throws!NullPointerException(() {
             new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, newQueue(), cast(ThreadFactory) null);
@@ -193,6 +201,7 @@ unittest
     {
         return new Task(() { gate.pass(); atomicOp!"+="(ran, 1); });
     }
+
     pool.execute(blocking()); // core thread
     pool.execute(blocking()); // queued
     pool.execute(blocking()); // second thread, above the core size

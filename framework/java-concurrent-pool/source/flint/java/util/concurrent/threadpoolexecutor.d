@@ -68,14 +68,14 @@ class ThreadPoolExecutor : AbstractExecutorService
 
     /// Java's generic `submit` forms: `ExecutorService`'s member templates, which a class member named `submit`
     /// would otherwise hide.
-    final Future!T submit(T)(Callable!T task)
+    Future!T submit(T)(Callable!T task)
     {
         ExecutorService self = this;
         return self.submit(task);
     }
 
     /// ditto
-    final Future!T submit(T)(Runnable task, T result)
+    Future!T submit(T)(Runnable task, T result)
     {
         ExecutorService self = this;
         return self.submit(task, result);
@@ -88,23 +88,23 @@ class ThreadPoolExecutor : AbstractExecutorService
     }
 
     /// A pool with `threadFactory` and `AbortPolicy`.
-    this(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, BlockingQueue!Runnable workQueue,
-            ThreadFactory threadFactory)
+    this(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit,
+            BlockingQueue!Runnable workQueue, ThreadFactory threadFactory)
     {
         this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, new AbortPolicy());
     }
 
     /// A pool with the default thread factory and `handler`.
-    this(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, BlockingQueue!Runnable workQueue,
-            RejectedExecutionHandler handler)
+    this(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit,
+            BlockingQueue!Runnable workQueue, RejectedExecutionHandler handler)
     {
         this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, defaultFactory(), handler);
     }
 
     /// A pool. `IllegalArgumentException` when `corePoolSize < 0`, `keepAliveTime < 0`, `maximumPoolSize <= 0` or
     /// `maximumPoolSize < corePoolSize`; `NullPointerException` when the queue, the factory or the handler is null.
-    this(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, BlockingQueue!Runnable workQueue,
-            ThreadFactory threadFactory, RejectedExecutionHandler handler)
+    this(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit,
+            BlockingQueue!Runnable workQueue, ThreadFactory threadFactory, RejectedExecutionHandler handler)
     {
         if (corePoolSize < 0 || maximumPoolSize <= 0 || maximumPoolSize < corePoolSize || keepAliveTime < 0)
             throw new IllegalArgumentException;
@@ -538,8 +538,8 @@ class ThreadPoolExecutor : AbstractExecutorService
 
         override void rejectedExecution(Runnable r, ThreadPoolExecutor e)
         {
-            throw new RejectedExecutionException("Task " ~ typeid(cast(Object) r).name ~ " rejected from " ~
-                    typeid(e).name);
+            throw new RejectedExecutionException("Task " ~ typeid(cast(Object) r).name ~ " rejected from " ~ typeid(e)
+                    .name);
         }
     }
 

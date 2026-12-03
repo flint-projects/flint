@@ -90,7 +90,8 @@ class Executors
         import flint.java.util.concurrent.threadpoolexecutor : ThreadPoolExecutor;
         import flint.java.util.concurrent : TimeUnit;
 
-        return new ThreadPoolExecutor(nThreads, nThreads, 0L, TimeUnit.MILLISECONDS, new LinkedTaskQueue(), threadFactory);
+        return new ThreadPoolExecutor(nThreads, nThreads, 0L, TimeUnit.MILLISECONDS,
+                new LinkedTaskQueue(), threadFactory);
         // port:end-body
     }
 
@@ -117,8 +118,8 @@ class Executors
         import flint.java.util.concurrent.threadpoolexecutor : ThreadPoolExecutor;
         import flint.java.util.concurrent : TimeUnit;
 
-        return new AutoShutdownDelegatedExecutorService(new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
-                new LinkedTaskQueue(), threadFactory));
+        return new AutoShutdownDelegatedExecutorService(new ThreadPoolExecutor(1, 1, 0L,
+                TimeUnit.MILLISECONDS, new LinkedTaskQueue(), threadFactory));
         // port:end-body
     }
 

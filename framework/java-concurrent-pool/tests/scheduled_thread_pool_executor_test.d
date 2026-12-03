@@ -37,9 +37,12 @@ unittest
     auto pool = new ScheduledThreadPoolExecutor(1, factory);
     shared int order;
     shared int first, second, third;
-    auto late = pool.schedule(new Task(() { atomicStore(third, atomicOp!"+="(order, 1)); }), 60, TimeUnit.MILLISECONDS);
-    auto early = pool.schedule(new Value!int(() { atomicStore(first, atomicOp!"+="(order, 1)); return 7; }), 10,
+    auto late = pool.schedule(new Task(() { atomicStore(third, atomicOp!"+="(order, 1)); }), 60,
             TimeUnit.MILLISECONDS);
+    auto early = pool.schedule(new Value!int(() {
+            atomicStore(first, atomicOp!"+="(order, 1));
+            return 7;
+        }), 10, TimeUnit.MILLISECONDS);
     pool.schedule(new Task(() { atomicStore(second, atomicOp!"+="(order, 1)); }), 30, TimeUnit.MILLISECONDS);
     assert(pool.getQueue().size() == 3);
     assert(early.get() == 7);
@@ -72,7 +75,9 @@ unittest
     assert(throws!IllegalArgumentException(() {
             pool.scheduleAtFixedRate(new Task(() {}), 0, 0, TimeUnit.MILLISECONDS);
         }));
-    assert(throws!NullPointerException(() { pool.schedule(cast(Runnable) null, 0, TimeUnit.MILLISECONDS); }));
+    assert(throws!NullPointerException(() {
+            pool.schedule(cast(Runnable) null, 0, TimeUnit.MILLISECONDS);
+        }));
     pool.shutdown();
     assert(pool.awaitTermination(5, TimeUnit.SECONDS));
 }
@@ -87,10 +92,12 @@ unittest
     shared bool delayedRan;
     shared int periodic;
     auto delayed = pool.schedule(new Task(() { atomicStore(delayedRan, true); }), 20, TimeUnit.MILLISECONDS);
-    auto repeating = pool.scheduleAtFixedRate(new Task(() { atomicOp!"+="(periodic, 1); }), 1000, 1000,
-            TimeUnit.MILLISECONDS);
+    auto repeating = pool.scheduleAtFixedRate(new Task(() { atomicOp!"+="(periodic, 1); }), 1000,
+            1000, TimeUnit.MILLISECONDS);
     pool.shutdown();
-    assert(throws!RejectedExecutionException(() { pool.schedule(new Task(() {}), 0, TimeUnit.MILLISECONDS); }));
+    assert(throws!RejectedExecutionException(() {
+            pool.schedule(new Task(() {}), 0, TimeUnit.MILLISECONDS);
+        }));
     assert(repeating.isCancelled());
     assert(pool.awaitTermination(5, TimeUnit.SECONDS));
     assert(atomicLoad(delayedRan) && delayed.isDone() && atomicLoad(periodic) == 0);
@@ -132,7 +139,9 @@ unittest
     assert(pool.awaitTermination(5, TimeUnit.SECONDS));
 
     assert(throws!IllegalArgumentException(() { new ScheduledThreadPoolExecutor(-1); }));
-    assert(throws!NullPointerException(() { new ScheduledThreadPoolExecutor(1, cast(ThreadFactory) null); }));
+    assert(throws!NullPointerException(() {
+            new ScheduledThreadPoolExecutor(1, cast(ThreadFactory) null);
+        }));
     assert(throws!NullPointerException(() {
             new ScheduledThreadPoolExecutor(1, cast(RejectedExecutionHandler) null);
         }));

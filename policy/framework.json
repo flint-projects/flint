@@ -795,6 +795,8 @@
    "also": [
     "flint.java.util.concurrent.abstractexecutorservice",
     "flint.java.util.concurrent.executors",
+    "flint.java.util.concurrent.internal.delegatedexecutors",
+    "flint.java.util.concurrent.internal.poolqueues",
     "flint.java.util.concurrent.rejectedexecutionhandler",
     "flint.java.util.concurrent.scheduledthreadpoolexecutor",
     "flint.java.util.concurrent.threadfactory"
