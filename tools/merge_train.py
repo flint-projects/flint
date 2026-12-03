@@ -1306,6 +1306,7 @@ def serve(store, train, agent='merge-train', poll=15, once=False, log=print, bud
         guard.close()
         return
     guard.seek(0); guard.truncate(); guard.write(f'{os.getpid()}\n'); guard.flush()
+    release_stale_lease(store, agent, log)
     import threading
     budget_thread = None
     while True:
@@ -1342,6 +1343,18 @@ def serve(store, train, agent='merge-train', poll=15, once=False, log=print, bud
             guard.close()
             return
         time.sleep(poll)
+
+
+def release_stale_lease(store, agent, log):
+    """At start, a live apps-landing lease under the scheduler's own name belongs to a replaced scheduler: the
+    exclusive lock admits one scheduler at a time, so no train of this name is running. Left alone it blocks every
+    train until its TTL lapses (2026-12-03: 15:50Z to 16:08Z, until the coordinator released it by hand)."""
+    lease = store.leases().get(SLOT)
+    if lease and lease.get('agent') == agent and store.lease_live(lease):
+        store.release(SLOT, agent, f'stale lease of a replaced scheduler (since {lease.get("since")})')
+        log(f'{agent_utc()} released the stale {SLOT} lease of a replaced scheduler (since {lease.get("since")})')
+        return True
+    return False
 
 
 def budget_runs(store, train, agent, log):

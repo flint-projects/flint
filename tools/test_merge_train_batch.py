@@ -13,6 +13,7 @@ import merge_train as mt  # noqa: E402
 class Store:
     def __init__(self, root):
         self.root, self.events, self.claims, self.live, self.paused = Path(root), [], [], False, False
+        self.released = []
 
     def leases(self):
         return {mt.SLOT: {'agent': 'merge-train'}} if self.live else {}
@@ -27,7 +28,7 @@ class Store:
         self.claims.append(args)
 
     def release(self, *args):
-        pass
+        self.released.append(args)
 
     def event(self, kind, **fields):
         self.events.append((kind, fields))
@@ -101,6 +102,14 @@ class BatchedBudgetTests(unittest.TestCase):
         self.store.paused = True
         train, _ = self.run_batch('b' * 40, ['framework/java/source/x.d'], (True, ''), 4, slot=False)
         self.assertIsNone(train.verified)
+
+    def test_a_restarted_scheduler_releases_its_predecessors_lease(self):
+        self.assertFalse(mt.release_stale_lease(self.store, 'merge-train', lambda line: None))  # nothing held
+        self.store.live = True  # the replaced scheduler's lease, still within its TTL
+        self.assertFalse(mt.release_stale_lease(self.store, 'someone-else', lambda line: None))  # not ours: kept
+        self.assertEqual(self.store.released, [])
+        self.assertTrue(mt.release_stale_lease(self.store, 'merge-train', lambda line: None))
+        self.assertEqual(self.store.released[0][:2], (mt.SLOT, 'merge-train'))
 
     def test_trains_stack_up_to_eight_submissions(self):
         self.assertEqual(mt.MAX_TRAIN, 8)
