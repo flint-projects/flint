@@ -301,7 +301,9 @@ final class EngineCipherSpi : CipherSpi
         return cast(int) staged.length;
     }
 
-    protected override void engineUpdateAAD(byte[] src, int offset, int len)
+    /// `engineUpdateAAD`: CipherSpi's translated default is refused by the oracle-gated emit (a byte[] parameter),
+    /// so Cipher calls the engine directly.
+    void updateAad(byte[] src, int offset, int len)
     {
         if (entry.kind != Kind.aesGcm && entry.kind != Kind.chacha20Poly1305)
             throw new IllegalStateException("AAD is only supported by AEAD ciphers");
@@ -312,7 +314,8 @@ final class EngineCipherSpi : CipherSpi
             throw new ProviderException("OpenSSL AAD update failed");
     }
 
-    protected override byte[] engineWrap(Key key)
+    /// `engineWrap`, called directly by Cipher (see `updateAad`).
+    byte[] wrapKey(Key key)
     {
         auto encoded = key is null ? null : key.getEncoded();
         if (encoded is null || encoded.length == 0)
@@ -322,7 +325,8 @@ final class EngineCipherSpi : CipherSpi
         return engineDoFinal(encoded, 0, cast(int) encoded.length);
     }
 
-    protected override Key engineUnwrap(byte[] wrappedKey, string wrappedKeyAlgorithm, int wrappedKeyType)
+    /// `engineUnwrap`, called directly by Cipher (see `updateAad`).
+    Key unwrapKey(byte[] wrappedKey, string wrappedKeyAlgorithm, int wrappedKeyType)
     {
         import flint.javax.crypto.spec.secretkeyspec : SecretKeySpec;
 

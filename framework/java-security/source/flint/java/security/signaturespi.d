@@ -219,7 +219,9 @@ abstract class SignatureSpi
     Any clone()
     {
         // port:body java.security.SignatureSpi#clone()
-        assert(0, "port:body java.security.SignatureSpi#clone()");
+        // No engine SPI implements Cloneable (java.lang.Cloneable and CloneNotSupportedException aren't ported): cloning is
+        // refused, as Java refuses it for a non-Cloneable SPI.
+        throw new UnsupportedOperationException("clone() is not supported: the SignatureSpi is not Cloneable");
         // port:end-body
     }
 }

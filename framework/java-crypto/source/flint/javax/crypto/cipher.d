@@ -659,19 +659,33 @@ private abstract class SpiAccess : CipherSpi
         return spi.engineDoFinal(input, offset, length, output, outputOffset);
     }
 
+    // Wrapping and AAD have no CipherSpi method the engine can override (their translated defaults are refused by
+    // the oracle-gated emit): the engine's SPI implements them directly, and another SPI throws as CipherSpi's
+    // defaults do.
     static byte[] wrap(CipherSpi spi, Key key)
     {
-        return spi.engineWrap(key);
+        return engine(spi).wrapKey(key);
     }
 
     static Key unwrap(CipherSpi spi, byte[] wrappedKey, string algorithm, int type)
     {
-        return spi.engineUnwrap(wrappedKey, algorithm, type);
+        return engine(spi).unwrapKey(wrappedKey, algorithm, type);
     }
 
     static void updateAAD(CipherSpi spi, byte[] src, int offset, int len)
     {
-        spi.engineUpdateAAD(src, offset, len);
+        engine(spi).updateAad(src, offset, len);
+    }
+
+    private static auto engine(CipherSpi spi)
+    {
+        import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+        import flint.javax.crypto.internal.ciphers : EngineCipherSpi;
+
+        auto engine = cast(EngineCipherSpi) spi;
+        if (engine is null)
+            throw new UnsupportedOperationException("The underlying Cipher implementation does not support this method");
+        return engine;
     }
 }
 
@@ -774,8 +788,8 @@ unittest
         rsaGenerator.initialize(1024);
         auto pair = rsaGenerator.generateKeyPair();
         foreach (transformation; [
-                "RSA/ECB/PKCS1Padding", "RSA/ECB/OAEPWithSHA-256AndMGF1Padding", "RSA"
-            ])
+            "RSA/ECB/PKCS1Padding", "RSA/ECB/OAEPWithSHA-256AndMGF1Padding", "RSA"
+        ])
         {
             auto encrypt = Cipher.getInstance(transformation);
             encrypt.init(Cipher.ENCRYPT_MODE, pair.getPublic());
