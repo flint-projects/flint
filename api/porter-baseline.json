@@ -14,10 +14,8 @@
   "skeleton": 1142
  },
  "blocked": {
-  ":core/dmd": "W6 2026-12-02: core's tests fail on main without any splice: framework/core/tests/util_stream_utils_test.d:145 (nonClosingInputStream counts 4 bulk reads, not 3, after the stranded-backlog merge). Owner: framework-core.",
   ":framework-test/dmd": "W6 2026-12-02: framework-test's tests fail on main without any splice: exception_handler_exception_resolver_tests.d:680 (exception not handled) and exception_handler_method_resolver_tests.d:37 (no handler method resolved), after the stranded-backlog merge. Owner: framework-web.",
-  ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it).",
-  ":tx/dmd": "W6 2026-12-02: tx's tests fail on main without any splice: framework/tx/tests/rollback_rules.d:314 (rollback rules matched by the JDK exceptions' old module names after java.io/java.lang moved to leaf modules). Owner: tx."
+  ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
  },
  "divergences": {
   "org.springframework.context.annotation.PropertySource": {
