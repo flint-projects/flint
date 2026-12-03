@@ -1,0 +1,7 @@
+{
+  "data": [],
+  "leaves": [
+    "flint.java.lang.ref_.reference"
+  ],
+  "source": "closure/weak-reference-get.d"
+}

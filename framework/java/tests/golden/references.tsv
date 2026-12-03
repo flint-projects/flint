@@ -1,0 +1,51 @@
+w.get	o
+w.refersTo(o)	true
+w.refersTo(p)	false
+w.refersTo(null)	false
+w.isEnqueued	false
+w.enqueue no queue	false
+w.get after enqueue	null
+w.refersTo(null) after enqueue	true
+q.poll empty	null
+w2.enqueue	true
+w2.enqueue again	false
+w2.isEnqueued	true
+w2.get	null
+q.poll	w2
+w2.isEnqueued after poll	false
+q.poll again	null
+w2.enqueue after poll	false
+w3.clear	ok
+w3.get after clear	null
+w3.isEnqueued after clear	false
+w3.enqueue after clear	true
+q.poll w3	w3
+ph.get	null
+ph.refersTo(o)	true
+ph.refersTo(null)	false
+ph.enqueue	true
+ph.refersTo(o) after enqueue	false
+q.remove(10)	ph
+ph0.enqueue null queue	false
+ph0.isEnqueued	false
+s.get	p
+s.refersTo(p)	true
+s.isEnqueued	false
+s0.get	p
+s0.enqueue	false
+n.get	null
+n.refersTo(null)	true
+n.refersTo(o)	false
+n.enqueue	true
+q.poll n	n
+a1.enqueue	true
+a2.enqueue	true
+a3.enqueue	true
+q.poll 1	a3
+q.remove() 2	a2
+q.remove(5) 3	a1
+q.poll 4	null
+q.remove(-1)	!IllegalArgumentException: Negative timeout value
+q.remove(1) empty	null
+a1.isEnqueued	false
+reachabilityFence	ok
