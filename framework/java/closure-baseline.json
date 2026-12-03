@@ -1,7 +1,5 @@
 {
   "schema": "flint.jdk-closure-baseline/1",
   "source_commit": "b391003dd3d61bd3aacc48584171d5f7062c0f6d",
-  "violations": [
-    "import|java|flint.java.lang|std.conv"
-  ]
+  "violations": []
 }
