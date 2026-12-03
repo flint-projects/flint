@@ -36,7 +36,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPublicKeySpec sha256:1cf1165bb031f6b05aeae61dd39e42205fcdae7bc6748c5ba1bf5e1064310094
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.spec.EdECPublicKeySpec sha256:6899b9c6f89d89f6a5743f2e7cf19104eb71b857597190bcb8108f9a14db42a2
 /// A class representing elliptic curve public keys as defined in <a href="https://tools.ietf.org/html/rfc8032">RFC
 /// 8032: Edwards-Curve Digital Signature Algorithm (EdDSA)</a>, including the curve and other algorithm parameters. The
 /// public key is a point on the curve, which is represented using an `EdECPoint`.
@@ -82,6 +82,10 @@ unittest
 
     {
         auto thrown = collectException(new EdECPublicKeySpec(cast(NamedParameterSpec) null, cast(EdECPoint) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new EdECPublicKeySpec(new NamedParameterSpec("a"), cast(EdECPoint) null));
         assert(threw!NullPointerException(thrown));
     }
 }

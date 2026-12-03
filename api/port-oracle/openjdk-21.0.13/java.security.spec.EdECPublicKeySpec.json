@@ -4,7 +4,8 @@
 "type":"java.security.spec.EdECPublicKeySpec",
 "bodies":{
 "java.security.spec.EdECPublicKeySpec#<init>(NamedParameterSpec,EdECPoint)":{"source":"2768a4c5e8cab8b01e8a64e08f17e2948aa7ba2bd47b89c1222bf4d73acd8229","cases":[
-{"args":["null","null"],"throws":"java.lang.NullPointerException"}
+{"args":["null","null"],"throws":"java.lang.NullPointerException"},
+{"args":["new:java.security.spec.NamedParameterSpec(String)=s:61","null"],"throws":"java.lang.NullPointerException"}
 ]}
 }
 }
