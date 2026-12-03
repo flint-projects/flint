@@ -83,9 +83,9 @@ class ListOutputConverter : AbstractConversionServiceOutputConverter!(List!strin
     }
 
     /// Creates a converter using the supplied conversion service.
-    this(DefaultConversionService conversionService)
+    this(DefaultConversionService defaultConversionService)
     {
-        super(conversionService);
+        super(defaultConversionService);
     }
 
     /// Describes the comma-delimited format to request from a model.

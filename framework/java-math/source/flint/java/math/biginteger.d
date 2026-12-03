@@ -174,27 +174,27 @@ class BigInteger : Number, Comparable!BigInteger
     }
 
     /// Return the bitwise AND (`this & other`).
-    BigInteger and(BigInteger other)
+    BigInteger and(BigInteger val)
     {
-        return bitwiseOp(other, BitwiseOp.and);
+        return bitwiseOp(val, BitwiseOp.and);
     }
 
     /// Return the bitwise OR (`this | other`).
-    BigInteger or(BigInteger other)
+    BigInteger or(BigInteger val)
     {
-        return bitwiseOp(other, BitwiseOp.or);
+        return bitwiseOp(val, BitwiseOp.or);
     }
 
     /// Return the bitwise XOR (`this ^ other`).
-    BigInteger xor(BigInteger other)
+    BigInteger xor(BigInteger val)
     {
-        return bitwiseOp(other, BitwiseOp.xor);
+        return bitwiseOp(val, BitwiseOp.xor);
     }
 
     /// Return the bitwise AND-NOT (`this & ~other`).
-    BigInteger andNot(BigInteger other)
+    BigInteger andNot(BigInteger val)
     {
-        return bitwiseOp(other, BitwiseOp.andNot);
+        return bitwiseOp(val, BitwiseOp.andNot);
     }
 
     /// Return a BigInteger whose value is `this << n` (arithmetic right shift when `n < 0`).
@@ -401,13 +401,13 @@ class BigInteger : Number, Comparable!BigInteger
     }
 
     /// Compare the signed values.
-    override int compareTo(BigInteger other)
+    override int compareTo(BigInteger val)
     {
-        if (other is null)
+        if (val is null)
             throw new NullPointerException();
-        if (sign != other.sign)
-            return sign < other.sign ? -1 : 1;
-        return sign * compareLimbs(magnitude, other.magnitude);
+        if (sign != val.sign)
+            return sign < val.sign ? -1 : 1;
+        return sign * compareLimbs(magnitude, val.magnitude);
     }
 
     /// Compare the numeric value with another BigInteger.
@@ -439,45 +439,45 @@ class BigInteger : Number, Comparable!BigInteger
     }
 
     /// Return the lesser operand by signed comparison.
-    BigInteger min(BigInteger other)
+    BigInteger min(BigInteger val)
     {
-        return compareTo(other) <= 0 ? this : other;
+        return compareTo(val) <= 0 ? this : val;
     }
 
     /// Return the greater operand by signed comparison.
-    BigInteger max(BigInteger other)
+    BigInteger max(BigInteger val)
     {
-        return compareTo(other) >= 0 ? this : other;
+        return compareTo(val) >= 0 ? this : val;
     }
 
     /// Return the exact sum.
-    BigInteger add(BigInteger other)
+    BigInteger add(BigInteger val)
     {
-        if (other is null)
+        if (val is null)
             throw new NullPointerException();
         if (!sign)
-            return other;
-        return combine(other.magnitude, other.sign);
+            return val;
+        return combine(val.magnitude, val.sign);
     }
 
     /// Return the exact difference.
-    BigInteger subtract(BigInteger other)
+    BigInteger subtract(BigInteger val)
     {
-        if (other is null)
+        if (val is null)
             throw new NullPointerException();
-        return combine(other.magnitude, -other.sign);
+        return combine(val.magnitude, -val.sign);
     }
 
     /// Return the exact product.
-    BigInteger multiply(BigInteger other)
+    BigInteger multiply(BigInteger val)
     {
-        if (other is null)
+        if (val is null)
             throw new NullPointerException();
         if (!sign)
             return this;
-        if (!other.sign)
-            return other;
-        return new BigInteger(multiplyWords(magnitude, other.magnitude), sign * other.sign);
+        if (!val.sign)
+            return val;
+        return new BigInteger(multiplyWords(magnitude, val.magnitude), sign * val.sign);
     }
 
     /// Raise this integer to a nonnegative exponent.
@@ -515,30 +515,30 @@ class BigInteger : Number, Comparable!BigInteger
     }
 
     /// Divide with truncation toward zero.
-    BigInteger divide(BigInteger other)
+    BigInteger divide(BigInteger val)
     {
-        return divideTo(other, true, false).quotient;
+        return divideTo(val, true, false).quotient;
     }
 
     /// Return the remainder with the sign of this integer.
-    BigInteger remainder(BigInteger other)
+    BigInteger remainder(BigInteger val)
     {
-        return divideTo(other, false, true).remainder;
+        return divideTo(val, false, true).remainder;
     }
 
     /// Return the nonnegative remainder for a strictly positive modulus.
-    BigInteger mod(BigInteger modulus)
+    BigInteger mod(BigInteger m)
     {
-        if (modulus is null || modulus.sign <= 0)
-            failDivision(modulus, "BigInteger: modulus not positive");
-        auto rest = remainder(modulus);
-        return rest.sign < 0 ? rest.add(modulus) : rest;
+        if (m is null || m.sign <= 0)
+            failDivision(m, "BigInteger: m not positive");
+        auto rest = remainder(m);
+        return rest.sign < 0 ? rest.add(m) : rest;
     }
 
     /// Return the quotient followed by the remainder.
-    BigInteger[] divideAndRemainder(BigInteger other)
+    BigInteger[] divideAndRemainder(BigInteger val)
     {
-        auto result = divideTo(other, true, true);
+        auto result = divideTo(val, true, true);
         return [result.quotient, result.remainder];
     }
 
