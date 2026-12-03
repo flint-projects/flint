@@ -590,8 +590,8 @@
       "note": "The CLDR adapter's number bundle chain (NumberElements, NumberPatterns, DefaultNumberingSystem and their <nu>. keys) for every CLDR locale; get/containsKey as ResourceBundle. Use numberStrings for LocaleResources.getNumberStrings, which also picks the format adapter."
     },
     "sun.nio.fs.UnixChannelFactory#open(int,UnixPath,String,Flags,int)": {
-      "d": "flint.os.channel.openChannel",
-      "module": "flint.os.channel",
+      "d": "flint.os.filechannel.openChannel",
+      "module": "flint.os.filechannel",
       "args": "path string; ChannelOptions from Flags (read, write, append, truncateExisting, create, createNew, noFollowLinks, deleteOnClose, sync, dsync); mode",
       "throws": {
         "failed": "channelFailure(error): accessDenied AccessDeniedException(file), notFound NoSuchFileException(file), alreadyExists FileAlreadyExistsException(file), loop IOException(text + \" (NOFOLLOW_LINKS specified)\") without following links else FileSystemException(file, null, text + \" or unable to access attributes of symbolic link\"), other FileSystemException(file, null, text)"
@@ -599,8 +599,8 @@
       "note": "Hand port in FileChannelImpl.openFileChannel: the \".\" check under CREATE_NEW, EISDIR as EEXIST, O_NOFOLLOW, and the unlink for DELETE_ON_CLOSE happen in the engine. Documentation row: FileChannel.open is a hand port, so no translated body calls it."
     },
     "sun.nio.ch.UnixFileDispatcherImpl#map0(FileDescriptor,int,long,long,boolean)": {
-      "d": "flint.os.channel.mapFile",
-      "module": "flint.os.channel",
+      "d": "flint.os.filechannel.mapFile",
+      "module": "flint.os.filechannel",
       "args": "descriptor; MapProtection (MAP_RO readOnly, MAP_RW readWrite, MAP_PV copyOnWrite); position (not page-aligned: the engine aligns it); size; out MappedRegion",
       "throws": {
         "noMemory": "retry once after GC.collect, then IOException \"Map failed\"",
@@ -609,15 +609,15 @@
       "note": "value is the page position; the region holds the mapping from the page boundary. Documentation row: FileChannelImpl.map is a hand port."
     },
     "sun.nio.ch.UnixFileDispatcherImpl#unmap0(long,long)": {
-      "d": "flint.os.channel.MappedRegion",
-      "module": "flint.os.channel",
+      "d": "flint.os.filechannel.MappedRegion",
+      "module": "flint.os.filechannel",
       "args": "none: the collector finalizes the MappedRegion once no buffer refers to it, unless pinned",
       "throws": {},
       "note": "Unmapper.unmap; as*Buffer views pin the region, so it is never unmapped under them."
     },
     "sun.nio.ch.UnixFileDispatcherImpl#truncate0(FileDescriptor,long)": {
-      "d": "flint.os.channel.resizeFile",
-      "module": "flint.os.channel",
+      "d": "flint.os.filechannel.resizeFile",
+      "module": "flint.os.filechannel",
       "args": "the descriptor of $1, $2",
       "throws": {
         "failed": "IOException: fileErrorText(error), or \"Truncation failed\""
@@ -625,8 +625,8 @@
       "note": "ftruncate without moving the position (map's extension of a short file)."
     },
     "java.nio.MappedMemoryUtils#force0(FileDescriptor,long,long)": {
-      "d": "flint.os.channel.MappedRegion.sync",
-      "module": "flint.os.channel",
+      "d": "flint.os.filechannel.MappedRegion.sync",
+      "module": "flint.os.filechannel",
       "args": "offset into the region (buffer origin + index), length",
       "throws": {
         "failed": "UncheckedIOException(IOException(fileErrorText(error)))"
@@ -634,8 +634,8 @@
       "note": "msync(MS_SYNC) from the page holding the offset."
     },
     "java.nio.MappedMemoryUtils#isLoaded0(long,long,long)": {
-      "d": "flint.os.channel.MappedRegion.resident",
-      "module": "flint.os.channel",
+      "d": "flint.os.filechannel.MappedRegion.resident",
+      "module": "flint.os.filechannel",
       "args": "offset into the region (buffer origin), length (capacity)",
       "throws": {
         "failed": "IOException: fileErrorText(error), or \"mincore failed\""
@@ -643,8 +643,8 @@
       "note": "value 1 when every page is resident."
     },
     "java.nio.MappedMemoryUtils#load0(long,long)": {
-      "d": "flint.os.channel.MappedRegion.load",
-      "module": "flint.os.channel",
+      "d": "flint.os.filechannel.MappedRegion.load",
+      "module": "flint.os.filechannel",
       "args": "offset into the region (buffer origin), length (capacity)",
       "throws": {
         "failed": "IOException: fileErrorText(error), or \"madvise failed\""

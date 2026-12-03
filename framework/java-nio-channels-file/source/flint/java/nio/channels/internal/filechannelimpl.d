@@ -24,7 +24,7 @@
  */
 
 // Ported from openjdk 21.0.13: src/java.base/share/classes/sun/nio/ch/FileChannelImpl.java
-// Modified by the Flint authors: over flint.os.file and flint.os.channel: the stream's descriptor and position, or a descriptor FileChannel.open opened; locks tracked per channel; map over flint.os.channel's MappedRegion; no direct buffers.
+// Modified by the Flint authors: over flint.os.file and flint.os.filechannel: the stream's descriptor and position, or a descriptor FileChannel.open opened; locks tracked per channel; map over flint.os.filechannel's MappedRegion; no direct buffers.
 /++
 `sun.nio.ch.FileChannelImpl` and `FileLockImpl` over the `os.file` engine: the `FileChannel` that `getChannel`
 returns for a file stream. Internal to `flint:java-nio-channels-file`.
@@ -68,7 +68,7 @@ package(flint.java.nio.channels) FileChannel openFileChannel(imported!"flint.jav
         scope const(imported!"flint.java.nio.file.standardopenoption".StandardOpenOption)[] options, bool noFollowLinks)
 {
     import flint.java.lang.runtimeexception : IllegalArgumentException;
-    import flint.os.channel : openChannel;
+    import flint.os.filechannel : openChannel;
 
     if (path is null)
         throwNull();
@@ -94,11 +94,11 @@ package(flint.java.nio.channels) FileChannel openFileChannel(imported!"flint.jav
 }
 
 // UnixChannelFactory.Flags.toFlags for the standard options (SPARSE is ignored).
-private imported!"flint.os.channel".ChannelOptions channelOptions(scope const(
+private imported!"flint.os.filechannel".ChannelOptions channelOptions(scope const(
         imported!"flint.java.nio.file.standardopenoption".StandardOpenOption)[] options) pure nothrow @nogc
 {
     import flint.java.nio.file.standardopenoption : StandardOpenOption;
-    import flint.os.channel : ChannelOptions;
+    import flint.os.filechannel : ChannelOptions;
 
     ChannelOptions flags;
     foreach (option; options) final switch (option)
@@ -144,7 +144,7 @@ private noreturn throwOpenFailure(string file, int error, bool noFollow)
     import flint.java.nio.file.filealreadyexistsexception : FileAlreadyExistsException;
     import flint.java.nio.file.filesystemexception : FileSystemException;
     import flint.java.nio.file.nosuchfileexception : NoSuchFileException;
-    import flint.os.channel : ChannelFailure, channelFailure;
+    import flint.os.filechannel : ChannelFailure, channelFailure;
     import flint.os.file : fileErrorText;
 
     char[24] scratch;
@@ -507,7 +507,7 @@ final class FileChannelImpl : FileChannel
     override MappedByteBuffer map(MapMode mode, long position, long size)
     {
         import flint.java.nio.mappedbytebuffer : newMappedByteBuffer;
-        import flint.os.channel : MapProtection, MappedRegion, resizeFile;
+        import flint.os.filechannel : MapProtection, MappedRegion, resizeFile;
         import flint.os.file : fileLength;
 
         checkMap(mode, position, size);
@@ -560,12 +560,12 @@ final class FileChannelImpl : FileChannel
 
     // nd.map, with the JDK's retry after a collection when the address space is exhausted. Returns the page
     // position of `position` in the mapping.
-    private long mapRegion(imported!"flint.os.channel".MapProtection protection, long position,
-            size_t size, out imported!"flint.os.channel".MappedRegion region)
+    private long mapRegion(imported!"flint.os.filechannel".MapProtection protection, long position,
+            size_t size, out imported!"flint.os.filechannel".MappedRegion region)
     {
         import core.memory : GC;
         import flint.java.io.ioexception : IOException;
-        import flint.os.channel : ChannelFailure, channelFailure, mapFile;
+        import flint.os.filechannel : ChannelFailure, channelFailure, mapFile;
 
         auto mapped = mapFile(descriptor, protection, position, size, region);
         if (mapped.failed && channelFailure(mapped.error) == ChannelFailure.noMemory)
@@ -639,13 +639,13 @@ final class FileChannelImpl : FileChannel
 
 /++
 The mapping behind the buffers `map` returns (`FileChannelImpl.Unmapper` and the `MappedMemoryUtils` natives): a
-`flint.os.channel.MappedRegion`, released when the collector finds no buffer referring to this object.
+`flint.os.filechannel.MappedRegion`, released when the collector finds no buffer referring to this object.
 +/
 private final class ChannelMapping : MappedMemory
 {
-    private imported!"flint.os.channel".MappedRegion region_;
+    private imported!"flint.os.filechannel".MappedRegion region_;
 
-    this(imported!"flint.os.channel".MappedRegion region) pure nothrow @nogc
+    this(imported!"flint.os.filechannel".MappedRegion region) pure nothrow @nogc
     {
         region_ = region;
     }
