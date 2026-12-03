@@ -24,18 +24,20 @@
  */
 
 // Ported from openjdk 21.0.13: src/java.base/share/classes/java/io/PipedWriter.java
-// Modified by the Flint authors: a java-io leaf over Flint's Writer; flush has no monitor to notify (readers poll).
+// Modified by the Flint authors: a java-io leaf over Flint's Writer; synchronized and notifyAll are the Flint
+// per-object monitor (flint.java.util.concurrent.locks.internal.monitor), as in PipedReader.
 module flint.java.io.pipedwriter;
 
 import flint.java.io.pipedreader : PipedReader;
 import flint.java.io.writer : Writer;
+import flint.java.util.concurrent.locks.internal.monitor : enterSynchronized, exitSynchronized;
 
 @safe:
 
 /++
 Java's `PipedWriter`: the writing end of a character pipe whose reading end is a `PipedReader`. Leaf of
 `flint:java-io`, not re-exported by `flint.java.io`: import `flint.java.io.pipedwriter`. A hand port with its reading
-end (see `PipedReader`).
+end (see `PipedReader`): a writer blocked on a full pipe waits on the reader's monitor until a read frees room.
 
 Flint's `Writer` takes UTF-8 text: `write(const(char)[])` sends its UTF-16 code units (an invalid sequence as U+FFFD),
 and the UTF-16 overloads send their units as they are, so a surrogate pair split across calls arrives whole, as in
@@ -63,21 +65,22 @@ class PipedWriter : Writer
     +/
     void connect(PipedReader snk)
     {
-        import core.atomic : atomicLoad;
         import flint.java.io.ioexception : IOException;
         import flint.java.lang.nullpointerexception : NullPointerException;
 
-        synchronized (this)
-        {
-            if (snk is null)
-                throw new NullPointerException;
-            else if (sink !is null || snk.connected)
-                throw new IOException("Already connected");
-            else if (atomicLoad(snk.closedByReader) || closed)
-                throw new IOException("Pipe closed");
-            sink = snk;
-            snk.connectedBy();
-        }
+        enterSynchronized(this);
+        scope (exit)
+            exitSynchronized(this);
+        if (snk is null)
+            throw new NullPointerException;
+        else if (sink !is null || snk.connected)
+            throw new IOException("Already connected");
+        else if (snk.closedByReader || closed)
+            throw new IOException("Pipe closed");
+        sink = snk;
+        snk.in_ = -1;
+        snk.out_ = 0;
+        snk.connected = true;
     }
 
     alias write = Writer.write;
@@ -86,7 +89,7 @@ class PipedWriter : Writer
     /// `IOException` "Pipe not connected", "Pipe closed", "Read end dead" or "Pipe broken".
     override void write(dchar c)
     {
-        connected().receive(cast(wchar)(c & 0xFFFF));
+        connected().receive(c & 0xFFFF);
     }
 
     /// Send `len` code units of `cbuf` from `off`. Throws `IndexOutOfBoundsException` for a range outside `cbuf`,
@@ -97,7 +100,8 @@ class PipedWriter : Writer
 
         auto snk = connected();
         checkFromIndexSize(off, len, cbuf.length);
-        snk.receive(cbuf, off, len);
+        auto units = cbuf[off .. off + len].dup;
+        snk.receive(units, 0, len);
     }
 
     /// Send `text`'s UTF-16 code units (Java's `write(String)`).
@@ -112,48 +116,48 @@ class PipedWriter : Writer
             const dchar c = decodeUtf8(text, i);
             if (c >= 0x10000)
             {
-                snk.receive(cast(wchar)(0xD800 + ((c - 0x10000) >> 10)));
-                snk.receive(cast(wchar)(0xDC00 + ((c - 0x10000) & 0x3FF)));
+                snk.receive(0xD800 + ((c - 0x10000) >> 10));
+                snk.receive(0xDC00 + ((c - 0x10000) & 0x3FF));
             }
             else
-                snk.receive(cast(wchar) c);
+                snk.receive(c);
         }
     }
 
-    /// Check the pipe: throws `IOException` "Pipe closed" when either end is closed. Readers poll, so there is no one
-    /// to wake.
+    /// Wake a reader waiting for characters. Throws `IOException` "Pipe closed" when either end is closed.
     override void flush()
     {
-        import core.atomic : atomicLoad;
         import flint.java.io.ioexception : IOException;
+        import flint.java.util.concurrent.locks.internal.monitor : objectNotifyAll;
 
-        synchronized (this)
-            if (sink !is null && (atomicLoad(sink.closedByReader) || closed))
+        enterSynchronized(this);
+        scope (exit)
+            exitSynchronized(this);
+        if (sink !is null)
+        {
+            if (sink.closedByReader || closed)
                 throw new IOException("Pipe closed");
+            enterSynchronized(sink);
+            scope (exit)
+                exitSynchronized(sink);
+            objectNotifyAll(sink);
+        }
     }
 
     /// Close the writing end: the reader sees the end once it has read what was written.
     override void close()
     {
-        PipedReader snk;
-        synchronized (this)
-        {
-            closed = true;
-            snk = sink;
-        }
-        if (snk !is null)
-            snk.receivedLast();
+        closed = true;
+        if (sink !is null)
+            sink.receivedLast();
     }
 
     private PipedReader connected()
     {
         import flint.java.io.ioexception : IOException;
 
-        PipedReader snk;
-        synchronized (this)
-            snk = sink;
-        if (snk is null)
+        if (sink is null)
             throw new IOException("Pipe not connected");
-        return snk;
+        return sink;
     }
 }

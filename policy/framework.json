@@ -1201,7 +1201,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-concurrent-sync"
    ],
    "bench": {
     "fixture": "framework/java-io/bench",
