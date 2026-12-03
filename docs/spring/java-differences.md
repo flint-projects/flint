@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,095 | 1,338 | 169 | 1,963 | 12,025 |
+| framework | openjdk@21.0.13 | 3,130 | 1,357 | 169 | 1,963 | 11,971 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3126,6 +3126,17 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
+| `java.text.DecimalFormatSymbols` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols` | [D-JDK-12](api-mapping.md#deviations) | Every CLDR locale's symbols with the nu, rg and cu extensions and Java's choice between the CLDR and COMPAT adapters, checked against Temurin for 1,106 locales with the complete set registered and against Temurin with --limit-modules java.base without it. Locale data beyond root and English is opt-in at composition (D-JDK-12): unregistered, other locales answer as Java without jdk.localedata. |
+| `java.text.DecimalFormatSymbols#<init>()` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.this` | [D-JDK-11](api-mapping.md#deviations) | Uses Locale.getDefault() (D-JDK-11), not the FORMAT category default. |
+| `java.text.DecimalFormatSymbols#<init>(Locale)` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.this` | [D-JDK-12](api-mapping.md#deviations) | Java's symbols for every locale once the complete locale set is registered; before that, java.base's root and English data (D-JDK-12). |
+| `java.text.DecimalFormatSymbols#clone()` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.clone` | [R23](api-mapping.md#r23-object-typed-values) | Returns a typed independent copy, not Object. |
+| `java.text.DecimalFormatSymbols#equals(Object)` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.equals` | [R11](api-mapping.md#r11-object-identity-and-equality) | Takes a DecimalFormatSymbols; == through Object calls it. |
+| `java.text.DecimalFormatSymbols#getCurrency()` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.getCurrency` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns Nullable!Currency, null after setInternationalCurrencySymbol with an invalid code. |
+| `java.text.DecimalFormatSymbols#getInstance()` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.getInstance` | [D-JDK-11](api-mapping.md#deviations) | Uses Locale.getDefault() (D-JDK-11), not the FORMAT category default. |
+| `java.text.DecimalFormatSymbols#getInstance(Locale)` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.getInstance` | [D-JDK-12](api-mapping.md#deviations) | Java's symbols for every locale once the complete locale set is registered; before that, java.base's root and English data (D-JDK-12). |
+| `java.text.DecimalFormatSymbols#hashCode()` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality) | Objects.hash over Java's fields; Java's Currency term is its identity hash, which varies per run, so Flint uses the currency's table index. |
+| `java.text.DecimalFormatSymbols#setCurrency(Currency)` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.setCurrency` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Currency is a value type, so the null Java rejects with NullPointerException does not compile. |
+| `java.text.DecimalFormatSymbols#setInternationalCurrencySymbol(String)` | `flint.java.text.decimalformatsymbols.DecimalFormatSymbols.setInternationalCurrencySymbol` | [D-JDK-11](api-mapping.md#deviations) | A valid code sets the symbol in Locale.getDefault() (D-JDK-11), where Java uses the DISPLAY category default. |
 | `java.text.ParseException` | `flint.java.text.ParseException` | [R26](api-mapping.md#r26-null-arrays) | An empty detail is absent in Flint. Java preserves an explicitly empty String. |
 | `java.text.ParseException#<init>(String,int)` | `flint.java.text.ParseException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.text.SimpleDateFormat#applyPattern(String)` | `flint.java.text.SimpleDateFormat.applyPattern` | [R26](api-mapping.md#r26-null-arrays) |  |
@@ -3369,6 +3380,14 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.Collection#contains(Object)` | `flint.java.util.collection.Collection.contains` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Collection#remove(Object)` | `flint.java.util.collection.Collection.remove` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Collection#toArray()` | `flint.java.util.collection.Collection.toArray` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.Currency` | `flint.java.util.currency.Currency` | [R11](api-mapping.md#r11-object-identity-and-equality) | An immutable value holding the currency's table index (Java keeps one instance per code, so equality by code is Java's identity). Import from flint.java.util.currency. |
+| `java.util.Currency#getAvailableCurrencies()` | `flint.java.util.currency.Currency.getAvailableCurrencies` | [R10](api-mapping.md#r10-streams-and-collections) | A new array of the 233 currencies sorted by code, where Java returns a new mutable HashSet. |
+| `java.util.Currency#getDisplayName()` | `flint.java.util.currency.Currency.getDisplayName` | [D-JDK-11](api-mapping.md#deviations) | Uses Locale.getDefault() (D-JDK-11). Display names are kept for root and English; another display locale throws UnsupportedOperationException. |
+| `java.util.Currency#getDisplayName(Locale)` | `flint.java.util.currency.Currency.getDisplayName` | [D-JDK-11](api-mapping.md#deviations), [D-JDK-12](api-mapping.md#deviations) | Display names are kept for root and English display locales and match Temurin there, with or without the complete locale set (D-JDK-12); with it registered, another display locale throws UnsupportedOperationException rather than answer in the wrong language (D-JDK-11, root and English first). |
+| `java.util.Currency#getInstance(Locale)` | `flint.java.util.currency.Currency.getInstance` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns Nullable!Currency: null for a country without a currency (Antarctica). Honors the cu and rg Unicode extensions as Java does; checked against Temurin for 1,106 locales. |
+| `java.util.Currency#getInstance(String)` | `flint.java.util.currency.Currency.getInstance` | [R26](api-mapping.md#r26-null-arrays) | Java's messages for a code that is not three characters or not an ISO 4217 code; a null String is the empty slice (R26), which reports the length message where Java throws NullPointerException. |
+| `java.util.Currency#getSymbol()` | `flint.java.util.currency.Currency.getSymbol` | [D-JDK-11](api-mapping.md#deviations) | Uses Locale.getDefault() (D-JDK-11), not the DISPLAY category default. |
+| `java.util.Currency#getSymbol(Locale)` | `flint.java.util.currency.Currency.getSymbol` | [D-JDK-12](api-mapping.md#deviations) | Java's symbol in every CLDR locale once the complete locale set is registered; before that, java.base's root and English symbols (D-JDK-12). |
 | `java.util.Date#clone()` | `flint.java.util.Date.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Deque` | `flint.java.util.deque.Deque` | [R1](api-mapping.md#r1-packages-and-names), [R10](api-mapping.md#r10-streams-and-collections) | Import from flint.java.util.deque while the java.util aggregate is being split. Java 21 SequencedCollection is deferred, so Deque extends Queue only and declares reversed(). |
 | `java.util.Deque#removeFirstOccurrence(Object)` | `flint.java.util.deque.Deque.removeFirstOccurrence` | [R23](api-mapping.md#r23-object-typed-values) |  |
@@ -12019,14 +12038,14 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.security.interfaces | 0 | 61 |
 | java.security.spec | 0 | 201 |
 | java.sql | 1,005 | 0 |
-| java.text | 529 | 0 |
+| java.text | 488 | 0 |
 | java.text.spi | 0 | 27 |
 | java.time | 460 | 0 |
 | java.time.chrono | 405 | 0 |
 | java.time.format | 58 | 0 |
 | java.time.temporal | 113 | 0 |
 | java.time.zone | 14 | 0 |
-| java.util | 1,635 | 0 |
+| java.util | 1,622 | 0 |
 | java.util.concurrent | 1,137 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
 | java.util.concurrent.locks | 196 | 0 |
@@ -13062,9 +13081,7 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.text.DecimalFormat#setMinimumIntegerDigits(int)` | 2 | Requires the public formatter and coupled width settings. Java pads with leading zeros, clamps negative widths to zero, and raises the maximum when the new minimum exceeds it. |
 | framework | `java.text.DecimalFormat#setMultiplier(int)` | 2 | Requires the public formatter and arbitrary signed multiplier support. Java accepts zero and negatives and preserves their effects on signed zeros and infinity. |
 | framework | `java.text.DecimalFormat#setRoundingMode(RoundingMode)` | 2 | Requires the public formatter and rounding beyond HALF_EVEN. Java rejects a null mode without changing it, and UNNECESSARY throws ArithmeticException when formatting requires rounding. R5 governs null at the D enum boundary. |
-| framework | `java.text.DecimalFormatSymbols` | 2 | The public locale symbol table and mutable symbol API are pending. |
-| framework | `java.text.DecimalFormatSymbols#getInstance(Locale)` | 2 | Requires the public locale-specific symbols factory. The pinned Java factory selects separators and honors the Unicode numbering-system extension. |
-| framework | `java.text.DecimalFormatSymbols#getZeroDigit()` | 2 | Requires the public symbols object. Java returns the localized zero digit, including Devanagari zero with the matching Unicode numbering-system extension. |
+| framework | `java.text.DecimalFormatSymbols#getAvailableLocales()` | 2 | Needs the adapters' available-locale lists (LocaleServiceProviderPool.getAvailableLocales), which the locale engine does not keep yet. |
 | framework | `java.text.FieldPosition` | 2 | Flint has no FieldPosition binding for numeric or attribute field positions and UTF-16 output offsets. |
 | framework | `java.text.Format` | 2 | Flint has no shared Format superclass. The generic formatting contract needs StringBuffer, FieldPosition and AttributedCharacterIterator. |
 | framework | `java.text.Format#format(Object,StringBuffer,FieldPosition)` | 2 | The virtual append contract needs canonical java.lang.StringBuffer, including caller buffer identity and UTF-16 length. |
