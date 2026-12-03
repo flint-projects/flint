@@ -33,7 +33,7 @@ import flint.java.util.set : Set;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PolicyQualifierInfo sha256:42ff4c8dd3b66a26c5f68168d50227f12f47097ffb96334b837cf36de447b7b9
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PolicyQualifierInfo sha256:81e62691a66b022a044cec9576b2e315b7cd15265a5378cff3d0d09a46fdd075
 /// An immutable policy qualifier represented by the ASN.1 PolicyQualifierInfo structure. The ASN.1 definition is as
 /// follows: PolicyQualifierInfo ::= SEQUENCE { policyQualifierId PolicyQualifierId, qualifier ANY DEFINED BY
 /// policyQualifierId } A certificate policies extension, if present in an X.509 version 3 certificate, contains a
@@ -60,7 +60,26 @@ class PolicyQualifierInfo
     private byte[] mData;
     private string pqiString;
 
-    @disable this();
+    /// Creates an instance of `PolicyQualifierInfo` from the encoded bytes. The encoded byte array is copied on
+    /// construction.
+    this(byte[] encoded)
+    {
+        // port:body java.security.cert.PolicyQualifierInfo#<init>(byte[])
+        import flint.java.io.ioexception : IOException;
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        import flint.java.security.internal.der : derOid, derRest, derValueOf, nextDerValue, oidToString, tagSequence;
+
+        if (encoded is null)
+            throw new NullPointerException();
+        mEncoded = encoded.dup;
+        auto val = derValueOf(mEncoded);
+        if (val.tag != tagSequence)
+            throw new IOException("Invalid encoding for PolicyQualifierInfo");
+        auto data = val.data();
+        mId = oidToString(derOid(nextDerValue(data)));
+        mData = derRest(data);
+        // port:end-body
+    }
 
     /// Returns the `policyQualifierId` field of this `PolicyQualifierInfo`. The `policyQualifierId` is an Object
     /// Identifier (OID) represented by a set of nonnegative integers separated by periods.
@@ -76,10 +95,26 @@ class PolicyQualifierInfo
         return mEncoded.dup;
     }
 
-    // port:pending java.security.cert.PolicyQualifierInfo#<init>(byte[]): the body is not written yet (--strip-pending)
+    /// Returns the ASN.1 DER encoded form of the `qualifier` field of this `PolicyQualifierInfo`.
+    final byte[] getPolicyQualifier()
+    {
+        // port:body java.security.cert.PolicyQualifierInfo#getPolicyQualifier()
+        return mData.dup; // never null in Java once constructed
+        // port:end-body
+    }
 
-    // port:pending java.security.cert.PolicyQualifierInfo#getPolicyQualifier(): the body is not written yet (--strip-pending)
+    /// Return a printable representation of this `PolicyQualifierInfo`.
+    override string toString()
+    {
+        // port:body java.security.cert.PolicyQualifierInfo#toString()
+        import flint.java.security.internal.der : hexDumpBuffer;
 
-    // port:pending java.security.cert.PolicyQualifierInfo#toString(): the body is not written yet (--strip-pending)
+        if (pqiString !is null)
+            return pqiString;
+        pqiString = "PolicyQualifierInfo: [\n" ~ "  qualifierID: " ~ mId ~ "\n" ~ "  qualifier: " ~ hexDumpBuffer(
+                mData) ~ "\n" ~ "]";
+        return pqiString;
+        // port:end-body
+    }
 }
 // port:end
