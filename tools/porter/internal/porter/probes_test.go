@@ -222,3 +222,32 @@ func TestLeafResolverImportsTheDeclaringLeaf(t *testing.T) {
 		}
 	}
 }
+
+func TestLongControlIsLaidOutByDfmt(t *testing.T) {
+	root := repoRoot(t)
+	if _, err := os.Stat(filepath.Join(root, ".tools", "bin", "dfmt")); err != nil {
+		t.Skip("no pinned dfmt in this checkout")
+	}
+	leaf := "module m;\n\nimport flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;\n" +
+		"import flint.java.security.interfaces.dsaparams : DSAParams;\n\n@safe:\n\n" +
+		"class DSAParameterSpec : AlgorithmParameterSpec, DSAParams\n{\n}\n"
+	control := controlSource(leaf)
+	if longestLine(control) <= hardLineLimit {
+		t.Fatalf("the fixture should pass 120 columns:\n%s", control)
+	}
+	laid, err := layoutControl(root, control)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if longestLine(laid) > hardLineLimit || !strings.Contains(laid, "typeid(DSAParams)") {
+		t.Errorf("not laid out within 120 columns:\n%s", laid)
+	}
+	again, err := formatter.run(root, laid)
+	if err != nil || again != laid {
+		t.Errorf("not dfmt's fixed point (%v):\n%s", err, again)
+	}
+	short := controlSource("module m;\n\nclass E : Exception\n{\n}\n")
+	if got, _ := layoutControl(root, short); got != short {
+		t.Errorf("a control that fits is left as written:\n%s", got)
+	}
+}

@@ -14,6 +14,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"flint/tools/porter/internal/py"
 )
 
 // Closure probes for generated JDK leaves (docs/spring/phase2/jdk-port.md, "The link-closure gate"). Every public
@@ -266,6 +268,9 @@ func (r *Repo) WriteProbes(packages []string, log io.Writer) (int, error) {
 			}
 			if text, err := os.ReadFile(leafPaths[leaf]); err == nil {
 				if control := controlSource(string(text)); control != "" {
+					if control, err = layoutControl(r.Root, control); err != nil {
+						return total, err
+					}
 					if err := os.MkdirAll(filepath.Join(dir, controlDir), 0o755); err != nil {
 						return total, err
 					}
@@ -391,4 +396,25 @@ func (r *Repo) SettleProbes(pkg, report string) ([]string, int, error) {
 	rows = kept
 	sort.Strings(rows)
 	return rows, changed, nil
+}
+
+// layoutControl keeps a control within 120 columns: one naming several long bases passes them on its single
+// return line, and dfmt lays it out as the quality check does, so the file is the formatter's fixed point. A control
+// that fits is left as written.
+func layoutControl(root, control string) (string, error) {
+	if longestLine(control) <= hardLineLimit {
+		return control, nil
+	}
+	return formatter.run(root, control)
+}
+
+// longestLine is the length of text's longest line, in the units WrapLongLines measures.
+func longestLine(text string) int {
+	longest := 0
+	for _, line := range strings.Split(text, "\n") {
+		if n := py.Len(line); n > longest {
+			longest = n
+		}
+	}
+	return longest
 }

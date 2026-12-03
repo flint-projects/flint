@@ -9,5 +9,6 @@ import flint.java.security.interfaces.dsaparams : DSAParams;
 
 int main(string[] args)
 {
-    return args.length > 0 && typeid(AlgorithmParameterSpec).toString().length > 0 && typeid(DSAParams).toString().length > 0 ? 0 : 1;
+    return args.length > 0 && typeid(AlgorithmParameterSpec).toString().length > 0 && typeid(DSAParams)
+        .toString().length > 0 ? 0 : 1;
 }
