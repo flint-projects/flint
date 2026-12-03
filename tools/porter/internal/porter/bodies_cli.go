@@ -93,7 +93,8 @@ func (p *Porter) BodyYield(project, jsonPath string, stdout io.Writer) int {
 	return 0
 }
 
-// UnlockRanking orders the missing callees by how many refused bodies providing them would translate,
+// UnlockRanking orders the missing callees (and, under "types", whole types: finishing one provides every missing
+// element it declares) by how many refused bodies providing them would translate,
 // transitively (a body whose needs are met becomes a provided element too). The list is greedy: each entry is the
 // callee that adds the most bodies given every entry before it ("adds"), with its count alone ("alone") and how
 // many bodies the list has unlocked so far ("total"). limit 0 lists every callee that unlocks anything.
@@ -186,6 +187,66 @@ func (b *BodyTranslator) UnlockRanking(limit int) *py.Dict {
 		list = append(list, py.NewDict().Set("element", best).Set("adds", bestGain).Set("alone", alone[best]).
 			Set("total", total).Set("translatable", isBody))
 	}
+	// per type: finishing a whole type provides every missing element it declares
+	byType := map[string]map[string]bool{}
+	for c := range candidates {
+		typeID, _, _ := strings.Cut(c, "#")
+		if byType[typeID] == nil {
+			byType[typeID] = map[string]bool{}
+		}
+		byType[typeID][c] = true
+	}
+	typeAlone := map[string]int{}
+	var typeNames []string
+	for typeID, members := range byType {
+		if n := closure(members); n > 0 {
+			typeAlone[typeID] = n
+			typeNames = append(typeNames, typeID)
+		}
+	}
+	sort.Strings(typeNames)
+	typeProvided := map[string]bool{}
+	typeTotal := 0
+	var typeList []any
+	done := map[string]bool{}
+	for limit == 0 || len(typeList) < limit {
+		best, bestGain := "", 0
+		for _, typeID := range typeNames {
+			if done[typeID] {
+				continue
+			}
+			trial := map[string]bool{}
+			for k := range typeProvided {
+				trial[k] = true
+			}
+			for k := range byType[typeID] {
+				trial[k] = true
+			}
+			gain := closure(trial) - typeTotal
+			if gain > bestGain || (gain == bestGain && gain > 0 && typeAlone[typeID] > typeAlone[best]) {
+				best, bestGain = typeID, gain
+			}
+		}
+		if best == "" {
+			break
+		}
+		done[best] = true
+		for k := range byType[best] {
+			typeProvided[k] = true
+		}
+		typeTotal += bestGain
+		members := make([]string, 0, len(byType[best]))
+		for k := range byType[best] {
+			members = append(members, k)
+		}
+		sort.Strings(members)
+		memberAny := make([]any, len(members))
+		for i, m := range members {
+			memberAny[i] = m
+		}
+		typeList = append(typeList, py.NewDict().Set("type", best).Set("adds", bestGain).
+			Set("alone", typeAlone[best]).Set("total", typeTotal).Set("members", memberAny))
+	}
 	forms := py.NewCounter()
 	b.outcomeMu.Lock()
 	for el, why := range b.UnlockOther {
@@ -196,7 +257,8 @@ func (b *BodyTranslator) UnlockRanking(limit int) *py.Dict {
 	}
 	b.outcomeMu.Unlock()
 	return py.NewDict().Set("refusedBodies", blocked+other).Set("blockedOnlyByCallees", blocked).
-		Set("blockedByOtherForms", other).Set("otherForms", forms.MostCommon(25)).Set("ranking", list)
+		Set("blockedByOtherForms", other).Set("otherForms", forms.MostCommon(25)).Set("ranking", list).
+		Set("types", typeList)
 }
 
 // Report is the emit summary's translated-body entry: how many bodies the written modules carry, by rule, and the
