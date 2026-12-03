@@ -109,8 +109,13 @@ abstract class Signature : SignatureSpi
     private static bool isSpi(ProviderService s)
     {
         // port:body java.security.Signature#isSpi(Service)
-        // Every engine service is a SignatureSpi that a Signature delegates to.
-        return s !is null;
+        import flint.java.internal.nullcheck : throwNullPointerException;
+
+        // Java reads s.getClassName() first, so a null service throws NullPointerException; every engine service is a
+        // SignatureSpi that a Signature delegates to.
+        if (s is null)
+            throwNullPointerException();
+        return true;
         // port:end-body
     }
 
