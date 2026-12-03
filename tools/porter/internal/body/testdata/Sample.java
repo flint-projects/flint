@@ -60,6 +60,10 @@ public class Sample {
         return b ? "yesé" : "no" + "\t";
     }
 
+    static String tagged(String s) {
+        return s + "-" + "x";
+    }
+
     int next() {
         count++;
         return count;
@@ -105,6 +109,8 @@ public class Sample {
     static void parkIt(Object blocker) { LockSupport.park(blocker); }
 
     void parkU(long nanos) { U.park(false, nanos + 1); }
+    void awaitHere(long ms) throws InterruptedException { wait(ms); }
+    static void wake(Sample other) { other.notifyAll(); }
 
     void setCount(int count) { this.count = count + this.count; }
 }

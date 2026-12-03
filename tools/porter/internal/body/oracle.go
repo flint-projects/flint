@@ -316,19 +316,79 @@ func JavaClassLiteral(t JType) string {
 	case Str:
 		return "String.class"
 	case Ref:
-		return "Class.forName(\"" + binaryName(t.Name) + "\")"
+		// load() tries the binary names a dotted id can have, so a nested parameter type
+		// (java.security.Provider.Service) loads as java.security.Provider$Service
+		return "load(\"" + t.Name + "\")"
 	}
 	return "Object.class"
 }
 
-// binaryName turns a nested type id's dots after the outer class into `$` when the porter knows the split; type ids
-// here are top-level or nested (the driver tries both spellings at run time).
-func binaryName(id string) string { return id }
+// NewValue is a sampled object: the reference type it builds and the constructor's parameter types and arguments
+// (each a primitive or a String). Its canonical form is `new:<type id>(<parameter types>)=<arg>|<arg>`.
+type NewValue struct {
+	Type   string
+	Params []JType
+	Args   []Value
+}
+
+// Value is the canonical form of an object sample.
+func (n NewValue) Value() Value {
+	names := make([]string, len(n.Params))
+	for i, p := range n.Params {
+		names[i] = javaTypeName(p)
+		if p.Kind == Prim {
+			names[i] = p.Name
+		}
+	}
+	return "new:" + n.Type + "(" + strings.Join(names, ",") + ")=" + strings.Join(n.Args, "|")
+}
+
+// ParseNew reads an object sample's canonical form.
+func ParseNew(v Value) (NewValue, bool) {
+	rest, ok := strings.CutPrefix(v, "new:")
+	if !ok {
+		return NewValue{}, false
+	}
+	head, args, ok := strings.Cut(rest, "=")
+	open := strings.IndexByte(head, '(')
+	if !ok || open < 0 || !strings.HasSuffix(head, ")") {
+		return NewValue{}, false
+	}
+	n := NewValue{Type: head[:open]}
+	if params := head[open+1 : len(head)-1]; params != "" {
+		for _, p := range strings.Split(params, ",") {
+			if p == "String" {
+				n.Params = append(n.Params, TString)
+			} else {
+				n.Params = append(n.Params, JType{Kind: Prim, Name: p})
+			}
+		}
+	}
+	if args != "" {
+		n.Args = strings.Split(args, "|")
+	}
+	if len(n.Args) != len(n.Params) {
+		return NewValue{}, false
+	}
+	return n, true
+}
 
 // JavaValue spells a canonical value as a Java expression of the type.
 func JavaValue(v Value, t JType) string {
 	if v == "null" {
 		return "null"
+	}
+	if n, ok := ParseNew(v); ok {
+		// built by reflection inside a guard: a constructor that throws, or a class that turns out abstract, skips
+		// the case (S) instead of losing the body
+		classes := make([]string, len(n.Params))
+		args := make([]string, len(n.Params))
+		for i, p := range n.Params {
+			classes[i] = JavaClassLiteral(p)
+			args[i] = JavaValue(n.Args[i], p)
+		}
+		return "built(() -> load(\"" + n.Type + "\").getConstructor(" + strings.Join(classes, ", ") +
+			").newInstance(" + strings.Join(args, ", ") + "))"
 	}
 	switch {
 	case strings.HasPrefix(v, "s:"):
@@ -418,6 +478,15 @@ public class Driver {
         concretes.put(c, made);
         return made;
     }
+    // A sampled object whose construction fails skips its case (S) rather than the whole body.
+    static final Object UNBUILT = new Object();
+    static Object built(java.util.concurrent.Callable<Object> make) {
+        try { return make.call(); } catch (Throwable e) { return UNBUILT; }
+    }
+    static boolean unbuilt(Object[] args) {
+        for (Object x : args) if (x == UNBUILT) return true;
+        return false;
+    }
     static Object receiver(Class<?> c) throws Exception {
         c = concrete(c);
         Field f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
@@ -475,6 +544,7 @@ public class Driver {
     }
     static void run(int body, int index, Method m, Object self, Object... args) {
         timed(body, index, () -> {
+        if (unbuilt(args)) return "S\tunbuilt";
         String out;
         try {
             out = "R\t" + canon(m.invoke(self, args), m.getReturnType());
@@ -488,6 +558,7 @@ public class Driver {
     }
     static void make(int body, int index, Constructor<?> k, Object[] cargs, Method m, Object... args) {
         timed(body, index, () -> {
+        if (unbuilt(cargs) || unbuilt(args)) return "S\tunbuilt";
         String out;
         try {
             Object self = k.newInstance(cargs);
@@ -502,6 +573,7 @@ public class Driver {
     }
     static void observe(int body, int index, Constructor<?> k, Method[] observers, Object... cargs) {
         timed(body, index, () -> {
+        if (unbuilt(cargs)) return "S\tunbuilt";
         String out;
         try {
             Object self = k.newInstance(cargs);
@@ -624,7 +696,7 @@ func DValue(v Value, t JType) (string, error) {
 		if t.Kind == Str {
 			return "", fmt.Errorf("a null String (R26)")
 		}
-		return nullOf(t), nil
+		return nullOf(t, nil), nil
 	}
 	switch {
 	case strings.HasPrefix(v, "s:"):
@@ -708,6 +780,8 @@ type ReplayTarget struct {
 	CtorParams       []JType
 	Observers        []string
 	ObserverTypes    []JType
+	// Names spell the reference parameter types in the replay's module (Java type id -> D type), for typed nulls.
+	Names map[string]string
 }
 
 // NullStrings counts the cases that pass a null String (as a receiver constructor's or the body's argument): R26
@@ -737,11 +811,25 @@ func nullString(c Case, params, ctorParams []JType) bool {
 	return false
 }
 
-// nullOf is a null of a reference type, typed by its D name (R1: the simple Java name) so that an overload set such as
+// nullOf is a null of a reference type, typed by its D spelling in the replay's module (names: a nested type's
+// `Locale.Category` or hoisted `ProviderService`), else its simple name (R1), so that an overload set such as
 // getInstance(String, String) and getInstance(String, Provider) stays unambiguous; Object and unknown types stay null.
-func nullOf(t JType) string {
-	if t.Kind != Ref || t.Name == Unknown || t.IsAny() || t.Name == "java.lang.Object" {
+func nullOf(t JType, names map[string]string) string {
+	if t.IsAny() {
+		return "Any.init"
+	}
+	if names[t.Name] == "Any" {
+		return "Any.init"
+	}
+	if t.Kind != Ref || t.Name == Unknown || t.Name == "java.lang.Object" {
 		return "null"
+	}
+	switch d := names[t.Name]; d {
+	case "Any":
+		return "Any.init" // R23: Java's null Object
+	case "":
+	default:
+		return "cast(" + d + ") null"
 	}
 	simple := t.Name[strings.LastIndexAny(t.Name, ".$")+1:]
 	if simple == "" || !regexp.MustCompile(`^[A-Z]\w*$`).MatchString(simple) {
@@ -750,56 +838,98 @@ func nullOf(t JType) string {
 	return "cast(" + simple + ") null"
 }
 
-func dArgs(in []Value, types []JType) ([]string, error) {
+func dArgs(in []Value, types []JType, names map[string]string) ([]string, error) {
 	out := make([]string, len(in))
 	for i, v := range in {
+		if n, ok := ParseNew(v); ok {
+			spelled := names[n.Type]
+			if spelled == "" {
+				return nil, fmt.Errorf("no D spelling of the sampled %s", n.Type)
+			}
+			args, err := dArgs(n.Args, n.Params, nil)
+			if err != nil {
+				return nil, err
+			}
+			out[i] = "new " + spelled + "(" + strings.Join(args, ", ") + ")"
+			continue
+		}
+		if v == "null" && types[i].Kind != Str {
+			out[i] = nullOf(types[i], names)
+			continue
+		}
 		d, err := DValue(v, types[i])
 		if err != nil {
 			return nil, err
+		}
+		if names[types[i].Name] == "Any" {
+			d = "Any.of(" + d + ")" // R23: a sampled String passed as an Object
 		}
 		out[i] = d
 	}
 	return out, nil
 }
 
-// expect writes the assertion that a call yields a canonical value.
+// expect writes the assertion that a call yields a canonical value. When the one-line assertion would pass the
+// 120-column limit (dfmt can't wrap `assert(typeid(collectException(...)) is typeid(X))` or a long `== "..."` on
+// its own), the call is bound to a local first and long string literals are split with `~`, a layout dfmt wraps
+// (layout.go).
 func expect(b *strings.Builder, indent, invoke, r string, returns JType,
 	exception func(string) (string, error)) error {
+	line, bound, err := expectation(invoke, r, returns, exception)
+	if err != nil {
+		return err
+	}
+	if bound == nil || fitsLine(indent, line) {
+		fmt.Fprintf(b, "%s%s\n", indent, fitted(indent, line))
+		return nil
+	}
+	b.WriteString(indent + "{\n")
+	for _, l := range bound {
+		fmt.Fprintf(b, "%s    %s\n", indent, fitted(indent+"    ", l))
+	}
+	b.WriteString(indent + "}\n")
+	return nil
+}
+
+// expectation is the one-line assertion that a call yields a canonical value, and the same assertion over a local
+// the call is bound to first (nil for a void call, which has nothing to bind).
+func expectation(invoke, r string, returns JType, exception func(string) (string, error)) (string, []string, error) {
+	got := "auto got = " + invoke + ";"
 	switch {
 	case strings.HasPrefix(r, "!"):
 		d, err := exception(r[1:])
 		if err != nil {
-			return err
+			return "", nil, err
 		}
-		fmt.Fprintf(b, "%sassert(typeid(collectException(%s)) is typeid(%s));\n", indent, invoke, d)
+		return fmt.Sprintf("assert(typeid(collectException(%s)) is typeid(%s));", invoke, d),
+			[]string{"auto thrown = collectException(" + invoke + ");", "assert(typeid(thrown) is typeid(" + d + "));"},
+			nil
 	case returns.Kind == Void:
-		fmt.Fprintf(b, "%s%s;\n", indent, invoke)
+		return invoke + ";", nil, nil
 	case r == "null":
-		fmt.Fprintf(b, "%sassert(%s is null);\n", indent, invoke)
+		return fmt.Sprintf("assert(%s is null);", invoke), []string{got, "assert(got is null);"}, nil
 	case returns.Kind == Ref:
-		return fmt.Errorf("a non-null %s result", returns)
+		return "", nil, fmt.Errorf("a non-null %s result", returns)
 	case returns.Floating():
 		d, err := DValue(r, returns)
 		if err != nil {
-			return err
+			return "", nil, err
 		}
 		if strings.HasSuffix(d, ".nan") {
-			fmt.Fprintf(b, "%sassert(isNaN(%s));\n", indent, invoke)
-		} else {
-			fmt.Fprintf(b, "%sassert(isIdentical(%s, %s));\n", indent, invoke, d)
+			return fmt.Sprintf("assert(isNaN(%s));", invoke), []string{got, "assert(isNaN(got));"}, nil
 		}
+		return fmt.Sprintf("assert(isIdentical(%s, %s));", invoke, d),
+			[]string{got, "assert(isIdentical(got, " + d + "));"}, nil
 	case returns.Bool() && r == "true":
-		fmt.Fprintf(b, "%sassert(%s);\n", indent, invoke)
+		return fmt.Sprintf("assert(%s);", invoke), []string{got, "assert(got);"}, nil
 	case returns.Bool() && r == "false":
-		fmt.Fprintf(b, "%sassert(!%s);\n", indent, invoke)
-	default:
-		d, err := DValue(r, returns)
-		if err != nil {
-			return err
-		}
-		fmt.Fprintf(b, "%sassert(%s == %s);\n", indent, invoke, d)
+		return fmt.Sprintf("assert(!%s);", invoke), []string{got, "assert(!got);"}, nil
 	}
-	return nil
+	d, err := DValue(r, returns)
+	if err != nil {
+		return "", nil, err
+	}
+	return fmt.Sprintf("assert(%s == %s);", invoke, d), []string{got, "assert(got == " + d + ");"}, nil
 }
 
 // DReplay is one body's unittest: each case calls the D member and compares with the golden. exception maps a Java
@@ -811,7 +941,8 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	if target.Setup != "" {
 		attr = "@system "
 	}
-	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", stringD("port:oracle "+element), attr)
+	label := stringD("port:oracle " + element)
+	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", strings.TrimSuffix(fitted("@(", label+")"), ")"), attr)
 	needsFloat := returns.Floating()
 	thrown := false
 	for _, t := range target.ObserverTypes {
@@ -840,21 +971,21 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		if nullString(c, params, target.CtorParams) {
 			continue
 		}
-		args, err := dArgs(c.Args, params)
+		args, err := dArgs(c.Args, params, target.Names)
 		if err != nil {
 			return "", err
 		}
-		var invoke string
+		var invoke, receiver string
 		switch {
 		case target.New != "" && target.Call == "": // a constructor body
 			invoke = "new " + target.New + "(" + strings.Join(args, ", ") + ")"
 		case target.New != "":
-			cargs, err := dArgs(c.Ctor, target.CtorParams)
+			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names)
 			if err != nil {
 				return "", err
 			}
-			invoke = "new " + target.New + "(" + strings.Join(cargs, ", ") + ")." + target.Call + "(" +
-				strings.Join(args, ", ") + ")"
+			receiver = "new " + target.New + "(" + strings.Join(cargs, ", ") + ")"
+			invoke = receiver + "." + target.Call + "(" + strings.Join(args, ", ") + ")"
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
 		}
@@ -863,10 +994,10 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 				return "", fmt.Errorf("observations do not match the observers")
 			}
 			if len(c.Observed) == 0 {
-				fmt.Fprintf(&b, "    %s;\n", invoke)
+				fmt.Fprintf(&b, "    %s\n", fitted("    ", invoke+";"))
 				continue
 			}
-			fmt.Fprintf(&b, "    {\n        auto made = %s;\n", invoke)
+			fmt.Fprintf(&b, "    {\n        %s\n", fitted("        ", "auto made = "+invoke+";"))
 			for i, o := range c.Observed {
 				if err := expect(&b, "        ", "made."+target.Observers[i]+"()", o, target.ObserverTypes[i],
 					exception); err != nil {
@@ -876,20 +1007,32 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			b.WriteString("    }\n")
 			continue
 		}
-		if c.Throws != "" {
-			d, err := exception(c.Throws)
-			if err != nil {
-				return "", err
-			}
-			fmt.Fprintf(&b, "    assert(typeid(collectException(%s)) is typeid(%s));\n", invoke, d)
-			continue
-		}
-		if c.Result == nil {
+		r := ""
+		switch {
+		case c.Throws != "":
+			r = "!" + c.Throws
+		case c.Result == nil:
 			return "", fmt.Errorf("a case with neither result nor exception")
+		default:
+			r = *c.Result
 		}
-		if err := expect(&b, "    ", invoke, *c.Result, returns, exception); err != nil {
+		line, _, err := expectation(invoke, r, returns, exception)
+		if err != nil {
 			return "", err
 		}
+		if receiver == "" || fitsLine("    ", line) {
+			if err := expect(&b, "    ", invoke, r, returns, exception); err != nil {
+				return "", err
+			}
+			continue
+		}
+		// a call on a receiver made per case: the receiver first, then the call on it, each laid out to fit
+		fmt.Fprintf(&b, "    {\n        %s\n", fitted("        ", "auto receiver = "+receiver+";"))
+		call := "receiver." + target.Call + "(" + strings.Join(args, ", ") + ")"
+		if err := expect(&b, "        ", call, r, returns, exception); err != nil {
+			return "", err
+		}
+		b.WriteString("    }\n")
 	}
 	b.WriteString("}")
 	return b.String(), nil
