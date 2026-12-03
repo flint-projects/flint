@@ -2727,6 +2727,49 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-text-break": {
+   "directory": "framework/java-text-break",
+   "module": "flint.java.text.breakiterator",
+   "also": [
+    "flint.java.text.characteriterator",
+    "flint.java.text.stringcharacteriterator",
+    "flint.java.text.internal.breaks",
+    "flint.java.text.internal.utf16units"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "java_types": [
+    "java.text.BreakIterator",
+    "java.text.CharacterIterator",
+    "java.text.StringCharacterIterator"
+   ],
+   "dependencies": [
+    "java",
+    "java-locale"
+   ],
+   "bench": {
+    "fixture": "framework/java-text-break/bench",
+    "baseline": "framework/java-text-break/bench/baseline",
+    "edit_source": "framework/java-text-break/source/flint/java/text/breakiterator.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 53267,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 292
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
   "java-text-decimal": {
    "directory": "framework/java-text-decimal",
    "module": "flint.java.text.decimalformat",
