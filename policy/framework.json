@@ -1386,17 +1386,26 @@
    "also": [
     "flint.java.nio.channels.channels",
     "flint.java.nio.channels.filelock",
-    "flint.java.nio.channels.internal"
+    "flint.java.nio.channels.internal",
+    "flint.java.nio.file.accessdeniedexception",
+    "flint.java.nio.file.filealreadyexistsexception",
+    "flint.java.nio.file.filesystemexception",
+    "flint.java.nio.file.nosuchfileexception"
    ],
    "java_types": [
     "java.nio.channels.Channels",
     "java.nio.channels.FileChannel",
-    "java.nio.channels.FileLock"
+    "java.nio.channels.FileLock",
+    "java.nio.file.AccessDeniedException",
+    "java.nio.file.FileAlreadyExistsException",
+    "java.nio.file.FileSystemException",
+    "java.nio.file.NoSuchFileException"
    ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
+    "engine-aot",
     "java",
     "java-nio-buffers",
     "java-nio-channels",
@@ -1603,11 +1612,7 @@
    "directory": "framework/java-nio-file",
    "module": "flint.java.nio.file",
    "java_types": [
-    "java.nio.file.AccessDeniedException",
-    "java.nio.file.FileAlreadyExistsException",
-    "java.nio.file.FileSystemException",
     "java.nio.file.InvalidPathException",
-    "java.nio.file.NoSuchFileException",
     "java.nio.file.Path",
     "java.nio.file.StandardOpenOption"
    ],

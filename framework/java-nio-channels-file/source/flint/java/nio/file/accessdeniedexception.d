@@ -23,23 +23,18 @@
  * questions.
  */
 
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/nio/file/NoSuchFileException.java
+// Ported from openjdk 21.0.13: src/java.base/share/classes/java/nio/file/AccessDeniedException.java
 // Modified by the Flint authors: the message is formatted when the exception is made (D-JDK-3).
 
-module flint.java.nio.file.nosuchfileexception;
+module flint.java.nio.file.accessdeniedexception;
 
-import flint.engine.aot.name : CanonicalName, typeNameOf;
-import flint.java.io.ioexception : CanonicalIOName;
 import flint.java.nio.file.filesystemexception : FileSystemException;
 
 @safe:
 
-/// Thrown when an attempt is made to access a file that does not exist.
-@CanonicalName("flint.java.nio.file.NoSuchFileException")
-class NoSuchFileException : FileSystemException
+/// Thrown when a file system operation is denied, typically by a file permission.
+class AccessDeniedException : FileSystemException
 {
-    mixin CanonicalIOName;
-
     /// Constructs an instance for `file` (may be null).
     this(string file, string file_ = __FILE__, size_t line = __LINE__) pure nothrow
     {
