@@ -226,6 +226,51 @@
     "file": "src/java.base/share/classes/jdk/internal/math/FloatingDecimal.java",
     "method": "parseHexString"
    }
+  },
+  {
+   "file": "framework/java-text-collation/source/flint/java/text/collator.d",
+   "function": "compareUnits",
+   "upstream": {
+    "project": "openjdk",
+    "file": "src/java.base/share/classes/java/text/RuleBasedCollator.java",
+    "method": "compare"
+   }
+  },
+  {
+   "file": "framework/java-text-collation/source/flint/java/text/collator.d",
+   "function": "next",
+   "upstream": {
+    "project": "openjdk",
+    "file": "src/java.base/share/classes/java/text/CollationElementIterator.java",
+    "method": "next"
+   }
+  },
+  {
+   "file": "framework/java-text-collation/source/flint/java/text/collator.d",
+   "function": "previous",
+   "upstream": {
+    "project": "openjdk",
+    "file": "src/java.base/share/classes/java/text/CollationElementIterator.java",
+    "method": "previous"
+   }
+  },
+  {
+   "file": "framework/java-text-collation/source/flint/java/text/internal/collation/builder.d",
+   "function": "next",
+   "upstream": {
+    "project": "openjdk",
+    "file": "src/java.base/share/classes/java/text/PatternEntry.java",
+    "method": "Parser.next"
+   }
+  },
+  {
+   "file": "framework/java-text-collation/source/flint/java/text/internal/collation/normalizer.d",
+   "function": "canonicalDecomposeWithSingleQuotation",
+   "upstream": {
+    "project": "openjdk",
+    "file": "src/java.base/share/classes/jdk/internal/icu/impl/NormalizerImpl.java",
+    "method": "canonicalDecomposeWithSingleQuotation"
+   }
   }
  ]
 }

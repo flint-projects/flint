@@ -559,6 +559,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-text-collation": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-text-decimal": {
       "repo": "framework",
       "version": "monorepo"

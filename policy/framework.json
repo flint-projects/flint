@@ -2558,6 +2558,50 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-text-collation": {
+   "directory": "framework/java-text-collation",
+   "module": "flint.java.text.collator",
+   "also": [
+    "flint.java.text.collationkey",
+    "flint.java.text.internal.collation"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "java_types": [
+    "java.text.CollationElementIterator",
+    "java.text.CollationKey",
+    "java.text.Collator",
+    "java.text.RuleBasedCollator"
+   ],
+   "dependencies": [
+    "java",
+    "java-locale",
+    "java-text",
+    "java-text-break"
+   ],
+   "bench": {
+    "fixture": "framework/java-text-collation/bench",
+    "baseline": "framework/java-text-collation/bench/baseline",
+    "edit_source": "framework/java-text-collation/source/flint/java/text/collator.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 109811,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 844
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
   "java-text-decimal": {
    "directory": "framework/java-text-decimal",
    "module": "flint.java.text.decimalformat",

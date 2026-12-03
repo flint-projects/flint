@@ -1,0 +1,8 @@
+name "probe-java-text-collation"
+targetType "executable"
+sourcePaths "source"
+importPaths "source"
+targetPath "build"
+targetName "probe-java-text-collation"
+dflags "-preview=dip1000"
+dependency "flint:java-text-collation" path="../../.."

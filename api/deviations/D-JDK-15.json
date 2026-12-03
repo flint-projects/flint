@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-15",
+ "deviation": "`Collator.setDecomposition(FULL_DECOMPOSITION)` throws `UnsupportedOperationException`. `NO_DECOMPOSITION` (the mode `Collator.getInstance` sets) and `CANONICAL_DECOMPOSITION` (Unicode NFD, also what the `kk` extension selects) behave as Java's, including `IDENTICAL` strength and `CollationElementIterator` offsets.",
+ "reason": "jdk-port.md rule 4: the compatibility decompositions (NFKD) would be about 40 KB of tables linked into every program that collates, because the mode is chosen at run time. Flint has no `java.text.Normalizer` yet; the canonical decompositions are kept because `RuleBasedCollator`'s table builder needs them for every collator."
+}

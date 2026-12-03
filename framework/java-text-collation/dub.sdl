@@ -1,0 +1,21 @@
+name "java-text-collation"
+description "Java SE java.text.Collator, RuleBasedCollator and CollationKey over the locale provider engine"
+license "GPL-2.0-only WITH Classpath-exception-2.0"
+targetType "library"
+sourcePaths "source"
+importPaths "source"
+dflags "-preview=dip1000"
+dependency "flint:java" version="*"
+dependency "flint:java-locale" version="*"
+dependency "flint:java-text" version="*"
+dependency "flint:java-text-break" version="*"
+
+configuration "library" {
+    targetType "library"
+}
+configuration "unittest" {
+    targetType "library"
+    sourcePaths "source" "tests"
+    importPaths "source" "tests"
+    stringImportPaths "tests/golden"
+}
