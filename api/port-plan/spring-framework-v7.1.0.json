@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "spring-framework-v7.1.0",
 "types": {
 "org.aopalliance.aop.Advice": {

@@ -1,0 +1,89 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.annotations/1",
+ "title": "Java annotations in D",
+ "description": "api/compiler/annotations.json: what each annotation does; an absent one refuses the declaration.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.annotations/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "annotations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+     },
+     "java": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][\\w.]*\\.[A-Z]\\w*$"
+      }
+     },
+     "effect": {
+      "enum": [
+       "ignore",
+       "pragma",
+       "deprecated",
+       "nullable",
+       "uda",
+       "optimizer-fact"
+      ]
+     },
+     "pragma": {
+      "type": "string",
+      "minLength": 1
+     },
+     "local": {
+      "type": "boolean"
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[RBO][0-9]+$"
+      }
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "effect",
+     "reason"
+    ],
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "effect": {
+         "const": "pragma"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "pragma"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "annotations"
+ ]
+}

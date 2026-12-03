@@ -11,6 +11,8 @@ import (
 	"strings"
 	"unicode/utf16"
 	"unicode/utf8"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // B2: Java literals as D spells them, with Java's values. Integral literals are re-spelt from their value (Java's
@@ -73,23 +75,14 @@ func intD(v int64, long bool) string {
 	return groupDigits(strconv.FormatInt(v, 10))
 }
 
-// groupDigits writes five or more decimal digits in groups of three, as the porter's other literals are.
+// groupDigits writes a decimal integer's digits in D-Scanner's groups (api/compiler/identifiers.json), as the
+// porter's declarations write them.
 func groupDigits(text string) string {
 	sign := ""
 	if strings.HasPrefix(text, "-") {
 		sign, text = "-", text[1:]
 	}
-	if len(text) < 5 {
-		return sign + text
-	}
-	var b strings.Builder
-	for i, c := range text {
-		if i > 0 && (len(text)-i)%3 == 0 {
-			b.WriteByte('_')
-		}
-		b.WriteRune(c)
-	}
-	return sign + b.String()
+	return sign + tables.GroupDigits(text)
 }
 
 // floating parses a Java floating literal: its value and whether it is a float.

@@ -1,0 +1,27 @@
+{
+ "schema": "flint.compiler.annotations/1",
+ "description": "What each Java annotation does to a D declaration. An annotation that is not listed refuses the declaration (CheckAnnotations). Matched by simple name; `java` gives the qualified names a body's local variable may spell (`local`).",
+ "annotations": [
+  {"name": "Override", "java": ["java.lang.Override"], "effect": "ignore", "reason": "D's override is written from the base facts, not from the annotation"},
+  {"name": "SuppressWarnings", "java": ["java.lang.SuppressWarnings"], "effect": "ignore", "local": true, "reason": "javac's warning control; on a local variable too (B8)"},
+  {"name": "Nullable", "effect": "nullable", "rules": ["R5"], "reason": "R5: the nullable form of the declaration's type (nullableDecl reads it)"},
+  {"name": "NonNull", "effect": "ignore", "reason": "non-null is the D type's own reading; nothing to emit"},
+  {"name": "Contract", "effect": "ignore", "reason": "a static-analysis contract; no run-time behaviour"},
+  {"name": "Serial", "java": ["java.io.Serial"], "effect": "ignore", "reason": "Java serialization is out of scope (jvm-platform)"},
+  {"name": "SafeVarargs", "java": ["java.lang.SafeVarargs"], "effect": "ignore", "reason": "javac's heap-pollution warning control"},
+  {"name": "CheckReturnValue", "effect": "ignore", "reason": "a static-analysis hint; no run-time behaviour"},
+  {"name": "FunctionalInterface", "java": ["java.lang.FunctionalInterface"], "effect": "ignore", "reason": "javac's check that an interface has one abstract method"},
+  {"name": "Deprecated", "java": ["java.lang.Deprecated"], "effect": "deprecated", "reason": "D's deprecated attribute, with since and forRemoval in the documentation (skeleton.go deprecation)"},
+  {"name": "NullMarked", "effect": "ignore", "reason": "JSpecify's nullness scope; R5 reads each declaration's own @Nullable"},
+  {"name": "NullUnmarked", "effect": "ignore", "reason": "JSpecify's nullness scope; R5 reads each declaration's own @Nullable"},
+  {"name": "IntrinsicCandidate", "java": ["jdk.internal.vm.annotation.IntrinsicCandidate"], "effect": "ignore", "reason": "NO_EFFECT: HotSpot may replace the method with an intrinsic of the same behaviour"},
+  {"name": "Stable", "java": ["jdk.internal.vm.annotation.Stable"], "effect": "ignore", "reason": "NO_EFFECT: HotSpot may constant-fold a field once it is set; no value changes"},
+  {"name": "Hidden", "java": ["jdk.internal.vm.annotation.Hidden"], "effect": "ignore", "reason": "NO_EFFECT: hides a frame from Java stack traces"},
+  {"name": "ReservedStackAccess", "java": ["jdk.internal.vm.annotation.ReservedStackAccess"], "effect": "ignore", "reason": "NO_EFFECT: HotSpot's reserved stack area for critical sections"},
+  {"name": "Native", "java": ["java.lang.annotation.Native"], "effect": "ignore", "reason": "NO_EFFECT: marks a constant that native code reads; it only drives javac's header generation"},
+  {"name": "Contended", "java": ["jdk.internal.vm.annotation.Contended"], "effect": "ignore", "reason": "NO_EFFECT: pads a field (or a group of fields) onto its own cache line in HotSpot's object layout, against false sharing; it changes no value or behaviour, and a D port lays out its own storage (flint:conc's padded words where it matters)"},
+  {"name": "ValueBased", "java": ["jdk.internal.ValueBased"], "effect": "ignore", "reason": "NO_EFFECT: marks a class whose instances' identity must not be relied on; it only drives javac's synchronization lint and HotSpot's -XX:DiagnoseSyncOnValueBasedClasses diagnostics"},
+  {"name": "ForceInline", "java": ["jdk.internal.vm.annotation.ForceInline"], "effect": "pragma", "pragma": "pragma(inline, true)", "reason": "HotSpot's inlining directive, as D's"},
+  {"name": "DontInline", "java": ["jdk.internal.vm.annotation.DontInline"], "effect": "pragma", "pragma": "pragma(inline, false)", "reason": "HotSpot's inlining directive, as D's"}
+ ]
+}

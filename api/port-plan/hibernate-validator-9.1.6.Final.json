@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "hibernate-validator-9.1.6.Final",
 "types": {
 "org.hibernate.validator.HibernateValidator": {

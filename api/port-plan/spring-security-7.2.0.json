@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "spring-security-7.2.0",
 "types": {
 "org.springframework.security.access.AccessDeniedException": {

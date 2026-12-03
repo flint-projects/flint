@@ -1,0 +1,142 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.java-object/1",
+ "title": "java.lang.Object in D",
+ "description": "api/compiler/java-object.json: R11 heads, druntime classes, Object members, array supertypes.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.java-object/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "r11Heads": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "mixinMembers": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  },
+  "druntimeClasses": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  },
+  "objectMembers": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  },
+  "finalMethods": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  },
+  "arraySupertypes": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "r11Heads",
+  "mixinMembers",
+  "druntimeClasses",
+  "objectMembers",
+  "finalMethods",
+  "arraySupertypes"
+ ]
+}

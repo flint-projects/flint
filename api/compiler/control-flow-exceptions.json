@@ -1,0 +1,13 @@
+{
+ "schema": "flint.compiler.cfe/1",
+ "description": "Exception classes thrown and caught as control flow (ADR-030 section 4, playbook R-11). O5 throws them without a backtrace where no handler reads one; the hand ports listed already skip backtrace capture.",
+ "exceptions": [
+  {"java": "org.springframework.web.ErrorResponseException", "d": "flint.web.ErrorResponseException", "hand": "framework/web/source/flint/web/package.d"},
+  {"java": "org.springframework.web.server.ResponseStatusException", "d": "flint.web.server.ResponseStatusException", "hand": "framework/web/source/flint/web/server/package.d", "via": "org.springframework.web.ErrorResponseException"},
+  {"java": "org.springframework.web.HttpRequestMethodNotSupportedException", "d": "flint.web.HttpRequestMethodNotSupportedException", "hand": "framework/web/source/flint/web/package.d"},
+  {"java": "org.springframework.web.HttpMediaTypeException", "d": "flint.web.HttpMediaTypeException", "hand": "framework/web/source/flint/web/package.d"},
+  {"java": "org.springframework.web.bind.ServletRequestBindingException", "d": "flint.web.bind.ServletRequestBindingException", "hand": "framework/web/source/flint/web/bind/package.d"},
+  {"java": "org.springframework.web.bind.MethodArgumentNotValidException", "d": "flint.web.bind.MethodArgumentNotValidException", "hand": "framework/web/source/flint/web/bind/package.d"},
+  {"java": "org.springframework.dao.EmptyResultDataAccessException", "d": "flint.dao.EmptyResultDataAccessException", "hand": "framework/tx/source/flint/dao/package.d", "pending": "ADR-030 section 4 lists it; the hand port does not skip its backtrace yet"}
+ ]
+}

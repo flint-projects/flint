@@ -6,6 +6,8 @@ package body
 import (
 	"sort"
 	"strings"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // Param is one formal parameter of the translated member.
@@ -791,11 +793,11 @@ func firstKind(n *Node, kind string) *Node {
 	return nil
 }
 
-// noEffect reports whether a local's annotation changes nothing at run time (javac's warning controls).
+// noEffect reports whether a local's annotation changes nothing at run time (javac's warning controls): a `local`
+// row of api/compiler/annotations.json, by its simple or qualified name.
 func noEffect(a *Node) bool {
 	name := a.Field("name")
-	return (a.K == "annotation" || a.K == "marker_annotation") && name != nil &&
-		(name.Text() == "SuppressWarnings" || name.Text() == "java.lang.SuppressWarnings")
+	return (a.K == "annotation" || a.K == "marker_annotation") && name != nil && tables.LocalNoEffect(name.Text())
 }
 
 // delegation is B23: a constructor's this(...) or super(...), resolved among the class's own constructors or the

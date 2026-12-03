@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"flint/tools/porter/internal/py"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // Skeleton mode against the hand ports (skeletons.compare): every hand-ported class and interface declared,
@@ -311,7 +313,7 @@ func (g *Gate) compareSkeletonPackage(pkg string, group []*SkeletonItem, derived
 		d := derived[item.Type]
 		modules := map[string]bool{}
 		for _, name := range d.Imports.Keys {
-			if !dObject[name] { // druntime's own: no import, so no dependency (as WithImports and emit skip it)
+			if !tables.DruntimeClass(name) { // druntime's own: no import, so no dependency (as WithImports and emit skip it)
 				modules[headPart(d.Imports.M[name])] = true
 			}
 		}

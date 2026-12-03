@@ -12,6 +12,8 @@ import (
 
 	"flint/tools/porter/internal/body"
 	"flint/tools/porter/internal/ir"
+
+	"flint/tools/porter/internal/tables"
 )
 
 // The FIR stage-L printer (ADR-037 Phase B, B8; compiler-ir.md 1.6 "Stage L as printed"). It writes the D the
@@ -830,7 +832,7 @@ func (p *Printer) expr(n *ir.Node, scope *locals) dexpr {
 		return dexpr{parenOf(x(n.X)) + "[" + x(n.I).text + "]", true}
 	case "CheckedIndex":
 		a := parenOf(x(n.X))
-		return dexpr{a + "[checkIndex(" + x(n.I).text + ", " + a + ".length)]", true}
+		return dexpr{a + "[" + tables.HelperOf("checkIndex").Function + "(" + x(n.I).text + ", " + a + ".length)]", true}
 	case "ArrayLen":
 		return dexpr{"cast(int) " + parenOf(x(n.X)) + ".length", false}
 	case "Call":

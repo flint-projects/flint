@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "thymeleaf-3.1.7.RELEASE",
 "types": {
 "org.thymeleaf.cache.AlwaysValidCacheEntryValidity": {

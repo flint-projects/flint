@@ -1,5 +1,5 @@
 {
-"schema": "flint.port-plan/1",
+"schema": "flint.port-plan/2",
 "upstream": "jackson-annotations-2.21",
 "types": {
 "com.fasterxml.jackson.annotation.JacksonAnnotation": {
