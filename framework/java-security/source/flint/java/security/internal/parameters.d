@@ -6,7 +6,7 @@ The `AlgorithmParameters` engine's registration: the implementations of the tabl
 the cipher hooks that use them.
 
 SunJCE's cipher parameters (AES, GCM, ChaCha20-Poly1305) take the `javax.crypto.spec` specs, which flint:java-crypto
-declares and flint:java-security can't import (java-crypto depends on it). They are also opt-in (D-JDK-17): about
+declares and flint:java-security can't import (java-crypto depends on it). They are also opt-in (D-JDK-19): about
 20 KB of DER, hex dump and parameter code that a program using `Cipher` only through specs never needs. A
 composition root registers them with `flint.javax.crypto.parameters.registerCipherParameters()`, which publishes a
 `ParametersEngine` here: one process-wide slot holding immutable functions, as the locale engine's (D-JDK-12). No

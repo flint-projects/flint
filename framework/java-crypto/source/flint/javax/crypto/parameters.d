@@ -2,7 +2,7 @@
 // Copyright 2026 The Flint authors
 
 /++
-Composition-root registration of SunJCE's cipher parameters (D-JDK-17).
+Composition-root registration of SunJCE's cipher parameters (D-JDK-19).
 
 SunJCE's AES, GCM and ChaCha20-Poly1305 `AlgorithmParameters` are opt-in, as locale data is (D-JDK-12): about
 20 KB of DER, hex dump and parameter code that a program using `Cipher` only with parameter specs never needs. An

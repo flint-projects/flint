@@ -93,7 +93,7 @@ class AlgorithmParameters
         if (algorithm is null)
             throw new NullPointerException("null algorithm name");
         // The table's rows are SunJCE's cipher parameters, which flint:java-crypto implements and a composition
-        // root registers (D-JDK-17); unregistered, none exists, as for a missing row.
+        // root registers (D-JDK-19); unregistered, none exists, as for a missing row.
         auto service = getService(ServiceType.algorithmParameters, algorithm);
         auto spi = newParametersSpi(service.entry);
         if (spi is null)
@@ -119,7 +119,7 @@ class AlgorithmParameters
         if (algorithm is null)
             throw new NullPointerException("null algorithm name");
         // The table's rows are SunJCE's cipher parameters, which flint:java-crypto implements and a composition
-        // root registers (D-JDK-17); unregistered, none exists, as for a missing row.
+        // root registers (D-JDK-19); unregistered, none exists, as for a missing row.
         auto service = getService(ServiceType.algorithmParameters, algorithm, provider);
         auto spi = newParametersSpi(service.entry);
         if (spi is null)
@@ -144,7 +144,7 @@ class AlgorithmParameters
         if (algorithm is null)
             throw new NullPointerException("null algorithm name");
         // The table's rows are SunJCE's cipher parameters, which flint:java-crypto implements and a composition
-        // root registers (D-JDK-17); unregistered, none exists, as for a missing row.
+        // root registers (D-JDK-19); unregistered, none exists, as for a missing row.
         auto service = getService(ServiceType.algorithmParameters, algorithm, provider);
         auto spi = newParametersSpi(service.entry);
         const name = provider.getName();
