@@ -29,9 +29,11 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -973,10 +975,10 @@ def postgres_apps(root=ROOT):
     return {name for name, row in rows.items() if row.get('database') == 'postgres'}
 
 
-def app_database(app, root=ROOT):
+def app_database(app, root=ROOT, ports=None):
     """A context giving `database()`, a fresh database's environment (POSTGRES_URL, _USER, _PASS) on a disposable
     cluster of the pinned PostgreSQL peer (TCP on loopback, no Unix socket, stopped at the end), as ci.py's allocation
-    gate does; for an app without a database, `database()` is empty."""
+    gate does; for an app without a database, `database()` is empty. `ports` is the range its port comes from."""
     import contextlib
 
     @contextlib.contextmanager
@@ -990,14 +992,167 @@ def app_database(app, root=ROOT):
         spring_bench.postgres_bin()
     except SystemExit as exc:
         raise DatabaseUnavailable(str(exc)) from None
-    return spring_bench.postgres_cluster()
+    return spring_bench.postgres_cluster(ports=ports)
 
 
 # ci.py's allocation gate runs each app twice: as built, and with the static-data map applied in the test binaries.
 ALLOCATION_CONFIGURATIONS = (('allocation tests', {}), ('allocation tests, static trim', {'FLINT_GC_STATIC_VERIFY': '0'}))
+APP_JOBS = 'FLINT_DOD_APP_JOBS'
+APP_PORTS = 10  # loopback ports per app: its test cluster, its acceptance cluster and server, and spares
 
 
-def applications(module, run, which='auto', flint=None, root=ROOT, budget=True):
+def test_compilers(root=ROOT):
+    """The compilers `flint test --compiler both` covers: the test profile's (policy/profiles.toml)."""
+    import profiles
+    return list(profiles.load(root / 'policy' / 'profiles.toml')['test']['compilers'])
+
+
+def app_jobs(count, environ=None):
+    """How many apps the apps step runs at once: FLINT_DOD_APP_JOBS when set (1 is the serial order), else all."""
+    environ = os.environ if environ is None else environ
+    jobs = int(environ[APP_JOBS]) if environ.get(APP_JOBS) else count
+    return max(1, min(jobs, count))
+
+
+def app_ports(index, pid=None):
+    """The loopback ports of the index-th app of a run: a block of its own, so apps running at once never draw the
+    same port for a server or a cluster. Blocks lie in 20000-29999, below the ephemeral range (32768-60999) the test
+    binaries' port-0 servers and every client socket use, and away from the 8080-8099 the other sessions' services
+    and the measurement window watch; the run's pid picks the stretch, so two runs rarely meet."""
+    base = 20000 + ((os.getpid() if pid is None else pid) % 100) * 100
+    if index >= 100 // APP_PORTS:
+        raise ValueError(f'at most {100 // APP_PORTS} apps get a port block')
+    return range(base + APP_PORTS * index, base + APP_PORTS * (index + 1))
+
+
+def app_cache(app, root=ROOT):
+    """A private copy of the checkout's Flint cache (FLINT_CACHE) for one app of a parallel run. The cache's
+    platform part is shared by every project and is not safe for two builds at once: an archive is stored through a
+    fixed `<archive>.partial` name, and every store prunes each module to its 4 newest entries, so one app's build
+    can delete the AOT library (one cache module for all apps) another app's build has planned to link. A copy
+    starts as warm as the shared cache; merge_app_cache gives the entries it primed back afterwards."""
+    shared = root / '.flint' / 'cache'
+    private = Path(tempfile.mkdtemp(prefix=f'dod-cache-{app}-', dir=root / '.flint'))
+    target = private / 'cache'
+    if shared.is_dir():
+        # Symlinks stay links (the shared API cache); no partial file of a build running elsewhere is copied. A
+        # file another build removes meanwhile is only a miss: flint uses an entry when its record and archive exist.
+        with contextlib.suppress(shutil.Error):
+            shutil.copytree(shared, target, symlinks=True, ignore=shutil.ignore_patterns('*.partial', '*.tmp'))
+    else:
+        target.mkdir()
+    return target
+
+
+def merge_app_cache(private, root=ROOT):
+    """Move the platform entries an app's private cache primed into the shared cache when it lacks them (a rename
+    on the same file system: a reader sees all of an entry or none), then remove the private copy. The shared cache
+    then holds what a serial run would have stored, and flint's next build prunes it."""
+    shared = root / '.flint' / 'cache' / 'platform'
+    source = Path(private) / 'platform'
+    try:
+        if source.is_dir():
+            for entry in sorted(source.iterdir()):
+                if entry.name.endswith(('.partial', '.tmp')) or entry.is_symlink():
+                    continue
+                if entry.name == 'descriptions' and entry.is_dir():
+                    for record in sorted(entry.iterdir()):
+                        target = shared / 'descriptions' / record.name
+                        if record.is_file() and not record.name.endswith(('.partial', '.tmp')) and not target.exists():
+                            target.parent.mkdir(parents=True, exist_ok=True)
+                            with contextlib.suppress(OSError):
+                                os.rename(record, target)
+                    continue
+                target = shared / entry.name
+                if entry.is_dir() and (entry / 'module.json').is_file() and not target.exists():
+                    shared.mkdir(parents=True, exist_ok=True)
+                    with contextlib.suppress(OSError):  # another build stored it meanwhile
+                        os.rename(entry, target)
+    finally:
+        shutil.rmtree(Path(private).parent, ignore_errors=True)
+
+
+@dataclass
+class AppOutcome:
+    """One app's allocation tests and acceptance: its details in report order, its messages, or the environment
+    error that stops the step."""
+    details: dict = field(default_factory=dict)
+    messages: list = field(default_factory=list)
+    error: str | None = None
+
+
+def app_checks(app, run, flint, root=ROOT, ports=None, env=None):
+    """The allocation tests in both configurations, then the golden suite, of one app.
+
+    Each compiler's test binary is built once: `flint test --compiler <c>` builds and runs it as built, and the same
+    command again with the static trim (FLINT_GC_STATIC_VERIFY=0, read by the test binary at run time, not by the
+    build) finds it up to date and only reruns it. `--compiler both` builds both compilers into one artifact path,
+    so the second configuration used to rebuild and relink both. Each configuration keeps its own database, and each
+    database sees the DMD run, then the LDC run, as before."""
+    outcome = AppOutcome()
+    env = dict(env or {})
+    try:
+        with app_database(app, root, ports) as database:
+            databases = [database() for _ in ALLOCATION_CONFIGURATIONS]
+            codes = {label: [] for label, _ in ALLOCATION_CONFIGURATIONS}
+            output = {label: '' for label, _ in ALLOCATION_CONFIGURATIONS}
+            for compiler in test_compilers(root):
+                for (label, extra), base in zip(ALLOCATION_CONFIGURATIONS, databases):
+                    code, out, err = run([flint, 'test', '-C', f'benchmarks/spring/flint/{app}', '--compiler', compiler,
+                                          '--verify'], env={**env, **extra, **base})
+                    codes[label].append(code)
+                    output[label] += out + err
+            for label, _ in ALLOCATION_CONFIGURATIONS:
+                code = next((c for c in codes[label] if c != 0), 0)
+                outcome.details[f'{app} {label}'] = 'pass' if code == 0 else f'exit {code}'
+                if code != 0:
+                    outcome.messages.append(f'{app}: its {label} fail (budgets in policy/request-allocations.json only '
+                                            'go down):')
+                    outcome.messages += tail(output[label], 10)
+    except DatabaseUnavailable as exc:
+        outcome.error = f'{app} needs PostgreSQL: {exc}'
+        return outcome
+    accept_env = dict(env)
+    if ports is not None:
+        accept_env['FLINT_SPRING_PORTS'] = f'{ports.start}-{ports.stop - 1}'
+    code, out, err = run([sys.executable, 'tools/spring_bench.py', 'accept', app, '--impl', 'flint'], env=accept_env)
+    outcome.details[f'{app} acceptance'] = 'pass' if code == 0 else f'exit {code}'
+    if code != 0:
+        outcome.messages.append(f'{app}: the golden suite fails in exact mode (benchmarks/spring/suites):')
+        outcome.messages += tail(out + err, 10)
+    return outcome
+
+
+def flint_budget(app, run, flint, budget, budget_cli):
+    """m7's `flint budget` of one app: (details, messages)."""
+    details, messages = {}, []
+    if not budget_cli:
+        details[f'{app} flint budget'] = ('skip: `flint budget` does not exist yet (m7)' if budget else
+                                          'skip: --no-flint-budget (this machine has no seeded budgets)')
+        return details, messages
+    code, out, err = run([flint, 'budget', '--app', app])
+    details[f'{app} flint budget'] = {0: 'pass', 1: 'regression', 2: 'run failed'}.get(code, f'exit {code}')
+    problems = [line for line in (out + err).splitlines() if line.strip().startswith(f'{app}:')]
+    if code == 1 and problems and all('budgets recorded on' in line and 'this runner is' in line for line in problems):
+        # Budgets are per runner class (posidon); elsewhere flint budget fails closed. The merge train runs it on
+        # posidon, so here it is a skip, never a pass.
+        details[f'{app} flint budget'] = 'skip: not the budget runner class (' + problems[0].split(': ', 1)[-1] + ')'
+    elif code == 1:
+        messages.append(f'{app}: flint budget reports a regression, or a missing or stale budget:')
+        messages += tail(out + err, 10)
+    elif code != 0:
+        messages.append(f'{app}: flint budget could not run (exit {code}):')
+        messages += tail(out + err, 6)
+    return details, messages
+
+
+def applications(module, run, which='auto', flint=None, root=ROOT, budget=True, jobs=None):
+    """The apps step. With more than one job the apps' allocation tests and golden suites run at once, each app with
+    its own project directory and build, its own PostgreSQL clusters and loopback ports (app_ports), and its own copy
+    of the Flint cache (app_cache); `flint budget` then measures each app in turn, alone, as callgrind's pinned CPUs
+    expect. The report does not depend on the job count: details in app order, messages grouped by app, and an
+    environment error reports what the serial order had done before it. FLINT_DOD_APP_JOBS=1 (or
+    --serial-apps) runs the apps one after another in the shared cache, as before."""
     if which == 'none':
         return Result('apps', 'skip', ['--apps none'])
     apps = using_apps(module, root) if which == 'auto' else [a for a in which.split(',') if a]
@@ -1007,42 +1162,37 @@ def applications(module, run, which='auto', flint=None, root=ROOT, budget=True):
         return Result('apps', 'error', [f'no flint at {flint}: `python3 tools/install_toolchains.py --compiler flint`'])
     messages, details = [], {'apps': apps}
     budget_cli = budget and run([flint, 'budget', '--help'])[0] == 0
-    for app in apps:
-        try:
-            with app_database(app, root) as database:
-                for label, extra in ALLOCATION_CONFIGURATIONS:
-                    code, out, err = run([flint, 'test', '-C', f'benchmarks/spring/flint/{app}', '--compiler', 'both',
-                                          '--verify'], env={**extra, **database()})
-                    details[f'{app} {label}'] = 'pass' if code == 0 else f'exit {code}'
-                    if code != 0:
-                        messages.append(f'{app}: its {label} fail (budgets in policy/request-allocations.json only go '
-                                        'down):')
-                        messages += tail(out + err, 10)
-        except DatabaseUnavailable as exc:
-            return Result('apps', 'error', [f'{app} needs PostgreSQL: {exc}'], details=details)
-        code, out, err = run([sys.executable, 'tools/spring_bench.py', 'accept', app, '--impl', 'flint'])
-        details[f'{app} acceptance'] = 'pass' if code == 0 else f'exit {code}'
-        if code != 0:
-            messages.append(f'{app}: the golden suite fails in exact mode (benchmarks/spring/suites):')
-            messages += tail(out + err, 10)
-        if not budget_cli:
-            details[f'{app} flint budget'] = ('skip: `flint budget` does not exist yet (m7)' if budget else
-                                              'skip: --no-flint-budget (this machine has no seeded budgets)')
-            continue
-        code, out, err = run([flint, 'budget', '--app', app])
-        details[f'{app} flint budget'] = {0: 'pass', 1: 'regression', 2: 'run failed'}.get(code, f'exit {code}')
-        problems = [line for line in (out + err).splitlines() if line.strip().startswith(f'{app}:')]
-        if code == 1 and problems and all('budgets recorded on' in line and 'this runner is' in line for line in problems):
-            # Budgets are per runner class (posidon); elsewhere flint budget fails closed. The merge train runs it on
-            # posidon, so here it is a skip, never a pass.
-            details[f'{app} flint budget'] = 'skip: not the budget runner class (' + problems[0].split(': ', 1)[-1] + ')'
-        elif code == 1:
-            messages.append(f'{app}: flint budget reports a regression, or a missing or stale budget:')
-            messages += tail(out + err, 10)
-        elif code != 0:
-            messages.append(f'{app}: flint budget could not run (exit {code}):')
-            messages += tail(out + err, 6)
+    jobs = app_jobs(len(apps)) if jobs is None else max(1, min(jobs, len(apps)))
+    ports = [app_ports(index) for index in range(len(apps))]
+    if jobs == 1:
+        outcomes = None
+    else:
+        outcomes = run_apps_parallel(apps, run, flint, root, ports, jobs)
+    for index, app in enumerate(apps):
+        outcome = outcomes[index] if outcomes is not None else app_checks(app, run, flint, root, ports[index])
+        if outcome.error:
+            return Result('apps', 'error', [outcome.error], details=details)
+        details.update(outcome.details)
+        messages += outcome.messages
+        found, problems = flint_budget(app, run, flint, budget, budget_cli)
+        details.update(found)
+        messages += problems
     return Result('apps', 'fail' if messages else 'pass', messages, details=details)
+
+
+def run_apps_parallel(apps, run, flint, root, ports, jobs):
+    """app_checks of every app on `jobs` threads, each app in its own copy of the Flint cache, merged back after."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(index):
+        cache = app_cache(apps[index], root)
+        try:
+            return app_checks(apps[index], run, flint, root, ports[index], env={'FLINT_CACHE': str(cache)})
+        finally:
+            merge_app_cache(cache, root)
+
+    with ThreadPoolExecutor(jobs) as pool:
+        return list(pool.map(one, range(len(apps))))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1066,7 +1216,7 @@ def link_closure(module, run, release):
 
 
 def run_all(directory, steps=STEPS, apps='auto', release=False, hold=True, flint=None, write_upstream_tests=False,
-            runner=None, root=ROOT, seed_phase=None, shrink_baseline=False, flint_budget=True):
+            runner=None, root=ROOT, seed_phase=None, shrink_baseline=False, flint_budget=True, app_job_count=None):
     run = runner or Runner(hold=hold, root=root)
     flint = Path(flint) if flint else root / '.flint' / 'bin' / 'flint'
     began = time.monotonic()
@@ -1086,7 +1236,7 @@ def run_all(directory, steps=STEPS, apps='auto', release=False, hold=True, flint
                                                       seed_phase=seed_phase, shrink_baseline=shrink_baseline),
              'budgets': lambda: budgets(module, run),
              'link-closure': lambda: link_closure(module, run, release),
-             'apps': lambda: applications(module, run, apps, flint, root, flint_budget)}
+             'apps': lambda: applications(module, run, apps, flint, root, flint_budget, app_job_count)}
     for step in steps:
         if step == 'resolve':
             continue
@@ -1144,6 +1294,8 @@ def main(argv=None):
                         'them to policy/upstream-tests-baseline.json; never changes a recorded entry (integration owner)')
     p.add_argument('--shrink-upstream-tests', action='store_true',
                    help='remove from policy/upstream-tests-baseline.json the module\'s classes no longer deferred')
+    p.add_argument('--serial-apps', action='store_true',
+                   help='apps: run the apps one after another in the shared Flint cache (as FLINT_DOD_APP_JOBS=1)')
     p.add_argument('--no-flint-budget', action='store_true',
                    help='apps: skip flint budget (a verifier without seeded budgets; posidon runs it)')
     p.add_argument('--json', action='store_true', help='print the report as JSON')
@@ -1158,7 +1310,7 @@ def main(argv=None):
     steps =[s for s in STEPS if s == 'resolve' or not a.step or s in a.step]
     module, results = run_all(a.module, steps, a.apps, a.release, not a.no_hold, a.flint, a.write_upstream_tests,
                               seed_phase=a.seed_upstream_tests, shrink_baseline=a.shrink_upstream_tests,
-                              flint_budget=not a.no_flint_budget)
+                              flint_budget=not a.no_flint_budget, app_job_count=1 if a.serial_apps else None)
     out = report(module, results, a.module)
     if module:
         REPORT_DIR.mkdir(parents=True, exist_ok=True)

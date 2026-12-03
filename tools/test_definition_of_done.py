@@ -2,6 +2,8 @@
 """The per-module definition of done: `python3 tools/measure_queue.py hold -- python3 tools/test_definition_of_done.py`.
 
 Every step runs with a fake command runner; resolution and ownership read the real policy."""
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -712,14 +714,26 @@ class Apps(unittest.TestCase):
     def setUp(self):
         self.flint = Path(tempfile.mkdtemp()) / 'flint'
         self.flint.write_text('')
+        # A parallel run copies the checkout's Flint cache per app; here each app gets an empty one.
+        self.caches = []
+        original = dod.app_cache, dod.merge_app_cache
+
+        def cache(app, root=ROOT):
+            path = Path(tempfile.mkdtemp(prefix=f'cache-{app}-')) / 'cache'
+            path.mkdir()
+            self.caches.append((app, path))
+            return path
+        dod.app_cache, dod.merge_app_cache = cache, lambda private, root=ROOT: None
+        self.addCleanup(lambda: setattr(dod, 'app_cache', original[0]) or setattr(dod, 'merge_app_cache', original[1]))
 
     def test_without_flint_budget_its_part_is_skipped_not_passed(self):
         run = FakeRunner((['budget', '--help'], (1, '', 'unknown command budget')))
         result = dod.applications(module(), run, 'petclinic-rest', self.flint)
         self.assertEqual(result.status, 'pass')
         self.assertTrue(result.details['petclinic-rest flint budget'].startswith('skip'))
-        self.assertIn(['-C', 'benchmarks/spring/flint/petclinic-rest', '--compiler', 'both', '--verify'],
-                      [c[2:] for c in run.calls])
+        for compiler in ('dmd', 'ldc2'):
+            self.assertIn(['-C', 'benchmarks/spring/flint/petclinic-rest', '--compiler', compiler, '--verify'],
+                          [c[2:] for c in run.calls])
 
     def test_a_flint_budget_regression_fails_the_step(self):
         run = FakeRunner((['budget', '--app'], (1, '', 'petclinic-rest: GET /owners: 74 allocations against a budget of 70')))
@@ -745,7 +759,7 @@ class Apps(unittest.TestCase):
         import contextlib
 
         @contextlib.contextmanager
-        def cluster(app, root=ROOT):
+        def cluster(app, root=ROOT, ports=None):
             opened.append(app)
             yield (lambda: {'POSTGRES_URL': f'jdbc:postgresql://127.0.0.1:5999/{app}'}) if app == 'petclinic-rest' else dict
         return cluster
@@ -759,19 +773,20 @@ class Apps(unittest.TestCase):
         finally:
             dod.app_database = original
         self.assertEqual(result.status, 'pass', result.messages)
-        self.assertEqual(opened, ['petclinic-rest', 'gs-rest-service'])
-        tests = [(c[3], e) for c, e in zip(run.calls, run.envs) if c[1] == 'test']
-        self.assertEqual([(app.rsplit('/', 1)[-1], e.get('POSTGRES_URL', '-'), e.get('FLINT_GC_STATIC_VERIFY', '-'))
-                          for app, e in tests],
-                         [('petclinic-rest', 'jdbc:postgresql://127.0.0.1:5999/petclinic-rest', '-'),
-                          ('petclinic-rest', 'jdbc:postgresql://127.0.0.1:5999/petclinic-rest', '0'),
-                          ('gs-rest-service', '-', '-'), ('gs-rest-service', '-', '0')])
+        self.assertEqual(sorted(opened), ['gs-rest-service', 'petclinic-rest'])
+        tests = [(c[3], c[5], e) for c, e in zip(run.calls, run.envs) if c[1] == 'test']
+        for app in ('petclinic-rest', 'gs-rest-service'):
+            url = 'jdbc:postgresql://127.0.0.1:5999/petclinic-rest' if app == 'petclinic-rest' else '-'
+            # Each compiler's binary runs as built, then with the static trim, before the next compiler builds.
+            self.assertEqual([(compiler, e.get('POSTGRES_URL', '-'), e.get('FLINT_GC_STATIC_VERIFY', '-'))
+                              for path, compiler, e in tests if path.endswith('/' + app)],
+                             [('dmd', url, '-'), ('dmd', url, '0'), ('ldc2', url, '-'), ('ldc2', url, '0')])
 
     def test_only_petclinic_needs_postgresql(self):
         self.assertEqual(dod.postgres_apps(), {'petclinic-rest'})
 
     def test_a_missing_postgresql_peer_is_an_environment_error(self):
-        def missing(app, root=ROOT):
+        def missing(app, root=ROOT, ports=None):
             raise dod.DatabaseUnavailable('PostgreSQL 18.7 is missing; install it with python3 tools/install_peers.py')
         original, dod.app_database = dod.app_database, missing
         try:
@@ -797,6 +812,212 @@ class Apps(unittest.TestCase):
 
     def test_none_skips(self):
         self.assertEqual(dod.applications(module(), FakeRunner(), 'none', self.flint).status, 'skip')
+
+
+class ParallelApps(unittest.TestCase):
+    """The apps run at once (coordinator, 2026-12-03): the report must not depend on the job count or on which app
+    finishes first, the apps share no cache, database or port, and flint budget measures each app alone."""
+
+    APPS = 'petclinic-rest,gs-rest-service,gs-relational-data-access'
+
+    def setUp(self):
+        self.flint = Path(tempfile.mkdtemp()) / 'flint'
+        self.flint.write_text('')
+        self.merged = []
+        saved = dod.app_cache, dod.merge_app_cache, dod.app_database
+
+        def cache(app, root=ROOT):
+            path = Path(tempfile.mkdtemp(prefix=f'cache-{app}-')) / 'cache'
+            path.mkdir()
+            return path
+
+        def database(app, root=ROOT, ports=None):
+            import contextlib
+
+            @contextlib.contextmanager
+            def cluster():
+                count = [0]
+
+                def fresh():
+                    count[0] += 1
+                    return {'POSTGRES_URL': f'jdbc:postgresql://127.0.0.1:{ports.start}/{app}{count[0]}'}
+                yield fresh
+            return cluster()
+        dod.app_cache, dod.app_database = cache, database
+        dod.merge_app_cache = lambda private, root=ROOT: self.merged.append(private)
+        self.addCleanup(lambda: (setattr(dod, 'app_cache', saved[0]), setattr(dod, 'merge_app_cache', saved[1]),
+                                 setattr(dod, 'app_database', saved[2])))
+
+    def runner(self, delays=None):
+        """A thread-safe fake whose answers depend on the app: gs-rest-service's static trim fails, petclinic's golden
+        suite fails, and each app's commands sleep for its delay, so the last app listed finishes first."""
+        import threading
+        import time as clock
+        lock = threading.Lock()
+        delays = delays or {'petclinic-rest': 0.3, 'gs-rest-service': 0.15, 'gs-relational-data-access': 0.0}
+        calls = []
+
+        def run(argv, timeout=3600, env=None):
+            argv = [str(a) for a in argv]
+            app = next((a for a in delays if any(x.endswith(a) or x == a for x in argv)), None)
+            with lock:
+                calls.append((argv, dict(env or {})))
+            if app:
+                clock.sleep(delays[app])
+            if 'test' in argv and app == 'gs-rest-service' and (env or {}).get('FLINT_GC_STATIC_VERIFY') == '0':
+                return 1, f'{argv[5]}: request 3 over budget\n', 'FLINT-E0702 tests failed\n'
+            if 'accept' in argv and app == 'petclinic-rest':
+                return 1, 'GET /owners/1: status 500, expected 200\n', ''
+            if 'budget' in argv and '--help' not in argv:
+                return 1, f"{app}: budgets recorded on 'posidon'; this runner is 'venus'\n", ''
+            return 0, '', ''
+        run.calls = calls
+        return run
+
+    def test_the_report_does_not_depend_on_the_job_count(self):
+        serial = dod.applications(module(), self.runner(), self.APPS, self.flint, jobs=1)
+        for jobs in (2, 3):
+            parallel = dod.applications(module(), self.runner(), self.APPS, self.flint, jobs=jobs)
+            self.assertEqual(dod.asdict(parallel), dod.asdict(serial))
+            self.assertEqual(json.dumps(dod.asdict(parallel)), json.dumps(dod.asdict(serial)))  # key order too
+        self.assertEqual(serial.status, 'fail')
+        apps = self.APPS.split(',')
+        self.assertEqual(list(serial.details), ['apps'] + [f'{app} {part}' for app in apps for part in (
+            'allocation tests', 'allocation tests, static trim', 'acceptance', 'flint budget')])
+        # Messages are grouped by app, in app order, whatever finished first.
+        owners = [m.split(':', 1)[0] for m in serial.messages if not m.startswith('  ')]
+        self.assertEqual(owners, ['petclinic-rest', 'gs-rest-service'])
+
+    def test_apps_run_at_once_with_their_own_cache_ports_and_databases(self):
+        run = self.runner()
+        dod.applications(module(), run, self.APPS, self.flint, jobs=3)
+        caches, ports = {}, {}
+        for argv, env in run.calls:
+            app = next((a for a in self.APPS.split(',') if any(x.endswith(a) or x == a for x in argv)), None)
+            if app and 'budget' not in argv:
+                caches.setdefault(app, set()).add(env.get('FLINT_CACHE'))
+            if 'accept' in argv:
+                ports[app] = env['FLINT_SPRING_PORTS']
+        self.assertTrue(all(len(paths) == 1 and None not in paths for paths in caches.values()), caches)
+        self.assertEqual(len({path for paths in caches.values() for path in paths}), 3)
+        self.assertEqual(len(self.merged), 3)
+        blocks = [range(int(p.split('-')[0]), int(p.split('-')[1]) + 1) for p in ports.values()]
+        self.assertEqual(len(blocks), 3)
+        self.assertFalse(set(blocks[0]) & set(blocks[1]) or set(blocks[1]) & set(blocks[2]) or set(blocks[0]) & set(blocks[2]))
+        # The slowest app started its tests before the fastest finished: they ran at once.
+        order = [argv for argv, _ in run.calls]
+        first_petclinic = next(i for i, a in enumerate(order) if 'test' in a and a[3].endswith('petclinic-rest'))
+        last_data_access = max(i for i, a in enumerate(order) if 'gs-relational-data-access' in ' '.join(a)
+                               and 'budget' not in a)
+        self.assertLess(first_petclinic, last_data_access)
+
+    def test_serial_mode_uses_the_shared_cache(self):
+        run = self.runner()
+        dod.applications(module(), run, self.APPS, self.flint, jobs=1)
+        self.assertFalse(any('FLINT_CACHE' in env for _, env in run.calls))
+        self.assertEqual(self.merged, [])
+
+    def test_flint_budget_measures_each_app_alone_after_the_parallel_work(self):
+        run = self.runner()
+        dod.applications(module(), run, self.APPS, self.flint, jobs=3)
+        kinds = [('budget' if 'budget' in argv and '--help' not in argv else 'work') for argv, _ in run.calls
+                 if '--help' not in argv]
+        self.assertEqual(kinds, ['work'] * kinds.count('work') + ['budget'] * 3)
+        self.assertEqual([argv[-1] for argv, _ in run.calls if 'budget' in argv and '--help' not in argv],
+                         self.APPS.split(','))
+
+    def test_each_configuration_keeps_its_database_and_the_build_is_reused(self):
+        run = self.runner()
+        dod.applications(module(), run, 'petclinic-rest', self.flint, jobs=1)
+        tests = [(argv[5], env.get('POSTGRES_URL'), env.get('FLINT_GC_STATIC_VERIFY', '-'))
+                 for argv, env in run.calls if 'test' in argv]
+        url = tests[0][1].rsplit('/', 1)[0]
+        self.assertEqual(tests, [('dmd', f'{url}/petclinic-rest1', '-'), ('dmd', f'{url}/petclinic-rest2', '0'),
+                                 ('ldc2', f'{url}/petclinic-rest1', '-'), ('ldc2', f'{url}/petclinic-rest2', '0')])
+
+    def test_an_environment_error_reports_what_the_serial_order_did_before_it(self):
+        def database(app, root=ROOT, ports=None):
+            if app == 'gs-rest-service':
+                raise dod.DatabaseUnavailable('PostgreSQL 18.7 is missing')
+            import contextlib
+            return contextlib.nullcontext(dict)
+        dod.app_database = database
+        results = [dod.applications(module(), self.runner(), self.APPS, self.flint, jobs=jobs) for jobs in (1, 3)]
+        self.assertEqual(dod.asdict(results[0]), dod.asdict(results[1]))
+        self.assertEqual(results[0].status, 'error')
+        self.assertEqual(results[0].messages, ['gs-rest-service needs PostgreSQL: PostgreSQL 18.7 is missing'])
+        self.assertEqual(sorted({k.split(' ', 1)[0] for k in results[0].details if k != 'apps'}), ['petclinic-rest'])
+
+    def test_job_count_and_port_blocks(self):
+        self.assertEqual(dod.app_jobs(3, environ={}), 3)
+        self.assertEqual(dod.app_jobs(3, environ={'FLINT_DOD_APP_JOBS': '1'}), 1)
+        self.assertEqual(dod.app_jobs(3, environ={'FLINT_DOD_APP_JOBS': '8'}), 3)
+        self.assertEqual(dod.app_jobs(0, environ={}), 1)
+        blocks = [set(dod.app_ports(index, pid=4242)) for index in range(10)]
+        self.assertTrue(all(len(block) == dod.APP_PORTS for block in blocks))
+        self.assertEqual(len(set().union(*blocks)), 10 * dod.APP_PORTS)
+        for pid in (0, 99, 12345):
+            ports = set().union(*(dod.app_ports(index, pid=pid) for index in range(10)))
+            self.assertTrue(all(20000 <= port < 30000 and not 8080 <= port <= 8099 for port in ports))
+        with self.assertRaises(ValueError):
+            dod.app_ports(10)
+
+    def test_the_serial_option_and_variable(self):
+        calls = []
+        original = dod.run_all
+        dod.run_all = lambda *a, **k: (calls.append(k['app_job_count']), (None, [dod.Result('resolve', 'fail')]))[1]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                dod.main(['--module', 'x', '--definition-of-done', '--no-hold', '--serial-apps'])
+                dod.main(['--module', 'x', '--definition-of-done', '--no-hold'])
+        finally:
+            dod.run_all = original
+        self.assertEqual(calls, [1, None])
+
+
+class AppCache(unittest.TestCase):
+    def test_merge_moves_new_entries_and_keeps_the_shared_ones(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shared = root / '.flint' / 'cache' / 'platform'
+            (shared / 'kept').mkdir(parents=True)
+            (shared / 'kept' / 'module.json').write_text('{"module": "flint:web", "sha256": "shared"}')
+            (shared / 'descriptions').mkdir()
+            private = dod.app_cache('gs-rest-service', root)
+            self.assertTrue((private / 'platform' / 'kept' / 'module.json').is_file())
+            platform = private / 'platform'
+            (platform / 'kept' / 'module.json').write_text('{"module": "flint:web", "sha256": "private"}')
+            for name in ('new', 'new.1234.partial'):
+                (platform / name).mkdir()
+                (platform / name / 'module.json').write_text('{"module": "flint:java", "sha256": "x"}')
+            (platform / 'unrecorded').mkdir()
+            (platform / 'descriptions' / 'stamp.txt').write_text('described')
+            dod.merge_app_cache(private, root)
+            self.assertEqual(sorted(p.name for p in shared.iterdir()), ['descriptions', 'kept', 'new'])
+            self.assertIn('shared', (shared / 'kept' / 'module.json').read_text())
+            self.assertEqual((shared / 'descriptions' / 'stamp.txt').read_text(), 'described')
+            self.assertFalse(private.parent.exists())
+
+    def test_ports_come_from_the_block_and_never_twice(self):
+        import socket
+        import spring_bench
+        block = dod.app_ports(9, pid=os.getpid() + 37)
+        with socket.socket() as taken:
+            try:
+                taken.bind(('127.0.0.1', block.start))
+            except OSError:
+                pass
+            drawn = [spring_bench.free_port(block) for _ in range(len(block) - 1)]
+            self.assertNotIn(block.start, drawn)
+            self.assertEqual(len(set(drawn)), len(drawn))
+            self.assertTrue(set(drawn) <= set(block))
+            with self.assertRaises(SystemExit):
+                spring_bench.free_port(block)
+        os.environ['FLINT_SPRING_PORTS'] = f'{block.start}-{block.start}'
+        try:
+            self.assertEqual(spring_bench.free_port(), block.start)
+        finally:
+            del os.environ['FLINT_SPRING_PORTS']
 
 
 FAKE_DFMT = '''#!/usr/bin/env python3

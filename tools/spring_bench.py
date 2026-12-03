@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -265,10 +266,35 @@ def build(name, implementation):
 # PostgreSQL for petclinic-rest's JDBC profile
 
 
-def free_port():
-    with contextlib.closing(socket.socket()) as probe:
-        probe.bind(('127.0.0.1', 0))
-        return probe.getsockname()[1]
+PORTS = 'FLINT_SPRING_PORTS'
+_handed_out = set()
+_PORTS_LOCK = threading.Lock()
+
+
+def free_port(ports=None):
+    """A free loopback TCP port. From `ports` (a range), else from FLINT_SPRING_PORTS ('LOW-HIGH'), when given: a
+    run that starts several apps' servers and clusters at once gives each app a block of its own (tools/
+    definition_of_done.py app_ports), so two of them cannot draw the same port between the check and the bind, and
+    this process never hands out one port twice. Otherwise the kernel picks one."""
+    if ports is None and os.environ.get(PORTS):
+        low, high = (int(part) for part in os.environ[PORTS].split('-'))
+        ports = range(low, high + 1)
+    if ports is None:
+        with contextlib.closing(socket.socket()) as probe:
+            probe.bind(('127.0.0.1', 0))
+            return probe.getsockname()[1]
+    with _PORTS_LOCK:
+        for port in ports:
+            if port in _handed_out:
+                continue
+            with contextlib.closing(socket.socket()) as probe:
+                try:
+                    probe.bind(('127.0.0.1', port))
+                except OSError:
+                    continue
+            _handed_out.add(port)
+            return port
+    raise SystemExit(f'no free loopback port in {ports.start}-{ports.stop - 1}')
 
 
 def postgres_bin():
@@ -288,15 +314,16 @@ def postgres_bin():
 
 
 @contextlib.contextmanager
-def postgres_cluster(cpus=None):
-    """A disposable cluster of the pinned PostgreSQL peer, TCP only, on a free loopback port."""
+def postgres_cluster(cpus=None, ports=None):
+    """A disposable cluster of the pinned PostgreSQL peer, TCP only, on a free loopback port (from `ports`, a range,
+    when given: free_port)."""
     prefix = postgres_bin()
     with tempfile.TemporaryDirectory(prefix='flint-spring-pg-') as directory:
         data, log = Path(directory) / 'data', Path(directory) / 'server.log'
         quiet = {'stdout': subprocess.DEVNULL, 'stderr': subprocess.STDOUT}
         subprocess.run([str(prefix / 'initdb'), '-D', str(data), '-U', 'petclinic', '--auth=trust', '--encoding=UTF8',
                         '--locale=C.UTF-8', '--no-sync'], check=True, **quiet)
-        port = free_port()
+        port = free_port(ports)
         options = f'-c listen_addresses=127.0.0.1 -p {port} -c unix_socket_directories= -c fsync=off -c max_connections=200'
         start = [str(prefix / 'pg_ctl'), '-D', str(data), '-l', str(log), '-o', options, '-w', '-t', '60', 'start']
         if cpus:
