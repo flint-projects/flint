@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,642 | 1,860 | 1,095 | 2,000 | 9,919 |
+| framework | openjdk@21.0.13 | 4,674 | 1,863 | 1,130 | 2,000 | 9,884 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3270,6 +3270,9 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.security.Key` | `flint.java.security.key.Key` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.key : Key. Interface without java.io.Serializable (serialization is excluded by scope). |
 | `java.security.KeyPair` | `flint.java.security.keypair.KeyPair` | [R1](api-mapping.md#r1-packages-and-names) | Leaf import: flint.java.security.keypair : KeyPair. Final class without java.io.Serializable. |
 | `java.security.KeyStore#getKey(String,char[])` | `flint.java.security.keystore.KeyStore.getKey` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `java.security.KeyStore#load(InputStream,char[])` | `flint.java.security.keystore.KeyStore.load` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[])` | `flint.java.security.keystore.KeyStore.setKeyEntry` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.KeyStore#store(OutputStream,char[])` | `flint.java.security.keystore.KeyStore.store` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.security.KeyStoreSpi#engineGetKey(String,char[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineGetKey` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.security.KeyStoreSpi#engineLoad(InputStream,char[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineLoad` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `java.security.KeyStoreSpi#engineSetKeyEntry(String,Key,char[],Certificate[])` | `flint.java.security.keystorespi.KeyStoreSpi.engineSetKeyEntry` | [R14](api-mapping.md#r14-strings-and-text) |  |
@@ -12640,7 +12643,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.metadata | 67 | 0 |
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
-| java.io | 315 | 0 |
+| java.io | 305 | 0 |
 | java.lang | 1,363 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 2 | 0 |
@@ -12654,11 +12657,11 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.nio.file | 226 | 0 |
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
-| java.security | 297 | 0 |
-| java.security.cert | 0 | 297 |
+| java.security | 288 | 0 |
+| java.security.cert | 0 | 294 |
 | java.security.interfaces | 0 | 2 |
 | java.security.spec | 0 | 52 |
-| java.sql | 1,005 | 0 |
+| java.sql | 996 | 0 |
 | java.text | 336 | 0 |
 | java.text.spi | 0 | 27 |
 | java.time | 443 | 0 |
@@ -12677,10 +12680,10 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.spi | 0 | 43 |
 | java.util.stream | 219 | 0 |
 | java.util.zip | 139 | 0 |
-| javax.crypto | 75 | 0 |
+| javax.crypto | 72 | 0 |
 | javax.crypto.spec | 1 | 0 |
 | javax.net | 0 | 15 |
-| javax.net.ssl | 0 | 194 |
+| javax.net.ssl | 0 | 193 |
 | javax.security.auth | 0 | 49 |
 | javax.security.auth.callback | 0 | 71 |
 | javax.security.auth.login | 0 | 64 |
