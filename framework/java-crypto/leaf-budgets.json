@@ -1,22 +1,22 @@
 {
   "flint.javax.crypto.aeadbadtagexception": {
-    "incremental_linked_bytes": 9300,
+    "incremental_linked_bytes": 17529,
     "template_instances": 270
   },
   "flint.javax.crypto.badpaddingexception": {
-    "incremental_linked_bytes": 8724,
+    "incremental_linked_bytes": 17001,
     "template_instances": 270
   },
   "flint.javax.crypto.cipherspi": {
-    "incremental_linked_bytes": 493,
+    "incremental_linked_bytes": 3908,
     "template_instances": 305
   },
   "flint.javax.crypto.decapsulateexception": {
-    "incremental_linked_bytes": 8676,
+    "incremental_linked_bytes": 16953,
     "template_instances": 270
   },
   "flint.javax.crypto.exemptionmechanismexception": {
-    "incremental_linked_bytes": 8812,
+    "incremental_linked_bytes": 17089,
     "template_instances": 270
   },
   "flint.javax.crypto.exemptionmechanismspi": {
@@ -24,12 +24,12 @@
     "template_instances": 2
   },
   "flint.javax.crypto.illegalblocksizeexception": {
-    "incremental_linked_bytes": 8812,
+    "incremental_linked_bytes": 17017,
     "template_instances": 270
   },
   "flint.javax.crypto.interfaces.dhkey": {
     "incremental_linked_bytes": 388,
-    "template_instances": 0
+    "template_instances": 1
   },
   "flint.javax.crypto.kemspi": {
     "incremental_linked_bytes": 370,
@@ -44,11 +44,11 @@
     "template_instances": 269
   },
   "flint.javax.crypto.macspi": {
-    "incremental_linked_bytes": 441,
+    "incremental_linked_bytes": 4396,
     "template_instances": 305
   },
   "flint.javax.crypto.nosuchpaddingexception": {
-    "incremental_linked_bytes": 8812,
+    "incremental_linked_bytes": 17017,
     "template_instances": 270
   },
   "flint.javax.crypto.secretkeyfactoryspi": {
@@ -56,11 +56,11 @@
     "template_instances": 2
   },
   "flint.javax.crypto.shortbufferexception": {
-    "incremental_linked_bytes": 8780,
+    "incremental_linked_bytes": 17001,
     "template_instances": 270
   },
   "flint.javax.crypto.spec.psource": {
-    "incremental_linked_bytes": 3916,
+    "incremental_linked_bytes": 12105,
     "template_instances": 3
   },
   "flint.javax.crypto.cipherinputstream": {
