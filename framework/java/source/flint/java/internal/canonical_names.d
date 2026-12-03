@@ -26,5 +26,36 @@ static immutable string[2][] canonicalNames = [
         "flint.java.lang.unsupportedoperationexception.UnsupportedOperationException",
         "flint.java.lang.UnsupportedOperationException"
     ],
+    ["flint.java.util.arraylist.ErasedArrayList", "flint.java.util.ErasedArrayList"],
+    ["flint.java.util.arraylist.ErasedList", "flint.java.util.ErasedList"],
+    [
+        "flint.java.util.concurrentmodificationexception.ConcurrentModificationException",
+        "flint.java.util.ConcurrentModificationException"
+    ],
+    ["flint.java.util.hashset.ErasedHashSet", "flint.java.util.ErasedHashSet"],
+    ["flint.java.util.nosuchelementexception.NoSuchElementException", "flint.java.util.NoSuchElementException"],
+    ["flint.java.util.properties.Properties", "flint.java.util.Properties"],
+    ["flint.java.util.rawcollection.RawCollection", "flint.java.util.RawCollection"],
+    ["flint.java.util.rawmap.RawMap", "flint.java.util.RawMap"],
+];
+
+/// [D name, canonical name] pairs of the moved templates, each followed by `!`: Flint AOT and `typeNameOf`
+/// spell their instances by the canonical name.
+static immutable string[2][] canonicalTemplates = [
+    ["flint.java.util.abstractcollection.AbstractCollection!", "flint.java.util.AbstractCollection!"],
+    ["flint.java.util.abstractlist.AbstractList!", "flint.java.util.AbstractList!"],
+    ["flint.java.util.arraylist.ArrayList!", "flint.java.util.ArrayList!"],
+    ["flint.java.util.collection.Collection!", "flint.java.util.Collection!"],
+    ["flint.java.util.comparator.Comparator!", "flint.java.util.Comparator!"],
+    ["flint.java.util.hashmap.HashMap!", "flint.java.util.HashMap!"],
+    ["flint.java.util.hashset.HashSet!", "flint.java.util.HashSet!"],
+    ["flint.java.util.iterator.Iterator!", "flint.java.util.Iterator!"],
+    ["flint.java.util.linkedhashmap.LinkedHashMap!", "flint.java.util.LinkedHashMap!"],
+    ["flint.java.util.linkedhashset.LinkedHashSet!", "flint.java.util.LinkedHashSet!"],
+    ["flint.java.util.list.List!", "flint.java.util.List!"],
+    ["flint.java.util.map.Map!", "flint.java.util.Map!"],
+    ["flint.java.util.mapentry.MapEntry!", "flint.java.util.MapEntry!"],
+    ["flint.java.util.optional.Optional!", "flint.java.util.Optional!"],
+    ["flint.java.util.set.Set!", "flint.java.util.Set!"],
 ];
 // dfmt on

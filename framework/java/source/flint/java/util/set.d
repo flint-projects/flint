@@ -29,12 +29,14 @@
  */
 module flint.java.util.set;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : IllegalArgumentException, valueOf;
 import flint.java.util.collection : Collection;
 import flint.java.util.linkedhashset : LinkedHashSet;
 
 @safe:
 
+@CanonicalName("flint.java.util.Set")
 interface Set(T) : Collection!T
 {
     /// Descriptor builder hook (`flint.engine.aot.descriptor`): the elements.

@@ -29,6 +29,7 @@
  */
 module flint.java.util.collections;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.objects : statelessInstance;
 import flint.java.lang : UnsupportedOperationException;
 import flint.java.util.iterator : Iterator;
@@ -47,6 +48,7 @@ import flint.java.util.linkedhashmap : LinkedHashMap;
 // Collections, Arrays
 
 /// Java's `Collections` statics.
+@CanonicalName("flint.java.util.Collections")
 struct Collections
 {
     /// An empty unmodifiable list: one shared instance per element type, as Java's `EMPTY_LIST` is one object.

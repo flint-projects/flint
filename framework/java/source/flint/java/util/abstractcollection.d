@@ -29,6 +29,7 @@
  */
 module flint.java.util.abstractcollection;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
 import flint.java.lang : Iterable, UnsupportedOperationException, javaEquals, valueOf;
@@ -37,6 +38,7 @@ import flint.java.util.collection : Collection;
 
 @safe:
 
+@CanonicalName("flint.java.util.AbstractCollection")
 abstract class AbstractCollection(T) : Collection!T
 {
     /// Java's `iterator`.

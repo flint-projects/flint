@@ -29,6 +29,7 @@
  */
 module flint.java.util.map;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : IllegalArgumentException, valueOf;
 import flint.java.util.rawmap : RawMap;
 import flint.java.util.collection : Collection;
@@ -38,6 +39,7 @@ import flint.java.util.linkedhashmap : LinkedHashMap;
 
 @safe:
 
+@CanonicalName("flint.java.util.Map")
 interface Map(K, V) : RawMap
 {
     /// Descriptor hooks: a map from `K` to `V`.

@@ -29,6 +29,7 @@
  */
 module flint.java.util.hashset;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.objects : assumeClass, assumeClasses;
@@ -44,6 +45,7 @@ import flint.java.util.function_.consumer : Consumer;
 
 @safe:
 
+@CanonicalName("flint.java.util.HashSet")
 class HashSet(T) if (!isErasedElement!T) : AbstractCollection!T, Set!T
 {
     /// Descriptor hook: storage is private, not JSON properties.
@@ -238,6 +240,7 @@ The non-template part of an erased set of a class: elements as `Object`s in inse
 elements themselves (an associative array keyed by `Object` hashes and compares through the same virtual `toHash`
 and `opEquals` as one keyed by the class), and the frozen flag of `Set.of` and `emptySet`.
 +/
+@CanonicalName("flint.java.util.ErasedHashSet")
 abstract class ErasedHashSet : RawCollection
 {
     // Only the typed HashSet facade in this module stores here, each storing only its own T: the erasure invariant.
@@ -375,6 +378,7 @@ abstract class ErasedHashSet : RawCollection
 }
 
 /// Java's `HashSet` of a class: the erased storage and thin typed methods. Iterates in insertion order.
+@CanonicalName("flint.java.util.HashSet")
 class HashSet(T) if (isErasedElement!T) : ErasedHashSet, Set!T
 {
     /// Descriptor hook: storage is private, not JSON properties.

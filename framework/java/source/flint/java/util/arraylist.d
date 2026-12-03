@@ -29,6 +29,7 @@
  */
 module flint.java.util.arraylist;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.objects : assumeClass, assumeClasses, asObjects, objectEquals;
@@ -141,6 +142,7 @@ pragma(inline, false) private void throwListIndex(int index, int length)
 }
 
 /// Java's `ArrayList`: a resizable array.
+@CanonicalName("flint.java.util.ArrayList")
 class ArrayList(T) if (!isErasedListElement!T) : AbstractList!T
 {
     /// Descriptor hook: storage is private, not JSON properties.
@@ -320,6 +322,7 @@ private T[] copyInterfaceArray(T)(Object[] source)
 The non-template part of an erased list: everything that needs only `Object` (search, `toString`, boxing,
 bounds), over `objectAt` and `size`. No fields, so a stateless list (`EmptyList`) can share one instance.
 +/
+@CanonicalName("flint.java.util.ErasedList")
 abstract class ErasedList : RawCollection
 {
     /// The element at `index`. Throws `IndexOutOfBoundsException`.
@@ -422,6 +425,7 @@ abstract class ErasedList : RawCollection
 }
 
 /// Shared storage and mutations for erased lists. Every stored Object is null or a typed list element.
+@CanonicalName("flint.java.util.ErasedArrayList")
 abstract class ErasedArrayList : ErasedList
 {
     // Only typed facades in this module store here, each storing only its own T: the erasure invariant.
@@ -784,6 +788,7 @@ package(flint.java.util) final class UnmodifiableListIterator(T) : Iterator!T
 }
 
 /// Java's `ArrayList` over the shared reference storage.
+@CanonicalName("flint.java.util.ArrayList")
 class ArrayList(T) if (isErasedListElement!T) : ErasedArrayList, List!T
 {
     /// Descriptor hook: storage is private, not JSON properties.

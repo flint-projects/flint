@@ -29,6 +29,7 @@
  */
 module flint.java.util.collection;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : Iterable;
 import flint.java.util.stream : Stream;
 import flint.java.util.rawcollection : RawCollection;
@@ -39,6 +40,7 @@ import flint.java.util.rawcollection : RawCollection;
 // Collection, List, Set (R10)
 
 /// Java's `Collection`.
+@CanonicalName("flint.java.util.Collection")
 interface Collection(T) : Iterable!T, RawCollection
 {
     /// Descriptor hooks: a collection of `T`.

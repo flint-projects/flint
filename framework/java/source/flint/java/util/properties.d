@@ -29,6 +29,7 @@
  */
 module flint.java.util.properties;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : IllegalArgumentException, NullPointerException, System;
 import flint.java.util.set : Set;
 import flint.java.util.linkedhashset : LinkedHashSet;
@@ -46,6 +47,7 @@ Java's `Properties`: a persistent set of string properties, loaded from the `.pr
 `#` and `!` comments, `=`, `:` or whitespace separators, backslash line continuations, escapes (`\t`, `\n`, `\f`,
 `\r`, `\uXXXX`, and `\` before any other character), and a missing key's value looked up in the `defaults`.
 +/
+@CanonicalName("flint.java.util.Properties")
 class Properties : LinkedHashMap!(string, string)
 {
     /// Properties consulted when a key is missing; may be null.

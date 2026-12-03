@@ -1,5 +1,6 @@
 module flint.java.util.locale;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : IllegalArgumentException;
 import flint.java.util.set : Set;
 import std.typecons : Nullable;
@@ -17,6 +18,7 @@ legacy variants from `x-lvariant` private use. `getDefault` reads the POSIX loca
 (`LC_ALL`, then `LANG`) once per call; `setDefault` is not provided, because framework modules keep no mutable
 module state.
 +/
+@CanonicalName("flint.java.util.Locale")
 struct Locale
 {
     /// Selects the default locale for display or formatting.

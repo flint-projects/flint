@@ -29,12 +29,14 @@
  */
 module flint.java.util.comparator;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.name : typeNameOf;
 import flint.java.lang : ClassCastException;
 import flint.java.util.objects : Objects;
 
 @safe:
 
+@CanonicalName("flint.java.util.Comparator")
 interface Comparator(T)
 {
     /// Negative, zero or positive as `a` orders before, with or after `b`.

@@ -29,6 +29,7 @@
  */
 module flint.java.util.iterator;
 
+import flint.engine.aot.name : CanonicalName;
 import flint.java.lang : NullPointerException;
 import flint.java.util.function_.consumer : Consumer;
 
@@ -38,6 +39,7 @@ import flint.java.util.function_.consumer : Consumer;
 // Iterator, Comparator
 
 /// Java's `Iterator`.
+@CanonicalName("flint.java.util.Iterator")
 interface Iterator(T)
 {
     /// Whether another element follows.
