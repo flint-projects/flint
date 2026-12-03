@@ -877,7 +877,13 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 	describeAll := func(jobs []job) {
 		results := make([]map[string]string, len(jobs))
 		parallel(len(jobs), func(i int) {
-			found, err := p.Describer.Describe(compiler, overlay, key, groups[jobs[i].group].roots, []string{jobs[i].symbol})
+			roots := groups[jobs[i].group].roots
+			found, err := p.Describer.Describe(compiler, overlay, key, roots, []string{jobs[i].symbol})
+			if err != nil && overlay != "" {
+				// A broken module of the batch's overlay (one this pass drops) fails every probe that imports its
+				// package; a base the tree already declares describes the same without the overlay.
+				found, err = p.Describer.Describe(compiler, "", "", roots, []string{jobs[i].symbol})
+			}
 			if err == nil {
 				results[i] = found
 			}
@@ -919,6 +925,16 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 		}
 		for _, item := range groups[gi].items {
 			f := Facts{DDefaults: dDefaults}
+			// the signatures an override or implementation takes: the base chain's and the implemented interfaces'
+			var signed []string
+			for _, name := range JavaInterfaces(item.Class, item.Scope) {
+				stripped, _ := StripAnnotations(name)
+				if full, err := item.Scope.Resolve(strings.SplitN(stripped, "<", 2)[0]); err == nil {
+					if row := MappedRow(p.U, full); row != nil {
+						signed = append(signed, describedSymbol(p.U, full, row))
+					}
+				}
+			}
 			if symbol, ok := pl.bases[item.Type]; ok {
 				if text, ok := pl.described[symbol]; ok {
 					f.Overloads = ConstructorParameters(text, lastPart(plainSymbol(symbol)))
@@ -936,6 +952,17 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 								f.Members[name] = true
 							}
 						}
+					}
+					signed = append(chain, signed...)
+				}
+			}
+			for _, s := range signed {
+				if t, ok := pl.described[s]; ok {
+					if f.Methods == nil {
+						f.Methods = map[string][]DSig{}
+					}
+					for name, sigs := range describedSignatures(t) {
+						f.Methods[name] = append(f.Methods[name], sigs...)
 					}
 				}
 			}
