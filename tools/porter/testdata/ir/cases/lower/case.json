@@ -1,0 +1,1 @@
+{"passes":["load","world","convert","operators","calls","control","pending","attrs"],"schema":"flint.fir-case/1"}

@@ -93,6 +93,11 @@ Every JDK module must satisfy all eight rules.
 
    The existing `flint:java` deviations (insertion-ordered `HashMap`, snapshot views) are fixed, or justified with a measured reason in the rulebook.
 
+   **Boxed values in translated bodies (rulebook B35, api-mapping.md "Body forms").** A body the compiler translates
+   keeps Java's boxing semantics on R5's `Nullable!T`: boxing wraps the value, and unboxing a `null` throws
+   `NullPointerException` through `flint.java.internal.nullcheck`, never `Nullable.get`'s assertion. Identity of
+   boxed values (`==` on two `Integer`s) has no D counterpart and stays refused. ADR-037 Phase B, B4.
+
 ## The link-closure gate (built first)
 
 Rules 1, 4 and 5 are enforced by a check, not by review. `sol-jdk-core` builds it as its first deliverable, with m7 reviewing the tool and framework-core reviewing the `flint:java` side.

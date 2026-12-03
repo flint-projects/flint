@@ -602,7 +602,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
 	var listSources, typed bool
-	var jtreeDir, jtreeReport string
+	var jtreeDir, jtreeReport, irBodies, irJtree string
 	modes := 0
 	fail := func(msg string) int {
 		fmt.Fprint(stderr, usage)
@@ -615,7 +615,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		takes := map[string]*string{"--helper": &helper, "--cache": &cache, "--render": &render,
 			"--project": &project, "--json": &jsonPath, "--output": &output, "--render-each": &renderEach,
 			"--settle-probes": &settle, "--audit": &settleReport, "--rows": &settleRows, "--commit": &commitMessage,
-			"--jtree": &jtreeDir, "--jtree-report": &jtreeReport}
+			"--jtree": &jtreeDir, "--jtree-report": &jtreeReport, "--ir-bodies": &irBodies, "--ir-jtree": &irJtree}
 		multi := name == "--emit" || name == "--only" || name == "--probes" || name == "--new-packages" ||
 			name == "--sync-packages" || name == "--package" || name == "--adopt"
 		if ptr, ok := takes[name]; ok || multi {
@@ -790,6 +790,35 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 		if pipeline {
 			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs, Oracle: oracle,
 				Commit: commitMessage}, stdout, stderr)
+		}
+		if irBodies != "" {
+			// B4's comparison: every body the translator considers is also lowered through the FIR body passes
+			if irJtree == "" {
+				irJtree = jtreeDir
+			}
+			if irJtree == "" || u.Bodies == nil {
+				return fail("--ir-bodies needs --translate-bodies and --ir-jtree DIR (or --jtree DIR)")
+			}
+			cmp, err := NewIRBodies(root, irJtree)
+			if err != nil {
+				fmt.Fprintf(stderr, "error: %v\n", err)
+				return 1
+			}
+			u.Bodies.IR = cmp
+			status := p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
+				Oracle: oracle}, stdout, stderr)
+			var emitted map[string]*IRBodyResult
+			if output != "" {
+				if emitted, err = Emitted(output); err != nil {
+					fmt.Fprintf(stderr, "error: %v\n", err)
+					return 1
+				}
+			}
+			if err := cmp.Write(irBodies, emitted); err != nil {
+				fmt.Fprintf(stderr, "error: %v\n", err)
+				return 1
+			}
+			return status
 		}
 		return p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
 			Oracle: oracle}, stdout, stderr)

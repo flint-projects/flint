@@ -108,6 +108,9 @@ type BodyTranslator struct {
 	nullR26 map[string]bool
 	// NoOracle are bodies kept without a replay: element -> why the oracle can't check them
 	NoOracle map[string]string
+	// IR, when set, lowers every candidate body through the FIR body passes too and compares (B4, irbodies.go); it
+	// changes nothing the derivation writes.
+	IR *IRBodies
 }
 
 // adaptedByOracle reports whether the oracle found R26's null-String difference in a body.
@@ -891,6 +894,11 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 	}
 	if b.Unlock != nil {
 		b.unlockPass(env, file, candidates, results, refusals)
+	}
+	if b.IR != nil {
+		for _, c := range candidates {
+			b.IR.compare(env, c, results[c.element], refusals[c.element])
+		}
 	}
 	out := map[string]*Translated{}
 	elements := make([]string, 0, len(candidates))

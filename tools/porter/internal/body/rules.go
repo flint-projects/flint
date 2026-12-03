@@ -40,4 +40,7 @@ const (
 	B21 = "B21" // String.isEmpty() and String.equals(String) on a String variable (R26 for a null receiver)
 	B33 = "B33" // a static final field's constant initializer (JLS 15.29) as a D enum; no floating-point arithmetic
 	B34 = "B34" // javac's typed tree (jtree) where the source can't tell: overloads, super.m(), Type.FIELD.m(), upcasts
+	// B35 is boxing and unboxing as R5's Nullable!T (unboxing null throws NullPointerException). Only the FIR body
+	// passes apply it (ADR-037 Phase B, B4: tools/porter/internal/ir/convert.go); this translator refuses the forms.
+	B35 = "B35"
 )

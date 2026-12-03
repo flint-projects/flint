@@ -202,6 +202,9 @@ func (l *loader) expr(n *jtree.Node) *Node {
 		return nil
 	}
 	e := l.bare(n)
+	if n.K == "compound" {
+		return e // a compound assignment's conv is its own (CompoundAssign.conv), not a context's
+	}
 	for _, c := range n.Conv {
 		kind, to, _ := strings.Cut(c, ":")
 		t := "Ljava/lang/String;"
@@ -273,7 +276,12 @@ func (l *loader) bare(n *jtree.Node) *Node {
 			e.T = "N"
 		}
 	case "parens":
+		// the parentheses carry no semantics; the count is kept for the printer (B4), on the node the context
+		// converts (the inner expression with its own conversions)
 		inner := l.expr(n.X)
+		if inner != nil {
+			inner.Parens++
+		}
 		return inner
 	case "this":
 		return l.this(n, "", false)
@@ -429,16 +437,14 @@ func (l *loader) call(n *jtree.Node, e *Node) {
 	sort.Strings(e.Inferred)
 }
 
-// concat flattens a left-nested chain of string + into one Concat (compiler-ir.md 1.3, item 8). A chain javac
-// folded to a constant stays a Lit; a parenthesized operand stays one operand.
+// concat flattens a left-nested chain of string + into one Concat (compiler-ir.md 1.3, item 8); a parenthesized
+// operand stays one operand. A chain javac folded to a constant keeps its operands too, with the folded value as
+// the Concat's c (B4): the operators pass folds a chain of literals into one literal, and keeps a constant that
+// names a field (`PREFIX + "x"`) as the concatenation the source wrote.
 func (l *loader) concat(n *jtree.Node, e *Node) *Node {
-	if n.Const != nil {
-		e.K = "Lit"
-		return e
-	}
 	var operands []*jtree.Node
 	cur := n
-	for cur.K == "binary" && cur.OpClass == "string" && cur.Const == nil && len(cur.Conv) == 0 {
+	for cur.K == "binary" && cur.OpClass == "string" && len(cur.Conv) == 0 {
 		operands = append([]*jtree.Node{cur.R}, operands...)
 		cur = cur.L
 	}

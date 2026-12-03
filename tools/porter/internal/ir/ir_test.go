@@ -236,8 +236,9 @@ func TestLoadSample(t *testing.T) {
 		super.Recv.K != "This" || super.Recv.T != "Lsample/Base;" {
 		t.Errorf("super.hook(): %+v", super)
 	}
-	// a constant chain javac folded stays a literal
-	if name := find(t, c, "sample.Sample", "NAME", "Field", nil); name.C != "s:73 31 36 63" || name.Init.K != "Lit" {
+	// a constant chain javac folded keeps its operands, with javac's value (B4: operators folds literals alone)
+	if name := find(t, c, "sample.Sample", "NAME", "Field", nil); name.C != "s:73 31 36 63" || name.Init.K != "Concat" ||
+		name.Init.C != "s:73 31 36 63" || len(name.Init.Args) != 3 {
 		t.Errorf("NAME: %+v", name)
 	}
 	// captures: the lambda's from its method, the anonymous class's through K0, outer fields at depth 1

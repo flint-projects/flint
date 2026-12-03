@@ -510,6 +510,69 @@ spells 16,970 other declarations (mandated 415, private 4,838, package-private 1
 keeps the source's own spelling), which is why the IDs come from the manifests. Two runs give byte-identical dumps and world digests. Load and world take 3.8 s
 (2.7 s for load), 10.5–11.2 s with `--verify-ir` and a dump after each pass.
 
+### 1.9 Expressions and conversions, as built in B4 (`tools/porter/internal/ir`: `convert.go`, `operators.go`, `calls.go`, `control.go`, `pending.go`, `attrs.go`)
+
+B4 takes method bodies from stage J to stage L, form by form, as the body translator spells them. Where it differs
+from 1.2, 1.5, 2.1 and 2.3, this section is normative. `Porter.Emit` stays the only emit path; nothing generated
+changes.
+
+**Passes** (`--passes load,world,convert,operators,calls,control,pending,attrs`), each per member with code (a method
+or initializer body, a field initializer, an enum constant's arguments; javac's `mandated` members are skipped):
+- **`convert`** (L8): widening stays implicit; a constant narrowed in an assignment gets its D cast (`dType`); boxing
+  and unboxing are the new rule **B35** (api-mapping.md, jdk-port.md rule 8): `Nullable!int(n)`, and
+  `i.isNull() ? throwNullPointerException() : i.get()` for a variable operand (any other operand waits for `order`);
+  B14's primitive casts (`d2i`, `d2l`, then a narrowing cast); B34's upcast keeps its operand; the assignment and
+  return contexts: `null` into a String is refused (R26), `null` into R23's Any is `Any.init`.
+- **`operators`** (L9): B2 (the one literal printer prints javac's `c`), B4, B5 (`Is`, B32's `SliceIsNull`, R23's
+  `AnyIsNull`), B6 (a branch javac widened or narrowed is cast), B9, B13 (masked distances), B17 (boolean `&` cast
+  back to `bool`), B19 (`Cat`, left-nested as the translator concatenates, adjacent literals folded), B20 (`DCall` of
+  `idiv`/`irem`/`ldiv`/`lrem`). Decisions read javac's `opType`; nothing is promoted again.
+- **`calls`** (L10), its B3 part: locals and fields by their D names; `This{implicit}` for a bare field, an explicit
+  `This` where a local of the field's D name hides it; another type's static through its row (`callee`); an array
+  variable's `cast(int) a.length` (R26). Calls, `new`, `instanceof`, B26 and B30 are refused for B5; array access
+  and creation, lambdas and switch expressions for B6.
+- **`control`** (L13), its B1, B7, B8 and B10 part: locals' D names (a clash with a visible D name takes a trailing
+  underscore, as the translator does), their D types from the facts, conditions without javac's own parentheses,
+  javac's implicit `super()` dropped (a Throwable's is refused, R8). `throw`, `this(...)`/`super(...)` are refused
+  for B5; switch, try, synchronized, labels, for-each, assert and local classes for B6.
+- **`pending`** (I7): a member whose code still holds a `Refused` node, or a form no pass lowered, becomes a pending
+  member: a `Refused` in its type's members with its element and the first refusal in source order. The corpus is
+  then in stage L. When B5 and B6 add passes, `pending` stays after the last lowering pass.
+- **`attrs`** (L15): `pure`, `nothrow`, `@nogc` from the lowered body (`Method.attrs`); none for a virtual member. B4's
+  forms call nothing, so no callee fixpoint yet.
+
+**A refusal names its owner.** A `Refused` node's `why` starts with the slice that takes the form (B5, B6, B7, B3/B7
+for a signature, or B4 for a refusal B4 keeps), and `rule` names the rule. The R26 a body's difference needs goes on
+its `Method`'s `rules` (the row, I11), never on the body's rule line.
+
+**Declaration facts** (`ir.Decls`) are what B3's passes will give: a field's D storage and flags, a type's D
+spelling, a method's parameter D names (R11's `other`), D value types, Throwables, virtual dispatch. Until B3, a golden
+case reads them from its `decls.json` (`flint.fir-decls/1`), and the porter's comparison bridge from the body
+translator's own environment (`irbodies.go`). Without facts every spelling is refused as B3's.
+
+**Schema (`flint.fir/1` minor 3).**
+- **`parens`** on an expression counts the parentheses Java wrote. It has no semantics; the printer keeps one pair,
+  as the translator keeps `(a + b)`. The loader sets it (B0 dropped `parens`).
+- **Stage `JL`**: the corpus between the first lowering pass and `pending`. The checker admits stage J's and stage
+  L's kinds and leaves I4's J-only forms and I7's policy to stage L.
+- **`Concat` keeps its operands** when javac folded the chain, with javac's value as `c`: `PREFIX + "x"` prints as the
+  concatenation the source wrote, and a chain of literals folds to one literal in `operators`.
+- **Loader fix:** a compound assignment's `conv` is its own; B0's loader also wrapped the assignment in `Conv` nodes.
+
+**Printer changes (B8's):** a string constant is the oracle's text (units joined by spaces; B8's goldens had them
+packed), a negative floating literal is not an atom, a conditional's lowered branch cast is unparenthesized, a
+widening `Conv` with a `dType` is a cast, and a compound assignment's right operand is parenthesized unless it is an
+atom (`x += (a * b)`), all as the translator writes them.
+
+**The comparison** (`flint-porter --emit … --translate-bodies [--jtree DIR --typed] --ir-jtree DIR --ir-bodies
+REPORT`, `flint.fir-bodies/1`): every body the translator considers is also lowered by `ir.LowerMember` from the
+same javac tree, printed by `Printer.BodyLines`, laid out by the same dfmt, and compared with the module the emit
+wrote. Whole-JDK result, 42 packages: see `coordination/notes/engine-reports/compiler-b4.md`.
+
+**Not done in B4:** I2 (context types are checked for `null` only; B5 adds the invocation contexts); string
+conversion of a non-String operand (String.valueOf's rules); R23's `AnyOf`; the lowering of `volatile` reads and
+writes (coordinator decision 4) waits for B3's ProcessSlot/ProcessWord declarations.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

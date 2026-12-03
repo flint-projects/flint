@@ -1,0 +1,19 @@
+{"decls":[
+{"by":"load","element":"b4.Refused","imports":["idiv=flint.java.internal.division.idiv"],"javaKind":"class","k":"Type","line":9,"members":[
+{"body":{"implicit":true,"k":"Block","p":[260,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[260,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b4.Refused#<init>()","implicit":true,"k":"Method","line":9,"mods":["public"],"name":"<init>","origin":"mandated","p":[260,-1],"role":"ctor","sym":"M:b4.Refused.<init>()V"},
+{"element":"b4.Refused#x","k":"Field","line":10,"mods":["private"],"name":"x","p":[280,294],"sym":"F:b4.Refused.x:I","type":"I"},
+{"by":"pending","element":"b4.Refused#names","form":"new","k":"Refused","line":11,"p":[299,352],"rule":"B12","sym":"F:b4.Refused.names:Ljava/util/List;","why":"B5: Ljava/util/ArrayList<Ljava/lang/String;>;"},
+{"by":"pending","element":"b4.Refused#call(String)","form":"call","k":"Refused","line":13,"p":[358,418],"rule":"B12","sym":"M:b4.Refused.call(Ljava/lang/String;)I","why":"B5: M:java.lang.String.length()I"},
+{"by":"pending","element":"b4.Refused#thrown(int)","form":"throw","k":"Refused","line":17,"p":[424,556],"rule":"B11","sym":"M:b4.Refused.thrown(I)V","why":"B5"},
+{"by":"pending","element":"b4.Refused#array(int[],int)","form":"array access","k":"Refused","line":24,"p":[562,616],"rule":"B31","sym":"M:b4.Refused.array([II)I","why":"B6"},
+{"by":"pending","element":"b4.Refused#switched(int)","form":"switch","k":"Refused","line":28,"p":[622,774],"rule":"B15","sym":"M:b4.Refused.switched(I)I","why":"B6: int"},
+{"by":"pending","element":"b4.Refused#locked()","form":"synchronized method","k":"Refused","line":37,"p":[780,827],"rule":"B27","sym":"M:b4.Refused.locked()V","why":"B6"},
+{"by":"pending","element":"b4.Refused#generic()","form":"generic type","k":"Refused","line":41,"p":[833,907],"sym":"M:b4.Refused.generic()I","why":"B7: List<String>"},
+{"by":"pending","element":"b4.Refused#nested(int)","form":"assignment inside an expression","k":"Refused","line":46,"p":[913,1004],"rule":"B9","sym":"M:b4.Refused.nested(I)I","why":"B5"},
+{"by":"pending","element":"b4.Refused#unboxCall(List)","form":"unboxing","k":"Refused","line":52,"p":[1010,1098],"rule":"B35","sym":"M:b4.Refused.unboxCall(Ljava/util/List;)I","why":"B5: of a Call, which order must evaluate once"},
+{"by":"pending","element":"b4.Refused#nullString()","form":"null String","k":"Refused","line":57,"p":[1104,1152],"sym":"M:b4.Refused.nullString()Ljava/lang/String;","why":"B4: R26: a null String in an assignment or return"},
+{"by":"pending","element":"b4.Refused#labeled(int)","form":"labeled statement","k":"Refused","line":61,"p":[1158,1290],"rule":"B10","sym":"M:b4.Refused.labeled(I)I","why":"B6: outer"},
+{"body":{"k":"Block","p":[1322,1351],"stmts":[{"k":"Return","p":[1332,1345],"rules":["B1"],"x":{"args":[{"k":"Local","local":"L1","p":[1339,1340],"rules":["B3"],"t":"I"},{"dName":"x","k":"GetField","p":[1343,1344],"recv":{"implicit":true,"k":"This","p":[1343,1344],"t":"Lb4/Refused;"},"rules":["B3"],"sym":"F:b4.Refused.x:I","t":"I"}],"by":"operators","callee":"idiv","k":"DCall","p":[1339,1344],"rules":["B4","B20"],"t":"I"}}]},"element":"b4.Refused#virtual(int)","k":"Method","line":69,"mods":["public"],"name":"virtual","p":[1296,1351],"params":[{"dName":"a","k":"Param","local":"L1","name":"a","p":[1315,1320],"type":"I"}],"returns":"I","role":"method","sym":"M:b4.Refused.virtual(I)I"},
+{"by":"pending","element":"b4.Refused#text(String)","form":"string conversion","k":"Refused","line":73,"p":[1357,1414],"sym":"M:b4.Refused.text(Ljava/lang/String;)Ljava/lang/String;","why":"B4: of I (String.valueOf's rules, a B4 follow-up)"}
+],"mods":["public"],"name":"b4.Refused","nesting":"top","p":[253,1416],"super":"Ljava/lang/Object;","sym":"T:b4.Refused"}
+],"package":"b4","schema":"flint.fir/1","source":"b4-1/b4/Refused.java","unit":"b4.Refused"}

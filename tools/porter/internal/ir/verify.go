@@ -72,7 +72,7 @@ func Verify(c *Corpus) Problems {
 		for _, d := range u.Decls {
 			Walk(d, "", func(_ string, n *Node) bool {
 				switch n.K {
-				case "Type", "Field", "EnumConstant", "Method", "TypeParam":
+				case "Type", "Field", "EnumConstant", "Method", "TypeParam", "Refused":
 					if n.Sym != "" {
 						if v.declared[n.Sym] {
 							v.add("I9", u.Name, "", "%s is declared twice", n.Sym)
@@ -127,7 +127,7 @@ func (v *verifier) header() {
 	if h.Schema != Schema {
 		v.add("schema", "", "corpus.json", "schema %q, want %q", h.Schema, Schema)
 	}
-	if h.Stage != StageJ && h.Stage != StageL && h.Stage != StageO {
+	if h.Stage != StageJ && h.Stage != StageJL && h.Stage != StageL && h.Stage != StageO {
 		v.add("schema", "", "corpus.json", "stage %q", h.Stage)
 	}
 	for _, p := range h.Passes {
@@ -185,6 +185,9 @@ type ctx struct {
 	locals   map[string]bool // the locals declared in the enclosing method, nil outside one
 	captures int             // the innermost class's capture count
 	local    bool            // inside a local or anonymous class (no element IDs)
+	// partial is a member a body pass has partly refused, in stage JL: the refused forms took the locals and local
+	// classes they declared with them, so references to those are not dangling (pending replaces the member)
+	partial bool
 }
 
 // scopeOwners own a local scope.
@@ -223,7 +226,7 @@ func (v *verifier) node(n *Node, path string, c ctx) {
 		v.add("I4", v.unit, path, "%s in stage %s", n.K, v.c.Header.Stage)
 	}
 	v.stageForms(n, path)
-	if n.K == "Refused" && v.c.Header.Stage != StageJ {
+	if n.K == "Refused" && v.c.Header.Stage != StageJ && v.c.Header.Stage != StageJL {
 		if !memberPath.MatchString(path) {
 			v.add("I7", v.unit, path, "a refusal outside a type's members in stage %s (its member is pending)",
 				v.c.Header.Stage)
@@ -240,7 +243,10 @@ func (v *verifier) node(n *Node, path string, c ctx) {
 	if n.By != "" && !v.ran[n.By] {
 		v.add("I6", v.unit, path, "made by %s, which did not run", n.By)
 	}
-	v.symbols(n, path)
+	if scopeOwners[n.K] && v.c.Header.Stage == StageJL && holdsRefusal(n) {
+		c.partial = true
+	}
+	v.symbols(n, path, c)
 	if n.K == "Type" && (n.Nesting == "local" || n.Nesting == "anonymous") {
 		c.local = true
 	}
@@ -283,7 +289,7 @@ func (v *verifier) node(n *Node, path string, c ctx) {
 
 // stageForms checks the J-only forms of kinds that stage L keeps (compiler-ir.md 1.2).
 func (v *verifier) stageForms(n *Node, path string) {
-	if v.c.Header.Stage == StageJ {
+	if v.c.Header.Stage == StageJ || v.c.Header.Stage == StageJL {
 		return
 	}
 	bad := ""
@@ -309,7 +315,7 @@ func (v *verifier) stageForms(n *Node, path string) {
 // known reports whether a symbol is declared in the corpus or the world.
 func (v *verifier) known(sym string) bool { return v.declared[sym] || v.world[sym] }
 
-func (v *verifier) symbols(n *Node, path string) {
+func (v *verifier) symbols(n *Node, path string, c ctx) {
 	if prefix, ok := references[n.K]; ok && n.Sym != "" {
 		switch {
 		case prefix != "" && !strings.HasPrefix(n.Sym, prefix):
@@ -354,7 +360,7 @@ func (v *verifier) symbols(n *Node, path string) {
 	}
 	for _, s := range sigs {
 		for _, cls := range Classes(s) {
-			if !v.known("T:" + cls) {
+			if !v.known("T:"+cls) && !c.partial {
 				v.add("I3", v.unit, path, "%s names class %s, which nothing declares", n.K, cls)
 			}
 		}
@@ -392,10 +398,20 @@ func (v *verifier) local(sym, path string, c ctx) {
 			v.add("I3", v.unit, path, "%s is not a capture of its class", sym)
 		}
 	case strings.HasPrefix(sym, "L"):
-		if c.locals == nil || !c.locals[sym] {
+		if (c.locals == nil || !c.locals[sym]) && !c.partial {
 			v.add("I3", v.unit, path, "local %s is not declared in its method", sym)
 		}
 	default:
 		v.add("I1", v.unit, path, "%q is not a local symbol", sym)
 	}
+}
+
+// holdsRefusal reports whether a member's subtree holds a Refused node.
+func holdsRefusal(n *Node) bool {
+	found := false
+	Walk(n, "", func(_ string, c *Node) bool {
+		found = found || c.K == "Refused"
+		return !found
+	})
+	return found
 }
