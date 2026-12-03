@@ -5,5 +5,288 @@
   "test_packages": [
     ":java-nio-channels-spi"
   ],
-  "classes": {}
+  "classes": {
+    "java/nio/channels/Pipe/EmptyRead.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; reading 0 bytes from a pipe returns 0, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Pipe/NonBlocking.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; a non-blocking pipe end reads 0 with nothing queued, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Pipe/PipeChannel.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; bytes written to the sink are read from the source, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Pipe/PipeInterrupt.java": {
+      "status": "excluded",
+      "reason": "not ported: an interrupted blocking pipe read closing the channel (ClosedByInterruptException) waits on AbstractInterruptibleChannel's interrupt hook, still deferred"
+    },
+    "java/nio/channels/Pipe/ScatteringRead.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; scattering reads and gathering writes over a pipe, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Pipe/SelectPipe.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; a pipe source selected for reading once the sink is written, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/SelectionKey/AtomicAttachTest.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; attach returns the previous attachment, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/SelectionKey/AtomicUpdates.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/SelectionKey/RacyRegister.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/Alias.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/BasicAccept.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/BasicConnect.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/CancelDuringRegister.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/ChangingInterests.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/CheckLocking.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/Close.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/CloseInvalidatesKeys.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/CloseThenRegister.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/CloseWhenKeyIdle.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/Connect.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/ConnectWrite.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/CustomFileSystem.java": {
+      "status": "excluded",
+      "reason": "not ported: needs a custom FileSystemProvider (java.nio.file.spi), not ported"
+    },
+    "java/nio/channels/Selector/DeferredClose/DeferredCloseTest.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/HelperSlowToDie.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/KeySets.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/KeysReady.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/LotsOfChannels.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; 200 pipes registered with one selector, only the ready ones selected, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/LotsOfInterrupts.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; an interrupt ends select() at once and stays set, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/LotsOfUpdatesTest.java": {
+      "status": "excluded",
+      "reason": "not applicable: a Solaris /dev/poll file-descriptor-limit regression; Flint has no Solaris target"
+    },
+    "java/nio/channels/Selector/OpRead.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/OutOfBand.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/RacyDeregister.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/ReadAfterConnect.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/RegAfterPreClose.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/RegisterDuringSelect.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; a channel registered while another thread is in select() is selected by it, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/SelectAfterRead.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/SelectAndCancel.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/SelectAndClose.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; close from another thread ends a select() in progress, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/SelectNowWhenEmpty.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; selectNow with no ready channel returns 0, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/SelectTimeout.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; select(timeout) returns 0 after the timeout; a negative one is IllegalArgumentException, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/SelectWithConsumer.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/SelectWrite.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/SelectorLimit.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/SelectorTest.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/StackOverflowTest.java": {
+      "status": "excluded",
+      "reason": "not applicable: a WindowsSelectorImpl shadow-zone crash; Flint has no Windows selector"
+    },
+    "java/nio/channels/Selector/TemporarySelector.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/UpdateReadyOps.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/Selector/Wakeup.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; wakeup from another thread ends a blocked select, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/WakeupAfterClose.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; wakeup on a closed selector returns it without throwing, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/WakeupEmpty.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; wakeup before select on an empty selector ends the select at once, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/WakeupNow.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; a wakeup ends one selection, and the next selectNow finds nothing, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/WakeupOverflow.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; a thousand wakeups end one selection without overflowing the doorbell, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/Selector/WakeupSpeed.java": {
+      "status": "excluded",
+      "reason": "plain-gpl: the jtreg test is GPL-2.0 without the Classpath Exception; wakeup makes the next select() return at once, checked by the original test",
+      "covered_by": [
+        "framework/java-nio-channels-spi/tests/selector_test.d"
+      ]
+    },
+    "java/nio/channels/spi/SelectorProvider/TestDefaultImplementation.java": {
+      "status": "excluded",
+      "reason": "not ported: needs the network channels (SocketChannel, ServerSocketChannel or DatagramChannel), not ported yet"
+    },
+    "java/nio/channels/spi/SelectorProvider/inheritedChannel/ClosedStreams.java": {
+      "status": "excluded",
+      "reason": "not ported: SelectorProvider.inheritedChannel is not declared (no inherited-channel support)"
+    },
+    "java/nio/channels/spi/SelectorProvider/inheritedChannel/InheritedChannelTest.java": {
+      "status": "excluded",
+      "reason": "not ported: SelectorProvider.inheritedChannel is not declared (no inherited-channel support)"
+    },
+    "java/nio/channels/spi/SelectorProvider/inheritedChannel/NullTest.java": {
+      "status": "excluded",
+      "reason": "not ported: SelectorProvider.inheritedChannel is not declared (no inherited-channel support)"
+    }
+  }
 }
