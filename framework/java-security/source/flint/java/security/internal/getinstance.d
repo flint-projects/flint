@@ -42,11 +42,7 @@ Service getService(ServiceType type, string algorithm)
 /// `NoSuchAlgorithmException("no such algorithm: <algorithm> for provider <name>")` when it lacks the service.
 Service getService(ServiceType type, string algorithm, string provider)
 {
-    if (provider.length == 0)
-        throw new IllegalArgumentException("missing provider");
-    ProviderId id;
-    if (!findProvider(provider, id))
-        throw new NoSuchProviderException("no such provider: " ~ provider);
+    const id = requireProvider(provider);
     auto entry = lookup(type, id, algorithm);
     if (entry is null)
         throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider);
@@ -83,8 +79,19 @@ Service getService(string type, string algorithm, string provider)
     ServiceType service;
     if (findService(type, service))
         return getService(service, algorithm, provider);
-    getService(ServiceType.messageDigest, "", provider); // the provider checks and their messages
+    requireProvider(provider);
     throw new NoSuchAlgorithmException("no such algorithm: " ~ algorithm ~ " for provider " ~ provider);
+}
+
+// The installed provider a name selects, or Java's IllegalArgumentException / NoSuchProviderException.
+private ProviderId requireProvider(string provider)
+{
+    if (provider.length == 0)
+        throw new IllegalArgumentException("missing provider");
+    ProviderId id;
+    if (!findProvider(provider, id))
+        throw new NoSuchProviderException("no such provider: " ~ provider);
+    return id;
 }
 
 /// ditto, from the specified provider object.
@@ -129,22 +136,27 @@ string securityProperty(string key) pure nothrow @nogc
 @("getinstance: Java's messages for unknown algorithms and providers")
 unittest
 {
-    string message(void delegate() @safe call)
+    string message(string delegate() @safe call)
     {
         try
-            call();
+            return call();
         catch (Exception e)
             return typeid(e).name ~ ": " ~ e.msg;
-        return null;
     }
 
+    enum nsae = "flint.java.security.nosuchalgorithmexception.NoSuchAlgorithmException: ";
+    enum iae = "flint.java.lang.runtimeexception.IllegalArgumentException: ";
+    enum nspe = "flint.java.security.nosuchproviderexception.NoSuchProviderException: ";
     assert(getService(ServiceType.mac, "hmacSHA256").entry.name == "HmacSHA256");
-    assert(message(() { getService(ServiceType.mac, "HmacFoo"); }) == "flint.java.security.nosuchalgorithmexception.NoSuchAlgorithmException: HmacFoo Mac not available");
-    assert(message(() { getService(ServiceType.mac, "HmacSHA256", ""); }) == "flint.java.lang.runtimeexception.IllegalArgumentException: missing provider");
-    assert(message(() { getService(ServiceType.mac, "HmacSHA256", "BC"); }) == "flint.java.security.nosuchproviderexception.NoSuchProviderException: no such provider: BC");
-    assert(message(() { getService(ServiceType.mac, "HmacSHA256", "SUN"); }) == "flint.java.security.nosuchalgorithmexception.NoSuchAlgorithmException: no such algorithm: HmacSHA256 for provider SUN");
+    assert(message(() => getService(ServiceType.mac, "HmacFoo").entry.name) == nsae ~ "HmacFoo Mac not available");
+    assert(message(() => getService(ServiceType.mac, "HmacSHA256", "").entry.name) == iae ~ "missing provider");
+    assert(message(() => getService(ServiceType.mac, "HmacSHA256", "BC").entry.name) == nspe ~ "no such provider: BC");
+    assert(message(() => getService(ServiceType.mac, "HmacSHA256", "SUN")
+            .entry.name) == nsae ~ "no such algorithm: HmacSHA256 for provider SUN");
     assert(getService(ServiceType.mac, "HmacSHA256", "SunJCE").provider.getName() == "SunJCE");
     auto jce = Provider.installed("SunJCE");
     assert(getService(ServiceType.mac, "HmacSHA256", jce).provider is jce);
-    assert(message(() { getService(ServiceType.mac, "HmacSHA256", cast(Provider) null); }) == "flint.java.lang.runtimeexception.IllegalArgumentException: missing provider");
+    assert(message(() => getService(ServiceType.mac, "HmacSHA256", cast(Provider) null)
+            .entry.name) == iae ~ "missing provider");
+    assert(message(() => getService("NoSuchEngine", "x", "BC").entry.name) == nspe ~ "no such provider: BC");
 }

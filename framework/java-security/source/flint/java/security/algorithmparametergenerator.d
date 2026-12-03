@@ -207,8 +207,8 @@ class AlgorithmParameterGenerator
         // reaches them, as Java's package does.
         static abstract class Access : AlgorithmParameterGeneratorSpi
         {
-            static void call(AlgorithmParameterGeneratorSpi spi,
-                    AlgorithmParameterSpec genParamSpec, SecureRandom random)
+            static void call(AlgorithmParameterGeneratorSpi spi, AlgorithmParameterSpec genParamSpec,
+                    SecureRandom random)
             {
                 spi.engineInit(genParamSpec, random);
             }

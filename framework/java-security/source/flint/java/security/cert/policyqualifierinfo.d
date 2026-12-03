@@ -31,8 +31,6 @@ module flint.java.security.cert.policyqualifierinfo;
 
 import flint.java.util.set : Set;
 
-
-
 @safe:
 
 // port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PolicyQualifierInfo sha256:81e62691a66b022a044cec9576b2e315b7cd15265a5378cff3d0d09a46fdd075

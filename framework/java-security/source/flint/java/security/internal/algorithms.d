@@ -208,37 +208,20 @@ bool equalsUpper(scope const(char)[] input, scope const(char)[] ascii)
 // advances index past it.
 private bool expandUpper(scope const(char)[] input, ref size_t index, out string expansion)
 {
-    const lead = cast(ubyte) input[index];
-    if (lead >= 0xC2 && lead <= 0xDF && index + 1 < input.length)
+    // The ten code points, as their UTF-8 bytes, with the ASCII text Java upper-cases them to.
+    static immutable string[2][10] table = [
+        ["\u00DF", "SS"], ["\u0131", "I"], ["\u017F", "S"], ["\uFB00", "FF"], ["\uFB01", "FI"],
+        ["\uFB02", "FL"], ["\uFB03", "FFI"], ["\uFB04", "FFL"], ["\uFB05", "ST"], ["\uFB06", "ST"],
+    ];
+    foreach (ref entry; table)
     {
-        const cp = ((lead & 0x1F) << 6) | (cast(ubyte) input[index + 1] & 0x3F);
-        if ((cast(ubyte) input[index + 1] & 0xC0) != 0x80)
-            return false;
-        index += 2;
-        switch (cp)
+        const bytes = entry[0];
+        if (input.length - index >= bytes.length && input[index .. index + bytes.length] == bytes)
         {
-        case 0x00DF:
-            expansion = "SS";
+            index += bytes.length;
+            expansion = entry[1];
             return true;
-        case 0x0131:
-            expansion = "I";
-            return true;
-        case 0x017F:
-            expansion = "S";
-            return true;
-        default:
-            return false;
         }
-    }
-    if (lead == 0xEF && index + 2 < input.length && cast(ubyte) input[index + 1] == 0xAC)
-    {
-        const last = cast(ubyte) input[index + 2];
-        static immutable string[7] ligatures = ["FF", "FI", "FL", "FFI", "FFL", "ST", "ST"];
-        if (last < 0x80 || last > 0x86)
-            return false;
-        index += 3;
-        expansion = ligatures[last - 0x80];
-        return true;
     }
     return false;
 }

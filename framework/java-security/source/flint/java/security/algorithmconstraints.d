@@ -31,8 +31,6 @@ module flint.java.security.algorithmconstraints;
 
 import flint.java.util.set : Set;
 
-
-
 @safe:
 
 // port:generated port-skeleton/1 openjdk@21.0.13 java.security.AlgorithmConstraints sha256:09c9dfb95676fffdd2fb45a723e0b696ddfa03d449db408a9c70ccde24489b26

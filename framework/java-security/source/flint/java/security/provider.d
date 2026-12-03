@@ -76,8 +76,8 @@ abstract class Provider
     /// The installed provider named `name` (exact comparison), or null: `Security.getProvider(name)`.
     package(flint) static Provider installed(scope const(char)[] name) pure nothrow
     {
-        ProviderId id;
-        return findProvider(name, id) ? new InstalledProvider(id) : null;
+        ProviderId found;
+        return findProvider(name, found) ? new InstalledProvider(found) : null;
     }
 
     /// The installed provider `id`.
@@ -319,8 +319,8 @@ unittest
 {
     auto sun = Provider.installed("SUN");
     foreach (call; [
-            () => sun.getService(null, "SHA-256"), () => sun.getService("MessageDigest", null)
-        ])
+        () => sun.getService(null, "SHA-256"), () => sun.getService("MessageDigest", null)
+    ])
     {
         bool thrown;
         try

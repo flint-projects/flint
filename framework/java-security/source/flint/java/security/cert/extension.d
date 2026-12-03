@@ -31,7 +31,6 @@ module flint.java.security.cert.extension;
 
 import flint.java.io.outputstream : OutputStream;
 
-
 @safe:
 
 // port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.Extension sha256:51e025d23798ea01bb968a8d655d492ece2f535b18305c557a9202300ed116af

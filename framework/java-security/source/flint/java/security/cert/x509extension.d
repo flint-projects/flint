@@ -31,8 +31,6 @@ module flint.java.security.cert.x509extension;
 
 import flint.java.util.set : Set;
 
-
-
 @safe:
 
 // port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.X509Extension sha256:f4741a395a7c1caa5f88cccbb49a0893ae39661d5061a14af93f771022e5b830

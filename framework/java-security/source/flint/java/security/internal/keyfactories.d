@@ -158,7 +158,7 @@ unittest
         assert(collectException!InvalidKeySpecException(
                 rsa.engineGeneratePublic(new X509EncodedKeySpec(pair.getPublic().getEncoded()))) !is null);
         assert(collectException!InvalidKeySpecException(ec.engineGeneratePublic(new X509EncodedKeySpec([
-                    48, 0
+            48, 0
         ]))) !is null);
     }
 }

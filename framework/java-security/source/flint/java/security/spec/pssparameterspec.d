@@ -126,9 +126,9 @@ class PSSParameterSpec : AlgorithmParameterSpec
         import flint.engine.aot.objects : objectToString;
         import flint.java.lang.integer : Integer;
 
-        return "PSSParameterSpec[" ~ "hashAlgorithm=" ~ mdName ~ ", " ~ "maskGenAlgorithm="
-            ~ objectToString(cast(Object) mgfSpec) ~ ", " ~ "saltLength="
-            ~ Integer.toString(saltLen) ~ ", " ~ "trailerField=" ~ Integer.toString(trailerField) ~ ']';
+        return "PSSParameterSpec[" ~ "hashAlgorithm=" ~ mdName ~ ", " ~ "maskGenAlgorithm=" ~ objectToString(
+                cast(Object) mgfSpec) ~ ", " ~ "saltLength=" ~ Integer.toString(
+                saltLen) ~ ", " ~ "trailerField=" ~ Integer.toString(trailerField) ~ ']';
         // port:end-body
     }
 

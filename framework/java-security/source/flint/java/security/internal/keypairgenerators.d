@@ -35,7 +35,7 @@ final class EngineKeyPairGeneratorSpi : KeyPairGeneratorSpi
     this(immutable(Algorithm)* entry)
     {
         this.entry = entry;
-        final switch (entry.kind) with (Kind)
+        switch (entry.kind) with (Kind)
         {
         case rsa:
         case rsaPss:
@@ -52,16 +52,14 @@ final class EngineKeyPairGeneratorSpi : KeyPairGeneratorSpi
         case xdh:
             type = entry.nativeName.length ? entry.nativeName : "X25519";
             break;
-        case digest, random, hmac, secretKey, pbkdf2, aes, aesGcm, chacha20, chacha20Poly1305, rsaCipher,
-                rsaSignature, rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh,
-        xdhAgreement:
-                assert(0, "not a key pair generator");
+        default:
+            assert(0, "not a key pair generator");
         }
     }
 
     override void initialize(int keysize, SecureRandom random)
     {
-        final switch (entry.kind) with (Kind)
+        switch (entry.kind) with (Kind)
         {
         case rsa:
         case rsaPss:
@@ -69,14 +67,7 @@ final class EngineKeyPairGeneratorSpi : KeyPairGeneratorSpi
             bits = keysize;
             break;
         case ec:
-            if (keysize < 112)
-                throw new InvalidParameterException("Key size must be at least 112 bits");
-            if (keysize > 571)
-                throw new InvalidParameterException("Key size must be at most 571 bits");
-            group = curveOfSize(keysize);
-            if (group is null)
-                throw new InvalidParameterException(
-                        "No EC parameters available for key size " ~ decimal(keysize) ~ " bits");
+            group = curveForKeySize(keysize);
             break;
         case edDsa:
             selectNamed(keysize == 255 ? "ED25519" : keysize == 448 ? "ED448" : null, keysize, true);
@@ -84,66 +75,51 @@ final class EngineKeyPairGeneratorSpi : KeyPairGeneratorSpi
         case xdh:
             selectNamed(keysize == 255 ? "X25519" : keysize == 448 ? "X448" : null, keysize, true);
             break;
-        case digest, random, hmac, secretKey, pbkdf2, aes, aesGcm, chacha20, chacha20Poly1305, rsaCipher,
-                rsaSignature, rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh,
-        xdhAgreement:
-                assert(0, "not a key pair generator");
+        default:
+            assert(0, "not a key pair generator");
         }
     }
 
     override void initialize(AlgorithmParameterSpec params, SecureRandom random)
     {
-        import flint.java.security.spec.ecgenparameterspec : ECGenParameterSpec;
-        import flint.java.security.spec.namedparameterspec : NamedParameterSpec;
-        import flint.java.security.spec.rsakeygenparameterspec : RSAKeyGenParameterSpec;
-
-        final switch (entry.kind) with (Kind)
+        switch (entry.kind) with (Kind)
         {
         case rsa:
         case rsaPss:
-            auto spec = cast(RSAKeyGenParameterSpec) params;
-            if (spec is null)
-                throw new InvalidAlgorithmParameterException("Params must be instance of RSAKeyGenParameterSpec");
-            auto exponent = spec.getPublicExponent();
-            if (exponent !is null && !isF4(exponent))
-                throw new InvalidAlgorithmParameterException("Public exponents other than 65537 are not supported");
-            if (spec.getKeyParams() !is null)
-                throw new InvalidAlgorithmParameterException("Invalid key parameters");
-            checkRsaSize(spec.getKeysize(),
-                    (string message) => new InvalidAlgorithmParameterException("Invalid key sizes",
-                        new InvalidParameterException(message)));
-            bits = spec.getKeysize();
+            bits = rsaKeySize(params);
             break;
         case ec:
-            auto named = cast(ECGenParameterSpec) params;
-            if (named is null)
-                throw new InvalidAlgorithmParameterException("ECParameterSpec or ECGenParameterSpec required for EC");
-            auto curve = curveNamed(named.getName());
-            if (curve is null)
-                throw new InvalidAlgorithmParameterException("Unknown curve name: " ~ named.getName());
-            group = curve;
+            group = curveForSpec(params);
             break;
         case edDsa:
         case xdh:
-            auto named = cast(NamedParameterSpec) params;
-            if (named is null)
-                throw new InvalidAlgorithmParameterException("Only NamedParameterSpec is supported.");
-            const name = named.getName();
-            const selected = entry.kind == edDsa ? (equalsIgnoreCase(name, "Ed25519")
-                    ? "ED25519" : equalsIgnoreCase(name, "Ed448") ? "ED448" : null) : (equalsIgnoreCase(name,
-                    "X25519") ? "X25519" : equalsIgnoreCase(name, "X448") ? "X448" : null);
-            if (selected is null)
-                throw new InvalidAlgorithmParameterException("Unsupported name: " ~ name);
-            try
-                selectNamed(selected, 0, false);
-            catch (InvalidParameterException e)
-                throw new InvalidAlgorithmParameterException(e);
+            initializeNamed(params);
             break;
-        case digest, random, hmac, secretKey, pbkdf2, aes, aesGcm, chacha20, chacha20Poly1305, rsaCipher,
-                rsaSignature, rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh,
-        xdhAgreement:
-                assert(0, "not a key pair generator");
+        default:
+            assert(0, "not a key pair generator");
         }
+    }
+
+    // EdDSA and XDH: a NamedParameterSpec naming a curve this generator may produce.
+    private void initializeNamed(AlgorithmParameterSpec params)
+    {
+        import flint.java.security.spec.namedparameterspec : NamedParameterSpec;
+
+        auto named = cast(NamedParameterSpec) params;
+        if (named is null)
+            throw new InvalidAlgorithmParameterException("Only NamedParameterSpec is supported.");
+        const name = named.getName();
+        string selected;
+        if (entry.kind == Kind.edDsa)
+            selected = equalsIgnoreCase(name, "Ed25519") ? "ED25519" : equalsIgnoreCase(name, "Ed448") ? "ED448" : null;
+        else
+            selected = equalsIgnoreCase(name, "X25519") ? "X25519" : equalsIgnoreCase(name, "X448") ? "X448" : null;
+        if (selected is null)
+            throw new InvalidAlgorithmParameterException("Unsupported name: " ~ name);
+        try
+            selectNamed(selected, 0, false);
+        catch (InvalidParameterException e)
+            throw new InvalidAlgorithmParameterException(e);
     }
 
     override KeyPair generateKeyPair()
@@ -168,6 +144,51 @@ final class EngineKeyPairGeneratorSpi : KeyPairGeneratorSpi
             throw new InvalidParameterException("Parameters must be " ~ entry.name);
         type = selected;
     }
+}
+
+// RSAKeyPairGenerator.initialize(params): the key size of an RSAKeyGenParameterSpec with the F4 exponent.
+private uint rsaKeySize(AlgorithmParameterSpec params)
+{
+    import flint.java.security.spec.rsakeygenparameterspec : RSAKeyGenParameterSpec;
+
+    auto spec = cast(RSAKeyGenParameterSpec) params;
+    if (spec is null)
+        throw new InvalidAlgorithmParameterException("Params must be instance of RSAKeyGenParameterSpec");
+    auto exponent = spec.getPublicExponent();
+    if (exponent !is null && !isF4(exponent))
+        throw new InvalidAlgorithmParameterException("Public exponents other than 65537 are not supported");
+    if (spec.getKeyParams() !is null)
+        throw new InvalidAlgorithmParameterException("Invalid key parameters");
+    checkRsaSize(spec.getKeysize(), (string message) => new InvalidAlgorithmParameterException("Invalid key sizes",
+            new InvalidParameterException(message)));
+    return spec.getKeysize();
+}
+
+// ECKeyPairGenerator.initialize(params): the curve an ECGenParameterSpec names.
+private string curveForSpec(AlgorithmParameterSpec params)
+{
+    import flint.java.security.spec.ecgenparameterspec : ECGenParameterSpec;
+
+    auto named = cast(ECGenParameterSpec) params;
+    if (named is null)
+        throw new InvalidAlgorithmParameterException("ECParameterSpec or ECGenParameterSpec required for EC");
+    auto curve = curveNamed(named.getName());
+    if (curve is null)
+        throw new InvalidAlgorithmParameterException("Unknown curve name: " ~ named.getName());
+    return curve;
+}
+
+// ECKeyPairGenerator.initialize(keySize): the SunEC curve of that field size, or Java's InvalidParameterException.
+private string curveForKeySize(int keysize)
+{
+    if (keysize < 112)
+        throw new InvalidParameterException("Key size must be at least 112 bits");
+    if (keysize > 571)
+        throw new InvalidParameterException("Key size must be at most 571 bits");
+    auto curve = curveOfSize(keysize);
+    if (curve is null)
+        throw new InvalidParameterException("No EC parameters available for key size " ~ decimal(keysize) ~ " bits");
+    return curve;
 }
 
 // RSAKeyFactory.checkKeyLengths(keysize, F4, 512, 64 * 1024), with each caller's exception.
