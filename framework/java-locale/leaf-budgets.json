@@ -1,0 +1,10 @@
+{
+  "flint.java.locale.all": {
+    "incremental_linked_bytes": 258531,
+    "template_instances": 53
+  },
+  "flint.java.util.currency": {
+    "incremental_linked_bytes": 26950,
+    "template_instances": 406
+  }
+}

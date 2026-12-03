@@ -1,0 +1,49 @@
+{
+  "classes": {
+    "java/util/Currency/CNPGetDisplayName.java": {
+      "covered_by": [
+        "framework/java-locale/tests/currency_test.d"
+      ],
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. It installs a CurrencyNameProvider SPI implementation; Flint wires services at build time (no ServiceLoader). Display names through the built-in adapters are covered against Temurin for every root and English locale.",
+      "status": "excluded"
+    },
+    "java/util/Currency/CurrencyTest.java": {
+      "covered_by": [
+        "framework/java-locale/tests/currency_test.d"
+      ],
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Original Flint tests check getInstance by code and by locale (with the cu and rg extensions) for 1,120 locales, symbols and display names against Temurin 21.0.13+9 goldens, the error messages, and the numeric codes; serialization is out of scope.",
+      "status": "excluded"
+    },
+    "java/util/Currency/NoMinorUnitCurrenciesTest.java": {
+      "covered_by": [
+        "framework/java-locale/tests/currency_test.d"
+      ],
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. The generator checks every currency's fraction digits against Temurin when it writes the table, and the original tests check JPY (0) and XAU (-1).",
+      "status": "excluded"
+    },
+    "java/util/Currency/NumCodeAsStringTest.java": {
+      "covered_by": [
+        "framework/java-locale/tests/currency_test.d"
+      ],
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. The original tests check the three-digit padding (ALL is 008, USD 840).",
+      "status": "excluded"
+    },
+    "java/util/Currency/PropertiesTestRun.java": {
+      "reason": "Overrides the currency data through the java.util.currency.data system property file; Flint has no runtime currency data override (closed world, generated tables).",
+      "status": "excluded"
+    },
+    "java/util/Currency/ValidateISO4217.java": {
+      "covered_by": [
+        "framework/java-locale/tests/currency_test.d"
+      ],
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. GenLocaleData.java checks that every three-letter code getInstance(String) accepts is exactly Java's available set and that no currency cutover is pending; the region table holds Temurin's currency for all 676 two-letter regions.",
+      "status": "excluded"
+    }
+  },
+  "module": "java-locale",
+  "schema": "flint.upstream-tests/1",
+  "test_packages": [
+    ":java-locale"
+  ],
+  "upstream": "openjdk@21.0.13"
+}

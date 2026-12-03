@@ -1,0 +1,7 @@
+name "probe-java-locale-baseline"
+targetType "executable"
+sourcePaths "source"
+importPaths "source"
+targetPath "build"
+targetName "probe-java-locale-baseline"
+dflags "-preview=dip1000"

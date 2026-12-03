@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+/// The locale provider engine against Temurin 21.0.13+9 (goldens from tools/GenLocaleData.java): the bundle chains
+/// Java loads for every CLDR locale and the synthetic corpus, and the raw number data LocaleResources returns.
+module flint.java.util.internal.locale.provider_test;
+
+import flint.java.util.internal.locale.golden_support : array, corpus, field, inBothSets, rows,
+    withAllLocales, corpusLocaleOf;
+import flint.java.util.internal.locale.provider;
+
+@safe:
+
+private string chainOf(BundleRef bundle)
+{
+    string result;
+    for (; bundle.status == LookupStatus.found; bundle = bundle.parent)
+        result ~= (result.length ? " " : "") ~ bundle.bundleKey;
+    return result;
+}
+
+private bool english(string chain)
+{
+    return chain == "___" || (chain.length > 3 && chain[0 .. 3] == "en_");
+}
+
+private void checkChains(string set)()
+{
+    size_t checked;
+    foreach (i, row; rows(import(set ~ "chains.tsv")))
+    {
+        const locale = corpus()[i];
+        assert(locale.tag == row[0]);
+        const id = locale.id;
+        assert(chainOf(numberBundle(id)) == row[8], locale.tag ~ ": numbers " ~ chainOf(numberBundle(id)));
+        assert(chainOf(currencySymbolBundle(id)) == row[9], locale.tag ~ ": symbols");
+        // Partial stores answer for root and English chains and report the others.
+        const dates = dateBundle(id);
+        assert(english(row[8]) ? chainOf(dates) == row[8] : dates.status == LookupStatus.unsupported, locale.tag);
+        const names = localeNameBundle(id);
+        assert(english(row[10]) ? chainOf(names) == row[10] : names.status == LookupStatus.unsupported, locale.tag);
+        const currencyNames = currencyNameBundle(id);
+        assert(english(row[9])
+                ? chainOf(currencyNames) == row[9] : currencyNames.status == LookupStatus.unsupported, locale.tag);
+        ++checked;
+    }
+    assert(checked > 1000);
+}
+
+private string[] strings(LocaleStrings value)
+{
+    if (!value.found)
+        return null;
+    string[] result;
+    foreach (i; 0 .. value.length)
+        result ~= value[i];
+    return result;
+}
+
+private void checkNumbers(string set)()
+{
+    foreach (row; rows(import(set ~ "numbers.tsv")))
+    {
+        const locale = corpusLocaleOf(row[0]);
+        assert(locale.tag == row[0]);
+        // LocaleResources reads nu from the locale itself, not from a region override.
+        assert(strings(decimalFormatSymbolsData(locale.id, locale.nu)) == array(row[1]), locale.tag);
+        assert(strings(numberPatterns(locale.id, locale.nu)) == array(row[2]), locale.tag);
+    }
+}
+
+unittest
+{
+    withAllLocales(() {
+        // A locale with an rg override reads its symbols from the override region's chain.
+        char[2] buffer;
+        auto id = LocaleId("en", null, null, null, true);
+        id.region = regionOverride("gbzzzz", buffer);
+        assert(numberBundle(id).bundleKey == "en__GB_");
+        assert(currencySymbol(id, "GBP").text == "£");
+        // Unknown keys and numbering systems fall back as LocaleResources does.
+        auto english = LocaleId("en");
+        assert(!numberBundle(english).get("NoSuchKey").found);
+        assert(decimalFormatSymbolsData(english, "foo")[4] == "0");
+        assert(decimalFormatSymbolsData(english, "deva")[4] == "०");
+        assert(currencyDisplayName(english, "USD").text == "US Dollar");
+        assert(localeName(english, "fr").text == "French");
+        assert(localeName(LocaleId("fr"), "fr").status == LookupStatus.unsupported);
+    });
+}
+
+unittest
+{
+    withAllLocales(() {
+        // The root and English fast paths give what the tables give.
+        foreach (id; [
+            LocaleId(), LocaleId("en"), LocaleId("en", null, "US"),
+            LocaleId("en", null, "US", null, true)
+        ])
+        {
+            assert(strings(decimalFormatSymbolsData(id, null)) == strings(tableNumberStrings(id,
+                null, "NumberElements")));
+            assert(strings(numberPatterns(id, null)) == strings(tableNumberStrings(id, null, "NumberPatterns")));
+            assert(strings(currencySymbol(id, "USD")) == strings(tableCurrencySymbol(id, "USD")));
+        }
+    });
+    // The root and English fast paths give what the tables give.
+    foreach (id; [
+        LocaleId(), LocaleId("en"), LocaleId("en", null, "US"), LocaleId("en", null, "US", null, true)
+    ])
+    {
+        assert(strings(decimalFormatSymbolsData(id, null)) == strings(tableNumberStrings(id, null, "NumberElements")));
+        assert(strings(numberPatterns(id, null)) == strings(tableNumberStrings(id, null, "NumberPatterns")));
+        assert(strings(currencySymbol(id, "USD")) == strings(tableCurrencySymbol(id, "USD")));
+    }
+}
+
+unittest
+{
+    inBothSets!checkChains();
+}
+
+unittest
+{
+    inBothSets!checkNumbers();
+}
