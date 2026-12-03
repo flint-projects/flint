@@ -11,7 +11,7 @@
   "exception-r8": 1,
   "marker-interface-r3": 1,
   "r6-accessor": 417,
-  "skeleton": 1517
+  "skeleton": 1516
  },
  "blocked": {
   ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
@@ -1108,8 +1108,8 @@
    "reason": "triage: java.lang.NumberFormatException#<init>(): api: dmd: hand `NumberFormatException.__ctor public @safe NumberFormatException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `NumberFormatException.__ctor p"
   },
   "java.lang.Runtime": {
-   "elements": 1,
-   "reason": "P4 2026-12-03, api: Java deprecates runFinalization (since 18, for removal) and the hand port (E4, 66aadb75b7) declares it without deprecated. Compared since its port plan entry (final class), which the adoption keeping its os.runtime engine code needs."
+   "elements": 7,
+   "reason": "P4 2026-12-03, api: Java deprecates runFinalization (since 18, for removal) and the hand port (E4, 66aadb75b7) declares it without deprecated. Compared since its port plan entry (final class), which the adoption keeping its os.runtime engine code needs. I/O round 4 (dab6e5da12): addShutdownHook, removeShutdownHook and the exec family are hand template functions (`()`) so a program that never calls them links neither Thread nor Process (pay for what you use); the generated skeleton declares them as plain functions."
   },
   "java.lang.RuntimeException": {
    "elements": 5,
