@@ -150,7 +150,7 @@ python3 tools/port-spring/skeletons.py ... --emit org.springframework.util --in-
 
 How a batch is built:
 - **Names.** Each type is named by R1, so a type in the batch can use another before either lands. A type the batch can't generate loses its predicted name, and the types that use it drop out with it.
-- **Destination.** Each type goes into its package's D module. That's an existing module's file (a type it already declares by hand is refused: map its rows instead), or a new file in the source root of the nearest parent module, written as `package.d` when the module has children. A new file carries the first Java file's header, the `Ported from` marker naming every source file, the licence line and the modification notice. Only `port-source` upstreams are accepted.
+- **Destination.** Each type goes into its package's D module. That's an existing module's file (a type it already declares by hand is refused: map its rows instead, or `--adopt` it when the rules derive it whole; see "Hand types the porter could complete" below), or a new file in the source root of the nearest parent module, written as `package.d` when the module has children. A new file carries the first Java file's header, the `Ported from` marker naming every source file, the licence line and the modification notice. Only `port-source` upstreams are accepted.
 - **Regions.** Each type is one `// port:generated port-skeleton/1 <upstream> <type> sha256:<digest>` region. Re-emitting replaces the regions and keeps every body a lane wrote between its `port:body` markers. Missing selective imports go after the module's existing imports.
 - **Dependencies.** A type needing a module its DUB package doesn't depend on is refused.
 - **D facts.** Base constructors, the base chain's members and which interfaces declare `Defaults` are read with the batch's own output overlaid. The derivation repeats until the output stops changing, so regenerating from the committed tree gives the same text.
@@ -165,6 +165,12 @@ Placeholders never land (coordinator, 2026-11-27). A draft holds `assert(0)` pla
 Then `--in-place` writes the rows for every declared element whose body is derived or written. Each row carries `"generated": "port-skeleton/1"`. A hand row that is ported or adapted is never replaced. The gate's corpus skips rows with porter provenance, so generated types never count as reproducing themselves.
 
 The porter gate fails on any `port:body` region that still holds its placeholder, anywhere in the tree (this also runs with `--digests-only`). It regenerates every committed `port-skeleton` region from the tree with the bodies its file holds, and fails on any difference. A region that can't be regenerated as one compilable batch yet is listed under `"regenerationBlocked"` in `api/porter-baseline.json`, with the reason; that list only shrinks, and a listed region that regenerates as committed again fails until its entry goes.
+
+#### Hand types the porter could complete
+
+A hand-declared type that the emit refuses (`... already declares X by hand; classify its rows instead`) takes one of two routes (workstream P2, 2026-12-03):
+- **Fully derivable:** `flint-porter --adopt TYPE` replaces the hand declaration by the generated region when nothing is pending and the skeleton compiles beside the module; from then on the gate regenerates it.
+- **Partly hand-designed** (an erased engine, a deviation): no mechanism yet, deliberately. The safe design is an opt-in marker the hand author places inside the class, `// port:members <Java type>`, after which the porter would write a `port-members/1` region holding only the members the hand class doesn't declare, with their rows. It needs the gate to find, digest and regenerate a region nested in a hand class (today every region is a whole top-level type, and gate (a)/(d) regenerate it as one), so it is not implemented until the gate supports nested regions; until then the lane writes those members by hand.
 
 ### JDK mode
 
