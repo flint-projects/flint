@@ -715,5 +715,13 @@
   "flint.java.lang.ref_.cleaner": {
     "incremental_linked_bytes": 46546,
     "template_instances": 201
+  },
+  "flint.java.lang.process": {
+    "incremental_linked_bytes": 33558,
+    "template_instances": 209
+  },
+  "flint.java.lang.processbuilder": {
+    "incremental_linked_bytes": 94935,
+    "template_instances": 679
   }
 }
