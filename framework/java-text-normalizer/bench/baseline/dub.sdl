@@ -1,0 +1,7 @@
+name "probe-java-text-normalizer-baseline"
+targetType "executable"
+sourcePaths "source"
+importPaths "source"
+targetPath "build"
+targetName "probe-java-text-normalizer-baseline"
+dflags "-preview=dip1000"

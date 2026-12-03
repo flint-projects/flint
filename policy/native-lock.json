@@ -714,7 +714,8 @@
       "license_selected": "MIT AND LicenseRef-Unicode-Data",
       "consumers": [
         "engine-style",
-        "engine-widgets"
+        "engine-widgets",
+        "java-text-normalizer"
       ],
       "dependencies": [],
       "header_strategy": "C ABI shim compiled against the pinned headers; narrow extern(C) D declarations; opaque native handles. ImportC only for the sanitized Flint shim header.",
