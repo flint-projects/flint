@@ -1,0 +1,36 @@
+int copy	[0, 0, 2, 3, 4]
+int overlap right	[1, 1, 2, 3, 4]
+int overlap left	[2, 3, 4, 5, 5]
+int zero length at end	[1, 2, 3]
+int source index	!ArrayIndexOutOfBoundsException: arraycopy: source index -1 out of bounds for int[3]
+int destination index	!ArrayIndexOutOfBoundsException: arraycopy: destination index -2 out of bounds for int[4]
+int negative length	!ArrayIndexOutOfBoundsException: arraycopy: length -1 is negative
+int all negative	!ArrayIndexOutOfBoundsException: arraycopy: source index -1 out of bounds for int[3]
+int last source	!ArrayIndexOutOfBoundsException: arraycopy: last source index 4 out of bounds for int[3]
+int last destination	!ArrayIndexOutOfBoundsException: arraycopy: last destination index 4 out of bounds for int[3]
+int both past	!ArrayIndexOutOfBoundsException: arraycopy: last source index 7 out of bounds for int[3]
+int huge	!ArrayIndexOutOfBoundsException: arraycopy: last source index 4294967294 out of bounds for int[3]
+char copy	hello
+char last	!ArrayIndexOutOfBoundsException: arraycopy: last destination index 5 out of bounds for char[4]
+byte last	!ArrayIndexOutOfBoundsException: arraycopy: last source index 3 out of bounds for byte[2]
+long dest	!ArrayIndexOutOfBoundsException: arraycopy: destination index -1 out of bounds for long[1]
+boolean source	!ArrayIndexOutOfBoundsException: arraycopy: source index -3 out of bounds for boolean[2]
+short last	!ArrayIndexOutOfBoundsException: arraycopy: last destination index 2 out of bounds for short[1]
+double copy	[0.0, 1.5, 2.5]
+float source	!ArrayIndexOutOfBoundsException: arraycopy: last source index 5 out of bounds for float[2]
+object copy	[a, b, c]
+object last	!ArrayIndexOutOfBoundsException: arraycopy: last source index 2 out of bounds for object array[1]
+object source	!ArrayIndexOutOfBoundsException: arraycopy: source index -1 out of bounds for object array[1]
+getProperty line.separator	\n
+getProperty file.separator	/
+getProperty path.separator	:
+getProperty os.name	Linux
+getProperty os.arch	amd64
+getProperty java.io.tmpdir	/tmp
+getProperty file.encoding	UTF-8
+getProperty java.specification.version	21
+getProperty flint.no.such.property	null
+getProperty default	fallback
+getProperty default present	/
+getProperty empty	!IllegalArgumentException: key can't be empty
+getProperty empty default	!IllegalArgumentException: key can't be empty
