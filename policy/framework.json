@@ -1597,8 +1597,13 @@
    "directory": "framework/java-nio-file",
    "module": "flint.java.nio.file",
    "java_types": [
+    "java.nio.file.AccessDeniedException",
+    "java.nio.file.FileAlreadyExistsException",
+    "java.nio.file.FileSystemException",
     "java.nio.file.InvalidPathException",
-    "java.nio.file.Path"
+    "java.nio.file.NoSuchFileException",
+    "java.nio.file.Path",
+    "java.nio.file.StandardOpenOption"
    ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
