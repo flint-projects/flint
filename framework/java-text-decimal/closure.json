@@ -34,7 +34,8 @@
           "flint.java.lang.autocloseable",
           "flint.java.util.locale",
           "flint.java.util.currency",
-          "flint.java.util.internal.locale.provider"
+          "flint.java.util.internal.locale.provider",
+          "flint.java.lang.string"
         ],
         "source": "closure/decimal-formats-symbols.d"
       }
@@ -81,7 +82,8 @@
           "flint.java.lang.autocloseable",
           "flint.java.util.locale",
           "flint.java.util.currency",
-          "flint.java.util.internal.locale.provider"
+          "flint.java.util.internal.locale.provider",
+          "flint.java.lang.string"
         ],
         "source": "closure/decimal-format.d"
       }
