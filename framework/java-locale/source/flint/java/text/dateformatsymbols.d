@@ -46,9 +46,11 @@ AM/PM names and the localized pattern characters a `SimpleDateFormat` formats wi
 `initializeData` reads the date bundles of the format adapter for the locale after its `rg` region override, as
 Java does. Unregistered, the engine answers as a Java runtime without jdk.localedata (root and English); after
 `flint.java.locale.all.registerAllLocales()` it answers for every root and English locale, and throws
-`UnsupportedOperationException` for others (D-JDK-12, D-JDK-11). Flint keeps no time zone names: `getZoneStrings`
-answers what `setZoneStrings` set and otherwise throws, and `equals` and `hashCode` compare and hash the zone
-strings only as set (D-JDK-14). Java's per-locale cache is not kept; each instance reads the immutable tables.
+`UnsupportedOperationException` for others (D-JDK-12, D-JDK-11). Time zone names are opt-in too (D-JDK-14): after
+`flint.java.locale.timezones.registerTimeZoneNames()`, `getZoneStrings`, `equals` and `hashCode` answer as Java's for
+the root and English names; without them, or for a locale whose names are not kept, `getZoneStrings` answers what
+`setZoneStrings` set and otherwise throws, and `equals` and `hashCode` use the zone strings only as set. Java's
+per-locale cache is not kept; each instance reads the immutable tables.
 +/
 module flint.java.text.dateformatsymbols;
 
@@ -434,8 +436,15 @@ class DateFormatSymbols
             hashCode = 11 * hashCode + arrayHash(weekdays);
             hashCode = 11 * hashCode + arrayHash(shortWeekdays);
             hashCode = 11 * hashCode + arrayHash(ampms);
-            // Arrays.deepHashCode of the zone strings, which Flint has only when setZoneStrings set them: the
-            // locale's own zone names hash as null (D-JDK-14).
+            // Arrays.deepHashCode(getZoneStringsWrapper()): the locale's zone names when they are registered,
+            // else only those setZoneStrings set; unavailable names hash as null (D-JDK-14).
+            if (zoneStrings is null)
+            {
+                import flint.java.util.internal.locale.provider : LocaleId;
+                import flint.java.util.internal.locale.zonenames : zoneNames;
+
+                zoneStrings = zoneNames(LocaleId.of(locale));
+            }
             int zones = 0;
             if (zoneStrings !is null)
             {
@@ -461,8 +470,18 @@ class DateFormatSymbols
         auto that = cast(DateFormatSymbols) other;
         if (that is null || typeid(that) !is typeid(this))
             return false;
-        // The zone strings compare as set: the locale's own zone names, which Flint does not keep, compare as null
-        // (D-JDK-14).
+        // Arrays.deepEquals(getZoneStringsWrapper(), ...): the locales' zone names when they are registered, else
+        // the zone strings as set, unavailable names comparing as null (D-JDK-14).
+        foreach (symbols; [this, that])
+        {
+            if (symbols.zoneStrings is null)
+            {
+                import flint.java.util.internal.locale.provider : LocaleId;
+                import flint.java.util.internal.locale.zonenames : zoneNames;
+
+                symbols.zoneStrings = zoneNames(LocaleId.of(symbols.locale));
+            }
+        }
         return eras == that.eras && months == that.months && shortMonths == that.shortMonths
             && weekdays == that.weekdays && shortWeekdays == that.shortWeekdays && ampms == that.ampms
             && (zoneStrings is null) == (that.zoneStrings is null)
@@ -586,10 +605,15 @@ class DateFormatSymbols
         // port:body java.text.DateFormatSymbols#getZoneStringsImpl(boolean)
         if (zoneStrings is null)
         {
-            // TimeZoneNameUtility.getZoneStrings(locale): Flint keeps no time zone names (D-JDK-14).
+            // TimeZoneNameUtility.getZoneStrings(locale): the registered names, when they cover the locale (D-JDK-14).
             import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
+            import flint.java.util.internal.locale.provider : LocaleId;
+            import flint.java.util.internal.locale.zonenames : zoneNames;
 
-            throw new UnsupportedOperationException("Time zone names are not kept; set them with setZoneStrings");
+            zoneStrings = zoneNames(LocaleId.of(locale));
+            if (zoneStrings is null)
+                throw new UnsupportedOperationException("Time zone names of " ~ locale.toString()
+                        ~ " are not kept; register them (flint.java.locale.timezones) or set them with setZoneStrings");
         }
         if (!needsCopy)
             return zoneStrings;
