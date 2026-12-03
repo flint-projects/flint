@@ -612,7 +612,11 @@ func (p *Porter) Render(items []*Item, derived map[string]*Derived) (Files, erro
 		module := group[0].Module
 		if isFile(place.Path) {
 			existing := p.Repo.Text(place.Path)
-			out[place] = Merged(existing, keys, regions, ImportBlock(existing, typesText, used))
+			// a name the module imports from a package module (an aggregate from before the leaf split) is imported
+			// from its leaf now, and the aggregate keeps only names the module still uses and nothing else imports
+			stale, rest := p.packageImports(existing)
+			merged := Merged(existing, keys, regions, ImportBlock(rest, typesText, used))
+			out[place] = pruneImports(merged, stale)
 			continue
 		}
 		javaPackage := str(p.U.Types[group[0].Type].T.Package)
@@ -672,6 +676,69 @@ func (p *Porter) Render(items []*Item, derived map[string]*Derived) (Files, erro
 		out[place] = PackageModuleText(current, module, javaPackage, leaves)
 	}
 	return out, nil
+}
+
+var selectiveImportRe = regexp.MustCompile(`^import\s+([\w.]+)\s*:\s*([^;=]+);\s*$`)
+
+// packageImports are a module's top-level selective imports from package modules (a package.d that re-exports
+// leaves), by line, and the module text without them.
+func (p *Porter) packageImports(text string) (map[string]bool, string) {
+	stale := map[string]bool{}
+	var rest []string
+	for _, line := range strings.Split(text, "\n") {
+		if m := selectiveImportRe.FindStringSubmatch(line); m != nil {
+			if places := p.Index()[m[1]]; len(places) > 0 && filepath.Base(places[0].Path) == "package.d" {
+				stale[line] = true
+				continue
+			}
+		}
+		rest = append(rest, line)
+	}
+	return stale, strings.Join(rest, "\n")
+}
+
+// pruneImports drops from each stale import line the names no other code of the module uses, or that another
+// import already brings in, and the line once it names nothing.
+func pruneImports(text string, stale map[string]bool) string {
+	if len(stale) == 0 {
+		return text
+	}
+	lines := strings.Split(text, "\n")
+	var code []string
+	imported := map[string]int{}
+	for _, line := range lines {
+		if m := selectiveImportRe.FindStringSubmatch(line); m != nil {
+			for _, name := range strings.Split(m[2], ",") {
+				imported[strings.TrimSpace(name)]++
+			}
+			continue
+		}
+		if !strings.HasPrefix(strings.TrimSpace(line), "import ") {
+			code = append(code, line)
+		}
+	}
+	used := codeIdentifiers(strings.Join(code, "\n"))
+	var out []string
+	for _, line := range lines {
+		m := selectiveImportRe.FindStringSubmatch(line)
+		if m == nil || !stale[line] {
+			out = append(out, line)
+			continue
+		}
+		var keep []string
+		for _, name := range strings.Split(m[2], ",") {
+			name = strings.TrimSpace(name)
+			if used[name] && imported[name] == 1 {
+				keep = append(keep, name)
+			} else {
+				imported[name]--
+			}
+		}
+		if len(keep) > 0 {
+			out = append(out, "import "+m[1]+" : "+strings.Join(keep, ", ")+";")
+		}
+	}
+	return strings.Join(out, "\n")
 }
 
 // BatchItems is skeletons.batch_items: the items with their destinations, and the types that can't be emitted.
