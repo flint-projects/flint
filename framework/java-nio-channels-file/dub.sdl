@@ -9,6 +9,8 @@ dependency "flint:java" version="*"
 dependency "flint:java-nio-buffers" version="*"
 dependency "flint:java-nio-channels" version="*"
 dependency "flint:java-nio-channels-spi" version="*"
+dependency "flint:java-nio-file" version="*"
+dependency "flint:java-nio-file-files" version="*"
 dependency "flint:os" version="*"
 
 configuration "library" {
