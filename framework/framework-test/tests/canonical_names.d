@@ -9,12 +9,13 @@ module flint.test.canonical_names;
 import flint.engine.aot.name : CanonicalEntry, typeNameOf;
 import flint.engine.aot.registry : RegistryInstallation, installRegistry;
 import flint.java.io : FileNotFoundException, IOException;
-import flint.java.lang : IllegalArgumentException, IllegalStateException, NullPointerException,
-    RuntimeException, UnsupportedOperationException;
+import flint.java.lang : AssertionError, Error_, IllegalArgumentException, IllegalStateException,
+    NullPointerException, RuntimeException, UnsupportedOperationException;
 
 @safe:
 
-private alias Moved = imported!"std.meta".AliasSeq!(FileNotFoundException, IllegalArgumentException,
+private alias Moved = imported!"std.meta".AliasSeq!(AssertionError, Error_, FileNotFoundException,
+        IllegalArgumentException,
         IllegalStateException, IOException, NullPointerException, RuntimeException, UnsupportedOperationException);
 
 shared static this()
