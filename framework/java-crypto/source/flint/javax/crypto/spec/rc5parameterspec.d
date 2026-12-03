@@ -38,7 +38,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC5ParameterSpec sha256:e605d0206c60584dd0728ebf7c7e08ca285bca5bdbd1ce1ec0c65cce9a195569
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC5ParameterSpec sha256:45ce86fdca1296c40ab5e5a09915550a7c96efecaf332d569eeabaf8afbd1a75
 /// This class specifies the parameters used with the <a href="https://tools.ietf.org/html/rfc2040">RC5</a> algorithm.
 /// The parameters consist of a version number, a rounds count, a word size, and optionally an initialization vector
 /// (IV) (only in feedback mode). This class can be used to initialize a `Cipher` object that implements the RC5
@@ -150,6 +150,157 @@ class RC5ParameterSpec : AlgorithmParameterSpec
     }
 }
 
+@("port:oracle javax.crypto.spec.RC5ParameterSpec#<init>(int,int,int,byte[],int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 4 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 21 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(1, 1, 1, cast(byte[])[
+    ], 1))));
+    {
+        auto thrown = collectException(new RC5ParameterSpec((-1), (-1), (-1), cast(byte[])[1], (-1)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto made = new RC5ParameterSpec(2, 2, 2, cast(byte[])[0, 1, -1], 2);
+        assert(made.getVersion() == 2);
+        assert(made.getRounds() == 2);
+        assert(made.getWordSize() == 2);
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(3, 3, 3, cast(byte[])[127, -128], 3));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(10, 10, 10, cast(byte[])[
+    ], 10))));
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(31, 31, 31, cast(byte[])[
+        1
+    ], 31))));
+    {
+        auto thrown = collectException(new RC5ParameterSpec(32, 32, 32, cast(byte[])[0, 1, -1], 32));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(63, 63, 63, cast(byte[])[127, -128], 63));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(100, 100, 100, cast(byte[])[
+    ], 100))));
+    {
+        auto thrown = collectException(new RC5ParameterSpec((-100), (-100), (-100), cast(byte[])[1], (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(255, 255, 255, cast(byte[])[0, 1, -1], 255));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(256, 256, 256, cast(byte[])[127, -128], 256));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(65_535, 65_535, 65_535, cast(byte[])[], 65_535));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(65_536, 65_536, 65_536, cast(byte[])[1], 65_536));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(2_147_483_647, 2_147_483_647,
+                2_147_483_647, cast(byte[])[0, 1, -1], 2_147_483_647));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(int.min, int.min, int.min,
+                cast(byte[])[127, -128], int.min));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(305_419_896, 305_419_896, 305_419_896,
+                cast(byte[])[1], 305_419_896));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec((-305_419_896), (-305_419_896),
+                (-305_419_896), cast(byte[])[0, 1, -1], (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(8, 8, 8, cast(byte[])[127, -128], 8));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(64, 256, 1, cast(byte[])[
+    ], 1000))));
+    {
+        auto thrown = collectException(new RC5ParameterSpec((-100), 256, 64, cast(byte[])[1], 0));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec((-1), 10, (-1), cast(byte[])[0, 1, -1], 256));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(2, (-100), 2, cast(byte[])[
+    ], 7))));
+    {
+        auto thrown = collectException(new RC5ParameterSpec(305_419_896, 7, 2_147_483_646, cast(byte[])[
+            1
+        ], 7));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(7, 2_147_483_647, (-1), cast(byte[])[], 305_419_896));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec((-100), 3, 9, cast(byte[])[
+    ], 100))));
+    {
+        auto thrown = collectException(new RC5ParameterSpec((-100), 32, 63, cast(byte[])[0, 1, -1], 2_147_483_646));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(0, 305_419_896, 0, cast(byte[])[
+            0, 1, -1
+        ], 100));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(64, 8, 10, cast(byte[])[127, -128], 31));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(3, 32, 1, cast(byte[])[0, 1, -1], (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(0, 100, 1, cast(byte[])[0, 1, -1], 32));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(2_147_483_646, (-305_419_896),
+                2_147_483_646, cast(byte[])[1], 64));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC5ParameterSpec(2_147_483_646, 2_147_483_647, 63,
+                cast(byte[])[127, -128], (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(65_536, 3, 31, cast(byte[])[
+        1
+    ], 0))));
+    assert(threw!IllegalArgumentException(collectException(new RC5ParameterSpec(1000, 9, (-1), cast(byte[])[
+        1
+    ], 9))));
+}
+
 @("port:oracle javax.crypto.spec.RC5ParameterSpec#equals(Object)")
 unittest
 {
@@ -201,6 +352,59 @@ unittest
     assert(!new RC5ParameterSpec(2_147_483_647, 65_536, 0).equals(null));
     assert(!new RC5ParameterSpec(int.min, 31, (-2_147_483_647)).equals(null));
     assert(!new RC5ParameterSpec(3, 100, (-2_147_483_647)).equals(null));
+}
+
+@("port:oracle javax.crypto.spec.RC5ParameterSpec#getIV()")
+unittest
+{
+    assert(new RC5ParameterSpec(0, 0, 0).getIV().length == 0);
+    assert(new RC5ParameterSpec(1, 1, 1).getIV().length == 0);
+    assert(new RC5ParameterSpec((-1), (-1), (-1)).getIV().length == 0);
+    assert(new RC5ParameterSpec(2, 2, 2).getIV().length == 0);
+    assert(new RC5ParameterSpec(3, 3, 3).getIV().length == 0);
+    assert(new RC5ParameterSpec(7, 7, 7).getIV().length == 0);
+    assert(new RC5ParameterSpec(10, 10, 10).getIV().length == 0);
+    assert(new RC5ParameterSpec(31, 31, 31).getIV().length == 0);
+    assert(new RC5ParameterSpec(32, 32, 32).getIV().length == 0);
+    assert(new RC5ParameterSpec(63, 63, 63).getIV().length == 0);
+    assert(new RC5ParameterSpec(64, 64, 64).getIV().length == 0);
+    assert(new RC5ParameterSpec(100, 100, 100).getIV().length == 0);
+    assert(new RC5ParameterSpec((-100), (-100), (-100)).getIV().length == 0);
+    assert(new RC5ParameterSpec(255, 255, 255).getIV().length == 0);
+    assert(new RC5ParameterSpec(256, 256, 256).getIV().length == 0);
+    assert(new RC5ParameterSpec(1000, 1000, 1000).getIV().length == 0);
+    assert(new RC5ParameterSpec(65_535, 65_535, 65_535).getIV().length == 0);
+    assert(new RC5ParameterSpec(65_536, 65_536, 65_536).getIV().length == 0);
+    assert(new RC5ParameterSpec(2_147_483_647, 2_147_483_647, 2_147_483_647).getIV().length == 0);
+    assert(new RC5ParameterSpec(int.min, int.min, int.min).getIV().length == 0);
+    assert(new RC5ParameterSpec(2_147_483_646, 2_147_483_646, 2_147_483_646).getIV().length == 0);
+    assert(new RC5ParameterSpec((-2_147_483_647), (-2_147_483_647), (-2_147_483_647)).getIV().length == 0);
+    assert(new RC5ParameterSpec(305_419_896, 305_419_896, 305_419_896).getIV().length == 0);
+    assert(new RC5ParameterSpec((-305_419_896), (-305_419_896), (-305_419_896)).getIV().length == 0);
+    assert(new RC5ParameterSpec(int.min, 65_535, 1000).getIV().length == 0);
+    assert(new RC5ParameterSpec(65_536, 10, 10).getIV().length == 0);
+    assert(new RC5ParameterSpec(1000, 64, 7).getIV().length == 0);
+    assert(new RC5ParameterSpec(63, 31, 10).getIV().length == 0);
+    assert(new RC5ParameterSpec((-100), 65_536, int.min).getIV().length == 0);
+    assert(new RC5ParameterSpec(305_419_896, 256, (-2_147_483_647)).getIV().length == 0);
+    assert(new RC5ParameterSpec(64, 0, 64).getIV().length == 0);
+    assert(new RC5ParameterSpec(255, (-305_419_896), 2_147_483_646).getIV().length == 0);
+    assert(new RC5ParameterSpec(1, 31, 63).getIV().length == 0);
+    assert(new RC5ParameterSpec(1, 2_147_483_646, 2_147_483_647).getIV().length == 0);
+    assert(new RC5ParameterSpec((-100), 305_419_896, 2_147_483_646).getIV().length == 0);
+    assert(new RC5ParameterSpec((-100), 2, 63).getIV().length == 0);
+    assert(new RC5ParameterSpec(256, 256, 64).getIV().length == 0);
+    assert(new RC5ParameterSpec(2_147_483_647, (-2_147_483_647), 32).getIV().length == 0);
+    assert(new RC5ParameterSpec(1, 1000, 1).getIV().length == 0);
+    assert(new RC5ParameterSpec(int.min, (-2_147_483_647), 100).getIV().length == 0);
+    assert(new RC5ParameterSpec(2, 64, 1).getIV().length == 0);
+    assert(new RC5ParameterSpec(2, 32, 32).getIV().length == 0);
+    assert(new RC5ParameterSpec(305_419_896, 1, 2_147_483_646).getIV().length == 0);
+    assert(new RC5ParameterSpec(31, 256, (-305_419_896)).getIV().length == 0);
+    assert(new RC5ParameterSpec(100, 2_147_483_647, 7).getIV().length == 0);
+    assert(new RC5ParameterSpec(2_147_483_647, 0, int.min).getIV().length == 0);
+    assert(new RC5ParameterSpec(100, 64, int.min).getIV().length == 0);
+    assert(new RC5ParameterSpec(int.min, 10, (-100)).getIV().length == 0);
 }
 
 @("port:oracle javax.crypto.spec.RC5ParameterSpec#hashCode()")

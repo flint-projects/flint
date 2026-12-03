@@ -45,10 +45,11 @@ import flint.java.security.cert.certificate : Certificate;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 import flint.java.lang.nullpointerexception : NullPointerException;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Signature sha256:587854725bbfe5e393986d90d3ab2555d39078b70c2bc3208529230bab951e29
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.Signature sha256:3ae3354de32337ca53aeed2bebd3218e60d153eaad9d154eecbb6fc634553352
 /// The `Signature` class is used to provide applications the functionality of a digital signature algorithm. Digital
 /// signatures are used for authentication and integrity assurance of digital data. The signature algorithm can be,
 /// among others, the NIST standard DSA, using DSA and SHA-256. The DSA algorithm using the SHA-256 message digest
@@ -541,6 +542,98 @@ abstract class Signature : SignatureSpi
     // port:pending java.security.Signature.Delegate: a nested class (R13)
 }
 
+@("port:oracle java.security.Signature#<init>(String)")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)(""));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "");
+        assert(made.toString() == "Signature object: <not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("a"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "a");
+        assert(made.toString() == "Signature object: a<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("abc"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "abc");
+        assert(made.toString() == "Signature object: abc<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("ABC"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "ABC");
+        assert(made.toString() == "Signature object: ABC<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("a-b"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "a-b");
+        assert(made.toString() == "Signature object: a-b<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("rwx"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "rwx");
+        assert(made.toString() == "Signature object: rwx<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("rw-r--r--"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "rw-r--r--");
+        assert(made.toString() == "Signature object: rw-r--r--<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("0"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "0");
+        assert(made.toString() == "Signature object: 0<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("123"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "123");
+        assert(made.toString() == "Signature object: 123<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("-1"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "-1");
+        assert(made.toString() == "Signature object: -1<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)(" "));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == " ");
+        assert(made.toString() == "Signature object:  <not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "\u00E9t\u00E9");
+        assert(made.toString() == "Signature object: \u00E9t\u00E9<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("\U0001F600"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "\U0001F600");
+        assert(made.toString() == "Signature object: \U0001F600<not initialized>");
+    }
+    {
+        auto made = (cast(Signature) new BlackHole!(Signature)("\uFFFD"));
+        assert(made.getProviderName() == "(no provider)");
+        assert(made.getAlgorithm() == "\uFFFD");
+        assert(made.toString() == "Signature object: \uFFFD<not initialized>");
+    }
+}
+
 @("port:oracle java.security.Signature#chooseFirstProvider()")
 @system unittest
 {
@@ -684,6 +777,122 @@ unittest
     assert(threw!NoSuchProviderException(collectException(Signature.getInstance("Signature", "-1"))));
 }
 
+@("port:oracle java.security.Signature#getParameters()")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD")).getParameters());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#getProvider()")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    assert((cast(Signature) new BlackHole!(Signature)("")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("a")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("abc")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("ABC")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("a-b")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("rwx")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("0")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("123")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("-1")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)(" ")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("\U0001F600")).getProvider() is null);
+    assert((cast(Signature) new BlackHole!(Signature)("\uFFFD")).getProvider() is null);
+}
+
+@("port:oracle java.security.Signature#getProviderName()")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    assert((cast(Signature) new BlackHole!(Signature)("")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("a")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("abc")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("ABC")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("a-b")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("rwx")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("0")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("123")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("-1")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)(" ")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("\U0001F600")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("(no provider)")).getProviderName() == "(no provider)");
+    assert((cast(Signature) new BlackHole!(Signature)("\uFFFD")).getProviderName() == "(no provider)");
+}
+
 @("port:oracle java.security.Signature#isSpi(Service)")
 unittest
 {
@@ -695,5 +904,1646 @@ unittest
     }
 
     assert(threw!NullPointerException(collectException(Signature.isSpi(cast(ProviderService) null))));
+}
+
+@("port:oracle java.security.Signature#setParameter(AlgorithmParameterSpec)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(""))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" "))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .setParameter(cast(AlgorithmParameterSpec) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#sign()")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("a")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("abc")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("ABC")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("a-b")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("rwx")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("0")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("123")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("-1")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)(" ")).sign())));
+    {
+        auto c1 = "\u00E9t\u00E9";
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).sign());
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\U0001F600";
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).sign());
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "object not initialized for ";
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).sign());
+        assert(threw!SignatureException(thrown));
+    }
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("signing")).sign())));
+    assert(threw!SignatureException(collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD")).sign())));
+}
+
+@("port:oracle java.security.Signature#sign(byte[],int,int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 16 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).sign(cast(byte[])[
+        ], 1, 1));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).sign(cast(byte[])[
+            1
+        ], (-1), (-1)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).sign(cast(byte[])[
+            0, 1, -1
+        ], 2, 2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .sign(cast(byte[])[127, -128], 3, 3));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .sign(cast(byte[])[], 10, 10));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).sign(cast(byte[])[
+            1
+        ], 31, 31));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).sign(cast(byte[])[
+            0, 1, -1
+        ], 32, 32));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1")).sign(cast(byte[])[
+            127, -128
+        ], 63, 63));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .sign(cast(byte[])[], 100, 100));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .sign(cast(byte[])[1], (-100), (-100)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("No output buffer given"))
+                .sign(cast(byte[])[127, -128], 256, 256));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("object not initialized for "))
+                .sign(cast(byte[])[], 65_535, 65_535));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("signing"))
+                .sign(cast(byte[])[1], 65_536, 65_536));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).sign(cast(byte[])[
+            0, 1, -1
+        ], 2_147_483_647, 2_147_483_647));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).sign(cast(byte[])[
+            127, -128
+        ], int.min, int.min));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .sign(cast(byte[])[], (-2_147_483_647), (-2_147_483_647)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .sign(cast(byte[])[1], 305_419_896, 305_419_896));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx")).sign(cast(byte[])[
+            0, 1, -1
+        ], (-305_419_896), (-305_419_896)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).sign(cast(byte[])[
+            1
+        ], 7, 1000));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .sign(cast(byte[])[127, -128], 65_535, 100));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b")).sign(cast(byte[])[
+            0, 1, -1
+        ], 63, 2_147_483_646));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .sign(cast(byte[])[127, -128], (-1), 2_147_483_646));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("No output buffer given"))
+                .sign(cast(byte[])[127, -128], 65_535, 7));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("signing"))
+                .sign(cast(byte[])[0, 1, -1], 7, 10));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).sign(cast(byte[])[
+            1
+        ], 256, 10));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).sign(cast(byte[])[
+            127, -128
+        ], 0, 3));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).sign(cast(byte[])[
+            127, -128
+        ], (-305_419_896), 32));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("No output buffer given"))
+                .sign(cast(byte[])[1], 31, 7));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("offset or len is less than 0"))
+                .sign(cast(byte[])[1], 63, 65_536));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .sign(cast(byte[])[0, 1, -1], (-305_419_896), 255));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .sign(cast(byte[])[], 2_147_483_646, 255));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1")).sign(cast(byte[])[
+            0, 1, -1
+        ], 31, 7));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .sign(cast(byte[])[127, -128], 2_147_483_646, 2_147_483_646));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc"))
+                .sign(cast(byte[])[], 2_147_483_647, (-305_419_896)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).sign(cast(byte[])[
+            1
+        ], 255, 10));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("offset or len is less than 0"))
+                .sign(cast(byte[])[], 10, 63));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .sign(cast(byte[])[0, 1, -1], 31, 65_536));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).sign(cast(byte[])[
+            1
+        ], 255, 65_536));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).sign(cast(byte[])[
+            127, -128
+        ], 2, 2));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD")).sign(cast(byte[])[
+            0, 1, -1
+        ], 255, 255));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#toString()")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    assert((cast(Signature) new BlackHole!(Signature)("")).toString() == "Signature object: <not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)("a")).toString() == "Signature object: a<not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)("abc")).toString() == "Signature object: abc<not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)("ABC")).toString() == "Signature object: ABC<not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)("a-b")).toString() == "Signature object: a-b<not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)("rwx")).toString() == "Signature object: rwx<not initialized>");
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("rw-r--r--"));
+        assert(receiver.toString() == "Signature object: rw-r--r--<not initialized>");
+    }
+    assert((cast(Signature) new BlackHole!(Signature)("0")).toString() == "Signature object: 0<not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)("123")).toString() == "Signature object: 123<not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)("-1")).toString() == "Signature object: -1<not initialized>");
+    assert((cast(Signature) new BlackHole!(Signature)(" ")).toString() == "Signature object:  <not initialized>");
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"));
+        assert(receiver.toString() == "Signature object: \u00E9t\u00E9<not initialized>");
+    }
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("\U0001F600"));
+        assert(receiver.toString() == "Signature object: \U0001F600<not initialized>");
+    }
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("<not initialized>"));
+        assert(receiver.toString() == "Signature object: <not initialized><not initialized>");
+    }
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("<initialized for verifying>"));
+        assert(receiver.toString() == "Signature object: <initialized for verifying><not initialized>");
+    }
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("<initialized for signing>"));
+        assert(receiver.toString() == "Signature object: <initialized for signing><not initialized>");
+    }
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("Signature object: "));
+        assert(receiver.toString() == "Signature object: Signature object: <not initialized>");
+    }
+    {
+        auto receiver = (cast(Signature) new BlackHole!(Signature)("\uFFFD"));
+        assert(receiver.toString() == "Signature object: \uFFFD<not initialized>");
+    }
+}
+
+@("port:oracle java.security.Signature#update(ByteBuffer)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    {
+        auto c1 = "";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "abc";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "ABC";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "rwx";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "rw-r--r--";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "0";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "123";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "-1";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = " ";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\u00E9t\u00E9";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\U0001F600";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "object not initialized for ";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "signature or verification";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\uFFFD";
+        auto a1 = cast(ByteBuffer) null;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#update(byte)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 3 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    {
+        auto c1 = "";
+        auto a1 = cast(byte) 0;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a";
+        auto a1 = cast(byte) 1;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "abc";
+        auto a1 = cast(byte)(-1);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "ABC";
+        auto a1 = cast(byte) 2;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte) 7;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "rwx";
+        auto a1 = cast(byte) 42;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "rw-r--r--";
+        auto a1 = cast(byte) 127;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "0";
+        auto a1 = cast(byte)(-128);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "123";
+        auto a1 = cast(byte)(-42);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "-1";
+        auto a1 = cast(byte) 0;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = " ";
+        auto a1 = cast(byte) 1;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\u00E9t\u00E9";
+        auto a1 = cast(byte)(-1);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\U0001F600";
+        auto a1 = cast(byte) 2;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "object not initialized for ";
+        auto a1 = cast(byte) 42;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "signature or verification";
+        auto a1 = cast(byte) 127;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = " ";
+        auto a1 = cast(byte) 42;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte) 1;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "";
+        auto a1 = cast(byte) 127;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\u00E9t\u00E9";
+        auto a1 = cast(byte) 0;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = " ";
+        auto a1 = cast(byte)(-1);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "abc";
+        auto a1 = cast(byte)(-42);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "rwx";
+        auto a1 = cast(byte) 127;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a";
+        auto a1 = cast(byte) 2;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte)(-1);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "0";
+        auto a1 = cast(byte)(-1);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "rwx";
+        auto a1 = cast(byte) 2;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte) 1;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\u00E9t\u00E9";
+        auto a1 = cast(byte) 42;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\u00E9t\u00E9";
+        auto a1 = cast(byte) 42;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte) 42;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "";
+        auto a1 = cast(byte)(-1);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\U0001F600";
+        auto a1 = cast(byte)(-128);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\u00E9t\u00E9";
+        auto a1 = cast(byte) 7;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "object not initialized for ";
+        auto a1 = cast(byte)(-1);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "123";
+        auto a1 = cast(byte) 0;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "rw-r--r--";
+        auto a1 = cast(byte) 1;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte)(-128);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = " ";
+        auto a1 = cast(byte)(-128);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "0";
+        auto a1 = cast(byte) 42;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a";
+        auto a1 = cast(byte) 2;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\U0001F600";
+        auto a1 = cast(byte) 2;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte) 7;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "";
+        auto a1 = cast(byte) 2;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "object not initialized for ";
+        auto a1 = cast(byte)(-128);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "a-b";
+        auto a1 = cast(byte)(-42);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\uFFFD";
+        auto a1 = cast(byte) 7;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\uFFFD";
+        auto a1 = cast(byte) 1;
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto c1 = "\uFFFD";
+        auto a1 = cast(byte)(-42);
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(c1)).update(a1));
+        assert(threw!SignatureException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#update(byte[])")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 9 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 16 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).update(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).update(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600")).update(
+                cast(byte[])[1]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b")).update(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .update(cast(byte[])[0, 1, -1]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).update(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).update(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b")).update(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123"))
+                .update(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .update(cast(byte[])[0, 1, -1]));
+        assert(threw!SignatureException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#update(byte[],int,int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 4 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 21 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).update(cast(byte[])[
+        ], 1, 1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).update(cast(byte[])[
+            1
+        ], (-1), (-1)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).update(cast(byte[])[
+            0, 1, -1
+        ], 2, 2));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .update(cast(byte[])[127, -128], 3, 3));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .update(cast(byte[])[], 10, 10));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).update(cast(byte[])[
+            1
+        ], 31, 31));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).update(cast(byte[])[
+            0, 1, -1
+        ], 32, 32));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1"))
+                .update(cast(byte[])[127, -128], 63, 63));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .update(cast(byte[])[], 100, 100));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .update(cast(byte[])[1], (-100), (-100)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("data is null"))
+                .update(cast(byte[])[127, -128], 256, 256));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("object not initialized for "))
+                .update(cast(byte[])[], 65_535, 65_535));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("signature or verification"))
+                .update(cast(byte[])[1], 65_536, 65_536));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).update(cast(byte[])[
+            0, 1, -1
+        ], 2_147_483_647, 2_147_483_647));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a"))
+                .update(cast(byte[])[127, -128], int.min, int.min));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .update(cast(byte[])[], (-2_147_483_647), (-2_147_483_647)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .update(cast(byte[])[1], 305_419_896, 305_419_896));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx")).update(cast(byte[])[
+            0, 1, -1
+        ], (-305_419_896), (-305_419_896)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx"))
+                .update(cast(byte[])[127, -128], (-100), 7));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123"))
+                .update(cast(byte[])[127, -128], 305_419_896, 256));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a"))
+                .update(cast(byte[])[1], 7, 65_536));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).update(cast(byte[])[
+            1
+        ], 0, 256));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).update(cast(byte[])[
+            0, 1, -1
+        ], 0, 1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("data is null"))
+                .update(cast(byte[])[1], 64, 2_147_483_646));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .update(cast(byte[])[0, 1, -1], (-1), 255));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("off or len is less than 0"))
+                .update(cast(byte[])[127, -128], 305_419_896, 100));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc"))
+                .update(cast(byte[])[], (-305_419_896), (-1)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .update(cast(byte[])[1], 64, 255));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .update(cast(byte[])[], 1000, (-305_419_896)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a"))
+                .update(cast(byte[])[127, -128], (-100), (-305_419_896)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).update(cast(byte[])[
+            1
+        ], 0, 31));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("data is null"))
+                .update(cast(byte[])[], 255, 32));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).update(cast(byte[])[
+            1
+        ], 10, 1000));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .update(cast(byte[])[127, -128], 255, 2));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .update(cast(byte[])[0, 1, -1], 255, 255));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .update(cast(byte[])[], 65_535, 1000));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .update(cast(byte[])[0, 1, -1], 2_147_483_646, 32));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .update(cast(byte[])[1], 10, 100));
+        assert(threw!SignatureException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#verify(byte[])")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 3 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 15 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).verify(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).verify(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .verify(cast(byte[])[]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600")).verify(
+                cast(byte[])[1]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("object not initialized for "))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("verification"))
+                .verify(cast(byte[])[0, 1, -1]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("verification"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600")).verify(
+                cast(byte[])[1]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).verify(cast(byte[])[
+            127, -128
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).verify(cast(byte[])[
+            127, -128
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx")).verify(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).verify(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).verify(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).verify(cast(byte[])[
+            1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).verify(cast(byte[])[
+            127, -128
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).verify(cast(byte[])[
+            0, 1, -1
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .verify(cast(byte[])[0, 1, -1]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .verify(cast(byte[])[127, -128]));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD")).verify(cast(byte[])[
+        ]));
+        assert(threw!SignatureException(thrown));
+    }
+}
+
+@("port:oracle java.security.Signature#verify(byte[],int,int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 18 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a")).verify(cast(byte[])[
+        ], 1, 1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).verify(cast(byte[])[
+            1
+        ], (-1), (-1)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).verify(cast(byte[])[
+            0, 1, -1
+        ], 2, 2));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .verify(cast(byte[])[127, -128], 3, 3));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .verify(cast(byte[])[], 10, 10));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("0")).verify(cast(byte[])[
+            1
+        ], 31, 31));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).verify(cast(byte[])[
+            0, 1, -1
+        ], 32, 32));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("-1"))
+                .verify(cast(byte[])[127, -128], 63, 63));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .verify(cast(byte[])[], 100, 100));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .verify(cast(byte[])[1], (-100), (-100)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("signature is null"))
+                .verify(cast(byte[])[127, -128], 256, 256));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("object not initialized for "))
+                .verify(cast(byte[])[], 65_535, 65_535));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("verification"))
+                .verify(cast(byte[])[1], 65_536, 65_536));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("")).verify(cast(byte[])[
+            0, 1, -1
+        ], 2_147_483_647, 2_147_483_647));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a"))
+                .verify(cast(byte[])[127, -128], int.min, int.min));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC"))
+                .verify(cast(byte[])[], (-2_147_483_647), (-2_147_483_647)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .verify(cast(byte[])[1], 305_419_896, 305_419_896));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx")).verify(cast(byte[])[
+            0, 1, -1
+        ], (-305_419_896), (-305_419_896)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .verify(cast(byte[])[127, -128], 1000, 2_147_483_646));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("offset or length is less than 0"))
+                .verify(cast(byte[])[1], (-305_419_896), 1000));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("verification"))
+                .verify(cast(byte[])[0, 1, -1], 2_147_483_646, 256));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("ABC")).verify(cast(byte[])[
+            0, 1, -1
+        ], 2_147_483_646, 0));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("123")).verify(cast(byte[])[
+        ], 10, (-305_419_896)));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("object not initialized for "))
+                .verify(cast(byte[])[1], (-305_419_896), 0));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx"))
+                .verify(cast(byte[])[], (-305_419_896), 305_419_896));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" "))
+                .verify(cast(byte[])[127, -128], int.min, 32));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .verify(cast(byte[])[0, 1, -1], 32, 1));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rwx")).verify(cast(byte[])[
+            0, 1, -1
+        ], 2, 2_147_483_646));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)(" ")).verify(cast(byte[])[
+            0, 1, -1
+        ], (-305_419_896), 256));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .verify(cast(byte[])[1], 65_536, 65_535));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("a-b"))
+                .verify(cast(byte[])[127, -128], 0, 1000));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("abc")).verify(cast(byte[])[
+            0, 1, -1
+        ], 0, 7));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .verify(cast(byte[])[127, -128], 1000, 10));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("rw-r--r--"))
+                .verify(cast(byte[])[127, -128], 2, 32));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\u00E9t\u00E9"))
+                .verify(cast(byte[])[0, 1, -1], (-305_419_896), 255));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\U0001F600"))
+                .verify(cast(byte[])[0, 1, -1], 7, 2_147_483_646));
+        assert(threw!SignatureException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(Signature) new BlackHole!(Signature)("\uFFFD"))
+                .verify(cast(byte[])[0, 1, -1], 255, 255));
+        assert(threw!SignatureException(thrown));
+    }
 }
 // port:end

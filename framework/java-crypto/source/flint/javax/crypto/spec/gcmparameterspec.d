@@ -35,7 +35,7 @@ import flint.java.internal.arrays : checkSize;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.GCMParameterSpec sha256:56720a99c6cbf25dbe95cd6b8ef600fd7c41f81d48bcb2bf28b317f920c24d2f
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.GCMParameterSpec sha256:d74d348e8fd0228407d8f8d47b2cb05c8f8be625ba7f608d04b36f891448270d
 /// Specifies the set of parameters required by a `javax.crypto.Cipher` using the Galois/Counter Mode (GCM) mode. Simple
 /// block cipher modes (such as CBC) generally require only an initialization vector (such as `IvParameterSpec`), but
 /// GCM needs these parameters: `IV`: Initialization Vector (IV) `tLen`: length (in bits) of authentication tag T In
@@ -96,5 +96,264 @@ class GCMParameterSpec : AlgorithmParameterSpec
         return iv.dup;
         // port:end-body
     }
+}
+
+@("port:oracle javax.crypto.spec.GCMParameterSpec#<init>(int,byte[])")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 12 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 15 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec((-1), cast(byte[])[
+        1
+    ]))));
+    {
+        auto made = new GCMParameterSpec(2, cast(byte[])[0, 1, -1]);
+        assert(made.getTLen() == 2);
+    }
+    {
+        auto made = new GCMParameterSpec(3, cast(byte[])[127, -128]);
+        assert(made.getTLen() == 3);
+    }
+    {
+        auto made = new GCMParameterSpec(31, cast(byte[])[1]);
+        assert(made.getTLen() == 31);
+    }
+    {
+        auto made = new GCMParameterSpec(32, cast(byte[])[0, 1, -1]);
+        assert(made.getTLen() == 32);
+    }
+    {
+        auto made = new GCMParameterSpec(63, cast(byte[])[127, -128]);
+        assert(made.getTLen() == 63);
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec((-100), cast(byte[])[
+        1
+    ]))));
+    {
+        auto made = new GCMParameterSpec(255, cast(byte[])[0, 1, -1]);
+        assert(made.getTLen() == 255);
+    }
+    {
+        auto made = new GCMParameterSpec(256, cast(byte[])[127, -128]);
+        assert(made.getTLen() == 256);
+    }
+    {
+        auto made = new GCMParameterSpec(65_536, cast(byte[])[1]);
+        assert(made.getTLen() == 65_536);
+    }
+    {
+        auto made = new GCMParameterSpec(2_147_483_647, cast(byte[])[0, 1, -1]);
+        assert(made.getTLen() == 2_147_483_647);
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(int.min, cast(byte[])[
+        127, -128
+    ]))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec((-2_147_483_647), cast(byte[])[
+    ]))));
+    {
+        auto made = new GCMParameterSpec(305_419_896, cast(byte[])[1]);
+        assert(made.getTLen() == 305_419_896);
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec((-305_419_896), cast(byte[])[0, 1, -1]));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec((-305_419_896), cast(byte[])[127, -128]));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(int.min, cast(byte[])[
+        1
+    ]))));
+    {
+        auto made = new GCMParameterSpec(2_147_483_647, cast(byte[])[127, -128]);
+        assert(made.getTLen() == 2_147_483_647);
+    }
+    {
+        auto made = new GCMParameterSpec(0, cast(byte[])[0, 1, -1]);
+        assert(made.getTLen() == 0);
+    }
+    {
+        auto made = new GCMParameterSpec(7, cast(byte[])[1]);
+        assert(made.getTLen() == 7);
+    }
+    {
+        auto made = new GCMParameterSpec(2_147_483_646, cast(byte[])[1]);
+        assert(made.getTLen() == 2_147_483_646);
+    }
+    {
+        auto made = new GCMParameterSpec(63, cast(byte[])[1]);
+        assert(made.getTLen() == 63);
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec((-1), cast(byte[])[
+        0, 1, -1
+    ]))));
+    {
+        auto made = new GCMParameterSpec(10, cast(byte[])[127, -128]);
+        assert(made.getTLen() == 10);
+    }
+    {
+        auto made = new GCMParameterSpec(65_535, cast(byte[])[127, -128]);
+        assert(made.getTLen() == 65_535);
+    }
+    {
+        auto made = new GCMParameterSpec(2_147_483_646, cast(byte[])[127, -128]);
+        assert(made.getTLen() == 2_147_483_646);
+    }
+    {
+        auto made = new GCMParameterSpec(32, cast(byte[])[0, 1, -1]);
+        assert(made.getTLen() == 32);
+    }
+}
+
+@("port:oracle javax.crypto.spec.GCMParameterSpec#<init>(int,byte[],int,int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 23 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(1, cast(byte[])[], 1, 1))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec((-1), cast(byte[])[
+        1
+    ], (-1), (-1)))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(2, cast(byte[])[
+        0, 1, -1
+    ], 2, 2))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(3, cast(byte[])[
+        127, -128
+    ], 3, 3))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(10, cast(byte[])[], 10, 10))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(31, cast(byte[])[1], 31, 31))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(32, cast(byte[])[
+        0, 1, -1
+    ], 32, 32))));
+    {
+        auto thrown = collectException(new GCMParameterSpec(63, cast(byte[])[127, -128], 63, 63));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(100, cast(byte[])[], 100, 100))));
+    {
+        auto thrown = collectException(new GCMParameterSpec((-100), cast(byte[])[1], (-100), (-100)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(255, cast(byte[])[0, 1, -1], 255, 255));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(256, cast(byte[])[127, -128], 256, 256));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(65_535, cast(byte[])[], 65_535, 65_535));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(65_536, cast(byte[])[1], 65_536, 65_536));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(2_147_483_647, cast(byte[])[0, 1, -1],
+                2_147_483_647, 2_147_483_647));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(int.min, cast(byte[])[127, -128], int.min, int.min));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec((-2_147_483_647), cast(byte[])[],
+                (-2_147_483_647), (-2_147_483_647)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(305_419_896, cast(byte[])[1], 305_419_896, 305_419_896));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec((-305_419_896), cast(byte[])[0, 1,
+                -1], (-305_419_896), (-305_419_896)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(10, cast(byte[])[0, 1, -1], 2_147_483_647, (-100)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(2_147_483_646, cast(byte[])[], (-2_147_483_647), 256));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(65_536, cast(byte[])[
+        1
+    ], 1, 100))));
+    {
+        auto thrown = collectException(new GCMParameterSpec(305_419_896, cast(byte[])[], 10, 64));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(2_147_483_647, cast(byte[])[0, 1, -1],
+                64, (-2_147_483_647)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(32, cast(byte[])[], 7, 0))));
+    {
+        auto thrown = collectException(new GCMParameterSpec(65_536, cast(byte[])[127, -128], (-1), 100));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(65_536, cast(byte[])[], 256, (-100)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec((-1), cast(byte[])[127, -128], 100, int.min));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(255, cast(byte[])[127, -128], 31, 1000));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(65_536, cast(byte[])[
+        1
+    ], 3, 32))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(65_536, cast(byte[])[
+    ], 3, int.min))));
+    assert(threw!IllegalArgumentException(collectException(new GCMParameterSpec(65_535, cast(byte[])[
+    ], 100, 7))));
+    {
+        auto made = new GCMParameterSpec(0, cast(byte[])[0, 1, -1], 0, 1);
+        assert(made.getTLen() == 0);
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(2_147_483_646, cast(byte[])[127, -128],
+                2_147_483_646, 65_536));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(305_419_896, cast(byte[])[127, -128],
+                (-2_147_483_647), 2_147_483_646));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new GCMParameterSpec(256, cast(byte[])[0, 1, -1], 64, 255));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+}
+
+@("port:oracle javax.crypto.spec.GCMParameterSpec#getIV()")
+unittest
+{
+    assert(new GCMParameterSpec(100, cast(byte[])[127, -128], 0, 0).getIV().length == 0);
 }
 // port:end

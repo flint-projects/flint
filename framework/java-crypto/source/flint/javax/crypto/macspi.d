@@ -33,10 +33,11 @@ import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 import flint.java.security.key : Key;
 import flint.engine.aot.any : Any;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.MacSpi sha256:a30fb68d52b4c9bdcdc05e0cdd0e333016568049c7882468bd2cab33088b5d76
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.MacSpi sha256:d59bb361c5ab2c652a475bf2ff4fa89dbb5ac996573ca2fd5429c6dafb426afb
 /// This class defines the Service Provider Interface (SPI) for the `Mac` class. All the abstract methods in this class
 /// must be implemented by each cryptographic service provider who wishes to supply the implementation of a particular
 /// MAC algorithm. Implementations are free to implement the Cloneable interface.
@@ -108,6 +109,24 @@ abstract class MacSpi
         // its OpenSSL context through Mac.clone), so Java's else branch applies.
         throw new CloneNotSupportedException();
         // port:end-body
+    }
+}
+
+@("port:oracle javax.crypto.MacSpi#engineUpdate(ByteBuffer)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    {
+        auto thrown = collectException((cast(MacSpi) new BlackHole!(MacSpi)()).engineUpdate(cast(ByteBuffer) null));
+        assert(threw!NullPointerException(thrown));
     }
 }
 // port:end

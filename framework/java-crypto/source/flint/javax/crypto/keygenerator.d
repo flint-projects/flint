@@ -45,7 +45,7 @@ import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.KeyGenerator sha256:b6da6184658aed49a0137f441142808c290635506804c8242b9f3347b911ce51
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.KeyGenerator sha256:b4e1b804f11b0cdbe6ffd4eebe384b3c7d2fd0108ad0650be67497980670b3fa
 /// This class provides the functionality of a secret (symmetric) key generator. Key generators are constructed using
 /// one of the `getInstance` class methods of this class. `KeyGenerator` objects are reusable, i.e., after a key has
 /// been generated, the same `KeyGenerator` object can be re-used to generate further keys. There are two ways to
@@ -843,9 +843,15 @@ unittest
         return e !is null && typeid(e) is typeid(E);
     }
 
+    // R14: 2 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -855,7 +861,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "a").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "abc").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -865,7 +881,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -874,8 +900,18 @@ unittest
         assert(threw!NullPointerException(thrown));
     }
     {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null, cast(Provider) null,
                 "rw-r--r--").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null, cast(Provider) null,
+                "rw-r--r--").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -885,7 +921,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "0").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "123").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -895,7 +941,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "-1").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, " ").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -905,12 +961,27 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null, cast(Provider) null,
+                "\u00E9t\u00E9").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null, cast(Provider) null,
                 "\U0001F600").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
         assert(threw!NullPointerException(thrown));
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null, cast(Provider) null,
+                "\U0001F600").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null, cast(Provider) null,
                 "\uFFFD").init(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(cast(AlgorithmParameterSpec) null, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
 }
@@ -925,9 +996,15 @@ unittest
         return e !is null && typeid(e) is typeid(E);
     }
 
+    // R14: 2 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "").init(cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "").init(new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -937,7 +1014,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "a").init(new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "abc").init(cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "abc").init(new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -947,7 +1034,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "ABC").init(new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "a-b").init(cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "a-b").init(new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -957,7 +1054,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "rwx").init(new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "rw-r--r--").init(cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "rw-r--r--").init(new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -967,7 +1074,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "0").init(new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "123").init(cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "123").init(new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -977,7 +1094,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "-1").init(new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, " ").init(cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, " ").init(new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -987,12 +1114,27 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "\u00E9t\u00E9").init(new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "\U0001F600").init(cast(SecureRandom) null));
         assert(threw!NullPointerException(thrown));
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "\U0001F600").init(new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "\uFFFD").init(cast(SecureRandom) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
 }
@@ -1403,6 +1545,7 @@ unittest
         return e !is null && typeid(e) is typeid(E);
     }
 
+    // R14: 3 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "").init(0, cast(SecureRandom) null));
@@ -1410,7 +1553,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "a").init(1, cast(SecureRandom) null));
+                cast(Provider) null, "a").init(1, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1420,7 +1563,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "ABC").init(2, cast(SecureRandom) null));
+                cast(Provider) null, "ABC").init(2, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1430,7 +1573,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "rwx").init(7, cast(SecureRandom) null));
+                cast(Provider) null, "rwx").init(7, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1440,7 +1583,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "0").init(31, cast(SecureRandom) null));
+                cast(Provider) null, "0").init(31, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1450,7 +1593,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "-1").init(63, cast(SecureRandom) null));
+                cast(Provider) null, "-1").init(63, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1460,7 +1603,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\u00E9t\u00E9").init(100, cast(SecureRandom) null));
+                cast(Provider) null, "\u00E9t\u00E9").init(100, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1470,17 +1613,12 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\uFFFD").init(255, cast(SecureRandom) null));
-        assert(threw!NullPointerException(thrown));
-    }
-    {
-        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
                 cast(Provider) null, "").init(256, cast(SecureRandom) null));
         assert(threw!NullPointerException(thrown));
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "a").init(1000, cast(SecureRandom) null));
+                cast(Provider) null, "a").init(1000, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1490,7 +1628,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "ABC").init(65_536, cast(SecureRandom) null));
+                cast(Provider) null, "ABC").init(65_536, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1500,7 +1638,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "rwx").init(int.min, cast(SecureRandom) null));
+                cast(Provider) null, "rwx").init(int.min, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1510,7 +1648,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "0").init((-2_147_483_647), cast(SecureRandom) null));
+                cast(Provider) null, "0").init((-2_147_483_647), new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1520,12 +1658,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "-1").init((-305_419_896), cast(SecureRandom) null));
-        assert(threw!NullPointerException(thrown));
-    }
-    {
-        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\uFFFD").init(65_535, cast(SecureRandom) null));
+                cast(Provider) null, "-1").init((-305_419_896), new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1535,7 +1668,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "123").init((-305_419_896), cast(SecureRandom) null));
+                cast(Provider) null, "123").init((-305_419_896), new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1550,7 +1683,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\U0001F600").init(32, cast(SecureRandom) null));
+                cast(Provider) null, "\U0001F600").init(32, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1560,7 +1693,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "").init((-100), cast(SecureRandom) null));
+                cast(Provider) null, "").init((-100), new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1570,7 +1703,7 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "0").init(32, cast(SecureRandom) null));
+                cast(Provider) null, "0").init(32, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1590,12 +1723,12 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\u00E9t\u00E9").init(1000, cast(SecureRandom) null));
+                cast(Provider) null, "\u00E9t\u00E9").init(1000, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\U0001F600").init(10, cast(SecureRandom) null));
+                cast(Provider) null, "\U0001F600").init(10, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1605,22 +1738,17 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "a").init(255, cast(SecureRandom) null));
+                cast(Provider) null, "a").init(255, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "0").init(10, cast(SecureRandom) null));
+                cast(Provider) null, "0").init(10, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "rw-r--r--").init(256, cast(SecureRandom) null));
-        assert(threw!NullPointerException(thrown));
-    }
-    {
-        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\uFFFD").init(305_419_896, cast(SecureRandom) null));
+                cast(Provider) null, "rw-r--r--").init(256, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
@@ -1635,12 +1763,27 @@ unittest
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "a-b").init(3, cast(SecureRandom) null));
+                cast(Provider) null, "a-b").init(3, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
     {
         auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
-                cast(Provider) null, "\U0001F600").init(1, cast(SecureRandom) null));
+                cast(Provider) null, "\U0001F600").init(1, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(255, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(65_535, new SecureRandom()));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(new KeyGenerator(cast(KeyGeneratorSpi) null,
+                cast(Provider) null, "\uFFFD").init(305_419_896, new SecureRandom()));
         assert(threw!NullPointerException(thrown));
     }
 }

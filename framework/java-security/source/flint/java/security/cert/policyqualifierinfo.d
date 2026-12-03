@@ -30,10 +30,11 @@
 module flint.java.security.cert.policyqualifierinfo;
 
 import flint.java.util.set : Set;
+import flint.java.io.ioexception : IOException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PolicyQualifierInfo sha256:81e62691a66b022a044cec9576b2e315b7cd15265a5378cff3d0d09a46fdd075
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.PolicyQualifierInfo sha256:a5ed7f1dfe485d63bfa42682a6bd9def444c5fbacf200df5f00add34ef2ee875
 /// An immutable policy qualifier represented by the ASN.1 PolicyQualifierInfo structure. The ASN.1 definition is as
 /// follows: PolicyQualifierInfo ::= SEQUENCE { policyQualifierId PolicyQualifierId, qualifier ANY DEFINED BY
 /// policyQualifierId } A certificate policies extension, if present in an X.509 version 3 certificate, contains a
@@ -116,5 +117,22 @@ class PolicyQualifierInfo
         return pqiString;
         // port:end-body
     }
+}
+
+@("port:oracle java.security.cert.PolicyQualifierInfo#<init>(byte[])")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 1 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 1 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IOException(collectException(new PolicyQualifierInfo(cast(byte[])[1]))));
+    assert(threw!IOException(collectException(new PolicyQualifierInfo(cast(byte[])[0, 1, -1]))));
+    assert(threw!IOException(collectException(new PolicyQualifierInfo(cast(byte[])[127, -128]))));
 }
 // port:end

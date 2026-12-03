@@ -31,10 +31,11 @@ module flint.javax.crypto.spec.desedekeyspec;
 
 import flint.java.security.invalidkeyexception : InvalidKeyException;
 import flint.java.security.spec.keyspec : KeySpec;
+import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.DESedeKeySpec sha256:da10d849d9b50ac25c71de0824486e092e2803485900acd2f1f35c224e57d2ff
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.DESedeKeySpec sha256:6b3a15ada6954a62c38413ce0ea06211f525a5ea25b8e6c9e67c3646141e5293
 /// This class specifies a DES-EDE ("triple-DES") key.
 class DESedeKeySpec : KeySpec
 {
@@ -93,5 +94,132 @@ class DESedeKeySpec : KeySpec
                 offset + 8) && DESKeySpec.isParityAdjusted(key, offset + 16);
         // port:end-body
     }
+}
+
+@("port:oracle javax.crypto.spec.DESedeKeySpec#<init>(byte[],int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 9 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 15 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], (-1)))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[0, 1, -1], 2))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 3))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 31))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[0, 1, -1], 32))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 63))));
+    assert(threw!ArrayIndexOutOfBoundsException(collectException(new DESedeKeySpec(cast(byte[])[1], (-100)))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[0, 1, -1], 255))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 256))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 65_536))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[0, 1, -1], 2_147_483_647))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], int.min))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 305_419_896))));
+    {
+        auto thrown = collectException(new DESedeKeySpec(cast(byte[])[0, 1, -1], (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 23))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 0))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 32))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 23))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], (-2_147_483_647)))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[0, 1, -1], 2))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 31))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 64))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 7))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 255))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], int.min))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 32))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 25))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 32))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[127, -128], 256))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[0, 1, -1], 25))));
+    assert(threw!InvalidKeyException(collectException(new DESedeKeySpec(cast(byte[])[1], 24))));
+}
+
+@("port:oracle javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte[],int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 13 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 19 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], (-1)))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        0, 1, -1
+    ], 2))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        127, -128
+    ], 3))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], 31))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        0, 1, -1
+    ], 32))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        127, -128
+    ], 63))));
+    {
+        auto thrown = collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        0, 1, -1
+    ], 255))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        127, -128
+    ], 256))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], 65_536))));
+    {
+        auto thrown = collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[0, 1, -1], 2_147_483_647));
+        assert(threw!InvalidKeyException(thrown));
+    }
+    {
+        auto thrown = collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[127, -128], int.min));
+        assert(threw!InvalidKeyException(thrown));
+    }
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], 305_419_896))));
+    {
+        auto thrown = collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[0, 1, -1], (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        127, -128
+    ], 23))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], 8))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        0, 1, -1
+    ], 9))));
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        127, -128
+    ], 15))));
+    {
+        auto thrown = collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[0, 1, -1], int.min));
+        assert(threw!InvalidKeyException(thrown));
+    }
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[
+        127, -128
+    ], 15))));
+    {
+        auto thrown = collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], (-1)))));
+    {
+        auto thrown = collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!InvalidKeyException(collectException(DESedeKeySpec.isParityAdjusted(cast(byte[])[1], 10))));
 }
 // port:end

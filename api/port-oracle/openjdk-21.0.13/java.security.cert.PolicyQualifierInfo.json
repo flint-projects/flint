@@ -1,0 +1,14 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.cert.PolicyQualifierInfo",
+"bodies":{
+"java.security.cert.PolicyQualifierInfo#<init>(byte[])":{"source":"7df93418b150d8a54fbc4357449e9f555dc26a05644bf466f48e5cfb633b3030","observers":["getPolicyQualifierId","toString"],"cases":[
+{"args":["null"],"throws":"java.lang.NullPointerException"},
+{"args":["[]"],"throws":"java.io.IOException"},
+{"args":["[1]"],"throws":"java.io.IOException"},
+{"args":["[0,1,-1]"],"throws":"java.io.IOException"},
+{"args":["[127,-128]"],"throws":"java.io.IOException"}
+]}
+}
+}

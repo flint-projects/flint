@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,674 | 1,863 | 1,130 | 2,000 | 9,884 |
+| framework | openjdk@21.0.13 | 4,669 | 1,871 | 1,133 | 2,000 | 9,881 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3311,9 +3311,11 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.security.Signature#getParameter(String)` | `flint.java.security.signature.Signature.getParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.security.Signature#setParameter(String,Object)` | `flint.java.security.signature.Signature.setParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.security.Signature#toString()` | `flint.java.security.signature.Signature.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.Signature#update(byte[])` | `flint.java.security.signature.Signature.update` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.SignatureSpi#clone()` | `flint.java.security.signaturespi.SignatureSpi.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.security.SignatureSpi#engineGetParameter(String)` | `flint.java.security.signaturespi.SignatureSpi.engineGetParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.security.SignatureSpi#engineSetParameter(String,Object)` | `flint.java.security.signaturespi.SignatureSpi.engineSetParameter` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.security.SignatureSpi#engineVerify(byte[],int,int)` | `flint.java.security.signaturespi.SignatureSpi.engineVerify` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.SignedObject#getSignature()` | `flint.java.security.signedobject.SignedObject.getSignature` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.SignedObject#sign(PrivateKey,Signature)` | `flint.java.security.signedobject.SignedObject.sign` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.SignedObject#verify(PublicKey,Signature)` | `flint.java.security.signedobject.SignedObject.verify` | [R26](api-mapping.md#r26-null-arrays) |  |
@@ -3336,7 +3338,9 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.security.cert.LDAPCertStoreParameters#<init>(String,int)` | `flint.java.security.cert.ldapcertstoreparameters.LDAPCertStoreParameters.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.cert.LDAPCertStoreParameters#clone()` | `flint.java.security.cert.ldapcertstoreparameters.LDAPCertStoreParameters.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.security.cert.LDAPCertStoreParameters#toString()` | `flint.java.security.cert.ldapcertstoreparameters.LDAPCertStoreParameters.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
+| `java.security.cert.PolicyQualifierInfo#<init>(byte[])` | `flint.java.security.cert.policyqualifierinfo.PolicyQualifierInfo.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.cert.PolicyQualifierInfo#getEncoded()` | `flint.java.security.cert.policyqualifierinfo.PolicyQualifierInfo.getEncoded` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.security.cert.PolicyQualifierInfo#toString()` | `flint.java.security.cert.policyqualifierinfo.PolicyQualifierInfo.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 | `java.security.cert.X509CRLEntry#hashCode()` | `flint.java.security.cert.x509crlentry.X509CRLEntry.hashCode` | [R11](api-mapping.md#r11-object-identity-and-equality), [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.security.cert.X509CRLEntry#toString()` | `flint.java.security.cert.x509crlentry.X509CRLEntry.toString` | [R11](api-mapping.md#r11-object-identity-and-equality) |  |
 
@@ -4438,11 +4442,15 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
 | `javax.crypto.spec.ChaCha20ParameterSpec#<init>(byte[],int)` | `flint.javax.crypto.spec.chacha20parameterspec.ChaCha20ParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.DESKeySpec#<init>(byte[],int)` | `flint.javax.crypto.spec.deskeyspec.DESKeySpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.crypto.spec.DESKeySpec#getKey()` | `flint.javax.crypto.spec.deskeyspec.DESKeySpec.getKey` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.DESedeKeySpec#<init>(byte[],int)` | `flint.javax.crypto.spec.desedekeyspec.DESedeKeySpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.crypto.spec.DESedeKeySpec#getKey()` | `flint.javax.crypto.spec.desedekeyspec.DESedeKeySpec.getKey` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.DESedeKeySpec#isParityAdjusted(byte[],int)` | `flint.javax.crypto.spec.desedekeyspec.DESedeKeySpec.isParityAdjusted` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.IvParameterSpec#<init>(byte[])` | `flint.javax.crypto.spec.ivparameterspec.IvParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.crypto.spec.PBEKeySpec#<init>(char[])` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text) |  |
-| `javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int)` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text) |  |
-| `javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int,int)` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text) |  |
+| `javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int)` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) |  |
+| `javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int,int)` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.this` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.crypto.spec.PBEKeySpec#getPassword()` | `flint.javax.crypto.spec.pbekeyspec.PBEKeySpec.getPassword` | [R14](api-mapping.md#r14-strings-and-text) |  |
 | `javax.crypto.spec.PBEParameterSpec#<init>(byte[],int)` | `flint.javax.crypto.spec.pbeparameterspec.PBEParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `javax.crypto.spec.PBEParameterSpec#<init>(byte[],int,AlgorithmParameterSpec)` | `flint.javax.crypto.spec.pbeparameterspec.PBEParameterSpec.this` | [R26](api-mapping.md#r26-null-arrays) |  |
@@ -12658,7 +12666,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.nio.file.attribute | 126 | 0 |
 | java.nio.file.spi | 0 | 35 |
 | java.security | 288 | 0 |
-| java.security.cert | 0 | 294 |
+| java.security.cert | 0 | 291 |
 | java.security.interfaces | 0 | 2 |
 | java.security.spec | 0 | 52 |
 | java.sql | 996 | 0 |

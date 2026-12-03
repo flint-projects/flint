@@ -40,7 +40,7 @@ import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGenerator sha256:74556f8a2a18e9b988e09978576797bba66a3d6ba7bba14ede420c5b39b111c6
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGenerator sha256:703f2ef7df403b83fd5e606f5712fdea1c09781e002a195317a8587ea46a2fd4
 /// The `KeyPairGenerator` class is used to generate pairs of public and private keys. Key pair generators are
 /// constructed using the `getInstance` factory methods (static methods that return instances of a given class). A Key
 /// pair generator for a particular algorithm creates a public/private key pair that can be used with this algorithm. It
@@ -273,6 +273,28 @@ abstract class KeyPairGenerator : KeyPairGeneratorSpi
     self.KeyPairGenerator.disableFailover();
 }
 
+@("port:oracle java.security.KeyPairGenerator#genKeyPair()")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("abc")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a-b")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rw-r--r--")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("123")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("-1")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)(" ")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\u00E9t\u00E9")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\U0001F600")).genKeyPair() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\uFFFD")).genKeyPair() is null);
+}
+
 @("port:oracle java.security.KeyPairGenerator#generateKeyPair()")
 @system unittest
 {
@@ -429,6 +451,59 @@ unittest
     assert(threw!NoSuchProviderException(collectException(KeyPairGenerator.getInstance("\U0001F600", "-1"))));
 }
 
+@("port:oracle java.security.KeyPairGenerator#getProvider()")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("abc")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a-b")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rw-r--r--")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("123")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("-1")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)(" ")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\u00E9t\u00E9")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\U0001F600")).getProvider() is null);
+    assert((cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\uFFFD")).getProvider() is null);
+}
+
+@("port:oracle java.security.KeyPairGenerator#initialize(AlgorithmParameterSpec)")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("abc")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a-b")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).initialize(cast(AlgorithmParameterSpec) null);
+    {
+        auto receiver = (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rw-r--r--"));
+        receiver.initialize(cast(AlgorithmParameterSpec) null);
+    }
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("123")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("-1")).initialize(cast(AlgorithmParameterSpec) null);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)(" ")).initialize(cast(AlgorithmParameterSpec) null);
+    {
+        auto receiver = (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\u00E9t\u00E9"));
+        receiver.initialize(cast(AlgorithmParameterSpec) null);
+    }
+    {
+        auto receiver = (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\U0001F600"));
+        receiver.initialize(cast(AlgorithmParameterSpec) null);
+    }
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\uFFFD")).initialize(cast(AlgorithmParameterSpec) null);
+}
+
 @("port:oracle java.security.KeyPairGenerator#initialize(AlgorithmParameterSpec,SecureRandom)")
 @system unittest
 {
@@ -436,6 +511,63 @@ unittest
     storage[] = __traits(initSymbol, KeyPairGenerator)[];
     auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
     self.KeyPairGenerator.initialize(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(cast(AlgorithmParameterSpec) null, new SecureRandom());
+}
+
+@("port:oracle java.security.KeyPairGenerator#initialize(int)")
+unittest
+{
+    import std.typecons : BlackHole;
+
+    // R14: 2 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("")).initialize(0);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a")).initialize(1);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("abc")).initialize((-1));
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).initialize(2);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a-b")).initialize(3);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).initialize(7);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rw-r--r--")).initialize(10);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).initialize(31);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("123")).initialize(32);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("-1")).initialize(63);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)(" ")).initialize(64);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\u00E9t\u00E9")).initialize(100);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\U0001F600")).initialize((-100));
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("")).initialize(256);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a")).initialize(1000);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("abc")).initialize(65_535);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).initialize(65_536);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a-b")).initialize(2_147_483_647);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).initialize(int.min);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rw-r--r--")).initialize(2_147_483_646);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).initialize((-2_147_483_647));
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("123")).initialize(305_419_896);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("-1")).initialize((-305_419_896));
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).initialize(256);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).initialize(int.min);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).initialize(2_147_483_647);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("abc")).initialize(1);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("")).initialize(31);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rwx")).initialize((-1));
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).initialize(2);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\u00E9t\u00E9")).initialize(256);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a-b")).initialize(32);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).initialize(255);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)(" ")).initialize(31);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).initialize(1000);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a")).initialize(32);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("rw-r--r--")).initialize(7);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("ABC")).initialize(256);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a")).initialize(2_147_483_647);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)(" ")).initialize(31);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\u00E9t\u00E9")).initialize(305_419_896);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("123")).initialize(100);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("0")).initialize(32);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("abc")).initialize(0);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("123")).initialize(2_147_483_647);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("a-b")).initialize(2_147_483_646);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\uFFFD")).initialize(255);
+    (cast(KeyPairGenerator) new BlackHole!(KeyPairGenerator)("\uFFFD")).initialize(1);
 }
 
 @("port:oracle java.security.KeyPairGenerator#initialize(int,SecureRandom)")
@@ -445,28 +577,52 @@ unittest
     storage[] = __traits(initSymbol, KeyPairGenerator)[];
     auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
     self.KeyPairGenerator.initialize(0, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(0, new SecureRandom());
     self.KeyPairGenerator.initialize(1, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(1, new SecureRandom());
     self.KeyPairGenerator.initialize((-1), cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-1), new SecureRandom());
     self.KeyPairGenerator.initialize(2, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(2, new SecureRandom());
     self.KeyPairGenerator.initialize(3, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(3, new SecureRandom());
     self.KeyPairGenerator.initialize(7, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(7, new SecureRandom());
     self.KeyPairGenerator.initialize(10, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(10, new SecureRandom());
     self.KeyPairGenerator.initialize(31, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(31, new SecureRandom());
     self.KeyPairGenerator.initialize(32, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(32, new SecureRandom());
     self.KeyPairGenerator.initialize(63, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(63, new SecureRandom());
     self.KeyPairGenerator.initialize(64, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(64, new SecureRandom());
     self.KeyPairGenerator.initialize(100, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(100, new SecureRandom());
     self.KeyPairGenerator.initialize((-100), cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-100), new SecureRandom());
     self.KeyPairGenerator.initialize(255, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(255, new SecureRandom());
     self.KeyPairGenerator.initialize(256, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(256, new SecureRandom());
     self.KeyPairGenerator.initialize(1000, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(1000, new SecureRandom());
     self.KeyPairGenerator.initialize(65_535, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(65_535, new SecureRandom());
     self.KeyPairGenerator.initialize(65_536, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(65_536, new SecureRandom());
     self.KeyPairGenerator.initialize(2_147_483_647, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(2_147_483_647, new SecureRandom());
     self.KeyPairGenerator.initialize(int.min, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(int.min, new SecureRandom());
     self.KeyPairGenerator.initialize(2_147_483_646, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(2_147_483_646, new SecureRandom());
     self.KeyPairGenerator.initialize((-2_147_483_647), cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-2_147_483_647), new SecureRandom());
     self.KeyPairGenerator.initialize(305_419_896, cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize(305_419_896, new SecureRandom());
     self.KeyPairGenerator.initialize((-305_419_896), cast(SecureRandom) null);
+    self.KeyPairGenerator.initialize((-305_419_896), new SecureRandom());
 }
 // port:end

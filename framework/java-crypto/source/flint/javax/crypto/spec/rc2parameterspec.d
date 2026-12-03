@@ -34,10 +34,11 @@ import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.internal.arrays : checkIndex;
 import flint.java.internal.arrays : checkSize;
 import flint.java.lang.javaobject : JavaObject;
+import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC2ParameterSpec sha256:f5b590f6cf68d685da97e16ec396c175976f9d49d994407e042f38570d901e6f
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.RC2ParameterSpec sha256:6e93b30c8f164d46c35f62c03a74443d9e1c7e4c7b6996563c5b2c7636e101f6
 /// This class specifies the parameters used with the <a href="http://www.ietf.org/rfc/rfc2268.txt">RC2</a> algorithm.
 /// The parameters consist of an effective key size and optionally an 8-byte initialization vector (IV) (only in
 /// feedback mode). This class can be used to initialize a `Cipher` object that implements the RC2 algorithm.
@@ -129,6 +130,116 @@ class RC2ParameterSpec : AlgorithmParameterSpec
     }
 }
 
+@("port:oracle javax.crypto.spec.RC2ParameterSpec#<init>(int,byte[],int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 3 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 19 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(1, cast(byte[])[], 1))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec((-1), cast(byte[])[
+        1
+    ], (-1)))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(2, cast(byte[])[
+        0, 1, -1
+    ], 2))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(3, cast(byte[])[
+        127, -128
+    ], 3))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(10, cast(byte[])[], 10))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(31, cast(byte[])[1], 31))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(32, cast(byte[])[
+        0, 1, -1
+    ], 32))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(63, cast(byte[])[
+        127, -128
+    ], 63))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(100, cast(byte[])[], 100))));
+    {
+        auto thrown = collectException(new RC2ParameterSpec((-100), cast(byte[])[1], (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(255, cast(byte[])[
+        0, 1, -1
+    ], 255))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(256, cast(byte[])[
+        127, -128
+    ], 256))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(65_535, cast(byte[])[
+    ], 65_535))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(65_536, cast(byte[])[
+        1
+    ], 65_536))));
+    {
+        auto thrown = collectException(new RC2ParameterSpec(2_147_483_647, cast(byte[])[0, 1, -1], 2_147_483_647));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC2ParameterSpec(int.min, cast(byte[])[127, -128], int.min));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC2ParameterSpec(305_419_896, cast(byte[])[1], 305_419_896));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC2ParameterSpec((-305_419_896), cast(byte[])[0, 1, -1], (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(8, cast(byte[])[
+        127, -128
+    ], 8))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(256, cast(byte[])[
+        0, 1, -1
+    ], 7))));
+    {
+        auto thrown = collectException(new RC2ParameterSpec(1000, cast(byte[])[0, 1, -1], (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec((-100), cast(byte[])[
+        1
+    ], 65_536))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(63, cast(byte[])[1], 65_536))));
+    {
+        auto thrown = collectException(new RC2ParameterSpec(100, cast(byte[])[1], (-2_147_483_647)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC2ParameterSpec(2_147_483_646, cast(byte[])[127, -128], 256));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC2ParameterSpec(9, cast(byte[])[0, 1, -1], 2_147_483_647));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(64, cast(byte[])[1], 2_147_483_646))));
+    {
+        auto thrown = collectException(new RC2ParameterSpec(2_147_483_647, cast(byte[])[127, -128], 255));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new RC2ParameterSpec(65_535, cast(byte[])[0, 1, -1], (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(65_535, cast(byte[])[
+    ], 65_535))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(2_147_483_646, cast(byte[])[
+    ], 9))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec((-1), cast(byte[])[], 63))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(9, cast(byte[])[
+        0, 1, -1
+    ], 0))));
+    assert(threw!IllegalArgumentException(collectException(new RC2ParameterSpec(31, cast(byte[])[
+        0, 1, -1
+    ], 31))));
+}
+
 @("port:oracle javax.crypto.spec.RC2ParameterSpec#equals(Object)")
 unittest
 {
@@ -156,6 +267,35 @@ unittest
     assert(!new RC2ParameterSpec((-2_147_483_647)).equals(null));
     assert(!new RC2ParameterSpec(305_419_896).equals(null));
     assert(!new RC2ParameterSpec((-305_419_896)).equals(null));
+}
+
+@("port:oracle javax.crypto.spec.RC2ParameterSpec#getIV()")
+unittest
+{
+    assert(new RC2ParameterSpec(0).getIV().length == 0);
+    assert(new RC2ParameterSpec(1).getIV().length == 0);
+    assert(new RC2ParameterSpec((-1)).getIV().length == 0);
+    assert(new RC2ParameterSpec(2).getIV().length == 0);
+    assert(new RC2ParameterSpec(3).getIV().length == 0);
+    assert(new RC2ParameterSpec(7).getIV().length == 0);
+    assert(new RC2ParameterSpec(10).getIV().length == 0);
+    assert(new RC2ParameterSpec(31).getIV().length == 0);
+    assert(new RC2ParameterSpec(32).getIV().length == 0);
+    assert(new RC2ParameterSpec(63).getIV().length == 0);
+    assert(new RC2ParameterSpec(64).getIV().length == 0);
+    assert(new RC2ParameterSpec(100).getIV().length == 0);
+    assert(new RC2ParameterSpec((-100)).getIV().length == 0);
+    assert(new RC2ParameterSpec(255).getIV().length == 0);
+    assert(new RC2ParameterSpec(256).getIV().length == 0);
+    assert(new RC2ParameterSpec(1000).getIV().length == 0);
+    assert(new RC2ParameterSpec(65_535).getIV().length == 0);
+    assert(new RC2ParameterSpec(65_536).getIV().length == 0);
+    assert(new RC2ParameterSpec(2_147_483_647).getIV().length == 0);
+    assert(new RC2ParameterSpec(int.min).getIV().length == 0);
+    assert(new RC2ParameterSpec(2_147_483_646).getIV().length == 0);
+    assert(new RC2ParameterSpec((-2_147_483_647)).getIV().length == 0);
+    assert(new RC2ParameterSpec(305_419_896).getIV().length == 0);
+    assert(new RC2ParameterSpec((-305_419_896)).getIV().length == 0);
 }
 
 @("port:oracle javax.crypto.spec.RC2ParameterSpec#hashCode()")

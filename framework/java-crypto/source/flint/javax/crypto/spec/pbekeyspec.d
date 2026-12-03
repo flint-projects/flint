@@ -31,10 +31,11 @@ module flint.javax.crypto.spec.pbekeyspec;
 
 import flint.java.lang.runtimeexception : IllegalStateException;
 import flint.java.security.spec.keyspec : KeySpec;
+import flint.java.lang.runtimeexception : IllegalArgumentException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.PBEKeySpec sha256:8e76015cedcc2cb2f99a8d0a16695567000a91ff434ed9ed354e6b0f6a0d9fe8
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.PBEKeySpec sha256:a37e9337c8436759cff37e977259a86c44979387f5e48a6056c61930d26858fa
 /// A user-chosen password that can be used with password-based encryption (PBE). The password can be viewed as some
 /// kind of raw key material, from which the encryption mechanism that uses it derives a cryptographic key. Different
 /// PBE mechanisms may consume different bits of each password character. For example, the PBE mechanism defined in <a
@@ -153,5 +154,542 @@ class PBEKeySpec : KeySpec
     {
         return this.keyLength;
     }
+}
+
+@("port:oracle javax.crypto.spec.PBEKeySpec#<init>(char[])")
+unittest
+{
+    // R26: 1 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[]);
+        assert(made.getIterationCount() == 0);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122]);
+        assert(made.getIterationCount() == 0);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65]);
+        assert(made.getIterationCount() == 0);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95]);
+        assert(made.getIterationCount() == 0);
+        assert(made.getKeyLength() == 0);
+    }
+}
+
+@("port:oracle javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 8 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 29 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], (-1)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2);
+        assert(made.getIterationCount() == 2);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 3);
+        assert(made.getIterationCount() == 3);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 31);
+        assert(made.getIterationCount() == 31);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 32);
+        assert(made.getIterationCount() == 32);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 63);
+        assert(made.getIterationCount() == 63);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], (-100)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 255);
+        assert(made.getIterationCount() == 255);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 256);
+        assert(made.getIterationCount() == 256);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 65_536);
+        assert(made.getIterationCount() == 65_536);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2_147_483_647);
+        assert(made.getIterationCount() == 2_147_483_647);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[
+            127, -128
+        ], int.min));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 305_419_896);
+        assert(made.getIterationCount() == 305_419_896);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[
+            0, 1, -1
+        ], (-305_419_896)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[
+            127, -128
+        ], (-305_419_896)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[1], 1000);
+        assert(made.getIterationCount() == 1000);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[], cast(byte[])[127, -128], 63);
+        assert(made.getIterationCount() == 63);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], (-2_147_483_647)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[], cast(byte[])[1], 1);
+        assert(made.getIterationCount() == 1);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[0, 1, -1], int.min));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[
+            127, -128
+        ], (-2_147_483_647)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 3);
+        assert(made.getIterationCount() == 3);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto thrown = collectException(new PBEKeySpec(cast(wchar[])[], cast(byte[])[1], (-100)));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[], cast(byte[])[1], 2);
+        assert(made.getIterationCount() == 2);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 2_147_483_647);
+        assert(made.getIterationCount() == 2_147_483_647);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[0, 1, -1], 32);
+        assert(made.getIterationCount() == 32);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[127, -128], 305_419_896);
+        assert(made.getIterationCount() == 305_419_896);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 65_536);
+        assert(made.getIterationCount() == 65_536);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[0, 1, -1], 255);
+        assert(made.getIterationCount() == 255);
+        assert(made.getKeyLength() == 0);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[1], 2);
+        assert(made.getIterationCount() == 2);
+        assert(made.getKeyLength() == 0);
+    }
+}
+
+@("port:oracle javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int,int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 10 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 31 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto a1 = cast(wchar[])[122];
+        auto a2 = cast(byte[])[1];
+        auto a3 = (-1);
+        auto a4 = (-1);
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2, 2);
+        assert(made.getIterationCount() == 2);
+        assert(made.getKeyLength() == 2);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 3, 3);
+        assert(made.getIterationCount() == 3);
+        assert(made.getKeyLength() == 3);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 31, 31);
+        assert(made.getIterationCount() == 31);
+        assert(made.getKeyLength() == 31);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 32, 32);
+        assert(made.getIterationCount() == 32);
+        assert(made.getKeyLength() == 32);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 63, 63);
+        assert(made.getIterationCount() == 63);
+        assert(made.getKeyLength() == 63);
+    }
+    {
+        auto a1 = cast(wchar[])[122];
+        auto a2 = cast(byte[])[1];
+        auto a3 = (-100);
+        auto a4 = (-100);
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 255, 255);
+        assert(made.getIterationCount() == 255);
+        assert(made.getKeyLength() == 255);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 256, 256);
+        assert(made.getIterationCount() == 256);
+        assert(made.getKeyLength() == 256);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 65_536, 65_536);
+        assert(made.getIterationCount() == 65_536);
+        assert(made.getKeyLength() == 65_536);
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2_147_483_647, 2_147_483_647);
+        assert(made.getIterationCount() == 2_147_483_647);
+        assert(made.getKeyLength() == 2_147_483_647);
+    }
+    {
+        auto a1 = cast(wchar[])[45, 95];
+        auto a2 = cast(byte[])[127, -128];
+        auto a3 = int.min;
+        auto a4 = int.min;
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 305_419_896, 305_419_896);
+        assert(made.getIterationCount() == 305_419_896);
+        assert(made.getKeyLength() == 305_419_896);
+    }
+    {
+        auto a1 = cast(wchar[])[97, 122, 65];
+        auto a2 = cast(byte[])[0, 1, -1];
+        auto a3 = (-305_419_896);
+        auto a4 = (-305_419_896);
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 3, 65_535);
+        assert(made.getIterationCount() == 3);
+        assert(made.getKeyLength() == 65_535);
+    }
+    {
+        auto a1 = cast(wchar[])[45, 95];
+        auto a2 = cast(byte[])[0, 1, -1];
+        auto a3 = 7;
+        auto a4 = (-1);
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = cast(wchar[])[97, 122, 65];
+        auto a2 = cast(byte[])[1];
+        auto a3 = (-305_419_896);
+        auto a4 = 100;
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = cast(wchar[])[122];
+        auto a2 = cast(byte[])[0, 1, -1];
+        auto a3 = 2;
+        auto a4 = (-1);
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = cast(wchar[])[97, 122, 65];
+        auto a2 = cast(byte[])[127, -128];
+        auto a3 = (-1);
+        auto a4 = 256;
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[1], 3, 255);
+        assert(made.getIterationCount() == 3);
+        assert(made.getKeyLength() == 255);
+    }
+    {
+        auto a1 = cast(wchar[])[45, 95];
+        auto a2 = cast(byte[])[0, 1, -1];
+        auto a3 = (-100);
+        auto a4 = 256;
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = cast(wchar[])[97, 122, 65];
+        auto a2 = cast(byte[])[1];
+        auto a3 = int.min;
+        auto a4 = 100;
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto a1 = cast(wchar[])[45, 95];
+        auto a2 = cast(byte[])[1];
+        auto a3 = 65_535;
+        auto a4 = 0;
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto made = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[127, -128], 2, 305_419_896);
+        assert(made.getIterationCount() == 2);
+        assert(made.getKeyLength() == 305_419_896);
+    }
+    {
+        auto a1 = cast(wchar[])[45, 95];
+        auto a2 = cast(byte[])[0, 1, -1];
+        auto a3 = 1;
+        auto a4 = (-305_419_896);
+        auto thrown = collectException(new PBEKeySpec(a1, a2, a3, a4));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+}
+
+@("port:oracle javax.crypto.spec.PBEKeySpec#clearPassword()")
+unittest
+{
+    // R26: 2 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2, 2).clearPassword();
+    new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 3, 3).clearPassword();
+    new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 31, 31).clearPassword();
+    new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 32, 32).clearPassword();
+    new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 63, 63).clearPassword();
+    new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 255, 255).clearPassword();
+    new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 256, 256).clearPassword();
+    new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 65_536, 65_536).clearPassword();
+    new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2_147_483_647, 2_147_483_647).clearPassword();
+    new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 305_419_896, 305_419_896).clearPassword();
+    new PBEKeySpec(cast(wchar[])[], cast(byte[])[1], 100, 1).clearPassword();
+    new PBEKeySpec(cast(wchar[])[122], cast(byte[])[127, -128], 3, 1).clearPassword();
+    new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 100, 256).clearPassword();
+    new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[127, -128], 65_536, 2_147_483_647).clearPassword();
+}
+
+@("port:oracle javax.crypto.spec.PBEKeySpec#getPassword()")
+unittest
+{
+    // R26: 3 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2, 2);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 3, 3);
+        assert(receiver.getPassword() == cast(wchar[])[45, 95]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 31, 31).getPassword() == cast(wchar[])[
+        122
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 32, 32);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 63, 63);
+        assert(receiver.getPassword() == cast(wchar[])[45, 95]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 255, 255);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 256, 256);
+        assert(receiver.getPassword() == cast(wchar[])[45, 95]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 65_536, 65_536).getPassword() == cast(wchar[])[
+        122
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1],
+                2_147_483_647, 2_147_483_647);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 305_419_896, 305_419_896);
+        assert(receiver.getPassword() == cast(wchar[])[122]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[127, -128], 64, 3);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[0, 1, -1], 255, 1).getPassword() == cast(wchar[])[
+        122
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[0, 1, -1], 100, 1);
+        assert(receiver.getPassword() == cast(wchar[])[45, 95]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 1000, 10).getPassword() == cast(wchar[])[
+        122
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[1], 256, 1000);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[1], 10, 7).getPassword() == cast(wchar[])[
+        45, 95
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[127, -128], 305_419_896, 31);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 7, 64).getPassword() == cast(wchar[])[
+        122
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[127, -128], 2, 256);
+        assert(receiver.getPassword() == cast(wchar[])[97, 122, 65]);
+    }
+}
+
+@("port:oracle javax.crypto.spec.PBEKeySpec#getSalt()")
+unittest
+{
+    // R26: 5 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 2, 2);
+        assert(receiver.getSalt() == cast(byte[])[0, 1, -1]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 3, 3);
+        assert(receiver.getSalt() == cast(byte[])[127, -128]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 31, 31).getSalt() == cast(byte[])[1]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 32, 32);
+        assert(receiver.getSalt() == cast(byte[])[0, 1, -1]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 63, 63);
+        assert(receiver.getSalt() == cast(byte[])[127, -128]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 255, 255);
+        assert(receiver.getSalt() == cast(byte[])[0, 1, -1]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 256, 256);
+        assert(receiver.getSalt() == cast(byte[])[127, -128]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 65_536, 65_536).getSalt() == cast(byte[])[
+        1
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1],
+                2_147_483_647, 2_147_483_647);
+        assert(receiver.getSalt() == cast(byte[])[0, 1, -1]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[1], 305_419_896, 305_419_896);
+        assert(receiver.getSalt() == cast(byte[])[1]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[1], 31, 2_147_483_646).getSalt() == cast(byte[])[
+        1
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[122], cast(byte[])[127, -128], 32, 2_147_483_647);
+        assert(receiver.getSalt() == cast(byte[])[127, -128]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[], cast(byte[])[127, -128], 7, 2_147_483_646);
+        assert(receiver.getSalt() == cast(byte[])[127, -128]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[127, -128], 65_536, 32);
+        assert(receiver.getSalt() == cast(byte[])[127, -128]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[], cast(byte[])[1], 1000, 65_536).getSalt() == cast(byte[])[
+        1
+    ]);
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[127, -128], 1000, 256);
+        assert(receiver.getSalt() == cast(byte[])[127, -128]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[45, 95], cast(byte[])[0, 1, -1], 256, 1000);
+        assert(receiver.getSalt() == cast(byte[])[0, 1, -1]);
+    }
+    {
+        auto receiver = new PBEKeySpec(cast(wchar[])[97, 122, 65], cast(byte[])[0, 1, -1], 65_536, 3);
+        assert(receiver.getSalt() == cast(byte[])[0, 1, -1]);
+    }
+    assert(new PBEKeySpec(cast(wchar[])[], cast(byte[])[0, 1, -1], 3, 31).getSalt() == cast(byte[])[
+        0, 1, -1
+    ]);
 }
 // port:end

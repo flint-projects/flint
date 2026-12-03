@@ -39,7 +39,7 @@ import flint.java.lang.javaobject : JavaObject;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.SecretKeySpec sha256:05387673230a7ae0608c3817e9ea9aea276f6fb5e484fd71fa17f026595247f7
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.SecretKeySpec sha256:1905a318a711d49afddee4dbec235cbfe90ac3499af856a96cc03cfb2e53c43c
 /// This class specifies a secret key in a provider-independent fashion. It can be used to construct a SecretKey from a
 /// byte array, without having to go through a (provider-based) SecretKeyFactory. This class is only useful for raw
 /// secret keys that can be represented as a byte array and have no key parameters associated with them, e.g., DES or
@@ -217,6 +217,346 @@ class SecretKeySpec : KeySpec, SecretKey
     }
 
     // port:pending javax.crypto.spec.SecretKeySpec#readObject(ObjectInputStream): type java.io.ObjectInputStream is excluded (jvm-platform)
+}
+
+@("port:oracle javax.crypto.spec.SecretKeySpec#<init>(byte[],String)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R14: 3 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 16 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "a"))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[1], "abc");
+        assert(made.getAlgorithm() == "abc");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "ABC");
+        assert(made.getAlgorithm() == "ABC");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "a-b");
+        assert(made.getAlgorithm() == "a-b");
+        assert(made.getFormat() == "RAW");
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "rw-r--r--"))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[1], "0");
+        assert(made.getAlgorithm() == "0");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "123");
+        assert(made.getAlgorithm() == "123");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "-1");
+        assert(made.getAlgorithm() == "-1");
+        assert(made.getFormat() == "RAW");
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "\u00E9t\u00E9"))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[1], "\U0001F600");
+        assert(made.getAlgorithm() == "\U0001F600");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "a");
+        assert(made.getAlgorithm() == "a");
+        assert(made.getFormat() == "RAW");
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "rw-r--r--"))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[1], "rw-r--r--");
+        assert(made.getAlgorithm() == "rw-r--r--");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "a");
+        assert(made.getAlgorithm() == "a");
+        assert(made.getFormat() == "RAW");
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "rwx"))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "abc");
+        assert(made.getAlgorithm() == "abc");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "0");
+        assert(made.getAlgorithm() == "0");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "\u00E9t\u00E9");
+        assert(made.getAlgorithm() == "\u00E9t\u00E9");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "abc");
+        assert(made.getAlgorithm() == "abc");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[1], "a");
+        assert(made.getAlgorithm() == "a");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "rwx");
+        assert(made.getAlgorithm() == "rwx");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "a");
+        assert(made.getAlgorithm() == "a");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "\u00E9t\u00E9");
+        assert(made.getAlgorithm() == "\u00E9t\u00E9");
+        assert(made.getFormat() == "RAW");
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "ABC"))));
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "rw-r--r--"))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], " ");
+        assert(made.getAlgorithm() == " ");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "-1");
+        assert(made.getAlgorithm() == "-1");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[1], "rw-r--r--");
+        assert(made.getAlgorithm() == "rw-r--r--");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "-1");
+        assert(made.getAlgorithm() == "-1");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "-1");
+        assert(made.getAlgorithm() == "-1");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "\U0001F600");
+        assert(made.getAlgorithm() == "\U0001F600");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "abc");
+        assert(made.getAlgorithm() == "abc");
+        assert(made.getFormat() == "RAW");
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], ""))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[1], "a-b");
+        assert(made.getAlgorithm() == "a-b");
+        assert(made.getFormat() == "RAW");
+    }
+    {
+        auto made = new SecretKeySpec(cast(byte[])[0, 1, -1], "\uFFFD");
+        assert(made.getAlgorithm() == "\uFFFD");
+        assert(made.getFormat() == "RAW");
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], "\uFFFD"))));
+    {
+        auto made = new SecretKeySpec(cast(byte[])[127, -128], "\uFFFD");
+        assert(made.getAlgorithm() == "\uFFFD");
+        assert(made.getFormat() == "RAW");
+    }
+}
+
+@("port:oracle javax.crypto.spec.SecretKeySpec#<init>(byte[],int,int,String)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R14: 3 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 20 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], 1, 1, "a"))));
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], (-1), (-1), "abc"));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 2, 2, "ABC"))));
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[
+        127, -128
+    ], 3, 3, "a-b"))));
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], 10, 10, "rw-r--r--"))));
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[1], 31, 31, "0"))));
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 32, 32, "123"))));
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[
+        127, -128
+    ], 63, 63, "-1"))));
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[], 100, 100, "\u00E9t\u00E9"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], (-100), (-100), "\U0001F600"));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[127, -128], 256, 256, "Missing argument"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[], 65_535, 65_535, "offset is negative"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], 65_536, 65_536, "len is negative"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 2_147_483_647,
+                2_147_483_647, "Invalid offset/length combination"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[127, -128], int.min, int.min, ""));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[], (-2_147_483_647), (-2_147_483_647), "abc"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], 305_419_896, 305_419_896, "ABC"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], (-305_419_896),
+                (-305_419_896), "a-b"));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 10, 65_536, "ABC"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], 3, 3, ""))));
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], int.min, (-100), "ABC"));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], 32, 2_147_483_646, "\u00E9t\u00E9"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], 1000, 3, "ABC"))));
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[127, -128], 2_147_483_646, 31, "abc"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 65_535, 256, "\U0001F600"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 100, (-100), "abc"));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], 63, 305_419_896,
+                "Invalid offset/length combination"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], 1, 256, " "))));
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[], 7, 31, "\U0001F600"))));
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], 65_536, 32,
+                "Invalid offset/length combination"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[127, -128], 0, 31,
+                "Invalid offset/length combination"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 2_147_483_647, 2_147_483_647, ""));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[1], 100, 3, "a-b"))));
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[127, -128], 65_535, 0, ""));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 100, 7, "abc"))));
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[1], 0, (-1), "Empty key"));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[0, 1, -1], 255, 255, "\uFFFD"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[127, -128], 3, 2, "\uFFFD"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new SecretKeySpec(cast(byte[])[], 2_147_483_647, (-100), "\uFFFD"));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+}
+
+@("port:oracle javax.crypto.spec.SecretKeySpec#doSanityCheck(byte[],String)")
+unittest
+{
+    // R14: 1 recorded case(s) with a lone surrogate are replayed by their U+FFFD twin.
+    // R26: 9 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 15 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "abc") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "ABC") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "a-b") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "0") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "123") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "-1") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "\U0001F600") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "Missing argument") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "123") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "123") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "rwx") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "abc") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "-1") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "-1") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], " ") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "0") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "rw-r--r--") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "ABC") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "abc") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "rw-r--r--") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "123") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[1], "") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "abc") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "rwx") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[127, -128], "Empty key") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "rwx") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "") is null);
+    assert(SecretKeySpec.doSanityCheck(cast(byte[])[0, 1, -1], "\uFFFD") is null);
 }
 
 @("port:oracle javax.crypto.spec.SecretKeySpec#getFormat()")

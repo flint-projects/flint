@@ -36,7 +36,7 @@ import flint.java.internal.arrays : checkSize;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.IvParameterSpec sha256:33a46265352cecb6b0742c67931657d8bc0f180a3398cf529d324b1b66e463e9
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.crypto.spec.IvParameterSpec sha256:359f06355938890d6f2b221413fe7939a6e0222c5a200f0226f3a577521f4631
 /// This class specifies an initialization vector (IV). Examples which use IVs are ciphers in feedback mode, e.g., DES
 /// in CBC mode and RSA ciphers with OAEP encoding operation.
 class IvParameterSpec : AlgorithmParameterSpec
@@ -78,6 +78,123 @@ class IvParameterSpec : AlgorithmParameterSpec
         // port:body javax.crypto.spec.IvParameterSpec#getIV()
         return this.iv.dup;
         // port:end-body
+    }
+}
+
+@("port:oracle javax.crypto.spec.IvParameterSpec#<init>(byte[])")
+unittest
+{
+    // R26: 1 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 1 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    new IvParameterSpec(cast(byte[])[1]);
+    new IvParameterSpec(cast(byte[])[0, 1, -1]);
+    new IvParameterSpec(cast(byte[])[127, -128]);
+}
+
+@("port:oracle javax.crypto.spec.IvParameterSpec#<init>(byte[],int,int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    // R26: 2 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 20 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[], 1, 1))));
+    assert(threw!ArrayIndexOutOfBoundsException(collectException(new IvParameterSpec(cast(byte[])[1], (-1), (-1)))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        0, 1, -1
+    ], 2, 2))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        127, -128
+    ], 3, 3))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[], 10, 10))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[1], 31, 31))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        0, 1, -1
+    ], 32, 32))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        127, -128
+    ], 63, 63))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[], 100, 100))));
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[1], (-100), (-100)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        0, 1, -1
+    ], 255, 255))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        127, -128
+    ], 256, 256))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[], 65_535, 65_535))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[1], 65_536, 65_536))));
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[0, 1, -1], 2_147_483_647, 2_147_483_647));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[127, -128], int.min, int.min));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[1], 305_419_896, 305_419_896));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[0, 1, -1], (-305_419_896), (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        127, -128
+    ], 100, 100))));
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[0, 1, -1], (-100), (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        0, 1, -1
+    ], 31, 65_535))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[1], 2_147_483_647, 1))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[1], 2, 65_536))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[], 305_419_896, 3))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        0, 1, -1
+    ], 2, 65_536))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        0, 1, -1
+    ], 32, 10))));
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[0, 1, -1], 305_419_896, 0));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[
+        0, 1, -1
+    ], 100, 0))));
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[], 31, 1))));
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[], 2_147_483_646, 2_147_483_646));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    assert(threw!IllegalArgumentException(collectException(new IvParameterSpec(cast(byte[])[], 32, 2_147_483_647))));
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[1], 2, (-305_419_896)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[127, -128], 256, 65_535));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[0, 1, -1], 0, 2_147_483_647));
+        assert(threw!IllegalArgumentException(thrown));
+    }
+    {
+        auto thrown = collectException(new IvParameterSpec(cast(byte[])[127, -128], (-305_419_896), (-1)));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
     }
 }
 // port:end

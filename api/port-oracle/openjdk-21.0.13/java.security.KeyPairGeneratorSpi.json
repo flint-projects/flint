@@ -4,7 +4,8 @@
 "type":"java.security.KeyPairGeneratorSpi",
 "bodies":{
 "java.security.KeyPairGeneratorSpi#initialize(AlgorithmParameterSpec,SecureRandom)":{"source":"8c203257afcf840704a41753dd8f867ff906525ca91f992f0e9c382bd6b23905","cases":[
-{"args":["null","null"],"throws":"java.lang.UnsupportedOperationException"}
+{"args":["null","null"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["null","new:java.security.SecureRandom()="],"throws":"java.lang.UnsupportedOperationException"}
 ]}
 }
 }

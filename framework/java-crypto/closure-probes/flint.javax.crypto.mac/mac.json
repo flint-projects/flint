@@ -1,6 +1,7 @@
 {
   "source": "closure/mac.d",
   "leaves": [
+    "flint.java.internal.nullcheck",
     "flint.java.lang.clonenotsupportedexception",
     "flint.java.lang.nullpointerexception",
     "flint.java.lang.runtimeexception",

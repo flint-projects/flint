@@ -36,7 +36,7 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGeneratorSpi sha256:0dceaa4edcb1a100ffc1979db924f1814ca2ccd5b8a0daac76b4b10318f8d4e2
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGeneratorSpi sha256:31d3344c5db2005056867b07d7c16cafe5c6d3e659b60845b448a151082ada40
 /// This class defines the Service Provider Interface (SPI) for the `KeyPairGenerator` class, which is used to generate
 /// pairs of public and private keys. All the abstract methods in this class must be implemented by each cryptographic
 /// service provider who wishes to supply the implementation of a key pair generator for a particular algorithm. In case
@@ -83,6 +83,11 @@ abstract class KeyPairGeneratorSpi
     {
         auto thrown = collectException(self.KeyPairGeneratorSpi.initialize(cast(AlgorithmParameterSpec) null,
                 cast(SecureRandom) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException(self.KeyPairGeneratorSpi.initialize(cast(AlgorithmParameterSpec) null,
+                new SecureRandom()));
         assert(threw!UnsupportedOperationException(thrown));
     }
 }

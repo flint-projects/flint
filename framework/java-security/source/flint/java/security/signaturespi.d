@@ -40,10 +40,13 @@ import flint.java.security.signatureexception : SignatureException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.internal.arrays : checkSize;
 import flint.engine.aot.any : Any;
+import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+import flint.java.lang.negativearraysizeexception : NegativeArraySizeException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignatureSpi sha256:11ba1c05e587bc2d8c3f592cd647c86be556009d340ea08ff162b4a408c406f4
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.SignatureSpi sha256:07999caf9a1189189e56577e17221a3bde179619285d0079fc87d9e1718e84ef
 /// This class defines the Service Provider Interface (SPI) for the `Signature` class, which is used to provide the
 /// functionality of a digital signature algorithm. Digital signatures are used for authentication and integrity
 /// assurance of digital data. All the abstract methods in this class must be implemented by each cryptographic service
@@ -271,6 +274,176 @@ abstract class SignatureSpi
     {
         auto thrown = collectException(self.SignatureSpi.engineSetParameter(cast(AlgorithmParameterSpec) null));
         assert(threw!UnsupportedOperationException(thrown));
+    }
+}
+
+@("port:oracle java.security.SignatureSpi#engineUpdate(ByteBuffer)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineUpdate(cast(ByteBuffer) null));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.security.SignatureSpi#engineVerify(byte[],int,int)")
+unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    import std.typecons : BlackHole;
+
+    // R26: 11 recorded case(s) with an empty array, where Java tells it from null, are not replayed.
+    // R26: 19 recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[1], (-1), (-1)));
+        assert(threw!NegativeArraySizeException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], 2, 2));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], 3, 3));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[1], 31, 31));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], 32, 32));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], 63, 63));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[1], (-100), (-100)));
+        assert(threw!NegativeArraySizeException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], 255, 255));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], 256, 256));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[1], 65_536, 65_536));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], int.min, int.min));
+        assert(threw!NegativeArraySizeException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[], (-2_147_483_647), (-2_147_483_647)));
+        assert(threw!NegativeArraySizeException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[1], 305_419_896, 305_419_896));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], (-305_419_896), (-305_419_896)));
+        assert(threw!NegativeArraySizeException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], (-1), 255));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], 2_147_483_646, 10));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[1], (-1), 2));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], 7, 65_536));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], 64, 7));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], (-2_147_483_647), 3));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], 10, 32));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], 32, 31));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[0, 1, -1], 1, 10));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], 2, (-305_419_896)));
+        assert(threw!NegativeArraySizeException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], int.min, 65_535));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[1], 305_419_896, 31));
+        assert(threw!ArrayIndexOutOfBoundsException(thrown));
+    }
+    {
+        auto thrown = collectException((cast(SignatureSpi) new BlackHole!(SignatureSpi)())
+                .engineVerify(cast(byte[])[127, -128], 0, (-100)));
+        assert(threw!NegativeArraySizeException(thrown));
     }
 }
 // port:end
