@@ -368,6 +368,24 @@
       },
       "note": "Returns Service {entry, provider} (GetInstance.Instance without the reflective impl): the table row the facade builds its OpenSSL-backed SPI from, and the provider getProvider() reports. Names compare as Temurin's ServiceKey (toUpperCase(Locale.ENGLISH)); one service per name, so no failover. JCE signed-provider verification has no Flint counterpart."
     },
+    "jdk.internal.icu.text.NormalizerBase#isNormalized(String,Normalizer.Form)": {
+      "d": "isNormalizedText",
+      "module": "flint.java.text.internal.normalization",
+      "args": "$1, $2",
+      "throws": {
+        "UnsupportedOperationException": "Normalizer needs the pinned utf8proc (FlintNativeUtf8proc)"
+      },
+      "note": "Whether normalizeText changes nothing (Java's full check, not the quick check)."
+    },
+    "jdk.internal.icu.text.NormalizerBase#normalize(String,Normalizer.Form)": {
+      "d": "normalizeText",
+      "module": "flint.java.text.internal.normalization",
+      "args": "$1, $2",
+      "throws": {
+        "UnsupportedOperationException": "Normalizer needs the pinned utf8proc (FlintNativeUtf8proc)"
+      },
+      "note": "Unicode normalization over the pinned utf8proc with Java 21's Unicode 15.0 results: the characters utf8proc assigns and Java 21 doesn't are boundaries passed through unchanged. ASCII text is returned as it is."
+    },
     "jdk.internal.misc.Unsafe#getReferenceOpaque(Object,long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.blockerOf",
       "module": "flint.java.util.concurrent.locks.internal.parking",

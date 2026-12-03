@@ -1,0 +1,52 @@
+{
+  "schema": "flint.upstream-tests/1",
+  "upstream": "openjdk@21.0.13",
+  "module": "java-text-normalizer",
+  "test_packages": [
+    ":java-text-normalizer"
+  ],
+  "classes": {
+    "java/text/Normalizer/ConformanceTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Unicode 15.0's NormalizationTest.txt (src/java.base/share/data/unicodedata), which ConformanceTest reads, was checked against the engine before landing: its 19,074 lines without lone surrogates (Flint strings hold U+FFFD for those, R14) and the 1,095,035 other code points, every invariant of the four forms, no failure; tests/normalizer_test.d keeps cases recorded on Temurin 21.0.13.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-normalizer/tests/normalizer_test.d"
+      ]
+    },
+    "java/text/Normalizer/DataValidationTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Its checks of the Unicode 15.0 normalization data are covered by the NormalizationTest.txt conformance run and the recorded cases (compositions, exclusions, Hangul, compatibility forms).",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-normalizer/tests/normalizer_test.d"
+      ]
+    },
+    "java/text/Normalizer/ICUBasicTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Original Flint tests check the four forms on Temurin-recorded cases, isNormalized, and characters Java 21 leaves undefined.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-normalizer/tests/normalizer_test.d"
+      ]
+    },
+    "java/text/Normalizer/NormalizerAPITest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. Original Flint tests check normalize and isNormalized for every form, the CharSequence overloads' null handling and Form's names and valueOf.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-normalizer/tests/normalizer_test.d"
+      ]
+    },
+    "java/text/Normalizer/SquareEraCharacterTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. The recorded cases include the square era and katakana compatibility characters (U+3300) in every form.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-normalizer/tests/normalizer_test.d"
+      ]
+    },
+    "java/text/Normalizer/ThreadSafeTest.java": {
+      "reason": "plain-gpl: the jtreg file lacks the Classpath Exception. The engine keeps no state: each call maps its own text through utf8proc into its own buffer.",
+      "status": "excluded",
+      "covered_by": [
+        "framework/java-text-normalizer/tests/normalizer_test.d"
+      ]
+    }
+  }
+}

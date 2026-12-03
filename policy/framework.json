@@ -2816,6 +2816,50 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-text-normalizer": {
+   "directory": "framework/java-text-normalizer",
+   "module": "flint.java.text.normalizer",
+   "also": [
+    "flint.java.text.internal.normalization"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "java_types": [
+    "java.text.Normalizer",
+    "java.text.Normalizer.Form"
+   ],
+   "jtreg_paths": [
+    "java/text/Normalizer"
+   ],
+   "unsafe": [
+    "flint.java.text.internal.normalization.ffi.utf8proc"
+   ],
+   "dependencies": [
+    "java"
+   ],
+   "bench": {
+    "fixture": "framework/java-text-normalizer/bench",
+    "baseline": "framework/java-text-normalizer/bench/baseline",
+    "edit_source": "framework/java-text-normalizer/source/flint/java/text/normalizer.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 14195,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 157
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
   "java-text-decimal": {
    "directory": "framework/java-text-decimal",
    "module": "flint.java.text.decimalformat",

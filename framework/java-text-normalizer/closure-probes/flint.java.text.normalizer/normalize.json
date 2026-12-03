@@ -1,0 +1,11 @@
+{
+  "source": "closure/normalize.d",
+  "leaves": [
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.text.internal.normalization"
+  ],
+  "data": [
+    "flint.java.text.internal.normalization.data"
+  ]
+}
