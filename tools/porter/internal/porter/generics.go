@@ -566,10 +566,14 @@ func normalizeDescription(symbol, text string) string {
 // argument counts in signatures. It returns the probe's path ("" when the module declares no template) and the type
 // each line instantiates.
 func instantiationProbe(result *EmitResult, module, dir string, n int) (string, map[int]string) {
+	concrete := func(t string) bool {
+		c := result.Items[t].Class
+		return c != nil && c.Kind == "class" && !has(c.Modifiers, "abstract")
+	}
 	var typeIDs []string
 	for _, t := range result.Order {
 		if result.Items[t].Module == module {
-			if d, ok := result.Derived[t]; ok && (len(d.TypeParams) > 0 || len(d.probes) > 0) {
+			if d, ok := result.Derived[t]; ok && (len(d.TypeParams) > 0 || len(d.probes) > 0 || concrete(t)) {
 				typeIDs = append(typeIDs, t)
 			}
 		}
@@ -598,6 +602,13 @@ func instantiationProbe(result *EmitResult, module, dir string, n int) (string, 
 		for _, m := range d.probes {
 			at[len(lines)+1] = t
 			lines = append(lines, fmt.Sprintf("alias __porter_%d = %s.%s%s;", len(lines), symbol, m.name, objects(m.arity)))
+		}
+		if concrete(t) {
+			// a concrete Java class must stay concrete in D: a member --strip-pending left out may have been the
+			// implementation of an abstract one (PipedInputStream.read()), which D only reports at `new`
+			at[len(lines)+1] = t
+			lines = append(lines, fmt.Sprintf("static assert(!__traits(isAbstractClass, %s), \"a concrete Java class "+
+				"is abstract in D: a member left out implements an abstract one\");", symbol))
 		}
 	}
 	path := filepath.Join(dir, fmt.Sprintf("porter_instances_%d.d", n))
