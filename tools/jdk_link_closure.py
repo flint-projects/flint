@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Audit JDK public API probes under the canonical O3 and Oz ThinLTO profiles."""
 import argparse
+import collections
 import json
 import os
 import re
@@ -8,10 +9,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
+from typing import NamedTuple
 
 from d_source import declared_module, imported_modules, tokens
-from measure_builds import copy_workspace, dub_invocation, elf_loadable_bytes, native_profiles, template_instances
+from measure_builds import (copy_workspace, dub_invocation, elf_loadable_bytes, native_profiles, probe_jobs,
+                            template_instances)
 from request_allocation_ratchet import git
 from workspace import dependencies, package_repos
 
@@ -729,6 +733,106 @@ def build_probe(workspace, directory, package, source, flags, evidence):
     return loadable_section_bytes(sections), map_symbols(map_text) | defined_symbols(symbols), map_text
 
 
+def probe_findings(symbols, map_text, leaf, entry, fixture_module, all_modules, budgeted, covered):
+    """(violations, budgeted module records, Phobos archive triggers, covers) of one built probe."""
+    problems = violations(symbols, all_modules, {leaf, *entry['leaves']}, set(entry['data']),
+                          probe_module=fixture_module)
+    records = None
+    if budgeted:
+        problems, records = budgeted_module_records(problems)
+    families = {issue.removeprefix('banned Phobos ') for issue in problems if issue.startswith('banned Phobos ')}
+    triggers = phobos_triggers(map_text, families)
+    covers = {f'{base}/{case}': covered_symbols(symbols, base, covering)
+              for base, case, covering in covered} if covered else None
+    return problems, records, triggers, covers
+
+
+class ProbeBuild(NamedTuple):
+    directory: str  # the probe's directory name inside the workspace, unique per build
+    package: str | None  # the package it depends on by path; None for the plain control
+    source: Path
+    profile: str
+
+
+class ProbeBuilds:
+    """The probe builds of one audit, by directory name, taken in the plan's (the serial loop's) order.
+
+    One job builds them lazily in the audit's workspace, each when the audit asks for it, as the serial loop did.
+    With more jobs, each worker builds in a workspace of its own: a probe build is not confined to its directory even
+    when its dependency closure is already built. DUB hard-links every dependency library from its build cache into
+    the package's directory (unlink, then link: two builds at once race on the same package file) and records each
+    build in the shared DUB_HOME. So workers share nothing but the read-only sources and toolchains, and /tmp files
+    the compilers name uniquely. Each extra workspace is a fresh copy of the checkout at a path of the same length as
+    the audit's, so the paths compiled into a probe (bounds-check messages) keep their length and the measured bytes
+    do not depend on which worker built it. A worker prefers one profile, so most workers build one dependency
+    closure, and takes the other profile's builds once its own queue is empty. Results and failures are read in plan
+    order, so the report, and the first error raised, do not depend on the job count. FLINT_PROBE_JOBS sets the
+    count (one per six hardware threads by default; 1 is the serial loop).
+    """
+
+    def __init__(self, plan, build, jobs, workspace, new_workspace):
+        self.plan = {item.directory: item for item in plan}
+        if len(self.plan) != len(plan):
+            raise ValueError('two probe builds share a directory')
+        self.build = build  # build(item, workspace) -> result
+        self.jobs = jobs
+        self.workspace = workspace
+        self.new_workspace = new_workspace  # () -> a fresh workspace copy, for a worker other than the first
+        self.done = {}
+
+    def run(self, item, workspace):
+        try:
+            self.done[item.directory] = (True, self.build(item, workspace))
+        except Exception as error:  # noqa: BLE001 - kept and raised in plan order by result()
+            self.done[item.directory] = (False, error)
+        return self.done[item.directory][0]
+
+    def homes(self):
+        """Each worker's preferred profile, in proportion to the builds of each profile."""
+        profiles = list(dict.fromkeys(item.profile for item in self.plan.values()))
+        counts = collections.Counter(item.profile for item in self.plan.values())
+        homes = []
+        for index in range(self.jobs):
+            # The profile whose builds per assigned worker are most numerous so far, earliest profile first.
+            homes.append(max(profiles, key=lambda p: (counts[p] / (homes.count(p) + 1), -profiles.index(p))))
+        return homes
+
+    def start(self):
+        if self.jobs <= 1 or not self.plan:
+            return
+        queues = collections.OrderedDict()
+        for item in self.plan.values():
+            queues.setdefault(item.profile, collections.deque()).append(item)
+        lock = threading.Lock()
+        failed = threading.Event()
+
+        def take(home):
+            with lock:
+                for profile in [home, *(p for p in queues if p != home)]:
+                    if queues[profile]:
+                        return queues[profile].popleft()
+            return None
+
+        def worker(index, home):
+            workspace = self.workspace if index == 0 else self.new_workspace()
+            while not failed.is_set() and (item := take(home)) is not None:
+                if not self.run(item, workspace):
+                    failed.set()  # result() builds what is left lazily, up to the failure in plan order
+
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(self.jobs) as pool:
+            for future in [pool.submit(worker, index, home) for index, home in enumerate(self.homes())]:
+                future.result()
+
+    def result(self, directory):
+        if directory not in self.done:
+            self.run(self.plan[directory], self.workspace)
+        ok, value = self.done.pop(directory)
+        if not ok:
+            raise value
+        return value
+
+
 def template_imports(package, owners):
     edges = dependencies(ROOT)
     pending = [package]
@@ -836,50 +940,84 @@ def audit(package, evidence, *, budget_report=None):
         if budgets:
             for leaf, name, budget in measure_leaf_templates(workspace, package, entries, budgets, evidence):
                 budget_report.setdefault(leaf, {})[name] = budget
+        control_paths = sorted({row['control'] for row in budgets.values() if 'control' in row})
+        # The serial loop's builds, in its order: the coverage witnesses, then per profile the control, the leaf
+        # budgets' controls and the probes.
+        plan = []
         for covered in coverage.values():
             for leaf, name, covering in covered:
-                witness = Path(temporary) / 'coverage.d'
+                # One witness file each: the serial loop rewrote one file before each build, which builds running
+                # at once cannot share (build_probe copies the source into the probe's own directory).
+                witness = Path(temporary) / f'coverage-{len(plan)}.d'
                 witness.write_text(coverage_witness(leaf, covering))
-                build_probe(workspace, workspace / f'.jdk-{leaf}-{name}-coverage', package, witness,
-                            profiles['O3'], evidence)
+                plan.append(ProbeBuild(f'.jdk-{leaf}-{name}-coverage', package, witness, 'O3'))
+        witnesses = [item.directory for item in plan]
+        probes = {}
         for profile in ('O3', 'Oz'):
-            control_bytes, control_symbols, _ = build_probe(
-                workspace, workspace / f'.jdk-control-{profile}', None, control, profiles[profile], evidence)
+            plan.append(ProbeBuild(f'.jdk-control-{profile}', None, control, profile))
+            plan += [ProbeBuild(f'.jdk-budget-control-{index}-{profile}', package, ROOT / control_path, profile)
+                     for index, control_path in enumerate(control_paths)]
+            for leaf, cases in entries.items():
+                for name, entry in cases.items():
+                    if 'covered_by' not in entry:
+                        item = ProbeBuild(f'.jdk-{leaf}-{name}-{profile}', package,
+                                          packages[package] / entry['source'], profile)
+                        probes[item.directory] = (leaf, name, entry)
+                        plan.append(item)
+
+        def build(item, where):
+            loadable, symbols, map_text = build_probe(where, where / item.directory, item.package, item.source,
+                                                      profiles[item.profile], evidence)
+            if item.directory not in probes:
+                return loadable, symbols
+            # A probe's findings are worked out as soon as it is built, so no build keeps its symbols and linker map
+            # while it waits for its turn in the report.
+            leaf, name, entry = probes[item.directory]
+            fixture_module = declared_module(tokens(item.source.read_text()))
+            return (loadable, *probe_findings(symbols, map_text, leaf, entry, fixture_module, all_modules,
+                                              leaf in budgets, coverage.get((leaf, name))))
+
+        extra = []
+
+        def new_workspace():
+            # The audit's own prefix, so the path has the same length: tempfile names have a fixed length.
+            copy = Path(tempfile.mkdtemp(prefix='flint-jdk-closure-')) / 'workspace'
+            extra.append(copy.parent)
+            copy_workspace(copy)
+            return copy
+
+        built = ProbeBuilds(plan, build, probe_jobs(len(plan)), workspace, new_workspace)
+        try:
+            built.start()
+        finally:
+            for directory in extra:
+                shutil.rmtree(directory, ignore_errors=True)
+        for directory in witnesses:
+            built.result(directory)
+        for profile in ('O3', 'Oz'):
+            control_bytes, control_symbols = built.result(f'.jdk-control-{profile}')
             control_problems = violations(control_symbols, all_modules, set(), set())
             if control_problems:
                 raise BuildError(f'{profile} control retained {", ".join(control_problems)}')
             controls = {}
-            for index, control_path in enumerate(sorted({row['control'] for row in budgets.values() if 'control' in row})):
-                controls[control_path], _, _ = build_probe(
-                    workspace, workspace / f'.jdk-budget-control-{index}-{profile}', package,
-                    ROOT / control_path, profiles[profile], evidence)
-            for leaf, probes in entries.items():
-                for name, entry in probes.items():
+            for index, control_path in enumerate(control_paths):
+                controls[control_path], _ = built.result(f'.jdk-budget-control-{index}-{profile}')
+            for leaf, cases in entries.items():
+                for name, entry in cases.items():
                     if 'covered_by' in entry:
                         continue
-                    directory = workspace / f'.jdk-{leaf}-{name}-{profile}'
                     source = packages[package] / entry['source']
-                    fixture_module = declared_module(tokens(source.read_text()))
-                    loadable, symbols, map_text = build_probe(workspace, directory, package, source,
-                                                              profiles[profile], evidence)
-                    problems = violations(symbols, all_modules, {leaf, *entry['leaves']}, set(entry['data']),
-                                          probe_module=fixture_module)
-                    if leaf in budgets:
-                        problems, records = budgeted_module_records(problems)
-                    families = {issue.removeprefix('banned Phobos ') for issue in problems
-                                if issue.startswith('banned Phobos ')}
+                    declared_module(tokens(source.read_text()))  # raises first, as the serial loop's did
+                    loadable, problems, records, triggers, covers = built.result(f'.jdk-{leaf}-{name}-{profile}')
                     result = {
                         'loadable_bytes': loadable, 'control_bytes': control_bytes,
                         'signed_delta_bytes': loadable - control_bytes, 'violations': problems,
-                        'phobos_archive_triggers': phobos_triggers(map_text, families),
+                        'phobos_archive_triggers': triggers,
                     }
                     if leaf in budgets:
                         result['budgeted_module_records'] = records
-                    if covered := coverage.get((leaf, name)):
-                        result['covers'] = {
-                            f'{base}/{case}': covered_symbols(symbols, base, covering)
-                            for base, case, covering in covered
-                        }
+                    if covers is not None:
+                        result['covers'] = covers
                     report.setdefault(leaf, {}).setdefault(name, {})[profile] = result
                     if leaf in budgets:
                         budget = budget_report[leaf][name]

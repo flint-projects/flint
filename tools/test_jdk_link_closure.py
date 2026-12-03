@@ -713,5 +713,154 @@ Discarded input sections
                     self.assertGreater(actual['incremental_linked_bytes'], 0)
                     self.assertTrue(any(profile in problem for problem in result['problems']))
 
+
+class ParallelProbeBuildTests(unittest.TestCase):
+    """FLINT_PROBE_JOBS > 1 builds probes on workers with workspaces of their own (coordinator, 2026-12-03)."""
+
+    def plan(self, count=6):
+        return [closure.ProbeBuild(f'.jdk-{profile}-{index}', None if index == 0 else 'java', Path(f'{index}.d'),
+                                   profile) for profile in ('O3', 'Oz') for index in range(count)]
+
+    def builds(self, plan, jobs, fail=(), delay=None):
+        import threading
+        import time as clock
+        lock = threading.Lock()
+        log, made = [], []
+
+        def build(item, workspace):
+            if delay:
+                clock.sleep(delay(item))
+            with lock:
+                log.append((item.directory, workspace))
+            if item.directory in fail:
+                raise closure.BuildError(f'{item.directory} failed')
+            return item.directory.upper(), workspace
+
+        def new_workspace():
+            with lock:
+                made.append(Path(f'/w{len(made) + 1}'))
+                return made[-1]
+        return closure.ProbeBuilds(plan, build, jobs, Path('/w0'), new_workspace), log, made
+
+    def test_one_job_builds_lazily_in_the_audit_workspace(self):
+        plan = self.plan()
+        built, log, made = self.builds(plan, 1)
+        built.start()
+        self.assertEqual(log, [])
+        for item in plan:
+            self.assertEqual(built.result(item.directory), (item.directory.upper(), Path('/w0')))
+        self.assertEqual([directory for directory, _ in log], [item.directory for item in plan])
+        self.assertEqual(made, [])
+
+    def test_workers_each_build_in_their_own_workspace_and_results_keep_plan_order(self):
+        plan = self.plan(12)
+        built, log, made = self.builds(plan, 4, delay=lambda item: 0.01 * (hash(item.directory) % 3))
+        built.start()
+        self.assertEqual(len(made), 3)  # the first worker builds in the audit's workspace
+        self.assertEqual(sorted(directory for directory, _ in log), sorted(item.directory for item in plan))
+        self.assertEqual([built.result(item.directory)[0] for item in plan], [item.directory.upper() for item in plan])
+        by_workspace = {}
+        for directory, workspace in log:
+            by_workspace.setdefault(workspace, []).append(directory)
+        self.assertEqual(set(by_workspace), {Path('/w0'), *made})
+
+    def test_workers_prefer_a_profile_in_proportion(self):
+        built, _, _ = self.builds(self.plan(10), 5)
+        self.assertEqual(built.homes(), ['O3', 'Oz', 'O3', 'Oz', 'O3'])
+        built, _, _ = self.builds(self.plan(10)[:15], 3)  # ten O3 builds, five Oz
+        self.assertEqual(built.homes(), ['O3', 'O3', 'Oz'])
+        built, _, _ = self.builds(self.plan(10)[:12], 3)  # ten O3 builds, two Oz: one closure each
+        self.assertEqual(built.homes(), ['O3', 'O3', 'O3'])
+
+    def test_the_first_failure_in_plan_order_is_raised_whatever_failed_first(self):
+        plan = self.plan(8)
+        late, early = plan[3].directory, plan[10].directory
+        # The later item in plan order fails at once, the earlier one only after a while.
+        built, _, _ = self.builds(plan, 4, fail={late, early},
+                                  delay=lambda item: 0.2 if item.directory == late else 0.0)
+        built.start()
+        for item in plan[:3]:
+            built.result(item.directory)
+        with self.assertRaisesRegex(closure.BuildError, late):
+            built.result(late)
+
+    def test_a_failure_stops_the_workers_and_the_rest_builds_lazily(self):
+        plan = self.plan(8)
+        built, log, _ = self.builds(plan, 2, fail={plan[0].directory, plan[1].directory})
+        built.start()
+        self.assertLess(len(log), len(plan))
+        with self.assertRaisesRegex(closure.BuildError, plan[0].directory):
+            built.result(plan[0].directory)
+
+    def test_directories_are_unique(self):
+        with self.assertRaises(ValueError):
+            self.builds(self.plan()[:2] * 2, 2)
+
+    def test_probe_jobs_follows_the_environment(self):
+        with patch.dict('os.environ', {'FLINT_PROBE_JOBS': '1'}):
+            self.assertEqual(closure.probe_jobs(400), 1)
+        with patch.dict('os.environ', {'FLINT_PROBE_JOBS': '7'}):
+            self.assertEqual(closure.probe_jobs(400), 7)
+
+    def test_the_audit_report_does_not_depend_on_the_job_count(self):
+        """The whole audit with a fake build whose bytes and symbols depend only on the probe and profile, and whose
+        timing varies: the JSON output for one job and for four is byte for byte the same."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            package = root / 'framework/java'
+            modules = package / 'source/flint/java'
+            for directory in (root / 'policy', modules / 'internal', package / 'closure'):
+                directory.mkdir(parents=True)
+            (root / 'policy/framework.json').write_text('{"modules":{"java":{"directory":"framework/java"}}}')
+            (modules / 'internal/shared.d').write_text('module flint.java.internal.shared;\n@safe:\n')
+            budgets = {}
+            for index in range(6):
+                leaf = f'flint.java.sample{index}'
+                (modules / f'sample{index}.d').write_text(f'module {leaf};\n@safe:\nint run() {{ return 1; }}\n')
+                (package / f'closure/sample{index}.d').write_text(f'module probe{index};\nimport {leaf};\n')
+                fragment = package / closure.PROBE_DIRECTORY / leaf / 'case.json'
+                fragment.parent.mkdir(parents=True)
+                fragment.write_text(json.dumps({'source': f'closure/sample{index}.d', 'leaves': [], 'data': []}))
+                if index % 2:
+                    budgets[leaf] = {'incremental_linked_bytes': 400, 'template_instances': 9}
+            (package / 'leaf-budgets.json').write_text(json.dumps(budgets))
+            (root / closure.BASELINE).write_text(json.dumps({'schema': closure.BASELINE_SCHEMA,
+                                                             'source_commit': 'a' * 40, 'violations': []}))
+            record = closure.mangle_prefix('flint.java.internal.shared') + '11__moduleRefZ'
+            code = closure.mangle_prefix('flint.java.internal.shared') + '4workFZv'
+
+            def build(workspace, directory, package_name, source, flags, evidence):
+                import random
+                import time as clock
+                clock.sleep(random.random() / 50)
+                name = directory.name
+                if name.startswith('.jdk-control-'):
+                    return 1000 + len(flags), set(), ''
+                index = int(name.split('sample')[1][0])
+                own = closure.mangle_prefix(f'flint.java.sample{index}') + '3runFZi'
+                return 1100 + 37 * index + len(flags), {own, record} | ({code} if index == 4 else set()), ''
+
+            def templates(workspace, package_name, entries, budgets, evidence):
+                for leaf, row in budgets.items():
+                    yield leaf, 'case', {'limits': {key: row[key] for key in sorted(closure.LEAF_BUDGET_METRICS)},
+                                         'control': None, 'profiles': {}, 'template_compile': 'joint',
+                                         'template_instances': 7, 'template_detail': {'joint': 7}}
+            outputs = []
+            for jobs in ('1', '4'):
+                output = io.StringIO()
+                with (patch.object(closure, 'ROOT', root), patch.object(closure, 'copy_workspace', lambda dest: None),
+                      patch.object(closure, 'native_profiles', return_value={'O3': ['-O3'], 'Oz': ['-Oz', '-x']}),
+                      patch.object(closure, 'build_probe', build),
+                      patch.object(closure, 'measure_leaf_templates', templates),
+                      patch.dict('os.environ', {'FLINT_PROBE_JOBS': jobs}),
+                      patch.object(sys, 'argv', ['jdk_link_closure.py', '--package', 'java']),
+                      contextlib.redirect_stdout(output)):
+                    outputs.append((closure.main(), output.getvalue()))
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(outputs[0][0], 1)  # sample4 links shared code: a real violation in both
+            report = json.loads(outputs[0][1])
+            self.assertEqual(list(report['probes']), [f'flint.java.sample{index}' for index in range(6)])
+
+
 if __name__ == '__main__':
     unittest.main()
