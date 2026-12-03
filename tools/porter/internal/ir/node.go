@@ -12,14 +12,20 @@ package ir
 // Schema is the serialized form's schema id; Minor rises when an optional field is added (compiler-ir.md 1.5).
 const (
 	Schema = "flint.fir/1"
-	Minor  = 2 // 1: the stage-L declaration and printing fields (B8); 2: element IDs and world statuses (B1)
+	// Minor 1: the stage-L declaration and printing fields (B8); 2: element IDs and world statuses (B1); 3: an
+	// expression's Java parentheses (parens) and the transitional stage JL (B4)
+	Minor = 3
 )
 
 // Stages of the IR.
 const (
 	StageJ = "J" // Java-typed, as the load pass builds it
 	StageL = "L" // D-shaped, after the lowering passes
-	StageO = "O" // after the optimizer passes
+	// StageJL is the corpus between the first lowering pass and the last (B4): a body pass has rewritten some forms
+	// to stage L's and left others in stage J's, so the checker admits both and leaves I4's J-only forms and I7's
+	// refusal policy to stage L.
+	StageJL = "JL"
+	StageO  = "O" // after the optimizer passes
 )
 
 // Node is every FIR node: declarations, statements and expressions share one shape, and each kind uses the fields
@@ -41,6 +47,9 @@ type Node struct {
 	// Expressions.
 	T string `json:"t,omitempty"` // the static type (every expression)
 	C string `json:"c,omitempty"` // the constant value javac folded (also a field's ConstantValue)
+	// Parens counts the parentheses Java wrote around the expression (B4): no semantics, but the printer keeps one
+	// pair, as the body translator writes `(a + b)` where the source did.
+	Parens int `json:"parens,omitempty"`
 
 	// Names and symbols.
 	Sym    string `json:"sym,omitempty"`    // the declared or referenced symbol

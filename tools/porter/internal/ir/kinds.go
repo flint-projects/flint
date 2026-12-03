@@ -46,7 +46,7 @@ var kindRows = [][5]string{
 	{"Annotation", "decl", "JLO", "type", "values dName"},
 	{"HandBlock", "decl", "JLO", "text digest", "type names kind element"},
 	{"Alias", "decl", "LO", "name target", ""},
-	{"Refused", "other", "JLO", "form", "why rule element"},
+	{"Refused", "other", "JLO", "form", "why rule element sym"}, // sym: a pending member is still declared (B4)
 
 	// Statements, stage J (and kept by lowering unless J-only).
 	{"Block", "stmt", "JLO", "", "stmts"},
@@ -137,7 +137,7 @@ func init() {
 			Optional: strings.Fields(row[4])}
 		if ks.Category == Expr {
 			ks.Required = append([]string{"t"}, ks.Required...)
-			ks.Optional = append([]string{"c"}, ks.Optional...)
+			ks.Optional = append([]string{"c", "parens"}, ks.Optional...)
 		}
 		Kinds = append(Kinds, ks)
 	}
@@ -170,8 +170,14 @@ func (k *KindSpec) Allows(field string) bool {
 	return false
 }
 
-// InStage reports whether the kind may appear in the stage.
-func (k *KindSpec) InStage(stage string) bool { return strings.Contains(k.Stages, stage) }
+// InStage reports whether the kind may appear in the stage. The transitional stage JL admits every kind stage J or
+// stage L admits.
+func (k *KindSpec) InStage(stage string) bool {
+	if stage == StageJL {
+		return strings.ContainsAny(k.Stages, "JL")
+	}
+	return strings.Contains(k.Stages, stage)
+}
 
 // Node fields by JSON name, for the canonical writer, the checker and the generic walk.
 type nodeField struct {

@@ -17,6 +17,17 @@ type State struct {
 	API    string // the api/ directory the world pass reads (manifests, pins, mapping rows)
 
 	Elements *ElementReport // what the world pass found
+
+	// Decls are the declaration facts the body passes read (B4): B3's passes will give them; until then a golden
+	// case's decls.json or the porter's measurement bridge does. Without them every fact is refused.
+	Decls Decls
+}
+
+func (s *State) decls() Decls {
+	if s.Decls == nil {
+		return NoDecls{}
+	}
+	return s.Decls
 }
 
 // Pass is one named pass (compiler-ir.md 2.1): it declares the artifacts it needs and gives ("jtree", "fir", or
@@ -51,9 +62,11 @@ func NewRegistry(passes ...*Pass) (*Registry, error) {
 	return r, nil
 }
 
-// Default is the registry of the passes: load (B0) and world (B1).
+// Default is the registry of the passes: load (B0), world (B1), and the body lowering's convert, operators, calls,
+// control, pending and attrs (B4).
 func Default() *Registry {
-	r, err := NewRegistry(LoadPass, WorldPass)
+	r, err := NewRegistry(LoadPass, WorldPass, ConvertPass, OperatorsPass, CallsPass, ControlPass, PendingPass,
+		AttrsPass)
 	if err != nil {
 		panic(err)
 	}

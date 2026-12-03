@@ -1,0 +1,761 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b4-1/b4/Refused.java",
+ "module": "",
+ "package": "b4",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b4.Refused",
+   "binary": "b4/Refused",
+   "nesting": "top_level",
+   "line": 9,
+   "p": [253, 1416],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [260, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [260, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [260, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [260, -1],
+         "implicit": true,
+         "n": 260,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "x", "line": 10, "p": [280, 294], "flags": ["private"], "t": "int", "desc": "I"},
+    {
+     "k": "field",
+     "name": "names",
+     "line": 11,
+     "p": [299, 352],
+     "flags": ["private", "final"],
+     "t": "java.util.List<java.lang.String>",
+     "desc": "Ljava/util/List;",
+     "init": {
+      "k": "new",
+      "p": [334, 351],
+      "n": 338,
+      "class": "java.util.ArrayList<java.lang.String>",
+      "callee": {"owner": "java.util.ArrayList", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "java.util.ArrayList<java.lang.String>"
+     }
+    },
+    {
+     "k": "method",
+     "name": "call",
+     "line": 13,
+     "p": [358, 418],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/String;)I",
+     "sig": "(java.lang.String)int",
+     "params": [
+      {"k": "var", "p": [374, 382], "name": "s", "t": "java.lang.String"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [384, 418],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [394, 412],
+        "x": {
+         "k": "call",
+         "p": [401, 411],
+         "n": 403,
+         "recv": {
+          "k": "ident",
+          "p": [401, 402],
+          "name": "s",
+          "n": 401,
+          "sym": {"kind": "parameter", "name": "s", "t": "java.lang.String", "decl": 374},
+          "t": "java.lang.String"
+         },
+         "name": "length",
+         "callee": {"owner": "java.lang.String", "name": "length", "desc": "()I", "params": []},
+         "dispatch": "virtual",
+         "itype": "()int",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "thrown",
+     "line": 17,
+     "p": [424, 556],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [436, 441], "name": "v", "t": "int"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [443, 556],
+      "stmts": [
+       {
+        "k": "if",
+        "p": [453, 535],
+        "c": {
+         "k": "parens",
+         "p": [456, 463],
+         "x": {
+          "k": "binary",
+          "p": [457, 462],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [457, 458],
+           "name": "v",
+           "n": 457,
+           "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 436},
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [461, 462], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [464, 535],
+         "stmts": [
+          {
+           "k": "throw",
+           "p": [478, 525],
+           "x": {
+            "k": "new",
+            "p": [484, 524],
+            "n": 488,
+            "class": "java.lang.IllegalArgumentException",
+            "callee": {"owner": "java.lang.IllegalArgumentException", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+            "dispatch": "special",
+            "args": [
+             {"k": "literal", "p": [513, 523], "lit": "string", "t": "java.lang.String", "const": "negative"}
+            ],
+            "t": "java.lang.IllegalArgumentException"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "expr",
+        "p": [544, 550],
+        "x": {
+         "k": "assign",
+         "p": [544, 549],
+         "lhs": {
+          "k": "ident",
+          "p": [544, 545],
+          "name": "x",
+          "n": 544,
+          "sym": {"kind": "field", "owner": "b4.Refused", "name": "x", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [548, 549],
+          "name": "v",
+          "n": 548,
+          "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 436},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "array",
+     "line": 24,
+     "p": [562, 616],
+     "desc": "([II)I",
+     "sig": "(int[],int)int",
+     "params": [
+      {"k": "var", "p": [572, 579], "name": "a", "t": "int[]"},
+      {"k": "var", "p": [581, 586], "name": "i", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [588, 616],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [598, 610],
+        "x": {
+         "k": "index",
+         "p": [605, 609],
+         "a": {
+          "k": "ident",
+          "p": [605, 606],
+          "name": "a",
+          "n": 605,
+          "sym": {"kind": "parameter", "name": "a", "t": "int[]", "decl": 572},
+          "t": "int[]"
+         },
+         "i": {
+          "k": "ident",
+          "p": [607, 608],
+          "name": "i",
+          "n": 607,
+          "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 581},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "switched",
+     "line": 28,
+     "p": [622, 774],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [635, 640], "name": "v", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [642, 774],
+      "stmts": [
+       {
+        "k": "switch",
+        "p": [652, 768],
+        "x": {
+         "k": "parens",
+         "p": [659, 662],
+         "x": {
+          "k": "ident",
+          "p": [660, 661],
+          "name": "v",
+          "n": 660,
+          "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 635},
+          "t": "int"
+         },
+         "t": "int"
+        },
+        "cases": [
+         {
+          "k": "case",
+          "p": [677, 711],
+          "labels": [
+           {"k": "literal", "p": [682, 683], "lit": "int", "t": "int", "const": "1"}
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "return",
+            "p": [701, 711],
+            "x": {"k": "literal", "p": [708, 710], "lit": "int", "t": "int", "const": "10"}
+           }
+          ]
+         },
+         {
+          "k": "case",
+          "p": [724, 758],
+          "labels": [
+           {"k": "default", "p": [724, 731]}
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "return",
+            "p": [749, 758],
+            "x": {"k": "literal", "p": [756, 757], "lit": "int", "t": "int", "const": "0"}
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "locked",
+     "line": 37,
+     "p": [780, 827],
+     "flags": ["synchronized"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [807, 827],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [817, 821],
+        "x": {
+         "k": "unary",
+         "p": [817, 820],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [817, 818],
+          "name": "x",
+          "n": 817,
+          "sym": {"kind": "field", "owner": "b4.Refused", "name": "x", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "generic",
+     "line": 41,
+     "p": [833, 907],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [847, 907],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [857, 883],
+        "name": "copy",
+        "t": "java.util.List<java.lang.String>",
+        "init": {
+         "k": "ident",
+         "p": [877, 882],
+         "name": "names",
+         "n": 877,
+         "sym": {"kind": "field", "owner": "b4.Refused", "name": "names", "t": "java.util.List<java.lang.String>", "desc": "Ljava/util/List;", "final": true},
+         "via": "this",
+         "t": "java.util.List<java.lang.String>"
+        }
+       },
+       {
+        "k": "return",
+        "p": [892, 901],
+        "x": {
+         "k": "ident",
+         "p": [899, 900],
+         "name": "x",
+         "n": 899,
+         "sym": {"kind": "field", "owner": "b4.Refused", "name": "x", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "nested",
+     "line": 46,
+     "p": [913, 1004],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [924, 929], "name": "a", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [931, 1004],
+      "stmts": [
+       {"k": "local", "p": [941, 947], "name": "b", "t": "int"},
+       {
+        "k": "local",
+        "p": [956, 976],
+        "name": "c",
+        "t": "int",
+        "init": {
+         "k": "binary",
+         "p": [964, 975],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "parens",
+          "p": [964, 971],
+          "x": {
+           "k": "assign",
+           "p": [965, 970],
+           "lhs": {
+            "k": "ident",
+            "p": [965, 966],
+            "name": "b",
+            "n": 965,
+            "sym": {"kind": "local_variable", "name": "b", "t": "int", "decl": 941},
+            "t": "int"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [969, 970],
+            "name": "a",
+            "n": 969,
+            "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 924},
+            "t": "int"
+           },
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "r": {"k": "literal", "p": [974, 975], "lit": "int", "t": "int", "const": "1"},
+         "t": "int"
+        }
+       },
+       {
+        "k": "return",
+        "p": [985, 998],
+        "x": {
+         "k": "binary",
+         "p": [992, 997],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [992, 993],
+          "name": "b",
+          "n": 992,
+          "sym": {"kind": "local_variable", "name": "b", "t": "int", "decl": 941},
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [996, 997],
+          "name": "c",
+          "n": 996,
+          "sym": {"kind": "local_variable", "name": "c", "t": "int", "decl": 956},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "unboxCall",
+     "line": 52,
+     "p": [1010, 1098],
+     "desc": "(Ljava/util/List;)I",
+     "sig": "(java.util.List<java.lang.Integer>)int",
+     "params": [
+      {"k": "var", "p": [1024, 1042], "name": "list", "t": "java.util.List<java.lang.Integer>"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1044, 1098],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1054, 1074],
+        "name": "v",
+        "t": "int",
+        "init": {
+         "k": "call",
+         "p": [1062, 1073],
+         "n": 1067,
+         "recv": {
+          "k": "ident",
+          "p": [1062, 1066],
+          "name": "list",
+          "n": 1062,
+          "sym": {"kind": "parameter", "name": "list", "t": "java.util.List<java.lang.Integer>", "decl": 1024},
+          "t": "java.util.List<java.lang.Integer>"
+         },
+         "name": "get",
+         "callee": {"owner": "java.util.List", "name": "get", "desc": "(I)Ljava/lang/Object;", "params": ["int"], "interface": true},
+         "dispatch": "interface",
+         "itype": "(int)java.lang.Integer",
+         "args": [
+          {"k": "literal", "p": [1071, 1072], "lit": "int", "t": "int", "const": "0"}
+         ],
+         "t": "java.lang.Integer",
+         "conv": ["unbox:int"]
+        }
+       },
+       {
+        "k": "return",
+        "p": [1083, 1092],
+        "x": {
+         "k": "ident",
+         "p": [1090, 1091],
+         "name": "v",
+         "n": 1090,
+         "sym": {"kind": "local_variable", "name": "v", "t": "int", "decl": 1054},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "nullString",
+     "line": 57,
+     "p": [1104, 1152],
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [1124, 1152],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1134, 1146],
+        "x": {"k": "literal", "p": [1141, 1145], "lit": "null", "t": "null"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "labeled",
+     "line": 61,
+     "p": [1158, 1290],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [1170, 1175], "name": "n", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1177, 1290],
+      "stmts": [
+       {
+        "k": "labeled",
+        "p": [1187, 1266],
+        "label": "outer",
+        "body": {
+         "k": "for",
+         "p": [1202, 1266],
+         "inits": [
+          {
+           "k": "local",
+           "p": [1207, 1216],
+           "name": "i",
+           "t": "int",
+           "init": {"k": "literal", "p": [1215, 1216], "lit": "int", "t": "int", "const": "0"}
+          }
+         ],
+         "c": {
+          "k": "binary",
+          "p": [1218, 1223],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [1218, 1219],
+           "name": "i",
+           "n": 1218,
+           "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 1207},
+           "t": "int"
+          },
+          "r": {
+           "k": "ident",
+           "p": [1222, 1223],
+           "name": "n",
+           "n": 1222,
+           "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 1170},
+           "t": "int"
+          },
+          "t": "boolean"
+         },
+         "update": [
+          {
+           "k": "expr",
+           "p": [1225, 1228],
+           "x": {
+            "k": "unary",
+            "p": [1225, 1228],
+            "op": "post++",
+            "x": {
+             "k": "ident",
+             "p": [1225, 1226],
+             "name": "i",
+             "n": 1225,
+             "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 1207},
+             "t": "int"
+            },
+            "t": "int"
+           }
+          }
+         ],
+         "body": {
+          "k": "block",
+          "p": [1230, 1266],
+          "stmts": [
+           {"k": "break", "p": [1244, 1256], "label": "outer"}
+          ]
+         }
+        }
+       },
+       {
+        "k": "return",
+        "p": [1275, 1284],
+        "x": {
+         "k": "ident",
+         "p": [1282, 1283],
+         "name": "n",
+         "n": 1282,
+         "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 1170},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "virtual",
+     "line": 69,
+     "p": [1296, 1351],
+     "flags": ["public"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [1315, 1320], "name": "a", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1322, 1351],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1332, 1345],
+        "x": {
+         "k": "binary",
+         "p": [1339, 1344],
+         "op": "/",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [1339, 1340],
+          "name": "a",
+          "n": 1339,
+          "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 1315},
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [1343, 1344],
+          "name": "x",
+          "n": 1343,
+          "sym": {"kind": "field", "owner": "b4.Refused", "name": "x", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "text",
+     "line": 73,
+     "p": [1357, 1414],
+     "flags": ["final"],
+     "desc": "(Ljava/lang/String;)Ljava/lang/String;",
+     "sig": "(java.lang.String)java.lang.String",
+     "params": [
+      {"k": "var", "p": [1375, 1383], "name": "s", "t": "java.lang.String"}
+     ],
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [1385, 1414],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1395, 1408],
+        "x": {
+         "k": "binary",
+         "p": [1402, 1407],
+         "op": "+",
+         "opClass": "string",
+         "opType": "java.lang.String",
+         "l": {
+          "k": "ident",
+          "p": [1402, 1403],
+          "name": "s",
+          "n": 1402,
+          "sym": {"kind": "parameter", "name": "s", "t": "java.lang.String", "decl": 1375},
+          "t": "java.lang.String"
+         },
+         "r": {
+          "k": "ident",
+          "p": [1406, 1407],
+          "name": "x",
+          "n": 1406,
+          "sym": {"kind": "field", "owner": "b4.Refused", "name": "x", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int",
+          "conv": ["string"]
+         },
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+type b4.Ops
+  import Any=flint.engine.aot.any.Any
+  import Nullable=std.typecons.Nullable
+  import d2i=flint.java.internal.primitives.d2i
+  import d2l=flint.java.internal.primitives.d2l
+  import idiv=flint.java.internal.division.idiv
+  import irem=flint.java.internal.division.irem
+  import ldiv=flint.java.internal.division.ldiv
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  b4.Ops#<init>(int,String) pure nothrow @nogc
+    // port:translated b4.Ops#<init>(int,String): B3 B9
+    count_ = count;
+    this.name = name;
+  b4.Ops#literals() pure nothrow @nogc
+    // port:translated b4.Ops#literals(): B1 B2 B3 B4 B6 B8 B14
+    int a = 15;
+    int b = -1;
+    int c = -1;
+    int d = int.min;
+    long e = 12_345_678_901L;
+    wchar f = wchar(0x00E9);
+    double g = -1.5;
+    float h = 0.1f;
+    bool i = true;
+    return (((((((a + b) + c) + d) + (cast(int) e)) + f) + d2i(g)) + d2i(h)) + (i ? 1 : 0);
+  b4.Ops#arithmetic(int,int,long) pure
+    // port:translated b4.Ops#arithmetic(int,int,long): B1 B2 B3 B4 B8 B9 B14 B20
+    int q = x / 3;
+    int r = irem(x, y);
+    long s = ldiv(z, y);
+    int t = x;
+    int u = -(x * y);
+    q = idiv(q, y);
+    byte b = cast(byte) 5;
+    b += 300;
+    q = d2i(q + 2.5);
+    return ((((q + r) * s) + t) - u) + b;
+  b4.Ops#shifts(int,long,int,byte) pure nothrow @nogc
+    // port:translated b4.Ops#shifts(int,long,int,byte): B1 B2 B3 B8 B9 B13 B14 B17
+    int a = x << (n & 31);
+    long c = y >> 6;
+    int d = (cast(int) b) >>> 2;
+    x <<= (n & 31);
+    return (a ^ (d & (~x))) | (cast(int) c);
+  b4.Ops#logic(int,boolean,boolean) pure nothrow @nogc (row: R26)
+    // port:translated b4.Ops#logic(int,boolean,boolean): B1 B2 B3 B5 B8 B17 B32
+    bool a = cast(bool) (p & q);
+    bool b = name is null;
+    bool c = any.isNull();
+    bool d = cells !is null;
+    return (a || (b && c)) || (d && (x >= LIMIT));
+  pending b4.Ops#concat(String,String): string conversion [B4: of I (String.valueOf's rules, a B4 follow-up)]
+  b4.Ops#cond(boolean,int,long,short) pure nothrow @nogc
+    // port:translated b4.Ops#cond(boolean,int,long,short): B1 B2 B3 B4 B6 B8
+    long a = p ? cast(long) x : y;
+    short b = p ? s : cast(short) 1;
+    return a + b;
+  b4.Ops#casts(double,long) pure nothrow @nogc
+    // port:translated b4.Ops#casts(double,long): B1 B3 B4 B8 B14
+    int a = d2i(v);
+    byte b = cast(byte) d2i(v);
+    long c = d2l(v);
+    int d = cast(int) l;
+    wchar e = cast(wchar) a;
+    float f = cast(float) v;
+    return ((((a + b) + c) + d) + e) + f;
+  b4.Ops#boxing(int) pure
+    // port:translated b4.Ops#boxing(int): B1 B3 B4 B6 B8 B35
+    Nullable!int b = Nullable!int(x);
+    int y = boxed.isNull() ? throwNullPointerException() : boxed.get();
+    return (b.isNull() ? throwNullPointerException() : b.get()) + y;
+  b4.Ops#loops(int) pure nothrow @nogc
+    // port:translated b4.Ops#loops(int): B1 B2 B3 B4 B5 B7 B8 B9 B10
+    int sum = 0;
+    for (int i = 0; i < n; i++)
+    {
+        if ((i % 2) == 0)
+        {
+            continue;
+        }
+        else if (i > 100)
+        {
+            break;
+        }
+        sum += i;
+    }
+    while (sum > 1000)
+    {
+        sum -= 7;
+    }
+    do
+    {
+        sum++;
+    }
+    while (sum < 0);
+    return sum;
+  b4.Ops#names(int) pure nothrow @nogc
+    // port:translated b4.Ops#names(int): B2 B3 B4 B8 B9
+    int count_ = count;
+    total = count_ + this.count_;
+    cells = null;
+    any = Any.init;
+  b4.Ops#length() pure nothrow @nogc (row: R26)
+    // port:translated b4.Ops#length(): B1 B3
+    return cast(int) cells.length;
+type b4.Refused
+  import idiv=flint.java.internal.division.idiv
+  pending b4.Refused#names: new [B5: Ljava/util/ArrayList<Ljava/lang/String;>;] B12
+  pending b4.Refused#call(String): call [B5: M:java.lang.String.length()I] B12
+  pending b4.Refused#thrown(int): throw [B5] B11
+  pending b4.Refused#array(int[],int): array access [B6] B31
+  pending b4.Refused#switched(int): switch [B6: int] B15
+  pending b4.Refused#locked(): synchronized method [B6] B27
+  pending b4.Refused#generic(): generic type [B7: List<String>]
+  pending b4.Refused#nested(int): assignment inside an expression [B5] B9
+  pending b4.Refused#unboxCall(List): unboxing [B5: of a Call, which order must evaluate once] B35
+  pending b4.Refused#nullString(): null String [B4: R26: a null String in an assignment or return]
+  pending b4.Refused#labeled(int): labeled statement [B6: outer] B10
+  b4.Refused#virtual(int)
+    // port:translated b4.Refused#virtual(int): B1 B3 B4 B20
+    return idiv(a, x);
+  pending b4.Refused#text(String): string conversion [B4: of I (String.valueOf's rules, a B4 follow-up)]

@@ -17,3 +17,7 @@ func SpellString(units []uint16) string { return stringD(utf8Of(units)) }
 
 // SpellChar spells a Java char value as a D wchar expression.
 func SpellChar(u uint16) string { return charD(u) }
+
+// DName is R19's D name of a Java local or parameter name (`$` becomes `_`, a D keyword takes a trailing
+// underscore), for the FIR body passes.
+func DName(name string) string { return dName(name) }

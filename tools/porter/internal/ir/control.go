@@ -1,0 +1,358 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package ir
+
+import (
+	"sort"
+
+	"flint/tools/porter/internal/body"
+)
+
+// ControlName is the control pass's name.
+const ControlName = "control"
+
+// ControlPass is L13 (compiler-ir.md 2.1). B4 builds the part its expressions need to stand in: return (B1),
+// if/else (B7), local variables (B8: D names, with a trailing underscore where D forbids the shadowing Java allows,
+// and D types from the declaration facts), while, do, for, break and continue (B10). javac's implicit super() of a
+// constructor is D's implicit one. The other statements are B5's (throw, this(...) and super(...)) and B6's
+// (switch, try, synchronized, labels, for-each, assert, local classes): until then they are refused with the rule
+// that will take them.
+var ControlPass = &Pass{Name: ControlName, Version: 1, Stage: StageJL, Needs: []string{"fir", "calls"},
+	Gives: []string{"control"}, After: []string{CallsName}, Run: func(s *State) error {
+		decls := s.decls()
+		eachCode(s.Corpus, func(cd code) { controlCode(cd, decls) })
+		return nil
+	}}
+
+func controlCode(cd code, decls Decls) {
+	sc := &scopes{decls: decls, cd: cd}
+	sc.walk(func(n *Node, _ *scopes) *Node { return n })
+	c := &control{cd: cd, decls: decls, names: sc.names}
+	switch m := cd.member; m.K {
+	case "Method":
+		if m.Body == nil {
+			return
+		}
+		names := decls.ParamNames(cd.owner, m)
+		for i, p := range m.Params {
+			if i < len(names) && names[i] != "" {
+				p.DName = names[i]
+			}
+		}
+		if contains(m.Mods, "synchronized") {
+			m.Body.Stmts = append([]*Node{refused(m.Body, Defer("B6", "B27", "synchronized method", ""),
+				ControlName)}, m.Body.Stmts...)
+		}
+		c.list(m.Body)
+	case "Init":
+		if m.Body != nil {
+			c.list(m.Body)
+		}
+	}
+}
+
+type control struct {
+	cd    code
+	decls Decls
+	names map[string]string // each local's D name
+}
+
+func (c *control) refuse(n *Node, r *Refusal) *Node { return refused(n, r, ControlName) }
+
+// list lowers a block's statements in place; a statement that lowers to nothing goes.
+func (c *control) list(b *Node) {
+	var out []*Node
+	for _, s := range b.Stmts {
+		if l := c.stmt(s); l != nil {
+			out = append(out, l)
+		}
+	}
+	b.Stmts = out
+}
+
+// condition is a statement's condition: javac's own parentheses around it are the statement's syntax.
+func condition(n *Node) {
+	if n != nil && n.Parens > 0 {
+		n.Parens--
+	}
+}
+
+func (c *control) stmt(n *Node) *Node {
+	switch n.K {
+	case "Refused", "Empty":
+		return n
+	case "Block":
+		c.list(n)
+	case "Var":
+		return c.local(n)
+	case "ExprStmt":
+		switch n.X.K {
+		case "Assign", "CompoundAssign", "IncDec", "Refused", "Call", "New": // a call left is one an operand refused
+		default:
+			return c.refuse(n, Refuse("expression statement", "%s", n.X.K))
+		}
+	case "If":
+		tag(n, "B7")
+		condition(n.Cond)
+		n.Then = c.stmt(n.Then)
+		if n.Else != nil {
+			n.Else = c.stmt(n.Else)
+		}
+	case "While":
+		tag(n, "B10")
+		condition(n.Cond)
+		n.Body = c.stmt(n.Body)
+	case "DoWhile":
+		tag(n, "B10")
+		condition(n.Cond)
+		if n.Body.K != "Block" {
+			return c.refuse(n, Refuse("do", "a do body that is not a block"))
+		}
+		n.Body = c.stmt(n.Body)
+	case "For":
+		tag(n, "B10")
+		if len(n.Inits) > 1 {
+			return c.refuse(n, Refuse("for with several initializers", ""))
+		}
+		for i, s := range n.Inits {
+			n.Inits[i] = c.stmt(s)
+		}
+		for i, s := range n.Update {
+			n.Update[i] = c.stmt(s)
+		}
+		n.Body = c.stmt(n.Body)
+	case "Break", "Continue":
+		if n.Label != "" {
+			return c.refuse(n, Defer("B6", "B10", "labeled "+lower(n.K), "%s", n.Label))
+		}
+		tag(n, "B10")
+	case "Return":
+		tag(n, "B1")
+	case "CtorCall":
+		if n.Implicit && n.Kind == "super" && len(n.Args) == 0 {
+			if c.decls.Throwable(c.cd.owner) {
+				return c.refuse(n, Defer("B5", "B23", "Throwable constructor without this(...) or super(...)",
+					"R8's file and line"))
+			}
+			return nil // D calls the base's default constructor, as javac's implicit super() does
+		}
+		return c.refuse(n, Defer("B5", "B23", n.Kind+"(...)", "%s", n.Sym))
+	case "Throw":
+		return c.refuse(n, Defer("B5", "B11", "throw", ""))
+	case "Try":
+		return c.refuse(n, Defer("B6", "B28", "try", ""))
+	case "Switch":
+		return c.refuse(n, Defer("B6", "B15", "switch", "%s", n.Kind))
+	case "Synchronized":
+		return c.refuse(n, Defer("B6", "B27", "synchronized", ""))
+	case "Labeled":
+		return c.refuse(n, Defer("B6", "B10", "labeled statement", "%s", n.Label))
+	case "ForEach":
+		return c.refuse(n, Defer("B6", "B10", "for-each", ""))
+	case "Assert":
+		return c.refuse(n, Defer("B6", "B16", "assert", ""))
+	case "LocalClass":
+		return c.refuse(n, Defer("B6", "R13", "local class", ""))
+	case "Yield":
+		return c.refuse(n, Defer("B6", "B15", "yield", ""))
+	default:
+		return c.refuse(n, Refuse("statement "+n.K, ""))
+	}
+	return n
+}
+
+func lower(s string) string {
+	if s == "Break" {
+		return "break"
+	}
+	return "continue"
+}
+
+// local is B8: one D declaration per Java declarator, named as the scopes named it, typed from the facts.
+func (c *control) local(n *Node) *Node {
+	tag(n, "B8")
+	d, imports, r := c.decls.TypeD(c.cd.owner, n.Type)
+	if r != nil {
+		return c.refuse(n, r)
+	}
+	for _, imp := range imports {
+		addImportEntry(c.cd.owner, imp)
+	}
+	n.DType = d
+	n.DName = c.names[n.Local]
+	return n
+}
+
+// ---- scopes: the D names of locals, as the translator gives them ----
+
+// scopes walks a member's statements in the translator's order with its scopes, so a local's D name and the D
+// names visible at each expression are the translator's: D forbids a local to shadow another in an enclosing
+// scope, so a clash (with a parameter R11 or R19 renamed) takes a trailing underscore.
+type scopes struct {
+	decls   Decls
+	cd      code
+	stack   []map[string]string // per scope: local symbol -> D name
+	names   map[string]string   // every local's D name
+	targets map[*Node]bool      // assignment targets: written, not read (no B3)
+	f       func(*Node, *scopes) *Node
+}
+
+// visible reports whether a local or parameter in scope has the D name d.
+func (s *scopes) visible(d string) bool {
+	for _, sc := range s.stack {
+		for _, name := range sc {
+			if name == d {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (s *scopes) push() { s.stack = append(s.stack, map[string]string{}) }
+func (s *scopes) pop()  { s.stack = s.stack[:len(s.stack)-1] }
+
+func (s *scopes) declare(v *Node) {
+	d := body.DName(v.Name)
+	for s.visible(d) {
+		d += "_"
+	}
+	s.stack[len(s.stack)-1][v.Local] = d
+	s.names[v.Local] = d
+}
+
+// walk runs f over every expression of the member, children first, in the translator's statement order.
+func (s *scopes) walk(f func(*Node, *scopes) *Node) {
+	s.f, s.names, s.targets = f, map[string]string{}, map[*Node]bool{}
+	m := s.cd.member
+	s.push()
+	switch m.K {
+	case "Method":
+		names := s.decls.ParamNames(s.cd.owner, m)
+		for i, p := range m.Params {
+			d := body.DName(p.Name)
+			if i < len(names) && names[i] != "" {
+				d = names[i]
+			}
+			s.stack[0][p.Local] = d
+			s.names[p.Local] = d
+		}
+		if m.Body != nil {
+			s.block(m.Body)
+		}
+	case "Init":
+		if m.Body != nil {
+			s.block(m.Body)
+		}
+	default:
+		for _, root := range codeRoots(m) {
+			*root = s.expr(*root)
+		}
+	}
+	s.pop()
+}
+
+func (s *scopes) block(b *Node) {
+	s.push()
+	for i, st := range b.Stmts {
+		b.Stmts[i] = s.stmt(st)
+	}
+	s.pop()
+}
+
+// nested is an if's, loop's or else's body: a block, or a statement in a scope of its own.
+func (s *scopes) nested(n *Node) *Node {
+	if n == nil {
+		return nil
+	}
+	if n.K == "Block" {
+		s.block(n)
+		return n
+	}
+	s.push()
+	n = s.stmt(n)
+	s.pop()
+	return n
+}
+
+func (s *scopes) expr(n *Node) *Node {
+	if n == nil {
+		return nil
+	}
+	Walk(n, "", func(_ string, c *Node) bool {
+		switch c.K {
+		case "Assign", "CompoundAssign":
+			s.targets[c.Lhs] = true
+		case "IncDec":
+			s.targets[c.X] = true
+		}
+		return c.K != "Refused"
+	})
+	return rewrite(n, func(c *Node) *Node {
+		spec := Spec(c.K)
+		if spec == nil || spec.Category != Expr {
+			return c
+		}
+		if refusedChild(c) {
+			return c
+		}
+		out := s.f(c, s)
+		if out != c && out.By == "" {
+			out.By = CallsName
+		}
+		return out
+	})
+}
+
+func (s *scopes) stmt(n *Node) *Node {
+	switch n.K {
+	case "Block":
+		s.block(n)
+	case "Var":
+		n.Init = s.expr(n.Init)
+		s.declare(n)
+	case "ExprStmt", "Return", "Throw":
+		n.X = s.expr(n.X)
+	case "If":
+		n.Cond = s.expr(n.Cond)
+		n.Then = s.nested(n.Then)
+		if n.Else != nil {
+			if n.Else.K == "If" {
+				n.Else = s.stmt(n.Else)
+			} else {
+				n.Else = s.nested(n.Else)
+			}
+		}
+	case "While":
+		n.Cond = s.expr(n.Cond)
+		n.Body = s.nested(n.Body)
+	case "DoWhile":
+		n.Body = s.nested(n.Body)
+		n.Cond = s.expr(n.Cond)
+	case "For":
+		s.push()
+		for i, st := range n.Inits {
+			n.Inits[i] = s.stmt(st)
+		}
+		n.Cond = s.expr(n.Cond)
+		for i, st := range n.Update {
+			n.Update[i] = s.stmt(st)
+		}
+		n.Body = s.nested(n.Body)
+		s.pop()
+	case "Refused":
+	default:
+		// the forms control refuses: their expressions lower in place, so the first refusal is in source order
+		for _, ch := range n.Children() {
+			if spec := Spec(ch.Node.K); spec != nil && spec.Category == Expr {
+				n.setChild(ch, s.expr(ch.Node))
+			} else if spec != nil && spec.Category == Stmt {
+				n.setChild(ch, s.nested(ch.Node))
+			}
+		}
+	}
+	return n
+}
+
+func sortStrings(s []string) { sort.Strings(s) }

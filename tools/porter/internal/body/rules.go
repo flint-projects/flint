@@ -41,4 +41,7 @@ const (
 	B21 = "B21"
 	B33 = "B33"
 	B34 = "B34"
+	// B35: only the FIR body passes apply it (ADR-037 Phase B, B4: tools/porter/internal/ir/convert.go); this
+	// translator refuses the forms.
+	B35 = "B35"
 )

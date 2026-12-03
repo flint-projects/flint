@@ -808,6 +808,24 @@ func memberOf(n *ir.Node) string {
 }
 
 func (p *Printer) expr(n *ir.Node, scope *locals) dexpr {
+	e := p.bareExpr(n, scope)
+	if n.Parens > 0 {
+		// the parentheses Java wrote (B4): one pair, as the body translator keeps them
+		e = dexpr{parenOf(e), true}
+	}
+	return e
+}
+
+// branch is a conditional's operand: a conversion the lowering made explicit is cast unparenthesized, as the
+// body translator writes B6's branch casts.
+func (p *Printer) branch(n *ir.Node, scope *locals) string {
+	if n.K == "Conv" && n.DType != "" && n.Parens == 0 {
+		return "cast(" + n.DType + ") " + parenOf(p.expr(n.X, scope))
+	}
+	return parenOf(p.expr(n, scope))
+}
+
+func (p *Printer) bareExpr(n *ir.Node, scope *locals) dexpr {
 	x := func(c *ir.Node) dexpr { return p.expr(c, scope) }
 	switch n.K {
 	case "Lit":
@@ -890,9 +908,9 @@ func (p *Printer) expr(n *ir.Node, scope *locals) dexpr {
 	case "Assign":
 		return dexpr{x(n.Lhs).text + " = " + x(n.Rhs).text, false}
 	case "CompoundAssign":
-		return dexpr{x(n.Lhs).text + " " + n.Op + "= " + x(n.Rhs).text, false}
+		return dexpr{x(n.Lhs).text + " " + n.Op + "= " + parenOf(x(n.Rhs)), false}
 	case "Cond":
-		return dexpr{parenOf(x(n.Cond)) + " ? " + parenOf(x(n.Then)) + " : " + parenOf(x(n.Else)), false}
+		return dexpr{parenOf(x(n.Cond)) + " ? " + p.branch(n.Then, scope) + " : " + p.branch(n.Else, scope), false}
 	case "InstanceOf":
 		if n.Var != nil {
 			printFail(n, "a pattern instanceof (lowering declares its binding first)")
@@ -903,6 +921,9 @@ func (p *Printer) expr(n *ir.Node, scope *locals) dexpr {
 	case "Conv":
 		switch n.Kind {
 		case "widen", "unchecked":
+			if n.DType != "" {
+				return dexpr{"cast(" + n.DType + ") " + parenOf(x(n.X)), false} // made explicit (B6's branches)
+			}
 			return x(n.X) // D widens implicitly; an unchecked conversion has no run-time form
 		case "narrow":
 			return dexpr{"cast(" + dTypeOf(n) + ") " + parenOf(x(n.X)), false}
@@ -1005,12 +1026,15 @@ func literal(n *ir.Node) dexpr {
 		if err != nil {
 			printFail(n, "floating constant %q", c)
 		}
+		// a negative value is an operand in parentheses, as the translator writes `-` before a literal
 		if n.T == "F" {
-			return dexpr{body.SpellFloat(float64(math.Float32frombits(uint32(int32(bits)))), true), true}
+			v := math.Float32frombits(uint32(int32(bits)))
+			return dexpr{body.SpellFloat(float64(v), true), !math.Signbit(float64(v))}
 		}
-		return dexpr{body.SpellFloat(math.Float64frombits(uint64(bits)), false), true}
+		v := math.Float64frombits(uint64(bits))
+		return dexpr{body.SpellFloat(v, false), !math.Signbit(v)}
 	case "Ljava/lang/String;":
-		units, ok := ir.StringUnits(c)
+		units, ok := ir.StringUnits(c) // the oracle's text: UTF-16 units in hex, joined by spaces
 		if !ok {
 			printFail(n, "string constant %q", c)
 		}
