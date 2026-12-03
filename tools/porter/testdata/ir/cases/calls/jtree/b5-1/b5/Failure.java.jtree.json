@@ -1,0 +1,99 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b5-1/b5/Failure.java",
+ "module": "",
+ "package": "b5",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b5.Failure",
+   "binary": "b5/Failure",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [190, 360],
+   "flags": ["public"],
+   "super": "java.lang.RuntimeException",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [242, 304],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/String;)V",
+     "sig": "(java.lang.String)void",
+     "params": [
+      {"k": "var", "p": [257, 271], "name": "message", "t": "java.lang.String"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [273, 304],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [283, 298],
+        "x": {
+         "k": "call",
+         "p": [283, 297],
+         "n": 283,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.RuntimeException", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+         "dispatch": "special",
+         "itype": "(java.lang.String)void",
+         "args": [
+          {
+           "k": "ident",
+           "p": [289, 296],
+           "name": "message",
+           "n": 289,
+           "sym": {"kind": "parameter", "name": "message", "t": "java.lang.String", "decl": 257},
+           "t": "java.lang.String"
+          }
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 11,
+     "p": [310, 358],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [327, 358],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [337, 352],
+        "x": {
+         "k": "call",
+         "p": [337, 351],
+         "n": 337,
+         "ctorCall": "this",
+         "name": "this",
+         "callee": {"owner": "b5.Failure", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+         "dispatch": "special",
+         "itype": "(java.lang.String)void",
+         "args": [
+          {"k": "literal", "p": [342, 350], "lit": "string", "t": "java.lang.String", "const": "failed"}
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

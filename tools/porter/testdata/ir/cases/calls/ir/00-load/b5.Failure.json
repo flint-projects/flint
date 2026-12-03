@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"k":"Block","p":[273,304],"stmts":[{"args":[{"k":"Local","local":"L1","p":[289,296],"t":"Ljava/lang/String;"}],"k":"CtorCall","kind":"super","p":[283,298],"sym":"M:java.lang.RuntimeException.<init>(Ljava/lang/String;)V"}]},"k":"Method","line":7,"mods":["public"],"name":"<init>","p":[242,304],"params":[{"k":"Param","local":"L1","name":"message","p":[257,271],"type":"Ljava/lang/String;"}],"role":"ctor","sym":"M:b5.Failure.<init>(Ljava/lang/String;)V"},
+{"body":{"k":"Block","p":[327,358],"stmts":[{"args":[{"c":"s:66 61 69 6c 65 64","k":"Lit","p":[342,350],"t":"Ljava/lang/String;"}],"k":"CtorCall","kind":"this","p":[337,352],"sym":"M:b5.Failure.<init>(Ljava/lang/String;)V"}]},"k":"Method","line":11,"mods":["public"],"name":"<init>","p":[310,358],"role":"ctor","sym":"M:b5.Failure.<init>()V"}
+],"mods":["public"],"name":"b5.Failure","nesting":"top","p":[190,360],"super":"Ljava/lang/RuntimeException;","sym":"T:b5.Failure"}
+],"package":"b5","schema":"flint.fir/1","source":"b5-1/b5/Failure.java","unit":"b5.Failure"}

@@ -47,6 +47,37 @@ type Decls interface {
 	Virtual(owner, method *Node) bool
 	// Throwable reports whether the type is a Throwable, whose constructors need R8's file and line (B23).
 	Throwable(owner *Node) bool
+	// Callee is the D target of the method or constructor javac resolved a call to (sym): a method of the class, a
+	// mapped member of another type through its row, or an engine binding (B5: B11, B12, B23, B30, R28). recv is the
+	// receiver's static type (a signature) for a call through a reference, "this" for a call named without a type
+	// or through this (a supertype's is B30's), and "" for a static named with its type or a constructor.
+	Callee(owner *Node, sym, recv string) (*CalleeFact, *Refusal)
+	// Delegation is a constructor's this(...) (self) or super(...) of sym with n arguments (B23), with R8's file
+	// and line placed for a Throwable (CalleeFact.Complete).
+	Delegation(owner *Node, sym string, self bool, n int) (*CalleeFact, *Refusal)
+	// Inherited is a field of a supertype the body names without its type (B30): read-only, by its D name.
+	Inherited(owner *Node, sym string) (*FieldFact, *Refusal)
+}
+
+// CalleeFact is what the calls pass needs of a method or constructor a call resolves to: its D spelling, its D
+// parameter types (the invocation context, JLS 5.3) and what a caller owes it.
+type CalleeFact struct {
+	D string `json:"d,omitempty"` // the D callee as a call writes it ("foo", "Math.max", "max"); a constructor's D type
+	// Params are the D side's parameter types as JVM signatures; "?" is a reference type the porter doesn't resolve.
+	Params  []string `json:"params,omitempty"`
+	Static  bool     `json:"static,omitempty"`
+	Varargs bool     `json:"varargs,omitempty"`
+	Member  string   `json:"member,omitempty"` // the element of the class's own member it is
+	Attrs   []string `json:"attrs,omitempty"`  // pure, nothrow, @nogc, as its D declaration carries them
+	// Inherited is a supertype's member called unqualified (B30): named by its D member name.
+	Inherited bool   `json:"inherited,omitempty"`
+	Access    string `json:"access,omitempty"` // R28: the forwarder a same-package caller reaches it through
+	// Template is an engine binding's D call: $N stands for the N-th Java argument (from 1), $0 for the receiver.
+	Template string   `json:"template,omitempty"`
+	Imports  []string `json:"imports,omitempty"` // NAME=symbol imports its spelling needs
+	// Complete places R8's file and line among a Throwable's this(...) or super(...) arguments: each item is $N
+	// (the N-th Java argument, from 1) or a D word (file, line, null).
+	Complete []string `json:"complete,omitempty"`
 }
 
 // Refusal is a form the lowering has no rule for: the form, a detail, the rule that would take it and the slice
@@ -102,7 +133,7 @@ func RefusalOf(n *Node) *Refusal {
 var helperModules = map[string]string{"idiv": "flint.java.internal.division", "irem": "flint.java.internal.division",
 	"ldiv": "flint.java.internal.division", "lrem": "flint.java.internal.division",
 	"d2i": "flint.java.internal.primitives", "d2l": "flint.java.internal.primitives",
-	"throwNullPointerException": "flint.java.internal.nullcheck"}
+	"throwNullPointerException": "flint.java.internal.nullcheck", "javaLength": "flint.java.internal.integers"}
 
 // ---- Java types: the primitive and string shapes the operators test ----
 
@@ -407,8 +438,8 @@ func lowerExprs(cd code, pass string, f func(cd code, n *Node) *Node) {
 	}
 }
 
-// LowerMember runs B4's body passes over one member of a type, as the pipeline runs them over a corpus: convert,
-// operators, calls and control. It returns the member's first refusal (pending's verdict), or nil when its code
+// LowerMember runs the body passes over one member of a type, as the pipeline runs them over a corpus: convert,
+// operators, calls, nulls, control and order. It returns the member's first refusal (pending's verdict), or nil when its code
 // is lowered. Imports the lowering needs go on owner. The porter's measurement bridge lowers one body at a time
 // with it.
 func LowerMember(owner, member *Node, decls Decls) *Node {
@@ -416,7 +447,9 @@ func LowerMember(owner, member *Node, decls Decls) *Node {
 	convertCode(cd, decls)
 	operatorsCode(cd, decls)
 	callsCode(cd, decls)
+	nullsCode(cd, decls)
 	controlCode(cd, decls)
+	orderCode(cd, decls)
 	return FirstRefusal(member)
 }
 

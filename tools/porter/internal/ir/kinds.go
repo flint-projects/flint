@@ -108,7 +108,7 @@ var kindRows = [][5]string{
 	{"ClassLit", "expr", "JLO", "type", "dType"},
 	{"SwitchExpr", "expr", "JLO", "x kind", "cases"},
 	// Expressions, stage L.
-	{"DCall", "expr", "LO", "callee", "recv args"},
+	{"DCall", "expr", "LO", "callee", "recv args sym text"}, // sym: the Java method (B5); text: a binding's template
 	{"DNew", "expr", "LO", "callee", "args"},
 	{"Is", "expr", "LO", "l r", "neg"},
 	{"SliceIsNull", "expr", "LO", "x", "neg"},
@@ -120,7 +120,8 @@ var kindRows = [][5]string{
 	{"Dup", "expr", "LO", "x", ""},
 	{"Delegate", "expr", "LO", "x", ""},
 	{"Access", "expr", "LO", "sym", "recv args callee"},
-	{"DSym", "expr", "LO", "callee", ""}, // a D symbol by name: an enum member, a static of a D type, __FILE__
+	{"DSym", "expr", "LO", "callee", ""},     // a D symbol by name: an enum member, a static of a D type, __FILE__
+	{"DMember", "expr", "LO", "x dName", ""}, // a D member of a value: a D string's length (B21)
 }
 
 // commonFields are allowed on every kind.

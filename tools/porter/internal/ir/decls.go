@@ -28,6 +28,15 @@ func (NoDecls) ParamNames(_, _ *Node) []string   { return nil }
 func (NoDecls) ValueType(string) bool            { return false }
 func (NoDecls) Virtual(owner, method *Node) bool { return javaVirtual(owner, method) }
 func (NoDecls) Throwable(*Node) bool             { return false }
+func (NoDecls) Callee(_ *Node, sym, _ string) (*CalleeFact, *Refusal) {
+	return nil, Defer("B3", "", "declaration facts", "the D target of %s", sym)
+}
+func (NoDecls) Delegation(_ *Node, sym string, _ bool, _ int) (*CalleeFact, *Refusal) {
+	return nil, Defer("B3", "", "declaration facts", "the D target of %s", sym)
+}
+func (NoDecls) Inherited(_ *Node, sym string) (*FieldFact, *Refusal) {
+	return nil, Defer("B3", "", "declaration facts", "the D storage of %s", sym)
+}
 func plainTypeD(sig string) (string, bool) {
 	switch {
 	case isPrim(sig):
@@ -65,7 +74,12 @@ type DeclsFile struct {
 	Params     map[string][]string   `json:"params,omitempty"`
 	ValueTypes []string              `json:"valueTypes,omitempty"`
 	Throwables []string              `json:"throwables,omitempty"` // type symbols
-	Refused    map[string]string     `json:"refused,omitempty"`    // field symbol or type signature -> "[slice ]form: detail"
+	// Callees are the D targets of the methods and constructors the bodies call, by symbol (B5).
+	Callees map[string]*CalleeFact `json:"callees,omitempty"`
+	// Inherited are the supertype fields the bodies name without their type, by symbol (B30).
+	Inherited map[string]*FieldFact `json:"inherited,omitempty"`
+	// Refused: a field, method or constructor symbol or a type signature -> "[slice ]form: detail".
+	Refused map[string]string `json:"refused,omitempty"`
 }
 
 // TypeFact is a type's D spelling and its imports.
@@ -139,3 +153,27 @@ func (d fileDecls) ParamNames(_, m *Node) []string {
 func (d fileDecls) ValueType(sig string) bool        { return contains(d.f.ValueTypes, sig) }
 func (d fileDecls) Virtual(owner, method *Node) bool { return javaVirtual(owner, method) }
 func (d fileDecls) Throwable(owner *Node) bool       { return contains(d.f.Throwables, owner.Sym) }
+
+func (d fileDecls) Callee(_ *Node, sym, _ string) (*CalleeFact, *Refusal) {
+	if why, ok := d.f.Refused[sym]; ok {
+		return nil, refusal(why)
+	}
+	if c, ok := d.f.Callees[sym]; ok {
+		return c, nil
+	}
+	return NoDecls{}.Callee(nil, sym, "")
+}
+
+func (d fileDecls) Delegation(_ *Node, sym string, _ bool, _ int) (*CalleeFact, *Refusal) {
+	return d.Callee(nil, sym, "")
+}
+
+func (d fileDecls) Inherited(_ *Node, sym string) (*FieldFact, *Refusal) {
+	if why, ok := d.f.Refused[sym]; ok {
+		return nil, refusal(why)
+	}
+	if f, ok := d.f.Inherited[sym]; ok {
+		return f, nil
+	}
+	return NoDecls{}.Inherited(nil, sym)
+}

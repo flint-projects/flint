@@ -7,9 +7,10 @@ package ir
 const AttrsName = "attrs"
 
 // AttrsPass is L15 (compiler-ir.md 2.1, jdk-port.md rule 6): the attributes a lowered body's forms allow. A body is
-// pure unless it reads or writes mutable static state, nothrow unless it may throw (B20's helpers, B35's unboxing),
-// and @nogc unless it allocates (B19's ~, B35's NullPointerException). A virtual member gets none: they would bind
-// every override. B4's forms call nothing, so no fixpoint over callees is needed yet; B5's calls add one.
+// pure unless it reads or writes mutable static state, nothrow unless it may throw (B20's helpers, B35's unboxing,
+// a throw, a NullCheck), and @nogc unless it allocates (B19's ~, B35's NullPointerException, new, dup). A call has
+// at most its callee's attributes, as the facts give them (B5): until B8's settle iterates the batch, a member of
+// the class carries what its declaration facts say. A virtual member gets none: they would bind every override.
 var AttrsPass = &Pass{Name: AttrsName, Version: 1, Stage: StageL, Needs: []string{"fir", "lowered"},
 	Gives: []string{"attrs"}, After: []string{PendingName}, Run: func(s *State) error {
 		decls := s.decls()
@@ -29,6 +30,19 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 		return nil
 	}
 	pure, nothrow, nogc := true, true, true
+	meet := func(f *CalleeFact) {
+		pure = pure && contains(f.Attrs, "pure")
+		nothrow = nothrow && contains(f.Attrs, "nothrow")
+		nogc = nogc && contains(f.Attrs, "@nogc")
+	}
+	callee := func(n *Node) {
+		// B5: a caller has at most its callee's attributes; one the facts don't know gives none
+		if f, r := decls.Callee(owner, n.Sym, ""); r == nil {
+			meet(f)
+		} else {
+			pure, nothrow, nogc = false, false, false
+		}
+	}
 	Walk(m.Body, "", func(_ string, n *Node) bool {
 		switch n.K {
 		case "DCall":
@@ -36,6 +50,26 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 			case "idiv", "irem", "ldiv", "lrem", "throwNullPointerException":
 				nothrow, nogc = false, false
 			}
+			if n.Sym != "" {
+				callee(n)
+			}
+		case "Access":
+			callee(n)
+		case "New":
+			nogc = false
+			callee(n)
+		case "DNew":
+			nogc = false // B18's NullPointerException, whose constructor is pure
+		case "CtorCall":
+			if f, r := decls.Delegation(owner, n.Sym, n.Kind == "this", len(n.Args)); r == nil {
+				meet(f)
+			} else if !n.Implicit {
+				pure, nothrow, nogc = false, false, false
+			}
+		case "Throw", "NullCheck":
+			nothrow, nogc = false, false
+		case "Dup":
+			nogc = false
 		case "Cat":
 			nogc = false
 		case "CompoundAssign":

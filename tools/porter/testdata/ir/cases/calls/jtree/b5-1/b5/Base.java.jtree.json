@@ -1,0 +1,173 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b5-1/b5/Base.java",
+ "module": "",
+ "package": "b5",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b5.Base",
+   "binary": "b5/Base",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [206, 485],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "field",
+     "name": "LIMIT",
+     "line": 7,
+     "p": [230, 267],
+     "flags": ["protected", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "8",
+     "init": {"k": "literal", "p": [265, 266], "lit": "int", "t": "int", "const": "8"}
+    },
+    {"k": "field", "name": "level", "line": 8, "p": [272, 292], "flags": ["protected"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 10,
+     "p": [298, 359],
+     "flags": ["protected"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [313, 322], "name": "level", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [324, 359],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [324, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [324, -1],
+         "implicit": true,
+         "n": 324,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [334, 353],
+        "x": {
+         "k": "assign",
+         "p": [334, 352],
+         "lhs": {
+          "k": "select",
+          "p": [334, 344],
+          "name": "level",
+          "n": 339,
+          "x": {"k": "this", "p": [334, 338], "t": "b5.Base"},
+          "sym": {"kind": "field", "owner": "b5.Base", "name": "level", "t": "int", "desc": "I"},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [347, 352],
+          "name": "level",
+          "n": 347,
+          "sym": {"kind": "parameter", "name": "level", "t": "int", "decl": 313},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "size",
+     "line": 14,
+     "p": [365, 415],
+     "flags": ["protected"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [386, 415],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [396, 409],
+        "x": {
+         "k": "ident",
+         "p": [403, 408],
+         "name": "level",
+         "n": 403,
+         "sym": {"kind": "field", "owner": "b5.Base", "name": "level", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "next",
+     "line": 18,
+     "p": [421, 483],
+     "flags": ["public"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [437, 445], "name": "step", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [447, 483],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [457, 477],
+        "x": {
+         "k": "binary",
+         "p": [464, 476],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [464, 469],
+          "name": "level",
+          "n": 464,
+          "sym": {"kind": "field", "owner": "b5.Base", "name": "level", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [472, 476],
+          "name": "step",
+          "n": 472,
+          "sym": {"kind": "parameter", "name": "step", "t": "int", "decl": 437},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

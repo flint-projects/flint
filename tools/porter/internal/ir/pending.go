@@ -11,7 +11,7 @@ const PendingName = "pending"
 // refusal in source order; the corpus is then in stage L. When B5 and B6 add passes, pending stays the last of the
 // lowering passes.
 var PendingPass = &Pass{Name: PendingName, Version: 1, Stage: StageL, Needs: []string{"fir", "control"},
-	Gives: []string{"lowered"}, After: []string{ControlName}, Run: func(s *State) error {
+	Gives: []string{"lowered"}, After: []string{ControlName, NullsName, OrderName}, Run: func(s *State) error {
 		var typeDecl func(t *Node)
 		typeDecl = func(t *Node) {
 			for i, m := range t.Members {

@@ -803,3 +803,42 @@ func spellDesc(name, desc string, canonical func(string) string) string {
 	}
 	return name + "(" + strings.Join(parts, ",") + ")"
 }
+
+// SymElements are the element IDs of every symbol a corpus names, by symbol: the world's external methods and
+// fields, and the corpus's own declarations (B5: the calls pass's facts are keyed by element).
+func SymElements(c *Corpus) map[string]string {
+	out := map[string]string{}
+	for _, s := range c.World.Symbols {
+		if s.Element != "" {
+			out[s.Sym] = s.Element
+		}
+	}
+	var typeDecl func(t *Node)
+	typeDecl = func(t *Node) {
+		for _, m := range t.Members {
+			switch m.K {
+			case "Type":
+				typeDecl(m)
+			case "Method", "Field":
+				if m.Element != "" && m.Sym != "" {
+					out[m.Sym] = m.Element
+				}
+			}
+		}
+	}
+	for _, u := range c.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				typeDecl(d)
+			}
+		}
+	}
+	return out
+}
+
+// SpellMethodSym is a method symbol's element ID by the spelling rule, for a symbol no manifest or corpus names.
+func SpellMethodSym(sym string) string {
+	bin, name, desc := splitMethodSym(sym)
+	canon := func(b string) string { return strings.ReplaceAll(b, "$", ".") }
+	return canon(bin) + "#" + spellDesc(name, desc, canon)
+}

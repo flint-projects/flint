@@ -1,0 +1,136 @@
+type b5.Base
+  b5.Base#<init>(int) pure nothrow @nogc
+    // port:translated b5.Base#<init>(int): B3 B9
+    this.level = level;
+  b5.Base#size()
+    // port:translated b5.Base#size(): B1 B3
+    return level;
+  b5.Base#next(int)
+    // port:translated b5.Base#next(int): B1 B3 B4
+    return level + step;
+type b5.Calls
+  import IllegalArgumentException=flint.java.lang.illegalargumentexception.IllegalArgumentException
+  import NullPointerException=flint.java.lang.nullpointerexception.NullPointerException
+  import abs=flint.java.lang.math.abs
+  import javaLength=flint.java.internal.integers.javaLength
+  import max=flint.java.lang.math.max
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  b5.Calls#<init>(String,int) (row: R26)
+    // port:translated b5.Calls#<init>(String,int): B3 B9 B18 B23
+    super(level);
+    name_ = name;
+  b5.Calls#<init>(int)
+    // port:translated b5.Calls#<init>(int): B2 B3 B23
+    this("anonymous", level);
+  b5.Calls#own(int,int)
+    // port:translated b5.Calls#own(int,int): B1 B3 B4 B12 B34
+    return (twice(a) + max(a, b)) + abs(b);
+  b5.Calls#twice(int) pure nothrow @nogc
+    // port:translated b5.Calls#twice(int): B1 B2 B3 B4
+    return v * 2;
+  b5.Calls#inherited()
+    // port:translated b5.Calls#inherited(): B1 B2 B3 B4 B12 B30 B34
+    return ((size() + level) + LIMIT) + super.next(1);
+  b5.Calls#through(Calls,Base)
+    // port:translated b5.Calls#through(Calls,Base): B1 B2 B3 B4 B8 B12 B22 B30
+    if (other is null)
+        throwNullPointerException();
+    int v = other.own(1, 2);
+    if (base is null)
+        throwNullPointerException();
+    return v + base.next(level);
+  b5.Calls#chained(Calls) pure
+    // port:translated b5.Calls#chained(Calls): B1 B2 B3 B12 B22 B29
+    if (other is null)
+        throwNullPointerException();
+    auto receiver1 = other.peer();
+    if (receiver1 is null)
+        throwNullPointerException();
+    return receiver1.own(count, 3);
+  b5.Calls#peer() pure nothrow @nogc
+    // port:translated b5.Calls#peer(): B1 B3
+    return peer;
+  b5.Calls#strings(String,String) pure nothrow @nogc (row: R26)
+    // port:translated b5.Calls#strings(String,String): B1 B2 B3 B5 B12 B21 B24
+    return (((cast(int) javaLength(s)) > 2) && (!(s.length == 0))) && (s == t);
+  b5.Calls#copy() pure nothrow (row: R26)
+    // port:translated b5.Calls#copy(): B1 B3 B12 B31
+    return cells.dup;
+  b5.Calls#thrown(int)
+    // port:translated b5.Calls#thrown(int): B2 B3 B5 B7 B9 B11 B19
+    if (v < 0)
+    {
+        throw new IllegalArgumentException("negative: value");
+    }
+    if (v > 100)
+    {
+        throw new Failure();
+    }
+    count = v;
+  b5.Calls#guards(String,Calls) pure (row: R26)
+    // port:translated b5.Calls#guards(String,Calls): B3 B9 B18 B26
+    if (c is null)
+        throw new NullPointerException();
+    if (c is null)
+        throwNullPointerException();
+    count = c.count;
+  b5.Calls#equalsTo(Object) pure nothrow @nogc
+    // port:translated b5.Calls#equalsTo(Object): B1 B2 B3 B5 B7 B25 B26
+    Calls other = cast(Calls) o;
+    if (other is null)
+    {
+        return false;
+    }
+    return (count == other.count) && ((cast(Base) o) !is null);
+  b5.Calls#make(int)
+    // port:translated b5.Calls#make(int): B1 B3 B12
+    return new Calls(level);
+  b5.Calls#afterEffect(Calls) pure
+    // port:translated b5.Calls#afterEffect(Calls): B1 B2 B3 B4 B12 B22
+    auto operand1 = twice(count);
+    if (other is null)
+        throwNullPointerException();
+    return operand1 + other.own(1, 2);
+  pending b5.Calls#conditional(Calls,boolean): null check [B6: own in a conditionally evaluated operand] B22
+  pending b5.Calls#loop(Calls): null check [B6: own in a statement whose check can't go first] B22
+  b5.Calls#elseIf(Calls,boolean) pure
+    // port:translated b5.Calls#elseIf(Calls,boolean): B1 B2 B3 B5 B7 B12 B22
+    if (p)
+    {
+        return 1;
+    }
+    else
+    {
+        if (other is null)
+            throwNullPointerException();
+        if (other.own(1, 2) > 0)
+        {
+            return 2;
+        }
+    }
+    return 3;
+  b5.Calls#effectArgs(Calls) pure
+    // port:translated b5.Calls#effectArgs(Calls): B1 B2 B3 B12 B22 B29
+    if (other is null)
+        throwNullPointerException();
+    auto receiver1 = other.peer();
+    auto operand1 = twice(count);
+    if (receiver1 is null)
+        throwNullPointerException();
+    return receiver1.own(operand1, 1);
+  b5.Calls#nested(boolean,Calls) pure
+    // port:translated b5.Calls#nested(boolean,Calls): B1 B2 B3 B7 B12 B22
+    if (p)
+    {
+        if (other is null)
+            throwNullPointerException();
+        return other.own(1, 2);
+    }
+    return 0;
+type b5.Failure
+  b5.Failure#<init>(String) pure nothrow
+    // port:translated b5.Failure#<init>(String): B3 B23
+    super(message, file, line);
+  b5.Failure#<init>() pure nothrow
+    // port:translated b5.Failure#<init>(): B2 B23
+    this("failed", file, line);

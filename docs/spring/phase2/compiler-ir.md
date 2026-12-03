@@ -573,6 +573,66 @@ wrote. Whole-JDK result, 42 packages: see `coordination/notes/engine-reports/com
 conversion of a non-String operand (String.valueOf's rules); R23's `AnyOf`; the lowering of `volatile` reads and
 writes (coordinator decision 4) waits for B3's ProcessSlot/ProcessWord declarations.
 
+### 1.10 Calls, nulls and order, as built in B5 (`tools/porter/internal/ir`: `calls.go`, `nulls.go`, `order.go`)
+
+B5 lowers calls, object creation, `throw`, `this(...)`/`super(...)`, `instanceof`, and the null checks and
+evaluation order they need, as the body translator spells them. Where it differs from 1.2, 2.1 and 2.3, this section
+is normative. `Porter.Emit` stays the only emit path; nothing generated changes.
+
+**Passes** (`--passes load,world,convert,operators,calls,nulls,control,order,pending,attrs`):
+- **`calls`** (L10), B5's part. javac's resolved method (the call's `sym`) is mapped to its D target by the
+  declaration facts (`Decls.Callee`): a method of the class, a mapped member of another type through its row, or an
+  engine binding. javac's symbol owner decides B30 (a supertype's member named without a type, by its D member
+  name) and B34 (another type's static named without its type); nothing walks the supertypes and no overload is
+  chosen again. The shapes: a call of the class's own method or a static (`DCall`, or R28's `Access`); a call
+  through a variable (B22: `DCall` with `recv`); on a call's result (B29); `super.m()` (B34, `recv` the `DSym`
+  `super`); an engine binding (`DCall` with the binding's template in `text`, `$0` the receiver); B21's
+  `s.isEmpty()` (`DMember` length `== 0`) and `s.equals(t)` (`==`), B24's `s.length()` (`cast(int) javaLength(s)`),
+  B31's array `clone()` (`Dup`); `new` (B12, the constructor javac chose, its D type in `dType`; B11 when thrown);
+  `this(...)`/`super(...)` (B23, a `CtorCall` with R8's `file`, `line` placed by `CalleeFact.complete` for a
+  Throwable, javac's implicit `super()` of a Throwable included); `Objects.requireNonNull(x[, "msg"])` as a
+  statement or assigned, and the String/array guard `if (x == null) throw new NullPointerException(...)` (B18: a
+  check, or for a String or array nothing, R26); a field of another object of the class (B26) and a supertype's field
+  (B30, `Decls.Inherited`); `instanceof` gets its D type (B25). Every argument is checked in the invocation context
+  (JLS 5.3, I2) against the D parameter: identity, primitive widening, `null` to a class reference (never to a
+  String, R26), an array to its supertypes; a class reference passed as a supertype is B34's.
+- **`nulls`** (L11): Java's NullPointerException check points (R8): a call through a reference (B22), on a call's
+  result (B29) and another object's field (B26) are marked (`facts.nulls`), unless D can't hold `null` there (a
+  struct or enum) or a guard `if (!(o instanceof T t)) <jump>` left the binding non-null. `instanceof` without a
+  binding becomes `Is(DynCast, null)` (B25).
+- **`order`** (L14): each statement's expressions are walked in Java's order (JLS 15.7), and in front of the
+  statement go, in that order, the `NullCheck`s, B29's `Hoist` temporaries (`auto receiver1 = a.b();`) and B25's
+  bindings (`T t = cast(T) x;`). This is the translator's rule where it applies, so every body it translates comes
+  out the same. Where the translator refuses, the temporaries keep Java's order instead: a check after an effect in
+  its statement moves every operand Java evaluated before it into a temporary (`auto operand1 = f();`) first, in
+  Java's order (outermost first), unless it reads the same at any time (a constant, a local, `this`); a compound
+  assignment of a field above such a check is refused. An `else if` whose condition needs something in front becomes
+  an `else` block; an if's, else's or loop's single-statement body that needs it gets braces. A check in a
+  conditionally evaluated operand, a loop's condition or update, or a constructor call's arguments is refused for
+  B6 (desugar turns those into statements).
+- **`attrs`** now meets each callee's attributes (`CalleeFact.attrs`); `throw`, a `NullCheck`, `new` and `dup` take
+  what they take in the translator. The class's own callees carry their facts' attributes until B8's `settle`
+  iterates the batch.
+
+**Declaration facts** (`ir.Decls`, B3's to give): `Callee(owner, sym, recv)`, `Delegation(owner, sym, self, n)` and
+`Inherited(owner, sym)`, answered by `CalleeFact` (`d`, `params` as signatures with `?` for an unresolved type,
+`static`, `varargs`, `member`, `attrs`, `inherited`, `access`, `template`, `imports`, `complete`). A golden case's
+`decls.json` gives them under `callees` and `inherited`; the porter's bridge asks the translator's environment by
+element (`ir.SymElements`, the world's element IDs) and refuses a pending member as the translator does.
+
+**A refusal B5 keeps** names slice `B5` (String methods other than B21/B24's, a downcast that needs a
+ClassCastException helper, `throw` of anything but a `new` or a caught local, `Objects.requireNonNull` as an
+expression); the forms it hands on name `B6` (above; arrays, lambdas, anonymous classes), `B3` (`varargs call`, R7's
+facade; a field of another class's object) and `B7` (explicit type arguments, a generic `new` or `instanceof`).
+
+**Schema (`flint.fir/1` minor 4):** a `DCall` keeps javac's method (`sym`) and a binding's template (`text`); `DMember`
+(a D member of a value, B21). B4's `calls` pass is version 2.
+
+**The comparison** adds `--ir-adopt`, a measurement only: a body only the IR lowers is emitted in the translator's
+place (never one an earlier pass's compile check or oracle refused), so `--oracle` verifies it against Temurin;
+the report counts `adoptedWritten` and `adoptedDropped`. Whole-JDK result: `coordination/notes/engine-reports/
+compiler-b5.md`.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

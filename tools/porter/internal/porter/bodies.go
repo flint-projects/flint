@@ -897,7 +897,11 @@ func (b *BodyTranslator) translateBodies(ctx *context, names map[string]string, 
 	}
 	if b.IR != nil {
 		for _, c := range candidates {
-			b.IR.compare(env, c, results[c.element], refusals[c.element])
+			_, forced := b.refusal(c.element) // a compile or oracle failure of an earlier pass: never adopted again
+			if adopt := b.IR.compare(env, c, results[c.element], refusals[c.element], !forced); adopt != nil {
+				results[c.element] = adopt // --ir-adopt: the IR's body, for the oracle to verify
+				delete(refusals, c.element)
+			}
 		}
 	}
 	out := map[string]*Translated{}

@@ -601,7 +601,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock bool
-	var listSources, typed bool
+	var listSources, typed, irAdopt bool
 	var jtreeDir, jtreeReport, irBodies, irJtree string
 	modes := 0
 	fail := func(msg string) int {
@@ -673,6 +673,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			unlock = true
 		case "--list-sources":
 			listSources = true
+		case "--ir-adopt":
+			irAdopt = true
 		case "--typed":
 			typed = true
 		default:
@@ -804,6 +806,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				fmt.Fprintf(stderr, "error: %v\n", err)
 				return 1
 			}
+			cmp.Adopt = irAdopt
 			u.Bodies.IR = cmp
 			status := p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
 				Oracle: oracle}, stdout, stderr)

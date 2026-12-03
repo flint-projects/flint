@@ -65,7 +65,7 @@
 {"category":"expr","kind":"MethodRef","optional":["c","parens","recv"],"required":["t","iface","method","sym","kind"],"stages":"J"},
 {"category":"expr","kind":"ClassLit","optional":["c","parens","dType"],"required":["t","type"],"stages":"JLO"},
 {"category":"expr","kind":"SwitchExpr","optional":["c","parens","cases"],"required":["t","x","kind"],"stages":"JLO"},
-{"category":"expr","kind":"DCall","optional":["c","parens","recv","args"],"required":["t","callee"],"stages":"LO"},
+{"category":"expr","kind":"DCall","optional":["c","parens","recv","args","sym","text"],"required":["t","callee"],"stages":"LO"},
 {"category":"expr","kind":"DNew","optional":["c","parens","args"],"required":["t","callee"],"stages":"LO"},
 {"category":"expr","kind":"Is","optional":["c","parens","neg"],"required":["t","l","r"],"stages":"LO"},
 {"category":"expr","kind":"SliceIsNull","optional":["c","parens","neg"],"required":["t","x"],"stages":"LO"},
@@ -77,5 +77,6 @@
 {"category":"expr","kind":"Dup","optional":["c","parens"],"required":["t","x"],"stages":"LO"},
 {"category":"expr","kind":"Delegate","optional":["c","parens"],"required":["t","x"],"stages":"LO"},
 {"category":"expr","kind":"Access","optional":["c","parens","recv","args","callee"],"required":["t","sym"],"stages":"LO"},
-{"category":"expr","kind":"DSym","optional":["c","parens"],"required":["t","callee"],"stages":"LO"}
-],"minor":3,"schema":"flint.fir/1"}
+{"category":"expr","kind":"DSym","optional":["c","parens"],"required":["t","callee"],"stages":"LO"},
+{"category":"expr","kind":"DMember","optional":["c","parens"],"required":["t","x","dName"],"stages":"LO"}
+],"minor":4,"schema":"flint.fir/1"}

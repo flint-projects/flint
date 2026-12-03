@@ -88,11 +88,19 @@ func (c *control) stmt(n *Node) *Node {
 		return c.local(n)
 	case "ExprStmt":
 		switch n.X.K {
-		case "Assign", "CompoundAssign", "IncDec", "Refused", "Call", "New": // a call left is one an operand refused
+		case "Assign", "CompoundAssign", "IncDec", "Refused", "DCall", "Access":
+		case "Call": // a call left is one an operand refused: the operand's refusal is the first
+		case "New":
+			if n.X.DType != "" {
+				return c.refuse(n, keep("new as a statement", ""))
+			}
 		default:
 			return c.refuse(n, Refuse("expression statement", "%s", n.X.K))
 		}
 	case "If":
+		if n.By == CallsName {
+			return n // B18's check, made by calls
+		}
 		tag(n, "B7")
 		condition(n.Cond)
 		n.Then = c.stmt(n.Then)
@@ -130,6 +138,9 @@ func (c *control) stmt(n *Node) *Node {
 	case "Return":
 		tag(n, "B1")
 	case "CtorCall":
+		if n.By == CallsName || refusedChild(n) {
+			return n // B23, lowered by calls; or an argument's refusal, which is the first
+		}
 		if n.Implicit && n.Kind == "super" && len(n.Args) == 0 {
 			if c.decls.Throwable(c.cd.owner) {
 				return c.refuse(n, Defer("B5", "B23", "Throwable constructor without this(...) or super(...)",
@@ -139,7 +150,10 @@ func (c *control) stmt(n *Node) *Node {
 		}
 		return c.refuse(n, Defer("B5", "B23", n.Kind+"(...)", "%s", n.Sym))
 	case "Throw":
-		return c.refuse(n, Defer("B5", "B11", "throw", ""))
+		if n.By == CallsName {
+			return n // B18's NullPointerException, made by calls
+		}
+		return c.throw(n)
 	case "Try":
 		return c.refuse(n, Defer("B6", "B28", "try", ""))
 	case "Switch":
@@ -158,6 +172,20 @@ func (c *control) stmt(n *Node) *Node {
 		return c.refuse(n, Defer("B6", "B15", "yield", ""))
 	default:
 		return c.refuse(n, Refuse("statement "+n.K, ""))
+	}
+	return n
+}
+
+// throw is B11: `throw new X(...)` of the constructor javac chose (calls spelled it), or the rethrow of a caught
+// exception held in a local.
+func (c *control) throw(n *Node) *Node {
+	tag(n, "B11")
+	switch x := n.X; {
+	case x.K == "Refused":
+	case x.K == "New" && x.Parens == 0: // without its D type, an operand refused
+	case x.K == "Local" && classType(x.T) && x.Parens == 0:
+	default:
+		return c.refuse(n, keep("throw", "of a %s, not a new Throwable", x.K))
 	}
 	return n
 }
@@ -220,6 +248,25 @@ func (s *scopes) declare(v *Node) {
 	}
 	s.stack[len(s.stack)-1][v.Local] = d
 	s.names[v.Local] = d
+}
+
+// patternVars are the bindings `x instanceof T t` declares in an expression, in Java's evaluation order.
+func patternVars(n *Node) []*Node {
+	var out []*Node
+	var visit func(n *Node)
+	visit = func(n *Node) {
+		if n == nil || n.K == "Refused" || n.K == "Lambda" || n.K == "SwitchExpr" || n.K == "LocalClass" {
+			return
+		}
+		for _, c := range evalOrder(n) {
+			visit(*c)
+		}
+		if n.K == "InstanceOf" && n.Var != nil {
+			out = append(out, n.Var)
+		}
+	}
+	visit(n)
+	return out
 }
 
 // walk runs f over every expression of the member, children first, in the translator's statement order.
@@ -289,12 +336,18 @@ func (s *scopes) expr(n *Node) *Node {
 		}
 		return c.K != "Refused"
 	})
+	for _, v := range patternVars(n) {
+		// B25: the translator declares a pattern's binding where it meets it, in the statement's scope; no
+		// statement of its own names it
+		s.declare(v)
+		v.DName = s.names[v.Local]
+	}
 	return rewrite(n, func(c *Node) *Node {
 		spec := Spec(c.K)
 		if spec == nil || spec.Category != Expr {
 			return c
 		}
-		if refusedChild(c) {
+		if refusedChild(c) && !(c.K == "New" && localClass(c.Sym)) { // calls refuses a local class's new whole
 			return c
 		}
 		out := s.f(c, s)

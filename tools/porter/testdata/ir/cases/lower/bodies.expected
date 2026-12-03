@@ -105,9 +105,12 @@ type b4.Ops
     return cast(int) cells.length;
 type b4.Refused
   import idiv=flint.java.internal.division.idiv
-  pending b4.Refused#names: new [B5: Ljava/util/ArrayList<Ljava/lang/String;>;] B12
-  pending b4.Refused#call(String): call [B5: M:java.lang.String.length()I] B12
-  pending b4.Refused#thrown(int): throw [B5] B11
+  import javaLength=flint.java.internal.integers.javaLength
+  pending b4.Refused#names: generic type [B7: new Ljava/util/ArrayList<Ljava/lang/String;>;] R27
+  b4.Refused#call(String) (row: R26)
+    // port:translated b4.Refused#call(String): B1 B3 B12 B24
+    return cast(int) javaLength(s);
+  pending b4.Refused#thrown(int): declaration facts [B3: the D target of M:java.lang.IllegalArgumentException.<init>(Ljava/lang/String;)V]
   pending b4.Refused#array(int[],int): array access [B6] B31
   pending b4.Refused#switched(int): switch [B6: int] B15
   pending b4.Refused#locked(): synchronized method [B6] B27
