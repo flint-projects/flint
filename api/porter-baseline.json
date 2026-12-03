@@ -11,7 +11,7 @@
   "exception-r8": 1,
   "marker-interface-r3": 1,
   "r6-accessor": 417,
-  "skeleton": 1492
+  "skeleton": 1517
  },
  "blocked": {
   ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
