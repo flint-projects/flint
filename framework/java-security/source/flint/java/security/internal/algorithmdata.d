@@ -117,6 +117,9 @@ enum Kind : ubyte
     edDsaSignature,
     ecdh,
     xdhAgreement,
+    ivParameters,
+    gcmParameters,
+    chacha20Poly1305Parameters,
 }
 
 /// One service of the table.
@@ -135,6 +138,21 @@ struct Algorithm
 /// The services, sorted by `ServiceType`, then provider preference, then name.
 // dfmt off
 immutable Algorithm[] algorithms = [
+    Algorithm(ServiceType.algorithmParameters, ProviderId.sunJCE, Kind.ivParameters, 0,
+        "AES",
+        "2.16.840.1.101.3.4.1,OID.2.16.840.1.101.3.4.1",
+        "",
+        ""),
+    Algorithm(ServiceType.algorithmParameters, ProviderId.sunJCE, Kind.chacha20Poly1305Parameters, 0,
+        "ChaCha20-Poly1305",
+        "1.2.840.113549.1.9.16.3.18,OID.1.2.840.113549.1.9.16.3.18",
+        "",
+        ""),
+    Algorithm(ServiceType.algorithmParameters, ProviderId.sunJCE, Kind.gcmParameters, 0,
+        "GCM",
+        "",
+        "",
+        ""),
     Algorithm(ServiceType.cipher, ProviderId.sunJCE, Kind.aes, 0,
         "AES",
         "2.16.840.1.101.3.4.1,OID.2.16.840.1.101.3.4.1",
@@ -814,5 +832,5 @@ immutable Algorithm[] algorithms = [
 
 /// `algorithms[serviceStart[t] .. serviceStart[t + 1]]` are the services of type `t`.
 immutable ushort[ServiceType.max + 2] serviceStart = [
-    0, 0, 0, 0, 0, 0, 0, 20, 24, 33, 47, 47, 56, 56, 68, 80, 80, 87, 91, 128, 128
+    0, 0, 3, 3, 3, 3, 3, 23, 27, 36, 50, 50, 59, 59, 71, 83, 83, 90, 94, 131, 131
 ];

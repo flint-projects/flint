@@ -49,7 +49,8 @@ public class GenAlgorithms {
     // The engine kinds, in the D enum's order.
     static final String[] KINDS = {"digest", "random", "hmac", "secretKey", "pbkdf2", "aes", "aesGcm", "chacha20",
         "chacha20Poly1305", "rsaCipher", "rsa", "rsaPss", "ec", "edDsa", "xdh", "rsaSignature", "rsaPssSignature",
-        "ecdsa", "ecdsaP1363", "edDsaSignature", "ecdh", "xdhAgreement"};
+        "ecdsa", "ecdsaP1363", "edDsaSignature", "ecdh", "xdhAgreement", "ivParameters", "gcmParameters",
+        "chacha20Poly1305Parameters"};
 
     // OpenSSL's digest names for the Java digest names Flint backs.
     static final Map<String, String> DIGESTS = new LinkedHashMap<>();
@@ -136,6 +137,10 @@ public class GenAlgorithms {
         backed("Cipher", "ChaCha20", "chacha20", "");
         backed("Cipher", "ChaCha20-Poly1305", "chacha20Poly1305", "");
         backed("Cipher", "RSA", "rsaCipher", "");
+        // SunJCE's parameters of the ciphers above; flint:java-crypto implements them (OAEP's are not backed yet).
+        backed("AlgorithmParameters", "AES", "ivParameters", "");
+        backed("AlgorithmParameters", "GCM", "gcmParameters", "");
+        backed("AlgorithmParameters", "ChaCha20-Poly1305", "chacha20Poly1305Parameters", "");
     }
 
     // Attribute values Flint's backing narrows: the modes and paddings OpenSSL implements for AES and RSA.

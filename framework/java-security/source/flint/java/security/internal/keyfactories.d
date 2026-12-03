@@ -109,7 +109,8 @@ final class EngineKeyFactorySpi : KeyFactorySpi
             return entry.nativeName == "X25519" ? type == PkeyType.x25519 : entry.nativeName == "X448"
                 ? type == PkeyType.x448 : type == PkeyType.x25519 || type == PkeyType.x448;
         case digest, random, hmac, secretKey, pbkdf2, aes, aesGcm, chacha20, chacha20Poly1305, rsaCipher,
-                rsaSignature, rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh, xdhAgreement:
+                rsaSignature, rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh, xdhAgreement,
+                ivParameters, gcmParameters, chacha20Poly1305Parameters:
                 return false;
         }
     }
@@ -130,8 +131,8 @@ final class EngineKeyFactorySpi : KeyFactorySpi
         case xdh:
             return "Unsupported key specification";
         case digest, random, hmac, secretKey, pbkdf2, aes, aesGcm, chacha20, chacha20Poly1305, rsaCipher,
-                rsaSignature, rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh,
-        xdhAgreement:
+                rsaSignature, rsaPssSignature, ecdsa, ecdsaP1363, edDsaSignature, ecdh, xdhAgreement, ivParameters,
+                gcmParameters, chacha20Poly1305Parameters:
                 return "Unsupported key specification";
         }
     }
