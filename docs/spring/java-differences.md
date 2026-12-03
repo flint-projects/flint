@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 3,168 | 1,379 | 169 | 1,963 | 11,911 |
+| framework | openjdk@21.0.13 | 3,168 | 1,382 | 169 | 1,963 | 11,908 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -2706,6 +2706,9 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.StringBuffer#append(String)` | `flint.java.lang.StringBuffer.append` | [R5](api-mapping.md#r5-optional-and-nullable-values) | A null D string is distinguished with `is null` and appends the literal null, as Java does. |
 | `java.lang.StringBuffer#append(char)` | `flint.java.lang.StringBuffer.append` | [R14](api-mapping.md#r14-strings-and-text) | A wchar is one UTF-16 code unit, including a surrogate half (R14). |
 | `java.lang.StringBuffer#toString()` | `flint.java.lang.StringBuffer.toString` | [R14](api-mapping.md#r14-strings-and-text) | A UTF-16 snapshot encoded as D UTF-8; a lone surrogate becomes U+FFFD (R14). |
+| `java.lang.System#arraycopy(Object,int,Object,int,int)` | `flint.java.lang.system.System.arraycopy` | [R26](api-mapping.md#r26-null-arrays) | A template over typed D arrays (the element type replaces Java's Object erasure, so the ArrayStoreException paths can't arise); HotSpot's ArrayIndexOutOfBoundsException messages and check order; overlapping ranges copy as through a temporary. A null array is empty under R26 (Java: NullPointerException). Verified step by step against Temurin 21.0.13 (framework/java/tests/system_test.d). |
+| `java.lang.System#getProperty(String)` | `flint.java.lang.system.System.getProperty` | [R26](api-mapping.md#r26-null-arrays) | The platform's values of the standard properties the JDK computes at startup (line/file/path separators, os.name, os.arch, java.io.tmpdir, user.dir, user.home from HOME, file.encoding and native.encoding, java.version 21.0.13, java.specification.version 21), null otherwise: there is no mutable property table (no module-level mutable state), so setProperty, clearProperty and getProperties stay deferred. A null key is empty under R26 (IllegalArgumentException, where Java throws NullPointerException). |
+| `java.lang.System#getProperty(String,String)` | `flint.java.lang.system.System.getProperty` | [R26](api-mapping.md#r26-null-arrays) | getProperty(key), or def when that is null; as getProperty(String) under R26. |
 | `java.lang.ThreadLocal` | `flint.java.lang.ThreadLocal` | [D-JDK-6](api-mapping.md#deviations) | Bindings hold keys strongly until remove() or the owning thread or fiber ends. Java holds keys weakly, so an unreachable ThreadLocal need not keep its value alive. |
 | `java.lang.ThreadLocal#withInitial(Supplier)` | `flint.java.lang.ThreadLocal.withInitial` | [R8](api-mapping.md#r8-exceptions), [R9](api-mapping.md#r9-functional-interfaces), [D-7](api-mapping.md#deviations), [D-JDK-6](api-mapping.md#deviations) | Accepts covariant reference suppliers and a concrete D delegate. Bare null selects the Java Supplier overload. All null forms throw the canonical NullPointerException during factory invocation. |
 | `java.lang.Throwable` | `flint.java.lang.throwable.Throwable` | [R8](api-mapping.md#r8-exceptions) | The native D Throwable is shared with D Exception and its subclasses. |
@@ -12052,7 +12055,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 374 | 0 |
-| java.lang | 1,463 | 0 |
+| java.lang | 1,460 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 7 | 0 |
 | java.math | 91 | 0 |
