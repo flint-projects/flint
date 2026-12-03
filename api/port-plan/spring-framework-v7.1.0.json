@@ -605,6 +605,13 @@
 ]
 }
 },
+"org.springframework.beans.factory.BeanRegistry": {
+"kind": "interface",
+"module": "flint.beans.factory",
+"d": "BeanRegistry",
+"status": "ported",
+"nested": "pending"
+},
 "org.springframework.beans.factory.DisposableBean": {
 "kind": "interface",
 "module": "flint.beans.factory",
