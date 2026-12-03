@@ -1033,12 +1033,16 @@
    "also": [
     "flint.java.io.interruptedioexception",
     "flint.java.io.pipedinputstream",
-    "flint.java.io.pipedoutputstream"
+    "flint.java.io.pipedoutputstream",
+    "flint.java.io.pipedreader",
+    "flint.java.io.pipedwriter",
+    "flint.java.io.reader"
    ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
+    "engine-aot",
     "java"
    ],
    "bench": {

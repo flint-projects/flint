@@ -745,28 +745,34 @@
       "phase": "2"
     },
     "java/io/PipedReader/Constructors.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers the pipe-size constructors and their \"Pipe size <= 0\" refusal.",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/PipedReader/ReadToArray.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers read(char[], int, int) across a wrapped buffer, its bounds and the end of the pipe.",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/PipedReader/Ready.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers ready() on an empty, filled, closed and dead-writer pipe.",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/PipedWriter/ConnectAfterReaderClose.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers connect after the reader closed (\"Pipe closed\" or \"Already connected\").",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/PipedWriter/FlushAfterClose.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers flush after either end closed (\"Pipe closed\").",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/PipedWriter/WriteAfterReaderClose.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers write after the reader closed (\"Pipe closed\").",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/PrintStream/CheckError.java": {
       "status": "deferred",
@@ -942,9 +948,9 @@
       "reason": "GPL-2.0-only without the Classpath exception."
     },
     "java/io/Reader/NullReader.java": {
-      "status": "deferred",
-      "phase": "2",
-      "reason": "GPL-2.0-only without the Classpath exception."
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers every Reader.nullReader() operation before and after close.",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/Reader/OpsAfterClose.java": {
       "status": "deferred",
@@ -961,8 +967,9 @@
       "reason": "GPL-2.0-only without the Classpath exception."
     },
     "java/io/Reader/ReadIntoZeroLengthArray.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers read into an empty range returning 0.",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/Reader/ReadParams.java": {
       "status": "deferred",
@@ -973,12 +980,14 @@
       "phase": "2"
     },
     "java/io/Reader/Skip.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers skip through a pipe.",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/Reader/SkipNegative.java": {
-      "status": "deferred",
-      "phase": "2"
+      "status": "excluded",
+      "reason": "plain-gpl: The pinned jtreg source has no Classpath Exception. The original Flint test (a Temurin replay) covers skip with a negative count (\"skip value is negative\").",
+      "covered_by": "framework/java-io/tests/piped_chars_test.d"
     },
     "java/io/Reader/TransferTo.java": {
       "status": "deferred",
