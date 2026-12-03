@@ -12,6 +12,7 @@
     "flint.java.text.internal.breaks.data.line",
     "flint.java.text.internal.breaks.data.sentence",
     "flint.java.text.internal.breaks.data.word",
+    "flint.java.util.internal.locale.data.base.available",
     "flint.java.util.internal.locale.data.base.currencynames",
     "flint.java.util.internal.locale.data.base.currencysymbols",
     "flint.java.util.internal.locale.data.base.dates",
