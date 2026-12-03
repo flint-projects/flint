@@ -642,7 +642,11 @@ var markerInterfaces = map[string]bool{"java.io.Serializable": true, "java.lang.
 // marker interfaces a D port leaves out.
 func JavaInterfaces(decl *TypeDecl, scope *Scope) []string {
 	var out []string
-	for _, name := range SplitArguments(str(decl.Interfaces)) {
+	written := SplitArguments(str(decl.Interfaces))
+	if plan := scope.plan(); plan != nil && plan.Interfaces != nil {
+		written = *plan.Interfaces // the port plan's D design (P4)
+	}
+	for _, name := range written {
 		stripped, _ := StripAnnotations(name)
 		stripped, _, _ = strings.Cut(stripped, "<")
 		if full, err := scope.Resolve(py.Strip(stripped)); err == nil && markerInterfaces[full] {
@@ -750,9 +754,8 @@ type Facts struct {
 func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, strip bool) (*Derived, error) {
 	decl, scope, typeID := item.Class, item.Scope, item.Type
 	hand, hasHand := filled[HandKey(typeID)] // P4: the type's D-only members and engine hooks
-	var handPending map[string]string
 	if hasHand {
-		decl, handPending = withHand(typeID, decl, hand)
+		decl = withHand(decl, hand)
 	}
 	iface := decl.Kind == "interface"
 	plan, ok := u.Plans[typeID]
@@ -842,9 +845,6 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	}
 	d := &Derived{Rows: map[string]RowStatus{}, Pending: map[string]string{}}
 	d.setRow(typeID, status(typeRules))
-	for _, k := range sortedPending(handPending) {
-		d.setPending(k, handPending[k])
-	}
 	d.TypeParams = typeParams
 	names := FieldNames(decl)
 	for _, f := range decl.Fields {

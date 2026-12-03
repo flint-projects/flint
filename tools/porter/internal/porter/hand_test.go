@@ -4,6 +4,7 @@
 package porter
 
 import (
+	"fmt"
 	"reflect"
 	"sort"
 	"strings"
@@ -73,8 +74,7 @@ func TestAHandBlockIsKeptAndTakesThePlaceOfJavasMembers(t *testing.T) {
 	contains(t, d.Text, "    // port:hand org.example.Outer\n    private long engine_;\n\n    /// The engine's size.\n"+
 		"    int getSize() const\n    {\n        return cast(int) engine_;\n    }\n\n    package void hook()\n    {\n"+
 		"    }\n    // port:end-hand\n")
-	contains(t, d.Text, "// port:pending org.example.Outer#getSize(): declared by hand (port:hand)")
-	contains(t, d.Text, "// port:pending org.example.Outer#size: private state of the port:hand block's design")
+	lacks(t, d.Text, "// port:pending org.example.Outer#getSize()") // the block declares it: not pending either
 	lacks(t, d.Text, "private int size;")
 	if _, ok := d.Rows["org.example.Outer#getSize()"]; ok {
 		t.Error("a hand member keeps its hand row")
@@ -119,5 +119,58 @@ func TestAHandBlockIsOutsideTheRegionDigest(t *testing.T) {
 	b := "class C\n{\n    // port:hand p.C\n    void hook() { x(); }\n    int more;\n    // port:end-hand\n}\n"
 	if DigestText(a) != DigestText(b) || DigestText(a) == DigestText("class C\n{\n    int y;\n}\n") {
 		t.Error("a hand block's lines are the lane's, like a port:body region's")
+	}
+}
+
+// TestAdoptionKeepsTheHandHeaderAndBody: adoption compares the generated header with the hand one (attributes and
+// doc comments aside) and turns the hand body into the block, one indentation level less.
+func TestAdoptionKeepsTheHandHeaderAndBody(t *testing.T) {
+	hand := "@safe final class FileDescriptor : Closeable\n{\n\n    private int fd_ = -1;\n\n    void sync()\n    {\n" +
+		"        flush();\n    }\n\n}"
+	if got := declarationHead(hand); got != "@ safe final class FileDescriptor : Closeable" {
+		t.Error(got)
+	}
+	if declarationHead("/// Doc.\nfinal class FileDescriptor\n{\n}") != "final class FileDescriptor" {
+		t.Error("a doc comment is not part of the header")
+	}
+	body := hand[strings.Index(hand, "{")+1 : strings.LastIndex(hand, "}")]
+	if got := strings.Join(handBlockOf(body), "|"); got != "private int fd_ = -1;||void sync()|{|    flush();|}" {
+		t.Error(got)
+	}
+}
+
+// TestPlanInterfacesReplaceJavasBaseList: a port plan's "interfaces" is the D design's list (Clock without the
+// unported InstantSource); absent keeps Java's.
+func TestPlanInterfacesReplaceJavasBaseList(t *testing.T) {
+	p, outer, _ := r13Fixture(t)
+	none := []string{}
+	p.U.Plans["org.example.Outer.Plain"] = &Plan{Kind: sp("final class"), Interfaces: &none}
+	d, err := DeriveTree(outer, p.U, map[string]Facts{}, nil, false, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	contains(t, d.Text, "    static final class Plain\n    {\n")
+	delete(p.U.Plans, "org.example.Outer.Plain")
+	if d, err = DeriveTree(outer, p.U, map[string]Facts{}, nil, false, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	contains(t, d.Text, "    static final class Plain : Outer.Entry\n")
+}
+
+func TestNestedCulpritsAreFoundByLine(t *testing.T) {
+	p, outer, _ := r13Fixture(t)
+	d, err := DeriveTree(outer, p.U, map[string]Facts{}, nil, false, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := 0
+	for i, l := range strings.Split(d.Text, "\n") {
+		if strings.Contains(l, "int position()") {
+			at = i + 1
+		}
+	}
+	diagnostics := fmt.Sprintf("/tmp/x/flint/example/outer.d(%d): Error: boom\n/tmp/x/other.d(3): Error: elsewhere", at)
+	if got := nestedCulprits(diagnostics, d.Text, d); len(got) != 1 || got["org.example.Outer.Cursor"] != "Error: boom" {
+		t.Error(got)
 	}
 }

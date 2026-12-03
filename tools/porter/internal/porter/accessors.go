@@ -219,6 +219,14 @@ func NewScope(u *Universe, tree *Tree, chain []ChainLink) *Scope {
 	return s
 }
 
+// plan is the port plan entry of the scope's own type, or nil.
+func (s *Scope) plan() *Plan {
+	if s == nil || s.U == nil || s.Self == "" {
+		return nil
+	}
+	return s.U.Plans[s.Self]
+}
+
 // Resolve is Scope.resolve: the pinned type id a Java name denotes.
 func (s *Scope) Resolve(name string) (string, error) {
 	head, rest, dotted := strings.Cut(name, ".")

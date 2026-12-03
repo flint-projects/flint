@@ -5,7 +5,6 @@ package porter
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 
 	"flint/tools/porter/internal/py"
@@ -20,8 +19,8 @@ import (
 //
 // Re-emitting the type keeps the block as written, like a `port:body` region, and the gate regenerates the region
 // with it. The block is the type's D design where it has one: a Java member the block declares by name is not
-// generated (`port:pending <element>: declared by hand (port:hand)`), and Java's private instance fields are not
-// generated beside it, because their storage is the block's. When a region is re-emitted with members outside any
+// generated (nor listed pending), and Java's private instance fields are not generated beside it, because their
+// storage is the block's. When a region is re-emitted with members outside any
 // marker that Java doesn't declare (no Java member, field or nested type of that D name), they are moved into the
 // block instead of being dropped.
 
@@ -29,10 +28,6 @@ const (
 	// HandMarker opens a type's hand block; HandEnd closes it.
 	HandMarker = "// port:hand "
 	HandEnd    = "// port:end-hand"
-	// handReason is the pending reason of a Java member a hand block declares.
-	handReason = "declared by hand (port:hand)"
-	// handStateReason is the pending reason of a private instance field beside a hand block.
-	handStateReason = "private state of the port:hand block's design"
 )
 
 // HandKey is the key of a type's hand block among a module's written bodies.
@@ -250,11 +245,11 @@ func UnmarkedHandMembers(regionBody string, decl *TypeDecl) []string {
 	return out
 }
 
-// withHand is a copy of a declaration without what a hand block declares, and the pending reasons of what it left
-// out: Java members of a name the block declares, and private instance fields (the block's design holds the state).
-func withHand(typeID string, decl *TypeDecl, block []string) (*TypeDecl, map[string]string) {
+// withHand is a copy of a declaration without what a hand block declares: the Java fields, methods, constructors
+// and nested types of a name the block declares, and Java's private instance fields (the block's design holds the
+// state). They are neither generated nor listed pending: the block declares the type's D design.
+func withHand(decl *TypeDecl, block []string) *TypeDecl {
 	names := memberNamesOf(strings.Join(block, "\n"))
-	pending := map[string]string{}
 	out := *decl
 	out.Fields, out.Methods, out.Constructors, out.Types = nil, nil, nil, nil
 	for _, f := range decl.Fields {
@@ -262,12 +257,7 @@ func withHand(typeID string, decl *TypeDecl, block []string) (*TypeDecl, map[str
 		kept.Declarators = nil
 		private := has(f.Modifiers, "private") && !has(f.Modifiers, "static")
 		for _, d := range f.Declarators {
-			switch {
-			case names[DName(d.Name)] || names[DName(d.Name)+"_"]:
-				pending[typeID+"#"+d.Name] = handReason
-			case private:
-				pending[typeID+"#"+d.Name] = handStateReason
-			default:
+			if !private && !names[DName(d.Name)] && !names[DName(d.Name)+"_"] {
 				kept.Declarators = append(kept.Declarators, d)
 			}
 		}
@@ -276,37 +266,19 @@ func withHand(typeID string, decl *TypeDecl, block []string) (*TypeDecl, map[str
 		}
 	}
 	for _, m := range decl.Methods {
-		if names[DName(m.Name)] {
-			pending[typeID+"#"+Signature(m)] = handReason
-			continue
+		if !names[DName(m.Name)] {
+			out.Methods = append(out.Methods, m)
 		}
-		out.Methods = append(out.Methods, m)
 	}
-	for _, c := range decl.Constructors {
-		if names["this"] {
-			pending[typeID+"#"+ctorSignature(c)] = handReason
-			continue
-		}
-		out.Constructors = append(out.Constructors, c)
+	if !names["this"] {
+		out.Constructors = decl.Constructors
 	}
 	for _, t := range decl.Types {
-		if names[DName(t.Name)] {
-			pending[typeID+"."+t.Name] = handReason
-			continue
+		if !names[DName(t.Name)] {
+			out.Types = append(out.Types, t)
 		}
-		out.Types = append(out.Types, t)
 	}
-	return &out, pending
-}
-
-// sortedPending is a pending map's keys in order.
-func sortedPending(m map[string]string) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
+	return &out
 }
 
 // carryUnmarked moves the members a committed region of the batch holds outside any marker, and that Java doesn't

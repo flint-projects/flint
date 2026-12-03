@@ -133,6 +133,10 @@ type Plan struct {
 	// OracleSamples are static factory calls with literal arguments (`getInstance("USD")`) the body oracle samples a
 	// D value type with, beside its own constants: a value type has no null (fix P4).
 	OracleSamples []string `json:"oracleSamples"`
+	// Interfaces replace the Java interfaces a type implements (or an interface extends) in its D base list, as Java
+	// types (`Comparator<String>`), where the hand-designed D port chose other ones: none for Clock, which doesn't
+	// implement the unported InstantSource (P4). Absent is Java's list.
+	Interfaces *[]string `json:"interfaces"`
 }
 
 // KindText is str(plan.get('kind')): "None" when absent.

@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -265,10 +266,202 @@ func AdoptMain(root, helper, cache string, types []string, stdout, stderr io.Wri
 		if r.Adopted {
 			rel, _ := filepath.Rel(root, r.Path)
 			fmt.Fprintf(stdout, "adopted %s (%s)\n", r.Type, rel)
+			continue
+		}
+		// a partly hand-designed type: adopted with its hand body as the region's port:hand block (P4)
+		if k := g.AdoptKeepingHand(r.Type, scratch); k.Adopted {
+			rel, _ := filepath.Rel(root, k.Path)
+			fmt.Fprintf(stdout, "adopted %s (%s), keeping its hand members in port:hand (%s)\n", r.Type, rel, r.Reason)
 		} else {
-			fmt.Fprintf(stdout, "refused %s: %s\n", r.Type, r.Reason)
+			fmt.Fprintf(stdout, "refused %s: %s; keeping its hand members: %s\n", r.Type, r.Reason, k.Reason)
 			status = 1
 		}
 	}
 	return status
+}
+
+// ---- adoption that keeps the hand design (P4) ----
+
+// AdoptKeepingHand adopts a hand-ported JDK type whose D port is partly hand-designed (an engine, a deviation): its
+// whole hand body becomes the region's port:hand block, so the porter owns the declaration and its later re-emits
+// add the Java members it can derive, while every hand member, engine hook and field stays as written. The hand
+// declaration's own doc comment stays above the region, beside the Javadoc's. Rows are not touched: the hand rows
+// keep describing the hand members. Refused, with the reason, when the type is not in its R1 leaf, its generated
+// header (kind and bases, from the port plan) differs from the hand one, or the region's API on DMD or LDC differs
+// from the hand type's.
+func (g *Gate) AdoptKeepingHand(typeID string, scratch string) AdoptResult {
+	res := AdoptResult{Type: typeID}
+	u := g.U
+	entry, ok := u.Types[typeID]
+	if !ok || !IsJDK(u, typeID) {
+		res.Reason = "not a pinned JDK type"
+		return res
+	}
+	pkg := str(entry.T.Package)
+	name := sliceFrom(typeID, py.Len(pkg)+1)
+	if strings.Contains(name, ".") {
+		res.Reason = "a nested type: adopt its outer type"
+		return res
+	}
+	module, symbol := JDKLeaf(pkg, name)
+	places := g.P.Index()[module]
+	if len(places) == 0 {
+		res.Reason = "no " + module + " leaf declares it (rule 1)"
+		return res
+	}
+	place := places[0]
+	text := g.Repo.Text(place.Path)
+	for _, r := range mustRegions(text) {
+		if r.Type == typeID {
+			res.Reason = "already a generated region"
+			return res
+		}
+	}
+	spans, err := Declarations(text)
+	span, found := spans.Get(name)
+	if err != nil || !found {
+		res.Reason = "cannot find the hand declaration in " + module
+		return res
+	}
+	declaration := text[span.Start:span.End]
+	tokens := Scan(declaration)
+	open := firstBrace(tokens)
+	if open < 0 {
+		res.Reason = "the hand declaration has no body"
+		return res
+	}
+	closing, err := Matching(tokens, open)
+	if err != nil {
+		res.Reason = err.Error()
+		return res
+	}
+	block := handBlockOf(declaration[tokens[open].Off+1 : tokens[closing].Off])
+	item, err := g.P.Read(entry.Project, entry.Tag, typeID, entry.T.Kind)
+	if err != nil {
+		res.Reason = err.Error()
+		return res
+	}
+	pkgName := g.Repo.PackageOf(place.Path)
+	item.DefaultPlan = DefaultPlan(item)
+	item.Module, item.Symbol, item.Place, item.Package, item.JDK = module, symbol, place, pkgName, true
+	item.Scope.SelfRow = &Row{Status: "predicted", D: &item.Symbol, Predicted: true}
+	g.P.NestItems(item)
+	roots := g.Repo.ImportPaths(pkgName)
+	group := packageGroup{pkgName, append([]*Item{item}, item.Descendants()...), roots}
+	facts := g.P.baseFacts([]packageGroup{group}, Compilers[0], "", "")[0]
+	dropped := map[string]string{}
+	overlay := filepath.Join(scratch, "adopt-"+strings.ReplaceAll(typeID, ".", "-"))
+	// a nested type (R13) the compile check points into is dropped alone, as in an emit, and the region derived
+	// again; its pending line records why, so the gate regenerates it the same way
+	for attempt := 0; attempt < 8; attempt++ {
+		d, err := DeriveTree(item, u, facts, map[string][]string{HandKey(typeID): block}, true, dropped, nil)
+		if err != nil {
+			res.Reason = err.Error()
+			return res
+		}
+		if hand, generated := declarationHead(declaration), declarationHead(d.Text); hand != generated {
+			res.Reason = fmt.Sprintf("the generated header `%s` differs from the hand one `%s` (port plan kind or "+
+				"interfaces)", generated, hand)
+			return res
+		}
+		region := strings.TrimSuffix(RegionOf(item, d), "\n")
+		next := text[:span.Start] + region + text[span.End:]
+		used, named := newUsed(), codeIdentifiers(region) // only what the code uses, as Render imports
+		for _, k := range d.Imports.Keys {
+			if named[k] {
+				used.Set(k, d.Imports.M[k])
+			}
+		}
+		if imports := ImportBlock(next, d.Text, used); imports != "" {
+			next = insertImports(next, imports)
+		}
+		files := Files{place: next}
+		os.RemoveAll(overlay)
+		writeOverlay(overlay, files)
+		retry := false
+		for _, compiler := range Compilers {
+			before, err := g.P.Describer.Describe(compiler, "", "", roots, []string{symbol})
+			if err != nil {
+				res.Reason = compiler + ": the hand type does not describe: " + py.Tail(err.Error(), 300)
+				return res
+			}
+			after, err := g.P.Describer.Describe(compiler, overlay, overlayKey(files), roots, []string{symbol})
+			if err != nil {
+				if culprits := nestedCulprits(err.Error(), next, d); len(culprits) > 0 {
+					for id, why := range culprits {
+						dropped[id] = "does not compile (" + compiler + "): " + why
+					}
+					retry = true
+					break
+				}
+				res.Reason = compiler + ": the region does not compile: " + FirstError(err.Error())
+				return res
+			}
+			if before[symbol] != after[symbol] {
+				res.Reason = compiler + ": the region's API differs from the hand type's: " +
+					FirstDifference(before[symbol], after[symbol])
+				return res
+			}
+		}
+		if retry {
+			continue
+		}
+		writeText(place.Path, next)
+		res.Adopted, res.Path = true, place.Path
+		return res
+	}
+	res.Reason = "the nested types did not settle"
+	return res
+}
+
+var adoptDiagnosticRe = regexp.MustCompile(`(?m)^\S+\((\d+)[,\d]*\): (Error: .*)$`)
+
+// nestedCulprits are the nested types (R13) a module's compile errors point into, with the first error of each.
+func nestedCulprits(diagnostics, text string, d *Derived) map[string]string {
+	out := map[string]string{}
+	lines := len(py.SplitLines(text, true))
+	spans := nestedSpans(text, 0, lines, d)
+	for _, m := range adoptDiagnosticRe.FindAllStringSubmatch(diagnostics, -1) {
+		if id := innermostNested(spans, atoi(m[1])); id != "" {
+			if _, seen := out[id]; !seen {
+				out[id] = py.Strip(m[2])
+			}
+		}
+	}
+	return out
+}
+
+// handBlockOf is a hand class body as hand block lines: one level of indentation less, without the blank lines
+// around it.
+func handBlockOf(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(strings.Trim(body, "\n"), "\n") {
+		lines = append(lines, strings.TrimPrefix(line, "    "))
+	}
+	for len(lines) > 0 && strings.TrimSpace(lines[0]) == "" {
+		lines = lines[1:]
+	}
+	for len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) == "" {
+		lines = lines[:len(lines)-1]
+	}
+	return lines
+}
+
+// declarationHead is a type declaration's header, from its first token outside comments to its opening brace,
+// with whitespace collapsed.
+func declarationHead(text string) string {
+	tokens := Scan(text)
+	open := firstBrace(tokens)
+	if open < 0 {
+		return ""
+	}
+	var words []string
+	for _, t := range tokens[:open] {
+		words = append(words, t.Text)
+	}
+	head := strings.Join(words, " ")
+	for _, punct := range []string{" ,", " (", "( ", " )", " !", "! "} {
+		head = strings.ReplaceAll(head, punct, strings.TrimSpace(punct))
+	}
+	return head
 }
