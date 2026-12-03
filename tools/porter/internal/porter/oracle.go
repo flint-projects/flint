@@ -44,6 +44,7 @@ type oracleInfo struct {
 	noOracle  string            // why a hand body can't be sampled
 	blocks    string            // why the oracle never calls it on Temurin (body.Blocking)
 	names     map[string]string // the D spelling of each reference parameter type (typed nulls in the replay)
+	values    map[string]bool   // the reference parameter types that are D value types: never null
 }
 
 // classMember is a constructor or a zero-argument observer of a type, as the oracle can call it.
@@ -215,33 +216,120 @@ func paramNames(ctx *context, s *sibling) map[string]string {
 // constructor of the class whose parameters are all primitives or Strings, declared by its D port (a mapped row that
 // keeps Java's signature, or the batch's own), on a class D doesn't declare abstract. A Java Object parameter that is
 // R23's Any also gets a String. Types it can't build keep null alone (porter-plan gate (c); P3).
-func (p *Porter) objectSamples(info *oracleInfo, types []body.JType) {
+//
+// A D value type (a struct or enum: Locale, Currency, RoundingMode) has no null, so a null sample would make Java
+// throw NullPointerException where D has a value (Locale's converts to ROOT). It is sampled with its own constants
+// that its D port declares and the static factory calls its port plan lists under "oracleSamples", never null; it
+// returns why not when a value type has no sample.
+func (p *Porter) objectSamples(info *oracleInfo, types []body.JType) string {
+	env := &typeEnv{u: p.U}
 	for _, t := range types {
 		if t.Kind != body.Ref || info.names[t.Name] == "" {
 			continue
 		}
-		var sample body.Value
-		if info.names[t.Name] == "Any" {
-			sample = body.Samples(body.TString)[2]
-		} else if n, ok := p.buildable(t.Name); ok {
-			sample = n.Value()
-		} else {
-			continue
+		var samples []body.Value
+		switch {
+		case info.names[t.Name] == "Any":
+			samples = []body.Value{body.Samples(body.TString)[2]}
+		case env.ValueType(t.Name):
+			if info.values == nil {
+				info.values = map[string]bool{}
+			}
+			info.values[t.Name] = true
+			samples = p.valueSamples(t.Name)
+			if len(samples) == 0 {
+				return "a parameter of the D value type " + t.Name + " with neither constants nor oracleSamples"
+			}
+		default:
+			n, ok := p.buildable(t.Name)
+			if !ok {
+				continue
+			}
+			samples = []body.Value{n.Value()}
 		}
 		key := t.Name
-		have := false
-		for _, v := range info.literals[key] {
-			have = have || v == sample
+		literals := map[string][]body.Value{}
+		for k, v := range info.literals {
+			literals[k] = v
 		}
-		if !have {
-			literals := map[string][]body.Value{}
-			for k, v := range info.literals {
-				literals[k] = v
+		for _, sample := range samples {
+			have := false
+			for _, v := range literals[key] {
+				have = have || v == sample
 			}
-			literals[key] = append(append([]body.Value{}, literals[key]...), sample)
-			info.literals = literals
+			if !have {
+				literals[key] = append(append([]body.Value{}, literals[key]...), sample)
+			}
+		}
+		info.literals = literals
+	}
+	return ""
+}
+
+// markValues records which of a body's reference parameter types (its receiver constructor's included) are D value
+// types, as objectSamples does, for a replay written from a committed golden.
+func (p *Porter) markValues(info *oracleInfo) {
+	env := &typeEnv{u: p.U}
+	types := info.params
+	if info.maker != nil {
+		types = append(append([]body.JType{}, info.maker.params...), info.params...)
+	}
+	for _, t := range types {
+		if t.Kind == body.Ref && !t.IsAny() && t.Name != "java.lang.Object" && env.ValueType(t.Name) {
+			if info.values == nil {
+				info.values = map[string]bool{}
+			}
+			info.values[t.Name] = true
 		}
 	}
+}
+
+// valueSamples are a D value type's oracle samples: its public static final constants of its own type (Java enum
+// constants included) whose rows map them under their own name, then its port plan's "oracleSamples" calls whose
+// factory method its D port declares.
+func (p *Porter) valueSamples(typeID string) []body.Value {
+	entry, ok := p.U.Types[typeID]
+	if !ok {
+		return nil
+	}
+	self := lastPart(typeID)
+	var out []body.Value
+	mapped := func(element string) *Row {
+		row := p.U.Rows[element]
+		if row == nil || (row.Status != "ported" && row.Status != "adapted") {
+			return nil
+		}
+		return row
+	}
+	for _, m := range entry.T.Members {
+		constant := m.Kind == "constant" ||
+			m.Kind == "field" && has(m.Modifiers, "static") && has(m.Modifiers, "final") && str(m.Type) == self
+		if !constant || (m.Kind == "field" && str(m.Visibility) != "public") {
+			continue
+		}
+		row := mapped(typeID + "#" + m.Name)
+		if row == nil || lastPart(row.DName()) != DName(m.Name) {
+			continue
+		}
+		out = append(out, body.StaticValue(typeID, m.Name))
+	}
+	if plan := p.U.Plans[typeID]; plan != nil {
+		for _, call := range plan.OracleSamples {
+			v := body.CallValue(typeID, call)
+			name, _, _ := strings.Cut(call, "(")
+			declared := false
+			for _, m := range entry.T.Members {
+				if m.Kind == "method" && m.Name == name && has(m.Modifiers, "static") && m.Signature != nil &&
+					mapped(typeID+"#"+*m.Signature) != nil {
+					declared = true
+				}
+			}
+			if v != "" && declared {
+				out = append(out, v)
+			}
+		}
+	}
+	return out
 }
 
 var abstractDeclRe = regexp.MustCompile(`(?m)^\s*(?:(?:public|private|package|protected|final|static|deprecated)\s+)*abstract\s+(?:(?:public|private|package|protected|final|static|deprecated)\s+)*class\s+(\w+)\b`)
@@ -449,6 +537,7 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 		need = append(need, info)
 	}
 	if len(need) > 0 {
+		sampled := need[:0:0]
 		for _, info := range need {
 			types := append([]body.JType{}, info.params...)
 			if info.maker != nil {
@@ -464,8 +553,13 @@ func (p *Porter) Oracle(result *EmitResult, scratch string, opts OracleOptions, 
 					}
 				}
 			}
-			p.objectSamples(info, types)
+			if why := p.objectSamples(info, types); why != "" {
+				b.fail(info.element, "no oracle: "+why)
+				continue
+			}
+			sampled = append(sampled, info)
 		}
+		need = sampled
 		goldens := p.recordGoldens(need, scratch, opts, log)
 		for _, info := range need {
 			g := goldens[info.element]
@@ -587,7 +681,7 @@ func (p *Porter) replayOf(info *oracleInfo, g *body.Golden) (*replayText, error)
 			"    storage[] = __traits(initSymbol, " + info.dClass + ")[];\n" +
 			"    auto self = cast(" + info.dClass + ") storage.ptr; // no constructor: the body never reads it\n"
 	}
-	target.Names = names
+	target.Names, target.Values = names, info.values
 	var imports [][2]string
 	exception := func(java string) (string, error) {
 		row := MappedRow(p.U, java)
@@ -638,6 +732,7 @@ func (p *Porter) ReplayGoldens(result *EmitResult, elements []string) {
 		if info == nil || b.plan(info, result.Derived[info.typeID]) != "" {
 			continue
 		}
+		p.markValues(info)
 		g := readGolden(p.goldenPath(p.U.Root, info))
 		if g == nil {
 			continue
@@ -681,7 +776,8 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 			info.extra = old.Extra // a lane's own inputs (the golden's "extra") are recorded with the sampled ones
 		}
 		if old != nil && old.Source == info.digest && old.Ctor == info.makerElement() &&
-			strings.Join(old.Observers, ",") == strings.Join(info.observerNames(), ",") && old.HasExtra() {
+			strings.Join(old.Observers, ",") == strings.Join(info.observerNames(), ",") && old.HasExtra() &&
+			!nullValue(old, info) {
 			out[info.element] = old
 			continue
 		}
@@ -719,6 +815,24 @@ func (p *Porter) recordGoldens(need []*oracleInfo, scratch string, opts OracleOp
 	return out
 }
 
+// nullValue reports whether a golden passes null for a parameter that is a D value type: recorded before value types
+// were sampled without null (P4), it is recorded again.
+func nullValue(g *body.Golden, info *oracleInfo) bool {
+	types := info.params
+	if info.maker != nil {
+		types = append(append([]body.JType{}, info.maker.params...), info.params...)
+	}
+	for _, c := range g.Cases {
+		in := append(append([]body.Value{}, c.Ctor...), c.Args...)
+		for i, v := range in {
+			if v == "null" && i < len(types) && types[i].Kind == body.Ref && info.values[types[i].Name] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // runJava records the bodies on the pinned Temurin: element -> cases, and element -> why a body has none (it blocks,
 // it crashed the JVM, or the driver could not call it).
 func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string)) (map[string][]body.Case,
@@ -728,7 +842,7 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 	for _, info := range bodies {
 		call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
 			Params: info.params, Returns: info.returns,
-			Inputs: append(body.Inputs(info.element, info.params, info.literals), info.extra...)}
+			Inputs: append(body.InputsOf(info.element, info.params, info.values, info.literals), info.extra...)}
 		switch {
 		case info.ctor:
 			call.Name, call.Ctor, call.Observers = "<init>", info.params, info.observerNames()
@@ -740,8 +854,8 @@ func (p *Porter) runJava(bodies []*oracleInfo, scratch string, log func(string))
 			if call.Ctor == nil {
 				call.Ctor = []body.JType{}
 			}
-			call.Inputs = append(body.Inputs(info.element, append(append([]body.JType{}, info.maker.params...),
-				info.params...), info.literals), info.extra...)
+			call.Inputs = append(body.InputsOf(info.element, append(append([]body.JType{}, info.maker.params...),
+				info.params...), info.values, info.literals), info.extra...)
 		}
 		calls = append(calls, call)
 		if entry, ok := p.U.Types[info.typeID]; ok && entry.T.Module != nil && entry.T.Package != nil {
