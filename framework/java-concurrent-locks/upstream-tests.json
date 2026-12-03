@@ -1,0 +1,9 @@
+{
+  "classes": {},
+  "module": "java-concurrent-locks",
+  "schema": "flint.upstream-tests/1",
+  "test_packages": [
+    ":java-concurrent-locks"
+  ],
+  "upstream": "openjdk@21.0.13"
+}
