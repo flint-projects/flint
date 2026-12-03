@@ -1034,6 +1034,21 @@ func (p *Porter) baseFacts(groups []packageGroup, compiler, overlay, key string)
 					signed = append(chain, signed...)
 				}
 			}
+			// each direct base's members with its own bases', for the aliases that undo D's overload hiding
+			direct := append([]string(nil), signed...)
+			if symbol, ok := pl.bases[item.Type]; ok {
+				direct = append(direct, symbol)
+			}
+			for _, b := range direct {
+				sigs := baseChainSignatures(pl.described, b)
+				if len(sigs) == 0 {
+					continue
+				}
+				if f.Bases == nil {
+					f.Bases = map[string]map[string][]DSig{}
+				}
+				f.Bases[b] = sigs
+			}
 			for _, s := range signed {
 				if t, ok := pl.described[s]; ok {
 					if f.Methods == nil {

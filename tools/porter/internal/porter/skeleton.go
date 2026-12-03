@@ -757,6 +757,10 @@ type Facts struct {
 	// Methods are the D signatures the base chain and the implemented interfaces declare, by member name (nil is
 	// unknown): an override or implementation takes their exact parameter and result types (baseSignature).
 	Methods map[string][]DSig
+	// Bases are each direct base's member signatures, its own bases' included, by the base's described symbol: a
+	// member the type declares under a name a base also declares with other signatures is aliased back
+	// (overloads.go).
+	Bases map[string]map[string][]DSig
 }
 
 // Derive is skeletons.derive.
@@ -805,13 +809,20 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 		return BaseName(java, scope)
 	}
-	var bases []string
+	var bases, baseSymbols []string // baseSymbols: each base's described symbol, as baseFacts keys Facts.Bases
 	if str(decl.Superclass) != "" {
 		b, err := baseName(*decl.Superclass)
 		if err != nil {
 			return nil, err
 		}
 		bases = append(bases, b)
+		symbol := ""
+		if parent := ParentOf(u, typeID); parent != "" {
+			if row := MappedRow(u, parent); row != nil {
+				symbol = describedSymbol(u, parent, row)
+			}
+		}
+		baseSymbols = append(baseSymbols, symbol)
 	}
 	for _, i := range JavaInterfaces(decl, scope) {
 		b, err := baseName(i)
@@ -819,6 +830,14 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 			return nil, err
 		}
 		bases = append(bases, b)
+		symbol := ""
+		stripped, _ := StripAnnotations(i)
+		if full, err := scope.Resolve(strings.SplitN(stripped, "<", 2)[0]); err == nil {
+			if row := MappedRow(u, full); row != nil {
+				symbol = describedSymbol(u, full, row)
+			}
+		}
+		baseSymbols = append(baseSymbols, symbol)
 	}
 	ctx := &context{item: item, u: u, iface: iface, decl: decl, scope: scope, typeID: typeID,
 		baseOverloads: facts.Overloads, baseMembers: facts.Members, throwable: Throwable(u, typeID),
@@ -958,6 +977,7 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	for _, method := range decl.Methods {
 		overloads[DName(method.Name)]++
 	}
+	declaredMethods := map[string][][]string{}
 	for _, method := range decl.Methods {
 		element := typeID + "#" + Signature(method)
 		m, err := deriveMethod(method, ctx, plan)
@@ -975,6 +995,14 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 		}
 		d.setRow(element, m.row)
 		members = append(members, lined{method.Line, m.text})
+		if params, ok := declaredParams(m.text, DName(method.Name)); ok {
+			// the bases are described instantiated over Object (describedSymbol), so the type's own parameters are
+			// compared as Object
+			for i := range params {
+				params[i] = objectForParams(params[i], typeParams)
+			}
+			declaredMethods[DName(method.Name)] = append(declaredMethods[DName(method.Name)], params)
+		}
 		if m.pending {
 			d.Bodies = append(d.Bodies, element)
 		}
@@ -1018,6 +1046,11 @@ func Derive(item *Item, u *Universe, facts Facts, filled map[string][]string, st
 	}
 	if len(fields) > 0 {
 		blocks = append(blocks, strings.Join(fields, "\n"))
+	}
+	if u.Batch != nil { // a generated type: D would hide the bases' other overloads (overloads.go)
+		if aliases := overloadAliases(declaredMethods, bases, baseSymbols, facts.Bases); len(aliases) > 0 {
+			blocks = append(blocks, strings.Join(aliases, "\n"))
+		}
 	}
 	sort.SliceStable(members, func(i, j int) bool { return members[i].line < members[j].line })
 	for _, m := range members {
