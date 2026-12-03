@@ -99,6 +99,7 @@ type Node struct {
 
 	// expressions
 	X, L, R, Lhs, Rhs, C, A, B *Node
+	I                          *Node `json:"i"` // an index expression's index
 	Recv                       *Node `json:"recv"`
 	Outer                      *Node `json:"outer"`
 	Args                       []*Node
@@ -207,7 +208,7 @@ func (n *Node) Children() []*Node {
 			}
 		}
 	}
-	add(n.Recv, n.Outer, n.X, n.L, n.R, n.Lhs, n.Rhs, n.C, n.A, n.B, n.Pattern)
+	add(n.Recv, n.Outer, n.X, n.L, n.R, n.Lhs, n.Rhs, n.C, n.A, n.I, n.B, n.Pattern)
 	add(n.Args...)
 	add(n.Dims...)
 	add(n.Elems...)
