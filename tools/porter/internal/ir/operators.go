@@ -420,10 +420,14 @@ func (o *operators) concat(n *Node) *Node {
 	for _, a := range n.Args {
 		if a.K == "Conv" && a.Kind == "string" {
 			x := a.X
-			if x.T != sigString {
+			switch {
+			case x.T == sigString:
+				a = keepParens(a, x)
+			case o.cd.library && isPrim(x.T):
+				a = o.stringOf(a, x)
+			default:
 				return o.refuse(a, Refuse("string conversion", "of %s (String.valueOf's rules, a B4 follow-up)", x.T))
 			}
-			a = keepParens(a, x)
 		} else if a.T != sigString {
 			return o.refuse(a, Refuse("string conversion", "of %s", a.T))
 		}
@@ -599,4 +603,27 @@ func (o *operators) compound(n *Node) *Node {
 func genericIdentity(l, r string) bool {
 	generic := func(sig string) bool { return strings.Contains(sig, "<") || strings.HasPrefix(sig, "T") }
 	return l != r && (generic(l) || generic(r))
+}
+
+// LibraryStringModule is the whole-library compile's string conversion helper module: compile-library maps it onto
+// its own runtime (<prefix>.internal.strings), the hand library has none.
+const LibraryStringModule = "flint.java.internal.strings"
+
+// stringOf is JLS 5.1.11's string conversion of a primitive in the whole-library compile: String.valueOf's rules
+// through the compiled tree's javaString (Integer/Long.toString's decimal, "true"/"false", a char's UTF-8 with
+// R14's U+FFFD for a lone surrogate, Float/Double.toString's shortest form). A byte or short widens to int first, so
+// D's overloads never take it for a char.
+func (o *operators) stringOf(at, x *Node) *Node {
+	arg := x
+	switch x.T {
+	case "B", "S":
+		arg = &Node{K: "Cast", Kind: "widen", Type: "I", DType: "int", X: x, T: "I", Implicit: true}
+	case "C":
+		addAdapted(o.cd, "R14")
+	}
+	addImport(o.cd.owner, "javaString", LibraryStringModule)
+	call := &Node{K: "DCall", Callee: "javaString", Args: []*Node{arg}, T: sigString, P: at.P, Implicit: true}
+	call.Rules = append(call.Rules, at.Rules...)
+	tag(call, "B19")
+	return keepParens(at, call)
 }

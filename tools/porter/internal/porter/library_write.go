@@ -643,7 +643,8 @@ const defaultOfText = "\n/// A type's default value: the arguments a stub constr
 // compiled tree has its own (CL52), throwing the compiled exception classes, so a replay's thrown class is the one
 // compiled code throws everywhere. The exception-free helpers (primitives, integers) stay flint:java's.
 var runtimeModules = map[string]string{"flint.java.internal.division": "division",
-	"flint.java.internal.arrays": "arrays", "flint.java.internal.nullcheck": "nullcheck"}
+	"flint.java.internal.arrays": "arrays", "flint.java.internal.nullcheck": "nullcheck",
+	ir.LibraryStringModule: "strings"}
 
 // runtimeSymbol maps a helper's symbol onto the compiled tree's runtime support.
 func (l *library) runtimeSymbol(symbol string) string {
@@ -699,6 +700,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"    char[12] digits;\n    size_t at = digits.length;\n    long v = value < 0 ? -cast(long) value : value;\n" +
 		"    while (v > 0)\n    {\n        digits[--at] = cast(char)('0' + v % 10);\n        v /= 10;\n    }\n" +
 		"    if (value < 0)\n        digits[--at] = '-';\n    return digits[at .. $].idup;\n}\n"
+	out[p+"strings"] = head + stringsText(p)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
 		"/// Throws Java's NullPointerException.\npragma(inline, false) noreturn throwNullPointerException() pure\n" +
@@ -746,4 +748,27 @@ func arraycopyText(xn string) string {
 		"    ulong magnitude = value < 0 ? -cast(ulong) value : value;\n    do\n    {\n" +
 		"        digits[--at] = cast(char)('0' + magnitude % 10);\n        magnitude /= 10;\n    }\n" +
 		"    while (magnitude != 0);\n    return (value < 0 ? \"-\" : \"\") ~ digits[at .. $].idup;\n}\n\n"
+}
+
+// stringsText is the runtime strings module: JLS 5.1.11's string conversion of each primitive (String.valueOf).
+func stringsText(p string) string {
+	return "/// Java's string conversion of a primitive (JLS 5.1.11, String.valueOf), for string concatenation.\n" +
+		"module " + p + "strings;\n\nimport flint.serde.java_number : javaDoubleString, javaFloatString;\n\n@safe:\n\n" +
+		"/// \"true\" or \"false\".\nstring javaString(bool value) pure nothrow\n{\n" +
+		"    return value ? \"true\" : \"false\";\n}\n\n" +
+		"/// Integer.toString: decimal, a leading - for a negative value.\nstring javaString(int value) pure nothrow\n{\n" +
+		"    return javaString(cast(long) value);\n}\n\n" +
+		"/// Long.toString.\nstring javaString(long value) pure nothrow\n{\n    char[20] digits;\n" +
+		"    size_t at = digits.length;\n    ulong magnitude = value < 0 ? -cast(ulong) value : value;\n    do\n    {\n" +
+		"        digits[--at] = cast(char)('0' + magnitude % 10);\n        magnitude /= 10;\n    }\n" +
+		"    while (magnitude != 0);\n    return (value < 0 ? \"-\" : \"\") ~ digits[at .. $].idup;\n}\n\n" +
+		"/// A char as its UTF-8; a lone surrogate is U+FFFD (R14).\nstring javaString(wchar value) pure nothrow\n{\n" +
+		"    uint c = value;\n    if (c >= 0xD800 && c <= 0xDFFF)\n        c = 0xFFFD;\n" +
+		"    if (c < 0x80)\n        return [cast(immutable char) c];\n" +
+		"    if (c < 0x800)\n        return [cast(immutable char)(0xC0 | c >> 6), cast(immutable char)(0x80 | c & 0x3F)];\n" +
+		"    return [cast(immutable char)(0xE0 | c >> 12), cast(immutable char)(0x80 | c >> 6 & 0x3F),\n" +
+		"        cast(immutable char)(0x80 | c & 0x3F)];\n}\n\n" +
+		"/// Float.toString: the shortest decimal that rounds back (flint:serde's, checked against OpenJDK 21).\n" +
+		"string javaString(float value) pure nothrow\n{\n    return javaFloatString(value);\n}\n\n" +
+		"/// Double.toString.\nstring javaString(double value) pure nothrow\n{\n    return javaDoubleString(value);\n}\n"
 }

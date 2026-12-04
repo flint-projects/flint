@@ -227,3 +227,16 @@ func TestLibraryIntrinsicIsTheTreeRuntime(t *testing.T) {
 		t.Fatal("HotSpot's messages")
 	}
 }
+
+func TestDanglingElseGetsABlock(t *testing.T) {
+	// D rejects `if (a) if (b) x; else y;`: the inner if-else is braced
+	inner := &ir.Node{K: "If", Cond: &ir.Node{K: "Lit", T: "Z", C: "false"},
+		Then: &ir.Node{K: "Return", X: &ir.Node{K: "Lit", T: "I", C: "1"}},
+		Else: &ir.Node{K: "Return", X: &ir.Node{K: "Lit", T: "I", C: "2"}}}
+	m := &ir.Node{K: "Method", Element: "p.C#f()", Body: &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "If",
+		Cond: &ir.Node{K: "Lit", T: "Z", C: "true"}, Then: inner}, {K: "Return", X: &ir.Node{K: "Lit", T: "I", C: "0"}}}}}
+	text := (&Printer{}).functionBody(m, nil)
+	if !strings.Contains(text, "if (true)\n    {\n        if (false)") {
+		t.Fatalf("no block:\n%s", text)
+	}
+}

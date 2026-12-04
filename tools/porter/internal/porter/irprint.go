@@ -775,7 +775,12 @@ func (s *stmtPrinter) stmt(n *ir.Node) {
 		s.emit(s.x(n.X) + ";")
 	case "If":
 		s.emit("if (" + s.x(n.Cond) + ")")
-		s.nested(n.Then)
+		if n.Then.K == "If" && n.Then.Else != nil {
+			// D rejects a dangling else (an unbraced if-else as another if's statement): the inner if gets a block
+			s.block(&ir.Node{K: "Block", Stmts: []*ir.Node{n.Then}, P: n.Then.P, Implicit: true})
+		} else {
+			s.nested(n.Then)
+		}
 		if n.Else != nil {
 			if n.Else.K == "If" {
 				// else if: one line, as Java and dfmt write it

@@ -72,6 +72,7 @@ func callsCode(cd code, decls Decls) {
 type calls struct {
 	cd    code
 	decls Decls
+	sc    *scopes // the locals visible at the call being lowered (a local hides a function of its name)
 	// thrown are the objects `throw new` creates; statementForm are the Objects.requireNonNull calls B18 lowers as
 	// statements (calls's statement walk takes them after the expressions).
 	thrown        map[*Node]bool
@@ -228,6 +229,7 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		if n.Recv != nil && c.consumed[n.Recv] {
 			return c.handleCall(n, sc)
 		}
+		c.sc = sc
 		return c.call(n)
 	case "New":
 		return c.newObject(n)
@@ -614,7 +616,17 @@ func (c *calls) ownOrStatic(n *Node) *Node {
 	if f.Access != "" {
 		out = &Node{K: "Access", Sym: n.Sym, Callee: f.Access, Args: args}
 	} else {
-		out = &Node{K: "DCall", Sym: n.Sym, Callee: f.D, Args: args}
+		d := f.D
+		if c.sc != nil && !strings.Contains(d, ".") && own(c.cd.owner, n.Sym) && c.sc.visible(d) {
+			// a local of the function's D name hides it (Math#clamp's parameters min and max): the class's own
+			// function is named through the class, or through this
+			if f.Static {
+				d = dNameOrName(c.cd.owner) + "." + d
+			} else {
+				d = "this." + d
+			}
+		}
+		out = &Node{K: "DCall", Sym: n.Sym, Callee: d, Args: args}
 	}
 	return lowered(n, out, rules...)
 }

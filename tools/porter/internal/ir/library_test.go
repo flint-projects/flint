@@ -98,3 +98,25 @@ func TestObjectInstanceOfAClassTypeVariable(t *testing.T) {
 		t.Fatal("a supertype's method: its type variable isn't the receiver's")
 	}
 }
+
+// JLS 5.1.11 in the whole-library compile: a primitive operand of + converts through the tree's javaString; a byte
+// widens to int first (D would take it for a char); outside library mode it stays refused.
+func TestLibraryStringConversionOfPrimitives(t *testing.T) {
+	owner := &Node{K: "Type", Sym: "T:p.C"}
+	o := &operators{cd: code{owner: owner, member: &Node{K: "Method"}, library: true}, decls: libraryDecls{}}
+	str := &Node{K: "Lit", T: sigString, C: "s:n="}
+	b := &Node{K: "Local", T: "B", Local: "L1"}
+	out := o.concat(&Node{K: "Concat", T: sigString, Args: []*Node{str, {K: "Conv", Kind: "string", X: b, T: sigString}}})
+	if out.K != "Cat" || out.Args[1].K != "DCall" || out.Args[1].Callee != "javaString" ||
+		out.Args[1].Args[0].K != "Cast" || out.Args[1].Args[0].T != "I" {
+		t.Fatalf("byte: %+v", out)
+	}
+	if !contains(owner.Imports, "javaString="+LibraryStringModule+".javaString") {
+		t.Fatalf("import: %v", owner.Imports)
+	}
+	hand := &operators{cd: code{owner: owner, member: &Node{K: "Method"}}, decls: libraryDecls{}}
+	if r := hand.concat(&Node{K: "Concat", T: sigString, Args: []*Node{str, {K: "Conv", Kind: "string",
+		X: &Node{K: "Local", T: "I"}, T: sigString}}}); r.K != "Refused" {
+		t.Fatalf("hand mode: %+v", r)
+	}
+}
