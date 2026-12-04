@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","element":"forms.Op","javaKind":"interface","k":"Type","line":6,"members":[
+{"element":"forms.Op#apply(int,int)","k":"Method","line":8,"mods":["public","abstract"],"name":"apply","p":[165,189],"params":[{"k":"Param","local":"L1","name":"a","p":[175,180],"type":"I"},{"k":"Param","local":"L2","name":"b","p":[182,187],"type":"I"}],"returns":"I","role":"method","sym":"M:forms.Op.apply(II)I"}
+],"mods":["public","abstract"],"name":"forms.Op","nesting":"top","p":[118,191],"sym":"T:forms.Op"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Op.java","unit":"forms.Op"}

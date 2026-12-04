@@ -68,8 +68,10 @@ type CalleeFact struct {
 	Params  []string `json:"params,omitempty"`
 	Static  bool     `json:"static,omitempty"`
 	Varargs bool     `json:"varargs,omitempty"`
-	Member  string   `json:"member,omitempty"` // the element of the class's own member it is
-	Attrs   []string `json:"attrs,omitempty"`  // pure, nothrow, @nogc, as its D declaration carries them
+	// Packed: the D declaration takes Java's varargs as a plain array (B57), so a call packs its trailing arguments
+	Packed bool     `json:"packed,omitempty"`
+	Member string   `json:"member,omitempty"` // the element of the class's own member it is
+	Attrs  []string `json:"attrs,omitempty"`  // pure, nothrow, @nogc, as its D declaration carries them
 	// Inherited is a supertype's member called unqualified (B30): named by its D member name.
 	Inherited bool   `json:"inherited,omitempty"`
 	Access    string `json:"access,omitempty"` // R28: the forwarder a same-package caller reaches it through

@@ -12,7 +12,7 @@ module flint.s.flow;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 s.Flow sha256:5c9fc11397ab17689ecfeafdb4f3803bc8e51009f665619ed87498e6bbc151b7
+// port:generated port-skeleton/1 openjdk@21.0.13 s.Flow sha256:0c6f8c950f714aef7aece3a1273ba1d4ec4220ee8ab08c74938a630eb3d531e7
 class Flow
 {
     this()
@@ -36,7 +36,7 @@ class Flow
 
     int run(int n, string s, Object o, int[] a)
     {
-        // port:translated s.Flow#run(int,String,Object,int[]): B1 B3 B10 B15 B22 B27 B28 B37
+        // port:translated s.Flow#run(int,String,Object,int[]): B1 B3 B10 B15 B22 B27 B28 B37 B55
         int total = 0;
         if (n > 0)
         {
@@ -110,6 +110,15 @@ class Flow
         }
         foreach (int v; [1, 2])
             total += v;
+        {
+            {
+                if (true)
+                    goto done_end;
+            }
+        done_end:
+            {
+            }
+        }
         class Counter
         {
             int get()

@@ -1,0 +1,355 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Outer.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"forms.Outer.Inner": "forms/Outer$Inner"},
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Outer",
+   "binary": "forms/Outer",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [340, 1303],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [353, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [353, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [353, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [353, -1],
+         "implicit": true,
+         "n": 353,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "total", "line": 9, "p": [371, 389], "flags": ["private"], "t": "int", "desc": "I"},
+    {
+     "k": "method",
+     "name": "bump",
+     "line": 11,
+     "p": [395, 460],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [404, 409], "name": "n", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [411, 460],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [421, 432],
+        "x": {
+         "k": "compound",
+         "p": [421, 431],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [421, 426],
+          "name": "total",
+          "n": 421,
+          "sym": {"kind": "field", "owner": "forms.Outer", "name": "total", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [430, 431],
+          "name": "n",
+          "n": 430,
+          "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 404},
+          "t": "int"
+         },
+         "opType": "int",
+         "t": "int"
+        }
+       },
+       {
+        "k": "return",
+        "p": [441, 454],
+        "x": {
+         "k": "ident",
+         "p": [448, 453],
+         "name": "total",
+         "n": 448,
+         "sym": {"kind": "field", "owner": "forms.Outer", "name": "total", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "class",
+     "name": "forms.Outer.Inner",
+     "binary": "forms/Outer$Inner",
+     "nesting": "member",
+     "line": 17,
+     "p": [626, 1301],
+     "flags": ["final"],
+     "super": "java.lang.Object",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 17,
+       "p": [632, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "desc": "()V",
+       "sig": "()void",
+       "body": {
+        "k": "block",
+        "p": [632, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [632, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [632, -1],
+           "implicit": true,
+           "n": 632,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "method",
+       "name": "read",
+       "line": 18,
+       "p": [654, 702],
+       "desc": "()I",
+       "sig": "()int",
+       "ret": "int",
+       "body": {
+        "k": "block",
+        "p": [665, 702],
+        "stmts": [
+         {
+          "k": "return",
+          "p": [679, 692],
+          "x": {
+           "k": "ident",
+           "p": [686, 691],
+           "name": "total",
+           "n": 686,
+           "sym": {"kind": "field", "owner": "forms.Outer", "name": "total", "t": "int", "desc": "I"},
+           "via": "outer:forms.Outer",
+           "t": "int"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "method",
+       "name": "write",
+       "line": 23,
+       "p": [872, 935],
+       "desc": "(I)V",
+       "sig": "(int)void",
+       "params": [
+        {"k": "var", "p": [883, 888], "name": "v", "t": "int"}
+       ],
+       "ret": "void",
+       "body": {
+        "k": "block",
+        "p": [890, 935],
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [904, 925],
+          "x": {
+           "k": "assign",
+           "p": [904, 924],
+           "lhs": {
+            "k": "select",
+            "p": [904, 920],
+            "name": "total",
+            "n": 915,
+            "x": {
+             "k": "select",
+             "p": [904, 914],
+             "name": "this",
+             "n": 910,
+             "x": {
+              "k": "ident",
+              "p": [904, 909],
+              "name": "Outer",
+              "n": 904,
+              "sym": {"kind": "class", "name": "forms.Outer"},
+              "t": "forms.Outer"
+             },
+             "sym": {"kind": "field", "owner": "forms.Outer", "name": "this", "t": "forms.Outer", "desc": "Lforms/Outer;", "final": true},
+             "t": "forms.Outer"
+            },
+            "sym": {"kind": "field", "owner": "forms.Outer", "name": "total", "t": "int", "desc": "I"},
+            "t": "int"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [923, 924],
+            "name": "v",
+            "n": 923,
+            "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 883},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "method",
+       "name": "add",
+       "line": 28,
+       "p": [1123, 1177],
+       "desc": "(I)I",
+       "sig": "(int)int",
+       "params": [
+        {"k": "var", "p": [1131, 1136], "name": "n", "t": "int"}
+       ],
+       "ret": "int",
+       "body": {
+        "k": "block",
+        "p": [1138, 1177],
+        "stmts": [
+         {
+          "k": "return",
+          "p": [1152, 1167],
+          "x": {
+           "k": "call",
+           "p": [1159, 1166],
+           "n": 1159,
+           "via": "outer:forms.Outer",
+           "name": "bump",
+           "callee": {"owner": "forms.Outer", "name": "bump", "desc": "(I)I", "params": ["int"]},
+           "dispatch": "virtual",
+           "itype": "(int)int",
+           "args": [
+            {
+             "k": "ident",
+             "p": [1164, 1165],
+             "name": "n",
+             "n": 1164,
+             "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 1131},
+             "t": "int"
+            }
+           ],
+           "t": "int"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "method",
+       "name": "locked",
+       "line": 32,
+       "p": [1187, 1295],
+       "desc": "()I",
+       "sig": "()int",
+       "ret": "int",
+       "body": {
+        "k": "block",
+        "p": [1200, 1295],
+        "stmts": [
+         {
+          "k": "sync",
+          "p": [1214, 1285],
+          "lock": {
+           "k": "parens",
+           "p": [1227, 1239],
+           "x": {
+            "k": "select",
+            "p": [1228, 1238],
+            "name": "this",
+            "n": 1234,
+            "x": {
+             "k": "ident",
+             "p": [1228, 1233],
+             "name": "Outer",
+             "n": 1228,
+             "sym": {"kind": "class", "name": "forms.Outer"},
+             "t": "forms.Outer"
+            },
+            "sym": {"kind": "field", "owner": "forms.Outer", "name": "this", "t": "forms.Outer", "desc": "Lforms/Outer;", "final": true},
+            "t": "forms.Outer"
+           },
+           "t": "forms.Outer"
+          },
+          "body": {
+           "k": "block",
+           "p": [1240, 1285],
+           "stmts": [
+            {
+             "k": "return",
+             "p": [1258, 1271],
+             "x": {
+              "k": "ident",
+              "p": [1265, 1270],
+              "name": "total",
+              "n": 1265,
+              "sym": {"kind": "field", "owner": "forms.Outer", "name": "total", "t": "int", "desc": "I"},
+              "via": "outer:forms.Outer",
+              "t": "int"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

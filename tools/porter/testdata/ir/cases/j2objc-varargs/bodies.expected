@@ -1,0 +1,26 @@
+type forms.Varargs
+  import checkIndex=flint.java.internal.arrays.checkIndex
+  forms.Varargs#sum(int...) pure (row: R26)
+    // port:translated forms.Varargs#sum(int...): B1 B2 B3 B4 B5 B8 B9 B10 B31
+    int s = 0;
+    for (int i = 0; i < (cast(int) values.length); i++)
+    {
+        s += values[checkIndex(i, values.length)];
+    }
+    return s;
+  forms.Varargs#first(String,String...) pure nothrow @nogc (row: R26)
+    // port:translated forms.Varargs#first(String,String...): B1 B3
+    return cast(int) rest.length;
+  forms.Varargs#various(int) (row: R26)
+    // port:translated forms.Varargs#various(int): B1 B2 B3 B4 B12 B31 B57
+    return sum([1, a, a + 1, sum(null)]);
+  forms.Varargs#array(int[])
+    // port:translated forms.Varargs#array(int[]): B1 B3 B12
+    return sum(values);
+  forms.Varargs#strings() (row: R26)
+    // port:translated forms.Varargs#strings(): B1 B2 B4 B12 B31 B57
+    return first("a", null) + first("a", ["b", "c"]);
+  pending forms.Varargs#objects(Object): varargs call [B3: objectsOf (R7's variadic facade)] R7
+  forms.Varargs#objectsOf(Object...) pure nothrow @nogc (row: R26)
+    // port:translated forms.Varargs#objectsOf(Object...): B1 B3
+    return cast(int) os.length;

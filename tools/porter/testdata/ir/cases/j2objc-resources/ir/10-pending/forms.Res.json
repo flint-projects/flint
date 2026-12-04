@@ -1,0 +1,8 @@
+{"decls":[
+{"by":"load","element":"forms.Res","interfaces":["Ljava/lang/AutoCloseable;"],"javaKind":"class","k":"Type","line":6,"members":[
+{"element":"forms.Res#value","k":"Field","line":7,"mods":["private","final"],"name":"value","p":[243,267],"sym":"F:forms.Res.value:I","type":"I"},
+{"by":"pending","element":"forms.Res#<init>(int)","form":"declaration facts","k":"Refused","line":9,"p":[273,330],"sym":"M:forms.Res.<init>(I)V","why":"B3: the D storage of F:forms.Res.value:I"},
+{"by":"pending","element":"forms.Res#read()","form":"declaration facts","k":"Refused","line":13,"p":[336,466],"sym":"M:forms.Res.read()I","why":"B3: the D storage of F:forms.Res.value:I"},
+{"by":"pending","element":"forms.Res#close()","form":"declaration facts","k":"Refused","line":20,"p":[472,614],"sym":"M:forms.Res.close()V","why":"B3: the D storage of F:forms.Res.value:I"}
+],"mods":["public","final"],"name":"forms.Res","nesting":"top","p":[189,616],"super":"Ljava/lang/Object;","sym":"T:forms.Res"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Res.java","unit":"forms.Res"}

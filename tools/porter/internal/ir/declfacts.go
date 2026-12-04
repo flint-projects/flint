@@ -292,7 +292,7 @@ func (f *DeclFacts) Callee(owner *Node, sym, recv string) (*CalleeFact, *Refusal
 	}
 	// the IR declares a member the translator's environment can't call (its signature didn't resolve there)
 	fact := &CalleeFact{D: m.DName, Static: contains(m.Mods, "static"), Varargs: m.Varargs, Member: m.Element,
-		Attrs: m.Attrs}
+		Attrs: m.Attrs, Packed: m.Varargs}
 	for _, p := range m.Params {
 		if strings.HasPrefix(p.Type, "T") {
 			fact.Params = append(fact.Params, p.Type) // R27: the D parameter is the template's own (B43)

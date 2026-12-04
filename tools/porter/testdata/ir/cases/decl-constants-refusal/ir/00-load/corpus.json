@@ -1,1 +1,1 @@
-{"inputs":[{"path":"b3-1/b3/Holder.java.jtree.json","sha256":"75dd86a2ca68e7cc2aec276e64bd68ac8011da9e64e2ca31eff6881f1447bb34"}],"minor":6,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b3.Holder"]}
+{"inputs":[{"path":"b3-1/b3/Holder.java.jtree.json","sha256":"75dd86a2ca68e7cc2aec276e64bd68ac8011da9e64e2ca31eff6881f1447bb34"}],"minor":7,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b3.Holder"]}

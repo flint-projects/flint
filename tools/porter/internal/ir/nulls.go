@@ -60,14 +60,28 @@ func (u *nulls) stmt(n *Node) *Node {
 			n.setChild(ch, u.expr(c))
 		}
 	}
+	guarded := ""
+	if n.K == "If" && n.By == DesugarName {
+		// B54: desugar's `if (r !is null) { ... r.close() ... }` proves r in its then branch
+		if c := n.Cond; c.K == "Is" && c.Neg && c.L.K == "Local" && c.R.K == "Lit" && c.R.T == sigNull &&
+			!u.nonNull[c.L.Local] {
+			guarded = c.L.Local
+		}
+	}
 	for _, ch := range n.Children() {
 		c := ch.Node
 		if s := Spec(c.K); s == nil || s.Category != Expr {
 			if c.K == "Type" || c.K == "LocalClass" {
 				continue
 			}
+			if guarded != "" {
+				u.nonNull[guarded] = ch.Field == "then"
+			}
 			n.setChild(ch, u.stmt(c))
 		}
+	}
+	if guarded != "" {
+		delete(u.nonNull, guarded)
 	}
 	if n.K == "Synchronized" {
 		// B27: Java throws NullPointerException for a null lock before it enters the monitor
@@ -76,6 +90,9 @@ func (u *nulls) stmt(n *Node) *Node {
 			!(l.K == "Local" && u.nonNull[l.Local]) {
 			mark(n, checkB27)
 		}
+	}
+	if n.K == "NullCheck" && n.X.K == "Local" {
+		u.nonNull[n.X.Local] = true // B53: the iterator, checked once before the loop
 	}
 	if n.K == "If" && n.Else == nil && jumps(n.Then) {
 		cond := n.Cond
@@ -109,7 +126,7 @@ func (u *nulls) expr(n *Node) *Node {
 		case "DCall", "Access":
 			switch {
 			case contains(x.Rules, "B22") && x.Recv != nil:
-				if !u.decls.ValueType(x.Recv.T) && !tested[x] {
+				if !u.decls.ValueType(x.Recv.T) && !tested[x] && !(x.Recv.K == "Local" && u.nonNull[x.Recv.Local]) {
 					mark(x, checkB22)
 				}
 			case contains(x.Rules, "B29") && x.Recv != nil:

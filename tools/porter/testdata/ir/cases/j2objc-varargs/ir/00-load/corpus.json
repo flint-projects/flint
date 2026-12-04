@@ -1,0 +1,1 @@
+{"inputs":[{"path":"forms-1/forms/Varargs.java.jtree.json","sha256":"5b257500ceed0d89e6912ac44f16297a1476d9c9321f2d571c31f0796a349889"}],"minor":7,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["forms.Varargs"]}

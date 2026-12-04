@@ -1,0 +1,28 @@
+type forms.Boxed
+  import Nullable=std.typecons.Nullable
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  forms.Boxed#assignOps(int,long) pure
+    // port:translated forms.Boxed#assignOps(int,long): B1 B2 B3 B4 B6 B8 B9 B13 B35 B56
+    Nullable!int a = Nullable!int(10);
+    a = Nullable!int((a.isNull() ? throwNullPointerException() : a.get()) + i);
+    a = Nullable!int((a.isNull() ? throwNullPointerException() : a.get()) - 2);
+    a = Nullable!int((a.isNull() ? throwNullPointerException() : a.get()) * 3);
+    Nullable!long b = Nullable!long(5L);
+    b = Nullable!long((b.isNull() ? throwNullPointerException() : b.get()) + l);
+    b = Nullable!long((b.isNull() ? throwNullPointerException() : b.get()) << 2);
+    return (a.isNull() ? throwNullPointerException() : a.get()) + (b.isNull() ? throwNullPointerException() : b.get());
+  forms.Boxed#incDec() pure
+    // port:translated forms.Boxed#incDec(): B1 B2 B3 B4 B6 B8 B9 B35 B56
+    Nullable!int i = Nullable!int(1);
+    i = Nullable!int((i.isNull() ? throwNullPointerException() : i.get()) + 1);
+    i = Nullable!int((i.isNull() ? throwNullPointerException() : i.get()) + 1);
+    i = Nullable!int((i.isNull() ? throwNullPointerException() : i.get()) - 1);
+    Nullable!short s = Nullable!short(cast(short) 4);
+    s = Nullable!short(cast(short) ((s.isNull() ? throwNullPointerException() : s.get()) + 1));
+    return (i.isNull() ? throwNullPointerException() : i.get()) + (s.isNull() ? throwNullPointerException() : s.get());
+  forms.Boxed#field(int) pure
+    // port:translated forms.Boxed#field(int): B1 B2 B3 B4 B6 B9 B35 B56
+    count = Nullable!int((count.isNull() ? throwNullPointerException() : count.get()) + n);
+    count = Nullable!int((count.isNull() ? throwNullPointerException() : count.get()) + 1);
+    return count.isNull() ? throwNullPointerException() : count.get();
+  pending forms.Boxed#asValue(Integer): unboxing [B5: of a IncDec, which order must evaluate once] B35

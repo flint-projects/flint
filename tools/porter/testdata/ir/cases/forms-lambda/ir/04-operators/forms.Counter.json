@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","element":"forms.Counter","javaKind":"interface","k":"Type","line":6,"members":[
+{"element":"forms.Counter#count(Item)","k":"Method","line":8,"mods":["public","abstract"],"name":"count","p":[165,186],"params":[{"k":"Param","local":"L1","name":"item","p":[175,184],"type":"Lforms/Item;"}],"returns":"I","role":"method","sym":"M:forms.Counter.count(Lforms/Item;)I"}
+],"mods":["public","abstract"],"name":"forms.Counter","nesting":"top","p":[113,188],"sym":"T:forms.Counter"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Counter.java","unit":"forms.Counter"}

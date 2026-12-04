@@ -56,7 +56,7 @@ var kindRows = [][5]string{
 	{"While", "stmt", "JLO", "cond body", ""},
 	{"DoWhile", "stmt", "JLO", "cond body", ""},
 	{"For", "stmt", "JLO", "body", "inits cond update"},
-	{"ForEach", "stmt", "J", "var x over body", ""},
+	{"ForEach", "stmt", "J", "var x over body", "conv"}, // conv: the element's conversions (minor 7)
 	{"Labeled", "stmt", "JLO", "label body", ""},
 	{"Break", "stmt", "JLO", "", "label"},
 	{"Continue", "stmt", "JLO", "", "label"},
@@ -77,11 +77,12 @@ var kindRows = [][5]string{
 	// Statements, stage L.
 	{"NullCheck", "stmt", "LO", "x callee", ""},
 	{"Hoist", "stmt", "LO", "local init", "type dName dType"},
-	{"ScopeExit", "stmt", "LO", "body", ""},
+	{"ScopeExit", "stmt", "LO", "body", "kind"}, // kind: success (B54, minor 7); exit when absent
 	{"GotoCase", "stmt", "LO", "", "x"},
 	{"GotoDefault", "stmt", "LO", "", ""},
 	{"DSynchronized", "stmt", "LO", "lock body", ""},
 	{"DForeach", "stmt", "LO", "var x body", ""}, // B37: D's foreach over an array (B6)
+	{"Goto", "stmt", "LO", "label", ""},          // B55: a break out of a labelled block (minor 7)
 
 	// Expressions, stage J.
 	{"Lit", "expr", "JLO", "", ""},
@@ -104,8 +105,8 @@ var kindRows = [][5]string{
 	{"Cast", "expr", "JLO", "kind type x", "dType"},
 	{"Conv", "expr", "JLO", "kind x", "dType"},
 	{"Concat", "expr", "J", "args", ""},
-	{"Lambda", "expr", "J", "iface method", "params body captures capturesThis"},
-	{"MethodRef", "expr", "J", "iface method sym kind", "recv"},
+	{"Lambda", "expr", "J", "iface method", "params body captures capturesThis returns"}, // returns: minor 7
+	{"MethodRef", "expr", "J", "iface method sym kind", "recv returns types"},            // returns, types: minor 7
 	{"ClassLit", "expr", "JLO", "type", "dType"},
 	{"SwitchExpr", "expr", "JLO", "x kind", "cases"},
 	// Expressions, stage L.

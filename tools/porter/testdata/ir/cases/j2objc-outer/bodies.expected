@@ -1,0 +1,21 @@
+type forms.Outer
+  forms.Outer#bump(int) pure nothrow @nogc
+    // port:translated forms.Outer#bump(int): B1 B3 B4 B9
+    total += n;
+    return total;
+type forms.Outer.Inner
+  forms.Outer.Inner#read() pure nothrow @nogc
+    // port:translated forms.Outer.Inner#read(): B1 B3 B48
+    return this.outer.total;
+  forms.Outer.Inner#write(int) pure nothrow @nogc
+    // port:translated forms.Outer.Inner#write(int): B3 B9 B48
+    this.outer.total = v;
+  forms.Outer.Inner#add(int)
+    // port:translated forms.Outer.Inner#add(int): B1 B3 B12 B48
+    return this.outer.bump(n);
+  forms.Outer.Inner#locked() @nogc
+    // port:translated forms.Outer.Inner#locked(): B1 B3 B27 B48
+    synchronized (this.outer)
+    {
+        return this.outer.total;
+    }

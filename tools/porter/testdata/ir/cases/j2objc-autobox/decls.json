@@ -1,0 +1,1 @@
+{"fields":{"F:forms.Boxed.count:Ljava/lang/Integer;":{"dName":"count"}},"schema":"flint.fir-decls/1","types":{"Ljava/lang/Integer;":{"d":"Nullable!int","imports":["Nullable=std.typecons.Nullable"]},"Ljava/lang/Long;":{"d":"Nullable!long","imports":["Nullable=std.typecons.Nullable"]},"Ljava/lang/Short;":{"d":"Nullable!short","imports":["Nullable=std.typecons.Nullable"]}}}

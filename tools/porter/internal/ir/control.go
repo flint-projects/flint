@@ -58,6 +58,7 @@ type control struct {
 	names    map[string]string // each local's D name
 	monitors map[*Node]string  // B27: the D name of each synchronized block's monitor local
 	next     int               // the next free local symbol, once one is needed
+	used     map[string]bool   // B55: the D labels the member's labelled blocks end at
 }
 
 func (c *control) refuse(n *Node, r *Refusal) *Node { return refused(n, r, ControlName) }
@@ -84,6 +85,22 @@ func (c *control) stmt(n *Node) *Node {
 	switch n.K {
 	case "Refused", "Empty":
 		return n
+	case "Goto":
+		return n // B55's, made by labeledBlock
+	case "ScopeExit":
+		if n.By == DesugarName {
+			n.Body = c.stmt(n.Body) // B54's close on success
+			return n
+		}
+		return c.refuse(n, Refuse("statement "+n.K, ""))
+	case "Hoist", "NullCheck":
+		if n.By == DesugarName {
+			if n.K == "NullCheck" {
+				addImport(c.cd.owner, nullHelper, nullHelperQuals)
+			}
+			return n // made by desugar (B52, B53): its expression is lowered, its name the scopes'
+		}
+		return c.refuse(n, Refuse("statement "+n.K, ""))
 	case "Block":
 		c.list(n)
 	case "Var":
@@ -173,6 +190,9 @@ func (c *control) stmt(n *Node) *Node {
 	case "ForEach":
 		return c.forEach(n)
 	case "LocalClass":
+		if n.By == DesugarName {
+			return n // B50's class: its members were lowered with it
+		}
 		if r := supertypesD(c.cd, c.decls, n.Decl); r != nil {
 			return c.refuse(n, r)
 		}
@@ -202,6 +222,10 @@ func (c *control) throw(n *Node) *Node {
 // local is B8: one D declaration per Java declarator, named as the scopes named it, typed from the facts.
 func (c *control) local(n *Node) *Node {
 	tag(n, "B8")
+	if n.By == DesugarName && n.DType != "" {
+		n.DName = c.names[n.Local] // desugar's own D type (B54's Exception)
+		return n
+	}
 	d, imports, r := c.decls.TypeD(c.cd.owner, c.cd.member, n.Type)
 	if r != nil {
 		return c.refuse(n, r)
@@ -405,7 +429,7 @@ func (s *scopes) stmt(n *Node) *Node {
 	case "Synchronized":
 		n.Lock = s.expr(n.Lock)
 		s.push()
-		if n.Lock.K != "This" && s.monitorBound() {
+		if (n.Lock.K != "This" || n.Lock.Depth > 0) && s.monitorBound() {
 			// B27 through the bindings evaluates the lock once into a local the block's locals can't shadow
 			d := "monitor"
 			for s.visible(d) {
@@ -445,6 +469,16 @@ func (s *scopes) stmt(n *Node) *Node {
 			}
 			s.pop()
 		}
+	case "Hoist":
+		// desugar's temporary (B53): named like a translator temporary, a suffix when a visible name has it
+		n.Init = s.expr(n.Init)
+		d := n.DName
+		for s.visible(d) {
+			d += "_"
+		}
+		s.stack[len(s.stack)-1][n.Local] = d
+		s.names[n.Local] = d
+		n.DName = d
 	case "Refused":
 	default:
 		// the forms control refuses: their expressions lower in place, so the first refusal is in source order

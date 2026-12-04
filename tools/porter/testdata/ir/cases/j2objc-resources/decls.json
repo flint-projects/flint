@@ -1,0 +1,1 @@
+{"callees":{"M:forms.Res.<init>(I)V":{"d":"Res","params":["I"]},"M:forms.Res.read()I":{"d":"read","member":"forms.Res#read()"},"M:java.lang.AutoCloseable.close()V":{"d":"close"}},"schema":"flint.fir-decls/1","types":{"Lforms/Failure;":{"d":"Failure"},"Lforms/Res;":{"d":"Res"}}}

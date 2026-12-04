@@ -358,7 +358,7 @@ func (d *declarer) typesAll() {
 					if src != nil && i < len(src.Params) {
 						nullable = src.Params[i].Nullable
 					}
-					if p.Varargs {
+					if p.Varargs && !arrayVarargs(p.Type) {
 						continue // R7: refused by members
 					}
 					var into string

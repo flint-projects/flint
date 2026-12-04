@@ -1,0 +1,463 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Resources.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Resources",
+   "binary": "forms/Resources",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [323, 1647],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [336, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [336, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [336, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [336, -1],
+         "implicit": true,
+         "n": 336,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "one",
+     "line": 10,
+     "p": [558, 678],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [573, 578], "name": "v", "t": "int"}
+     ],
+     "ret": "int",
+     "throws": ["forms.Failure"],
+     "body": {
+      "k": "block",
+      "p": [595, 678],
+      "stmts": [
+       {
+        "k": "try",
+        "p": [605, 672],
+        "resources": [
+         {
+          "k": "local",
+          "p": [610, 629],
+          "name": "br",
+          "t": "forms.Res",
+          "flags": ["final"],
+          "init": {
+           "k": "new",
+           "p": [619, 629],
+           "n": 623,
+           "class": "forms.Res",
+           "callee": {"owner": "forms.Res", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+           "dispatch": "special",
+           "args": [
+            {
+             "k": "ident",
+             "p": [627, 628],
+             "name": "v",
+             "n": 627,
+             "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 573},
+             "t": "int"
+            }
+           ],
+           "t": "forms.Res"
+          }
+         }
+        ],
+        "body": {
+         "k": "block",
+         "p": [631, 672],
+         "stmts": [
+          {
+           "k": "return",
+           "p": [645, 662],
+           "x": {
+            "k": "call",
+            "p": [652, 661],
+            "n": 655,
+            "recv": {
+             "k": "ident",
+             "p": [652, 654],
+             "name": "br",
+             "n": 652,
+             "sym": {"kind": "resource_variable", "name": "br", "t": "forms.Res", "decl": 610},
+             "t": "forms.Res"
+            },
+            "name": "read",
+            "callee": {"owner": "forms.Res", "name": "read", "desc": "()I", "params": []},
+            "dispatch": "virtual",
+            "itype": "()int",
+            "t": "int"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "two",
+     "line": 17,
+     "p": [841, 1013],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [856, 861], "name": "v", "t": "int"}
+     ],
+     "ret": "int",
+     "throws": ["forms.Failure"],
+     "body": {
+      "k": "block",
+      "p": [878, 1013],
+      "stmts": [
+       {
+        "k": "try",
+        "p": [888, 1007],
+        "resources": [
+         {
+          "k": "local",
+          "p": [893, 913],
+          "name": "br",
+          "t": "forms.Res",
+          "flags": ["final"],
+          "init": {
+           "k": "new",
+           "p": [902, 912],
+           "n": 906,
+           "class": "forms.Res",
+           "callee": {"owner": "forms.Res", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+           "dispatch": "special",
+           "args": [
+            {
+             "k": "ident",
+             "p": [910, 911],
+             "name": "v",
+             "n": 910,
+             "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 856},
+             "t": "int"
+            }
+           ],
+           "t": "forms.Res"
+          }
+         },
+         {
+          "k": "local",
+          "p": [927, 951],
+          "name": "br2",
+          "t": "forms.Res",
+          "flags": ["final"],
+          "init": {
+           "k": "new",
+           "p": [937, 951],
+           "n": 941,
+           "class": "forms.Res",
+           "callee": {"owner": "forms.Res", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+           "dispatch": "special",
+           "args": [
+            {
+             "k": "binary",
+             "p": [945, 950],
+             "op": "+",
+             "opClass": "numeric",
+             "opType": "int",
+             "l": {
+              "k": "ident",
+              "p": [945, 946],
+              "name": "v",
+              "n": 945,
+              "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 856},
+              "t": "int"
+             },
+             "r": {"k": "literal", "p": [949, 950], "lit": "int", "t": "int", "const": "1"},
+             "t": "int"
+            }
+           ],
+           "t": "forms.Res"
+          }
+         }
+        ],
+        "body": {
+         "k": "block",
+         "p": [953, 1007],
+         "stmts": [
+          {
+           "k": "return",
+           "p": [967, 997],
+           "x": {
+            "k": "binary",
+            "p": [974, 996],
+            "op": "+",
+            "opClass": "numeric",
+            "opType": "int",
+            "l": {
+             "k": "call",
+             "p": [974, 983],
+             "n": 977,
+             "recv": {
+              "k": "ident",
+              "p": [974, 976],
+              "name": "br",
+              "n": 974,
+              "sym": {"kind": "resource_variable", "name": "br", "t": "forms.Res", "decl": 893},
+              "t": "forms.Res"
+             },
+             "name": "read",
+             "callee": {"owner": "forms.Res", "name": "read", "desc": "()I", "params": []},
+             "dispatch": "virtual",
+             "itype": "()int",
+             "t": "int"
+            },
+            "r": {
+             "k": "call",
+             "p": [986, 996],
+             "n": 990,
+             "recv": {
+              "k": "ident",
+              "p": [986, 989],
+              "name": "br2",
+              "n": 986,
+              "sym": {"kind": "resource_variable", "name": "br2", "t": "forms.Res", "decl": 927},
+              "t": "forms.Res"
+             },
+             "name": "read",
+             "callee": {"owner": "forms.Res", "name": "read", "desc": "()I", "params": []},
+             "dispatch": "virtual",
+             "itype": "()int",
+             "t": "int"
+            },
+            "t": "int"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "caught",
+     "line": 25,
+     "p": [1182, 1343],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [1200, 1205], "name": "v", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1207, 1343],
+      "stmts": [
+       {
+        "k": "try",
+        "p": [1217, 1337],
+        "resources": [
+         {
+          "k": "local",
+          "p": [1222, 1241],
+          "name": "br",
+          "t": "forms.Res",
+          "flags": ["final"],
+          "init": {
+           "k": "new",
+           "p": [1231, 1241],
+           "n": 1235,
+           "class": "forms.Res",
+           "callee": {"owner": "forms.Res", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+           "dispatch": "special",
+           "args": [
+            {
+             "k": "ident",
+             "p": [1239, 1240],
+             "name": "v",
+             "n": 1239,
+             "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 1200},
+             "t": "int"
+            }
+           ],
+           "t": "forms.Res"
+          }
+         }
+        ],
+        "body": {
+         "k": "block",
+         "p": [1243, 1284],
+         "stmts": [
+          {
+           "k": "return",
+           "p": [1257, 1274],
+           "x": {
+            "k": "call",
+            "p": [1264, 1273],
+            "n": 1267,
+            "recv": {
+             "k": "ident",
+             "p": [1264, 1266],
+             "name": "br",
+             "n": 1264,
+             "sym": {"kind": "resource_variable", "name": "br", "t": "forms.Res", "decl": 1222},
+             "t": "forms.Res"
+            },
+            "name": "read",
+            "callee": {"owner": "forms.Res", "name": "read", "desc": "()I", "params": []},
+            "dispatch": "virtual",
+            "itype": "()int",
+            "t": "int"
+           }
+          }
+         ]
+        },
+        "catches": [
+         {
+          "k": "catch",
+          "p": [1285, 1337],
+          "param": {"k": "var", "p": [1292, 1301], "name": "e", "t": "forms.Failure"},
+          "body": {
+           "k": "block",
+           "p": [1303, 1337],
+           "stmts": [
+            {
+             "k": "return",
+             "p": [1317, 1327],
+             "x": {"k": "literal", "p": [1324, 1326], "lit": "int", "t": "int", "const": "-1"}
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "variable",
+     "line": 34,
+     "p": [1508, 1645],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [1528, 1533], "name": "v", "t": "int"}
+     ],
+     "ret": "int",
+     "throws": ["forms.Failure"],
+     "body": {
+      "k": "block",
+      "p": [1550, 1645],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1560, 1580],
+        "name": "br",
+        "t": "forms.Res",
+        "init": {
+         "k": "new",
+         "p": [1569, 1579],
+         "n": 1573,
+         "class": "forms.Res",
+         "callee": {"owner": "forms.Res", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+         "dispatch": "special",
+         "args": [
+          {
+           "k": "ident",
+           "p": [1577, 1578],
+           "name": "v",
+           "n": 1577,
+           "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 1528},
+           "t": "int"
+          }
+         ],
+         "t": "forms.Res"
+        }
+       },
+       {
+        "k": "try",
+        "p": [1589, 1639],
+        "resources": [
+         {
+          "k": "ident",
+          "p": [1594, 1596],
+          "name": "br",
+          "n": 1594,
+          "sym": {"kind": "local_variable", "name": "br", "t": "forms.Res", "decl": 1560},
+          "t": "forms.Res"
+         }
+        ],
+        "body": {
+         "k": "block",
+         "p": [1598, 1639],
+         "stmts": [
+          {
+           "k": "return",
+           "p": [1612, 1629],
+           "x": {
+            "k": "call",
+            "p": [1619, 1628],
+            "n": 1622,
+            "recv": {
+             "k": "ident",
+             "p": [1619, 1621],
+             "name": "br",
+             "n": 1619,
+             "sym": {"kind": "local_variable", "name": "br", "t": "forms.Res", "decl": 1560},
+             "t": "forms.Res"
+            },
+            "name": "read",
+            "callee": {"owner": "forms.Res", "name": "read", "desc": "()I", "params": []},
+            "dispatch": "virtual",
+            "itype": "()int",
+            "t": "int"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

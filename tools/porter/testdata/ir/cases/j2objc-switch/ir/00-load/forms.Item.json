@@ -1,0 +1,7 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":6,"members":[
+{"k":"Field","line":7,"mods":["private","final"],"name":"size","p":[140,163],"sym":"F:forms.Item.size:I","type":"I"},
+{"body":{"k":"Block","p":[191,224],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[191,-1],"sym":"M:java.lang.Object.<init>()V"},{"k":"ExprStmt","p":[201,218],"x":{"k":"Assign","lhs":{"k":"GetField","p":[201,210],"recv":{"k":"This","p":[201,205],"t":"Lforms/Item;"},"sym":"F:forms.Item.size:I","t":"I"},"p":[201,217],"rhs":{"k":"Local","local":"L1","p":[213,217],"t":"I"},"t":"I"}}]},"k":"Method","line":9,"mods":["public"],"name":"<init>","p":[169,224],"params":[{"k":"Param","local":"L1","name":"size","p":[181,189],"type":"I"}],"role":"ctor","sym":"M:forms.Item.<init>(I)V"},
+{"body":{"k":"Block","p":[248,276],"stmts":[{"k":"Return","p":[258,270],"x":{"k":"GetField","p":[265,269],"recv":{"implicit":true,"k":"This","p":[265,269],"t":"Lforms/Item;"},"sym":"F:forms.Item.size:I","t":"I"}}]},"k":"Method","line":13,"mods":["public"],"name":"size","p":[230,276],"returns":"I","role":"method","sym":"M:forms.Item.size()I"}
+],"mods":["public","final"],"name":"forms.Item","nesting":"top","p":[110,278],"super":"Ljava/lang/Object;","sym":"T:forms.Item"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Item.java","unit":"forms.Item"}

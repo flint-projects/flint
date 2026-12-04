@@ -1,0 +1,11 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"method","mods":["abstract","public"],"sym":"M:java.lang.Iterable.iterator()Ljava/util/Iterator;"},
+{"kind":"method","sym":"M:java.lang.Object.<init>()V"},
+{"kind":"method","mods":["abstract","public"],"sym":"M:java.util.Iterator.hasNext()Z"},
+{"kind":"method","mods":["abstract","public"],"sym":"M:java.util.Iterator.next()Ljava/lang/Object;"},
+{"kind":"type","sym":"T:java.lang.Integer"},
+{"kind":"type","sym":"T:java.lang.Iterable"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.util.Iterator"},
+{"kind":"type","sym":"T:java.util.List"}
+]}

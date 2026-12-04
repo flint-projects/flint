@@ -1,0 +1,114 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Item.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Item",
+   "binary": "forms/Item",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [110, 278],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {"k": "field", "name": "size", "line": 7, "p": [140, 163], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [169, 224],
+     "flags": ["public"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [181, 189], "name": "size", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [191, 224],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [191, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [191, -1],
+         "implicit": true,
+         "n": 191,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [201, 218],
+        "x": {
+         "k": "assign",
+         "p": [201, 217],
+         "lhs": {
+          "k": "select",
+          "p": [201, 210],
+          "name": "size",
+          "n": 206,
+          "x": {"k": "this", "p": [201, 205], "t": "forms.Item"},
+          "sym": {"kind": "field", "owner": "forms.Item", "name": "size", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [213, 217],
+          "name": "size",
+          "n": 213,
+          "sym": {"kind": "parameter", "name": "size", "t": "int", "decl": 181},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "size",
+     "line": 13,
+     "p": [230, 276],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [248, 276],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [258, 270],
+        "x": {
+         "k": "ident",
+         "p": [265, 269],
+         "name": "size",
+         "n": 265,
+         "sym": {"kind": "field", "owner": "forms.Item", "name": "size", "t": "int", "desc": "I", "final": true},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

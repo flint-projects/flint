@@ -1,0 +1,158 @@
+type forms.Failure
+  forms.Failure#<init>() pure nothrow @nogc
+    // port:translated forms.Failure#<init>():
+type forms.Res
+  pending forms.Res#<init>(int): declaration facts [B3: the D storage of F:forms.Res.value:I]
+  pending forms.Res#read(): declaration facts [B3: the D storage of F:forms.Res.value:I]
+  pending forms.Res#close(): declaration facts [B3: the D storage of F:forms.Res.value:I]
+type forms.Resources
+  import addSuppressed=flint.java.lang.throwable.addSuppressed
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  forms.Resources#one(int)
+    // port:translated forms.Resources#one(int): B1 B2 B3 B5 B7 B8 B11 B12 B22 B28 B54
+    {
+        Res br = new Res(v);
+        scope (success)
+            if (br !is null)
+                br.close();
+        try
+        {
+            if (br is null)
+                throwNullPointerException();
+            return br.read();
+        }
+        catch (Exception t)
+        {
+            if (br !is null)
+            {
+                try
+                {
+                    br.close();
+                }
+                catch (Exception suppressed)
+                {
+                    addSuppressed(t, suppressed);
+                }
+            }
+            throw t;
+        }
+    }
+  forms.Resources#two(int)
+    // port:translated forms.Resources#two(int): B1 B2 B3 B4 B5 B7 B8 B11 B12 B22 B28 B54
+    {
+        Res br = new Res(v);
+        scope (success)
+            if (br !is null)
+                br.close();
+        try
+        {
+            Res br2 = new Res(v + 1);
+            scope (success)
+                if (br2 !is null)
+                    br2.close();
+            try
+            {
+                if (br is null)
+                    throwNullPointerException();
+                auto operand1 = br.read();
+                if (br2 is null)
+                    throwNullPointerException();
+                return operand1 + br2.read();
+            }
+            catch (Exception t)
+            {
+                if (br2 !is null)
+                {
+                    try
+                    {
+                        br2.close();
+                    }
+                    catch (Exception suppressed)
+                    {
+                        addSuppressed(t, suppressed);
+                    }
+                }
+                throw t;
+            }
+        }
+        catch (Exception t)
+        {
+            if (br !is null)
+            {
+                try
+                {
+                    br.close();
+                }
+                catch (Exception suppressed)
+                {
+                    addSuppressed(t, suppressed);
+                }
+            }
+            throw t;
+        }
+    }
+  forms.Resources#caught(int)
+    // port:translated forms.Resources#caught(int): B1 B2 B3 B4 B5 B7 B8 B11 B12 B22 B28 B54
+    try
+    {
+        {
+            Res br = new Res(v);
+            scope (success)
+                if (br !is null)
+                    br.close();
+            try
+            {
+                if (br is null)
+                    throwNullPointerException();
+                return br.read();
+            }
+            catch (Exception t)
+            {
+                if (br !is null)
+                {
+                    try
+                    {
+                        br.close();
+                    }
+                    catch (Exception suppressed)
+                    {
+                        addSuppressed(t, suppressed);
+                    }
+                }
+                throw t;
+            }
+        }
+    }
+    catch (Failure e)
+    {
+        return -1;
+    }
+  forms.Resources#variable(int)
+    // port:translated forms.Resources#variable(int): B1 B2 B3 B5 B7 B8 B11 B12 B22 B28 B54
+    Res br = new Res(v);
+    {
+        scope (success)
+            if (br !is null)
+                br.close();
+        try
+        {
+            if (br is null)
+                throwNullPointerException();
+            return br.read();
+        }
+        catch (Exception t)
+        {
+            if (br !is null)
+            {
+                try
+                {
+                    br.close();
+                }
+                catch (Exception suppressed)
+                {
+                    addSuppressed(t, suppressed);
+                }
+            }
+            throw t;
+        }
+    }

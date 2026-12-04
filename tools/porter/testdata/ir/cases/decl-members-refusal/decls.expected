@@ -7,7 +7,8 @@ row b3.Calls: ported
 row b3.Calls#<init>(): ported
     this()
 pending b3.Calls#<init>(X): a generic constructor
-pending b3.Calls#all(int...): varargs (R7)
+row b3.Calls#all(int...): ported
+    void all(int[] xs)
 pending b3.Calls#counter: mutable static state
 pending b3.Calls#first(List): a generic virtual method (R27: D templates are not virtual)
 pending b3.Calls#hidden(): overrides hidden, which the D base chain does not declare

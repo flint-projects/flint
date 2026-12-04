@@ -1,0 +1,35 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Maker.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "forms.Maker",
+   "binary": "forms/Maker",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [113, 185],
+   "flags": ["public", "abstract"],
+   "members": [
+    {
+     "k": "method",
+     "name": "make",
+     "line": 8,
+     "p": [163, 183],
+     "flags": ["public", "abstract"],
+     "desc": "(I)Lforms/Item;",
+     "sig": "(int)forms.Item",
+     "params": [
+      {"k": "var", "p": [173, 181], "name": "size", "t": "int"}
+     ],
+     "ret": "forms.Item"
+    }
+   ]
+  }
+ ]
+}

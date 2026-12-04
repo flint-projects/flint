@@ -129,7 +129,16 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		}
 	case "This":
 		if n.Depth > 0 {
-			return callsRefuse(n, Defer("B6", "R13", "outer instance", "this of an enclosing class (R13)"))
+			if _, r := outerType(cd, n); r != nil {
+				return callsRefuse(n, r)
+			}
+			if cd.member.K == "Method" && contains(cd.member.Mods, "static") {
+				return callsRefuse(n, Refuse("this in a static member", ""))
+			}
+			if !n.Implicit {
+				tag(n, "B3", "B48") // R13's outer instance: D's `this.outer`
+			}
+			return n
 		}
 		if cd.member.K == "Method" && contains(cd.member.Mods, "static") {
 			return callsRefuse(n, Refuse("this in a static member", ""))
@@ -199,8 +208,7 @@ func field(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
 		return otherField(cd, decls, n, target)
 	}
 	if recv.Depth > 0 {
-		return callsRefuse(n, Defer("B6", "R13", "inherited or outer field", "%s of an enclosing class",
-			symName(n.Sym)))
+		return outerField(cd, decls, n, target)
 	}
 	if !own(cd.owner, n.Sym) {
 		return inheritedField(cd, decls, n, sc, target)
@@ -403,7 +411,7 @@ func (c *calls) call(n *Node) *Node {
 	case recv == nil, recv.K == "This" && recv.Depth == 0:
 		return c.ownOrStatic(n)
 	case recv.K == "This":
-		return callsRefuse(n, Defer("B6", "R13", "outer instance", "a method of an enclosing instance (R13)"))
+		return c.outerCall(n)
 	case recv.K == "DCall" && recv.Sym != "", recv.K == "Access":
 		return c.chained(n)
 	case receiverVariable(c.cd, recv):
@@ -425,13 +433,39 @@ func (c *calls) callee(n *Node, recvType string) (*CalleeFact, *Node) {
 	if r != nil {
 		return nil, callsRefuse(n, r)
 	}
-	if f.Varargs || n.Varargs {
+	if (f.Varargs || n.Varargs) && !(f.Packed && f.Varargs) {
 		return nil, callsRefuse(n, Defer("B3", "R7", "varargs call", "%s (R7's variadic facade)", symName(n.Sym)))
 	}
 	for _, imp := range f.Imports {
 		addImportEntry(c.cd.owner, imp)
 	}
 	return f, nil
+}
+
+// packVarargs is B57 (J2ObjC's VarargsRewriter): a call javac marks as varargs passes its trailing arguments as an
+// array of the varargs parameter's erased type, which the arrays pass writes as a D array literal (none: null, R26's
+// empty array). Each element must have the component type itself, or a primitive that widens to it, so D's literal
+// has the parameter's type; a call that passes the array itself (javac's flag unset) is an ordinary argument.
+func (c *calls) packVarargs(n *Node, f *CalleeFact) *Node {
+	if !n.Varargs || !f.Packed || len(f.Params) == 0 || len(n.Args) < len(f.Params)-1 {
+		return nil
+	}
+	k := len(f.Params) - 1
+	p := f.Params[k]
+	if !isArray(p) {
+		return callsRefuse(n, keep("varargs call", "%s: the varargs parameter is %s", symName(n.Sym), p))
+	}
+	comp := p[1:]
+	trailing := append([]*Node(nil), n.Args[k:]...)
+	for _, a := range trailing {
+		if at := unconv(a).T; at != comp && !(isNumeric(at) && isNumeric(comp) && widens(at, comp)) {
+			return callsRefuse(a, keep("varargs element", "%s to %s", at, comp))
+		}
+	}
+	pack := &Node{K: "NewArray", Elems: trailing, T: p, Implicit: true, By: CallsName}
+	tag(pack, "B57")
+	n.Args = append(n.Args[:k:k], pack)
+	return nil
 }
 
 // ownOrStatic is a call of the class's own method or a supertype's (unqualified or through this: B12, B30), a
@@ -728,6 +762,9 @@ func (c *calls) instanceOf(n *Node) *Node {
 // primitive widening, null to a class reference (R26: never to a String), an array to its supertypes; a class
 // reference widened to a supertype (no conversion javac wrote) is B34's (javac's choice where the source can't tell).
 func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
+	if r := c.packVarargs(n, f); r != nil {
+		return nil, false, r
+	}
 	if len(f.Params) != len(n.Args) {
 		return nil, false, callsRefuse(n, keep("unresolved call", "%s with %d arguments for %d parameters",
 			symName(n.Sym), len(n.Args), len(f.Params)))
@@ -1029,4 +1066,109 @@ func without(rules []string, rule string) []string {
 		}
 	}
 	return out
+}
+
+// ---- B48: the enclosing instance of an inner class (R13, J2ObjC's OuterReferenceResolver) ----
+
+// outerType is the type an enclosing instance `Outer.this` names, one step out of an inner member class: R13 makes
+// an inner class a D nested class, whose `this.outer` is Java's enclosing instance, so the outer path J2ObjC builds
+// as `this$0` is D's own. Deeper paths (`this$1.this$0`) and the outer instance of a local or anonymous class (whose
+// D form is a static class with an explicit outer field, B49) are refused for now.
+func outerType(cd code, n *Node) (*Node, *Refusal) {
+	if n.Depth != 1 || cd.owner.Nesting != "inner" {
+		return nil, Defer("B6", "R13", "outer instance", "this of an enclosing class %d out of a %s class (R13)",
+			n.Depth, cd.owner.Nesting)
+	}
+	bin := strings.TrimPrefix(cd.owner.Sym, "T:")
+	i := strings.LastIndex(bin, "$")
+	if i < 0 {
+		return nil, Defer("B6", "R13", "outer instance", "%s has no enclosing class", bin)
+	}
+	outer := &Node{K: "Type", Sym: "T:" + bin[:i], JavaKind: "class"}
+	if base := strings.SplitN(n.T, "<", 2)[0]; strings.TrimSuffix(base, ";") != strings.TrimSuffix(typeSig(outer), ";") {
+		return nil, Defer("B6", "R13", "outer instance", "%s is not %s's enclosing class", n.T, bin)
+	}
+	return outer, nil
+}
+
+// outerField is B48's field of the enclosing instance, read or written through D's `this.outer.f`, with the facts
+// of the enclosing class's own field (an enclosing class's inherited field waits for B30 through it).
+func outerField(cd code, decls Decls, n *Node, target bool) *Node {
+	outer, r := outerType(cd, n.Recv)
+	if r != nil {
+		return callsRefuse(n, r)
+	}
+	if cd.member.K == "Method" && contains(cd.member.Mods, "static") {
+		return callsRefuse(n, Refuse("this in a static member", ""))
+	}
+	if !own(outer, n.Sym) {
+		return callsRefuse(n, Defer("B6", "R13", "inherited or outer field", "%s of a supertype of the enclosing class",
+			symName(n.Sym)))
+	}
+	f, why := decls.Field(outer, n.Sym)
+	if why != nil {
+		return callsRefuse(n, why)
+	}
+	switch {
+	case f.Static:
+		return callsRefuse(n, Refuse("this.static", "%s", symName(n.Sym)))
+	case target && f.Final:
+		return callsRefuse(n, Refuse("final field write", "%s", f.DName))
+	case f.Callee != "" || f.DName == "":
+		return callsRefuse(n, Defer("B6", "R13", "inherited or outer field", "%s has no D field", symName(n.Sym)))
+	}
+	for _, imp := range f.Imports {
+		addImportEntry(cd.owner, imp)
+	}
+	n.DName = f.DName
+	n.Recv.Rules = without(n.Recv.Rules, "B3")
+	if !target {
+		tag(n, "B3")
+	}
+	tag(n, "B48")
+	return n
+}
+
+// outerCall is B48's call of an enclosing instance's method: `this.outer.m(args)`, with the enclosing class's facts.
+func (c *calls) outerCall(n *Node) *Node {
+	outer, r := outerType(c.cd, n.Recv)
+	if r != nil {
+		return callsRefuse(n, r)
+	}
+	if c.cd.member.K == "Method" && contains(c.cd.member.Mods, "static") {
+		return callsRefuse(n, Refuse("this in a static member", ""))
+	}
+	f, why := c.decls.Callee(outer, n.Sym, "this")
+	if why != nil {
+		return callsRefuse(n, why)
+	}
+	if f.Varargs || n.Varargs {
+		return callsRefuse(n, Defer("B3", "R7", "varargs call", "%s (R7's variadic facade)", symName(n.Sym)))
+	}
+	if f.Template != "" || f.Static {
+		return callsRefuse(n, Defer("B6", "R13", "outer instance", "%s of the enclosing class is a binding or static",
+			symName(n.Sym)))
+	}
+	for _, imp := range f.Imports {
+		addImportEntry(c.cd.owner, imp)
+	}
+	args, b34, refusal := c.arguments(n, f)
+	if refusal != nil {
+		return refusal
+	}
+	recv := n.Recv
+	recv.Rules = without(recv.Rules, "B3")
+	recv.Implicit = false // D names the enclosing instance: this.outer.m()
+	rules := []string{"B12", "B48"}
+	if f.Inherited {
+		rules = append(rules, "B30") // a supertype's member of the enclosing class, through its D member name
+	}
+	if b34 {
+		rules = append(rules, "B34")
+	}
+	if f.Access != "" {
+		// R28: the enclosing class's member through its same-package forwarder, the enclosing instance first
+		return lowered(n, &Node{K: "Access", Sym: n.Sym, Callee: f.Access, Recv: recv, Args: args}, rules...)
+	}
+	return lowered(n, &Node{K: "DCall", Sym: n.Sym, Callee: lastOf(f.D), Recv: recv, Args: args}, rules...)
 }

@@ -1,0 +1,522 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Varargs.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Varargs",
+   "binary": "forms/Varargs",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [318, 1472],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [331, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [331, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [331, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [331, -1],
+         "implicit": true,
+         "n": 331,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "sum",
+     "line": 9,
+     "p": [351, 513],
+     "flags": ["static"],
+     "varargs": true,
+     "desc": "([I)I",
+     "sig": "(int[])int",
+     "params": [
+      {"k": "var", "p": [366, 379], "name": "values", "t": "int[]"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [381, 513],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [391, 401],
+        "name": "s",
+        "t": "int",
+        "init": {"k": "literal", "p": [399, 400], "lit": "int", "t": "int", "const": "0"}
+       },
+       {
+        "k": "for",
+        "p": [410, 489],
+        "inits": [
+         {
+          "k": "local",
+          "p": [415, 424],
+          "name": "i",
+          "t": "int",
+          "init": {"k": "literal", "p": [423, 424], "lit": "int", "t": "int", "const": "0"}
+         }
+        ],
+        "c": {
+         "k": "binary",
+         "p": [426, 443],
+         "op": "<",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [426, 427],
+          "name": "i",
+          "n": 426,
+          "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 415},
+          "t": "int"
+         },
+         "r": {
+          "k": "select",
+          "p": [430, 443],
+          "name": "length",
+          "n": 437,
+          "x": {
+           "k": "ident",
+           "p": [430, 436],
+           "name": "values",
+           "n": 430,
+           "sym": {"kind": "parameter", "name": "values", "t": "int[]", "decl": 366},
+           "t": "int[]"
+          },
+          "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "t": "boolean"
+        },
+        "update": [
+         {
+          "k": "expr",
+          "p": [445, 448],
+          "x": {
+           "k": "unary",
+           "p": [445, 448],
+           "op": "post++",
+           "x": {
+            "k": "ident",
+            "p": [445, 446],
+            "name": "i",
+            "n": 445,
+            "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 415},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         }
+        ],
+        "body": {
+         "k": "block",
+         "p": [450, 489],
+         "stmts": [
+          {
+           "k": "expr",
+           "p": [464, 479],
+           "x": {
+            "k": "compound",
+            "p": [464, 478],
+            "op": "+",
+            "opClass": "numeric",
+            "lhs": {
+             "k": "ident",
+             "p": [464, 465],
+             "name": "s",
+             "n": 464,
+             "sym": {"kind": "local_variable", "name": "s", "t": "int", "decl": 391},
+             "t": "int"
+            },
+            "rhs": {
+             "k": "index",
+             "p": [469, 478],
+             "a": {
+              "k": "ident",
+              "p": [469, 475],
+              "name": "values",
+              "n": 469,
+              "sym": {"kind": "parameter", "name": "values", "t": "int[]", "decl": 366},
+              "t": "int[]"
+             },
+             "i": {
+              "k": "ident",
+              "p": [476, 477],
+              "name": "i",
+              "n": 476,
+              "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 415},
+              "t": "int"
+             },
+             "t": "int"
+            },
+            "opType": "int",
+            "t": "int"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [498, 507],
+        "x": {
+         "k": "ident",
+         "p": [505, 506],
+         "name": "s",
+         "n": 505,
+         "sym": {"kind": "local_variable", "name": "s", "t": "int", "decl": 391},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "first",
+     "line": 17,
+     "p": [519, 602],
+     "flags": ["static"],
+     "varargs": true,
+     "desc": "(Ljava/lang/String;[Ljava/lang/String;)I",
+     "sig": "(java.lang.String,java.lang.String[])int",
+     "params": [
+      {"k": "var", "p": [536, 549], "name": "prefix", "t": "java.lang.String"},
+      {"k": "var", "p": [551, 565], "name": "rest", "t": "java.lang.String[]"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [567, 602],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [577, 596],
+        "x": {
+         "k": "select",
+         "p": [584, 595],
+         "name": "length",
+         "n": 589,
+         "x": {
+          "k": "ident",
+          "p": [584, 588],
+          "name": "rest",
+          "n": 584,
+          "sym": {"kind": "parameter", "name": "rest", "t": "java.lang.String[]", "decl": 551},
+          "t": "java.lang.String[]"
+         },
+         "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "various",
+     "line": 22,
+     "p": [763, 836],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [782, 787], "name": "a", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [789, 836],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [799, 830],
+        "x": {
+         "k": "call",
+         "p": [806, 829],
+         "n": 806,
+         "via": "static",
+         "name": "sum",
+         "callee": {"owner": "forms.Varargs", "name": "sum", "desc": "([I)I", "params": ["int[]"], "static": true, "varargs": true},
+         "dispatch": "static",
+         "varargs": true,
+         "itype": "(int[])int",
+         "args": [
+          {"k": "literal", "p": [810, 811], "lit": "int", "t": "int", "const": "1"},
+          {
+           "k": "ident",
+           "p": [813, 814],
+           "name": "a",
+           "n": 813,
+           "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 782},
+           "t": "int"
+          },
+          {
+           "k": "binary",
+           "p": [816, 821],
+           "op": "+",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [816, 817],
+            "name": "a",
+            "n": 816,
+            "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 782},
+            "t": "int"
+           },
+           "r": {"k": "literal", "p": [820, 821], "lit": "int", "t": "int", "const": "1"},
+           "t": "int"
+          },
+          {
+           "k": "call",
+           "p": [823, 828],
+           "n": 823,
+           "via": "static",
+           "name": "sum",
+           "callee": {"owner": "forms.Varargs", "name": "sum", "desc": "([I)I", "params": ["int[]"], "static": true, "varargs": true},
+           "dispatch": "static",
+           "varargs": true,
+           "itype": "(int[])int",
+           "t": "int"
+          }
+         ],
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "array",
+     "line": 27,
+     "p": [1000, 1066],
+     "flags": ["static"],
+     "desc": "([I)I",
+     "sig": "(int[])int",
+     "params": [
+      {"k": "var", "p": [1017, 1029], "name": "values", "t": "int[]"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1031, 1066],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1041, 1060],
+        "x": {
+         "k": "call",
+         "p": [1048, 1059],
+         "n": 1048,
+         "via": "static",
+         "name": "sum",
+         "callee": {"owner": "forms.Varargs", "name": "sum", "desc": "([I)I", "params": ["int[]"], "static": true, "varargs": true},
+         "dispatch": "static",
+         "itype": "(int[])int",
+         "args": [
+          {
+           "k": "ident",
+           "p": [1052, 1058],
+           "name": "values",
+           "n": 1052,
+           "sym": {"kind": "parameter", "name": "values", "t": "int[]", "decl": 1017},
+           "t": "int[]"
+          }
+         ],
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "strings",
+     "line": 32,
+     "p": [1244, 1322],
+     "flags": ["static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1265, 1322],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1275, 1316],
+        "x": {
+         "k": "binary",
+         "p": [1282, 1315],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "call",
+          "p": [1282, 1292],
+          "n": 1282,
+          "via": "static",
+          "name": "first",
+          "callee": {"owner": "forms.Varargs", "name": "first", "desc": "(Ljava/lang/String;[Ljava/lang/String;)I", "params": ["java.lang.String", "java.lang.String[]"], "static": true, "varargs": true},
+          "dispatch": "static",
+          "varargs": true,
+          "itype": "(java.lang.String,java.lang.String[])int",
+          "args": [
+           {"k": "literal", "p": [1288, 1291], "lit": "string", "t": "java.lang.String", "const": "a"}
+          ],
+          "t": "int"
+         },
+         "r": {
+          "k": "call",
+          "p": [1295, 1315],
+          "n": 1295,
+          "via": "static",
+          "name": "first",
+          "callee": {"owner": "forms.Varargs", "name": "first", "desc": "(Ljava/lang/String;[Ljava/lang/String;)I", "params": ["java.lang.String", "java.lang.String[]"], "static": true, "varargs": true},
+          "dispatch": "static",
+          "varargs": true,
+          "itype": "(java.lang.String,java.lang.String[])int",
+          "args": [
+           {"k": "literal", "p": [1301, 1304], "lit": "string", "t": "java.lang.String", "const": "a"},
+           {"k": "literal", "p": [1306, 1309], "lit": "string", "t": "java.lang.String", "const": "b"},
+           {"k": "literal", "p": [1311, 1314], "lit": "string", "t": "java.lang.String", "const": "c"}
+          ],
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "objects",
+     "line": 36,
+     "p": [1328, 1396],
+     "flags": ["static"],
+     "desc": "(Ljava/lang/Object;)I",
+     "sig": "(java.lang.Object)int",
+     "params": [
+      {"k": "var", "p": [1347, 1355], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1357, 1396],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1367, 1390],
+        "x": {
+         "k": "call",
+         "p": [1374, 1389],
+         "n": 1374,
+         "via": "static",
+         "name": "objectsOf",
+         "callee": {"owner": "forms.Varargs", "name": "objectsOf", "desc": "([Ljava/lang/Object;)I", "params": ["java.lang.Object[]"], "static": true, "varargs": true},
+         "dispatch": "static",
+         "varargs": true,
+         "itype": "(java.lang.Object[])int",
+         "args": [
+          {
+           "k": "ident",
+           "p": [1384, 1385],
+           "name": "o",
+           "n": 1384,
+           "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 1347},
+           "t": "java.lang.Object"
+          },
+          {
+           "k": "ident",
+           "p": [1387, 1388],
+           "name": "o",
+           "n": 1387,
+           "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 1347},
+           "t": "java.lang.Object"
+          }
+         ],
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "objectsOf",
+     "line": 40,
+     "p": [1402, 1470],
+     "flags": ["static"],
+     "varargs": true,
+     "desc": "([Ljava/lang/Object;)I",
+     "sig": "(java.lang.Object[])int",
+     "params": [
+      {"k": "var", "p": [1423, 1435], "name": "os", "t": "java.lang.Object[]"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1437, 1470],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1447, 1464],
+        "x": {
+         "k": "select",
+         "p": [1454, 1463],
+         "name": "length",
+         "n": 1457,
+         "x": {
+          "k": "ident",
+          "p": [1454, 1456],
+          "name": "os",
+          "n": 1454,
+          "sym": {"kind": "parameter", "name": "os", "t": "java.lang.Object[]", "decl": 1423},
+          "t": "java.lang.Object[]"
+         },
+         "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

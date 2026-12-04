@@ -1,0 +1,1 @@
+{"inputs":[{"path":"forms-1/forms/Boxed.java.jtree.json","sha256":"204884ff2e58aa62b0b75c23e4acaeea85a1ad4cb55fb97df8b7054a80a41eb6"}],"minor":7,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["forms.Boxed"]}

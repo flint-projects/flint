@@ -1,0 +1,8 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"method","mods":["abstract","public"],"sym":"M:java.lang.AutoCloseable.close()V"},
+{"kind":"method","sym":"M:java.lang.Exception.<init>()V"},
+{"kind":"method","sym":"M:java.lang.Object.<init>()V"},
+{"kind":"type","sym":"T:java.lang.AutoCloseable"},
+{"kind":"type","sym":"T:java.lang.Exception"},
+{"kind":"type","sym":"T:java.lang.Object"}
+]}

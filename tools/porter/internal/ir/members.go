@@ -654,9 +654,21 @@ func withCtorAttributes(have, attrs []string) []string {
 	return out
 }
 
+// arrayVarargs reports whether a varargs parameter is declared as the D array Java's callee receives (B57): any
+// component but Object (R7's Any façade) or a type variable or generic type (R27). Callers the compiler lowers pack
+// the trailing arguments; D's typesafe variadic `T[] a...` is not used, as its array may live on the caller's stack
+// and Java lets the callee keep it.
+func arrayVarargs(sig string) bool {
+	if !isArray(sig) {
+		return false
+	}
+	elem := strings.TrimLeft(sig, "[")
+	return elem != sigObject && !genericSig(elem)
+}
+
 // paramWhy checks one parameter (parametersOf): R7's varargs, its annotations, its type.
 func (d *declarer) paramWhy(dt *declType, m, p *Node, i int, src *SourceInfo) string {
-	if p.Varargs {
+	if p.Varargs && !arrayVarargs(p.Type) {
 		return "varargs (R7)"
 	}
 	if src != nil && i < len(src.Params) {

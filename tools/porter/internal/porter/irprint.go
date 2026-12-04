@@ -498,6 +498,9 @@ func (p *Printer) functionBody(m *ir.Node, scope *locals) string {
 			}
 			return text + indent + "throw compilerStub(" + strconv.Quote(b.Text) + ");\n"
 		}
+		if m.Element == "" {
+			return p.statements(b, scope, indent) // a member of B50's class: no element, no marker of its own
+		}
 		rules := strings.Join(BodyRules(b), " ")
 		return strings.TrimRight(indent+Translated_+m.Element+": "+rules, " ") + "\n" + p.statements(b, scope, indent)
 	}
@@ -743,6 +746,14 @@ func (s *stmtPrinter) stmt(n *ir.Node) {
 		s.emit(strings.Replace(head, "; ; ", ";; ", 1))
 		s.nested(n.Body)
 	case "Labeled":
+		if n.Body.K == "Block" && len(n.Body.Stmts) == 0 {
+			// B55's label after a labelled block: dfmt sets a label before a block one level out, on its own line
+			s.depth--
+			s.emit(n.Label + ":")
+			s.depth++
+			s.block(n.Body)
+			return
+		}
 		before := len(s.lines)
 		s.stmt(n.Body)
 		indent := s.base + strings.Repeat("    ", s.depth)
@@ -810,7 +821,11 @@ func (s *stmtPrinter) stmt(n *ir.Node) {
 		s.emit(n.Callee + "();")
 		s.depth--
 	case "ScopeExit":
-		s.emit("scope (exit)")
+		kind := "exit"
+		if n.Kind != "" {
+			kind = n.Kind // B54's success
+		}
+		s.emit("scope (" + kind + ")")
 		s.nested(n.Body)
 	case "GotoCase":
 		if n.X != nil {
@@ -820,6 +835,8 @@ func (s *stmtPrinter) stmt(n *ir.Node) {
 		}
 	case "GotoDefault":
 		s.emit("goto default;")
+	case "Goto":
+		s.emit("goto " + n.Label + ";")
 	case "DSynchronized":
 		s.emit("synchronized (" + s.x(n.Lock) + ")")
 		s.block(n.Body)

@@ -1,0 +1,183 @@
+type forms.Item
+  forms.Item#<init>(int) pure nothrow @nogc
+    // port:translated forms.Item#<init>(int): B3 B9
+    this.size = size;
+  forms.Item#size() pure nothrow @nogc
+    // port:translated forms.Item#size(): B1 B3
+    return size;
+type forms.Switches
+  import IllegalStateException=flint.java.lang.runtimeexception.IllegalStateException
+  import checkIndex=flint.java.internal.arrays.checkIndex
+  import javaLength=flint.java.internal.integers.javaLength
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  forms.Switches#get(int) pure (row: R26)
+    // port:translated forms.Switches#get(int): B1 B2 B3 B4 B8 B9 B10 B15 B31 B41 B51
+    int selected;
+    switch (index)
+    {
+    case 0:
+        selected = first;
+        break;
+    case 1:
+        selected = second;
+        break;
+    default:
+        selected = rest[checkIndex(index - 2, rest.length)];
+        break;
+    }
+    return selected;
+  forms.Switches#matches(char) pure nothrow @nogc
+    // port:translated forms.Switches#matches(char): B1 B2 B3 B5 B8 B9 B10 B15 B41 B51
+    bool selected;
+    switch (cast(int) c)
+    {
+    case 9:
+    case 10:
+    case 12:
+    case 13:
+    case 32:
+        selected = true;
+        break;
+    case 8199:
+        selected = false;
+        break;
+    default:
+        selected = (c >= wchar(0x2000)) && (c <= wchar(0x200A));
+        break;
+    }
+    return selected;
+  forms.Switches#checkedPow(long,int) pure
+    // port:translated forms.Switches#checkedPow(long,int): B1 B2 B3 B5 B7 B8 B9 B10 B11 B13 B14 B15 B41 B51
+    long selected;
+    switch (cast(int) b)
+    {
+    case 2:
+        {
+            if (k > 62)
+            {
+                k = 62;
+            }
+            selected = 1L << (k & 63);
+            break;
+        }
+    default:
+        throw new IllegalStateException();
+    }
+    return selected;
+  forms.Switches#saved(int) pure nothrow @nogc
+    // port:translated forms.Switches#saved(int): B1 B2 B3 B8 B9 B10 B15 B41 B51
+    string foo = "foo";
+    string selected;
+    switch (choice)
+    {
+    case 1:
+        selected = foo;
+        break;
+    case 2:
+        selected = "Hello";
+        break;
+    default:
+        {
+            selected = "World";
+            break;
+        }
+    }
+    string result = selected;
+    return result;
+  forms.Switches#constants(int) pure nothrow @nogc
+    // port:translated forms.Switches#constants(int): B1 B2 B3 B8 B9 B10 B15 B41 B51
+    int selected;
+    switch (index)
+    {
+    case 3:
+        selected = 1;
+        break;
+    case 2:
+        selected = 2;
+        break;
+    default:
+        selected = 0;
+        break;
+    }
+    return selected;
+  forms.Switches#nestedYield(int) pure nothrow @nogc
+    // port:translated forms.Switches#nestedYield(int): B1 B2 B3 B4 B5 B7 B8 B9 B10 B15 B38 B41 B51
+    int selected;
+    switch1: switch (k)
+    {
+    case 1:
+        {
+            int n = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                if (i == 3)
+                {
+                    selected = n;
+                    break switch1;
+                }
+                n += i;
+            }
+            selected = -1;
+            break;
+        }
+    default:
+        selected = 0;
+        break;
+    }
+    return selected;
+  pending forms.Switches#kind(Object): instanceof [B5: a Ljava/lang/String;]
+  forms.Switches#guards(Object)
+    // port:translated forms.Switches#guards(Object): B1 B2 B3 B5 B7 B8 B9 B12 B22 B25 B52
+    int r;
+    {
+        if (o is null)
+            throwNullPointerException();
+        Item i = cast(Item) o;
+        if ((i !is null) && (i.size() > 25))
+        {
+            r = 3;
+        }
+        else
+        {
+            Item i_ = cast(Item) o;
+            if ((i_ !is null) && (i_.size() > 5))
+            {
+                r = 2;
+            }
+            else
+            {
+                Item i__ = cast(Item) o;
+                if (i__ !is null)
+                {
+                    r = 1;
+                }
+                else
+                {
+                    r = 0;
+                }
+            }
+        }
+    }
+    return r;
+  forms.Switches#nullCase(Item)
+    // port:translated forms.Switches#nullCase(Item): B1 B2 B3 B4 B5 B7 B8 B9 B12 B22 B25 B51 B52
+    int selected;
+    {
+        if (o is null)
+        {
+            selected = -1;
+        }
+        else
+        {
+            Item i = cast(Item) o;
+            if ((i !is null) && (i.size() > 1))
+            {
+                selected = 2;
+            }
+            else
+            {
+                selected = 1;
+            }
+        }
+    }
+    return selected;

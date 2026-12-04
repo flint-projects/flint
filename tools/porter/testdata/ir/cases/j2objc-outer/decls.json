@@ -1,0 +1,1 @@
+{"callees":{"M:forms.Outer.bump(I)I":{"d":"bump","member":"forms.Outer#bump(int)","params":["I"]}},"fields":{"F:forms.Outer.total:I":{"dName":"total"}},"schema":"flint.fir-decls/1","types":{"Lforms/Outer;":{"d":"Outer"}}}

@@ -1,1 +1,1 @@
-{"inputs":[{"path":"b3-1/b3/Limits.java.jtree.json","sha256":"fe12019d2b7a5305cd7955a121ab7a53226d37e7cd39ad1581e3b1d1990973c9"}],"minor":6,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b3.Limits"]}
+{"inputs":[{"path":"b3-1/b3/Limits.java.jtree.json","sha256":"fe12019d2b7a5305cd7955a121ab7a53226d37e7cd39ad1581e3b1d1990973c9"}],"minor":7,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["b3.Limits"]}

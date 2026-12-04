@@ -1,0 +1,92 @@
+type forms.Labels
+  forms.Labels#labeledBreak() pure nothrow @nogc
+    // port:translated forms.Labels#labeledBreak(): B1 B2 B3 B5 B8 B9 B10 B38
+    int i = 0;
+    outer: for (; i < 10; i++)
+    {
+        for (int j = 0; j < 10; j++)
+        {
+            break outer;
+        }
+    }
+    return i;
+  forms.Labels#labeledContinue() pure nothrow @nogc
+    // port:translated forms.Labels#labeledContinue(): B1 B2 B3 B5 B8 B9 B10 B38
+    int n = 0;
+    outer: for (int i = 0; i < 10; i++)
+    {
+        for (int j = 0; j < 10; j++)
+        {
+            n++;
+            continue outer;
+        }
+    }
+    return n;
+  forms.Labels#sameName() pure nothrow @nogc
+    // port:translated forms.Labels#sameName(): B1 B2 B3 B4 B5 B8 B9 B10 B38
+    int sum = 0;
+    outer: for (int r = 0; r < 10; r++)
+    {
+        for (int s = 0; s < 10; s++)
+        {
+            sum += s;
+            break outer;
+        }
+    }
+    outer_2: for (int t = 0; t < 10; t++)
+    {
+        for (int u = 0; u < 10; u++)
+        {
+            sum += t;
+            break outer_2;
+        }
+    }
+    return sum;
+  forms.Labels#block(int) pure nothrow @nogc
+    // port:translated forms.Labels#block(int): B1 B2 B3 B4 B5 B7 B8 B9 B10 B55
+    int r = 0;
+    {
+        {
+            for (int i = 0; i < v; i++)
+            {
+                if ((i * i) > v)
+                {
+                    r = i;
+                    goto found_end;
+                }
+            }
+            r = -1;
+        }
+    found_end:
+        {
+        }
+    }
+    return r;
+  forms.Labels#twice(int) pure nothrow @nogc
+    // port:translated forms.Labels#twice(int): B1 B2 B3 B4 B5 B7 B8 B9 B55
+    int r = v;
+    {
+        {
+            if (r > 10)
+            {
+                goto check_end;
+            }
+            r += 10;
+        }
+    check_end:
+        {
+        }
+    }
+    {
+        {
+            if (r > 100)
+            {
+                goto check_end2;
+            }
+            r *= 2;
+        }
+    check_end2:
+        {
+        }
+    }
+    return r;

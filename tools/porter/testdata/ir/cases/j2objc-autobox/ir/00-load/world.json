@@ -1,0 +1,7 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"method","sym":"M:java.lang.Object.<init>()V"},
+{"kind":"type","sym":"T:java.lang.Integer"},
+{"kind":"type","sym":"T:java.lang.Long"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.lang.Short"}
+]}

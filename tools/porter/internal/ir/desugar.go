@@ -24,11 +24,17 @@ var DesugarPass = &Pass{Name: DesugarName, Version: 1, Stage: StageJL, Needs: []
 	}}
 
 func desugarCode(cd code, decls Decls) {
+	desugarWith(cd, decls, new(int), nil)
+}
+
+// desugarWith desugars one member, counting B50's classes in classes (shared with the lambdas inside it); enclosing
+// are the members a lambda's synthetic method is nested in, innermost first.
+func desugarWith(cd code, decls Decls, classes *int, enclosing []*Node) {
 	m := cd.member
 	if (m.K != "Method" && m.K != "Init") || m.Body == nil {
 		return
 	}
-	d := &desugar{cd: cd, decls: decls}
+	d := &desugar{cd: cd, decls: decls, classes: classes, enclosing: enclosing}
 	m.Body = d.stmt(m.Body)
 }
 
@@ -36,11 +42,20 @@ type desugar struct {
 	cd    code
 	decls Decls
 	next  int // the next free local symbol, once one is needed
+	// labels counts the labels B51 gave statement switches (switch1, switch2, ...)
+	labels int
+	// classes counts B50's classes in the member, nested lambdas' included (Lambda1, Lambda2, ...)
+	classes *int
+	// enclosing are the members a lambda's synthetic method is nested in (B50), innermost first
+	enclosing []*Node
 }
 
 func (d *desugar) local() string {
 	if d.next == 0 {
 		d.next = nextLocal(d.cd.member)
+	}
+	if f := floorOf(d.cd.member); d.next < f {
+		d.next = f
 	}
 	d.next++
 	return "L" + strconv.Itoa(d.next-1)
@@ -105,6 +120,9 @@ func (d *desugar) arrows(n *Node) {
 			body = &Node{K: "ExprStmt", X: body, P: body.P, Implicit: true, By: DesugarName}
 		}
 		c.Stmts, c.Body, c.Arrow = []*Node{body}, nil, false
+		if body.K == "Block" && body.By == DesugarName {
+			c.Stmts = body.Stmts // B51's `selected = e; break;` for a yield: the case's own statements
+		}
 		if !jumps(body) {
 			c.Stmts = append(c.Stmts, &Node{K: "Break", Implicit: true, By: DesugarName})
 		}
@@ -125,14 +143,75 @@ func (d *desugar) stmt(n *Node) *Node {
 	case "LocalClass":
 		return n
 	case "Try":
+		if len(n.Resources) > 0 {
+			n = d.resources(n) // B54
+			if n.K != "Try" {
+				return d.stmt(n)
+			}
+		}
 		d.multiCatch(n)
 	case "Switch":
+		if n.Kind == "pattern" {
+			if out := d.patterns(n); out != nil {
+				return d.stmt(out) // B52
+			}
+		}
 		d.arrows(n)
+	case "ExprStmt":
+		d.boxedUpdate(n) // B56
+	case "ForEach":
+		if out := d.iterable(n, nil); out != nil {
+			n = out
+		}
+	case "Labeled":
+		if n.Body != nil && n.Body.K == "ForEach" {
+			if out := d.iterable(n.Body, n); out != nil {
+				n = out
+			}
+		}
+	}
+	if n.K == "Block" {
+		n.Stmts = d.list(n.Stmts)
+		return n
+	}
+	if n.K == "Case" {
+		n.Stmts = d.list(n.Stmts)
+		if n.Body != nil {
+			if s := Spec(n.Body.K); s != nil && s.Category == Stmt {
+				n.Body = d.nested(n.Body)
+			}
+		}
+		return n
 	}
 	for _, ch := range n.Children() {
 		if s := Spec(ch.Node.K); s != nil && (s.Category == Stmt || ch.Node.K == "Case" || ch.Node.K == "Catch") {
-			n.setChild(ch, d.stmt(ch.Node))
+			n.setChild(ch, d.nested(ch.Node))
 		}
 	}
 	return n
+}
+
+// list desugars a block's statements: what B51 places before a statement goes into the list, in order.
+func (d *desugar) list(stmts []*Node) []*Node {
+	var out []*Node
+	for _, s := range stmts {
+		for _, x := range append(d.switchValues(s), s) {
+			out = append(out, d.functionals(x)...) // B50's classes, declared before the statement
+			out = append(out, d.stmt(x))
+		}
+	}
+	return out
+}
+
+// nested desugars a statement that stands alone (an if's or loop's body): what B51 places before it makes a block.
+func (d *desugar) nested(s *Node) *Node {
+	if s == nil || s.K == "Block" || s.K == "Case" || s.K == "Catch" {
+		return d.stmt(s)
+	}
+	pre := d.switchValues(s)
+	pre = append(pre, d.functionals(s)...)
+	if len(pre) == 0 {
+		return d.stmt(s)
+	}
+	return d.stmt(d.block(append(pre, s)...))
 }

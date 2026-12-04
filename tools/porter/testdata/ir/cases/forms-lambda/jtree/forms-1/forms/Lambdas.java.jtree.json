@@ -1,0 +1,1111 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Lambdas.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Lambdas",
+   "binary": "forms/Lambdas",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [134, 1400],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [147, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [147, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [147, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [147, -1],
+         "implicit": true,
+         "n": 147,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "base",
+     "line": 7,
+     "p": [167, 188],
+     "flags": ["private"],
+     "t": "int",
+     "desc": "I",
+     "init": {"k": "literal", "p": [186, 187], "lit": "int", "t": "int", "const": "3"}
+    },
+    {
+     "k": "method",
+     "name": "none",
+     "line": 9,
+     "p": [194, 250],
+     "flags": ["static"],
+     "desc": "()Lforms/Op;",
+     "sig": "()forms.Op",
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [211, 250],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [221, 244],
+        "x": {
+         "k": "lambda",
+         "p": [228, 243],
+         "fn": {
+          "iface": "forms.Op",
+          "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+          "mtype": "(int,int)int"
+         },
+         "params": [
+          {"k": "var", "p": [229, 230], "name": "a", "t": "int", "inferredType": true},
+          {"k": "var", "p": [232, 233], "name": "b", "t": "int", "inferredType": true}
+         ],
+         "bodyKind": "expression",
+         "body": {
+          "k": "binary",
+          "p": [238, 243],
+          "op": "+",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [238, 239],
+           "name": "a",
+           "n": 238,
+           "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 229},
+           "t": "int"
+          },
+          "r": {
+           "k": "ident",
+           "p": [242, 243],
+           "name": "b",
+           "n": 242,
+           "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 232},
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "t": "forms.Op"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "locals",
+     "line": 13,
+     "p": [256, 334],
+     "flags": ["static"],
+     "desc": "(II)Lforms/Op;",
+     "sig": "(int,int)forms.Op",
+     "params": [
+      {"k": "var", "p": [273, 278], "name": "k", "t": "int"},
+      {"k": "var", "p": [280, 285], "name": "m", "t": "int"}
+     ],
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [287, 334],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [297, 328],
+        "x": {
+         "k": "lambda",
+         "p": [304, 327],
+         "fn": {
+          "iface": "forms.Op",
+          "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+          "mtype": "(int,int)int"
+         },
+         "params": [
+          {"k": "var", "p": [305, 306], "name": "a", "t": "int", "inferredType": true},
+          {"k": "var", "p": [308, 309], "name": "b", "t": "int", "inferredType": true}
+         ],
+         "bodyKind": "expression",
+         "body": {
+          "k": "binary",
+          "p": [314, 327],
+          "op": "+",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "binary",
+           "p": [314, 319],
+           "op": "*",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [314, 315],
+            "name": "a",
+            "n": 314,
+            "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 305},
+            "t": "int"
+           },
+           "r": {
+            "k": "ident",
+            "p": [318, 319],
+            "name": "k",
+            "n": 318,
+            "sym": {"kind": "parameter", "name": "k", "t": "int", "decl": 273},
+            "t": "int"
+           },
+           "t": "int"
+          },
+          "r": {
+           "k": "binary",
+           "p": [322, 327],
+           "op": "*",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [322, 323],
+            "name": "b",
+            "n": 322,
+            "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 308},
+            "t": "int"
+           },
+           "r": {
+            "k": "ident",
+            "p": [326, 327],
+            "name": "m",
+            "n": 326,
+            "sym": {"kind": "parameter", "name": "m", "t": "int", "decl": 280},
+            "t": "int"
+           },
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "captures": [
+          {"name": "k", "t": "int", "decl": 273},
+          {"name": "m", "t": "int", "decl": 280}
+         ],
+         "t": "forms.Op"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "outer",
+     "line": 17,
+     "p": [340, 413],
+     "desc": "(I)Lforms/Op;",
+     "sig": "(int)forms.Op",
+     "params": [
+      {"k": "var", "p": [349, 354], "name": "k", "t": "int"}
+     ],
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [356, 413],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [366, 407],
+        "x": {
+         "k": "lambda",
+         "p": [373, 406],
+         "fn": {
+          "iface": "forms.Op",
+          "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+          "mtype": "(int,int)int"
+         },
+         "params": [
+          {"k": "var", "p": [374, 375], "name": "a", "t": "int", "inferredType": true},
+          {"k": "var", "p": [377, 378], "name": "b", "t": "int", "inferredType": true}
+         ],
+         "bodyKind": "expression",
+         "body": {
+          "k": "binary",
+          "p": [383, 406],
+          "op": "+",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "binary",
+           "p": [383, 402],
+           "op": "+",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "binary",
+            "p": [383, 391],
+            "op": "+",
+            "opClass": "numeric",
+            "opType": "int",
+            "l": {
+             "k": "ident",
+             "p": [383, 384],
+             "name": "a",
+             "n": 383,
+             "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 374},
+             "t": "int"
+            },
+            "r": {
+             "k": "ident",
+             "p": [387, 391],
+             "name": "base",
+             "n": 387,
+             "sym": {"kind": "field", "owner": "forms.Lambdas", "name": "base", "t": "int", "desc": "I"},
+             "via": "this",
+             "t": "int"
+            },
+            "t": "int"
+           },
+           "r": {
+            "k": "call",
+            "p": [394, 402],
+            "n": 394,
+            "via": "this",
+            "name": "scale",
+            "callee": {"owner": "forms.Lambdas", "name": "scale", "desc": "(I)I", "params": ["int"]},
+            "dispatch": "virtual",
+            "itype": "(int)int",
+            "args": [
+             {
+              "k": "ident",
+              "p": [400, 401],
+              "name": "k",
+              "n": 400,
+              "sym": {"kind": "parameter", "name": "k", "t": "int", "decl": 349},
+              "t": "int"
+             }
+            ],
+            "t": "int"
+           },
+           "t": "int"
+          },
+          "r": {
+           "k": "ident",
+           "p": [405, 406],
+           "name": "b",
+           "n": 405,
+           "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 377},
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "captures": [
+          {"name": "k", "t": "int", "decl": 349}
+         ],
+         "capturesThis": true,
+         "t": "forms.Op"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "scale",
+     "line": 21,
+     "p": [419, 468],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [429, 434], "name": "v", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [436, 468],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [446, 462],
+        "x": {
+         "k": "binary",
+         "p": [453, 461],
+         "op": "*",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [453, 454],
+          "name": "v",
+          "n": 453,
+          "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 429},
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [457, 461],
+          "name": "base",
+          "n": 457,
+          "sym": {"kind": "field", "owner": "forms.Lambdas", "name": "base", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "twice",
+     "line": 25,
+     "p": [474, 538],
+     "flags": ["static"],
+     "desc": "(II)I",
+     "sig": "(int,int)int",
+     "params": [
+      {"k": "var", "p": [491, 496], "name": "a", "t": "int"},
+      {"k": "var", "p": [498, 503], "name": "b", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [505, 538],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [515, 532],
+        "x": {
+         "k": "binary",
+         "p": [522, 531],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "binary",
+          "p": [522, 527],
+          "op": "*",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {"k": "literal", "p": [522, 523], "lit": "int", "t": "int", "const": "2"},
+          "r": {
+           "k": "ident",
+           "p": [526, 527],
+           "name": "a",
+           "n": 526,
+           "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 491},
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [530, 531],
+          "name": "b",
+          "n": 530,
+          "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 498},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "reference",
+     "line": 29,
+     "p": [544, 604],
+     "flags": ["static"],
+     "desc": "()Lforms/Op;",
+     "sig": "()forms.Op",
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [566, 604],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [576, 598],
+        "x": {
+         "k": "mref",
+         "p": [583, 597],
+         "name": "twice",
+         "fn": {
+          "iface": "forms.Op",
+          "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+          "mtype": "(int,int)int"
+         },
+         "kind": "static",
+         "target": {"owner": "forms.Lambdas", "name": "twice", "desc": "(II)I", "params": ["int", "int"], "static": true},
+         "qualifier": "forms.Lambdas",
+         "t": "forms.Op"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "bound",
+     "line": 33,
+     "p": [610, 658],
+     "desc": "()Lforms/Op;",
+     "sig": "()forms.Op",
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [621, 658],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [631, 652],
+        "x": {
+         "k": "mref",
+         "p": [638, 651],
+         "name": "combine",
+         "fn": {
+          "iface": "forms.Op",
+          "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+          "mtype": "(int,int)int"
+         },
+         "kind": "bound",
+         "target": {"owner": "forms.Lambdas", "name": "combine", "desc": "(II)I", "params": ["int", "int"]},
+         "recv": {"k": "this", "p": [638, 642], "t": "forms.Lambdas"},
+         "t": "forms.Op"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "combine",
+     "line": 37,
+     "p": [664, 726],
+     "desc": "(II)I",
+     "sig": "(int,int)int",
+     "params": [
+      {"k": "var", "p": [676, 681], "name": "a", "t": "int"},
+      {"k": "var", "p": [683, 688], "name": "b", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [690, 726],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [700, 720],
+        "x": {
+         "k": "binary",
+         "p": [707, 719],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "binary",
+          "p": [707, 712],
+          "op": "-",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [707, 708],
+           "name": "a",
+           "n": 707,
+           "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 676},
+           "t": "int"
+          },
+          "r": {
+           "k": "ident",
+           "p": [711, 712],
+           "name": "b",
+           "n": 711,
+           "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 683},
+           "t": "int"
+          },
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [715, 719],
+          "name": "base",
+          "n": 715,
+          "sym": {"kind": "field", "owner": "forms.Lambdas", "name": "base", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "statement",
+     "line": 41,
+     "p": [732, 1014],
+     "flags": ["static"],
+     "desc": "(I)Lforms/Op;",
+     "sig": "(int)forms.Op",
+     "params": [
+      {"k": "var", "p": [752, 761], "name": "limit", "t": "int"}
+     ],
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [763, 1014],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [773, 1008],
+        "x": {
+         "k": "lambda",
+         "p": [780, 1007],
+         "fn": {
+          "iface": "forms.Op",
+          "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+          "mtype": "(int,int)int"
+         },
+         "params": [
+          {"k": "var", "p": [781, 782], "name": "a", "t": "int", "inferredType": true},
+          {"k": "var", "p": [784, 785], "name": "b", "t": "int", "inferredType": true}
+         ],
+         "bodyKind": "statement",
+         "body": {
+          "k": "block",
+          "p": [790, 1007],
+          "stmts": [
+           {
+            "k": "local",
+            "p": [804, 814],
+            "name": "r",
+            "t": "int",
+            "init": {
+             "k": "ident",
+             "p": [812, 813],
+             "name": "a",
+             "n": 812,
+             "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 781},
+             "t": "int"
+            }
+           },
+           {
+            "k": "for",
+            "p": [827, 975],
+            "inits": [
+             {
+              "k": "local",
+              "p": [832, 841],
+              "name": "i",
+              "t": "int",
+              "init": {"k": "literal", "p": [840, 841], "lit": "int", "t": "int", "const": "0"}
+             }
+            ],
+            "c": {
+             "k": "binary",
+             "p": [843, 848],
+             "op": "<",
+             "opClass": "numeric",
+             "opType": "int",
+             "l": {
+              "k": "ident",
+              "p": [843, 844],
+              "name": "i",
+              "n": 843,
+              "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 832},
+              "t": "int"
+             },
+             "r": {
+              "k": "ident",
+              "p": [847, 848],
+              "name": "b",
+              "n": 847,
+              "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 784},
+              "t": "int"
+             },
+             "t": "boolean"
+            },
+            "update": [
+             {
+              "k": "expr",
+              "p": [850, 853],
+              "x": {
+               "k": "unary",
+               "p": [850, 853],
+               "op": "post++",
+               "x": {
+                "k": "ident",
+                "p": [850, 851],
+                "name": "i",
+                "n": 850,
+                "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 832},
+                "t": "int"
+               },
+               "t": "int"
+              }
+             }
+            ],
+            "body": {
+             "k": "block",
+             "p": [855, 975],
+             "stmts": [
+              {
+               "k": "if",
+               "p": [873, 937],
+               "c": {
+                "k": "parens",
+                "p": [876, 887],
+                "x": {
+                 "k": "binary",
+                 "p": [877, 886],
+                 "op": ">",
+                 "opClass": "numeric",
+                 "opType": "int",
+                 "l": {
+                  "k": "ident",
+                  "p": [877, 878],
+                  "name": "r",
+                  "n": 877,
+                  "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 804},
+                  "t": "int"
+                 },
+                 "r": {
+                  "k": "ident",
+                  "p": [881, 886],
+                  "name": "limit",
+                  "n": 881,
+                  "sym": {"kind": "parameter", "name": "limit", "t": "int", "decl": 752},
+                  "t": "int"
+                 },
+                 "t": "boolean"
+                },
+                "t": "boolean"
+               },
+               "then": {
+                "k": "block",
+                "p": [888, 937],
+                "stmts": [
+                 {
+                  "k": "return",
+                  "p": [910, 919],
+                  "x": {
+                   "k": "ident",
+                   "p": [917, 918],
+                   "name": "r",
+                   "n": 917,
+                   "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 804},
+                   "t": "int"
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "k": "expr",
+               "p": [954, 961],
+               "x": {
+                "k": "compound",
+                "p": [954, 960],
+                "op": "+",
+                "opClass": "numeric",
+                "lhs": {
+                 "k": "ident",
+                 "p": [954, 955],
+                 "name": "r",
+                 "n": 954,
+                 "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 804},
+                 "t": "int"
+                },
+                "rhs": {
+                 "k": "ident",
+                 "p": [959, 960],
+                 "name": "a",
+                 "n": 959,
+                 "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 781},
+                 "t": "int"
+                },
+                "opType": "int",
+                "t": "int"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "k": "return",
+            "p": [988, 997],
+            "x": {
+             "k": "ident",
+             "p": [995, 996],
+             "name": "r",
+             "n": 995,
+             "sym": {"kind": "local_variable", "name": "r", "t": "int", "decl": 804},
+             "t": "int"
+            }
+           }
+          ]
+         },
+         "captures": [
+          {"name": "limit", "t": "int", "decl": 752}
+         ],
+         "t": "forms.Op"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "nested",
+     "line": 54,
+     "p": [1020, 1191],
+     "flags": ["static"],
+     "desc": "(I)Lforms/Op;",
+     "sig": "(int)forms.Op",
+     "params": [
+      {"k": "var", "p": [1037, 1042], "name": "k", "t": "int"}
+     ],
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [1044, 1191],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1054, 1185],
+        "x": {
+         "k": "lambda",
+         "p": [1061, 1184],
+         "fn": {
+          "iface": "forms.Op",
+          "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+          "mtype": "(int,int)int"
+         },
+         "params": [
+          {"k": "var", "p": [1062, 1063], "name": "a", "t": "int", "inferredType": true},
+          {"k": "var", "p": [1065, 1066], "name": "b", "t": "int", "inferredType": true}
+         ],
+         "bodyKind": "statement",
+         "body": {
+          "k": "block",
+          "p": [1071, 1184],
+          "stmts": [
+           {
+            "k": "local",
+            "p": [1085, 1116],
+            "name": "inner",
+            "t": "forms.Op",
+            "init": {
+             "k": "lambda",
+             "p": [1096, 1115],
+             "fn": {
+              "iface": "forms.Op",
+              "method": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+              "mtype": "(int,int)int"
+             },
+             "params": [
+              {"k": "var", "p": [1097, 1098], "name": "x", "t": "int", "inferredType": true},
+              {"k": "var", "p": [1100, 1101], "name": "y", "t": "int", "inferredType": true}
+             ],
+             "bodyKind": "expression",
+             "body": {
+              "k": "binary",
+              "p": [1106, 1115],
+              "op": "+",
+              "opClass": "numeric",
+              "opType": "int",
+              "l": {
+               "k": "binary",
+               "p": [1106, 1111],
+               "op": "*",
+               "opClass": "numeric",
+               "opType": "int",
+               "l": {
+                "k": "ident",
+                "p": [1106, 1107],
+                "name": "x",
+                "n": 1106,
+                "sym": {"kind": "parameter", "name": "x", "t": "int", "decl": 1097},
+                "t": "int"
+               },
+               "r": {
+                "k": "ident",
+                "p": [1110, 1111],
+                "name": "k",
+                "n": 1110,
+                "sym": {"kind": "parameter", "name": "k", "t": "int", "decl": 1037},
+                "t": "int"
+               },
+               "t": "int"
+              },
+              "r": {
+               "k": "ident",
+               "p": [1114, 1115],
+               "name": "y",
+               "n": 1114,
+               "sym": {"kind": "parameter", "name": "y", "t": "int", "decl": 1100},
+               "t": "int"
+              },
+              "t": "int"
+             },
+             "captures": [
+              {"name": "k", "t": "int", "decl": 1037}
+             ],
+             "t": "forms.Op"
+            }
+           },
+           {
+            "k": "return",
+            "p": [1129, 1174],
+            "x": {
+             "k": "binary",
+             "p": [1136, 1173],
+             "op": "+",
+             "opClass": "numeric",
+             "opType": "int",
+             "l": {
+              "k": "call",
+              "p": [1136, 1153],
+              "n": 1142,
+              "recv": {
+               "k": "ident",
+               "p": [1136, 1141],
+               "name": "inner",
+               "n": 1136,
+               "sym": {"kind": "local_variable", "name": "inner", "t": "forms.Op", "decl": 1085},
+               "t": "forms.Op"
+              },
+              "name": "apply",
+              "callee": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+              "dispatch": "interface",
+              "itype": "(int,int)int",
+              "args": [
+               {
+                "k": "ident",
+                "p": [1148, 1149],
+                "name": "a",
+                "n": 1148,
+                "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 1062},
+                "t": "int"
+               },
+               {
+                "k": "ident",
+                "p": [1151, 1152],
+                "name": "b",
+                "n": 1151,
+                "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 1065},
+                "t": "int"
+               }
+              ],
+              "t": "int"
+             },
+             "r": {
+              "k": "call",
+              "p": [1156, 1173],
+              "n": 1162,
+              "recv": {
+               "k": "ident",
+               "p": [1156, 1161],
+               "name": "inner",
+               "n": 1156,
+               "sym": {"kind": "local_variable", "name": "inner", "t": "forms.Op", "decl": 1085},
+               "t": "forms.Op"
+              },
+              "name": "apply",
+              "callee": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+              "dispatch": "interface",
+              "itype": "(int,int)int",
+              "args": [
+               {
+                "k": "ident",
+                "p": [1168, 1169],
+                "name": "b",
+                "n": 1168,
+                "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 1065},
+                "t": "int"
+               },
+               {
+                "k": "ident",
+                "p": [1171, 1172],
+                "name": "a",
+                "n": 1171,
+                "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 1062},
+                "t": "int"
+               }
+              ],
+              "t": "int"
+             },
+             "t": "int"
+            }
+           }
+          ]
+         },
+         "captures": [
+          {"name": "k", "t": "int", "decl": 1037}
+         ],
+         "t": "forms.Op"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "counter",
+     "line": 61,
+     "p": [1197, 1256],
+     "flags": ["static"],
+     "desc": "()Lforms/Counter;",
+     "sig": "()forms.Counter",
+     "ret": "forms.Counter",
+     "body": {
+      "k": "block",
+      "p": [1222, 1256],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1232, 1250],
+        "x": {
+         "k": "mref",
+         "p": [1239, 1249],
+         "name": "size",
+         "fn": {
+          "iface": "forms.Counter",
+          "method": {"owner": "forms.Counter", "name": "count", "desc": "(Lforms/Item;)I", "params": ["forms.Item"], "interface": true},
+          "mtype": "(forms.Item)int"
+         },
+         "kind": "unbound",
+         "target": {"owner": "forms.Item", "name": "size", "desc": "()I", "params": []},
+         "qualifier": "forms.Item",
+         "t": "forms.Counter"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "maker",
+     "line": 65,
+     "p": [1262, 1316],
+     "flags": ["static"],
+     "desc": "()Lforms/Maker;",
+     "sig": "()forms.Maker",
+     "ret": "forms.Maker",
+     "body": {
+      "k": "block",
+      "p": [1283, 1316],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1293, 1310],
+        "x": {
+         "k": "mref",
+         "p": [1300, 1309],
+         "name": "<init>",
+         "fn": {
+          "iface": "forms.Maker",
+          "method": {"owner": "forms.Maker", "name": "make", "desc": "(I)Lforms/Item;", "params": ["int"], "interface": true},
+          "mtype": "(int)forms.Item"
+         },
+         "kind": "ctor",
+         "target": {"owner": "forms.Item", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+         "qualifier": "forms.Item",
+         "t": "forms.Maker"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "apply",
+     "line": 69,
+     "p": [1322, 1398],
+     "flags": ["static"],
+     "desc": "(Lforms/Op;II)I",
+     "sig": "(forms.Op,int,int)int",
+     "params": [
+      {"k": "var", "p": [1339, 1344], "name": "op", "t": "forms.Op"},
+      {"k": "var", "p": [1346, 1351], "name": "a", "t": "int"},
+      {"k": "var", "p": [1353, 1358], "name": "b", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1360, 1398],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1370, 1392],
+        "x": {
+         "k": "call",
+         "p": [1377, 1391],
+         "n": 1380,
+         "recv": {
+          "k": "ident",
+          "p": [1377, 1379],
+          "name": "op",
+          "n": 1377,
+          "sym": {"kind": "parameter", "name": "op", "t": "forms.Op", "decl": 1339},
+          "t": "forms.Op"
+         },
+         "name": "apply",
+         "callee": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+         "dispatch": "interface",
+         "itype": "(int,int)int",
+         "args": [
+          {
+           "k": "ident",
+           "p": [1386, 1387],
+           "name": "a",
+           "n": 1386,
+           "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 1346},
+           "t": "int"
+          },
+          {
+           "k": "ident",
+           "p": [1389, 1390],
+           "name": "b",
+           "n": 1389,
+           "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 1353},
+           "t": "int"
+          }
+         ],
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

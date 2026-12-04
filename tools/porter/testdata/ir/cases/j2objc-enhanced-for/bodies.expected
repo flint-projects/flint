@@ -1,0 +1,68 @@
+type forms.EnhancedFor
+  import Nullable=std.typecons.Nullable
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  forms.EnhancedFor#sum(List)
+    // port:translated forms.EnhancedFor#sum(List): B1 B2 B3 B4 B6 B8 B9 B10 B12 B22 B35 B53
+    int total = 0;
+    {
+        if (values is null)
+            throwNullPointerException();
+        auto iterator = values.iterator();
+        if (iterator is null)
+            throwNullPointerException();
+        while (iterator.hasNext())
+        {
+            Nullable!int element = iterator.next();
+            int v = element.isNull() ? throwNullPointerException() : element.get();
+            total += v;
+        }
+    }
+    return total;
+  forms.EnhancedFor#firstOver(List,int)
+    // port:translated forms.EnhancedFor#firstOver(List,int): B1 B2 B3 B5 B7 B8 B9 B10 B12 B22 B38 B53
+    int seen = 0;
+    {
+        if (items is null)
+            throwNullPointerException();
+        auto iterator = items.iterator();
+        if (iterator is null)
+            throwNullPointerException();
+        testLabel2: while (iterator.hasNext())
+        {
+            Item o = iterator.next();
+            if (o is null)
+                throwNullPointerException();
+            if (o.size() > limit)
+            {
+                break testLabel2;
+            }
+            seen++;
+            continue testLabel2;
+        }
+    }
+    return seen;
+  forms.EnhancedFor#count(Iterable)
+    // port:translated forms.EnhancedFor#count(Iterable): B1 B2 B3 B4 B8 B9 B10 B12 B22 B53
+    int n = 0;
+    {
+        if (items is null)
+            throwNullPointerException();
+        auto iterator = items.iterator();
+        if (iterator is null)
+            throwNullPointerException();
+        while (iterator.hasNext())
+        {
+            Item i = iterator.next();
+            if (i is null)
+                throwNullPointerException();
+            n += i.size();
+        }
+    }
+    return n;
+type forms.Item
+  forms.Item#<init>(int) pure nothrow @nogc
+    // port:translated forms.Item#<init>(int): B3 B9
+    this.size = size;
+  forms.Item#size() pure nothrow @nogc
+    // port:translated forms.Item#size(): B1 B3
+    return size;

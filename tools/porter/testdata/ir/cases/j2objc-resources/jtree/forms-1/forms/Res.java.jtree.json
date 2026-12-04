@@ -1,0 +1,251 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Res.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Res",
+   "binary": "forms/Res",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [189, 616],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "interfaces": ["java.lang.AutoCloseable"],
+   "members": [
+    {"k": "field", "name": "value", "line": 7, "p": [243, 267], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [273, 330],
+     "flags": ["public"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [284, 293], "name": "value", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [295, 330],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [295, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [295, -1],
+         "implicit": true,
+         "n": 295,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [305, 324],
+        "x": {
+         "k": "assign",
+         "p": [305, 323],
+         "lhs": {
+          "k": "select",
+          "p": [305, 315],
+          "name": "value",
+          "n": 310,
+          "x": {"k": "this", "p": [305, 309], "t": "forms.Res"},
+          "sym": {"kind": "field", "owner": "forms.Res", "name": "value", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [318, 323],
+          "name": "value",
+          "n": 318,
+          "sym": {"kind": "parameter", "name": "value", "t": "int", "decl": 284},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "read",
+     "line": 13,
+     "p": [336, 466],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "throws": ["forms.Failure"],
+     "body": {
+      "k": "block",
+      "p": [369, 466],
+      "stmts": [
+       {
+        "k": "if",
+        "p": [379, 438],
+        "c": {
+         "k": "parens",
+         "p": [382, 393],
+         "x": {
+          "k": "binary",
+          "p": [383, 392],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [383, 388],
+           "name": "value",
+           "n": 383,
+           "sym": {"kind": "field", "owner": "forms.Res", "name": "value", "t": "int", "desc": "I", "final": true},
+           "via": "this",
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [391, 392], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [394, 438],
+         "stmts": [
+          {
+           "k": "throw",
+           "p": [408, 428],
+           "x": {
+            "k": "new",
+            "p": [414, 427],
+            "n": 418,
+            "class": "forms.Failure",
+            "callee": {"owner": "forms.Failure", "name": "<init>", "desc": "()V", "params": []},
+            "dispatch": "special",
+            "t": "forms.Failure"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [447, 460],
+        "x": {
+         "k": "ident",
+         "p": [454, 459],
+         "name": "value",
+         "n": 454,
+         "sym": {"kind": "field", "owner": "forms.Res", "name": "value", "t": "int", "desc": "I", "final": true},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "close",
+     "line": 20,
+     "p": [472, 614],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "throws": ["forms.Failure"],
+     "body": {
+      "k": "block",
+      "p": [521, 614],
+      "stmts": [
+       {
+        "k": "if",
+        "p": [531, 608],
+        "c": {
+         "k": "parens",
+         "p": [534, 563],
+         "x": {
+          "k": "binary",
+          "p": [535, 562],
+          "op": "||",
+          "opClass": "boolean",
+          "opType": "boolean",
+          "l": {
+           "k": "binary",
+           "p": [535, 546],
+           "op": ">",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [535, 540],
+            "name": "value",
+            "n": 535,
+            "sym": {"kind": "field", "owner": "forms.Res", "name": "value", "t": "int", "desc": "I", "final": true},
+            "via": "this",
+            "t": "int"
+           },
+           "r": {"k": "literal", "p": [543, 546], "lit": "int", "t": "int", "const": "100"},
+           "t": "boolean"
+          },
+          "r": {
+           "k": "binary",
+           "p": [550, 562],
+           "op": "<",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [550, 555],
+            "name": "value",
+            "n": 550,
+            "sym": {"kind": "field", "owner": "forms.Res", "name": "value", "t": "int", "desc": "I", "final": true},
+            "via": "this",
+            "t": "int"
+           },
+           "r": {"k": "literal", "p": [558, 562], "lit": "int", "t": "int", "const": "-100"},
+           "t": "boolean"
+          },
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [564, 608],
+         "stmts": [
+          {
+           "k": "throw",
+           "p": [578, 598],
+           "x": {
+            "k": "new",
+            "p": [584, 597],
+            "n": 588,
+            "class": "forms.Failure",
+            "callee": {"owner": "forms.Failure", "name": "<init>", "desc": "()V", "params": []},
+            "dispatch": "special",
+            "t": "forms.Failure"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

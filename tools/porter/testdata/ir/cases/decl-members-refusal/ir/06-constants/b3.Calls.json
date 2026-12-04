@@ -3,7 +3,7 @@
 {"by":"members","element":"b3.Calls#counter","form":"member","implicit":true,"k":"Refused","sym":"F:b3.Calls.counter:I","why":"mutable static state"},
 {"body":{"k":"Block","p":[165,172],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[165,-1],"sym":"M:b3.Base.<init>()V"}]},"by":"members","element":"b3.Calls#<init>()","k":"Method","line":7,"mods":["public"],"name":"<init>","p":[150,172],"role":"ctor","sym":"M:b3.Calls.<init>()V"},
 {"by":"members","element":"b3.Calls#<init>(X)","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.<init>(Ljava/lang/Object;)V","why":"a generic constructor"},
-{"by":"members","element":"b3.Calls#all(int...)","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.all([I)V","why":"varargs (R7)"},
+{"body":{"k":"Block","p":[238,245]},"by":"members","dName":"all","dType":"void","element":"b3.Calls#all(int...)","k":"Method","line":11,"mods":["public"],"name":"all","p":[211,245],"params":[{"dName":"xs","dType":"int[]","k":"Param","local":"L1","name":"xs","p":[227,236],"type":"[I","varargs":true}],"returns":"V","role":"method","sym":"M:b3.Calls.all([I)V","varargs":true},
 {"by":"members","element":"b3.Calls#now()","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.now()J","why":"a native method"},
 {"by":"members","element":"b3.Calls#first(List)","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.first(Ljava/util/List;)Ljava/lang/Object;","why":"a generic virtual method (R27: D templates are not virtual)"},
 {"by":"members","element":"b3.Calls#odd()","form":"member","implicit":true,"k":"Refused","sym":"M:b3.Calls.odd()V","why":"method annotation @Deprecated(forRemoval = true)"},

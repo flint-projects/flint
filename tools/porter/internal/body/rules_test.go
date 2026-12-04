@@ -35,7 +35,7 @@ func TestBodyRulesAreInTheRuleTable(t *testing.T) {
 			}
 		}
 	}
-	if count != 45 { // B1-B45
+	if count != 54 { // B1-B45, B48 and B50-B57 (B46 and B47 are on other branches, B49 is reserved)
 		t.Errorf("rules.go declares %d body rules", count)
 	}
 }

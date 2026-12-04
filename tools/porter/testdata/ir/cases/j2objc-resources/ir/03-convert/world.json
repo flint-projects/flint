@@ -1,0 +1,8 @@
+{"schema":"flint.fir/1","symbols":[
+{"element":"java.lang.AutoCloseable#close()","kind":"method","mods":["abstract","public"],"status":"unmapped","sym":"M:java.lang.AutoCloseable.close()V"},
+{"element":"java.lang.Exception#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Exception.<init>()V"},
+{"element":"java.lang.Object#<init>()","kind":"method","status":"unmapped","sym":"M:java.lang.Object.<init>()V"},
+{"element":"java.lang.AutoCloseable","kind":"type","status":"unmapped","sym":"T:java.lang.AutoCloseable"},
+{"element":"java.lang.Exception","kind":"type","status":"unmapped","sym":"T:java.lang.Exception"},
+{"element":"java.lang.Object","kind":"type","status":"unmapped","sym":"T:java.lang.Object"}
+]}

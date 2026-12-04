@@ -57,6 +57,19 @@ func (l *loader) stmt(n *jtree.Node) *Node {
 	case "foreach":
 		s.K, s.X, s.Over = "ForEach", l.expr(n.X), n.Over
 		s.Var = l.varDecl(n.Var)
+		if n.Over == "iterable" {
+			// B53 calls Java's own iterator(), hasNext() and next() (desugar), which the world classifies
+			for _, sym := range []string{iterableIterator, iteratorHasNext, iteratorNext} {
+				l.external(sym, "method", "abstract", "public")
+			}
+			l.external("T:java.lang.Iterable", "type")
+			l.external("T:java.util.Iterator", "type")
+		}
+		for _, c := range n.Conv {
+			// the element's conversions to the variable (B53 applies them to next()'s result)
+			kind, to, _ := strings.Cut(c, ":")
+			s.Conv = append(s.Conv, kind+":"+l.sig(n, to))
+		}
 		s.Body = l.stmt(n.Body)
 	case "labeled":
 		s.K, s.Label, s.Body = "Labeled", n.Label, l.stmt(n.Body)
@@ -77,6 +90,12 @@ func (l *loader) stmt(n *jtree.Node) *Node {
 		s.K, s.Lock, s.Body = "Synchronized", l.expr(n.Lock), l.stmt(n.Body)
 	case "try":
 		s.K = "Try"
+		if len(n.Resources) > 0 {
+			// B54 closes each resource through AutoCloseable.close() and catches Exception (desugar)
+			l.external(autoCloseableClose, "method", "abstract", "public")
+			l.external("T:java.lang.AutoCloseable", "type")
+			l.external("T:java.lang.Exception", "type")
+		}
 		for _, r := range n.Resources {
 			if r.K == "local" {
 				s.Resources = append(s.Resources, l.stmt(r))
@@ -324,6 +343,7 @@ func (l *loader) bare(n *jtree.Node) *Node {
 		e.K, e.Dims, e.Elems = "NewArray", l.exprs(n.Dims), l.exprs(n.Elems)
 	case "lambda":
 		e.K, e.Iface, e.Method = "Lambda", l.sig(n, n.Fn.Iface), l.methodRef(n.Fn.Method)
+		_, e.Returns = l.mtype(n)
 		e.CapturesThis = n.CapturesThis
 		for _, c := range n.Captures {
 			e.Captures = append(e.Captures, l.lookupLocal(n, c.Name, c.Decl))
@@ -338,6 +358,7 @@ func (l *loader) bare(n *jtree.Node) *Node {
 		}
 	case "mref":
 		e.K, e.Iface, e.Method = "MethodRef", l.sig(n, n.Fn.Iface), l.methodRef(n.Fn.Method)
+		e.Types, e.Returns = l.mtype(n)
 		e.Sym, e.Kind = l.methodRef(n.Target), n.Kind
 		if n.Recv != nil && !isTypeName(n.Recv) {
 			e.Recv = l.expr(n.Recv)
@@ -451,4 +472,45 @@ func (l *loader) concat(n *jtree.Node, e *Node) *Node {
 	operands = append([]*jtree.Node{cur}, operands...)
 	e.K, e.Args = "Concat", l.exprs(operands)
 	return e
+}
+
+// mtype is a functional expression's method type as a member of its target (javac's `mtype`, given for a
+// wildcard-free target): the parameter and result signatures B50's class implements; none when javac gives none.
+func (l *loader) mtype(n *jtree.Node) ([]string, string) {
+	if n.Fn == nil || !strings.HasPrefix(n.Fn.MType, "(") {
+		return nil, ""
+	}
+	t := n.Fn.MType
+	depth, end := 0, -1
+	for i := 1; i < len(t) && end < 0; i++ {
+		switch t[i] {
+		case '<':
+			depth++
+		case '>':
+			depth--
+		case ')':
+			if depth == 0 {
+				end = i
+			}
+		}
+	}
+	if end < 0 {
+		return nil, ""
+	}
+	var params []string
+	depth, start := 0, 1
+	for i := 1; i <= end; i++ {
+		switch c := t[i]; {
+		case c == '<':
+			depth++
+		case c == '>':
+			depth--
+		case (c == ',' && depth == 0) || i == end:
+			if p := strings.TrimSpace(t[start:i]); p != "" {
+				params = append(params, l.sig(n, p))
+			}
+			start = i + 1
+		}
+	}
+	return params, l.sig(n, strings.TrimSpace(t[end+1:]))
 }

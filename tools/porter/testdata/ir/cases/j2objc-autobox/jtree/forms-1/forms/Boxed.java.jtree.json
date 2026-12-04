@@ -1,0 +1,526 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Boxed.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Boxed",
+   "binary": "forms/Boxed",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [318, 1222],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [331, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [331, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [331, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [331, -1],
+         "implicit": true,
+         "n": 331,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "count",
+     "line": 9,
+     "p": [349, 375],
+     "flags": ["private"],
+     "t": "java.lang.Integer",
+     "desc": "Ljava/lang/Integer;",
+     "init": {"k": "literal", "p": [373, 374], "lit": "int", "t": "int", "const": "0", "conv": ["box:java.lang.Integer"]}
+    },
+    {
+     "k": "method",
+     "name": "assignOps",
+     "line": 12,
+     "p": [543, 735],
+     "flags": ["static"],
+     "desc": "(IJ)J",
+     "sig": "(int,long)long",
+     "params": [
+      {"k": "var", "p": [565, 570], "name": "i", "t": "int"},
+      {"k": "var", "p": [572, 578], "name": "l", "t": "long"}
+     ],
+     "ret": "long",
+     "body": {
+      "k": "block",
+      "p": [580, 735],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [590, 605],
+        "name": "a",
+        "t": "java.lang.Integer",
+        "init": {"k": "literal", "p": [602, 604], "lit": "int", "t": "int", "const": "10", "conv": ["box:java.lang.Integer"]}
+       },
+       {
+        "k": "expr",
+        "p": [614, 621],
+        "x": {
+         "k": "compound",
+         "p": [614, 620],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [614, 615],
+          "name": "a",
+          "n": 614,
+          "sym": {"kind": "local_variable", "name": "a", "t": "java.lang.Integer", "decl": 590},
+          "t": "java.lang.Integer"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [619, 620],
+          "name": "i",
+          "n": 619,
+          "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 565},
+          "t": "int"
+         },
+         "opType": "int",
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [630, 637],
+        "x": {
+         "k": "compound",
+         "p": [630, 636],
+         "op": "-",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [630, 631],
+          "name": "a",
+          "n": 630,
+          "sym": {"kind": "local_variable", "name": "a", "t": "java.lang.Integer", "decl": 590},
+          "t": "java.lang.Integer"
+         },
+         "rhs": {"k": "literal", "p": [635, 636], "lit": "int", "t": "int", "const": "2"},
+         "opType": "int",
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [646, 653],
+        "x": {
+         "k": "compound",
+         "p": [646, 652],
+         "op": "*",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [646, 647],
+          "name": "a",
+          "n": 646,
+          "sym": {"kind": "local_variable", "name": "a", "t": "java.lang.Integer", "decl": 590},
+          "t": "java.lang.Integer"
+         },
+         "rhs": {"k": "literal", "p": [651, 652], "lit": "int", "t": "int", "const": "3"},
+         "opType": "int",
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "local",
+        "p": [662, 674],
+        "name": "b",
+        "t": "java.lang.Long",
+        "init": {"k": "literal", "p": [671, 673], "lit": "long", "t": "long", "const": "5", "conv": ["box:java.lang.Long"]}
+       },
+       {
+        "k": "expr",
+        "p": [683, 690],
+        "x": {
+         "k": "compound",
+         "p": [683, 689],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [683, 684],
+          "name": "b",
+          "n": 683,
+          "sym": {"kind": "local_variable", "name": "b", "t": "java.lang.Long", "decl": 662},
+          "t": "java.lang.Long"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [688, 689],
+          "name": "l",
+          "n": 688,
+          "sym": {"kind": "parameter", "name": "l", "t": "long", "decl": 572},
+          "t": "long"
+         },
+         "opType": "long",
+         "conv": ["unbox:long", "box:java.lang.Long"],
+         "t": "java.lang.Long"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [699, 707],
+        "x": {
+         "k": "compound",
+         "p": [699, 706],
+         "op": "<<",
+         "opClass": "shift",
+         "lhs": {
+          "k": "ident",
+          "p": [699, 700],
+          "name": "b",
+          "n": 699,
+          "sym": {"kind": "local_variable", "name": "b", "t": "java.lang.Long", "decl": 662},
+          "t": "java.lang.Long"
+         },
+         "rhs": {"k": "literal", "p": [705, 706], "lit": "int", "t": "int", "const": "2"},
+         "opType": "long",
+         "conv": ["unbox:long", "box:java.lang.Long"],
+         "t": "java.lang.Long"
+        }
+       },
+       {
+        "k": "return",
+        "p": [716, 729],
+        "x": {
+         "k": "binary",
+         "p": [723, 728],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "long",
+         "l": {
+          "k": "ident",
+          "p": [723, 724],
+          "name": "a",
+          "n": 723,
+          "sym": {"kind": "local_variable", "name": "a", "t": "java.lang.Integer", "decl": 590},
+          "t": "java.lang.Integer",
+          "conv": ["unbox:int", "widen:long"]
+         },
+         "r": {
+          "k": "ident",
+          "p": [727, 728],
+          "name": "b",
+          "n": 727,
+          "sym": {"kind": "local_variable", "name": "b", "t": "java.lang.Long", "decl": 662},
+          "t": "java.lang.Long",
+          "conv": ["unbox:long"]
+         },
+         "t": "long"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "incDec",
+     "line": 24,
+     "p": [904, 1049],
+     "flags": ["static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [924, 1049],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [934, 948],
+        "name": "i",
+        "t": "java.lang.Integer",
+        "init": {"k": "literal", "p": [946, 947], "lit": "int", "t": "int", "const": "1", "conv": ["box:java.lang.Integer"]}
+       },
+       {
+        "k": "expr",
+        "p": [957, 961],
+        "x": {
+         "k": "unary",
+         "p": [957, 960],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [957, 958],
+          "name": "i",
+          "n": 957,
+          "sym": {"kind": "local_variable", "name": "i", "t": "java.lang.Integer", "decl": 934},
+          "t": "java.lang.Integer"
+         },
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [970, 974],
+        "x": {
+         "k": "unary",
+         "p": [970, 973],
+         "op": "++",
+         "x": {
+          "k": "ident",
+          "p": [972, 973],
+          "name": "i",
+          "n": 972,
+          "sym": {"kind": "local_variable", "name": "i", "t": "java.lang.Integer", "decl": 934},
+          "t": "java.lang.Integer"
+         },
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [983, 987],
+        "x": {
+         "k": "unary",
+         "p": [983, 986],
+         "op": "post--",
+         "x": {
+          "k": "ident",
+          "p": [983, 984],
+          "name": "i",
+          "n": 983,
+          "sym": {"kind": "local_variable", "name": "i", "t": "java.lang.Integer", "decl": 934},
+          "t": "java.lang.Integer"
+         },
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "local",
+        "p": [996, 1008],
+        "name": "s",
+        "t": "java.lang.Short",
+        "init": {"k": "literal", "p": [1006, 1007], "lit": "int", "t": "int", "const": "4", "conv": ["narrow:short", "box:java.lang.Short"]}
+       },
+       {
+        "k": "expr",
+        "p": [1017, 1021],
+        "x": {
+         "k": "unary",
+         "p": [1017, 1020],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [1017, 1018],
+          "name": "s",
+          "n": 1017,
+          "sym": {"kind": "local_variable", "name": "s", "t": "java.lang.Short", "decl": 996},
+          "t": "java.lang.Short"
+         },
+         "conv": ["unbox:short", "box:java.lang.Short"],
+         "t": "java.lang.Short"
+        }
+       },
+       {
+        "k": "return",
+        "p": [1030, 1043],
+        "x": {
+         "k": "binary",
+         "p": [1037, 1042],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [1037, 1038],
+          "name": "i",
+          "n": 1037,
+          "sym": {"kind": "local_variable", "name": "i", "t": "java.lang.Integer", "decl": 934},
+          "t": "java.lang.Integer",
+          "conv": ["unbox:int"]
+         },
+         "r": {
+          "k": "ident",
+          "p": [1041, 1042],
+          "name": "s",
+          "n": 1041,
+          "sym": {"kind": "local_variable", "name": "s", "t": "java.lang.Short", "decl": 996},
+          "t": "java.lang.Short",
+          "conv": ["unbox:short", "widen:int"]
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "field",
+     "line": 34,
+     "p": [1055, 1138],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [1065, 1070], "name": "n", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1072, 1138],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [1082, 1093],
+        "x": {
+         "k": "compound",
+         "p": [1082, 1092],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [1082, 1087],
+          "name": "count",
+          "n": 1082,
+          "sym": {"kind": "field", "owner": "forms.Boxed", "name": "count", "t": "java.lang.Integer", "desc": "Ljava/lang/Integer;"},
+          "via": "this",
+          "t": "java.lang.Integer"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [1091, 1092],
+          "name": "n",
+          "n": 1091,
+          "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 1065},
+          "t": "int"
+         },
+         "opType": "int",
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [1102, 1110],
+        "x": {
+         "k": "unary",
+         "p": [1102, 1109],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [1102, 1107],
+          "name": "count",
+          "n": 1102,
+          "sym": {"kind": "field", "owner": "forms.Boxed", "name": "count", "t": "java.lang.Integer", "desc": "Ljava/lang/Integer;"},
+          "via": "this",
+          "t": "java.lang.Integer"
+         },
+         "conv": ["unbox:int", "box:java.lang.Integer"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "return",
+        "p": [1119, 1132],
+        "x": {
+         "k": "ident",
+         "p": [1126, 1131],
+         "name": "count",
+         "n": 1126,
+         "sym": {"kind": "field", "owner": "forms.Boxed", "name": "count", "t": "java.lang.Integer", "desc": "Ljava/lang/Integer;"},
+         "via": "this",
+         "t": "java.lang.Integer",
+         "conv": ["unbox:int"]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "asValue",
+     "line": 40,
+     "p": [1144, 1220],
+     "flags": ["static"],
+     "desc": "(Ljava/lang/Integer;)I",
+     "sig": "(java.lang.Integer)int",
+     "params": [
+      {"k": "var", "p": [1163, 1172], "name": "i", "t": "java.lang.Integer"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1174, 1220],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1184, 1196],
+        "name": "j",
+        "t": "int",
+        "init": {
+         "k": "unary",
+         "p": [1192, 1195],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [1192, 1193],
+          "name": "i",
+          "n": 1192,
+          "sym": {"kind": "parameter", "name": "i", "t": "java.lang.Integer", "decl": 1163},
+          "t": "java.lang.Integer"
+         },
+         "conv": ["unbox:int"],
+         "t": "java.lang.Integer"
+        }
+       },
+       {
+        "k": "return",
+        "p": [1205, 1214],
+        "x": {
+         "k": "ident",
+         "p": [1212, 1213],
+         "name": "j",
+         "n": 1212,
+         "sym": {"kind": "local_variable", "name": "j", "t": "int", "decl": 1184},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","javaKind":"interface","k":"Type","line":6,"members":[
+{"k":"Method","line":8,"mods":["public","abstract"],"name":"make","p":[163,183],"params":[{"k":"Param","local":"L1","name":"size","p":[173,181],"type":"I"}],"returns":"Lforms/Item;","role":"method","sym":"M:forms.Maker.make(I)Lforms/Item;"}
+],"mods":["public","abstract"],"name":"forms.Maker","nesting":"top","p":[113,185],"sym":"T:forms.Maker"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Maker.java","unit":"forms.Maker"}

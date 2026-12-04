@@ -1,0 +1,367 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/EnhancedFor.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.EnhancedFor",
+   "binary": "forms/EnhancedFor",
+   "nesting": "top_level",
+   "line": 10,
+   "p": [354, 1389],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 10,
+     "p": [367, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [367, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [367, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [367, -1],
+         "implicit": true,
+         "n": 367,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "sum",
+     "line": 12,
+     "p": [590, 744],
+     "flags": ["static"],
+     "desc": "(Ljava/util/List;)I",
+     "sig": "(java.util.List<java.lang.Integer>)int",
+     "params": [
+      {"k": "var", "p": [605, 625], "name": "values", "t": "java.util.List<java.lang.Integer>"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [627, 744],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [637, 651],
+        "name": "total",
+        "t": "int",
+        "init": {"k": "literal", "p": [649, 650], "lit": "int", "t": "int", "const": "0"}
+       },
+       {
+        "k": "foreach",
+        "p": [660, 716],
+        "var": {"k": "var", "p": [665, 670], "name": "v", "t": "int"},
+        "x": {
+         "k": "ident",
+         "p": [673, 679],
+         "name": "values",
+         "n": 673,
+         "sym": {"kind": "parameter", "name": "values", "t": "java.util.List<java.lang.Integer>", "decl": 605},
+         "t": "java.util.List<java.lang.Integer>"
+        },
+        "over": "iterable",
+        "body": {
+         "k": "block",
+         "p": [681, 716],
+         "stmts": [
+          {
+           "k": "expr",
+           "p": [695, 706],
+           "x": {
+            "k": "compound",
+            "p": [695, 705],
+            "op": "+",
+            "opClass": "numeric",
+            "lhs": {
+             "k": "ident",
+             "p": [695, 700],
+             "name": "total",
+             "n": 695,
+             "sym": {"kind": "local_variable", "name": "total", "t": "int", "decl": 637},
+             "t": "int"
+            },
+            "rhs": {
+             "k": "ident",
+             "p": [704, 705],
+             "name": "v",
+             "n": 704,
+             "sym": {"kind": "local_variable", "name": "v", "t": "int", "decl": 665},
+             "t": "int"
+            },
+            "opType": "int",
+            "t": "int"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [725, 738],
+        "x": {
+         "k": "ident",
+         "p": [732, 737],
+         "name": "total",
+         "n": 732,
+         "sym": {"kind": "local_variable", "name": "total", "t": "int", "decl": 637},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "firstOver",
+     "line": 21,
+     "p": [944, 1242],
+     "flags": ["static"],
+     "desc": "(Ljava/util/List;I)I",
+     "sig": "(java.util.List<forms.Item>,int)int",
+     "params": [
+      {"k": "var", "p": [965, 981], "name": "items", "t": "java.util.List<forms.Item>"},
+      {"k": "var", "p": [983, 992], "name": "limit", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [994, 1242],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1004, 1017],
+        "name": "seen",
+        "t": "int",
+        "init": {"k": "literal", "p": [1015, 1016], "lit": "int", "t": "int", "const": "0"}
+       },
+       {
+        "k": "labeled",
+        "p": [1026, 1215],
+        "label": "testLabel2",
+        "body": {
+         "k": "foreach",
+         "p": [1046, 1215],
+         "var": {"k": "var", "p": [1051, 1057], "name": "o", "t": "forms.Item"},
+         "x": {
+          "k": "ident",
+          "p": [1060, 1065],
+          "name": "items",
+          "n": 1060,
+          "sym": {"kind": "parameter", "name": "items", "t": "java.util.List<forms.Item>", "decl": 965},
+          "t": "java.util.List<forms.Item>"
+         },
+         "over": "iterable",
+         "body": {
+          "k": "block",
+          "p": [1067, 1215],
+          "stmts": [
+           {
+            "k": "if",
+            "p": [1081, 1152],
+            "c": {
+             "k": "parens",
+             "p": [1084, 1102],
+             "x": {
+              "k": "binary",
+              "p": [1085, 1101],
+              "op": ">",
+              "opClass": "numeric",
+              "opType": "int",
+              "l": {
+               "k": "call",
+               "p": [1085, 1093],
+               "n": 1087,
+               "recv": {
+                "k": "ident",
+                "p": [1085, 1086],
+                "name": "o",
+                "n": 1085,
+                "sym": {"kind": "local_variable", "name": "o", "t": "forms.Item", "decl": 1051},
+                "t": "forms.Item"
+               },
+               "name": "size",
+               "callee": {"owner": "forms.Item", "name": "size", "desc": "()I", "params": []},
+               "dispatch": "virtual",
+               "itype": "()int",
+               "t": "int"
+              },
+              "r": {
+               "k": "ident",
+               "p": [1096, 1101],
+               "name": "limit",
+               "n": 1096,
+               "sym": {"kind": "parameter", "name": "limit", "t": "int", "decl": 983},
+               "t": "int"
+              },
+              "t": "boolean"
+             },
+             "t": "boolean"
+            },
+            "then": {
+             "k": "block",
+             "p": [1103, 1152],
+             "stmts": [
+              {"k": "break", "p": [1121, 1138], "label": "testLabel2"}
+             ]
+            }
+           },
+           {
+            "k": "expr",
+            "p": [1165, 1172],
+            "x": {
+             "k": "unary",
+             "p": [1165, 1171],
+             "op": "post++",
+             "x": {
+              "k": "ident",
+              "p": [1165, 1169],
+              "name": "seen",
+              "n": 1165,
+              "sym": {"kind": "local_variable", "name": "seen", "t": "int", "decl": 1004},
+              "t": "int"
+             },
+             "t": "int"
+            }
+           },
+           {"k": "continue", "p": [1185, 1205], "label": "testLabel2"}
+          ]
+         }
+        }
+       },
+       {
+        "k": "return",
+        "p": [1224, 1236],
+        "x": {
+         "k": "ident",
+         "p": [1231, 1235],
+         "name": "seen",
+         "n": 1231,
+         "sym": {"kind": "local_variable", "name": "seen", "t": "int", "decl": 1004},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "count",
+     "line": 34,
+     "p": [1248, 1387],
+     "flags": ["static"],
+     "desc": "(Ljava/lang/Iterable;)I",
+     "sig": "(java.lang.Iterable<forms.Item>)int",
+     "params": [
+      {"k": "var", "p": [1265, 1285], "name": "items", "t": "java.lang.Iterable<forms.Item>"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1287, 1387],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1297, 1307],
+        "name": "n",
+        "t": "int",
+        "init": {"k": "literal", "p": [1305, 1306], "lit": "int", "t": "int", "const": "0"}
+       },
+       {
+        "k": "foreach",
+        "p": [1316, 1363],
+        "var": {"k": "var", "p": [1321, 1327], "name": "i", "t": "forms.Item"},
+        "x": {
+         "k": "ident",
+         "p": [1330, 1335],
+         "name": "items",
+         "n": 1330,
+         "sym": {"kind": "parameter", "name": "items", "t": "java.lang.Iterable<forms.Item>", "decl": 1265},
+         "t": "java.lang.Iterable<forms.Item>"
+        },
+        "over": "iterable",
+        "body": {
+         "k": "expr",
+         "p": [1349, 1363],
+         "x": {
+          "k": "compound",
+          "p": [1349, 1362],
+          "op": "+",
+          "opClass": "numeric",
+          "lhs": {
+           "k": "ident",
+           "p": [1349, 1350],
+           "name": "n",
+           "n": 1349,
+           "sym": {"kind": "local_variable", "name": "n", "t": "int", "decl": 1297},
+           "t": "int"
+          },
+          "rhs": {
+           "k": "call",
+           "p": [1354, 1362],
+           "n": 1356,
+           "recv": {
+            "k": "ident",
+            "p": [1354, 1355],
+            "name": "i",
+            "n": 1354,
+            "sym": {"kind": "local_variable", "name": "i", "t": "forms.Item", "decl": 1321},
+            "t": "forms.Item"
+           },
+           "name": "size",
+           "callee": {"owner": "forms.Item", "name": "size", "desc": "()I", "params": []},
+           "dispatch": "virtual",
+           "itype": "()int",
+           "t": "int"
+          },
+          "opType": "int",
+          "t": "int"
+         }
+        }
+       },
+       {
+        "k": "return",
+        "p": [1372, 1381],
+        "x": {
+         "k": "ident",
+         "p": [1379, 1380],
+         "name": "n",
+         "n": 1379,
+         "sym": {"kind": "local_variable", "name": "n", "t": "int", "decl": 1297},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,8 @@
 type b6.Refusals
+  import Runnable=flint.java.lang.runnable.Runnable
+  import addSuppressed=flint.java.lang.throwable.addSuppressed
   import checkIndex=flint.java.internal.arrays.checkIndex
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
   pending b6.Refusals#statik(): static synchronized method [B6: D's equivalent locks typeid(C)]
   pending b6.Refusals#onAny(): synchronized [B6: on R23's Any (lock)]
   pending b6.Refusals#jumpInFinally(int): a jump in finally [B6: D forbids leaving a finally block]
@@ -8,14 +11,49 @@ type b6.Refusals
   pending b6.Refusals#chars(int): array creation [B6: of char (D's default element differs from Java's)]
   pending b6.Refusals#nested(): nested array initializer [B6: [[I]
   pending b6.Refusals#storeEffect(int[],int[]): array store [B6: of a value with an effect]
-  pending b6.Refusals#labeledBlock(int): labeled statement [B6: block on a Block]
-  pending b6.Refusals#iterable(List): for-each [B6: over an Iterable]
+  b6.Refusals#labeledBlock(int) pure nothrow @nogc
+    // port:translated b6.Refusals#labeledBlock(int): B1 B2 B3 B5 B7 B9 B55
+    {
+        {
+            if (v > 0)
+            {
+                goto block_end;
+            }
+            v = 1;
+        }
+    block_end:
+        {
+        }
+    }
+    return v;
+  pending b6.Refusals#iterable(List): declaration facts [B3: the D target of M:java.util.Iterator.hasNext()Z]
   pending b6.Refusals#widened(int[]): for-each [B6: of I as J (a conversion per element)]
-  pending b6.Refusals#lambda(): lambda or method reference [B6: Ljava/lang/Runnable;] R9
+  b6.Refusals#lambda() pure nothrow
+    // port:translated b6.Refusals#lambda(): B1 B50
+    static final class Lambda1 : Runnable
+    {
+        void run()
+        {
+        }
+    }
+
+    return new Lambda1();
   pending b6.Refusals#anonymous(): anonymous class [B6: Lb6/Refusals$1;] R13
   pending b6.Refusals#local(): local class [B6] R13
-  pending b6.Refusals#switchExpression(int): switch expression [B6] B15
-  pending b6.Refusals#resources(AutoCloseable): try-with-resources [B6] B28
+  b6.Refusals#switchExpression(int) pure nothrow @nogc
+    // port:translated b6.Refusals#switchExpression(int): B1 B2 B3 B8 B9 B10 B15 B41 B51
+    int selected;
+    switch (k)
+    {
+    case 1:
+        selected = 10;
+        break;
+    default:
+        selected = 0;
+        break;
+    }
+    return selected;
+  pending b6.Refusals#resources(AutoCloseable): declaration facts [B3: the D target of M:java.lang.AutoCloseable.close()V]
 type b6.Statements
   import IllegalArgumentException=flint.java.lang.illegalargumentexception.IllegalArgumentException
   import IllegalStateException=flint.java.lang.illegalstateexception.IllegalStateException

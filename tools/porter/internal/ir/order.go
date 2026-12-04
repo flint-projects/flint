@@ -68,7 +68,7 @@ func orderCode(cd code, decls Decls) {
 
 // nextLocal is the first local symbol number a member doesn't use.
 func nextLocal(m *Node) int {
-	next := 0
+	next := floorOf(m) // a lambda's synthetic method numbers above its enclosing member's locals (B50)
 	Walk(m, "", func(_ string, n *Node) bool {
 		if n != m && n.K == "Type" {
 			return false
@@ -243,7 +243,14 @@ func (o *order) statement(s *Node, noHoist bool) []*Node {
 			c.Stmts = out
 			o.pop()
 		}
+	case "ScopeExit":
+		if s.By == DesugarName {
+			s.Body = o.nested(s.Body) // B54's close on success
+		}
 	case "Hoist":
+		if s.By == DesugarName && s.Init != nil {
+			s.Init = o.expr(s.Init) // desugar's temporary (B53) is a statement of its own
+		}
 		o.declare(s.DName)
 	case "DForeach":
 		s.X = o.expr(s.X) // evaluated once, before the loop

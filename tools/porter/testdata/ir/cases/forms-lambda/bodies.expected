@@ -1,0 +1,196 @@
+type forms.Counter
+type forms.Item
+  forms.Item#<init>(int) pure nothrow @nogc
+    // port:translated forms.Item#<init>(int): B3 B9
+    this.size = size;
+  forms.Item#size() pure nothrow @nogc
+    // port:translated forms.Item#size(): B1 B3
+    return size;
+type forms.Lambdas
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  forms.Lambdas#none() pure nothrow
+    // port:translated forms.Lambdas#none(): B1 B50
+    static final class Lambda1 : Op
+    {
+        int apply(int a, int b)
+        {
+            return a + b;
+        }
+    }
+
+    return new Lambda1();
+  forms.Lambdas#locals(int,int) pure nothrow
+    // port:translated forms.Lambdas#locals(int,int): B1 B50
+    static final class Lambda1 : Op
+    {
+        int k;
+        int m;
+
+        this(int k, int m)
+        {
+            this.k = k;
+            this.m = m;
+        }
+
+        int apply(int a, int b)
+        {
+            return (a * k) + (b * m);
+        }
+    }
+
+    return new Lambda1(k, m);
+  forms.Lambdas#outer(int) pure nothrow
+    // port:translated forms.Lambdas#outer(int): B1 B3 B50
+    static final class Lambda1 : Op
+    {
+        int k;
+        Lambdas outer_;
+
+        this(int k, Lambdas outer_)
+        {
+            this.k = k;
+            this.outer_ = outer_;
+        }
+
+        int apply(int a, int b)
+        {
+            return ((a + outer_.base) + outer_.scale(k)) + b;
+        }
+    }
+
+    return new Lambda1(k, this);
+  forms.Lambdas#scale(int) pure nothrow @nogc
+    // port:translated forms.Lambdas#scale(int): B1 B3 B4
+    return v * base;
+  forms.Lambdas#twice(int,int) pure nothrow @nogc
+    // port:translated forms.Lambdas#twice(int,int): B1 B2 B3 B4
+    return (2 * a) + b;
+  forms.Lambdas#reference() pure nothrow
+    // port:translated forms.Lambdas#reference(): B1 B50
+    static final class Lambda1 : Op
+    {
+        int apply(int p0, int p1)
+        {
+            return twice(p0, p1);
+        }
+    }
+
+    return new Lambda1();
+  forms.Lambdas#bound() pure nothrow
+    // port:translated forms.Lambdas#bound(): B1 B3 B50
+    static final class Lambda1 : Op
+    {
+        Lambdas outer_;
+
+        this(Lambdas outer_)
+        {
+            this.outer_ = outer_;
+        }
+
+        int apply(int p0, int p1)
+        {
+            return outer_.combine(p0, p1);
+        }
+    }
+
+    return new Lambda1(this);
+  forms.Lambdas#combine(int,int) pure nothrow @nogc
+    // port:translated forms.Lambdas#combine(int,int): B1 B3 B4
+    return (a - b) + base;
+  forms.Lambdas#statement(int) pure nothrow
+    // port:translated forms.Lambdas#statement(int): B1 B50
+    static final class Lambda1 : Op
+    {
+        int limit;
+
+        this(int limit)
+        {
+            this.limit = limit;
+        }
+
+        int apply(int a, int b)
+        {
+            int r = a;
+            for (int i = 0; i < b; i++)
+            {
+                if (r > limit)
+                {
+                    return r;
+                }
+                r += a;
+            }
+            return r;
+        }
+    }
+
+    return new Lambda1(limit);
+  forms.Lambdas#nested(int) pure nothrow
+    // port:translated forms.Lambdas#nested(int): B1 B50
+    static final class Lambda1 : Op
+    {
+        int k;
+
+        this(int k)
+        {
+            this.k = k;
+        }
+
+        int apply(int a, int b)
+        {
+            static final class Lambda2 : Op
+            {
+                int k;
+
+                this(int k)
+                {
+                    this.k = k;
+                }
+
+                int apply(int x, int y)
+                {
+                    return (x * k) + y;
+                }
+            }
+
+            Op inner = new Lambda2(k);
+            if (inner is null)
+                throwNullPointerException();
+            auto operand1 = inner.apply(a, b);
+            if (inner is null)
+                throwNullPointerException();
+            return operand1 + inner.apply(b, a);
+        }
+    }
+
+    return new Lambda1(k);
+  forms.Lambdas#counter() pure nothrow
+    // port:translated forms.Lambdas#counter(): B1 B50
+    static final class Lambda1 : Counter
+    {
+        int count(Item p0)
+        {
+            if (p0 is null)
+                throwNullPointerException();
+            return p0.size();
+        }
+    }
+
+    return new Lambda1();
+  forms.Lambdas#maker() pure nothrow
+    // port:translated forms.Lambdas#maker(): B1 B50
+    static final class Lambda1 : Maker
+    {
+        Item make(int p0)
+        {
+            return new Item(p0);
+        }
+    }
+
+    return new Lambda1();
+  forms.Lambdas#apply(Op,int,int)
+    // port:translated forms.Lambdas#apply(Op,int,int): B1 B3 B12 B22
+    if (op is null)
+        throwNullPointerException();
+    return op.apply(a, b);
+type forms.Maker
+type forms.Op

@@ -1,0 +1,55 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Failure.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Failure",
+   "binary": "forms/Failure",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [117, 194],
+   "flags": ["public", "final"],
+   "super": "java.lang.Exception",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [168, 192],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [185, 192],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [185, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [185, -1],
+         "implicit": true,
+         "n": 185,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Exception", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Counter.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "forms.Counter",
+   "binary": "forms/Counter",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [113, 188],
+   "flags": ["public", "abstract"],
+   "members": [
+    {
+     "k": "method",
+     "name": "count",
+     "line": 8,
+     "p": [165, 186],
+     "flags": ["public", "abstract"],
+     "desc": "(Lforms/Item;)I",
+     "sig": "(forms.Item)int",
+     "params": [
+      {"k": "var", "p": [175, 184], "name": "item", "t": "forms.Item"}
+     ],
+     "ret": "int"
+    }
+   ]
+  }
+ ]
+}

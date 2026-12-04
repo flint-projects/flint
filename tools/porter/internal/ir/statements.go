@@ -105,6 +105,8 @@ func (c *control) synchronized(n *Node) *Node {
 	}
 	switch {
 	case lock.K == "This" && lock.Depth == 0:
+	case lock.K == "This" && lock.Depth == 1 && c.cd.owner.Nesting == "inner":
+		// B48: an enclosing instance (`synchronized (Outer.this)`), D's this.outer, evaluated once like a variable
 	case (variable(lock) || (lock.K == "GetField" && contains(lock.Rules, "B26"))) && classType(lock.T) &&
 		!isAny(c.cd, c.decls, lock) && boxes[lock.T] == "":
 	case isAny(c.cd, c.decls, lock):
@@ -123,7 +125,7 @@ func (c *control) synchronized(n *Node) *Node {
 	if enter != nil {
 		object := func() *Node { return thisOf(c.cd.owner) }
 		var stmts []*Node
-		if lock.K != "This" {
+		if lock.K != "This" || lock.Depth > 0 {
 			name := c.monitors[n]
 			local := "L" + strconv.Itoa(c.nextLocal())
 			hoist := &Node{K: "Hoist", Local: local, DName: name, Init: lock, Implicit: true, By: ControlName}
@@ -218,6 +220,9 @@ func (c *control) switchInt(n *Node) *Node {
 	}
 	return c.cases(n, func(l *Node) (*Node, *Refusal) {
 		v, ok := caseConstant(l)
+		if !ok {
+			v, ok = foldedLabel(l)
+		}
 		if !ok {
 			return nil, keep6("switch label", "not an integral literal")
 		}
@@ -322,10 +327,13 @@ func (c *control) cases(n *Node, label func(*Node) (*Node, *Refusal)) *Node {
 // as Java's do. A label on any other statement is refused: D's labelled break leaves only a loop or a switch.
 func (c *control) labeled(n *Node) *Node {
 	switch n.Body.K {
+	case "Block":
+		return c.labeledBlock(n) // B55
 	case "While", "DoWhile", "For", "ForEach", "Switch":
 	default:
 		return c.refuse(n, keep6("labeled statement", "%s on a %s", n.Label, n.Body.K))
 	}
+	c.uniqueLabel(n)
 	body := c.stmt(n.Body)
 	if body.K == "Refused" {
 		return body
@@ -411,4 +419,54 @@ func caseConstant(l *Node) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// foldedLabel is a case label javac folded to a constant (a named constant or a constant expression: JLS 15.29), in
+// decimal: the value D switches on, as the label's own expression would compute it (B15).
+func foldedLabel(l *Node) (string, bool) {
+	switch l.T {
+	case "I", "S", "B", "C":
+	default:
+		return "", false
+	}
+	v, err := strconv.ParseInt(l.C, 10, 64)
+	if l.C == "" || err != nil {
+		return "", false
+	}
+	if v == -2147483648 {
+		return "int.min", true
+	}
+	return strconv.FormatInt(v, 10), true
+}
+
+// uniqueLabel gives a loop's or switch's label a D name no earlier label of the member has: Java may reuse a label
+// after its statement ends, D's labels are the function's (J2ObjC's LabelRewriter renames the same way). The breaks
+// and continues that name it follow (B38).
+func (c *control) uniqueLabel(n *Node) {
+	if c.used == nil {
+		c.used = map[string]bool{}
+	}
+	name := n.Label
+	for i := 2; c.used[name]; i++ {
+		name = n.Label + "_" + strconv.Itoa(i)
+	}
+	c.used[name] = true
+	if name == n.Label {
+		return
+	}
+	old := n.Label
+	Walk(n.Body, "", func(_ string, x *Node) bool {
+		switch x.K {
+		case "Type", "LocalClass":
+			return false
+		case "Labeled":
+			return x.Label != old
+		case "Break", "Continue":
+			if x.Label == old {
+				x.Label = name
+			}
+		}
+		return true
+	})
+	n.Label = name
 }

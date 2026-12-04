@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"k":"Block","p":[185,192],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[185,-1],"sym":"M:java.lang.Exception.<init>()V"}]},"k":"Method","line":7,"mods":["public"],"name":"<init>","p":[168,192],"role":"ctor","sym":"M:forms.Failure.<init>()V"}
+],"mods":["public","final"],"name":"forms.Failure","nesting":"top","p":[117,194],"super":"Ljava/lang/Exception;","sym":"T:forms.Failure"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Failure.java","unit":"forms.Failure"}
