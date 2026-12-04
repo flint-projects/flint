@@ -1401,6 +1401,12 @@ func (b *BodyTranslator) fail(element, reason string) bool {
 		return false
 	}
 	if why, ok := strings.CutPrefix(reason, "no oracle: "); ok {
+		if b.IR != nil && b.IR.adopted(element) && !tables.AdoptsWithoutOracle(why) {
+			// --ir-adopt: a body only the IR lowers lands oracle-verified, or with a noOracle reason oracle.json's
+			// adoption lists (none yet)
+			b.Refuse(element, "IR-only body without an oracle: "+why)
+			return true
+		}
 		// a body the oracle can't sample or compare lands without a replay, like a hand body without one; the
 		// report lists it, and its unittests are the lane's (README, "The JDK lane procedure")
 		b.mu.Lock()
@@ -1411,6 +1417,21 @@ func (b *BodyTranslator) fail(element, reason string) bool {
 	}
 	b.Refuse(element, reason)
 	return true
+}
+
+// staticNoOracle is why the oracle can't check a body, as far as its signature and type tell before anything is
+// sampled or recorded ("" when they don't stop it): what the gate can check of oracle.json's adoption reasons.
+func (b *BodyTranslator) staticNoOracle(element string) string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	info := b.info[element]
+	switch {
+	case info == nil:
+		return "the body was not recorded"
+	case info.noOracle != "":
+		return info.noOracle
+	}
+	return info.blocks
 }
 
 // HandFailures are the hand-written bodies whose oracle failed (not those without one).

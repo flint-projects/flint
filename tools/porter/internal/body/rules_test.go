@@ -35,7 +35,7 @@ func TestBodyRulesAreInTheRuleTable(t *testing.T) {
 			}
 		}
 	}
-	if count != 55 { // B1-B45 and B48-B57 (B46 and B47 are on other branches)
+	if count != 56 { // B1-B46 and B48-B57 (B47 is on another branch)
 		t.Errorf("rules.go declares %d body rules", count)
 	}
 }

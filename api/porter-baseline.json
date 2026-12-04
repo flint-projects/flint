@@ -10,8 +10,8 @@
   "enum-method-r20": 1,
   "exception-r8": 1,
   "marker-interface-r3": 1,
-  "r6-accessor": 417,
-  "skeleton": 1516
+  "r6-accessor": 416,
+  "skeleton": 1514
  },
  "blocked": {
   ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
@@ -1304,12 +1304,12 @@
    "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.concurrent.atomic.AtomicBoolean#<init>(): api: dmd: hand `AtomicBoolean.__ctor public nothrow @nogc @safe AtomicBoolean(bool initialValue = false) nothrow @nogc @safe final` / generated `AtomicBoolean.__ctor public @safe AtomicBoolean() @safe fina"
   },
   "java.util.concurrent.atomic.AtomicInteger": {
-   "elements": 31,
-   "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.concurrent.atomic.AtomicInteger#<init>(): api: dmd: hand `AtomicInteger.__ctor public nothrow @nogc @safe AtomicInteger(int initialValue = 0) nothrow @nogc @safe final` / generated `AtomicInteger.__ctor public @safe AtomicInteger() @safe final`"
+   "elements": 32,
+   "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.concurrent.atomic.AtomicInteger#<init>(): api: dmd: hand `AtomicInteger.__ctor public nothrow @nogc @safe AtomicInteger(int initialValue = 0) nothrow @nogc @safe final` / generated `AtomicInteger.__ctor public @safe AtomicInteger() @safe final` 31 -> 32 elements (coordinator decision 4, B46): Java's volatile value makes get() an atomic load on ProcessWord, a body, not R6's const accessor the hand port declares."
   },
   "java.util.concurrent.atomic.AtomicLong": {
-   "elements": 31,
-   "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.concurrent.atomic.AtomicLong#<init>(): api: dmd: hand `AtomicLong.__ctor public nothrow @nogc @safe AtomicLong(long initialValue = 0L) nothrow @nogc @safe final` / generated `AtomicLong.__ctor public @safe AtomicLong() @safe final`"
+   "elements": 32,
+   "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.concurrent.atomic.AtomicLong#<init>(): api: dmd: hand `AtomicLong.__ctor public nothrow @nogc @safe AtomicLong(long initialValue = 0L) nothrow @nogc @safe final` / generated `AtomicLong.__ctor public @safe AtomicLong() @safe final` 31 -> 32 elements (coordinator decision 4, B46): Java's volatile value makes get() an atomic load on ProcessWord, a body, not R6's const accessor the hand port declares."
   },
   "java.util.concurrent.locks.Condition": {
    "elements": 4,

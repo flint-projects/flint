@@ -31,10 +31,11 @@ module flint.java.security.permissioncollection;
 
 import flint.java.util.enumeration : Enumeration;
 import flint.java.security.permission : Permission;
+import flint.conc.word : ProcessWord;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.PermissionCollection sha256:1e49f6795f2bc44bf1c9bf44793ccc930a1445bf072682cb6cab40fac2fb0770
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.PermissionCollection sha256:0ea86ca0196b3da5cddb6d7427de2eefe6b55e549e895f0dd14b9ec873c80022
 /// Abstract class representing a collection of Permission objects. With a `PermissionCollection`, you can: <UL> <LI>
 /// add a permission to the collection using the `add` method. <LI> check to see if a particular permission is implied
 /// in the collection, using the `implies` method. <LI> enumerate all the permissions, using the `elements` method.
@@ -63,7 +64,7 @@ import flint.java.security.permission : Permission;
 /// Modifications to a collection should not be performed while enumerating over that collection.
 abstract class PermissionCollection
 {
-    private bool readOnly;
+    private shared ProcessWord readOnly;
 
     /// Adds a permission object to the current collection of permission objects.
     abstract void add(Permission permission);
@@ -79,20 +80,39 @@ abstract class PermissionCollection
     /// readonly, no new `Permission` objects can be added to it using `add`.
     void setReadOnly()
     {
-        // port:translated java.security.PermissionCollection#setReadOnly(): B2 B9
-        readOnly = true;
+        // port:translated java.security.PermissionCollection#setReadOnly(): B2 B9 B46
+        readOnly.set(true);
     }
 
     /// Returns `true` if this `PermissionCollection` object is marked as readonly. If it is readonly, no new
     /// `Permission` objects can be added to it using `add`. By default, the object is not readonly. It can be set to
     /// readonly by a call to `setReadOnly`.
-    bool isReadOnly() const pure nothrow @nogc
+    bool isReadOnly()
     {
-        return this.readOnly;
+        // port:translated java.security.PermissionCollection#isReadOnly(): B1 B3 B46
+        return readOnly.get() != 0;
     }
 
     // port:pending java.security.PermissionCollection#elementsAsStream(): type java.util.stream.Stream is not mapped to a D symbol
 
     // port:pending java.security.PermissionCollection#toString(): the body is not written yet (--strip-pending)
+}
+
+@("port:oracle java.security.PermissionCollection#isReadOnly()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, PermissionCollection)];
+    storage[] = __traits(initSymbol, PermissionCollection)[];
+    auto self = cast(PermissionCollection) storage.ptr; // no constructor: the body never reads it
+    assert(!self.PermissionCollection.isReadOnly());
+}
+
+@("port:oracle java.security.PermissionCollection#setReadOnly()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, PermissionCollection)];
+    storage[] = __traits(initSymbol, PermissionCollection)[];
+    auto self = cast(PermissionCollection) storage.ptr; // no constructor: the body never reads it
+    self.PermissionCollection.setReadOnly();
 }
 // port:end

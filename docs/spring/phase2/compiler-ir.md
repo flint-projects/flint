@@ -630,10 +630,10 @@ facade; a field of another class's object) and `B7` (explicit type arguments, a 
 **Schema (`flint.fir/1` minor 4):** a `DCall` keeps javac's method (`sym`) and a binding's template (`text`); `DMember`
 (a D member of a value, B21). B4's `calls` pass is version 2.
 
-**The comparison** adds `--ir-adopt`, a measurement only: a body only the IR lowers is emitted in the translator's
-place (never one an earlier pass's compile check or oracle refused), so `--oracle` verifies it against Temurin;
-the report counts `adoptedWritten` and `adoptedDropped`. Whole-JDK result: `coordination/notes/engine-reports/
-compiler-b5.md`.
+**The comparison** adds `--ir-adopt`: a body only the IR lowers is emitted in the translator's place (never one an
+earlier pass's compile check or oracle refused), so `--oracle` verifies it against Temurin; the report counts
+`adoptedWritten` and `adoptedDropped`. Whole-JDK result: `coordination/notes/engine-reports/compiler-b5.md`. Since
+1.20 it is a landing mode, not a measurement only.
 
 ### 1.11 Declarations, as built in B3 (`tools/porter/internal/ir`: `decl.go`, `dtype.go`, `members.go`, `constants.go`, `declfacts.go`, `declare.go`)
 
@@ -1181,6 +1181,43 @@ unmasked a layer of body errors). Where it differs from 1.16, this section is no
   whose `predicts` patterns match the message, or it is a cascade (an instance failing elsewhere, `cascades`) of a
   module whose own errors are predicted. The command exits 1 while any surprise remains. `build` writes every error
   to `build-errors.json` (`flint.compile-library-errors/1`).
+### 1.20 Landing the IR's bodies and decision 4, as built in B11a (`tools/porter/internal/porter`: `irbodies.go`, `oracle.go`, `gate_skeletons.go`, `cli.go`; `ir`: `members.go`, `declfacts.go`, `calls.go`, `attrs.go`)
+
+B11's first step puts the IR's verified bodies into the committed regions; `Porter.Emit` stays the emit path, with the
+IR adopting where the translator refuses. Where it differs from 1.10 and 1.11, this section is normative.
+
+**Adoption is gated** (`--ir-adopt`, which needs `--oracle` and `--jtree DIR --typed`; with `--pipeline` too).
+- A body only the IR lowers (with the IR's declaration facts, `compareDecls`) is written in the translator's place.
+  It lands only when its Temurin replay passes on DMD and LDC. A body the translator writes is unchanged: the identity
+  check (1.10) keeps the IR's text equal to it.
+- An adopted body the oracle can't check (noOracle) is refused, so the translator's refusal stands, unless its reason
+  starts with one of `api/compiler/oracle.json`'s `adoption.noOracleReasons`, which is empty. A replay that disagrees
+  refuses it as any body; neither is adopted again in the run.
+- **The porter gate regenerates the same way.** It loads the corpus from the same digest (`jtree_corpus.py
+  --cached`, the gate's `--jtree`) once, at the first body it needs. A committed region's translated body that the
+  translator refuses is lowered through the FIR passes with the IR's declaration facts for the file's batch, and
+  adopted only when the region carries its committed `port:oracle` replay (or its static noOracle reason is in the
+  allowlist). An IR-only body without its replay doesn't regenerate, so the region fails the gate. Files without such
+  a body never load the corpus.
+- Landing runs over type selectors (`--pipeline --emit <type>...`): a package selector also lands the package's
+  new types and the new oracle replays of unrelated hand bodies, and java-security's still stops on three hand bodies
+  Temurin disagrees with (oracle-coverage.md). Caps follow the pipeline's audit.
+
+**Volatile (coordinator decision 4, B46).**
+- `members` gives a volatile instance field flint:conc storage: `shared ProcessWord` (an integral or a boolean) or
+  `shared ProcessSlot!(T)` (a class or interface reference), with Java's default value. It refuses a public or
+  protected one, a `float` or `double`, an `Object`, `String` or array, and an initializer other than the default's
+  literal. The emitter declares the field the same way and imports the storage.
+- `calls` lowers a read to the sequentially consistent load (`spi.getVolatile()`, `readOnly.get() != 0`,
+  `cast(int) state.get()`, `count.get()`) and an assignment statement to the store (`spi.setVolatile(s);`,
+  `readOnly.set(true);`). A compound assignment, `++`/`--` and an assignment used as a value are refused. `attrs`
+  drops `pure`. The body translator refuses these bodies, and an accessor over such a field is a body, not R24's.
+- **`ir.AtomicSlots` is off:** a reference's ProcessSlot costs its leaf 6 to 10 DMD template instances (KeyFactory 53
+  to 63, KeyGenerator 53 to 59, SecretKeyFactory 51 to 57, each above the +10 % stop), and its instance lands in the
+  package's first object. Until the coordinator decides the cap, a volatile reference keeps main's handling: `members`
+  declares its ProcessSlot for the comparison, the emitter writes a plain field, and its accesses wait (`B4: volatile
+  field`). `ProcessWord` is no template, and the primitives land (PermissionCollection.readOnly).
+- Golden case `volatile`; `TestAtomicSlotsLowering` lowers it with `AtomicSlots` on.
 
 ## 2. Rule inventory
 
@@ -1975,4 +2012,5 @@ The design fixes these, found while mapping the rules. None of them is changed h
 
    Practical risk is low, but it doesn't match the memory model. B3 declares them on conc's
    ProcessSlot/ProcessWord, B4 lowers their reads and writes to atomic loads and stores, and the eight types
-   regenerate.
+   regenerate. **Status (B11a, 1.20):** the lowering is B46; the ProcessWord fields land
+   (PermissionCollection.readOnly), the ProcessSlot ones wait for a cap decision (`ir.AtomicSlots`).

@@ -133,6 +133,11 @@ Every JDK module must satisfy all eight rules.
    different outcomes, that is a listed deviation (D-JDK-20 names the bodies), and the Temurin oracle records both
    cases but replays only the empty ones whose outcome agrees with `null`'s.
 
+   **Volatile fields (rulebook B46, coordinator decision 4).** A `volatile` instance field is private flint:conc
+   storage (`ProcessWord`, or `ProcessSlot!(T)` once its cap is decided), and each read and write is a sequentially
+   consistent atomic load or store, as JLS 17.4 requires; read-modify-write forms stay refused. Hand code in the type
+   (`port:body`, `port:hand`) uses the same accessors. ADR-037 Phase B.
+
 ## The link-closure gate (built first)
 
 Rules 1, 4 and 5 are enforced by a check, not by review. `sol-jdk-core` builds it as its first deliverable, with m7 reviewing the tool and framework-core reviewing the `flint:java` side.

@@ -37,7 +37,8 @@ var CallsPass = &Pass{Name: CallsName, Version: 2, Stage: StageJL, Needs: []stri
 	}}
 
 func callsCode(cd code, decls Decls) {
-	c := &calls{cd: cd, decls: decls, thrown: map[*Node]bool{}, statementForm: map[*Node]bool{}}
+	c := &calls{cd: cd, decls: decls, thrown: map[*Node]bool{}, statementForm: map[*Node]bool{},
+		atomic: map[*Node]*FieldFact{}, assignStmt: map[*Node]bool{}}
 	for _, root := range codeRoots(cd.member) {
 		Walk(*root, "", func(_ string, n *Node) bool {
 			switch n.K {
@@ -46,6 +47,9 @@ func callsCode(cd code, decls Decls) {
 					c.thrown[n.X] = true // `throw new X(...)` is B11's form, not B12's object creation
 				}
 			case "ExprStmt":
+				if n.X != nil && n.X.K == "Assign" {
+					c.assignStmt[n.X] = true
+				}
 				if requireNonNull(n.X) {
 					c.statementForm[n.X] = true
 				} else if n.X.K == "Assign" && requireNonNull(n.X.Rhs) {
@@ -69,6 +73,10 @@ type calls struct {
 	// statements (calls's statement walk takes them after the expressions).
 	thrown        map[*Node]bool
 	statementForm map[*Node]bool
+	// atomic are the volatile fields' writes field lowered (decision 4: B46 takes their assignment); assignStmt are
+	// the assignments that are a whole statement.
+	atomic     map[*Node]*FieldFact
+	assignStmt map[*Node]bool
 }
 
 func callsRefuse(n *Node, r *Refusal) *Node { return refused(n, r, CallsName) }
@@ -145,7 +153,31 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		}
 		tag(n, "B3")
 	case "GetField":
-		return field(cd, decls, n, sc, target)
+		x := field(cd, decls, n, sc, target)
+		if x != n || x.K != "GetField" {
+			return x
+		}
+		if f, r := decls.Field(cd.owner, n.Sym); r == nil && f.Atomic != "" {
+			if target {
+				c.atomic[n] = f // its assignment takes it (B46)
+				return n
+			}
+			return atomicRead(f, n)
+		}
+		return n
+	case "Assign":
+		if f := c.atomic[n.Lhs]; f != nil {
+			return c.atomicWrite(n, f)
+		}
+	case "CompoundAssign":
+		if c.atomic[n.Lhs] != nil {
+			return callsRefuse(n, keep("volatile compound assignment", "%s (B46: an atomic read-modify-write)",
+				n.Lhs.DName))
+		}
+	case "IncDec":
+		if c.atomic[n.X] != nil {
+			return callsRefuse(n, keep("volatile ++/--", "%s (B46: an atomic read-modify-write)", n.X.DName))
+		}
 	case "GetStatic":
 		return static(cd, decls, n, target)
 	case "ArrayLen":
@@ -232,6 +264,54 @@ func field(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
 	n.DName = f.DName
 	hideThis(n, recv, sc, f.DName)
 	return n
+}
+
+// atomicRead is B46 (decision 4): a volatile field's read is its flint:conc storage's sequentially consistent load,
+// ProcessSlot's getVolatile, or ProcessWord's get as the field's Java type: a boolean is the word's non-zero, an int,
+// short, byte or char its narrowing, a long the word itself.
+func atomicRead(f *FieldFact, n *Node) *Node {
+	get := &Node{K: "DCall", Callee: "get", Recv: n, T: "J", Implicit: true, By: CallsName}
+	var out *Node
+	switch {
+	case f.Atomic == "slot":
+		get.Callee, get.T = "getVolatile", n.T
+		out = get
+	case n.T == "J":
+		out = get
+	case n.T == "Z":
+		zero := &Node{K: "Lit", T: "I", C: "0", Implicit: true}
+		out = &Node{K: "Binary", Op: "!=", OpType: "J", L: get, R: zero, T: "Z", Implicit: true, By: CallsName}
+	default:
+		out = &Node{K: "Conv", Kind: "narrow", X: get, T: n.T, DType: primD(n.T), Implicit: true,
+			By: CallsName}
+	}
+	out.P, out.Implicit = n.P, n.Implicit
+	if len(out.P) != 2 {
+		out.Implicit = true
+	}
+	tag(out, "B46")
+	out.Parens, n.Parens = n.Parens, 0
+	return out
+}
+
+// atomicWrite is B46 (decision 4): a volatile field's assignment statement is its storage's sequentially consistent
+// store, ProcessSlot's setVolatile or ProcessWord's set (D widens a boolean, an int, a short, a byte or a char to the
+// word's long). An assignment used as a value is refused: the store returns nothing.
+func (c *calls) atomicWrite(n *Node, f *FieldFact) *Node {
+	if !c.assignStmt[n] {
+		return callsRefuse(n, keep("volatile write inside an expression", "%s (B46)", n.Lhs.DName))
+	}
+	if refusedBelow(n) {
+		return n
+	}
+	set := &Node{K: "DCall", Callee: "set", Recv: n.Lhs, Args: []*Node{n.Rhs}, T: "V", P: n.P, Implicit: n.Implicit,
+		By: CallsName}
+	if f.Atomic == "slot" {
+		set.Callee = "setVolatile"
+	}
+	set.Rules = append(set.Rules, n.Rules...)
+	tag(set, "B46")
+	return set
 }
 
 // typeSig is a Type's own class type as a signature.

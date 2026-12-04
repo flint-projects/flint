@@ -32,9 +32,17 @@ type IRComparison struct {
 	byElem  map[string]irMember
 	byPlace map[string]irMember // type id + "\x00" + name + "\x00" + line
 	printer *Printer
-	// Adopt (--ir-adopt, a measurement) emits the bodies only the IR lowers in the translator's place, so the oracle
-	// verifies them; nothing it writes is committed.
+	// Adopt (--ir-adopt) emits the bodies only the IR lowers in the translator's place, so the oracle verifies them:
+	// one lands only when its replay passes on DMD and LDC (BodyTranslator.fail refuses an adopted body without an
+	// oracle unless oracle.json's adoption lists its reason). The porter gate regenerates committed regions the same
+	// way (Gate.regenerateFile).
 	Adopt bool
+	// Land (the gate's regeneration) lowers only the bodies Allow names that the translator refused, with the IR's
+	// declaration facts, and adopts them; it measures nothing else. The corpus loads at the first such body (lazy).
+	Land  bool
+	Allow func(element string) bool
+	lazy  *LazyIR
+	once  sync.Once
 	// elements are the element IDs of the symbols the corpus names (calls are keyed by them)
 	elements map[string]string
 	// Declare, when set (--ir-decls with --ir-bodies, B3 + B5), gives the current emit pass's declaration inputs
@@ -146,10 +154,59 @@ func NewIRBodies(root, jtreeDir string) (*IRComparison, error) {
 	return b, nil
 }
 
+// LazyIR is a jtree corpus loaded (load and world) once, at the first body that needs it: the porter gate's
+// regenerations share it, each through its own Fork.
+type LazyIR struct {
+	root, dir string
+	once      sync.Once
+	base      *IRComparison
+	err       error
+}
+
+// NewLazyIR is the corpus under dir, not loaded yet.
+func NewLazyIR(root, dir string) *LazyIR { return &LazyIR{root: root, dir: dir} }
+
+func (l *LazyIR) get() *IRComparison {
+	l.once.Do(func() { l.base, l.err = NewIRBodies(l.root, l.dir) })
+	if l.err != nil {
+		panic(fmt.Sprintf("ir: the jtree corpus %s does not load: %v", l.dir, l.err))
+	}
+	return l.base
+}
+
+// Fork is a comparison over the lazy corpus with its own results and declaration state, for one porter.
+func (l *LazyIR) Fork() *IRComparison {
+	return &IRComparison{root: l.root, printer: &Printer{Root: l.root}, results: map[string]*IRBodyResult{}, lazy: l}
+}
+
+// loaded makes sure a fork's corpus is in: its members by element and place and its symbols' elements are the
+// base's, which nothing changes (each lowering copies the member, each declaration pass the corpus).
+func (b *IRComparison) loaded() {
+	if b.lazy == nil {
+		return
+	}
+	b.once.Do(func() {
+		base := b.lazy.get()
+		b.corpus, b.byElem, b.byPlace, b.elements = base.corpus, base.byElem, base.byPlace, base.elements
+	})
+}
+
+// adopted reports whether the body the last derivation emitted for element is the IR's (the translator refused it).
+func (b *IRComparison) adopted(element string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	r := b.results[element]
+	return r != nil && r.Adopted
+}
+
 // compare lowers one candidate through the IR and records it against the translator's outcome: res when it
 // translated the body, else refusal.
 func (b *IRComparison) compare(env *typeEnv, c *sibling, res *body.Result, refusal string, adoptable bool) (
 	adopt *body.Result) {
+	if b.Land && !(b.Adopt && adoptable && refusal != "" && (b.Allow == nil || b.Allow(c.element))) {
+		return nil // the gate's regeneration: nothing to adopt
+	}
+	b.loaded()
 	r := &IRBodyResult{Element: c.element, Translator: refusal, typeID: env.ctx.typeID, name: c.name(), line: c.line()}
 	if res != nil {
 		r.transLines, r.transRules = res.Lines, res.Rules
@@ -167,7 +224,9 @@ func (b *IRComparison) compare(env *typeEnv, c *sibling, res *body.Result, refus
 		return b.compareEnv(env, c, r, res, refusal, adoptable)
 	}
 	// B3 + B5: the environment's lowering is still measured (ir), and the IR's declaration facts decide (irDecl)
-	b.compareEnv(env, c, r, res, refusal, false)
+	if !b.Land {
+		b.compareEnv(env, c, r, res, refusal, false)
+	}
 	var keep []string
 	adopt = b.compareDecls(env, c, r, res, refusal, adoptable, &keep)
 	for _, imp := range keep {

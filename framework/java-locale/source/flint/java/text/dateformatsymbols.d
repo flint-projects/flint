@@ -57,10 +57,11 @@ module flint.java.text.dateformatsymbols;
 import flint.java.util.locale : Locale;
 import flint.java.lang.javaobject : JavaObject;
 import flint.engine.aot.any : Any;
+import flint.conc.word : ProcessWord;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.text.DateFormatSymbols sha256:ef19ba8f6cc11ced855ec3a347c061d0acaf1403918ca7da0764a3852a073437
+// port:generated port-skeleton/1 openjdk@21.0.13 java.text.DateFormatSymbols sha256:af3690b83d3416de669cd814d6e2ccc41a2af031ba6612a84f3055a4c7bba3f6
 /// `DateFormatSymbols` is a public class for encapsulating localizable date-time formatting data, such as the names of
 /// the months, the names of the days of the week, and the time zone data. `SimpleDateFormat` uses `DateFormatSymbols`
 /// to encapsulate this information. Typically you shouldn't use `DateFormatSymbols` directly. Rather, you are
@@ -143,7 +144,7 @@ class DateFormatSymbols
     package Locale locale = null;
     private int lastZoneIndex;
     /// Cached hash code
-    package int cachedHashCode;
+    package shared ProcessWord cachedHashCode;
 
     /// Construct a DateFormatSymbols object by loading format data from resources for the default `FORMAT` locale. This
     /// constructor can only construct instances for the locales supported by the Java runtime environment, not for
@@ -235,7 +236,7 @@ class DateFormatSymbols
     {
         // port:body java.text.DateFormatSymbols#setEras(String[])
         eras = newEras.dup;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -259,7 +260,7 @@ class DateFormatSymbols
     {
         // port:body java.text.DateFormatSymbols#setMonths(String[])
         months = newMonths.dup;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -283,7 +284,7 @@ class DateFormatSymbols
     {
         // port:body java.text.DateFormatSymbols#setShortMonths(String[])
         shortMonths = newShortMonths.dup;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -300,7 +301,7 @@ class DateFormatSymbols
     {
         // port:body java.text.DateFormatSymbols#setWeekdays(String[])
         weekdays = newWeekdays.dup;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -317,7 +318,7 @@ class DateFormatSymbols
     {
         // port:body java.text.DateFormatSymbols#setShortWeekdays(String[])
         shortWeekdays = newShortWeekdays.dup;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -334,7 +335,7 @@ class DateFormatSymbols
     {
         // port:body java.text.DateFormatSymbols#setAmPmStrings(String[])
         ampms = newAmpms.dup;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -381,7 +382,7 @@ class DateFormatSymbols
         }
         zoneStrings = aCopy;
         isZoneStringsSet = true;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -396,7 +397,7 @@ class DateFormatSymbols
     {
         // port:body java.text.DateFormatSymbols#setLocalPatternChars(String)
         localPatternChars = newLocalPatternChars;
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -426,7 +427,7 @@ class DateFormatSymbols
             return result;
         }
 
-        int hashCode = cachedHashCode;
+        int hashCode = cast(int) cachedHashCode.get(); // volatile (decision 4)
         if (hashCode == 0)
         {
             hashCode = 5;
@@ -455,7 +456,7 @@ class DateFormatSymbols
             hashCode = 11 * hashCode + zones;
             hashCode = 11 * hashCode + (localPatternChars is null ? 0 : stringHashCode(localPatternChars));
             if (hashCode != 0)
-                cachedHashCode = hashCode;
+                cachedHashCode.set(hashCode);
         }
         return hashCode;
         // port:end-body
@@ -557,7 +558,7 @@ class DateFormatSymbols
         // Day of week names are stored in a 1-based array.
         weekdays = toOneBasedArray(array("DayNames"));
         shortWeekdays = toOneBasedArray(array("DayAbbreviations"));
-        cachedHashCode = 0;
+        cachedHashCode.set(0);
         // port:end-body
     }
 
@@ -647,7 +648,7 @@ class DateFormatSymbols
         else
             dst.zoneStrings = null;
         dst.localPatternChars = src.localPatternChars;
-        dst.cachedHashCode = 0;
+        dst.cachedHashCode.set(0);
         // port:end-body
     }
 

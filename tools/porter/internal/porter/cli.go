@@ -839,12 +839,40 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				return fail(output + " exists; the output directory must be new")
 			}
 		}
-		if pipeline {
-			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs, Oracle: oracle,
-				TV: tv, Commit: commitMessage}, stdout, stderr)
-		}
 		if irJtree == "" {
 			irJtree = jtreeDir
+		}
+		if irAdopt {
+			// ADR-037 Phase B: an IR-only body lands only oracle-verified, from the porter gate's corpus (the gate
+			// regenerates committed regions with the same adoption)
+			if !oracle {
+				return fail("--ir-adopt needs --oracle: a body only the IR lowers lands oracle-verified")
+			}
+			if jtreeDir == "" || !typed || irJtree != jtreeDir {
+				return fail("--ir-adopt needs --jtree DIR --typed, the corpus the porter gate regenerates with " +
+					"(tools/porter/jtree_corpus.py --cached .flint/cache/jtree)")
+			}
+		}
+		if pipeline {
+			if irAdopt {
+				cmp, err := NewIRBodies(root, irJtree)
+				if err != nil {
+					fmt.Fprintf(stderr, "error: %v\n", err)
+					return 1
+				}
+				cmp.Adopt = true
+				cmp.Declare = func() (ir.DeclInputs, int) { return NewPorterInputs(p, p.EmitState), p.EmitSerial }
+				u.Bodies.IR = cmp
+				if irBodies != "" {
+					defer func() {
+						if err := cmp.Write(irBodies, nil); err != nil {
+							fmt.Fprintf(stderr, "error: %v\n", err)
+						}
+					}()
+				}
+			}
+			return p.Pipeline(PipelineOptions{Selectors: emit, Packages: pipelinePackages, Jobs: jobs, Oracle: oracle,
+				TV: tv, Commit: commitMessage}, stdout, stderr)
 		}
 		var declsDone func(*ir.State) // the body comparison's second lowering, with the IR's declaration facts
 		if irDecls != "" {
@@ -881,7 +909,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 					time.Since(start).Seconds())
 			}()
 		}
-		if irBodies != "" {
+		if irBodies != "" || irAdopt {
 			// B4's comparison: every body the translator considers is also lowered through the FIR body passes
 			if irJtree == "" || u.Bodies == nil {
 				return fail("--ir-bodies needs --translate-bodies and --ir-jtree DIR (or --jtree DIR)")
@@ -892,8 +920,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 				return 1
 			}
 			cmp.Adopt = irAdopt
-			if irDecls != "" {
+			if irDecls != "" || irAdopt {
 				// B3 + B5: each candidate is lowered again with the IR's declaration facts, the pass's batch declared
+				// (adoption takes that lowering, as the gate does)
 				cmp.Declare = func() (ir.DeclInputs, int) {
 					return NewPorterInputs(p, p.EmitState), p.EmitSerial
 				}
@@ -907,6 +936,9 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 					fmt.Fprintf(stderr, "error: %v\n", err)
 					return 1
 				}
+			}
+			if irBodies == "" {
+				return status
 			}
 			if irDecls != "" {
 				// written once the declaration passes ran (WriteDeclsCheck, deferred above)

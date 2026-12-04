@@ -1,0 +1,5 @@
+{"decls":[
+{"by":"select","dKind":"class","element":"b46.Spi","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[96,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[96,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b46.Spi#<init>()","implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[96,-1],"role":"ctor","sym":"M:b46.Spi.<init>()V"}
+],"mods":["public"],"name":"b46.Spi","nesting":"top","p":[89,109],"super":"Ljava/lang/Object;","sym":"T:b46.Spi"}
+],"package":"b46","schema":"flint.fir/1","source":"b46-1/b46/Spi.java","unit":"b46.Spi"}

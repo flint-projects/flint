@@ -342,6 +342,27 @@
     "samples",
     "reason"
    ]
+  },
+  "adoption": {
+   "type": "object",
+   "properties": {
+    "noOracleReasons": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "noOracleReasons",
+    "reason"
+   ]
   }
  },
  "additionalProperties": false,

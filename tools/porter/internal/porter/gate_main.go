@@ -49,6 +49,9 @@ type Gate struct {
 	Log                  func(string)
 	// Jtree, when set, is shared by every regeneration (B34 and the signature types javac resolves).
 	Jtree *JtreeStore
+	// IR is the same corpus for the FIR body passes: a committed region's IR-only bodies regenerate through it, with
+	// the pipeline's adoption (--ir-adopt), loaded at the first one.
+	IR *LazyIR
 
 	blockedMu   sync.Mutex
 	Blocked     map[string]string
@@ -1070,6 +1073,7 @@ func GateMain(args []string, root string, stdout, stderr io.Writer) (status int)
 	if opts.Jtree != "" {
 		g.Jtree = NewJtreeStore(abs(opts.Jtree), abs(opts.Cache))
 		g.Jtree.Typed = true
+		g.IR = NewLazyIR(root, abs(opts.Jtree))
 	}
 	report, failures := g.Run(opts, scratch)
 	if cache != nil && !opts.DigestsOnly {

@@ -435,6 +435,43 @@ func (d *declarer) defaultsOf(dt *declType, bases []string) []string {
 
 // ---- fields ----
 
+// AtomicSlots says whether a volatile reference field lands on ProcessSlot (decision 4) in the emitted tree: the
+// emitter declares it so, B46 lowers its reads and writes, the body translator refuses them. Off until the coordinator
+// decides the cap: ProcessSlot!(T) costs a leaf 6 to 10 DMD template instances (KeyFactory 53 -> 63, KeyGenerator
+// 53 -> 59, SecretKeyFactory 51 -> 57, each above the +10 % stop) and its instance lands in the package's first object
+// (coordination notes/engine-reports/ir-bodies-land.md). Until then a reference keeps main's handling: members
+// declares its ProcessSlot storage for the comparison, the emitter a plain field, and its accesses wait (B4).
+var AtomicSlots = false
+
+// defaultLiteral reports whether a Java literal spells a field's default value: a volatile field may keep one.
+func defaultLiteral(text string) bool {
+	switch text {
+	case "false", "0", "0L", "0l", "null":
+		return true
+	}
+	return false
+}
+
+// atomicWhy is why a volatile instance field has no atomic storage (decision 4), else "": flint:conc's ProcessWord
+// holds an integral or a boolean, ProcessSlot a class or interface reference, both private state that starts at
+// Java's default value (an initializer other than the default's literal would need the constructors to store it); a
+// public or protected one would put the atomic type in the API.
+func atomicWhy(f *Node, visibility, initializer string) string {
+	switch {
+	case visibility == "public" || visibility == "protected":
+		return "a " + visibility + " volatile field (decision 4: atomic storage is private state)"
+	case isFloating(f.Type):
+		return "a volatile " + primD(f.Type) + " field (decision 4: ProcessWord holds an integral or a boolean)"
+	case initializer != "" && !defaultLiteral(initializer):
+		return "a volatile field with an initializer (decision 4)"
+	case isPrim(f.Type):
+		return ""
+	case f.DType == "Any" || f.DType == "string" || isArray(f.Type) || strings.HasSuffix(f.DType, "]"):
+		return "a volatile " + f.DType + " field (decision 4: ProcessSlot holds a class or interface reference)"
+	}
+	return ""
+}
+
 // field lowers one field (deriveFields): the reason it is pending, and whether that refuses the type (a private
 // instance field is state every body needs, unless the plan says the state is hand-designed).
 func (d *declarer) field(dt *declType, f *Node) (string, bool) {
@@ -485,11 +522,13 @@ func (d *declarer) fieldWhy(dt *declType, f *Node) string {
 	if err := d.errs[f]; err != nil {
 		return err.msg
 	}
-	value := ""
+	value, initializer := "", ""
 	if src != nil && src.Literal != "" {
 		value = " = " + literalText(src.Literal)
+		initializer = strings.TrimSpace(src.Literal)
 		f.Init = nil
 	} else if f.Init != nil {
+		initializer = "computed"
 		dt.computed = true // Java runs the initializer in each constructor
 		f.Init = nil
 	}
@@ -501,7 +540,13 @@ func (d *declarer) fieldWhy(dt *declType, f *Node) string {
 	}
 	if contains(f.Mods, "volatile") {
 		// coordinator decision 4: Java's volatile is sequentially consistent; the field is flint:conc's
-		// ProcessWord (a primitive) or ProcessSlot (a reference), declared shared. B4 lowers its reads and writes.
+		// ProcessWord (an integral or boolean) or ProcessSlot (a class or interface reference), declared shared.
+		// calls lowers its reads and writes to their atomic loads and stores.
+		if isPrim(f.Type) || AtomicSlots {
+			if why := atomicWhy(f, visibility, initializer); why != "" {
+				return why
+			}
+		}
 		f.Storage = StorageAtomic
 		if isPrim(f.Type) {
 			f.DType = "shared ProcessWord"

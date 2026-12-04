@@ -1,0 +1,19 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b46.Holder": {
+   "d": "flint.b46.Holder",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b46.Spi": {
+   "d": "flint.b46.Spi",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

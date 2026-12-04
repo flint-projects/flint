@@ -61,6 +61,9 @@ const (
 	// B45 is the IR's static initializer (ADR-037 Phase B, transitive emission: internal/ir constants.go); the
 	// translator leaves such a field pending.
 	B45 = "B45"
+	// B46 is coordinator decision 4's volatile field access (tools/porter/internal/ir members.go, calls.go): FIR
+	// only; this translator refuses the bodies.
+	B46 = "B46"
 	// B48-B57 are the Java forms J1-J4 (ADR-037 Phase B: tools/porter/internal/ir calls.go, functional.go,
 	// forms.go, foreach.go; titles in api/compiler/rules.json; J2ObjC's algorithms, re-implemented). Only the FIR
 	// body passes apply them; this translator refuses the forms.
