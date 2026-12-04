@@ -843,6 +843,47 @@ from 1.7, 1.11 and R13 (2.2), this section is normative.
 **Golden:** `testdata/ir/cases/decl-static-init` (Point: two lazy statics and their readers; one pending field per
 refused form, including a `noSlot` type). Whole-JDK result: `coordination/notes/engine-reports/transitive-emit.md`.
 
+### 1.16 The whole-library compile (ADR-038; `porter/library*.go`, `tools/compile_library.py`)
+
+`flint-porter compile-library --jtree DIR --out DIR [--prefix flint.jdk]` compiles every type of a jtree corpus into
+a parallel tree. It is a mode of its own: `Porter.Emit`, the committed regions and every gate that regenerates them are
+unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMode(decls)`).
+
+- **Universe.** load and world over the corpus. The world's mapped statuses are cleared: no hand-written row is ever a
+  compiled type's callee. Every top-level and member type of the corpus gets its D symbol from the compiler: the
+  leaf module `<prefix>.<java package>.<lower-case name>` (jdk-port.md rule 1 under the tree's prefix), R13's
+  `<Outer><Name>` hoisted to module level for a member type of a generic type, R19's underscore for druntime's
+  reserved class names (`Error_`) and a leaf named like a package. The type map's language types (String, the boxes,
+  Object, Throwable, Exception, Class) are never declared; its library types (List, Set, Collection, Map, Optional)
+  yield to the compiler's declarations.
+- **Declarations** (`libraryInputs`, an `ir.DeclInputs` built from the corpus): the default plan per Java kind with
+  state `compiled` (a pending private field keeps its type), javac's type parameters and bounds, the Throwable chain,
+  and the D facts of each base read off the previous round's stage-L declarations (`collectFacts`). The five
+  declaration passes run in rounds over a fresh copy of the corpus until refusals and facts repeat; a type refused for
+  good (an enum, a refused base) is excluded from later rounds' spellings, so no declaration names a type that isn't
+  emitted.
+- **Bodies.** Every body, field initializer and instance initializer goes through `ir.LowerMember` with the IR's own
+  declaration facts plus `libCalls`: callees, constructors, delegations and fields of any declared type as the compiler
+  declared them, JDK internals only through `api/port-plan/engine-bindings.json`. A body with a refusal becomes a stub
+  (`throw compilerStub("<form> [<slice> <rule>]: <detail>")`, Java's UnsupportedOperationException from the generated
+  `<prefix>.internal.compilerstub`); a refused field initializer makes the field pending; a refused instance
+  initializer stubs the constructors. Attributes are inferred to their greatest fixpoint over the whole library.
+- **Pre-emit analysis** (`library_analysis.go`, rules CL1–CL25, graalvm-design.md section 8's V-rules): each class of
+  D compile error the first builds hit is a rule that corrects a declaration to the rulebook's D form or refuses the
+  construct before any D is written, counted in the census. A D error the analysis passed is a surprise: it is closed
+  by a new rule with a test (`library_test.go`), never by patching the output. CL11 is the hook for build-time
+  initialization (G3/G4): static initializer blocks are not emitted as D static constructors.
+- **Layout.** One leaf module per top-level type; DUB sub-packages are the strongly connected components of the Java
+  package graph the printed imports give (one large `core` component holds java.lang, java.util, java.io and their
+  cycle); `probes.json` lists every generic type's instantiation, which the build compiles.
+- **Driver** (`tools/compile_library.py`): `emit` runs the mode; `build` type-checks the tree on DMD and LDC
+  (`-o- -verrors=0 -preview=dip1000`) over the module graph's components in dependency waves, `--jobs` at once, with a
+  content-hash cache per component (its modules' text, the compiler and flags, the rule tables, and the interface text
+  of every module it reaches; a module with a template counts whole); `sizes` measures LDC -O3 and -Oz leaf objects
+  beside today's hand modules. Results stream to `build-progress.jsonl` and merge into `census.json`
+  (`flint.compile-library-census/1`) in a fixed order: the same inputs give the same tree and census whatever the job
+  count.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

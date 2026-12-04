@@ -34,6 +34,10 @@ type Printer struct {
 	// Verbatim holds the text of declarations the measurement bridge (irbridge.go) carries as the pre-IR derivation
 	// wrote them; a node in it prints as its text. It is never serialized, and B3–B6's lowering leaves it empty.
 	Verbatim map[*ir.Node]string
+	// DefaultsParams (the whole-library compile, ADR-038) gives a generic interface's R3 `mixin template Defaults` the
+	// interface's type parameters as its own: a mixin's body is looked up where it is mixed in, which doesn't see the
+	// interface's parameters.
+	DefaultsParams bool
 }
 
 // PrintError is a stage-L form the printer has no D spelling for.
@@ -260,8 +264,17 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 		for i, b := range defaults {
 			inner[i] = Indented("    "+b, "    ")
 		}
+		params, aliases := "", ""
+		if p.DefaultsParams && len(t.TypeParams) > 0 {
+			var names []string
+			for i, tp := range t.TypeParams {
+				names = append(names, fmt.Sprintf("R3_%d", i))
+				aliases += fmt.Sprintf("    alias %s = R3_%d;\n\n", dNameOf(tp), i)
+			}
+			params = strings.Join(names, ", ")
+		}
 		blocks = append(blocks, "/// R3: implementors mix the default methods in with `mixin "+dNameOf(t)+
-			".Defaults;`.\nmixin template Defaults()\n{\n"+strings.Join(inner, "\n\n")+"\n}")
+			".Defaults;`.\nmixin template Defaults("+params+")\n{\n"+aliases+strings.Join(inner, "\n\n")+"\n}")
 	}
 	sort.SliceStable(pending, func(i, j int) bool { return pending[i].Element < pending[j].Element })
 	for _, r := range pending {
@@ -469,6 +482,22 @@ func (p *Printer) functionBody(m *ir.Node, scope *locals) string {
 		}
 		return BodyRegionText(m.Element, b.Text, indent)
 	case "Block":
+		if b.Kind == "lines" { // the whole-library compile's generated forwarder (CL21)
+			text := indent + "// compiler:forward " + m.Element + "\n"
+			for _, line := range b.Names {
+				text += indent + line + "\n"
+			}
+			return text
+		}
+		if b.Kind == "stub" {
+			// the whole-library compile's stub (ADR-038): the body's first refusal, thrown as Java's
+			// UnsupportedOperationException
+			text := indent + "// compiler:stub " + m.Element + "\n"
+			for _, line := range b.Names { // CL13: the base constructor call a stub constructor needs first
+				text += indent + line + "\n"
+			}
+			return text + indent + "throw compilerStub(" + strconv.Quote(b.Text) + ");\n"
+		}
 		rules := strings.Join(BodyRules(b), " ")
 		return strings.TrimRight(indent+Translated_+m.Element+": "+rules, " ") + "\n" + p.statements(b, scope, indent)
 	}
@@ -625,6 +654,10 @@ func (s *stmtPrinter) list(stmts []*ir.Node) {
 func (s *stmtPrinter) nested(n *ir.Node) {
 	if n.K == "Block" {
 		s.block(n)
+		return
+	}
+	if n.K == "Empty" { // `while (poll() != null);`: D wants a block, not an empty statement
+		s.block(&ir.Node{K: "Block", P: n.P, Implicit: true})
 		return
 	}
 	s.depth++

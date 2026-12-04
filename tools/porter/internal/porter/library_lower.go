@@ -1,0 +1,714 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+
+	"flint/tools/porter/internal/ir"
+	"flint/tools/porter/internal/py"
+)
+
+// The whole-library compile's bodies (ADR-038): every body, field initializer and initializer block is lowered by the
+// FIR body passes with the IR's own declaration facts and libCalls' callee facts. A body that holds a refusal becomes
+// a stub; a field whose initializer does is pending, and an instance initializer that does stubs its type's
+// constructors. The attributes are then inferred to their greatest fixpoint over the whole library, a stub carrying
+// none.
+
+// StubRule is the census rule a stub body carries.
+const StubRule = "ADR-038 stub"
+
+// stubHelper is the generated helper a stub calls: it builds Java's UnsupportedOperationException.
+func (l *library) stubHelper() string { return l.opts.Prefix + ".internal.compilerstub" }
+
+// stubBody is a function body that throws the refusal.
+func stubBody(why string) *ir.Node {
+	return &ir.Node{K: "Block", Kind: "stub", Text: why, Implicit: true}
+}
+
+// refusalText is a body's first refusal as the census and the stub spell it: "<form> [<slice> <rule>]: <detail>".
+func refusalText(first *ir.Node) (form, text string) {
+	ref := ir.RefusalOf(first)
+	tag := strings.TrimSpace(ref.Slice + " " + ref.Rule)
+	text = ref.Form
+	if tag != "" {
+		text += " [" + tag + "]"
+	}
+	if ref.Detail != "" {
+		text += ": " + ref.Detail
+	}
+	return ref.Form, text
+}
+
+// lower lowers every body of the declared corpus.
+func (l *library) lower() {
+	st := l.final
+	decls := st.Facts().WithCalls(l.calls)
+	var typeDecl func(t *ir.Node)
+	typeDecl = func(t *ir.Node) {
+		if t.DKind == "" {
+			return
+		}
+		ctorStub := ""
+		for i := 0; i < len(t.Members); i++ {
+			m := t.Members[i]
+			switch m.K {
+			case "Type":
+				typeDecl(m)
+			case "Init":
+				if m.Origin == "mandated" {
+					continue
+				}
+				if first := ir.LowerMember(t, m, decls); first != nil {
+					_, why := refusalText(first)
+					if !hasWord(m.Mods, "static") {
+						ctorStub = "instance initializer: " + why
+					}
+					l.census.initializer(t, why)
+					t.Members = append(t.Members[:i], t.Members[i+1:]...)
+					i--
+				}
+			case "Field":
+				if m.Init == nil || m.Storage == ir.StorageLazy || m.Storage == ir.StorageConstant {
+					continue
+				}
+				if first := ir.LowerMember(t, m, decls); first != nil {
+					_, why := refusalText(first)
+					t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element,
+						Why: "field initializer: " + why, Sym: m.Sym, By: "compile-library", Implicit: true}
+					l.census.pendingField(m.Element, why)
+				}
+			}
+		}
+		for _, m := range t.Members {
+			if m.K != "Method" || m.Origin == "mandated" || m.Origin == "implicit" || m.Body == nil ||
+				m.Body.K != "Block" || m.Body.Kind == "stub" || m.Body.Kind == "lines" {
+				continue
+			}
+			if ctorStub != "" && m.Role == "ctor" {
+				l.stub(t, m, ctorStub)
+				continue
+			}
+			if m.Role == "ctor" {
+				l.dropObjectSuper(t, m)
+			}
+			if first := ir.LowerMember(t, m, decls); first != nil {
+				_, why := refusalText(first)
+				l.stub(t, m, why)
+				continue
+			}
+			if m.Role == "ctor" {
+				fileLineWords(m)
+			}
+			l.qualifyDefaults(t, m)
+			l.census.compiled(t, m)
+		}
+	}
+	for _, tm := range l.stubLater {
+		l.stub(tm[0], tm[1], "CL2c: the override's return type takes the base's, which its body doesn't return")
+	}
+	for _, u := range st.Corpus.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				typeDecl(d)
+			}
+		}
+	}
+	l.inferAttrs(decls)
+	l.checkLazy(decls)
+}
+
+// stub replaces a body by the stub that throws its refusal.
+func (l *library) stub(t, m *ir.Node, why string) {
+	l.census.stubbed(t, m, why)
+	m.Body = stubBody(why)
+	m.Attrs = nil
+	l.stubs[m] = why
+	addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+}
+
+// addImportEntry records a NAME=symbol import on a type, as the calls pass does.
+func addImportEntry(t *ir.Node, entry string) {
+	for _, have := range t.Imports {
+		if have == entry {
+			return
+		}
+	}
+	t.Imports = append(t.Imports, entry)
+	sortStringsIn(t.Imports)
+}
+
+func sortStringsIn(s []string) {
+	for i := 1; i < len(s); i++ {
+		for j := i; j > 0 && s[j] < s[j-1]; j-- {
+			s[j], s[j-1] = s[j-1], s[j]
+		}
+	}
+}
+
+// inferAttrs is attrs (L15) to its greatest fixpoint over the library: every lowered, non-virtual body starts with
+// pure, nothrow and @nogc and keeps what its forms and its callees' current attributes allow; a stub has none. A
+// declaration's own attributes (R8's `pure nothrow` Throwable constructors) give way to the body's.
+func (l *library) inferAttrs(decls ir.Decls) {
+	var bodies [][2]*ir.Node
+	var typeDecl func(t *ir.Node)
+	typeDecl = func(t *ir.Node) {
+		if t.DKind == "" {
+			return
+		}
+		for _, m := range t.Members {
+			switch {
+			case m.K == "Type":
+				typeDecl(m)
+			case m.K == "Method" && m.Body != nil && m.Body.K == "Block" && m.Body.Kind == "":
+				if decls.Virtual(t, m) {
+					m.Attrs = nil
+					continue
+				}
+				m.Attrs = []string{"pure", "nothrow", "@nogc"}
+				bodies = append(bodies, [2]*ir.Node{t, m})
+			}
+		}
+	}
+	for _, u := range l.final.Corpus.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				typeDecl(d)
+			}
+		}
+	}
+	for round := 0; round < 64; round++ {
+		changed := false
+		for _, b := range bodies {
+			attrs := l.newAttrs(b[1], l.implicitSuper(b[0], b[1], ir.BodyAttrs(b[0], b[1], decls)))
+			if strings.Join(attrs, " ") != strings.Join(b[1].Attrs, " ") {
+				b[1].Attrs = attrs
+				changed = true
+			}
+		}
+		if !changed {
+			return
+		}
+	}
+}
+
+// ---- callee facts from the compiler's own declarations ----
+
+// libCalls are ir.Calls (and the other-field bridge) from the declared library: a method, constructor or field of any
+// declared type of the corpus is called as the compiler declared it; a JDK-internal method only through its engine
+// binding; anything else is refused with the reason the census ranks.
+type libCalls struct {
+	l        *library
+	st       *ir.State
+	elements map[string]string
+	nodes    map[string]*ir.Node // canonical type ID -> its declared node
+	index    Index
+	texts    map[string]string
+}
+
+func newLibCalls(l *library, st *ir.State) *libCalls {
+	c := &libCalls{l: l, st: st, elements: ir.SymElements(st.Corpus), nodes: map[string]*ir.Node{},
+		texts: map[string]string{}}
+	var visit func(t *ir.Node)
+	visit = func(t *ir.Node) {
+		c.nodes[libCanonical(strings.TrimPrefix(t.Sym, "T:"))] = t
+		for _, m := range t.Members {
+			if m.K == "Type" {
+				visit(m)
+			}
+			if (m.K == "Method" || m.K == "Refused") && m.Element != "" && strings.HasPrefix(m.Sym, "M:") {
+				c.elements[m.Sym] = m.Element
+			}
+		}
+	}
+	for _, u := range st.Corpus.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				visit(d)
+			}
+		}
+	}
+	repo := NewRepo(l.root)
+	c.index = repo.ModuleIndex(repo.ImportRoots())
+	return c
+}
+
+// element is a method symbol's element ID.
+func (c *libCalls) element(sym string) string {
+	if el, ok := c.elements[sym]; ok {
+		return el
+	}
+	return ir.SpellMethodSym(sym)
+}
+
+// splitSym splits an M: symbol into its owner's binary name, its name and its descriptor.
+func splitSym(sym string) (owner, name, desc string) {
+	s := strings.TrimPrefix(sym, "M:")
+	paren := strings.IndexByte(s, '(')
+	if paren < 0 {
+		return "", "", ""
+	}
+	dot := strings.LastIndexByte(s[:paren], '.')
+	return s[:dot], s[dot+1 : paren], s[paren:]
+}
+
+// internal reports a JDK-internal type: the engines' side of ADR-038's boundary.
+func internal(typeID string) bool {
+	for _, p := range []string{"jdk.", "sun.", "com.sun."} {
+		if strings.HasPrefix(typeID, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// outside is the refusal of a callee or field whose type the compiled library doesn't declare.
+func (c *libCalls) outside(typeID, el string) *ir.Refusal {
+	lt := c.l.types[typeID]
+	switch {
+	case internal(typeID):
+		return &ir.Refusal{Form: "JDK internal without an engine binding", Detail: el, Slice: "engine"}
+	case lt != nil && lt.lang != "":
+		return &ir.Refusal{Form: "member of a language type", Detail: el, Slice: "rulebook"}
+	case typeID == "java.lang.Object":
+		return &ir.Refusal{Form: "member of a language type", Detail: el, Slice: "rulebook"}
+	case lt != nil && lt.refused != "":
+		return &ir.Refusal{Form: "member of a refused type", Detail: typeID + ": " + lt.refused, Slice: "types"}
+	case lt != nil:
+		return &ir.Refusal{Form: "member of an undeclared type", Detail: typeID, Slice: "types"}
+	}
+	return &ir.Refusal{Form: "type outside the compiled library", Detail: typeID, Slice: "scope"}
+}
+
+// spelled is a declared type's D spelling from its nearest top-level or hoisted ancestor, and the import it needs
+// (R13).
+func (c *libCalls) spelled(lt *libType) (string, string) {
+	base := lt.base()
+	parts := []string{}
+	for t := lt; t != base; t = t.outer {
+		parts = append([]string{t.dname}, parts...)
+	}
+	parts = append([]string{base.dname}, parts...)
+	return strings.Join(parts, "."), base.dname + "=" + base.d
+}
+
+// bound is an engine binding's fact, when the element has a binding that resolves against the tree.
+func (c *libCalls) bound(el string) (*ir.CalleeFact, *ir.Refusal) {
+	b, ok := c.l.u.Bindings[el]
+	if !ok {
+		return nil, nil
+	}
+	source := func(module string) string {
+		if text, ok := c.texts[module]; ok {
+			return text
+		}
+		text := ""
+		if places := c.index[module]; len(places) > 0 {
+			if t, err := py.ReadTextReplace(places[0].Path); err == nil {
+				text = t
+			}
+		}
+		c.texts[module] = text
+		return text
+	}
+	javaType := func(name string) (string, error) { return name, nil }
+	r, err := resolveBinding(el, b, source, javaType)
+	if err != nil {
+		return nil, &ir.Refusal{Form: "engine binding", Detail: err.Error(), Slice: "engine"}
+	}
+	for _, imp := range r.imports { // CL8: the engine function is public
+		if hidden := hiddenIn(source(b.Module), imp[0]); hidden != "" {
+			c.l.analysis.note("CL8", el)
+			return nil, &ir.Refusal{Form: "engine binding", Detail: "engine binding " + el + ": " + b.Module + "." +
+				imp[0] + " is " + hidden + " (CL8)", Slice: "engine"}
+		}
+	}
+	_, sig, _ := strings.Cut(el, "#")
+	f := &ir.CalleeFact{D: r.template, Template: r.template, Static: true}
+	_, params, _ := strings.Cut(strings.TrimSuffix(sig, ")"), "(")
+	for _, p := range SplitArguments(params) {
+		if strings.TrimSpace(p) != "" {
+			f.Params = append(f.Params, "?")
+		}
+	}
+	for _, imp := range r.imports {
+		f.Imports = append(f.Imports, imp[0]+"="+imp[1])
+	}
+	return f, nil
+}
+
+// member finds a method or constructor node of a declared type by symbol.
+func (c *libCalls) member(typeID, sym string) (*libType, *ir.Node, *ir.Node) {
+	lt := c.l.types[typeID]
+	t := c.nodes[typeID]
+	if lt == nil || t == nil {
+		return lt, t, nil
+	}
+	for _, m := range t.Members {
+		if (m.K == "Method" || m.K == "Refused") && m.Sym == sym {
+			return lt, t, m
+		}
+	}
+	return lt, t, nil
+}
+
+// params are a declared function's parameters as the calls pass checks arguments against them: a type variable
+// stays the template's own (B43), anything else its erasure; R8's file and line are not Java's.
+func params(m *ir.Node) []string {
+	var out []string
+	for _, p := range m.Params {
+		if p.Implicit && (p.Local == "F" || p.Local == "N") {
+			continue
+		}
+		if strings.HasPrefix(p.Type, "T") {
+			out = append(out, p.Type)
+			continue
+		}
+		out = append(out, ir.Erase(p.Type, nil))
+	}
+	return out
+}
+
+func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir.Refusal) {
+	ownerBin, name, desc := splitSym(sym)
+	typeID := libCanonical(ownerBin)
+	el := c.element(sym)
+	if name != "<init>" {
+		if f, r := c.bound(el); f != nil || r != nil {
+			return f, r
+		}
+		if rt := strings.TrimSuffix(strings.TrimPrefix(recv, "L"), ";"); recv != "this" && rt != "" &&
+			!strings.Contains(rt, "<") {
+			if other := libCanonical(strings.ReplaceAll(rt, "/", ".")); other != typeID {
+				_, rest, _ := strings.Cut(el, "#")
+				if f, r := c.bound(other + "#" + rest); f != nil || r != nil {
+					return f, r
+				}
+			}
+		}
+	}
+	lt, t, m := c.member(typeID, sym)
+	if t == nil || t.DKind == "" {
+		return nil, c.outside(typeID, el)
+	}
+	if m == nil {
+		if name == "<init>" && desc == "()V" {
+			d, imp := c.spelledFor(owner, lt)
+			return &ir.CalleeFact{D: d, Imports: []string{imp}}, nil // D's implicit default constructor
+		}
+		return nil, &ir.Refusal{Form: "undeclared member", Detail: el, Slice: "facts"}
+	}
+	if m.K == "Refused" {
+		form := "calls a pending member"
+		if name == "<init>" {
+			form = "calls a pending constructor"
+		}
+		return nil, &ir.Refusal{Form: form, Detail: el + ": " + m.Why, Slice: "facts"}
+	}
+	f := &ir.CalleeFact{Params: params(m), Static: hasWord(m.Mods, "static"), Varargs: m.Varargs,
+		Member: m.Element, Attrs: m.Attrs}
+	self := strings.TrimPrefix(owner.Sym, "T:") == ownerBin
+	switch {
+	case name == "<init>":
+		d, imp := c.spelledFor(owner, lt)
+		f.D, f.Imports, f.Member = d, []string{imp}, ""
+	case f.Static && !self && len(t.TypeParams) > 0 && !c.inside(owner, lt):
+		// D gives each instance of a template its own statics: Java's one static is named only inside the type
+		return nil, &ir.Refusal{Form: "static of a generic type outside it", Detail: el, Slice: "B7", Rule: "R27"}
+	case f.Static && !self:
+		d, imp := c.spelledFor(owner, lt)
+		f.D, f.Imports = d+"."+dNameOf(m), []string{imp}
+	default:
+		f.D = dNameOf(m)
+		if recv == "this" && !self {
+			f.Inherited = true
+		}
+	}
+	return f, nil
+}
+
+func (c *libCalls) Delegation(owner *ir.Node, sym string, self bool, n int) (*ir.CalleeFact, *ir.Refusal) {
+	ownerBin, _, desc := splitSym(sym)
+	typeID := libCanonical(ownerBin)
+	el := c.element(sym)
+	ownLT := c.l.types[libCanonical(strings.TrimPrefix(owner.Sym, "T:"))]
+	throwable := ownLT != nil && c.l.throwable(ownLT)
+	holes := func() []string {
+		out := make([]string, n)
+		for i := range out {
+			out[i] = "$" + strconv.Itoa(i+1)
+		}
+		return out
+	}
+	if lt := c.l.types[typeID]; lt != nil && lt.lang != "" || typeID == "java.lang.Object" {
+		// druntime's Throwable or Exception (R8: msg, file, line, nextInChain), or Java's Object
+		if typeID == "java.lang.Object" {
+			return &ir.CalleeFact{}, nil
+		}
+		f := &ir.CalleeFact{}
+		switch desc {
+		case "()V":
+			f.Complete = []string{"null", "file", "line"}
+		case "(Ljava/lang/String;)V":
+			f.Params, f.Complete = []string{"Ljava/lang/String;"}, []string{"$1", "file", "line"}
+		case "(Ljava/lang/String;Ljava/lang/Throwable;)V":
+			f.Params = []string{"Ljava/lang/String;", "Ljava/lang/Throwable;"}
+			f.Complete = []string{"$1", "file", "line", "$2"}
+		default:
+			return nil, &ir.Refusal{Form: "super(...) of a druntime Throwable", Detail: el, Slice: "rulebook",
+				Rule: "R8"}
+		}
+		return f, nil
+	}
+	_, t, m := c.member(typeID, sym)
+	if t == nil || t.DKind == "" {
+		return nil, c.outside(typeID, el)
+	}
+	if m == nil {
+		if desc == "()V" {
+			return &ir.CalleeFact{}, nil
+		}
+		return nil, &ir.Refusal{Form: "undeclared constructor", Detail: el, Slice: "facts"}
+	}
+	if m.K == "Refused" {
+		return nil, &ir.Refusal{Form: "calls a pending constructor", Detail: el + ": " + m.Why, Slice: "facts"}
+	}
+	f := &ir.CalleeFact{Params: params(m), Varargs: m.Varargs, Attrs: m.Attrs}
+	if throwable && len(f.Params) != len(m.Params) {
+		f.Complete = append(holes(), "file", "line")
+	}
+	_ = self
+	return f, nil
+}
+
+// fieldNode finds a field node of a declared type by symbol.
+func (c *libCalls) fieldNode(sym string) (*libType, *ir.Node, *ir.Node) {
+	rest := strings.TrimPrefix(sym, "F:")
+	rest, _, _ = strings.Cut(rest, ":")
+	dot := strings.LastIndex(rest, ".")
+	typeID := libCanonical(rest[:dot])
+	lt, t := c.l.types[typeID], c.nodes[typeID]
+	if t == nil {
+		return lt, nil, nil
+	}
+	for _, m := range t.Members {
+		if (m.K == "Field" || m.K == "Refused") && m.Sym == sym {
+			return lt, t, m
+		}
+	}
+	return lt, t, nil
+}
+
+func (c *libCalls) Inherited(owner *ir.Node, sym string) (*ir.FieldFact, *ir.Refusal) {
+	lt, t, m := c.fieldNode(sym)
+	switch {
+	case t == nil || t.DKind == "":
+		owner, _, _ := strings.Cut(strings.TrimPrefix(sym, "F:"), ":")
+		return nil, c.outside(libCanonical(headPart(owner)), sym)
+	case m == nil:
+		return nil, &ir.Refusal{Form: "undeclared field", Detail: sym, Slice: "facts"}
+	case m.K == "Refused":
+		return nil, &ir.Refusal{Form: "pending field", Detail: m.Element + ": " + m.Why, Slice: "facts"}
+	case m.Storage == ir.StorageAtomic:
+		return nil, &ir.Refusal{Form: "volatile field", Detail: m.Element, Slice: "B4"}
+	}
+	static := hasWord(m.Mods, "static") || t.JavaKind == "interface"
+	f := &ir.FieldFact{DName: dNameOf(m), Final: hasWord(m.Mods, "final"), Static: static}
+	if static {
+		d, imp := c.spelledFor(owner, lt)
+		f.Callee, f.Imports = d+"."+dNameOf(m), []string{imp}
+		f.DName = ""
+	}
+	return f, nil
+}
+
+// Field is the other-field bridge DeclFacts asks first for a field of another type: a static of a declared type is the
+// IR's own (DeclFacts spells it), anything else is refused with its reason.
+func (c *libCalls) Field(_ *ir.Node, sym string) (*ir.FieldFact, *ir.Refusal) {
+	lt, t, m := c.fieldNode(sym)
+	if t == nil || t.DKind == "" {
+		owner, _, _ := strings.Cut(strings.TrimPrefix(sym, "F:"), ":")
+		typeID := libCanonical(headPart(owner))
+		return nil, c.outside(typeID, sym)
+	}
+	_ = lt
+	if m == nil {
+		return nil, &ir.Refusal{Form: "undeclared field", Detail: sym, Slice: "facts"}
+	}
+	if m.K == "Refused" {
+		return nil, &ir.Refusal{Form: "pending field", Detail: m.Element + ": " + m.Why, Slice: "facts"}
+	}
+	return nil, &ir.Refusal{Form: "field of another type", Detail: m.Element, Slice: "facts"}
+}
+
+// implicitSuper is CL9: a constructor without an explicit this(...) or super(...) calls its base's no-argument
+// constructor (D's implicit super()), so it has at most that constructor's attributes; a base outside the library or
+// without a declared no-argument constructor gives none.
+func (l *library) implicitSuper(t, m *ir.Node, attrs []string) []string {
+	if m.Role != "ctor" || t.Super == "" || t.Super == "Ljava/lang/Object;" || len(attrs) == 0 {
+		return attrs
+	}
+	explicit := false
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		explicit = explicit || n.K == "CtorCall"
+		return !explicit && n.K != "Type"
+	})
+	if explicit {
+		return attrs
+	}
+	l.analysis.note("CL9", m.Element)
+	var base []string
+	if sup := l.typeOfSig(t.Super); sup != nil {
+		if bn := l.calls.nodes[sup.id]; bn != nil {
+			for _, x := range bn.Members {
+				if x.K == "Method" && x.Role == "ctor" && len(params(x)) == 0 && x.Origin != "implicit" {
+					base = x.Attrs
+				}
+			}
+		}
+	}
+	var out []string
+	for _, a := range attrs {
+		if hasWord(base, a) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// hiddenIn reports a D declaration's restricted visibility in a module's text ("" when public).
+func hiddenIn(text, name string) string {
+	re := goRe(`(?m)^\s*((?:package(?:\([\w.]*\))?|private)\b)[^;{=]*\b` + regexp.QuoteMeta(name) + `\s*\(`)
+	if m := re.FindStringSubmatch(text); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+// inside reports whether a type node is lt itself or declared inside it without being hoisted out.
+func (c *libCalls) inside(owner *ir.Node, lt *libType) bool {
+	for t := c.l.types[libCanonical(strings.TrimPrefix(owner.Sym, "T:"))]; t != nil; t = t.outer {
+		if t == lt {
+			return true
+		}
+		if t.hoisted {
+			return false
+		}
+	}
+	return false
+}
+
+// ctorAttrs are the attributes of the declared constructor of a class type taking n Java arguments (nil: unknown).
+func (l *library) ctorAttrs(sig string, n int) ([]string, bool) {
+	lt := l.typeOfSig(sig)
+	if lt == nil {
+		return nil, false
+	}
+	t := l.calls.nodes[lt.id]
+	if t == nil {
+		return nil, false
+	}
+	for _, m := range t.Members {
+		if m.K == "Method" && m.Role == "ctor" && len(params(m)) == n {
+			return m.Attrs, true
+		}
+	}
+	return nil, false
+}
+
+// newAttrs meets a body's attributes with those of the constructors its B18 `throw new NullPointerException(...)`
+// (DNew) calls: the whole library compiles that class too, so its constructor is not assumed pure.
+func (l *library) newAttrs(m *ir.Node, attrs []string) []string {
+	if len(attrs) == 0 {
+		return attrs
+	}
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		if n.K == "DNew" {
+			ca, _ := l.ctorAttrs(n.T, len(n.Args))
+			var out []string
+			for _, a := range attrs {
+				if hasWord(ca, a) {
+					out = append(out, a)
+				}
+			}
+			attrs = out
+		}
+		return n.K != "Type"
+	})
+	return attrs
+}
+
+// checkLazy is CL17 (transitive-emit's finding 1): B45's getter computes the initializer in a nested `pure nothrow`
+// function, so a lazy static whose constructor isn't inferred pure and nothrow is pending, and every body that reads
+// it is a stub. It repeats with the attributes until nothing changes.
+func (l *library) checkLazy(decls ir.Decls) {
+	for round := 0; round < 16; round++ {
+		gone := map[string]string{}
+		eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+			for i, m := range t.Members {
+				if m.K != "Field" || m.Storage != ir.StorageLazy || m.Init == nil {
+					continue
+				}
+				var ctor *ir.Node
+				ir.Walk(m.Init, "", func(_ string, n *ir.Node) bool {
+					if n.K == "New" && ctor == nil {
+						ctor = n
+					}
+					return ctor == nil
+				})
+				ok := false
+				if ctor != nil {
+					ca, found := l.ctorAttrs(ctor.T, len(ctor.Args))
+					ok = found && hasWord(ca, "pure") && hasWord(ca, "nothrow")
+				}
+				if ok {
+					continue
+				}
+				why := "B45: its constructor isn't pure nothrow (CL17)"
+				t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Why: why, Sym: m.Sym,
+					By: "compile-library", Implicit: true}
+				gone[m.Sym] = m.Element
+				l.analysis.note("CL17", m.Element)
+			}
+		})
+		if len(gone) == 0 {
+			return
+		}
+		eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+			for _, m := range t.Members {
+				if m.K != "Method" || m.Body == nil || m.Body.Kind == "stub" {
+					continue
+				}
+				reads := ""
+				ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+					if el, ok := gone[n.Sym]; ok && reads == "" {
+						reads = el
+					}
+					return reads == ""
+				})
+				if reads != "" {
+					l.census.uncompiled(t, m)
+					l.stub(t, m, "pending field [facts]: "+reads+": B45: its constructor isn't pure nothrow (CL17)")
+				}
+			}
+		})
+		l.inferAttrs(decls)
+	}
+}
+
+// spelledFor is spelled in the module of the type owner: a simple name that module binds to another symbol is spelled
+// through its module, statically imported (CL18).
+func (c *libCalls) spelledFor(owner *ir.Node, lt *libType) (string, string) {
+	d, imp := c.spelled(lt)
+	name, symbol, _ := strings.Cut(imp, "=")
+	b, ok := c.st.Inputs.(ir.Binder)
+	if owner == nil || !ok || b.Bind(libCanonical(strings.TrimPrefix(owner.Sym, "T:")), name, symbol) {
+		return d, imp
+	}
+	module := headPart(symbol)
+	c.l.analysis.note("CL18", module+"."+d)
+	return module + "." + d, "#" + module + "=" + module
+}

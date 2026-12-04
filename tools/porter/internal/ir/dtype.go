@@ -179,6 +179,25 @@ func (s *spelling) use(name, symbol string) {
 	}
 }
 
+// Binder is the whole-library compile's per-module name table: Bind reports whether a module (the one the type self
+// is declared in) may bind a simple name to a symbol, which it then does; false when the name already denotes
+// another symbol there (the module's own type of that name, or another import).
+type Binder interface {
+	Bind(self, name, symbol string) bool
+}
+
+// bind records a reference's import and returns its spelling: in the whole-library compile, a name the module
+// already binds to another symbol is spelled through its module, statically imported (`#module`).
+func (s *spelling) bind(target, name, symbol string) string {
+	if b, ok := s.in.(Binder); ok && Library(s.in) && !b.Bind(s.self, name, symbol) {
+		module := headOf(symbol)
+		s.use("#"+module, module)
+		return module + "." + target
+	}
+	s.use(name, symbol)
+	return target
+}
+
 // typeD spells a signature: nullable is an R5 @Nullable declaration, element a collection element or array
 // component, throwables spells Java's Throwable and Exception as druntime's (R8).
 func (s *spelling) typeD(sig string, nullable, element, throwables bool) (string, error) {
@@ -222,7 +241,7 @@ func (s *spelling) spell(t *sigType, nullable, element, throwables bool) (string
 	}
 	full := canonicalOf(t.name)
 	base := lastOf(full)
-	if row := tables.Type(full); row != nil {
+	if row := tables.Type(full); row != nil && !(row.Arity > 0 && Library(s.in)) {
 		if d, ok, err := s.mapped(row, base, t.args, nullable, element, throwables); ok || err != nil {
 			return d, err
 		}
@@ -247,7 +266,7 @@ func (s *spelling) spell(t *sigType, nullable, element, throwables bool) (string
 		}
 	}
 	target, name, symbol := s.nestedRef(full, d)
-	s.use(name, symbol)
+	target = s.bind(target, name, symbol)
 	if nullable && !element && info != nil && tables.ValueKind(info.Kind) {
 		spelled, added := tables.NullableValue(target)
 		s.addRules(added)
@@ -272,7 +291,7 @@ func (s *spelling) mapped(row *tables.TypeRow, base string, args []*sigType, nul
 	throwables bool) (string, bool, error) {
 	switch {
 	case row.Druntime != "":
-		return row.Druntime, throwables, nil
+		return row.Druntime, throwables || Library(s.in), nil
 	case row.Refuse != "":
 		return "", true, refuseDecl("%s", row.Refuse)
 	case row.Arity > 0:
@@ -356,7 +375,9 @@ func (s *spelling) generic(full, base string, info *TypeInfo, args []*sigType, n
 		dargs[i] = w
 	}
 	target, name, symbol := s.nestedRef(full, d)
-	if !rulebookImport(name, symbol) {
+	if Library(s.in) {
+		target = s.bind(target, name, symbol)
+	} else if !rulebookImport(name, symbol) {
 		s.use(name, symbol)
 	}
 	text := target + templateArgs(dargs)
@@ -410,10 +431,20 @@ func (s *spelling) wildcardBound(generic string, params []TypeParamInfo, i int) 
 	}
 	s.rules["R27"] = true
 	target, name, symbol := s.nestedRef(bound, info.D)
-	if !rulebookImport(name, symbol) {
+	if Library(s.in) {
+		target = s.bind(target, name, symbol)
+	} else if !rulebookImport(name, symbol) {
 		s.use(name, symbol)
 	}
 	return target, nil
+}
+
+// Library reports whether the declaration inputs are the whole-library compile's (ADR-038): the type map's library
+// types (List, Set, Collection, Map, Optional, the rows with an arity) yield to the compiler's own declarations, which
+// are imported like any other type.
+func Library(in DeclInputs) bool {
+	lib, ok := in.(interface{ Library() bool })
+	return ok && lib.Library()
 }
 
 // rulebookImport reports whether the rulebook import pass already imports a D name from that module (List, Set,

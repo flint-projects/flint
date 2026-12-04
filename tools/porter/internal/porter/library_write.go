@@ -1,0 +1,580 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"flint/tools/porter/internal/ir"
+	"flint/tools/porter/internal/tables"
+)
+
+// The whole-library compile's back end (ADR-038): one leaf module per top-level type under the tree's prefix, the
+// generated stub helper, and the DUB layout. Java's packages import each other in cycles, which DUB packages can't,
+// so a DUB package holds one strongly connected component of the Java package graph the printed imports give.
+
+// LibraryModule is one printed D module.
+type LibraryModule struct {
+	Module   string   `json:"module"`
+	Java     string   `json:"java"`              // the top-level Java type
+	Package  string   `json:"package"`           // the Java package
+	DUB      string   `json:"dub"`               // the DUB sub-package that holds it
+	Path     string   `json:"path"`              // relative to the tree
+	Bytes    int      `json:"bytes"`             // D source bytes
+	Compiled int      `json:"compiled"`          // bodies the IR lowered
+	Stubbed  int      `json:"stubbed"`           // bodies that are stubs
+	Imports  []string `json:"imports,omitempty"` // the compiled modules it imports
+	External []string `json:"external,omitempty"`
+	Conflict []string `json:"conflicts,omitempty"` // a name two imports would bind
+}
+
+// LibraryPackage is one DUB sub-package of the tree.
+type LibraryPackage struct {
+	Name         string   `json:"name"`
+	JavaPackages []string `json:"javaPackages"`
+	Modules      int      `json:"modules"`
+	Depends      []string `json:"depends,omitempty"`  // sub-packages of the tree
+	External     []string `json:"external,omitempty"` // flint:* packages
+}
+
+// write prints the tree, its DUB layout and its census.
+func (l *library) write() error {
+	out := l.opts.Out
+	if err := os.RemoveAll(filepath.Join(out, "packages")); err != nil {
+		return err
+	}
+	p := &Printer{Root: l.root, DefaultsParams: true}
+	var modules []*LibraryModule
+	texts := map[string]string{}
+	units := map[string]*ir.Unit{}
+	upstream := ""
+	licenceLine := ""
+	if entry, err := (&Porter{U: l.u}).LicenceOf(l.opts.Project, l.pinTag()); err == nil {
+		licenceLine, _ = LicenceLine(entry)
+	}
+	upstream = l.opts.Project + "@" + l.pinTag()
+	for _, u := range l.final.Corpus.Units {
+		if len(u.Decls) == 0 || u.Decls[0].K != "Type" || u.Decls[0].DKind == "" {
+			continue
+		}
+		lt := l.types[libCanonical(u.Name)]
+		u.DModule, u.Upstream, u.LicenceLine, u.Leaf = lt.module, upstream, licenceLine, true
+		u.Licence = l.licence(u)
+		l.settlePrint(p, u)
+		mod, text, err := l.moduleText(p, u)
+		if err != nil {
+			l.census.printFailed(lt.id, err.Error())
+			continue
+		}
+		mod.Java, mod.Package = lt.id, u.Package
+		modules = append(modules, mod)
+		texts[mod.Module] = text
+		units[mod.Module] = u
+	}
+	stub := l.stubModule()
+	// the package graph and its components
+	compiled := map[string]*LibraryModule{}
+	for _, m := range modules {
+		compiled[m.Module] = m
+	}
+	for _, m := range modules {
+		var internalImports, external []string
+		for _, imp := range importedModules(texts[m.Module]) {
+			switch {
+			case compiled[imp] != nil:
+				internalImports = append(internalImports, imp)
+			case imp == stub.module:
+				internalImports = append(internalImports, imp)
+			default:
+				external = append(external, imp)
+			}
+		}
+		m.Imports, m.External = internalImports, external
+	}
+	stubPkg := "java.lang"
+	if lt := l.types["java.lang.UnsupportedOperationException"]; lt == nil || l.declaredNode(l.final, lt.id) == nil {
+		stubPkg = ""
+	}
+	pkgs := l.components(modules, stub, stubPkg)
+	for _, m := range modules {
+		m.Path = filepath.Join("packages", m.DUB, "source", strings.ReplaceAll(m.Module, ".", "/")+".d")
+		m.Bytes = len(texts[m.Module])
+		if err := writeLibFile(filepath.Join(out, m.Path), texts[m.Module]); err != nil {
+			return err
+		}
+	}
+	stubDUB := pkgs[0].Name
+	for _, pk := range pkgs {
+		for _, jp := range pk.JavaPackages {
+			if jp == stubPkg {
+				stubDUB = pk.Name
+			}
+		}
+	}
+	if err := writeLibFile(filepath.Join(out, "packages", stubDUB, "source", strings.ReplaceAll(stub.module, ".", "/")+
+		".d"), stub.text); err != nil {
+		return err
+	}
+	if err := l.writeDUB(pkgs); err != nil {
+		return err
+	}
+	if err := l.writeProbes(modules, units); err != nil {
+		return err
+	}
+	l.census.finish(modules, pkgs)
+	return l.census.write(l.opts.Census, filepath.Join(out, "summary.md"))
+}
+
+// pinTag is the corpus project's pinned version.
+func (l *library) pinTag() string {
+	for k := range l.u.Pins {
+		if k.project == l.opts.Project {
+			return k.tag
+		}
+	}
+	return ""
+}
+
+// settlePrint prints each member of a unit alone first: a member the printer has no spelling for becomes a stub (a
+// body) or pending (a field), so one form never drops a type.
+func (l *library) settlePrint(p *Printer, u *ir.Unit) {
+	var visit func(t *ir.Node)
+	visit = func(t *ir.Node) {
+		if t.DKind == "" {
+			return
+		}
+		var kept []*ir.Node
+		for _, m := range t.Members {
+			if m.K != "Field" || m.Storage != "skipped" { // serialVersionUID: no declaration
+				kept = append(kept, m)
+			}
+		}
+		t.Members = kept
+		for i, m := range t.Members {
+			switch m.K {
+			case "Type":
+				visit(m)
+			case "Method":
+				if m.Origin == "implicit" || m.Origin == "mandated" {
+					continue
+				}
+				if err := tryPrint(func() { p.member(m, t, 4, nil) }); err != "" {
+					if m.Body != nil && m.Body.Kind == "" {
+						if l.stubs[m] == "" {
+							l.census.uncompiled(t, m)
+						}
+						l.stub(t, m, "print: "+err)
+						if tryPrint(func() { p.member(m, t, 4, nil) }) == "" {
+							continue
+						}
+					}
+					t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Why: "print: " + err,
+						Sym: m.Sym, By: "compile-library", Implicit: true}
+					l.census.printPending(m.Element, err)
+				}
+			case "Field":
+				if err := tryPrint(func() { p.field(m, nil) }); err != "" {
+					t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Why: "print: " + err,
+						Sym: m.Sym, By: "compile-library", Implicit: true}
+					l.census.printPending(m.Element, err)
+				}
+			}
+		}
+	}
+	for _, d := range u.Decls {
+		if d.K == "Type" {
+			visit(d)
+		}
+	}
+}
+
+// tryPrint runs a printer call, returning its failure ("" when it printed).
+func tryPrint(f func()) (msg string) {
+	defer func() {
+		if r := recover(); r != nil {
+			if e, ok := r.(*PrintError); ok {
+				msg = e.Error()
+			} else {
+				msg = fmt.Sprint(r)
+			}
+		}
+	}()
+	f()
+	return ""
+}
+
+// moduleText prints one unit's leaf module with its imports: the NAME=symbol imports every type of the unit records,
+// those its text names, and mixin JavaObject's.
+func (l *library) moduleText(p *Printer, u *ir.Unit) (*LibraryModule, string, error) {
+	region, err := p.RegionText(u)
+	if err != nil {
+		return nil, "", err
+	}
+	header, err := moduleHeaderOf([]*ir.Unit{u})
+	if err != nil {
+		return nil, "", err
+	}
+	mod := &LibraryModule{Module: u.DModule}
+	named := codeIdentifiers(region)
+	imports := map[string]string{}
+	statics := map[string]bool{}
+	var visit func(t *ir.Node)
+	visit = func(t *ir.Node) {
+		for _, imp := range t.Imports {
+			forced := strings.HasPrefix(imp, "!") // a mixed-in Defaults body's (CL14i)
+			name, symbol, _ := strings.Cut(strings.TrimPrefix(imp, "!"), "=")
+			if strings.HasPrefix(name, "#") { // CL18: spelled through its module
+				if symbol != u.DModule {
+					statics[symbol] = true
+				}
+				continue
+			}
+			if !named[name] && !forced || headPart(symbol) == u.DModule {
+				continue
+			}
+			if have, ok := imports[name]; ok && have != symbol {
+				mod.Conflict = append(mod.Conflict, name+": "+have+" and "+symbol)
+				continue
+			}
+			imports[name] = symbol
+		}
+		for _, m := range t.Members {
+			if m.K == "Type" {
+				visit(m)
+			}
+		}
+	}
+	for _, d := range u.Decls {
+		if d.K == "Type" {
+			visit(d)
+		}
+	}
+	if strings.Contains(region, "mixin JavaObject;") {
+		imports["JavaObject"] = "flint.java.lang.javaobject.JavaObject"
+	}
+	for _, entry := range ruleImports() {
+		if named[entry[0]] && imports[entry[0]] == "" && entry[0] != "List" && entry[0] != "Set" &&
+			entry[0] != "Collection" && entry[0] != "Map" && entry[0] != "Optional" {
+			imports[entry[0]] = entry[1] + "." + entry[0]
+		}
+	}
+	var names []string
+	for name := range imports {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	var lines []string
+	for _, name := range names {
+		lines = append(lines, "import "+headPart(imports[name])+" : "+name+";")
+	}
+	for _, module := range sortedKeys(statics) {
+		lines = append(lines, "static import "+module+";")
+	}
+	text := header + "/// The Java type `" + u.Name + "`.\nmodule " + u.DModule + ";\n\n"
+	if len(lines) > 0 {
+		text += strings.Join(lines, "\n") + "\n\n"
+	}
+	text += "@safe:\n\n" + region
+	return mod, text, nil
+}
+
+// ruleImports are the rulebook's import table (Nullable from std.typecons, Any from flint.engine.aot.any, ...).
+func ruleImports() [][2]string {
+	return tables.RulebookImports()
+}
+
+// importedModules are the modules a D text imports.
+func importedModules(text string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "import ") && !strings.HasPrefix(line, "static import ") {
+			continue
+		}
+		mod := strings.TrimSpace(strings.TrimPrefix(strings.TrimPrefix(line, "static "), "import "))
+		if i := strings.IndexAny(mod, " :;"); i >= 0 {
+			mod = mod[:i]
+		}
+		if !seen[mod] {
+			seen[mod] = true
+			out = append(out, mod)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// stubModule is the generated helper every stub calls.
+type stubSource struct{ module, text string }
+
+func (l *library) stubModule() stubSource {
+	module := l.stubHelper()
+	text := "// SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0\n" +
+		"// Generated by flint-porter compile-library (ADR-038). Do not edit.\n\n" +
+		"/// The exception a body the compiler can't compile yet throws.\nmodule " + module + ";\n\n"
+	uoe := l.types["java.lang.UnsupportedOperationException"]
+	if uoe != nil && l.declaredNode(l.final, uoe.id) != nil {
+		text += "import " + uoe.module + " : UnsupportedOperationException;\n\n@safe:\n\n" +
+			"/// Java's UnsupportedOperationException with the compiler's refusal (ADR-038's stub body).\n" +
+			"Throwable compilerStub(string reason, string file = __FILE__, size_t line = __LINE__)\n{\n" +
+			"    return new UnsupportedOperationException(\"compiler: \" ~ reason, file, line);\n}\n" + defaultOfText
+	} else {
+		text += "@safe:\n\n/// The compiler's refusal (ADR-038's stub body); Java's UnsupportedOperationException " +
+			"isn't declared yet.\nThrowable compilerStub(string reason, string file = __FILE__, size_t line = __LINE__)\n" +
+			"{\n    return new Exception(\"compiler: \" ~ reason, file, line);\n}\n" + defaultOfText
+	}
+	return stubSource{module, text}
+}
+
+// components groups the modules into DUB packages: the strongly connected components of the Java package graph
+// (Tarjan), each named after its packages.
+func (l *library) components(modules []*LibraryModule, stub stubSource, stubPkg string) []*LibraryPackage {
+	pkgOf := map[string]string{}
+	edges := map[string]map[string]bool{}
+	var nodes []string
+	for _, m := range modules {
+		pkgOf[m.Module] = m.Package
+	}
+	pkgOf[stub.module] = stubPkg
+	for _, m := range modules {
+		if edges[m.Package] == nil {
+			edges[m.Package] = map[string]bool{}
+			nodes = append(nodes, m.Package)
+		}
+		for _, imp := range m.Imports {
+			if q := pkgOf[imp]; q != "" && q != m.Package {
+				edges[m.Package][q] = true
+			}
+		}
+	}
+	// a stub caller depends on the stub helper's package
+	sort.Strings(nodes)
+	index, low := map[string]int{}, map[string]int{}
+	onStack := map[string]bool{}
+	var stack []string
+	var comps [][]string
+	n := 0
+	var strong func(v string)
+	strong = func(v string) {
+		index[v], low[v] = n, n
+		n++
+		stack = append(stack, v)
+		onStack[v] = true
+		for _, w := range sortedKeys(edges[v]) {
+			if _, ok := index[w]; !ok {
+				strong(w)
+				if low[w] < low[v] {
+					low[v] = low[w]
+				}
+			} else if onStack[w] && index[w] < low[v] {
+				low[v] = index[w]
+			}
+		}
+		if low[v] == index[v] {
+			var comp []string
+			for {
+				w := stack[len(stack)-1]
+				stack = stack[:len(stack)-1]
+				onStack[w] = false
+				comp = append(comp, w)
+				if w == v {
+					break
+				}
+			}
+			sort.Strings(comp)
+			comps = append(comps, comp)
+		}
+	}
+	for _, v := range nodes {
+		if _, ok := index[v]; !ok {
+			strong(v)
+		}
+	}
+	compOf := map[string]int{}
+	for i, c := range comps {
+		for _, p := range c {
+			compOf[p] = i
+		}
+	}
+	pkgs := make([]*LibraryPackage, len(comps))
+	for i, c := range comps {
+		name := strings.ReplaceAll(c[0], ".", "-")
+		if len(c) > 1 {
+			name = "core"
+			if len(c) < 8 {
+				name = strings.ReplaceAll(c[0], ".", "-") + "-scc"
+			}
+		}
+		pkgs[i] = &LibraryPackage{Name: name, JavaPackages: c}
+	}
+	// a stub caller's package depends on the helper's
+	helperComp := -1
+	if stubPkg != "" {
+		helperComp = compOf[stubPkg]
+	}
+	deps := make([]map[string]bool, len(comps))
+	ext := make([]map[string]bool, len(comps))
+	for i := range comps {
+		deps[i], ext[i] = map[string]bool{}, map[string]bool{}
+	}
+	for _, m := range modules {
+		i := compOf[m.Package]
+		m.DUB = pkgs[i].Name
+		pkgs[i].Modules++
+		for _, imp := range m.Imports {
+			j := -1
+			if imp == stub.module {
+				j = helperComp
+			} else if q, ok := pkgOf[imp]; ok {
+				j = compOf[q]
+			}
+			if j >= 0 && j != i {
+				deps[i][pkgs[j].Name] = true
+			}
+		}
+		for _, imp := range m.External {
+			if pkg := l.repoPackage(imp); pkg != "" {
+				ext[i][pkg] = true
+			}
+		}
+	}
+	for i := range pkgs {
+		pkgs[i].Depends = sortedKeys(deps[i])
+		pkgs[i].External = sortedKeys(ext[i])
+	}
+	sort.Slice(pkgs, func(i, j int) bool {
+		return pkgs[i].Modules > pkgs[j].Modules || pkgs[i].Modules ==
+			pkgs[j].Modules && pkgs[i].Name < pkgs[j].Name
+	})
+	return pkgs
+}
+
+// repoPackage is the flint:* DUB package of the repository that holds a D module ("" for druntime, Phobos or an
+// unknown module).
+func (l *library) repoPackage(module string) string {
+	places := l.calls.index[module]
+	if len(places) == 0 {
+		return ""
+	}
+	dir := filepath.Dir(places[0].Root)
+	data, err := os.ReadFile(filepath.Join(dir, "dub.sdl"))
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, "name ") {
+			return "flint:" + strings.Trim(strings.TrimSpace(strings.TrimPrefix(line, "name ")), `"`)
+		}
+	}
+	return ""
+}
+
+// writeDUB writes the tree's root dub.sdl and one per sub-package.
+func (l *library) writeDUB(pkgs []*LibraryPackage) error {
+	out := l.opts.Out
+	var root strings.Builder
+	root.WriteString("name \"flint-jdk\"\ndescription \"The OpenJDK library compiled by flint-porter compile-library " +
+		"(ADR-038), a parallel tree until cutover\"\nlicense \"GPL-2.0-only WITH Classpath-exception-2.0\"\n" +
+		"targetType \"none\"\n")
+	for _, pk := range pkgs {
+		root.WriteString("subPackage \"packages/" + pk.Name + "\"\n")
+	}
+	if err := writeLibFile(filepath.Join(out, "dub.sdl"), root.String()); err != nil {
+		return err
+	}
+	for _, pk := range pkgs {
+		var b strings.Builder
+		b.WriteString("name \"" + pk.Name + "\"\ndescription \"Compiled Java packages: " +
+			strings.Join(pk.JavaPackages, ", ") + "\"\nlicense \"GPL-2.0-only WITH Classpath-exception-2.0\"\n" +
+			"targetType \"library\"\nsourcePaths \"source\"\nimportPaths \"source\"\n" +
+			"dflags \"-preview=dip1000\"\n")
+		for _, d := range pk.Depends {
+			b.WriteString("dependency \"flint-jdk:" + d + "\" path=\"../..\"\n")
+		}
+		for _, d := range pk.External {
+			b.WriteString("dependency \"" + d + "\" path=\"" + l.root + "\"\n")
+		}
+		if err := writeLibFile(filepath.Join(out, "packages", pk.Name, "dub.sdl"), b.String()); err != nil {
+			return err
+		}
+	}
+	data, err := json.MarshalIndent(pkgs, "", " ")
+	if err != nil {
+		return err
+	}
+	return writeLibFile(filepath.Join(out, "packages.json"), string(data)+"\n")
+}
+
+// LibraryProbe is one generic type the build instantiates (a D template's members compile only when instantiated):
+// over its parameters' bounds where the library declares them, else Object.
+type LibraryProbe struct {
+	DUB    string   `json:"dub"`
+	Import string   `json:"import"` // module : name
+	Type   string   `json:"type"`   // the D template instance
+	Java   string   `json:"java"`
+	Static []string `json:"static,omitempty"` // modules its arguments need (static imports)
+}
+
+// writeProbes writes probes.json: every declared generic type's instantiation.
+func (l *library) writeProbes(modules []*LibraryModule, units map[string]*ir.Unit) error {
+	var probes []LibraryProbe
+	for _, m := range modules {
+		u := units[m.Module]
+		var visit func(t *ir.Node)
+		visit = func(t *ir.Node) {
+			if t.DKind == "" {
+				return
+			}
+			lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+			if lt != nil && len(t.TypeParams) > 0 {
+				spelled, imp := l.calls.spelled(lt)
+				spelled = headPart(strings.SplitN(imp, "=", 2)[1]) + "." + spelled // probes spell it fully
+				name, symbol, _ := strings.Cut(imp, "=")
+				var args, imports []string
+				info := (&libraryInputs{l: l, cache: map[string]*ir.TypeInfo{}}).Type(lt.id)
+				for i := range t.TypeParams {
+					arg := "Object"
+					if info != nil && i < len(info.Params) && info.Params[i].Bound != "" &&
+						!strings.HasSuffix(info.Params[i].Bound, "<>") {
+						if b := l.types[info.Params[i].Bound]; b != nil && b.refused == "" && b.lang == "" &&
+							len(b.node.TypeParams) == 0 && b.outer == nil {
+							arg = b.d
+							imports = append(imports, b.module)
+						}
+					}
+					args = append(args, arg)
+				}
+				imports = append(imports, headPart(symbol))
+				probes = append(probes, LibraryProbe{DUB: m.DUB, Import: headPart(symbol) + " : " + name,
+					Type: spelled + "!(" + strings.Join(args, ", ") + ")", Java: lt.id, Static: imports})
+			}
+			for _, x := range t.Members {
+				if x.K == "Type" {
+					visit(x)
+				}
+			}
+		}
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				visit(d)
+			}
+		}
+	}
+	data, err := json.MarshalIndent(probes, "", " ")
+	if err != nil {
+		return err
+	}
+	return writeLibFile(filepath.Join(l.opts.Out, "probes.json"), string(data)+"\n")
+}
+
+// defaultOfText is the stub helper's default value of a type (CL13's base constructor arguments).
+const defaultOfText = "\n/// A type's default value: the arguments a stub constructor passes its base " +
+	"constructor (CL13).\n" +
+	"T defaultOf(T)() pure nothrow @nogc\n{\n    return T.init;\n}\n"

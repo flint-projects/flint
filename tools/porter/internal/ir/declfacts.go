@@ -53,7 +53,7 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 			}
 		}
 		if batchStatic {
-			return f.otherStatic(dt, m, name)
+			return f.otherStatic(dt, m, name, typeID(owner))
 		}
 		if w := f.world(sym); w != nil && w.Status == StatusMapped && w.D != "" && contains(w.Mods, "static") {
 			if !contains(w.Mods, "final") {
@@ -88,7 +88,7 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 }
 
 // otherStatic is a static field of another type of the batch, spelled through that type.
-func (f *DeclFacts) otherStatic(dt *declType, m *Node, name string) (*FieldFact, *Refusal) {
+func (f *DeclFacts) otherStatic(dt *declType, m *Node, name, self string) (*FieldFact, *Refusal) {
 	if m.K == "Refused" {
 		return nil, &Refusal{Form: "unmapped callee", Detail: m.Element, Slice: "facts"}
 	}
@@ -98,7 +98,20 @@ func (f *DeclFacts) otherStatic(dt *declType, m *Node, name string) (*FieldFact,
 	if dt.info == nil || dt.info.D == "" {
 		return nil, &Refusal{Form: "unmapped callee", Detail: m.Element, Slice: "facts"}
 	}
-	return &FieldFact{Callee: f.spellMember(dt.id, dt.info.D+"."+body.DName(name)), Final: true, Static: true}, nil
+	if Library(f.d.in) && len(dt.node.TypeParams) > 0 {
+		// D gives each instance of a template its own statics: Java's one static is named only inside the type
+		return nil, &Refusal{Form: "static of a generic type outside it", Detail: m.Element, Slice: "B7", Rule: "R27"}
+	}
+	fact := &FieldFact{Callee: f.spellMember(dt.id, dt.info.D+"."+body.DName(name)), Final: true, Static: true}
+	if Library(f.d.in) { // the whole-library compile imports the type the static is spelled through
+		sp := &spelling{in: f.d.in, self: self, imports: map[string]string{}}
+		spelled, n, symbol := sp.nestedRef(dt.id, dt.info.D)
+		fact.Callee = sp.bind(spelled, n, symbol) + "." + body.DName(name)
+		for k, v := range sp.imports {
+			fact.Imports = append(fact.Imports, k+"="+v)
+		}
+	}
+	return fact, nil
 }
 
 // spellMember spells another type's member through the type (Integer.MAX_VALUE), or by its own name.
@@ -303,3 +316,6 @@ func (f *DeclFacts) Inherited(owner *Node, sym string) (*FieldFact, *Refusal) {
 	}
 	return f.calls.Inherited(owner, sym)
 }
+
+// LibraryMode reports whether the declarations are the whole-library compile's (ADR-038).
+func (f *DeclFacts) LibraryMode() bool { return Library(f.d.in) }
