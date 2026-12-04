@@ -10,9 +10,18 @@ import (
 	"flint/tools/porter/internal/ir"
 )
 
+// lineMethod is a static method of owner returning ret through a lines body.
+func lineMethod(owner, name, sym, vis, ret string, params ...string) *ir.Node {
+	m := g9Method(owner, name, "long", params...)
+	m.Sym, m.DMods = sym, []string{vis, "static"}
+	m.Body = &ir.Node{K: "Block", Kind: "lines", Names: []string{"return " + ret + ";"}}
+	return m
+}
+
 // TestVisibleHeadsRunInD prints oracle-coverage-3's overload set, with the boolean overload as its private head, and
 // runs `H.f(2L, buf, false)` on each pinned compiler: as Java declared it, D runs the char overload (the premise of
-// CL64); printed after visibleHeads, the boolean one.
+// CL64); printed after visibleHeads, the boolean one. The same for a protected head before a package member, called
+// from a subclass in another module of the package.
 func TestVisibleHeadsRunInD(t *testing.T) {
 	var compilers []string
 	for _, c := range []string{"dmd", "ldc2"} {
@@ -24,15 +33,9 @@ func TestVisibleHeadsRunInD(t *testing.T) {
 		t.Skip("neither dmd nor ldc2 is on PATH")
 	}
 	module := func(reorder bool) string {
-		mk := func(sym, vis, ret string, params ...string) *ir.Node {
-			m := g9Method("H", "f", "long", params...)
-			m.Sym, m.DMods = sym, []string{vis, "static"}
-			m.Body = &ir.Node{K: "Block", Kind: "lines", Names: []string{"return " + ret + ";"}}
-			return m
-		}
-		h := g9Type("H", "class", nil, nil, mk("M:a.H.f(J[BZ)J", "private", "5", "long", "byte[]", "bool"),
-			mk("M:a.H.f(J[BZLjava/lang/String;)J", "package", "6", "long", "byte[]", "bool", "string"),
-			mk("M:a.H.f(J[BC)J", "private", "1", "long", "byte[]", "wchar"))
+		h := g9Type("H", "class", nil, nil, lineMethod("H", "f", "M:a.H.f(J[BZ)J", "private", "5", "long", "byte[]", "bool"),
+			lineMethod("H", "f", "M:a.H.f(J[BZLjava/lang/String;)J", "package", "6", "long", "byte[]", "bool", "string"),
+			lineMethod("H", "f", "M:a.H.f(J[BC)J", "private", "1", "long", "byte[]", "wchar"))
 		l := g9Library(h)
 		if reorder {
 			if sets, _ := l.visibleHeads(); sets != 1 {
@@ -55,6 +58,33 @@ func TestVisibleHeadsRunInD(t *testing.T) {
 		}
 		if err := os.WriteFile(filepath.Join(dir, "a", "h.d"), []byte(module(reorder)), 0o644); err != nil {
 			t.Fatal(err)
+		}
+		// a protected head and a package member, called from a subclass in another module of the package
+		k := g9Type("K", "class", nil, nil, lineMethod("K", "g", "M:a.K.g(Z)J", "protected", "5", "bool"),
+			lineMethod("K", "g", "M:a.K.g(C)J", "package", "1", "wchar"))
+		lk := g9Library(k)
+		if reorder {
+			lk.visibleHeads()
+		}
+		uk := lk.final.Corpus.Units[0]
+		uk.DModule = "a.k"
+		text, err := (&Printer{}).ModuleText([]*ir.Unit{uk})
+		if err != nil {
+			t.Fatal(err)
+		}
+		caller := "module a.u;\nimport a.k : K;\nclass U : K\n{\n    static long t() { return K.g(false); }\n}\n" +
+			"unittest\n{\n    assert(U.t() == " + map[bool]string{false: "1", true: "5"}[reorder] + ");\n}\n"
+		for path, body := range map[string]string{"a/k.d": text, "a/u.d": caller} {
+			if err := os.WriteFile(filepath.Join(dir, path), []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, c := range compilers {
+			cmd := exec.Command(c, "-I.", "-i", "-unittest", "-main", "-run", "a/u.d")
+			cmd.Dir = dir
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Errorf("%s, protected head, reordered %v: %v\n%s", c, reorder, err, strings.TrimSpace(string(out)))
+			}
 		}
 		for _, c := range compilers {
 			cmd := exec.Command(c, "-I.", "-unittest", "-main", "-run", "a/h.d")

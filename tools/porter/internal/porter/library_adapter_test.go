@@ -516,7 +516,25 @@ func TestMostVisibleOverloadIsPrintedFirst(t *testing.T) {
 	if h.Members[0] != pkg || h.Members[2] != head || h.Members[1] != same || h.Members[3] != char {
 		t.Fatalf("order %s %s %s %s", h.Members[0].Sym, h.Members[1].Sym, h.Members[2].Sym, h.Members[3].Sym)
 	}
-	if sets, _ := l.visibleHeads(); sets != 0 {
-		t.Fatal("a printed set is reordered again")
+	if sets, sites := l.visibleHeads(); sets != 0 || sites != 0 {
+		t.Fatalf("printed again: %d sets, %d sites", sets, sites)
+	}
+	// a protected head before a package member: inside the package, package counts as public, so DMD starts at the
+	// package member (the order a rank of protected over package would keep)
+	prot := g9Method("P", "g", "string", "bool")
+	prot.Sym, prot.DMods = "M:a.P.g(Z)Ljava/lang/String;", []string{"protected", "static"}
+	pk := g9Method("P", "g", "string", "wchar")
+	pk.Sym, pk.DMods = "M:a.P.g(C)Ljava/lang/String;", []string{"package", "static"}
+	p := g9Type("P", "class", nil, nil, prot, pk)
+	sub := g9Method("Q", "use", "string")
+	sub.Body = &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "Return", X: &ir.Node{K: "DCall", Sym: prot.Sym, Callee: "P.g"}}}}
+	l = g9Library(p, g9Type("Q", "class", nil, []string{"P"}, sub))
+	if sets, sites := l.visibleHeads(); sets != 1 || sites != 1 || p.Members[0] != pk || p.Members[1] != prot {
+		t.Fatalf("protected head: %d sets, %d sites", sets, sites)
+	}
+	// from outside the package the package member is private: DMD starts at the protected one, which is first
+	// among the members that caller can reach
+	if got := skippedFrom(p.Members, "flint.jdk.a.p", "flint.jdk.b.q"); got != 1 {
+		t.Fatalf("outside the package DMD starts at %d", got)
 	}
 }
