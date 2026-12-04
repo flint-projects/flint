@@ -243,7 +243,7 @@ func (l *library) moduleText(p *Printer, u *ir.Unit) (*LibraryModule, string, er
 		return nil, "", err
 	}
 	mod := &LibraryModule{Module: u.DModule}
-	named := codeIdentifiers(withoutDefaultsBodies(region))
+	named := codeIdentifiers(withoutLazyImports(withoutDefaultsBodies(region)))
 	imports := map[string]string{}
 	forcedNames := map[string]bool{}
 	statics := map[string]bool{}

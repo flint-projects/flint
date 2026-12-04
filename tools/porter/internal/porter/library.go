@@ -226,6 +226,8 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 	l.ctorDelegation()
 	l.dropMandated()
 	l.hoist()
+	l.visibleHeads()
+	l.lazySignatures()
 	var previous map[string]json.RawMessage
 	if opts.Oracle != "" {
 		data, err := os.ReadFile(opts.Oracle)

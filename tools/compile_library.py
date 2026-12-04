@@ -123,6 +123,7 @@ BODY_MARK = re.compile(r'^\s*// (port:translated|compiler:stub) ')
 INFERRED = re.compile(r'\w\s*\([^()]*\)\s*\(|^\s*(?:[a-z@]+\s+)*auto\s+\w+\s*\(')
 
 IMPORT = re.compile(r'(?<![\w.])import\s+([\w.\s,=]+?)\s*[:;]')
+LAZY_IMPORT = re.compile(r'imported!"([\w.]+)"')
 
 
 def text_imports(text):
@@ -134,6 +135,8 @@ def text_imports(text):
             name = part.split('=')[-1].strip()
             if re.fullmatch(r'[A-Za-z_]\w*(\.[A-Za-z_]\w*)*', name):
                 out.add(name)
+    # a lazily imported spelling (G9's CL66) changes what an instantiating module's check reads
+    out.update(LAZY_IMPORT.findall(text))
     return out
 
 

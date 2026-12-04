@@ -491,3 +491,32 @@ func TestThrowableFamilyForTheCutover(t *testing.T) {
 		t.Fatal("no typeof(null) template constructor")
 	}
 }
+
+func TestMostVisibleOverloadIsPrintedFirst(t *testing.T) {
+	// oracle-coverage-3: StringConcatHelper.prepend(2L, buf, false) from another module skipped the private boolean
+	// head and ran the char overload; CL64 prints a most visible member first, CL65 counts the calls it affected
+	head := g9Method("H", "prepend", "long", "long", "byte[]", "bool")
+	head.Sym, head.DMods = "M:a.H.prepend(J[BZ)J", []string{"private", "static"}
+	pkg := g9Method("H", "prepend", "long", "long", "byte[]", "bool", "string")
+	pkg.Sym, pkg.DMods = "M:a.H.prepend(J[BZLjava/lang/String;)J", []string{"package", "static"}
+	char := g9Method("H", "prepend", "long", "long", "byte[]", "wchar")
+	char.Sym, char.DMods = "M:a.H.prepend(J[BC)J", []string{"private", "static"}
+	same := g9Method("H", "mix", "long")
+	same.DMods = []string{"private", "static"}
+	h := g9Type("H", "class", nil, nil, head, same, pkg, char)
+	call := &ir.Node{K: "DCall", Sym: head.Sym, Callee: "H.prepend"}
+	own := &ir.Node{K: "DCall", Sym: head.Sym, Callee: "prepend"}
+	caller := g9Method("U", "use", "long")
+	caller.Body = &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "Return", X: call}, {K: "Expr", X: own}}}
+	l := g9Library(h, g9Type("U", "class", nil, nil, caller))
+	sets, sites := l.visibleHeads()
+	if sets != 1 || sites != 1 || g9Noted(l, "CL64") != 1 || g9Noted(l, "CL65") != 1 {
+		t.Fatalf("sets %d, sites %d", sets, sites)
+	}
+	if h.Members[0] != pkg || h.Members[2] != head || h.Members[1] != same || h.Members[3] != char {
+		t.Fatalf("order %s %s %s %s", h.Members[0].Sym, h.Members[1].Sym, h.Members[2].Sym, h.Members[3].Sym)
+	}
+	if sets, _ := l.visibleHeads(); sets != 0 {
+		t.Fatal("a printed set is reordered again")
+	}
+}
