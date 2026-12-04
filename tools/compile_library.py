@@ -140,7 +140,7 @@ TEMPLATE = re.compile(r'^\s*(?:(?:final|abstract|static|private|package|protecte
 
 
 class Tree:
-    def __init__(self, out):
+    def __init__(self, out, split=False):
         self.out = out
         census = json.load(open(os.path.join(out, 'census.json'), encoding='utf-8'))
         self.census = census
@@ -167,6 +167,11 @@ class Tree:
         edges = {m: [i for i in self.imports[m] if i in self.modules] for m in self.modules}
         self.edges = edges
         self.comps = tarjan(list(self.modules), edges)
+        self.scc_sizes = sorted((len(c) for c in self.comps), reverse=True)
+        if split:
+            # each module its own job: D type-checks a module of a cycle alone (imports are analysed on demand),
+            # so the cycle doesn't serialize the build; the cache key still reads the reached modules' interfaces
+            self.comps = [[m] for m in sorted(self.modules)]
         self.comp_of = {}
         for i, c in enumerate(self.comps):
             for m in c:
@@ -179,6 +184,8 @@ class Tree:
                     if self.comp_of[w] != i:
                         d.add(self.comp_of[w])
             self.deps.append(sorted(d))
+        if split:
+            self.deps = [[] for _ in self.comps]  # no waits: a module's check reads its imports' sources
         self.depth = []
         for i in range(len(self.comps)):  # dependencies come first in Tarjan's order
             self.depth.append(1 + max((self.depth[d] for d in self.deps[i]), default=0))
@@ -225,7 +232,7 @@ def normalize(msg):
 
 
 def build(args):
-    tree = Tree(args.out)
+    tree = Tree(args.out, split=getattr(args, 'split', False))
     roots = repo_import_roots()
     includes = ['-I' + d for d in sorted(set(os.path.dirname(os.path.dirname(p)) for p in []))]
     tree_roots = sorted(set(os.path.join(args.out, 'packages', d, 'source')
@@ -339,9 +346,10 @@ def build(args):
 def merge(args, tree, results, timing):
     census = tree.census
     sizes = sorted(((len(c), c[0]) for c in tree.comps), reverse=True)
+    build_scc = {'largestSCC': tree.scc_sizes[0] if tree.scc_sizes else 0, 'split': bool(getattr(args, 'split', False))}
     build = {'graph': {'modules': len(tree.modules), 'components': len(tree.comps),
                        'criticalPathDepth': max(tree.depth) if tree.depth else 0,
-                       'largest': [{'modules': n, 'first': first} for n, first in sizes[:10]]},
+                       'largest': [{'modules': n, 'first': first} for n, first in sizes[:10]], **build_scc},
              'compilers': {}}
     dub_of = {m['module']: m['dub'] for m in census['modules']['list']}
     every = {}  # every error, by compiler and module: the surprises metric's input (G9)
@@ -655,11 +663,78 @@ def surprises(args):
             v['predictedByCascade'], v['surprises']))
     print('surprises: %d' % total)
     return 1 if total else 0
+def oracle(args):
+    """Replays every compiled body against Temurin on DMD and LDC. The D compilers' surprises (the modules the build
+    rejects, G9's) would stop every runner that imports them, so the oracle runs on a quarantined tree: the same
+    compile with those modules' types refused, rebuilt until it type-checks, in <out>-oracle. Its results merge into
+    the main census's "oracle" section."""
+    porter = os.path.join(ROOT, '.flint', 'bin', 'flint-porter')
+    qout = args.out.rstrip('/') + '-oracle'
+    scratch = os.path.join(os.path.dirname(args.out), 'oracle')
+    jobs = str(args.jobs or int(os.environ.get('FLINT_PROBE_JOBS', '0') or 0) or 24)
+    env = dict(os.environ, FLINT_ROOT=ROOT)
+    env.setdefault('JAVA_TOOL_OPTIONS', '-Xmx1g -XX:ActiveProcessorCount=2')
+    start = time.monotonic()
+    quarantine = [os.path.join(os.path.dirname(args.out), 'quarantine-0.json')]
+    subprocess.run(['cp', os.path.join(args.out, 'census.json'), quarantine[0]], check=True)
+    rounds = 0
+    for rounds in range(1, 5):
+        proc = subprocess.run([porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine',
+                               ','.join(quarantine)], capture_output=True, text=True, env=env)
+        if proc.returncode != 0:
+            sys.stderr.write(proc.stderr[-3000:])
+            sys.exit(proc.returncode)
+        qargs = argparse.Namespace(**vars(args))
+        qargs.out = qout
+        build(qargs)
+        census = json.load(open(os.path.join(qout, 'census.json'), encoding='utf-8'))
+        failing = set()
+        for b in census['build']['compilers'].values():
+            failing |= set(m for m in b['failing'] if m not in ('probe', '(unattributed)'))
+        print('oracle tree round %d: %d modules still failing' % (rounds, len(failing)))
+        if not failing:
+            break
+        path = os.path.join(os.path.dirname(args.out), 'quarantine-%d.json' % rounds)
+        subprocess.run(['cp', os.path.join(qout, 'census.json'), path], check=True)
+        quarantine.append(path)
+    cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine', ','.join(quarantine),
+           '--oracle', os.path.join(qout, 'census.json'), '--oracle-scratch', scratch, '--jobs', jobs]
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    sys.stderr.write(proc.stderr[-3000:])
+    print('oracle: %.1f s, exit %d' % (time.monotonic() - start, proc.returncode))
+    subprocess.run(['rm', '-rf', scratch])
+    if proc.returncode != 0:
+        sys.exit(proc.returncode)
+    qcensus = json.load(open(os.path.join(qout, 'census.json'), encoding='utf-8'))
+    main_path = os.path.join(args.out, 'census.json')
+    main_census = json.load(open(main_path, encoding='utf-8'))
+    o = qcensus.get('oracle', {})
+    o['quarantinedTree'] = {'rounds': rounds, 'typesEmitted': qcensus['types']['emitted'],
+                            'bodiesCompiled': qcensus['bodies']['compiled'],
+                            'quarantined': sum(1 for v in qcensus['types']['refusedTypes'].values()
+                                               if v.startswith('quarantined'))}
+    main_census['oracle'] = o
+    with open(main_path, 'w', encoding='utf-8') as f:
+        json.dump(main_census, f, indent=1)
+        f.write('\n')
+    subprocess.run(['cp', os.path.join(qout, 'oracle.json'), os.path.join(args.out, 'oracle.json')])
+    lines = ['', '<!-- oracle -->', '| Oracle (quarantined tree) | Value |', '|---|---:|',
+             '| compiled bodies / verified / failing / noOracle | %d / %d / %d / %d |' % (
+                 o.get('candidates', 0), o.get('verified', 0), o.get('failing', 0), o.get('noOracle', 0))]
+    lines += ['', '| noOracle reason | Bodies |', '|---|---:|']
+    lines += ['| %s | %d |' % (k, v) for k, v in sorted(o.get('noOracleBy', {}).items(), key=lambda kv: -kv[1])]
+    lines += ['', '| failing | Bodies |', '|---|---:|']
+    lines += ['| %s | %d |' % (k, v) for k, v in sorted(o.get('failingBy', {}).items(), key=lambda kv: -kv[1])]
+    path = os.path.join(args.out, 'summary.md')
+    text = open(path, encoding='utf-8').read().split('\n<!-- oracle -->')[0]
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text.rstrip('\n') + '\n' + '\n'.join(lines) + '\n')
+    print(json.dumps({k: v for k, v in o.items() if k not in ('results',)}, indent=1)[:3000])
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('command', choices=['emit', 'build', 'all', 'sizes', 'surprises'])
+    ap.add_argument('command', choices=['emit', 'build', 'all', 'sizes', 'surprises', 'oracle'])
     ap.add_argument('--validate', choices=['on', 'off'], default='on',
                     help="emit with G9's refusing rules (on) or without them (off: the surprises metric's other tree)")
     ap.add_argument('--unvalidated', help='surprises: a built tree emitted with --validate off, classified')
@@ -668,6 +743,8 @@ def main():
     ap.add_argument('--compilers', default='dmd,ldc2')
     ap.add_argument('--jobs', type=int, default=0)
     ap.add_argument('--no-cache', action='store_true')
+    ap.add_argument('--split', action='store_true', help='one job per module instead of per strongly connected '
+                    'component (D checks a module of a cycle alone)')
     args = ap.parse_args()
     if args.command in ('emit', 'all'):
         emit(args)
@@ -677,6 +754,8 @@ def main():
         sizes(args)
     if args.command == 'surprises':
         sys.exit(surprises(args))
+    if args.command == 'oracle':
+        oracle(args)
 
 
 if __name__ == '__main__':

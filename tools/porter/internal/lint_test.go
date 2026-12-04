@@ -57,6 +57,10 @@ var languageTables = map[string]string{
 	"ir/world.go:descPrims":          "the JVM's primitive and void descriptor letters (JVMS 4.3.2)",
 	// The whole-library compile (ADR-038): D's own names and its analysis rules' census titles.
 	"ir/decl.go:dAlias":                           "druntime's type aliases a Java identifier may spell (D itself)",
+	"ir/convert.go:boxNames":                      "JLS 5.1.8: each boxed class's unboxing accessor (Java itself)",
+	"porter/library_oracle.go:controlTypes":       "the JDK classes that control processes, threads or the JVM: never run by the oracle",
+	"porter/library.go:boxedClass":                "Java's boxed classes (JLS 5.1.7)",
+	"porter/library_write.go:runtimeModules":      "the body passes' helper modules the compiled tree carries its own of (CL29)",
 	"porter/library_analysis.go:druntimeVirtuals": "druntime Object's virtual functions (D itself)",
 	"porter/library_analysis.go:analysisTitles":   "the compile-library analysis rules' census titles (CL1-CL25), documentation of the Go rules beside them",
 	// The FIR's own grammar (compiler-ir.md section 1); testdata/ir/schema/kinds.json is its language-neutral copy.
