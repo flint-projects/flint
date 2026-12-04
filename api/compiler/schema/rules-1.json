@@ -55,7 +55,8 @@
         "oracle",
         "control-flow-exceptions",
         "engine-bindings",
-        "port-plan"
+        "port-plan",
+        "facades"
        ]
       }
      },

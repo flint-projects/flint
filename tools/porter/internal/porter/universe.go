@@ -143,10 +143,10 @@ type Plan struct {
 	// Nested "pending" keeps the type's nested types pending instead of emitting them under R13 (P4): for a type
 	// whose emitted nested types would raise its leaf's cap beyond what the porter may raise on its own.
 	Nested string `json:"nested"`
-	// The optimizer options of plan v2 (docs/spring/phase2/compiler-ir.md section 3). No pass reads them yet:
-	// Extensible is O1's closed or open class (absent: derived), Value lets O2 make a final identity-free class a
-	// struct, Optimize opts the type out of a pass ({"O3": false}), and Overlay gives the reasons of its port:hand
-	// members (B11).
+	// The optimizer options of plan v2 (docs/spring/phase2/compiler-ir.md section 3): Extensible is O1's closed or
+	// open class (absent: derived), Value lets O2 make a final identity-free class a struct, Optimize opts the type
+	// out of a pass ({"O3": false}) or, for O4, into its engine split ({"O4": true}; compiler-ir.md 4.4), and Overlay
+	// gives the reasons of its port:hand members (B11). O4 is the only one a pass reads yet.
 	Extensible *bool             `json:"extensible"`
 	Value      bool              `json:"value"`
 	Optimize   map[string]bool   `json:"optimize"`

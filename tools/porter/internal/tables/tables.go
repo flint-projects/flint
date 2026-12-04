@@ -30,6 +30,7 @@ type Tables struct {
 	Oracle      Oracle
 	CFE         ControlFlowExceptions
 	Rules       RuleTable
+	Facades     FacadeTable
 
 	reserved    map[string]bool
 	annotations map[string]*Annotation
@@ -49,6 +50,28 @@ var Files = map[string]string{
 	"oracle.json":                  "flint.compiler.oracle/1",
 	"control-flow-exceptions.json": "flint.compiler.cfe/1",
 	"rules.json":                   "flint.compiler.rules/1",
+	"facades.json":                 "flint.compiler.facades/1",
+}
+
+// FacadeTable is facades.json: the hand-written generic façades and their O4 choices (compiler-ir.md 4.4).
+type FacadeTable struct {
+	Schema      string   `json:"schema"`
+	Description string   `json:"description"`
+	Facades     []Facade `json:"facades"`
+}
+
+// Facade is one hand-written generic façade: its module, the members O4's façade rule F1 made ()-templates, the
+// non-virtual members with bodies that stay functions (with the reason), its engine and the cap on its naming cost.
+type Facade struct {
+	Java      string            `json:"java"`
+	Module    string            `json:"module"`
+	D         string            `json:"d"`
+	Arity     int               `json:"arity"`
+	Naming    int               `json:"naming"`
+	Engine    string            `json:"engine,omitempty"`
+	Lazy      []string          `json:"lazy,omitempty"`
+	Functions map[string]string `json:"functions,omitempty"`
+	Reason    string            `json:"reason,omitempty"`
 }
 
 // Names is a documented list of names.
@@ -448,6 +471,7 @@ func Load(dir string) (*Tables, error) {
 		"identifiers.json": &t.Identifiers, "annotations.json": &t.Annotations, "type-map.json": &t.TypeMap,
 		"areas.json": &t.Areas, "helpers.json": &t.Helpers, "java-object.json": &t.JavaObject,
 		"oracle.json": &t.Oracle, "control-flow-exceptions.json": &t.CFE, "rules.json": &t.Rules,
+		"facades.json": &t.Facades,
 	} {
 		if err := decode(dir, name, into); err != nil {
 			return nil, err

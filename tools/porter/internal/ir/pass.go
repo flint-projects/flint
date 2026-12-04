@@ -75,11 +75,11 @@ func NewRegistry(passes ...*Pass) (*Registry, error) {
 
 // Default is the registry of the passes: load (B0), world (B1), the declaration passes select, place, types,
 // members and constants (B3), and the body lowering's convert, operators, calls, control, pending and attrs (B4),
-// nulls and order (B5), desugar and arrays (B6).
+// nulls and order (B5), desugar and arrays (B6), and the optimizer pass O4 (compiler-ir.md 4.4).
 func Default() *Registry {
 	r, err := NewRegistry(LoadPass, WorldPass, SelectPass, PlacePass, TypesPass, MembersPass, ConstantsPass,
 		DesugarPass, ConvertPass, OperatorsPass, CallsPass, NullsPass, ArraysPass, ControlPass, OrderPass, PendingPass,
-		AttrsPass)
+		AttrsPass, O4Pass)
 	if err != nil {
 		panic(err)
 	}

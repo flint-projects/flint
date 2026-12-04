@@ -86,6 +86,8 @@ type PlanInfo struct {
 	Interfaces    []string `json:"interfaces,omitempty"`
 	HasInterfaces bool     `json:"hasInterfaces,omitempty"`
 	State         string   `json:"state,omitempty"` // "hand": private state is hand-designed
+	// Optimize is plan v2's per-type optimizer choices ({"O4": true}); select records O4's on the Type (Facts).
+	Optimize map[string]bool `json:"optimize,omitempty"`
 }
 
 // SourceInfo is a declaration's source facts that jtree doesn't carry yet.

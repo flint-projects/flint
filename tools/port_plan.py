@@ -276,7 +276,8 @@ def schema_errors(value, schema, where, defs):
 TABLE_SCHEMAS = {'identifiers.json': 'identifiers-1.json', 'annotations.json': 'annotations-1.json',
                  'type-map.json': 'type-map-1.json', 'areas.json': 'areas-1.json', 'helpers.json': 'helpers-1.json',
                  'java-object.json': 'java-object-1.json', 'oracle.json': 'oracle-1.json',
-                 'control-flow-exceptions.json': 'cfe-1.json', 'rules.json': 'rules-1.json'}
+                 'control-flow-exceptions.json': 'cfe-1.json', 'rules.json': 'rules-1.json',
+                 'facades.json': 'facades-1.json'}
 
 
 def check_tables():

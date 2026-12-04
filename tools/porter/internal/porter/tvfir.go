@@ -23,8 +23,8 @@ import (
 // how a body computes, never how the oracle calls it.
 
 // OptimizerPasses are the registered optimizer passes (compiler-ir.md 4), in their default order: --opt=all. Phase
-// C adds them one at a time; B9 ships none, so --opt=none is the only real run until O1 lands.
-var OptimizerPasses []*ir.Pass
+// C adds them one at a time: O4 (erased engines under thin template façades, 4.4) is the first.
+var OptimizerPasses = []*ir.Pass{ir.O4Pass}
 
 // FIRTV is a FIR corpus's translation validation.
 type FIRTV struct {
@@ -59,6 +59,11 @@ func firCallable(b *IRBody) string {
 // firTarget is how a replay or record reaches a FIR body.
 func firTarget(b *IRBody) body.ReplayTarget {
 	class, member := b.Owner.DName, b.Method.DName
+	if n := len(b.Owner.TypeParams); n > 0 {
+		// a generic owner is called through its erasure's instance, as Temurin calls the erased method: O4 keeps
+		// the call valid whether the member stays in the façade or moves to the engine
+		class += "!(" + strings.TrimSuffix(strings.Repeat("Object, ", n), ", ") + ")"
+	}
 	switch {
 	case b.Ctor:
 		return body.ReplayTarget{New: class}

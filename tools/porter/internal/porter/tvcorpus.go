@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -15,6 +16,7 @@ import (
 	"flint/tools/porter/internal/body"
 	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/py"
+	"flint/tools/porter/internal/tables"
 )
 
 // Translation validation over the committed corpus (B9): every committed module with `port:oracle` replays (the
@@ -23,6 +25,52 @@ import (
 // `flint-porter tv` validates --opt=none against itself, which shows that the replays and the records are
 // deterministic across two builds on both compilers. Optimizer passes run on FIR corpora (tvfir.go) until B3–B7 lower
 // the corpus to FIR.
+
+// O4OffFacades is the hand-written generic façades as they are with O4's façade rule F1 undone: each module of
+// api/compiler/facades.json, found on the import paths, with every `name()(` of its façades' lazy members back to
+// `name(`. With --opt=O4, `flint-porter tv` puts them in the base tree, ahead of the checkout, so the emitter's
+// replayed bodies are validated with F1 off (base) and on (opt, the checkout). Compiler-ir.md 4.4.
+func O4OffFacades(importPaths []string) (TVTree, error) {
+	lazy := map[string][]string{}
+	for _, f := range tables.T().Facades.Facades {
+		for _, name := range f.Lazy {
+			if !slices.Contains(lazy[f.Module], name) { // façades of one module share member names
+				lazy[f.Module] = append(lazy[f.Module], name)
+			}
+		}
+	}
+	out := TVTree{}
+	for module, names := range lazy {
+		if len(names) == 0 {
+			continue
+		}
+		rel := strings.ReplaceAll(module, ".", "/") + ".d"
+		var text []byte
+		for _, ip := range importPaths {
+			for _, cand := range []string{rel, strings.TrimSuffix(rel, ".d") + "/package.d"} {
+				if data, err := os.ReadFile(filepath.Join(ip, cand)); err == nil {
+					text, rel = data, cand
+					break
+				}
+			}
+			if text != nil {
+				break
+			}
+		}
+		if text == nil {
+			return nil, fmt.Errorf("facades.json: %s is on no import path", module)
+		}
+		undone := string(text)
+		for _, name := range names {
+			if !strings.Contains(undone, name+"()(") {
+				return nil, fmt.Errorf("facades.json: %s declares no ()-template %s", module, name)
+			}
+			undone = strings.ReplaceAll(undone, name+"()(", name+"(")
+		}
+		out[rel] = undone
+	}
+	return out, nil
+}
 
 // TVCorpusOptions are `flint-porter tv`'s options.
 type TVCorpusOptions struct {
@@ -164,12 +212,29 @@ func (g *Gate) TVCorpus(opts TVCorpusOptions, tv TVOptions) (*TVReport, *InputsA
 		return nil, nil, problems, err
 	}
 	tv.Passes, tv.ImportPaths = passes, importPaths
-	build := func(passes []string) (TVTree, error) {
-		if len(passes) > 0 {
-			return nil, fmt.Errorf("the emitter's output has no FIR to run optimizer passes on (stage L comes with " +
-				"B3–B7); only --opt=none")
+	withO4 := len(passes) == 1 && passes[0] == ir.O4Name
+	if len(passes) > 0 && !withO4 {
+		return nil, nil, problems, fmt.Errorf("the emitter's output has no FIR to run optimizer passes on; " +
+			"only --opt=none, or --opt=O4 for the hand-written façades")
+	}
+	var o4Off TVTree
+	if withO4 {
+		if o4Off, err = O4OffFacades(importPaths); err != nil {
+			return nil, nil, problems, err
 		}
-		return tree, nil
+	}
+	build := func(passes []string) (TVTree, error) {
+		if !withO4 || len(passes) > 0 {
+			return tree, nil // --opt=O4's opt tree: the checkout's façades, F1 on
+		}
+		base := TVTree{} // the base tree: the hand-written façades with F1 undone (facades.json)
+		for k, v := range tree {
+			base[k] = v
+		}
+		for k, v := range o4Off {
+			base[k] = v
+		}
+		return base, nil
 	}
 	report, err := RunTV(bodies, build, tv)
 	return report, audit, problems, err

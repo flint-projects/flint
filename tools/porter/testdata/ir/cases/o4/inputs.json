@@ -1,0 +1,60 @@
+{
+ "facts": {},
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "o4.Box": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.o4.Box",
+   "params": [
+    {
+     "name": "E"
+    }
+   ],
+   "plan": {
+    "kind": "class",
+    "optimize": {
+     "O4": true
+    }
+   },
+   "predicted": true
+  },
+  "o4.Fixed": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.o4.Fixed",
+   "params": [
+    {
+     "name": "T"
+    }
+   ],
+   "plan": {
+    "kind": "class",
+    "optimize": {
+     "O4": false
+    }
+   },
+   "predicted": true
+  },
+  "o4.Pair": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.o4.Pair",
+   "params": [
+    {
+     "name": "A"
+    }
+   ],
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}
