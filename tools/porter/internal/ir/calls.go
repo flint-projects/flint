@@ -755,6 +755,9 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 			}
 		case isNumeric(at) && isNumeric(p) && widens(at, p):
 		case isArray(at) && arrayWidens(at, p):
+		case libMode(c.decls) && p == sigObject && at != sigObject:
+			// the whole-library compile: an Object parameter is R23's Any, which a class reference doesn't convert to
+			return nil, false, callsRefuse(a, keep("conversion", "%s to R23's Any in argument", at))
 		case classType(at) && classType(p) && !isAny(c.cd, c.decls, unconv(a)) && !unknown && boxes[at] == "":
 			b34 = true // the argument passes as the subtype it is; D converts a derived class reference implicitly
 		default:

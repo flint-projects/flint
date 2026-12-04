@@ -1,0 +1,1309 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strings"
+
+	"flint/tools/porter/internal/ir"
+)
+
+// The whole-library compile's pre-emit analysis (ADR-038, analysis-first): rules that check the declared library
+// against what D accepts before any D is written. Each rule either corrects a declaration to the rulebook's D form or
+// refuses a construct (a pending member, a stub), and every finding is counted under its rule ID in the census. A D
+// compile error the analysis passed is a hole in it: it is closed by a new rule here, with a test, never by patching
+// the output.
+//
+//	CL1  R13: a member type of a generic type is printed at module level beside it (hoisted as <Outer><Name>).
+//	CL2  override: a function overrides exactly when a base class of its D chain declares a virtual function of the
+//	     same name and parameter types (after the base's template arguments); `override` is added or dropped to match.
+//	CL3  D's package functions are never virtual: a Java package-private instance method is public in D.
+//	CL4  R11: `mixin JavaObject` belongs to classes; an interface's equals and hashCode are plain declarations.
+//	CL5  R8: a Java parameter named file or line takes R19's underscore beside R8's file and line.
+//	CL6  R8: a Throwable's no-argument constructor takes no file and line when another constructor takes a String
+//	     first (D would find `new X("m")` ambiguous); its super(...) passes __FILE__ and __LINE__.
+//	CL7  decision 4: a volatile field's ProcessWord or ProcessSlot is imported from flint:conc.
+//	CL8  an engine binding's D function is public in its module (libCalls.bound).
+//	CL9  attrs: a constructor without an explicit this(...) or super(...) calls its base's no-argument constructor
+//	     (D's implicit super()), whose attributes it meets (inferAttrs).
+//	CL10 B23: an explicit super() to java.lang.Object is dropped (Object's constructor does nothing; D has no base).
+//	CL11 build-time initialization (hook): a static initializer block is not emitted as a D static constructor (which
+//	     runs per thread, and aborts on a module cycle); the build-time initialization workstream evaluates it.
+
+// AnalysisFinding is one rule's count with examples.
+type AnalysisFinding struct {
+	Rule     string   `json:"rule"`
+	Title    string   `json:"title"`
+	Count    int      `json:"count"`
+	Examples []string `json:"examples,omitempty"`
+}
+
+var analysisTitles = map[string]string{
+	"CL1":  "R13 member type of a generic type hoisted to module level",
+	"CL2+": "override added (a base class declares the function)",
+	"CL2-": "override dropped (no base class declares the function)",
+	"CL3":  "package-private instance method public in D (D package functions are not virtual)",
+	"CL4":  "R11 JavaObject mixin dropped from an interface",
+	"CL5":  "R8 Java parameter named file or line renamed",
+	"CL6":  "R8 no-argument Throwable constructor without file and line",
+	"CL7":  "decision 4 ProcessWord/ProcessSlot import",
+	"CL8":  "engine binding to a function that isn't public",
+	"CL9":  "constructor meets its base's implicit super() attributes",
+	"CL10": "explicit super() to java.lang.Object dropped",
+	"CL11": "static initializer block left to build-time initialization",
+}
+
+type analysis struct {
+	l        *library
+	findings map[string]*AnalysisFinding
+}
+
+func (a *analysis) note(rule, example string) {
+	f := a.findings[rule]
+	if f == nil {
+		f = &AnalysisFinding{Rule: rule, Title: analysisTitles[rule]}
+		a.findings[rule] = f
+	}
+	f.Count++
+	if len(f.Examples) < 5 {
+		f.Examples = append(f.Examples, example)
+	}
+}
+
+// list is the findings by rule.
+func (a *analysis) list() []*AnalysisFinding {
+	var out []*AnalysisFinding
+	for _, f := range a.findings {
+		out = append(out, f)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Rule < out[j].Rule })
+	return out
+}
+
+// eachType visits every declared type of a corpus.
+func eachType(st *ir.State, visit func(u *ir.Unit, t *ir.Node)) {
+	var walk func(u *ir.Unit, t *ir.Node)
+	walk = func(u *ir.Unit, t *ir.Node) {
+		if t.DKind == "" {
+			return
+		}
+		visit(u, t)
+		for _, m := range t.Members {
+			if m.K == "Type" {
+				walk(u, m)
+			}
+		}
+	}
+	for _, u := range st.Corpus.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				walk(u, d)
+			}
+		}
+	}
+}
+
+func removeWord(list []string, w string) []string {
+	var out []string
+	for _, x := range list {
+		if x != w {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// analyzeDecls runs the declaration rules on the final declared corpus, before any body is lowered.
+func (l *library) analyzeDecls() {
+	a := l.analysis
+	st := l.final
+	eachType(st, func(u *ir.Unit, t *ir.Node) {
+		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		// CL4
+		if t.DKind == "interface" && hasWord(t.Mixins, "JavaObject") {
+			t.Mixins = removeWord(t.Mixins, "JavaObject")
+			a.note("CL4", t.Element)
+		}
+		// CL11
+		var kept []*ir.Node
+		for _, m := range t.Members {
+			if m.K == "Init" && m.Static {
+				a.note("CL11", t.Element)
+				continue
+			}
+			kept = append(kept, m)
+		}
+		t.Members = kept
+		throwable := lt != nil && l.throwable(lt)
+		stringFirst := false
+		for _, m := range t.Members {
+			if m.K == "Method" && m.Role == "ctor" && len(m.Params) > 0 && m.Params[0].Type == "Ljava/lang/String;" {
+				stringFirst = true
+			}
+		}
+		for _, m := range t.Members {
+			switch m.K {
+			case "Field":
+				// CL7
+				if m.Storage == ir.StorageAtomic {
+					switch {
+					case strings.Contains(m.DType, "ProcessWord"):
+						addImportEntry(t, "ProcessWord=flint.conc.word.ProcessWord")
+					case strings.Contains(m.DType, "ProcessSlot"):
+						addImportEntry(t, "ProcessSlot=flint.conc.slot.ProcessSlot")
+					}
+					a.note("CL7", m.Element)
+				}
+			case "Method":
+				if m.Origin == "mandated" || m.Origin == "implicit" {
+					continue
+				}
+				// CL3
+				if m.Role == "method" && !hasWord(m.Mods, "static") && hasWord(m.DMods, "package") {
+					m.DMods = removeWord(m.DMods, "package")
+					a.note("CL3", m.Element)
+				}
+				if !throwable || m.Role != "ctor" {
+					continue
+				}
+				r8 := false
+				for _, p := range m.Params {
+					if p.Implicit && (p.Local == "F" || p.Local == "N") {
+						r8 = true
+					}
+				}
+				if !r8 {
+					continue
+				}
+				// CL6
+				if len(m.Params) == 2 && stringFirst {
+					m.Params = nil
+					a.note("CL6", m.Element)
+					continue
+				}
+				// CL5
+				for _, p := range m.Params {
+					if !p.Implicit && (dNameOf(p) == "file" || dNameOf(p) == "line") {
+						p.DName = dNameOf(p) + "_"
+						a.note("CL5", m.Element)
+					}
+				}
+			}
+		}
+	})
+	l.checkAtomics()
+	l.checkScopes()
+	l.checkMixins()
+	l.checkOverrides()
+	l.overloadAliases()
+}
+
+// ---- CL2: overrides ----
+
+// dfunc is a virtual D function a base declares.
+type dfunc struct {
+	params []string
+	final  bool
+	ret    string
+	node   *ir.Node
+}
+
+var libWordRe = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*`)
+
+// templateArgsOf splits a D base spelling's template arguments: "AbstractMap!(K, V)" -> [K V], "List!E" -> [E].
+func templateArgsOf(base string) (string, []string) {
+	name, rest, ok := strings.Cut(base, "!")
+	if !ok {
+		return base, nil
+	}
+	if !strings.HasPrefix(rest, "(") {
+		return name, []string{rest}
+	}
+	rest = strings.TrimSuffix(strings.TrimPrefix(rest, "("), ")")
+	return name, splitTop(rest)
+}
+
+// splitTop splits at commas outside parentheses and brackets.
+func splitTop(s string) []string {
+	var out []string
+	depth, start := 0, 0
+	for i, c := range s {
+		switch c {
+		case '(', '[':
+			depth++
+		case ')', ']':
+			depth--
+		case ',':
+			if depth == 0 {
+				out = append(out, strings.TrimSpace(s[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	if strings.TrimSpace(s[start:]) != "" {
+		out = append(out, strings.TrimSpace(s[start:]))
+	}
+	return out
+}
+
+// substitute replaces a template's parameters by their arguments in a D type.
+func substitute(t string, subst map[string]string) string {
+	if len(subst) == 0 {
+		return t
+	}
+	idx := libWordRe.FindAllStringIndex(t, -1)
+	var b strings.Builder
+	last := 0
+	for _, ix := range idx {
+		w := t[ix[0]:ix[1]]
+		r, ok := subst[w]
+		if !ok || ix[0] > 0 && t[ix[0]-1] == '.' {
+			continue
+		}
+		b.WriteString(t[last:ix[0]])
+		if ix[0] > 0 && t[ix[0]-1] == '!' && !singleWord(r) {
+			r = "(" + r + ")" // a template argument that isn't one token takes parentheses
+		}
+		b.WriteString(r)
+		last = ix[1]
+	}
+	b.WriteString(t[last:])
+	return b.String()
+}
+
+func paramTypes(m *ir.Node) []string {
+	var out []string
+	for _, p := range m.Params {
+		out = append(out, normType(p.DType))
+	}
+	return out
+}
+
+var qualifiedRe = regexp.MustCompile(`\b(?:[a-z_][a-z0-9_]*\.)+([A-Z])`)
+
+// normType is a D type as the analysis compares it: one space after commas, no module qualification (CL18).
+func normType(t string) string {
+	t = qualifiedRe.ReplaceAllString(t, "$1")
+	t = strings.Join(strings.Fields(t), " ")
+	return strings.ReplaceAll(strings.ReplaceAll(t, ", ", ","), ",", ", ")
+}
+
+// druntimeVirtuals are druntime's Object's virtual functions (and Throwable's toString).
+var druntimeVirtuals = map[string][]string{"toString": nil, "toHash": nil, "opEquals": {"Object"}, "opCmp": {"Object"}}
+
+// baseFunctions are the virtual functions a class's D base chain declares, by name, in the class's own spelling.
+func (l *library) baseFunctions(t *ir.Node) map[string][]dfunc {
+	out := map[string][]dfunc{}
+	for name, ps := range druntimeVirtuals {
+		out[name] = append(out[name], dfunc{params: ps})
+	}
+	cur := t
+	subst := map[string]string{}
+	for depth := 0; depth < 32; depth++ {
+		if cur.DKind != "class" || len(cur.Bases) == 0 || cur.Super == "" || cur.Super == "Ljava/lang/Object;" {
+			return out
+		}
+		sup := l.typeOfSig(cur.Super)
+		if sup == nil {
+			return out
+		}
+		bn := l.calls.nodes[sup.id]
+		if bn == nil || bn.DKind != "class" {
+			return out
+		}
+		_, args := templateArgsOf(cur.Bases[0])
+		next := map[string]string{}
+		for i, tp := range bn.TypeParams {
+			if i < len(args) {
+				next[dNameOf(tp)] = substitute(args[i], subst)
+			}
+		}
+		subst = next
+		add := func(m *ir.Node) {
+			if m.K != "Method" || m.Role != "method" || hasWord(m.Mods, "static") || hasWord(m.DMods, "private") ||
+				hasWord(m.DMods, "package") || len(m.TypeParams) > 0 {
+				return
+			}
+			var ps []string
+			for _, p := range paramTypes(m) {
+				ps = append(ps, substitute(p, subst))
+			}
+			out[dNameOf(m)] = append(out[dNameOf(m)], dfunc{params: ps, final: hasWord(m.DMods, "final"),
+				ret: normType(substitute(m.DType, subst)), node: m})
+		}
+		for _, m := range bn.Members {
+			add(m)
+		}
+		// R3: the interfaces' default methods a base mixes in are its own virtual functions
+		for _, mixin := range bn.Mixins {
+			mbase, ok := mixinBase(mixin)
+			if !ok {
+				continue
+			}
+			iname, iargs := templateArgsOf(mbase)
+			for _, it := range bn.Interfaces {
+				il := l.typeOfSig(it)
+				if il == nil || lastPart(il.dname) != lastPart(iname) {
+					continue
+				}
+				in := l.calls.nodes[il.id]
+				if in == nil {
+					continue
+				}
+				isub := map[string]string{}
+				for i, tp := range in.TypeParams {
+					if i < len(iargs) {
+						isub[dNameOf(tp)] = substitute(substitute(iargs[i], next), nil)
+					}
+				}
+				for _, m := range in.Members {
+					if m.K == "Method" && hasWord(m.Mods, "default") && !hasWord(m.Mods, "static") {
+						var ps []string
+						for _, p := range paramTypes(m) {
+							ps = append(ps, substitute(substitute(p, isub), subst))
+						}
+						out[dNameOf(m)] = append(out[dNameOf(m)], dfunc{params: ps,
+							ret: normType(substitute(substitute(m.DType, isub), subst)), node: m})
+					}
+				}
+			}
+		}
+		cur = bn
+	}
+	return out
+}
+
+func sameParams(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if normType(a[i]) != normType(b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// checkOverrides is CL2 over every class.
+func (l *library) checkOverrides() {
+	a := l.analysis
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		if t.DKind != "class" {
+			return
+		}
+		bases := l.baseFunctions(t)
+		var ifaces []dsig
+		l.interfaceFunctions(t, map[string]string{}, map[string]bool{}, &ifaces, map[string]bool{})
+		for _, m := range t.Members {
+			if m.K != "Method" || m.Role != "method" || m.Origin == "mandated" || hasWord(m.Mods, "static") ||
+				len(m.TypeParams) > 0 {
+				continue
+			}
+			found := false
+			var match *dfunc
+			for i, f := range bases[dNameOf(m)] {
+				if sameParams(f.params, paramTypes(m)) {
+					found = true
+					match = &bases[dNameOf(m)][i]
+				}
+			}
+			// CL2c: D's return covariance is a class's to its bases: the function returns the most specific of the
+			// return types its bases and re-listed interfaces require, else theirs
+			rets := []string{normType(m.DType)}
+			for _, f := range bases[dNameOf(m)] {
+				if f.ret != "" && sameParams(f.params, paramTypes(m)) {
+					rets = append(rets, f.ret)
+				}
+			}
+			for _, f := range ifaces {
+				if f.name == dNameOf(m) && sameParams(f.params, paramTypes(m)) && f.ret != "" {
+					rets = append(rets, normType(f.ret))
+				}
+			}
+			best := l.mostSpecific(rets)
+			if best == "" && len(rets) > 1 {
+				best = rets[1] // no return type is covariant to all: the base class's (else the interface's) wins
+			}
+			if best != "" && best != rets[0] {
+				a.note("CL2c", m.Element)
+				m.DType = best
+				l.importWords(t, best)
+				if m.Body != nil && m.Body.Kind == "" {
+					l.stubLater = append(l.stubLater, [2]*ir.Node{t, m})
+				}
+			}
+			_ = match
+			has := hasWord(m.DMods, "override")
+			switch {
+			case found && !has && !hasWord(m.DMods, "private"):
+				m.DMods = insertOverride(m.DMods)
+				a.note("CL2+", m.Element)
+			case !found && has:
+				m.DMods = removeWord(m.DMods, "override")
+				a.note("CL2-", m.Element)
+			}
+		}
+	})
+}
+
+// insertOverride puts override where the members pass writes it: after the visibility and static words.
+func insertOverride(mods []string) []string {
+	var out []string
+	placed := false
+	for _, w := range mods {
+		if !placed && (w == "abstract" || w == "final") {
+			out = append(out, "override")
+			placed = true
+		}
+		out = append(out, w)
+	}
+	if !placed {
+		out = append(out, "override")
+	}
+	return out
+}
+
+// ---- CL1: hoisting ----
+
+// hoist moves every hoisted member type to module level, after its unit's top-level type.
+func (l *library) hoist() {
+	for _, u := range l.final.Corpus.Units {
+		if len(u.Decls) == 0 || u.Decls[0].K != "Type" || u.Decls[0].DKind == "" {
+			continue
+		}
+		var moved []*ir.Node
+		var walk func(t *ir.Node)
+		walk = func(t *ir.Node) {
+			var kept []*ir.Node
+			for _, m := range t.Members {
+				if m.K == "Type" {
+					walk(m)
+					if lt := l.types[libCanonical(strings.TrimPrefix(m.Sym, "T:"))]; lt != nil && lt.hoisted &&
+						m.DKind != "" {
+						moved = append(moved, m)
+						l.analysis.note("CL1", lt.id)
+						continue
+					}
+				}
+				kept = append(kept, m)
+			}
+			t.Members = kept
+		}
+		walk(u.Decls[0])
+		u.Decls = append(u.Decls, moved...)
+	}
+}
+
+// ---- CL10 and CL6's bodies ----
+
+// dropObjectSuper is CL10, before a constructor is lowered.
+func (l *library) dropObjectSuper(t, m *ir.Node) {
+	if m.Body == nil || m.Body.K != "Block" || t.Super != "" && t.Super != "Ljava/lang/Object;" {
+		return
+	}
+	var kept []*ir.Node
+	for _, s := range m.Body.Stmts {
+		if s.K == "CtorCall" && s.Kind == "super" && strings.HasPrefix(s.Sym, "M:java.lang.Object.<init>(") {
+			if !s.Implicit {
+				l.analysis.note("CL10", m.Element)
+			}
+			continue
+		}
+		kept = append(kept, s)
+	}
+	m.Body.Stmts = kept
+}
+
+// fileLineWords is CL6 after lowering: a constructor without R8's own file and line passes D's.
+func fileLineWords(m *ir.Node) {
+	for _, p := range m.Params {
+		if p.Implicit && (p.Local == "F" || p.Local == "N") {
+			return
+		}
+	}
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		if n.K == "CtorCall" {
+			for _, a := range n.Args {
+				if a.K == "DSym" && a.Callee == "file" {
+					a.Callee = "__FILE__"
+				}
+				if a.K == "DSym" && a.Callee == "line" {
+					a.Callee = "__LINE__"
+				}
+			}
+		}
+		return true
+	})
+}
+
+// ---- CL12–CL16 ----
+
+func init() {
+	analysisTitles["CL25"] = "a default method's body names the class's members through this, " +
+		"the interface's statics through it"
+	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
+	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL21"] = "forwarder to the base's implementation of a re-listed interface's function"
+	analysisTitles["CL15a"] = "abstract declaration of an interface function an abstract class leaves unimplemented"
+	analysisTitles["CL18"] = "a simple name the module binds to another symbol is spelled through its module"
+	analysisTitles["CL19"] = "a declaration that names a type parameter out of its scope is pending"
+	analysisTitles["CL20"] = "overload alias for the base overloads a declaration would hide"
+	analysisTitles["CL17"] = "B45 lazy static pending: its constructor isn't pure nothrow"
+	analysisTitles["CL12"] = "javac's mandated member not printed (D's implicit default constructor stands in)"
+	analysisTitles["CL13"] = "stub constructor delegates to a base constructor (the base has no no-argument D constructor)"
+	analysisTitles["CL14"] = "R3 Defaults mixin dropped (no Defaults, a base class mixes it, or a base declares the name)"
+	analysisTitles["CL14i"] = "R3 Defaults mixin's imports given to the class that mixes it in"
+	analysisTitles["CL15"] = "stub implementation of an interface function nothing implements (pending in a base)"
+	analysisTitles["CL16"] = "volatile field whose D type ProcessSlot can't hold is pending (decision 4)"
+}
+
+// dsig is a D function signature in a class's own spelling.
+type dsig struct {
+	name    string
+	ret     string
+	params  []string
+	element string
+	from    string // the interface it comes from (D spelling)
+}
+
+// libTypeOfBase finds the corpus type a D base spelling of t names, among t's Java supertypes.
+func (l *library) libTypeOfBase(t *ir.Node, base string) *libType {
+	name, _ := templateArgsOf(base)
+	name = lastPart(name)
+	for _, s := range append([]string{t.Super}, t.Interfaces...) {
+		if lt := l.typeOfSig(s); lt != nil && lt.dname == name {
+			return lt
+		}
+	}
+	return nil
+}
+
+// substFor is the template substitution of a base node from its D spelling, under an outer substitution.
+func substFor(node *ir.Node, base string, outer map[string]string) map[string]string {
+	_, args := templateArgsOf(base)
+	out := map[string]string{}
+	for i, tp := range node.TypeParams {
+		if i < len(args) {
+			out[dNameOf(tp)] = substitute(args[i], outer)
+		}
+	}
+	return out
+}
+
+// interfaceFunctions are the abstract and default functions of every interface a type implements, transitively, in
+// the type's own spelling.
+func (l *library) interfaceFunctions(t *ir.Node, subst map[string]string, seen map[string]bool, out *[]dsig,
+	defaults map[string]bool) {
+	for _, b := range t.Bases {
+		lt := l.libTypeOfBase(t, b)
+		if lt == nil {
+			continue
+		}
+		n := l.calls.nodes[lt.id]
+		if n == nil || n.DKind != "interface" {
+			continue
+		}
+		sub := substFor(n, b, subst)
+		key := lt.id + "!" + strings.Join(sortedVals(sub), ",")
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		for _, m := range n.Members {
+			if m.K != "Method" || m.Role != "method" || hasWord(m.Mods, "static") || len(m.TypeParams) > 0 ||
+				hasWord(m.Mods, "private") {
+				continue
+			}
+			s := dsig{name: dNameOf(m), ret: substitute(m.DType, sub), element: m.Element, from: lt.id}
+			for _, p := range paramTypes(m) {
+				s.params = append(s.params, normType(substitute(p, sub)))
+			}
+			*out = append(*out, s)
+			if hasWord(m.Mods, "default") && m.Body != nil {
+				defaults[s.name+"("+strings.Join(s.params, ",")+")"] = true
+			}
+		}
+		l.interfaceFunctions(n, sub, seen, out, defaults)
+	}
+}
+
+func sortedVals(m map[string]string) []string {
+	var keys []string
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var out []string
+	for _, k := range keys {
+		out = append(out, k+"="+m[k])
+	}
+	return out
+}
+
+// classFunctions are the functions a class has: its own, its base classes', and the defaults its mixins and its
+// bases' mixins bring, by name(params).
+func (l *library) classFunctions(t *ir.Node) map[string]bool {
+	out := map[string]bool{}
+	cur, subst := t, map[string]string{}
+	for depth := 0; cur != nil && depth < 32; depth++ {
+		for _, m := range cur.Members {
+			if m.K == "Method" && m.Role == "method" && !hasWord(m.Mods, "static") {
+				var ps []string
+				for _, p := range paramTypes(m) {
+					ps = append(ps, substitute(p, subst))
+				}
+				out[dNameOf(m)+"("+normType(strings.Join(ps, ","))+")"] = true
+			}
+		}
+		for _, mixin := range cur.Mixins {
+			base, ok := mixinBase(mixin)
+			if !ok {
+				continue
+			}
+			lt := l.libTypeOfBase(cur, base)
+			if lt == nil {
+				continue
+			}
+			n := l.calls.nodes[lt.id]
+			if n == nil {
+				continue
+			}
+			sub := substFor(n, base, subst)
+			for _, m := range n.Members {
+				if m.K == "Method" && hasWord(m.Mods, "default") && m.Body != nil {
+					var ps []string
+					for _, p := range paramTypes(m) {
+						ps = append(ps, substitute(p, sub))
+					}
+					out[dNameOf(m)+"("+normType(strings.Join(ps, ","))+")"] = true
+				}
+			}
+		}
+		if cur.DKind != "class" || len(cur.Bases) == 0 {
+			break
+		}
+		sup := l.typeOfSig(cur.Super)
+		if sup == nil {
+			break
+		}
+		n := l.calls.nodes[sup.id]
+		if n == nil || n.DKind != "class" {
+			break
+		}
+		subst = substFor(n, cur.Bases[0], subst)
+		cur = n
+	}
+	return out
+}
+
+// hasDefaults reports whether an interface's D declaration prints `mixin template Defaults` (a default method with a
+// body).
+func hasDefaults(n *ir.Node) bool {
+	for _, m := range n.Members {
+		if m.K == "Method" && hasWord(m.Mods, "default") && m.Body != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// baseMixes reports whether a base class of t mixes an interface's Defaults in, or declares a function of a name the
+// interface's defaults declare.
+func (l *library) baseConflict(t *ir.Node, iface *ir.Node, ilt *libType) bool {
+	names := map[string]bool{}
+	for _, m := range iface.Members {
+		if m.K == "Method" && hasWord(m.Mods, "default") && m.Body != nil {
+			names[dNameOf(m)] = true
+		}
+	}
+	cur := t
+	for depth := 0; depth < 32; depth++ {
+		sup := l.typeOfSig(cur.Super)
+		if sup == nil || cur.DKind != "class" {
+			return false
+		}
+		n := l.calls.nodes[sup.id]
+		if n == nil || n.DKind != "class" {
+			return false
+		}
+		for _, mixin := range n.Mixins {
+			if base, ok := mixinBase(mixin); ok && l.libTypeOfBase(n, base) == ilt {
+				return true
+			}
+		}
+		for _, m := range n.Members {
+			if m.K == "Method" && names[dNameOf(m)] && !hasWord(m.Mods, "static") {
+				return true
+			}
+		}
+		// a default a base mixes in from another interface: mixing this one in would override it implicitly
+		for _, mixin := range n.Mixins {
+			base, ok := mixinBase(mixin)
+			if !ok {
+				continue
+			}
+			if blt := l.libTypeOfBase(n, base); blt != nil {
+				if bn := l.calls.nodes[blt.id]; bn != nil {
+					for _, m := range bn.Members {
+						if m.K == "Method" && hasWord(m.Mods, "default") && m.Body != nil && names[dNameOf(m)] {
+							return true
+						}
+					}
+				}
+			}
+		}
+		cur = n
+	}
+	return false
+}
+
+// checkMixins is CL14 on every class, then CL15.
+func (l *library) checkMixins() {
+	for round := 0; round < 6; round++ {
+		before := l.census.synthesized
+		if !l.checkMixinsOnce() && l.census.synthesized == before {
+			return
+		}
+	}
+}
+
+// checkMixinsOnce is one round of CL14 and CL15; it reports whether CL14 dropped a mixin a generated member of a
+// base now conflicts with.
+func (l *library) checkMixinsOnce() bool {
+	a := l.analysis
+	dropped := false
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		if t.DKind != "class" {
+			return
+		}
+		var kept []string
+		for _, mixin := range t.Mixins {
+			if !strings.HasSuffix(mixin, ".Defaults") {
+				kept = append(kept, mixin)
+				continue
+			}
+			lt := l.libTypeOfBase(t, strings.TrimSuffix(mixin, ".Defaults"))
+			var n *ir.Node
+			if lt != nil {
+				n = l.calls.nodes[lt.id]
+			}
+			if n == nil || !hasDefaults(n) || l.baseConflict(t, n, lt) {
+				a.note("CL14", t.Element+": "+mixin)
+				dropped = true
+				continue
+			}
+			// the generic Defaults takes the interface's arguments (Printer.DefaultsParams)
+			if len(n.TypeParams) > 0 && !strings.Contains(mixin, ".Defaults!(") {
+				base := strings.TrimSuffix(mixin, ".Defaults")
+				name, args := templateArgsOf(base)
+				mixin = name + "!(" + strings.Join(args, ", ") + ").Defaults!(" + strings.Join(args, ", ") + ")"
+			}
+			kept = append(kept, mixin)
+			for _, imp := range n.Imports {
+				addForcedImport(t, imp)
+			}
+			a.note("CL14i", t.Element+": "+mixin)
+		}
+		t.Mixins = kept
+	})
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		if t.DKind != "class" {
+			return
+		}
+		var want []dsig
+		l.interfaceFunctions(t, map[string]string{}, map[string]bool{}, &want, map[string]bool{})
+		have := l.ownFunctions(t)
+		inherited := l.classFunctions(t)
+		finalIn := l.finalFunctions(t)
+		abstract := hasWord(t.DMods, "abstract")
+		for _, s := range want {
+			key := s.name + "(" + normType(strings.Join(s.params, ",")) + ")"
+			if have[key] {
+				continue
+			}
+			have[key] = true
+			m := &ir.Node{K: "Method", Role: "method", Name: s.name, DName: s.name, DType: s.ret,
+				Element: s.element + "@" + strings.TrimPrefix(t.Sym, "T:"), Implicit: true, By: "compile-library"}
+			var names []string
+			for i, p := range s.params {
+				m.Params = append(m.Params, &ir.Node{K: "Param", Name: "p" + fmt.Sprint(i), DName: "p" + fmt.Sprint(i),
+					DType: p, Implicit: true})
+				names = append(names, "p"+fmt.Sprint(i))
+			}
+			if from := l.types[s.from]; from != nil {
+				if fn := l.calls.nodes[from.id]; fn != nil {
+					for _, imp := range fn.Imports {
+						addForcedImport(t, imp) // the interface's spellings of the signature
+					}
+				}
+			}
+			if inherited[key] && finalIn[key] {
+				// CL22: the forwarder overrides it, so D's declaration of the base's final function is virtual
+				for _, f := range l.baseFunctions(t)[s.name] {
+					if f.final && sameParams(f.params, s.params) && f.node != nil {
+						f.node.DMods = removeWord(f.node.DMods, "final")
+						a.note("CL22", f.node.Element)
+					}
+				}
+			}
+			if inherited[key] {
+				// CL21: D wants a re-listed interface's functions in the class itself; the base's implementation
+				// is Java's, so the class forwards to it
+				call := "super." + s.name + "(" + strings.Join(names, ", ") + ");"
+				if s.ret != "void" {
+					call = "return " + call
+				}
+				m.Body = &ir.Node{K: "Block", Kind: "lines", Names: []string{call}, Implicit: true}
+				t.Members = append(t.Members, m)
+				l.census.synthesized++
+				a.note("CL21", m.Element)
+				continue
+			}
+			if abstract {
+				m.DMods = []string{"abstract"}
+				t.Members = append(t.Members, m)
+				a.note("CL15a", m.Element)
+				continue
+			}
+			m.Body = stubBody("CL15: " + s.element + " is pending where " + t.Element + " would inherit it")
+			if from := l.types[s.from]; from != nil {
+				if fn := l.calls.nodes[from.id]; fn != nil {
+					for _, imp := range fn.Imports {
+						addForcedImport(t, imp) // the interface's spellings of the signature
+					}
+				}
+			}
+			addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+			t.Members = append(t.Members, m)
+			l.census.synthesized++
+			a.note("CL15", m.Element)
+		}
+	})
+	return dropped
+}
+
+// addForcedImport records an import a mixin's body needs: kept even though the class's own text doesn't name it.
+func addForcedImport(t *ir.Node, entry string) {
+	addImportEntry(t, "!"+entry)
+}
+
+// checkAtomics is CL16: ProcessSlot holds a class reference only.
+func (l *library) checkAtomics() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		for i, m := range t.Members {
+			if m.K != "Field" || m.Storage != ir.StorageAtomic || !strings.Contains(m.DType, "ProcessSlot") {
+				continue
+			}
+			inner := strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(m.DType, "shared "), "ProcessSlot!"), ")")
+			inner = strings.TrimPrefix(inner, "(")
+			if strings.HasSuffix(inner, "]") || inner == "string" || strings.HasPrefix(inner, "Nullable") ||
+				inner == "Any" {
+				t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element,
+					Why: "volatile field of type " + inner + ": ProcessSlot holds a class reference (decision 4, CL16)",
+					Sym: m.Sym, By: "compile-library", Implicit: true}
+				l.analysis.note("CL16", m.Element)
+			}
+		}
+	})
+}
+
+// ctorDelegation is CL13: in a class whose base has no D constructor callable without arguments, a stub constructor
+// first calls a base constructor with default values, and a class without a declared constructor gets one.
+func (l *library) ctorDelegation() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		if t.DKind != "class" || t.Super == "" || t.Super == "Ljava/lang/Object;" {
+			return
+		}
+		sup := l.typeOfSig(t.Super)
+		if sup == nil {
+			return
+		}
+		if sup.lang != "" && l.throwable(sup) {
+			// druntime's Throwable and Exception have no constructor without arguments either (R8)
+			l.delegateStubs(t, "super(defaultOf!(string)());", sup.id)
+			return
+		}
+		bn := l.calls.nodes[sup.id]
+		if bn == nil || bn.DKind != "class" {
+			return
+		}
+		var choice *ir.Node
+		noArg, declared := false, false
+		for _, m := range bn.Members {
+			if m.K != "Method" || m.Role != "ctor" || m.Origin == "mandated" {
+				continue
+			}
+			declared = true
+			callable := true
+			for _, p := range m.Params {
+				if p.Init == nil {
+					callable = false
+				}
+			}
+			if callable || m.Origin == "implicit" {
+				noArg = true
+			}
+			if choice == nil && !hasWord(m.DMods, "private") {
+				choice = m
+			}
+		}
+		if noArg || !declared || choice == nil {
+			return
+		}
+		var args []string
+		for _, p := range choice.Params {
+			if p.Init != nil {
+				break
+			}
+			args = append(args, "defaultOf!("+p.DType+")()")
+		}
+		call := "super(" + strings.Join(args, ", ") + ");"
+		hasCtor := false
+		for _, m := range t.Members {
+			if m.K == "Method" && m.Role == "ctor" && m.Origin != "mandated" {
+				hasCtor = true
+				if m.Body != nil && m.Body.Kind == "stub" {
+					m.Body.Names = []string{call}
+					l.analysis.note("CL13", m.Element)
+				}
+			}
+		}
+		if !hasCtor {
+			m := &ir.Node{K: "Method", Role: "ctor", Element: t.Element + "#<init>()", Implicit: true,
+				By: "compile-library", Body: stubBody("CL13: " + sup.id + " has no no-argument D constructor")}
+			m.Body.Names = []string{call}
+			t.Members = append(t.Members, m)
+			l.census.synthesized++
+			l.analysis.note("CL13", m.Element)
+		}
+		addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+		addImportEntry(t, "defaultOf="+l.stubHelper()+".defaultOf")
+	})
+}
+
+// dropMandated is CL12.
+func (l *library) dropMandated() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		var kept []*ir.Node
+		for _, m := range t.Members {
+			if m.K == "Method" && m.Origin == "mandated" {
+				l.analysis.note("CL12", m.Element)
+				continue
+			}
+			kept = append(kept, m)
+		}
+		t.Members = kept
+	})
+}
+
+func singleWord(s string) bool { return libWordRe.FindString(s) == s }
+
+// mixinBase is the interface a `X.Defaults` or `X.Defaults!(args)` mixin names.
+func mixinBase(mixin string) (string, bool) {
+	if i := strings.LastIndex(mixin, ".Defaults"); i > 0 && (strings.HasSuffix(mixin, ".Defaults") ||
+		strings.HasPrefix(mixin[i:], ".Defaults!(")) {
+		return mixin[:i], true
+	}
+	return "", false
+}
+
+// ---- CL19, CL20 ----
+
+// checkScopes is CL19: a declaration whose D types name a type parameter that isn't in its scope (a base's parameter
+// the base facts carried unsubstituted) is pending.
+func (l *library) checkScopes() {
+	params := map[string]bool{}
+	declared := map[string]bool{}
+	for _, id := range l.order {
+		lt := l.types[id]
+		declared[lt.dname] = true
+		for _, tp := range lt.node.TypeParams {
+			params[DName(tp.Name)] = true
+		}
+		var visit func(n *ir.Node)
+		visit = func(n *ir.Node) {
+			for _, m := range n.Members {
+				if m.K == "Method" {
+					for _, tp := range m.TypeParams {
+						params[DName(tp.Name)] = true
+					}
+				}
+			}
+		}
+		visit(lt.node)
+	}
+	for name := range declared {
+		delete(params, name)
+	}
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		scope := map[string]bool{}
+		for _, tp := range t.TypeParams {
+			scope[dNameOf(tp)] = true
+		}
+		for i, m := range t.Members {
+			if m.K != "Method" && m.K != "Field" {
+				continue
+			}
+			local := map[string]bool{}
+			for _, tp := range m.TypeParams {
+				local[dNameOf(tp)] = true
+			}
+			if hasWord(m.DMods, "static") || hasWord(m.Mods, "static") {
+				// a static member of a template still sees its parameters in D, as Java's does not: no narrowing
+			}
+			types := []string{m.DType}
+			for _, p := range m.Params {
+				types = append(types, p.DType)
+			}
+			bad := ""
+			for _, ty := range types {
+				for _, w := range libWordRe.FindAllString(ty, -1) {
+					if params[w] && !scope[w] && !local[w] && bad == "" {
+						bad = w
+					}
+				}
+			}
+			if bad == "" {
+				continue
+			}
+			t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element,
+				Why: "type parameter " + bad + " out of scope in its D signature (CL19)", Sym: m.Sym,
+				By: "compile-library", Implicit: true}
+			l.analysis.note("CL19", m.Element)
+		}
+	})
+}
+
+// overloadAliases is CL20: a class that declares a function name its base classes also declare with other
+// parameters gets `alias name = Base.name;`, so D doesn't hide the base overloads (an interface implemented through
+// them included).
+func (l *library) overloadAliases() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		if t.DKind != "class" || len(t.Bases) == 0 || l.typeOfSig(t.Super) == nil {
+			return
+		}
+		own := map[string][][]string{}
+		aliased := map[string]bool{}
+		for _, m := range t.Members {
+			switch {
+			case m.K == "Method" && m.Role == "method" && !hasWord(m.Mods, "static"):
+				own[dNameOf(m)] = append(own[dNameOf(m)], paramTypes(m))
+			case m.K == "Alias":
+				aliased[m.Name] = true
+			}
+		}
+		bases := l.baseFunctions(t)
+		for _, name := range sortedKeysOf(func() map[string][]string {
+			out := map[string][]string{}
+			for k := range own {
+				out[k] = nil
+			}
+			return out
+		}()) {
+			if aliased[name] || druntimeVirtuals[name] != nil || name == "toString" || name == "toHash" {
+				continue
+			}
+			hidden := false
+			for _, f := range bases[name] {
+				match := false
+				for _, ps := range own[name] {
+					if sameParams(ps, f.params) {
+						match = true
+					}
+				}
+				if !match {
+					hidden = true
+				}
+			}
+			if hidden {
+				t.Members = append(t.Members, &ir.Node{K: "Alias", Name: name, Target: t.Bases[0] + "." + name,
+					By: "compile-library", Implicit: true})
+				l.analysis.note("CL20", t.Element+"."+name)
+			}
+		}
+	})
+}
+
+// ownFunctions are the functions a class declares itself or mixes in itself (D's re-implemented interface rule), by
+// name(params).
+func (l *library) ownFunctions(t *ir.Node) map[string]bool {
+	out := map[string]bool{}
+	for _, m := range t.Members {
+		if m.K == "Method" && m.Role == "method" && !hasWord(m.Mods, "static") {
+			out[dNameOf(m)+"("+normType(strings.Join(paramTypes(m), ","))+")"] = true
+		}
+	}
+	for _, mixin := range t.Mixins {
+		base, ok := mixinBase(mixin)
+		if !ok {
+			continue
+		}
+		lt := l.libTypeOfBase(t, base)
+		if lt == nil {
+			continue
+		}
+		n := l.calls.nodes[lt.id]
+		if n == nil {
+			continue
+		}
+		sub := substFor(n, base, nil)
+		for _, m := range n.Members {
+			if m.K == "Method" && hasWord(m.Mods, "default") && m.Body != nil {
+				var ps []string
+				for _, p := range paramTypes(m) {
+					ps = append(ps, substitute(p, sub))
+				}
+				out[dNameOf(m)+"("+normType(strings.Join(ps, ","))+")"] = true
+			}
+		}
+	}
+	return out
+}
+
+// finalFunctions are the final functions of a class's base chain, by name(params).
+func (l *library) finalFunctions(t *ir.Node) map[string]bool {
+	out := map[string]bool{}
+	for name, fs := range l.baseFunctions(t) {
+		for _, f := range fs {
+			if f.final {
+				out[name+"("+normType(strings.Join(f.params, ","))+")"] = true
+			}
+		}
+	}
+	return out
+}
+
+// covariant reports whether a D return type converts to a base's as D's covariance allows: a library class or
+// interface whose ancestors include the base's type as spelled.
+func (l *library) covariant(derived, base string) bool {
+	d, b := normType(derived), normType(base)
+	if d == b {
+		return true
+	}
+	if b == "Object" {
+		return !strings.Contains(d, "[") && d != "string" && d != "Any"
+	}
+	if b == "Any" || d == "Any" {
+		return false // R23's Any is a struct: nothing converts to it covariantly
+	}
+	name, _ := templateArgsOf(d)
+	var lt *libType
+	for _, id := range l.order {
+		if t := l.types[id]; t.dname == lastPart(name) {
+			lt = t
+			break
+		}
+	}
+	seen := map[*libType]bool{}
+	var walk func(t *libType, depth int) bool
+	walk = func(t *libType, depth int) bool {
+		if t == nil || seen[t] || depth > 16 {
+			return false
+		}
+		seen[t] = true
+		n := l.calls.nodes[t.id]
+		if n == nil {
+			return false
+		}
+		for _, bs := range n.Bases {
+			if normType(bs) == b {
+				return true
+			}
+			if walk(l.libTypeOfBase(n, bs), depth+1) {
+				return true
+			}
+		}
+		return false
+	}
+	return lt != nil && !strings.Contains(d, "!") && walk(lt, 0)
+}
+
+// mostSpecific is the return type every other one is D-covariant from ("" when none is, or all agree).
+func (l *library) mostSpecific(rets []string) string {
+	for _, c := range rets {
+		ok := true
+		for _, o := range rets {
+			if !l.covariant(c, o) {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return c
+		}
+	}
+	return ""
+}
+
+// qualifyDefaults is CL25: an interface's default method body is mixed into the implementing class, where D looks
+// names up in the mixin first: an instance call goes through `this` (so the class's overloads take part), and a static
+// of the interface is spelled through the interface.
+func (l *library) qualifyDefaults(t, m *ir.Node) {
+	if t.DKind != "interface" || !hasWord(m.Mods, "default") || m.Body == nil {
+		return
+	}
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		switch {
+		case n.K == "DCall" && n.Recv == nil && n.Sym != "" && strings.HasPrefix(n.Sym, "M:") &&
+			!strings.Contains(n.Callee, ".") && n.Callee != "":
+			_, _, x := l.calls.member(libCanonical(strings.TrimPrefix(t.Sym, "T:")), n.Sym)
+			if x == nil {
+				return true
+			}
+			if hasWord(x.Mods, "static") {
+				n.Callee = dNameOf(t) + "." + n.Callee
+			} else {
+				n.Recv = &ir.Node{K: "This", T: "L" + strings.ReplaceAll(strings.TrimPrefix(t.Sym, "T:"), ".", "/") + ";",
+					Implicit: true}
+			}
+			l.analysis.note("CL25", m.Element)
+		case n.K == "GetStatic" && n.Callee == "" && n.DName != "" && strings.HasPrefix(n.Sym, "F:") &&
+			strings.HasPrefix(strings.TrimPrefix(n.Sym, "F:"), strings.TrimPrefix(t.Sym, "T:")+"."):
+			n.Callee = dNameOf(t) + "." + n.DName
+			l.analysis.note("CL25", m.Element)
+		}
+		return true
+	})
+}
+
+// importWords gives a type the imports of the library types a D spelling the analysis wrote names (by D name, the
+// first declared of that name), unless the type already binds the name.
+func (l *library) importWords(t *ir.Node, spelling string) {
+	bound := map[string]bool{}
+	for _, imp := range t.Imports {
+		name, _, _ := strings.Cut(strings.TrimPrefix(imp, "!"), "=")
+		bound[name] = true
+	}
+	for _, w := range libWordRe.FindAllString(spelling, -1) {
+		if bound[w] {
+			continue
+		}
+		for _, id := range l.order {
+			if lt := l.types[id]; lt.dname == w && (lt.outer == nil || lt.hoisted) && lt.refused == "" && lt.lang == "" {
+				addForcedImport(t, w+"="+lt.d)
+				bound[w] = true
+				break
+			}
+		}
+	}
+}
+
+// delegateStubs is CL13 for a base outside the library: every stub constructor calls it first.
+func (l *library) delegateStubs(t *ir.Node, call, base string) {
+	stubbed := false
+	for _, m := range t.Members {
+		if m.K == "Method" && m.Role == "ctor" && m.Body != nil && m.Body.Kind == "stub" {
+			m.Body.Names = []string{call}
+			l.analysis.note("CL13", m.Element)
+			stubbed = true
+		}
+	}
+	if stubbed {
+		addImportEntry(t, "defaultOf="+l.stubHelper()+".defaultOf")
+	}
+}

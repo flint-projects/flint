@@ -1,0 +1,526 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Flint authors
+"""The whole-library compile's driver (ADR-038): emit the compiled JDK tree, then type-check it on DMD and LDC in
+dependency-ordered waves with a content-hash cache per component, and merge the results into the census.
+
+    python3 tools/compile_library.py emit  [--out DIR] [--jtree DIR]
+    python3 tools/compile_library.py build [--out DIR] [--compilers dmd,ldc2] [--jobs N] [--no-cache]
+    python3 tools/compile_library.py all   [...]
+
+The emit is `flint-porter compile-library` (whole-library: declaration facts are global, about 20 s). The build reads
+the tree's module import graph, collapses its cycles into strongly connected components (Tarjan), and compiles the
+condensed DAG wave by wave: a component starts once every component it imports has finished, up to --jobs at once
+(default FLINT_PROBE_JOBS, else 24 of venus's 32 threads). Each component is one compiler run over its modules (and
+the instantiation probes of its generic types) with `-o- -verrors=0`; an error counts against the module whose file it
+names. A component's cache key is the compiler, its flags, its modules' text and the interface text of every module it
+reaches (a module with a template contributes its whole text, since an instantiation compiles its bodies), so a
+compiler fix rebuilds only the components whose emitted text, or whose dependencies' interfaces, changed. Results
+stream to <out>/build-progress.jsonl as components finish, and land in census.json's "build" section in a fixed order,
+so the census doesn't depend on the job count or completion order.
+"""
+
+import argparse
+import collections
+import concurrent.futures
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_OUT = os.path.join(ROOT, '.flint', 'compile-lib', 'tree')
+DEFAULT_JTREE = os.path.join(ROOT, '.flint', 'compile-lib', 'jtree-e07da191')
+COMPILERS = {
+    'dmd': os.path.join(ROOT, '.tools', 'dmd2', 'linux', 'bin64', 'dmd'),
+    'ldc2': os.path.join(ROOT, '.tools', 'ldc2-1.43.0-linux-x86_64', 'bin', 'ldc2'),
+}
+FLAGS = ['-o-', '-verrors=0', '-preview=dip1000']
+ERROR = re.compile(r'^(?P<file>[^\s(]+\.d)\((?P<line>\d+)(?:,\d+)?\): '
+                   r'(?P<kind>Error|Deprecation|Warning): (?P<msg>.*)$')
+
+
+def repo_import_roots():
+    text = open(os.path.join(ROOT, 'dub.sdl'), encoding='utf-8').read()
+    out = []
+    for p in re.findall(r'subPackage "([^"]+)"', text):
+        d = os.path.join(ROOT, p, 'source')
+        if os.path.isdir(d):
+            out.append(d)
+    return out
+
+
+def emit(args):
+    porter = os.path.join(ROOT, '.flint', 'bin', 'flint-porter')
+    cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', args.out]
+    start = time.monotonic()
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, FLINT_ROOT=ROOT))
+    sys.stderr.write(proc.stderr)
+    if proc.returncode != 0:
+        sys.exit(proc.returncode)
+    print('emit: %.1f s' % (time.monotonic() - start))
+
+
+# ---- the graph ----
+
+def tarjan(nodes, edges):
+    """Strongly connected components, each sorted, in reverse topological order (dependencies first)."""
+    index, low, on, stack, comps = {}, {}, set(), [], []
+    counter = [0]
+    sys.setrecursionlimit(100000)
+
+    def strong(v):
+        index[v] = low[v] = counter[0]
+        counter[0] += 1
+        stack.append(v)
+        on.add(v)
+        for w in sorted(edges.get(v, ())):
+            if w not in index:
+                strong(w)
+                low[v] = min(low[v], low[w])
+            elif w in on:
+                low[v] = min(low[v], index[w])
+        if low[v] == index[v]:
+            comp = []
+            while True:
+                w = stack.pop()
+                on.discard(w)
+                comp.append(w)
+                if w == v:
+                    break
+            comps.append(sorted(comp))
+
+    for v in sorted(nodes):
+        if v not in index:
+            strong(v)
+    return comps
+
+
+BODY_MARK = re.compile(r'^\s*// (port:translated|compiler:stub) ')
+
+
+def interface_text(text):
+    """A module's text without its function bodies (the lines from a body's opening brace, whose next line is the
+    body marker, to the closing brace at the same indent): what a dependent's type check reads of it."""
+    lines = text.split('\n')
+    out = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.strip() == '{' and i + 1 < len(lines) and BODY_MARK.match(lines[i + 1]):
+            indent = line[:len(line) - len(line.lstrip())]
+            j = i + 1
+            while j < len(lines) and lines[j] != indent + '}':
+                j += 1
+            out.append(indent + '{}')
+            i = j + 1
+            continue
+        if not line.startswith('import ') and not line.startswith('static import '):
+            out.append(line)  # a module's private imports aren't its dependents' input
+        i += 1
+    return '\n'.join(out)
+
+
+TEMPLATE = re.compile(r'^\s*(?:(?:final|abstract|static|private|package|protected|public)\s+)*'
+                      r'(?:class|interface|struct)\s+\w+\(', re.M)
+
+
+class Tree:
+    def __init__(self, out):
+        self.out = out
+        census = json.load(open(os.path.join(out, 'census.json'), encoding='utf-8'))
+        self.census = census
+        self.modules = {}  # module -> path
+        self.imports = {}
+        for m in census['modules']['list']:
+            self.modules[m['module']] = os.path.join(out, m['path'])
+            self.imports[m['module']] = m.get('imports') or []
+        for dirpath, _dirs, files in os.walk(os.path.join(out, 'packages')):
+            for f in files:
+                if f.endswith('.d'):
+                    p = os.path.join(dirpath, f)
+                    head = open(p, encoding='utf-8').read(65536)
+                    mm = re.search(r'^module\s+([\w.]+);', head, re.M)
+                    if mm and mm.group(1) not in self.modules:
+                        self.modules[mm.group(1)] = p
+                        self.imports[mm.group(1)] = []
+        self.text = {m: open(p, encoding='utf-8').read() for m, p in self.modules.items()}
+        self.probes = collections.defaultdict(list)
+        probes = json.load(open(os.path.join(out, 'probes.json'), encoding='utf-8'))
+        for pr in probes:
+            module = pr['import'].split(' : ')[0]
+            self.probes[module].append(pr)
+        edges = {m: [i for i in self.imports[m] if i in self.modules] for m in self.modules}
+        self.edges = edges
+        self.comps = tarjan(list(self.modules), edges)
+        self.comp_of = {}
+        for i, c in enumerate(self.comps):
+            for m in c:
+                self.comp_of[m] = i
+        self.deps = []
+        for i, c in enumerate(self.comps):
+            d = set()
+            for m in c:
+                for w in edges[m]:
+                    if self.comp_of[w] != i:
+                        d.add(self.comp_of[w])
+            self.deps.append(sorted(d))
+        self.depth = []
+        for i in range(len(self.comps)):  # dependencies come first in Tarjan's order
+            self.depth.append(1 + max((self.depth[d] for d in self.deps[i]), default=0))
+        self.iface = {}
+        for m, t in self.text.items():
+            self.iface[m] = t if TEMPLATE.search(t) else interface_text(t)
+
+    def reach(self, comp):
+        """Every module a component's modules import, transitively, outside the component."""
+        seen, todo = set(), list(self.comps[comp])
+        own = set(self.comps[comp])
+        while todo:
+            m = todo.pop()
+            for w in self.edges[m]:
+                if w not in seen and w not in own:
+                    seen.add(w)
+                    todo.append(w)
+        return sorted(seen)
+
+    def probe_text(self, comp):
+        lines, n = [], 0
+        for m in self.comps[comp]:
+            for pr in self.probes.get(m, ()):
+                lines.append('import %s;' % pr['import'])
+                for st in pr.get('static') or ():
+                    lines.append('static import %s;' % st)
+                lines.append('alias Probe%d = %s;' % (n, pr['type']))
+                lines.append('static if (is(Probe%d == class)) private __gshared Probe%d probeObject%d;' % (n, n, n))
+                n += 1
+        if not lines:
+            return ''
+        return 'module flint_compile_library_probe_%d;\n\n%s\n' % (comp, '\n'.join(lines))
+
+
+def compiler_id(path):
+    proc = subprocess.run([path, '--version'], capture_output=True, text=True)
+    return proc.stdout.split('\n')[0]
+
+
+def normalize(msg):
+    msg = re.sub(r'`[^`]*`', 'X', msg)
+    msg = re.sub(r'\b\d+\b', 'N', msg)
+    return msg
+
+
+def build(args):
+    tree = Tree(args.out)
+    roots = repo_import_roots()
+    includes = ['-I' + d for d in sorted(set(os.path.dirname(os.path.dirname(p)) for p in []))]
+    tree_roots = sorted(set(os.path.join(args.out, 'packages', d, 'source')
+                            for d in os.listdir(os.path.join(args.out, 'packages'))))
+    includes = ['-I' + d for d in tree_roots + roots]
+    jobs = args.jobs or int(os.environ.get('FLINT_PROBE_JOBS', '0') or 0) or 24
+    cache_root = os.path.join(os.path.dirname(args.out), 'cache')
+    probe_dir = os.path.join(os.path.dirname(args.out), 'probes')
+    os.makedirs(probe_dir, exist_ok=True)
+    progress = open(os.path.join(args.out, 'build-progress.jsonl'), 'w', encoding='utf-8')
+    lock = threading.Lock()
+    path_module = {os.path.realpath(p): m for m, p in tree.modules.items()}
+    tables = hashlib.sha256()
+    for name in sorted(os.listdir(os.path.join(ROOT, 'api', 'compiler'))):
+        p = os.path.join(ROOT, 'api', 'compiler', name)
+        if os.path.isfile(p):
+            tables.update(open(p, 'rb').read())
+    results = {}
+    timing = {}
+    for cname in args.compilers.split(','):
+        path = COMPILERS[cname]
+        cid = compiler_id(path)
+        os.makedirs(os.path.join(cache_root, cname), exist_ok=True)
+        done = {}
+        hits = [0]
+
+        def key(comp):
+            h = hashlib.sha256()
+            h.update((cid + '\0' + ' '.join(FLAGS) + '\0').encode())
+            h.update(tables.digest())
+            for m in tree.comps[comp]:
+                h.update(m.encode() + b'\0' + tree.text[m].encode())
+            h.update(tree.probe_text(comp).encode())
+            for m in tree.reach(comp):
+                h.update(m.encode() + b'\0' + tree.iface[m].encode())
+            return h.hexdigest()
+
+        def run(comp):
+            k = key(comp)
+            cached = os.path.join(cache_root, cname, k + '.json')
+            if not args.no_cache and os.path.exists(cached):
+                with lock:
+                    hits[0] += 1
+                return json.load(open(cached, encoding='utf-8'))
+            files = [tree.modules[m] for m in tree.comps[comp]]
+            probe = tree.probe_text(comp)
+            if probe:
+                pp = os.path.join(probe_dir, '%s-%d.d' % (cname, comp))
+                with open(pp, 'w', encoding='utf-8') as f:
+                    f.write(probe)
+                files.append(pp)
+            start = time.monotonic()
+            proc = subprocess.run([path] + FLAGS + includes + files, capture_output=True, text=True)
+            errors = collections.defaultdict(list)
+            elsewhere = collections.defaultdict(list)
+            for line in proc.stdout.splitlines() + proc.stderr.splitlines():
+                mm = ERROR.match(line)
+                if not mm or mm.group('kind') != 'Error':
+                    continue
+                f = os.path.realpath(mm.group('file'))
+                module = path_module.get(f)
+                if module is None and f.startswith(os.path.realpath(probe_dir)):
+                    module = 'probe'
+                if module is None:
+                    continue
+                if module != 'probe' and tree.comp_of.get(module) != comp:
+                    # an instantiation from this component failed inside another's template
+                    elsewhere[module].append('%s: %s' % (mm.group('line'), mm.group('msg')))
+                    continue
+                errors[module].append('%s: %s' % (mm.group('line'), mm.group('msg')))
+            res = {'modules': tree.comps[comp], 'exit': proc.returncode, 'seconds': round(time.monotonic() - start, 2),
+                   'errors': {m: v for m, v in sorted(errors.items())},
+                   'instantiated': {m: v[:20] for m, v in sorted(elsewhere.items())}}
+            if proc.returncode != 0 and not errors and not elsewhere:
+                res['errors'] = {'(unattributed)': [l for l in (proc.stderr or proc.stdout).splitlines()[:5]]}
+            with open(cached, 'w', encoding='utf-8') as f:
+                json.dump(res, f)
+            return res
+
+        start = time.monotonic()
+        pending = {i: set(d) for i, d in enumerate(tree.deps)}
+        dependents = collections.defaultdict(list)
+        for i, d in enumerate(tree.deps):
+            for x in d:
+                dependents[x].append(i)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            futures = {pool.submit(run, i): i for i, d in pending.items() if not d}
+            while futures:
+                finished, _ = concurrent.futures.wait(futures, return_when=concurrent.futures.FIRST_COMPLETED)
+                for fut in finished:
+                    i = futures.pop(fut)
+                    res = fut.result()
+                    done[i] = res
+                    with lock:
+                        progress.write(json.dumps({'compiler': cname, 'component': i, 'wave': tree.depth[i],
+                                                   'modules': len(res['modules']),
+                                                   'failed': sorted(res['errors'])}) + '\n')
+                        progress.flush()
+                    for j in dependents[i]:
+                        pending[j].discard(i)
+                        if not pending[j] and j not in done and j not in futures.values():
+                            futures[pool.submit(run, j)] = j
+        timing[cname] = {'seconds': round(time.monotonic() - start, 1), 'cacheHits': hits[0],
+                         'components': len(tree.comps), 'jobs': jobs}
+        results[cname] = done
+        print('%s: %d components, %.1f s, %d cached' % (cname, len(tree.comps), timing[cname]['seconds'], hits[0]))
+    progress.close()
+    merge(args, tree, results, timing)
+
+
+def merge(args, tree, results, timing):
+    census = tree.census
+    sizes = sorted(((len(c), c[0]) for c in tree.comps), reverse=True)
+    build = {'graph': {'modules': len(tree.modules), 'components': len(tree.comps),
+                       'criticalPathDepth': max(tree.depth) if tree.depth else 0,
+                       'largest': [{'modules': n, 'first': first} for n, first in sizes[:10]]},
+             'compilers': {}}
+    dub_of = {m['module']: m['dub'] for m in census['modules']['list']}
+    for cname, done in results.items():
+        failed = {}
+        causes = collections.Counter()
+        first = {}
+        for i in sorted(done):
+            for module, errs in done[i]['errors'].items():
+                failed[module] = len(errs)
+                if module == '(unattributed)':
+                    causes['(unattributed: %s)' % normalize(errs[0])[:120]] += 1
+                    first[module] = errs[:3]
+                    continue
+                for e in errs:
+                    msg = e.split(': ', 1)[1] if ': ' in e else e
+                    causes[normalize(msg)] += 1
+                first[module] = errs[:3]
+        instantiated = collections.Counter()
+        inst_first = {}
+        for i in sorted(done):
+            for module, errs in done[i].get('instantiated', {}).items():
+                for e in errs:
+                    msg = e.split(': ', 1)[1] if ': ' in e else e
+                    instantiated[normalize(msg)] += 1
+                    inst_first.setdefault(module, errs[:3])
+        mods = [m for m in tree.modules if not m.startswith('flint_compile_library_probe')]
+        ok = [m for m in mods if m not in failed]
+        pk_fail = collections.Counter(dub_of.get(m, '?') for m in failed if m in dub_of)
+        packages = {}
+        for p in census['modules']['packages']:
+            packages[p['name']] = {'modules': p['modules'], 'failingModules': pk_fail.get(p['name'], 0)}
+        build['compilers'][cname] = {
+            'timing': timing[cname],
+            'modulesClean': len(ok), 'modulesFailing': len([m for m in failed if m != 'probe']),
+            'probeErrors': failed.get('probe', 0),
+            'errors': sum(failed.values()),
+            'causes': [[n, c] for c, n in causes.most_common(40)],
+            'packages': packages,
+            'failing': {m: first[m] for m in sorted(failed)},
+            'instantiationCauses': [[n, c] for c, n in instantiated.most_common(20)],
+            'instantiationFailing': {m: inst_first[m] for m in sorted(inst_first)},
+        }
+    census['build'] = build
+    with open(os.path.join(args.out, 'census.json'), 'w', encoding='utf-8') as f:
+        json.dump(census, f, indent=1)
+        f.write('\n')
+    summary = []
+    for cname, b in build['compilers'].items():
+        summary.append('\n| %s | Value |\n|---|---:|' % cname)
+        summary.append('| modules clean / failing | %d / %d |' % (b['modulesClean'], b['modulesFailing']))
+        summary.append('| errors (probe errors) | %d (%d) |' % (b['errors'], b['probeErrors']))
+        summary.append('| wall time, cache hits | %.1f s, %d |' % (b['timing']['seconds'], b['timing']['cacheHits']))
+        for p, v in sorted(b['packages'].items()):
+            summary.append('| package %s: modules failing | %d of %d |' % (p, v['failingModules'], v['modules']))
+        summary.append('\n| %s error cause | Errors |\n|---|---:|' % cname)
+        for n, c in b['causes'][:20]:
+            summary.append('| %s | %d |' % (c.replace('|', '\\|'), n))
+    g = build['graph']
+    summary.insert(0, '\n| Build graph | Value |\n|---|---:|\n| modules | %d |\n| components (SCCs) | %d |\n'
+                      '| critical-path depth | %d |\n| largest component | %d modules (%s) |' % (
+                          g['modules'], g['components'], g['criticalPathDepth'], g['largest'][0]['modules'],
+                          g['largest'][0]['first']))
+    path = os.path.join(args.out, 'summary.md')
+    text = open(path, encoding='utf-8').read().split('\n<!-- build -->')[0]
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text + '\n<!-- build -->\n' + '\n'.join(summary) + '\n')
+    print('\n'.join(summary))
+
+
+# ---- sizes ----
+
+SIZE_FLAGS = {'O3': ['-O3', '-release', '-boundscheck=safeonly'], 'Oz': ['-Oz', '-release', '-boundscheck=safeonly']}
+
+
+def object_stats(path):
+    """(loadable bytes: text + data + bss as `size` reports them, defined template-instance symbols) of an object."""
+    out = subprocess.run(['size', path], capture_output=True, text=True).stdout.splitlines()
+    loadable = 0
+    if len(out) > 1:
+        f = out[1].split()
+        loadable = int(f[0]) + int(f[1]) + int(f[2])
+    syms = subprocess.run(['nm', '--defined-only', path], capture_output=True, text=True).stdout.splitlines()
+    templates = sum(1 for l in syms if '__T' in l.split()[-1])
+    return loadable, templates
+
+
+def sizes(args):
+    """Per-module object bytes and template-instance counts on LDC -O3 and -Oz (leaf objects, each module compiled
+    with its component; the build's failing modules are left out), beside today's hand-written module of the same
+    leaf where one exists (flint.<path> for flint.jdk.<path>), for information only."""
+    tree = Tree(args.out)
+    census = tree.census
+    failing = set()
+    for b in census.get('build', {}).get('compilers', {}).values():
+        failing |= set(b['failing'])
+    roots = repo_import_roots()
+    tree_roots = sorted(os.path.join(args.out, 'packages', d, 'source')
+                        for d in os.listdir(os.path.join(args.out, 'packages')))
+    includes = ['-I' + d for d in tree_roots + roots]
+    ldc = COMPILERS['ldc2']
+    work = os.path.join(os.path.dirname(args.out), 'objs')
+    jobs = args.jobs or int(os.environ.get('FLINT_PROBE_JOBS', '0') or 0) or 24
+    repo = {}
+    for r in roots:
+        for dirpath, _d, files in os.walk(r):
+            for f in files:
+                if f.endswith('.d'):
+                    p = os.path.join(dirpath, f)
+                    repo[os.path.relpath(p, r)[:-2].replace('/', '.')] = p
+    prefix = census['prefix'] + '.'
+    result = {}
+    for level, flags in SIZE_FLAGS.items():
+        out_dir = os.path.join(work, level)
+        os.makedirs(out_dir, exist_ok=True)
+
+        def comp_job(m):
+            # one module per run: an instantiation that fails elsewhere stops only the modules that make it
+            d = os.path.join(out_dir, 'c')
+            os.makedirs(d, exist_ok=True)
+            o = os.path.join(d, m + '.o')
+            proc = subprocess.run([ldc, '-c', '-preview=dip1000', '-of=' + o] + flags + includes + [tree.modules[m]],
+                                  capture_output=True, text=True)
+            if proc.returncode != 0 or not os.path.exists(o):
+                return {}
+            return {m: object_stats(o)}
+
+        def hand_job(m):
+            hand = 'flint.' + m[len(prefix):]
+            path = repo.get(hand)
+            if not path:
+                return m, None
+            d = os.path.join(out_dir, 'hand')
+            os.makedirs(d, exist_ok=True)
+            o = os.path.join(d, hand + '.o')
+            proc = subprocess.run([ldc, '-c', '-preview=dip1000', '-of=' + o] + flags + includes + [path],
+                                  capture_output=True, text=True)
+            if proc.returncode != 0 or not os.path.exists(o):
+                return m, None
+            return m, object_stats(o)
+
+        census_modules = {x['module'] for x in census['modules']['list']}
+        start = time.monotonic()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            merged = {}
+            for st in pool.map(comp_job, sorted(m for m in census_modules if m not in failing)):
+                merged.update(st)
+            hands = dict(pool.map(hand_job, sorted(merged)))
+        result[level] = {'seconds': round(time.monotonic() - start, 1), 'modules': {
+            m: {'bytes': merged[m][0], 'templates': merged[m][1],
+                **({'handBytes': hands[m][0], 'handTemplates': hands[m][1]} if hands.get(m) else {})}
+            for m in sorted(merged)}}
+        tot = sum(v[0] for v in merged.values())
+        print('%s: %d modules measured, %d bytes, %d template instances, %d with a hand module (%.1f s)' % (
+            level, len(merged), tot, sum(v[1] for v in merged.values()),
+            sum(1 for v in hands.values() if v), result[level]['seconds']))
+        subprocess.run(['rm', '-rf', out_dir])
+    for level, r in result.items():
+        mods = r['modules']
+        both = [v for v in mods.values() if 'handBytes' in v]
+        r['totals'] = {'modules': len(mods), 'bytes': sum(v['bytes'] for v in mods.values()),
+                       'templates': sum(v['templates'] for v in mods.values()),
+                       'withHand': len(both), 'compiledBytesWithHand': sum(v['bytes'] for v in both),
+                       'handBytes': sum(v['handBytes'] for v in both),
+                       'compiledTemplatesWithHand': sum(v['templates'] for v in both),
+                       'handTemplates': sum(v['handTemplates'] for v in both)}
+    census['sizes'] = result
+    with open(os.path.join(args.out, 'census.json'), 'w', encoding='utf-8') as f:
+        json.dump(census, f, indent=1)
+        f.write('\n')
+    for level, r in result.items():
+        print(level, json.dumps(r['totals']))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('command', choices=['emit', 'build', 'all', 'sizes'])
+    ap.add_argument('--out', default=DEFAULT_OUT)
+    ap.add_argument('--jtree', default=DEFAULT_JTREE)
+    ap.add_argument('--compilers', default='dmd,ldc2')
+    ap.add_argument('--jobs', type=int, default=0)
+    ap.add_argument('--no-cache', action='store_true')
+    args = ap.parse_args()
+    if args.command in ('emit', 'all'):
+        emit(args)
+    if args.command in ('build', 'all'):
+        build(args)
+    if args.command == 'sizes':
+        sizes(args)
+
+
+if __name__ == '__main__':
+    main()
