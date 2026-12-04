@@ -19,6 +19,15 @@ func withoutLazyImports(text string) string {
 	return lazyImportRe.ReplaceAllString(text, "")
 }
 
+// eagerSpelling is a type with each lazily imported spelling as its bare name, as a module importing the name
+// writes it (the oracle's replays import the types they sample).
+func eagerSpelling(s string) string {
+	if !strings.Contains(s, `imported!"`) {
+		return s
+	}
+	return lazyImportRe.ReplaceAllStringFunc(s, func(x string) string { return x[strings.LastIndex(x, ".")+1:] })
+}
+
 // lazySignatures is CL66 (V8, module order): a throwable class's non-virtual member (static or private) whose
 // signature names a compiled class outside the throwable family is a ()-template spelling that class as
 // `imported!"module".Name`, so the throwable's module doesn't import it. Only a caller instantiating the member

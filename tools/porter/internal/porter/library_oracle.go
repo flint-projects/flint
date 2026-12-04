@@ -246,7 +246,7 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 		}
 		pt := info.params[java]
 		java++
-		dtype := substitute(p.DType, subst)
+		dtype := substitute(eagerSpelling(p.DType), subst) // CL66: the replay imports the type itself
 		switch {
 		case simple(pt):
 		case pt.Kind == body.Ref && pt.Name != body.Unknown && l.types[pt.Name] != nil && dtype != "" &&
@@ -311,7 +311,7 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 						continue
 					}
 					if pt := info.params[java]; info.names[pt.Name] != "" {
-						info.names[pt.Name] = substitute(p.DType, bound)
+						info.names[pt.Name] = substitute(eagerSpelling(p.DType), bound)
 					}
 					java++
 				}
