@@ -427,7 +427,7 @@ func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
 	for _, compiler := range []string{"dmd", "ldc2"} {
 		bin := opts.Compiler[compiler]
 		dir := filepath.Join(opts.Scratch, compiler)
-		jdkLib, handLib, err := l.oracleArchives(bin, dir, opts.Jobs)
+		jdkLib, handLib, err := l.oracleArchives(compiler, bin, dir, opts.Jobs)
 		res.Seconds["archives-"+compiler] = clock.lap()
 		verdicts[compiler] = map[string]string{}
 		if err != nil {
@@ -646,11 +646,19 @@ func (l *library) importFlags() []string {
 
 // oracleArchives builds a compiler's archive of every tree module that compiles alone, and one of the hand-written
 // modules the tree imports (compiled once with -i, the tree excluded).
-func (l *library) oracleArchives(bin, dir string, jobs int) (string, string, error) {
+func (l *library) oracleArchives(compiler, bin, dir string, jobs int) (string, string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", "", err
 	}
 	flags := append([]string{"-preview=dip1000"}, l.importFlags()...)
+	treeFlags := flags
+	if compiler == "dmd" {
+		// each tree module is compiled alone, and DMD emits a template instance only in the module it attributes the
+		// instantiation to: an instance every module reaches through another's signature (Iterable!(Object_)'s
+		// interface, through Collection!(Object_)) is then emitted by none of them, and every runner using it fails
+		// to load. -allinst emits each instance a module instantiates (LDC's objects already carry theirs).
+		treeFlags = append([]string{"-allinst"}, flags...)
+	}
 	var sources []string
 	filepath.Walk(filepath.Join(l.opts.Out, "packages"), func(path string, info os.FileInfo, err error) error {
 		if err == nil && !info.IsDir() && strings.HasSuffix(path, ".d") {
@@ -675,7 +683,7 @@ func (l *library) oracleArchives(bin, dir string, jobs int) (string, string, err
 			defer wg.Done()
 			defer func() { <-sem }()
 			o := filepath.Join(objDir, fmt.Sprintf("m%04d.o", i))
-			cmd := exec.Command(bin, append(append([]string{"-c", "-of=" + o}, flags...), sources[i])...)
+			cmd := exec.Command(bin, append(append([]string{"-c", "-of=" + o}, treeFlags...), sources[i])...)
 			cmd.Env = CompilerEnv()
 			if cmd.Run() == nil {
 				objs[i] = o
