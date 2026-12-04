@@ -28,8 +28,9 @@ import (
 
 // O4OffFacades is the hand-written generic façades as they are with O4's façade rule F1 undone: each module of
 // api/compiler/facades.json, found on the import paths, with every `name()(` of its façades' lazy members back to
-// `name(`. With --opt=O4, `flint-porter tv` puts them in the base tree, ahead of the checkout, so the emitter's
-// replayed bodies are validated with F1 off (base) and on (opt, the checkout). Compiler-ir.md 4.4.
+// `name(` (and `final` again on an interface member). With --opt=O4, `flint-porter tv` puts them in the base tree,
+// ahead of the checkout, so the emitter's replayed bodies are validated with F1 off (base) and on (opt, the
+// checkout). Compiler-ir.md 4.4.
 func O4OffFacades(importPaths []string) (TVTree, error) {
 	lazy := map[string][]string{}
 	for _, f := range tables.T().Facades.Facades {
@@ -60,14 +61,28 @@ func O4OffFacades(importPaths []string) (TVTree, error) {
 		if text == nil {
 			return nil, fmt.Errorf("facades.json: %s is on no import path", module)
 		}
-		undone := string(text)
+		lines := strings.Split(string(text), "\n")
 		for _, name := range names {
-			if !strings.Contains(undone, name+"()(") {
+			found := false
+			for i, line := range lines {
+				if !strings.Contains(line, " "+name+"()(") {
+					continue
+				}
+				found = true
+				line = strings.Replace(line, name+"()(", name+"(", 1)
+				// a function with a body in an interface must be final (a template is never virtual, so F1 dropped it)
+				body := strings.TrimLeft(line, " ")
+				if !strings.HasPrefix(body, "static ") && !strings.HasPrefix(body, "final ") &&
+					!strings.HasPrefix(body, "private ") {
+					line = line[:len(line)-len(body)] + "final " + body
+				}
+				lines[i] = line
+			}
+			if !found {
 				return nil, fmt.Errorf("facades.json: %s declares no ()-template %s", module, name)
 			}
-			undone = strings.ReplaceAll(undone, name+"()(", name+"(")
 		}
-		out[rel] = undone
+		out[rel] = strings.Join(lines, "\n")
 	}
 	return out, nil
 }
