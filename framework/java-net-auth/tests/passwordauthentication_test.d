@@ -5,6 +5,7 @@ import flint.java.net.passwordauthentication : PasswordAuthentication;
 
 @safe:
 
+// The compiled constructor takes Java's char[] as a mutable wchar[] (and copies it), so literals pass a .dup.
 // Rows from pinned Temurin 21.0.13+9 (PasswordAuthenticationOracle.java): key, tab, value. Every row is computed
 // below the same way; the null-password row differs by R26 and is checked separately.
 private static immutable string expected = import("passwordauthentication/temurin.tsv");
@@ -64,17 +65,17 @@ private string observed() pure nothrow
     row("same-array-each-call", flag(a.getPassword() is a.getPassword()));
     a.getPassword()[0] = 'X';
     row("write-through-returned-array", narrow(a.getPassword()));
-    auto b = new PasswordAuthentication("alice", "secret"w);
-    auto c = new PasswordAuthentication("alice", "secret"w);
+    auto b = new PasswordAuthentication("alice", "secret"w.dup);
+    auto c = new PasswordAuthentication("alice", "secret"w.dup);
     row("equal-data-equals", flag(b is c));
     row("self-equals", flag(b is b));
     row("empty-user", "[" ~ new PasswordAuthentication("", null).getUserName() ~ "]");
     row("empty-password-length", decimal(new PasswordAuthentication("u", []).getPassword().length));
-    auto d = new PasswordAuthentication("u", "p\U0001F600w"w);
+    auto d = new PasswordAuthentication("u", "p\U0001F600w"w.dup);
     row("utf16-units", decimal(d.getPassword().length));
     row("utf16-unit-1", hex(d.getPassword()[1]));
     const wchar[] lone = [cast(wchar) 0xD800];
-    row("lone-surrogate-kept", hex(new PasswordAuthentication("u", lone).getPassword()[0]));
+    row("lone-surrogate-kept", hex(new PasswordAuthentication("u", lone.dup).getPassword()[0]));
     return rows;
 }
 
@@ -95,7 +96,7 @@ unittest
 unittest
 {
     // Identity, as in Java, which doesn't override equals or hashCode: equal data is still two objects.
-    auto a = new PasswordAuthentication("alice", "pw"w);
-    auto b = new PasswordAuthentication("alice", "pw"w);
+    auto a = new PasswordAuthentication("alice", "pw"w.dup);
+    auto b = new PasswordAuthentication("alice", "pw"w.dup);
     assert(a !is b && a.getPassword() == b.getPassword() && a.getPassword() !is b.getPassword());
 }

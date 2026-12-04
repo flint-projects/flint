@@ -7,6 +7,6 @@ import flint.java.net.passwordauthentication : PasswordAuthentication;
 
 int main(string[] args)
 {
-    auto auth = new PasswordAuthentication(args[0], "secret"w);
+    auto auth = new PasswordAuthentication(args[0], "secret"w.dup);
     return cast(int)(auth.getUserName().length + auth.getPassword().length) & 127;
 }

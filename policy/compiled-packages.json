@@ -21,6 +21,12 @@
     "java.util.jar.JarException"
    ]
   },
+  "java-net-auth": {
+   "replaced": "the hand PasswordAuthentication of flint:java-net-auth (cutover 5, the first compiled class that is not a throwable, 2026-12-04)",
+   "types": [
+    "java.net.PasswordAuthentication"
+   ]
+  },
   "java-net-bind-exception": {
    "replaced": "the hand BindException of flint:java-net-bind-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
    "types": [
