@@ -80,7 +80,7 @@ interface Deque(T) : Queue!T
     Iterator!T descendingIterator();
 
     /// Java's `reversed`: a live view of this deque in reverse order. Reversing the view returns this deque.
-    final Deque!T reversed()()
+    Deque!T reversed()()
     {
         if (auto view = cast(ReversedDeque!T) this)
             return view.original;
