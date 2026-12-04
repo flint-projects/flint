@@ -1030,7 +1030,13 @@ def app_cache(app, root=ROOT):
     platform part is shared by every project and is not safe for two builds at once: an archive is stored through a
     fixed `<archive>.partial` name, and every store prunes each module to its 4 newest entries, so one app's build
     can delete the AOT library (one cache module for all apps) another app's build has planned to link. A copy
-    starts as warm as the shared cache; merge_app_cache gives the entries it primed back afterwards."""
+    starts as warm as the shared cache; merge_app_cache gives the entries it primed back afterwards.
+
+    The copy is pruned at once to flint's own rule, at most PLATFORM_KEPT entries per module (prune_platform). flint
+    plans a build's archives, then prunes the cache after every store; with more entries than that, the prune deletes
+    an older entry the same build has planned to link (coordinator, 2026-12-04: `cannot find .../libflint_os.a` and
+    libflint_term.a, after merges had left 7 to 10 entries per module). At most PLATFORM_KEPT entries per module at
+    the start, a build's prune only removes entries of a module it stored a new entry of, which it does not link."""
     shared = root / '.flint' / 'cache'
     private = Path(tempfile.mkdtemp(prefix=f'dod-cache-{app}-', dir=root / '.flint'))
     target = private / 'cache'
@@ -1041,13 +1047,40 @@ def app_cache(app, root=ROOT):
             shutil.copytree(shared, target, symlinks=True, ignore=shutil.ignore_patterns('*.partial', '*.tmp'))
     else:
         target.mkdir()
+    prune_platform(target)
     return target
+
+
+PLATFORM_KEPT = 4  # apps/flint/src/flint_tool/engine/platformcache.d keptPerModule
+
+
+def prune_platform(cache, kept=PLATFORM_KEPT):
+    """flint's platform-cache prune (platformcache.d `prune`): of each module's entries, the directories under
+    <cache>/platform with a module.json, keep the `kept` newest by the record's modification time."""
+    root = Path(cache) / 'platform'
+    if not root.is_dir():
+        return
+    by_module = {}
+    for entry in root.iterdir():
+        record = entry / 'module.json'
+        if entry.is_symlink() or not entry.is_dir() or not record.is_file():
+            continue
+        try:
+            name = json.loads(record.read_text())['module']
+            time = record.stat().st_mtime_ns
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        by_module.setdefault(name, []).append((time, entry.name, entry))
+    for entries in by_module.values():
+        for _, _, entry in sorted(entries, reverse=True)[kept:]:
+            shutil.rmtree(entry, ignore_errors=True)
 
 
 def merge_app_cache(private, root=ROOT):
     """Move the platform entries an app's private cache primed into the shared cache when it lacks them (a rename
-    on the same file system: a reader sees all of an entry or none), then remove the private copy. The shared cache
-    then holds what a serial run would have stored, and flint's next build prunes it."""
+    on the same file system: a reader sees all of an entry or none), then remove the private copy. Called between
+    stages, when no app builds. The caller prunes the shared cache afterwards (prune_platform), as flint does after
+    each store: unpruned, the merged entries left more per module than a build of flint's tolerates."""
     shared = root / '.flint' / 'cache' / 'platform'
     source = Path(private) / 'platform'
     try:
@@ -1225,6 +1258,9 @@ def applications(module, run, which='auto', flint=None, root=ROOT, budget=True, 
     budget_cli = budget and run([flint, 'budget', '--help'])[0] == 0
     jobs = app_jobs(len(apps)) if jobs is None else max(1, min(jobs, len(apps)))
     ports = [app_ports(index) for index in range(len(apps))]
+    # Parallel runs before 2026-12-04 merged entries back without pruning and left up to 10 per module, which
+    # breaks a serial build too: restore flint's own invariant before anything builds.
+    prune_platform(root / '.flint' / 'cache')
     outcomes = None if jobs == 1 else run_apps_parallel(apps, run, flint, root, ports, jobs)
     for index, app in enumerate(apps):
         outcome = outcomes[index] if outcomes is not None else app_checks(app, run, flint, root, ports[index])
@@ -1250,21 +1286,21 @@ def run_apps_parallel(apps, run, flint, root, ports, jobs):
     kinds = app_kinds(root)
     offsets = app_offsets(apps, len(kinds), postgres_apps(root))
     checks = [AppChecks(app, run, flint, root, ports[index]) for index, app in enumerate(apps)]
-
-    def one(index, kind):
-        cache = app_cache(apps[index], root)
-        try:
-            checks[index].check(kind, env={'FLINT_CACHE': str(cache)})
-        finally:
-            merge_app_cache(cache, root)
-
     try:
         with ThreadPoolExecutor(jobs) as pool:
             for stage in range(len(kinds)):
-                work = [pool.submit(one, index, kinds[(offsets[index] + stage) % len(kinds)])
-                        for index in range(len(apps))]
-                for future in work:
-                    future.result()
+                # Every copy is taken before any app of the stage builds, and every merge (and the shared cache's
+                # prune) waits until all of them are done: the shared cache never changes while an app copies it.
+                caches = [app_cache(app, root) for app in apps]
+                try:
+                    work = [pool.submit(checks[index].check, kinds[(offsets[index] + stage) % len(kinds)],
+                                        {'FLINT_CACHE': str(caches[index])}) for index in range(len(apps))]
+                    for future in work:
+                        future.result()
+                finally:
+                    for cache in caches:
+                        merge_app_cache(cache, root)
+                    prune_platform(root / '.flint' / 'cache')
     finally:
         for item in checks:
             item.close()
