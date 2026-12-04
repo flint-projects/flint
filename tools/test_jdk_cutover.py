@@ -141,6 +141,20 @@ class CutoverTests(unittest.TestCase):
         self.assertIn('census.json is missing', err.getvalue())
         self.assertIn('no-jtree is missing', err.getvalue())
 
+    def test_a_symlinked_corpus_reaches_the_compiler_resolved(self):
+        # The train's worktree links the shared corpus; flint-porter's WalkDir does not descend into a symlinked root.
+        real = os.path.join(self.root, 'corpus')
+        os.makedirs(real)
+        link = os.path.join(self.root, 'jtree-full')
+        os.symlink(real, link)
+        porter = os.path.join(jdk_cutover.ROOT, '.flint', 'bin', 'flint-porter')
+        done = type('Done', (), {'returncode': 0, 'stderr': ''})()
+        with patch('os.path.isfile', side_effect=lambda p: p == porter or os.path.exists(p)), \
+                patch('subprocess.run', return_value=done) as run:
+            jdk_cutover.emit(link, os.path.join(self.root, 'out'))
+        argv = run.call_args[0][0]
+        self.assertEqual(argv[argv.index('--jtree') + 1], os.path.realpath(real))
+
     def test_hand_names_from_the_prefix_map_are_compiled_modules_too(self):
         # C7: a cut-over type's module takes the hand module's name; its closure is still checked
         self.add('java.util.A', 'flint.java.util.a', imports=['flint.java.util.b'])

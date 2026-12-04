@@ -133,6 +133,10 @@ def committed(package):
 
 
 def emit(jtree, out):
+    # The train's worktree links the shared corpus (~/.flint/cache/compile-lib/jtree-full); flint-porter walks its
+    # --jtree with Go's WalkDir, which does not descend into a symlinked root and found "no .jtree.json files"
+    # (train 2026-12-04 19:53Z). Hand it the resolved directory.
+    jtree = os.path.realpath(jtree)
     if not os.path.isdir(jtree):
         raise MissingInput('the jtree corpus %s is missing (tools/porter/jtree_corpus.py writes it)' % jtree)
     porter = os.path.join(ROOT, '.flint', 'bin', 'flint-porter')
