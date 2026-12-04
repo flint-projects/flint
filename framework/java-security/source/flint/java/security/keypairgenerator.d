@@ -40,7 +40,7 @@ import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGenerator sha256:703f2ef7df403b83fd5e606f5712fdea1c09781e002a195317a8587ea46a2fd4
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyPairGenerator sha256:bd08a8499aad68d54d870c98ff72b1517749e4a55699a277f018c9adaba34e4f
 /// The `KeyPairGenerator` class is used to generate pairs of public and private keys. Key pair generators are
 /// constructed using the `getInstance` factory methods (static methods that return instances of a given class). A Key
 /// pair generator for a particular algorithm creates a public/private key pair that can be used with this algorithm. It
@@ -511,7 +511,12 @@ unittest
     storage[] = __traits(initSymbol, KeyPairGenerator)[];
     auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
     self.KeyPairGenerator.initialize(cast(AlgorithmParameterSpec) null, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(cast(AlgorithmParameterSpec) null, new SecureRandom());
+    // these cases build a real object that needs native code (oracle.json "natives"): without FlintNativeOpenssl
+    // they are skipped, as the hand tests that need it are
+    version (FlintNativeOpenssl)
+    {
+        self.KeyPairGenerator.initialize(cast(AlgorithmParameterSpec) null, new SecureRandom());
+    }
 }
 
 @("port:oracle java.security.KeyPairGenerator#initialize(int)")
@@ -577,52 +582,57 @@ unittest
     storage[] = __traits(initSymbol, KeyPairGenerator)[];
     auto self = cast(KeyPairGenerator) storage.ptr; // no constructor: the body never reads it
     self.KeyPairGenerator.initialize(0, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(0, new SecureRandom());
     self.KeyPairGenerator.initialize(1, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(1, new SecureRandom());
     self.KeyPairGenerator.initialize((-1), cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize((-1), new SecureRandom());
     self.KeyPairGenerator.initialize(2, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(2, new SecureRandom());
     self.KeyPairGenerator.initialize(3, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(3, new SecureRandom());
     self.KeyPairGenerator.initialize(7, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(7, new SecureRandom());
     self.KeyPairGenerator.initialize(10, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(10, new SecureRandom());
     self.KeyPairGenerator.initialize(31, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(31, new SecureRandom());
     self.KeyPairGenerator.initialize(32, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(32, new SecureRandom());
     self.KeyPairGenerator.initialize(63, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(63, new SecureRandom());
     self.KeyPairGenerator.initialize(64, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(64, new SecureRandom());
     self.KeyPairGenerator.initialize(100, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(100, new SecureRandom());
     self.KeyPairGenerator.initialize((-100), cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize((-100), new SecureRandom());
     self.KeyPairGenerator.initialize(255, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(255, new SecureRandom());
     self.KeyPairGenerator.initialize(256, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(256, new SecureRandom());
     self.KeyPairGenerator.initialize(1000, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(1000, new SecureRandom());
     self.KeyPairGenerator.initialize(65_535, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(65_535, new SecureRandom());
     self.KeyPairGenerator.initialize(65_536, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(65_536, new SecureRandom());
     self.KeyPairGenerator.initialize(2_147_483_647, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(2_147_483_647, new SecureRandom());
     self.KeyPairGenerator.initialize(int.min, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(int.min, new SecureRandom());
     self.KeyPairGenerator.initialize(2_147_483_646, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(2_147_483_646, new SecureRandom());
     self.KeyPairGenerator.initialize((-2_147_483_647), cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize((-2_147_483_647), new SecureRandom());
     self.KeyPairGenerator.initialize(305_419_896, cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize(305_419_896, new SecureRandom());
     self.KeyPairGenerator.initialize((-305_419_896), cast(SecureRandom) null);
-    self.KeyPairGenerator.initialize((-305_419_896), new SecureRandom());
+    // these cases build a real object that needs native code (oracle.json "natives"): without FlintNativeOpenssl
+    // they are skipped, as the hand tests that need it are
+    version (FlintNativeOpenssl)
+    {
+        self.KeyPairGenerator.initialize(0, new SecureRandom());
+        self.KeyPairGenerator.initialize(1, new SecureRandom());
+        self.KeyPairGenerator.initialize((-1), new SecureRandom());
+        self.KeyPairGenerator.initialize(2, new SecureRandom());
+        self.KeyPairGenerator.initialize(3, new SecureRandom());
+        self.KeyPairGenerator.initialize(7, new SecureRandom());
+        self.KeyPairGenerator.initialize(10, new SecureRandom());
+        self.KeyPairGenerator.initialize(31, new SecureRandom());
+        self.KeyPairGenerator.initialize(32, new SecureRandom());
+        self.KeyPairGenerator.initialize(63, new SecureRandom());
+        self.KeyPairGenerator.initialize(64, new SecureRandom());
+        self.KeyPairGenerator.initialize(100, new SecureRandom());
+        self.KeyPairGenerator.initialize((-100), new SecureRandom());
+        self.KeyPairGenerator.initialize(255, new SecureRandom());
+        self.KeyPairGenerator.initialize(256, new SecureRandom());
+        self.KeyPairGenerator.initialize(1000, new SecureRandom());
+        self.KeyPairGenerator.initialize(65_535, new SecureRandom());
+        self.KeyPairGenerator.initialize(65_536, new SecureRandom());
+        self.KeyPairGenerator.initialize(2_147_483_647, new SecureRandom());
+        self.KeyPairGenerator.initialize(int.min, new SecureRandom());
+        self.KeyPairGenerator.initialize(2_147_483_646, new SecureRandom());
+        self.KeyPairGenerator.initialize((-2_147_483_647), new SecureRandom());
+        self.KeyPairGenerator.initialize(305_419_896, new SecureRandom());
+        self.KeyPairGenerator.initialize((-305_419_896), new SecureRandom());
+    }
 }
 // port:end
