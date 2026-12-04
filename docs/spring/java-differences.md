@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,710 | 1,882 | 1,133 | 2,000 | 9,829 |
+| framework | openjdk@21.0.13 | 4,712 | 1,901 | 1,133 | 2,000 | 9,808 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3684,6 +3684,25 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.ArrayDeque#retainAll(Collection)` | `flint.java.util.arraydeque.ArrayDeque.retainAll` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.ArrayDeque#toArray()` | `flint.java.util.arraydeque.ArrayDeque.toArray` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.ArrayList#toArray()` | `flint.java.util.arraylist.ArrayList.toArray` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.Arrays#binarySearch(byte[],byte)` | `flint.java.util.arrays.Arrays.binarySearch` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): the result is -1 where Java throws NullPointerException. |
+| `java.util.Arrays#binarySearch(char[],char)` | `flint.java.util.arrays.Arrays.binarySearch` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): the result is -1 where Java throws NullPointerException. Java char is D wchar (R14). |
+| `java.util.Arrays#binarySearch(int[],int)` | `flint.java.util.arrays.Arrays.binarySearch` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): the result is -1 where Java throws NullPointerException. |
+| `java.util.Arrays#binarySearch(long[],long)` | `flint.java.util.arrays.Arrays.binarySearch` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): the result is -1 where Java throws NullPointerException. |
+| `java.util.Arrays#binarySearch(short[],short)` | `flint.java.util.arrays.Arrays.binarySearch` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): the result is -1 where Java throws NullPointerException. |
+| `java.util.Arrays#copyOf(boolean[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. |
+| `java.util.Arrays#copyOf(byte[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. |
+| `java.util.Arrays#copyOf(char[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. Java char is D wchar (R14). |
+| `java.util.Arrays#copyOf(double[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. |
+| `java.util.Arrays#copyOf(float[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. |
+| `java.util.Arrays#copyOf(int[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. |
+| `java.util.Arrays#copyOf(long[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. |
+| `java.util.Arrays#copyOf(short[],int)` | `flint.java.util.arrays.Arrays.copyOf` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26), where Java throws NullPointerException. |
+| `java.util.Arrays#equals(boolean[],boolean[])` | `flint.java.util.arrays.Arrays.equals` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): Java's equals(null, an empty array) is false, here true. |
+| `java.util.Arrays#equals(byte[],byte[])` | `flint.java.util.arrays.Arrays.equals` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): Java's equals(null, an empty array) is false, here true. |
+| `java.util.Arrays#equals(char[],char[])` | `flint.java.util.arrays.Arrays.equals` | [R14](api-mapping.md#r14-strings-and-text), [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): Java's equals(null, an empty array) is false, here true. Java char is D wchar (R14). |
+| `java.util.Arrays#equals(int[],int[])` | `flint.java.util.arrays.Arrays.equals` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): Java's equals(null, an empty array) is false, here true. |
+| `java.util.Arrays#equals(long[],long[])` | `flint.java.util.arrays.Arrays.equals` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): Java's equals(null, an empty array) is false, here true. |
+| `java.util.Arrays#equals(short[],short[])` | `flint.java.util.arrays.Arrays.equals` | [R26](api-mapping.md#r26-null-arrays) | A null array counts as empty (R26): Java's equals(null, an empty array) is false, here true. |
 | `java.util.Arrays#toString(Object[])` | `flint.java.util.arrays.Arrays.toString` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Base64` | `flint.java.util.base64.Base64` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | Import from flint.java.util.base64; flint.java.util does not re-export it until the JDK aggregate exists. Under R26, null byte-array and string slices behave as empty inputs. Java throws NullPointerException. |
 | `java.util.Base64#getMimeEncoder(int,byte[])` | `flint.java.util.base64.Base64.getMimeEncoder` | [R26](api-mapping.md#r26-null-arrays) | The encoder keeps its own copy of the separator; Java keeps the caller's array. |
@@ -12666,7 +12685,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 305 | 0 |
-| java.lang | 1,357 | 0 |
+| java.lang | 1,356 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 2 | 0 |
 | java.math | 91 | 0 |
@@ -12691,7 +12710,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.time.format | 58 | 0 |
 | java.time.temporal | 113 | 0 |
 | java.time.zone | 14 | 0 |
-| java.util | 1,565 | 0 |
+| java.util | 1,545 | 0 |
 | java.util.concurrent | 757 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
 | java.util.concurrent.locks | 169 | 0 |

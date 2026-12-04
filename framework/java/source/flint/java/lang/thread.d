@@ -355,6 +355,12 @@ class Thread
         joinNanos(addNanos(millisToNanos(millis), nanos));
     }
 
+    /// Java's `Thread.onSpinWait`: a hint that the caller is busy-waiting. Java's own body is empty (HotSpot may
+    /// emit a pause instruction for it); this port does nothing either.
+    static void onSpinWait()() pure nothrow @nogc
+    {
+    }
+
     /// Sleep the calling logical thread. Java's `sleep`: a negative duration is an `IllegalArgumentException`,
     /// and an interrupt throws `InterruptedException` after clearing the flag.
     static void sleep()(long millis)

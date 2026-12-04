@@ -41,6 +41,13 @@ class Error_ : Exception
         cause_ = cause;
     }
 
+    /// `message` and an explicit `null` cause: Java's `Error(message, null)`, which overload resolution would
+    /// otherwise find ambiguous with the `file` parameter (R8).
+    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(message, cast(Throwable) null, file, line);
+    }
+
     /// Java's `Error(Throwable cause)`: the message is `cause.toString()`, or null.
     this(Throwable cause, string file = __FILE__, size_t line = __LINE__)
     {

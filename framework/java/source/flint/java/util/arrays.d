@@ -53,6 +53,58 @@ struct Arrays
             return "null";
         return new ImmutableList!T(a).toString();
     }
+
+    /// Java's `Arrays.copyOf` for an array of primitives: the first `newLength` elements of `original`, padded with
+    /// Java's zero (`0`, `false`, `'\u0000'`), never D's `.init` (NaN for floating types). A negative `newLength`
+    /// throws `NegativeArraySizeException`; a null `original` is empty (R26), where Java throws
+    /// `NullPointerException`.
+    static T[] copyOf(T)(scope const(T)[] original, int newLength)
+            if (__traits(isArithmetic, T) || is(T == bool))
+    {
+        if (newLength < 0)
+            throwNegativeArraySize(newLength);
+        auto copy = new T[newLength];
+        const kept = original.length < copy.length ? original.length : copy.length;
+        copy[0 .. kept] = original[0 .. kept];
+        copy[kept .. $] = cast(T) 0;
+        return copy;
+    }
+
+    /// Java's `Arrays.equals` for two arrays of an integral type, `char` or `boolean`: the same length and equal
+    /// elements. A null array is empty (R26): Java's `equals(null, new int[0])` is false, here true.
+    static bool equals(T)(scope const(T)[] a, scope const(T)[] a2) pure nothrow @nogc
+            if (__traits(isIntegral, T) || is(T == bool))
+    {
+        return a == a2;
+    }
+
+    /// Java's `Arrays.binarySearch` over a sorted array of an integral type or `char`: the index of `key`, else
+    /// `-(insertion point) - 1`. A null array is empty (R26): Java throws `NullPointerException`, here `-1`.
+    static int binarySearch(T)(scope const(T)[] a, T key) pure nothrow @nogc if (__traits(isIntegral, T))
+    {
+        int low = 0;
+        int high = cast(int) a.length - 1;
+        while (low <= high)
+        {
+            const mid = cast(int)((cast(uint) low + cast(uint) high) >> 1);
+            if (a[mid] < key)
+                low = mid + 1;
+            else if (a[mid] > key)
+                high = mid - 1;
+            else
+                return mid;
+        }
+        return -(low + 1);
+    }
+}
+
+// The cold half of `Arrays.copyOf`: HotSpot's detail is the requested length.
+private void throwNegativeArraySize()(int length)
+{
+    import flint.engine.aot.text : decimal;
+    import flint.java.lang.negativearraysizeexception : NegativeArraySizeException;
+
+    throw new NegativeArraySizeException(decimal(length));
 }
 
 private final class FixedList(T) : AbstractList!T

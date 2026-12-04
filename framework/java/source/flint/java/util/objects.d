@@ -101,4 +101,25 @@ struct Objects
     {
         return isNull(o) ? nullDefault : valueOf(o);
     }
+
+    /// Java's `Objects.checkFromIndexSize`: `fromIndex` when the sub-range `[fromIndex, fromIndex + size)` lies
+    /// within `[0, length)`, else an `IndexOutOfBoundsException` with Java's detail. A template, so a program that
+    /// never calls it links neither the check nor the exception.
+    static int checkFromIndexSize()(int fromIndex, int size, int length)
+    {
+        if ((length | fromIndex | size) < 0 || size > length - fromIndex)
+            throwOutOfBoundsFromIndexSize(fromIndex, size, length);
+        return fromIndex;
+    }
+}
+
+// The cold half of `checkFromIndexSize`: jdk.internal.util.Preconditions' message.
+private void throwOutOfBoundsFromIndexSize()(int fromIndex, int size, int length)
+{
+    import flint.engine.aot.text : decimal;
+    import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
+
+    const from = decimal(fromIndex);
+    const range = "Range [" ~ from ~ ", " ~ from ~ " + " ~ decimal(size) ~ ")";
+    throw new IndexOutOfBoundsException(range ~ " out of bounds for length " ~ decimal(length));
 }

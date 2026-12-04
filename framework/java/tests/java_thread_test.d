@@ -118,3 +118,16 @@ private string decimal(long value) pure nothrow
     }
     return (negative ? "-" : "") ~ buffer[position .. $].idup;
 }
+
+@("Thread.onSpinWait is a hint with no effect, callable where a spin loop needs pure nothrow @nogc code")
+unittest
+{
+    static int spin(int n) pure nothrow @nogc
+    {
+        foreach (i; 0 .. n)
+            Thread.onSpinWait();
+        return n;
+    }
+
+    assert(spin(3) == 3);
+}
