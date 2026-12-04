@@ -32,10 +32,11 @@ module flint.java.sql.timestamp;
 import flint.java.util.date : Date;
 import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.internal.nullcheck : throwNullPointerException;
+import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.sql.Timestamp sha256:d541fb1f2464f486cd65fd8541170456a70923293087a0644728eb686bf5da29
+// port:generated port-skeleton/1 openjdk@21.0.13 java.sql.Timestamp sha256:8d421347ce3b950560d30b090c5e5b10f46efd97288fbd47d421120d662973a0
 /// <P>A thin wrapper around `java.util.Date` that allows the JDBC API to identify this as an SQL `TIMESTAMP` value. It
 /// adds the ability to hold the SQL `TIMESTAMP` fractional seconds value, by allowing the specification of fractional
 /// seconds to a precision of nanoseconds. A Timestamp also provides formatting and parsing operations to support the
@@ -56,6 +57,9 @@ class Timestamp : Date
     private int nanos;
     private enum int MILLIS_PER_SECOND = 1000;
 
+    alias after = Date.after;
+    alias before = Date.before;
+    alias compareTo = Date.compareTo;
     alias equals = Date.equals;
 
     /// Constructs a `Timestamp` object using a milliseconds time value. The integral seconds are stored in the
@@ -126,13 +130,51 @@ class Timestamp : Date
         }
     }
 
+    /// Indicates whether this `Timestamp` object is earlier than the given `Timestamp` object.
+    bool before(Timestamp ts)
+    {
+        // port:translated java.sql.Timestamp#before(Timestamp): B1 B2 B3 B5 B12
+        return compareTo(ts) < 0;
+    }
+
+    /// Indicates whether this `Timestamp` object is later than the given `Timestamp` object.
+    bool after(Timestamp ts)
+    {
+        // port:translated java.sql.Timestamp#after(Timestamp): B1 B2 B3 B5 B12
+        return compareTo(ts) > 0;
+    }
+
+    /// Compares this `Timestamp` object to the given `Timestamp` object.
+    int compareTo(Timestamp ts)
+    {
+        // port:translated java.sql.Timestamp#compareTo(Timestamp): B1 B2 B3 B4 B5 B6 B7 B8 B12 B22 B26
+        long thisTime = getTime();
+        if (ts is null)
+            throwNullPointerException();
+        long anotherTime = ts.getTime();
+        int i = ((thisTime < anotherTime) ? (-1) : ((thisTime == anotherTime) ? 0 : 1));
+        if (i == 0)
+        {
+            if (ts is null)
+                throwNullPointerException();
+            if (nanos > ts.nanos)
+            {
+                return 1;
+            }
+            else
+            {
+                if (ts is null)
+                    throwNullPointerException();
+                if (nanos < ts.nanos)
+                {
+                    return -1;
+                }
+            }
+        }
+        return i;
+    }
+
     // port:pending java.sql.Timestamp#<init>(int,int,int,int,int,int,int): the body is not written yet (--strip-pending)
-
-    // port:pending java.sql.Timestamp#after(Timestamp): the body is not written yet (--strip-pending)
-
-    // port:pending java.sql.Timestamp#before(Timestamp): the body is not written yet (--strip-pending)
-
-    // port:pending java.sql.Timestamp#compareTo(Timestamp): the body is not written yet (--strip-pending)
 
     // port:pending java.sql.Timestamp#compareTo(java.util.Date): the body is not written yet (--strip-pending)
 
@@ -254,6 +296,57 @@ unittest
         auto made = new Timestamp(1_000_000_001L);
         assert(made.getNanos() == 1_000_000);
     }
+}
+
+@("port:oracle java.sql.Timestamp#after(Timestamp)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, Timestamp)];
+    storage[] = __traits(initSymbol, Timestamp)[];
+    auto self = cast(Timestamp) storage.ptr; // no constructor: the body never reads it
+    assert(threw!NullPointerException(collectException(self.Timestamp.after(cast(Timestamp) null))));
+    assert(!self.Timestamp.after(new Timestamp(1L)));
+}
+
+@("port:oracle java.sql.Timestamp#before(Timestamp)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, Timestamp)];
+    storage[] = __traits(initSymbol, Timestamp)[];
+    auto self = cast(Timestamp) storage.ptr; // no constructor: the body never reads it
+    assert(threw!NullPointerException(collectException(self.Timestamp.before(cast(Timestamp) null))));
+    assert(self.Timestamp.before(new Timestamp(1L)));
+}
+
+@("port:oracle java.sql.Timestamp#compareTo(Timestamp)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, Timestamp)];
+    storage[] = __traits(initSymbol, Timestamp)[];
+    auto self = cast(Timestamp) storage.ptr; // no constructor: the body never reads it
+    assert(threw!NullPointerException(collectException(self.Timestamp.compareTo(cast(Timestamp) null))));
+    assert(self.Timestamp.compareTo(new Timestamp(1L)) == (-1));
 }
 
 @("port:oracle java.sql.Timestamp#equals(Timestamp)")

@@ -52852,5 +52852,8 @@
 "java.sql.Timestamp#equals(Timestamp)":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.equals","generated":"port-skeleton/1"},
 "java.sql.Timestamp#getNanos()":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.getNanos","generated":"port-skeleton/1"},
 "java.sql.Timestamp#setNanos(int)":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.setNanos","generated":"port-skeleton/1"},
-"java.sql.Timestamp#setTime(long)":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.setTime","generated":"port-skeleton/1"}
+"java.sql.Timestamp#setTime(long)":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.setTime","generated":"port-skeleton/1"},
+"java.sql.Timestamp#after(Timestamp)":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.after","generated":"port-skeleton/1"},
+"java.sql.Timestamp#before(Timestamp)":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.before","generated":"port-skeleton/1"},
+"java.sql.Timestamp#compareTo(Timestamp)":{"status":"ported","d":"flint.java.sql.timestamp.Timestamp.compareTo","generated":"port-skeleton/1"}
 }}
