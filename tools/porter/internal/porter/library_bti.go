@@ -121,7 +121,7 @@ func (l *library) pendingNames(n *buildinit.NamesFile) {
 			if r != nil {
 				continue
 			}
-			n.Fields[m.Sym] = [2]string{body.DName(f.Name), dtype}
+			n.Fields[m.Sym] = [2]string{staticDName(decl, f.Name), dtype}
 		}
 		// a field the tree doesn't declare has no spelling: never Java's (a snapshot of it is refused, not leaked);
 		// nor an enum constant, a B45 getter CTFE can't read (a snapshot naming one is refused)
@@ -147,6 +147,19 @@ func javaField(t *ir.Node, sym string) *ir.Node {
 		}
 	}
 	return nil
+}
+
+// staticDName is a static field's D name as the declaration pass gives it: its Java name, with `_` when the type
+// declares a function of that name (D has one namespace for a class's fields and functions).
+func staticDName(decl *ir.Node, name string) string {
+	d := body.DName(name)
+	for _, m := range decl.Members {
+		if (m.K == "Method" && m.Role == "method" || m.K == "Refused" && strings.HasPrefix(m.Sym, "M:")) &&
+			(dNameOf(m) == d || m.Name == name) {
+			return d + "_"
+		}
+	}
+	return d
 }
 
 // declareSnapshot declares one S1/S2 static in its type's stage-L declarations: a static final the readers' facts
@@ -178,7 +191,13 @@ func (l *library) declareSnapshot(class, field string) bool {
 				return false
 			}
 		}
-		decl.Members[i] = &ir.Node{K: "Field", Sym: field, Name: f.Name, DName: body.DName(f.Name), DType: dtype,
+		dname := m.DName
+		if dname == "" || m.K == "Refused" {
+			dname = staticDName(decl, f.Name)
+		}
+		// the declared D name, a clash's `_` included (Pattern.accept beside Pattern#accept(int, String)): the
+		// readers spell it, and the snapshot getter is printed under it
+		decl.Members[i] = &ir.Node{K: "Field", Sym: field, Name: f.Name, DName: dname, DType: dtype,
 			Type: f.Type, Mods: f.Mods, Storage: "snapshot", Element: m.Element, By: "compile-library",
 			Implicit: true}
 		s.fields[field] = true

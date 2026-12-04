@@ -215,6 +215,7 @@ func (l *library) analyzeDecls() {
 	l.checkOverrides()
 	l.checkForwarders()
 	l.overloadAliases()
+	l.interfaceOverloadAliases()
 	l.checkInstanceCollisions()
 }
 
@@ -1222,6 +1223,92 @@ func (l *library) overloadAliases() {
 			}
 		}
 	})
+}
+
+// interfaceOverloadAliases is CL20 for an interface: one that declares a function name a base interface also
+// declares with other parameters gets `alias name = Base.name;` for that base, since D's lookup stops at the
+// interface declaring the name (BlockingQueue's poll(long, TimeUnit) hid Queue's poll()).
+func (l *library) interfaceOverloadAliases() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		if t.DKind != "interface" || len(t.Bases) == 0 {
+			return
+		}
+		own := map[string][][]string{}
+		aliased := map[string]bool{}
+		for _, m := range t.Members {
+			switch {
+			case m.K == "Method" && m.Role == "method" && !hasWord(m.Mods, "static"):
+				own[dNameOf(m)] = append(own[dNameOf(m)], paramTypes(m))
+			case m.K == "Alias":
+				aliased[m.Name] = true
+			}
+		}
+		for _, b := range t.Bases {
+			lt := l.libTypeOfBase(t, b)
+			if lt == nil || l.calls.nodes[lt.id] == nil {
+				continue
+			}
+			inherited := l.inheritedOverloads(l.calls.nodes[lt.id], substFor(l.calls.nodes[lt.id], b, nil),
+				map[string]bool{})
+			names := make([]string, 0, len(inherited))
+			for name := range inherited {
+				names = append(names, name)
+			}
+			sort.Strings(names)
+			for _, name := range names {
+				if own[name] == nil || aliased[name+"="+b] {
+					continue
+				}
+				hidden := false
+				for _, ps := range inherited[name] {
+					match := false
+					for _, mine := range own[name] {
+						if sameParams(mine, ps) {
+							match = true
+						}
+					}
+					hidden = hidden || !match
+				}
+				if hidden {
+					t.Members = append(t.Members, &ir.Node{K: "Alias", Name: name, Target: b + "." + name,
+						By: "compile-library", Implicit: true})
+					aliased[name+"="+b] = true
+					l.analysis.note("CL20", t.Element+"."+name)
+				}
+			}
+		}
+	})
+}
+
+// inheritedOverloads are an interface's non-static functions' parameter lists by D name, its base interfaces'
+// included, under the substitution of its type parameters.
+func (l *library) inheritedOverloads(t *ir.Node, sub map[string]string, seen map[string]bool) map[string][][]string {
+	out := map[string][][]string{}
+	if t == nil || seen[t.Sym] || t.DKind != "interface" {
+		return out
+	}
+	seen[t.Sym] = true
+	for _, m := range t.Members {
+		if m.K != "Method" || m.Role != "method" || hasWord(m.Mods, "static") {
+			continue
+		}
+		var ps []string
+		for _, p := range paramTypes(m) {
+			ps = append(ps, substitute(p, sub))
+		}
+		out[dNameOf(m)] = append(out[dNameOf(m)], ps)
+	}
+	for _, b := range t.Bases {
+		lt := l.libTypeOfBase(t, b)
+		if lt == nil {
+			continue
+		}
+		n := l.calls.nodes[lt.id]
+		for name, pss := range l.inheritedOverloads(n, substFor(n, b, sub), seen) {
+			out[name] = append(out[name], pss...)
+		}
+	}
+	return out
 }
 
 // ownFunctions are the functions a class declares itself or mixes in itself (D's re-implemented interface rule), by

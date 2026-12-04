@@ -135,3 +135,41 @@ func TestRootClassMethodsAreMembersNotBindings(t *testing.T) {
 		t.Fatalf("monitorenter's binding is still consulted: %+v", r)
 	}
 }
+
+func TestInterfaceOverloadAliases(t *testing.T) {
+	// CL20 for interfaces: BlockingQueue's poll(long, TimeUnit) hides Queue's poll() in D, so the interface aliases
+	// Queue's overloads in; offer(E), redeclared with Queue's parameters, needs none
+	poll := g9Method("Q", "poll", "E")
+	offer := g9Method("Q", "offer", "bool", "E")
+	q := g9Type("Q", "interface", []string{"E"}, nil, poll, offer)
+	timed := g9Method("BQ", "poll", "E", "long", "TimeUnit")
+	offer2 := g9Method("BQ", "offer", "bool", "E")
+	bq := g9Type("BQ", "interface", []string{"E"}, []string{"Q!E"}, timed, offer2)
+	bq.Interfaces = []string{"La/Q;"}
+	l := g9Library(q, bq)
+	l.interfaceOverloadAliases()
+	var aliases []string
+	for _, m := range bq.Members {
+		if m.K == "Alias" {
+			aliases = append(aliases, m.Name+"="+m.Target)
+		}
+	}
+	if len(aliases) != 1 || aliases[0] != "poll=Q!E.poll" {
+		t.Fatalf("aliases: %v", aliases)
+	}
+	if g9Noted(l, "CL20") != 1 {
+		t.Fatal("CL20 finding")
+	}
+}
+
+func TestStaticDNameAvoidsAFunctionOfTheName(t *testing.T) {
+	// Pattern's static final Node accept beside its accept(int, String): the snapshot getter and its readers
+	// spell accept_
+	decl := &ir.Node{K: "Type", Members: []*ir.Node{{K: "Method", Role: "method", Name: "accept", DName: "accept"}}}
+	if d := staticDName(decl, "accept"); d != "accept_" {
+		t.Fatalf("accept: %q", d)
+	}
+	if d := staticDName(decl, "lastAccept"); d != "lastAccept" {
+		t.Fatalf("lastAccept: %q", d)
+	}
+}
