@@ -45,7 +45,7 @@ import flint.java.security.privatekey : PrivateKey;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:e8901b8a921ee87673d86476a33396ef724e403512b0b4711ee05d92b8fd1a59
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.KeyStore sha256:a88434161c367f6f4562efc765184a3bbcb0729080ff010457b7388676e1c57b
 /// This class represents a storage facility for cryptographic keys and certificates. A `KeyStore` manages different
 /// types of entries. Each type of entry implements the `KeyStore.Entry` interface. Three basic `KeyStore.Entry`
 /// implementations are provided: KeyStore.PrivateKeyEntry This type of entry holds a cryptographic `PrivateKey`, which
@@ -100,6 +100,13 @@ class KeyStore
     private bool initialized;
 
     @disable this();
+
+    private string getProviderName()
+    {
+        // port:translated java.security.KeyStore#getProviderName(): B1 B2 B3 B5 B6 B12 B22 B36
+        return (provider is null) ? "(no provider)" : ((provider is null)
+                ? throwNullPointerException() : provider).getName();
+    }
 
     /// Returns the provider of this keystore.
     final Provider getProvider() pure nothrow @nogc
@@ -237,6 +244,19 @@ class KeyStore
         keyStoreSpi.engineDeleteEntry(alias_);
     }
 
+    /// Lists all the alias names of this keystore.
+    final Enumeration!string aliases()
+    {
+        // port:translated java.security.KeyStore#aliases(): B1 B2 B3 B5 B7 B11 B12 B22
+        if (!initialized)
+        {
+            throw new KeyStoreException("Uninitialized keystore");
+        }
+        if (keyStoreSpi is null)
+            throwNullPointerException();
+        return keyStoreSpi.engineAliases();
+    }
+
     /// Checks if the given alias exists in this keystore.
     final bool containsAlias(string alias_)
     {
@@ -338,8 +358,6 @@ class KeyStore
 
     // port:pending java.security.KeyStore#<init>(KeyStoreSpi,Provider,String): the body is not written yet (--strip-pending)
 
-    // port:pending java.security.KeyStore#aliases(): the body is not written yet (--strip-pending)
-
     // port:pending java.security.KeyStore#entryInstanceOf(String,Class): Class<?> needs a plan choice (R4: ClassRef or RuntimeClassRef)
 
     // port:pending java.security.KeyStore#getAttributes(String): type java.security.KeyStore.Entry.Attribute is not mapped to a D symbol
@@ -359,8 +377,6 @@ class KeyStore
     // port:pending java.security.KeyStore#getInstance(String,Provider): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#getInstance(String,String): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.KeyStore#getProviderName(): the body is not written yet (--strip-pending)
 
     // port:pending java.security.KeyStore#kdebug: a constant whose initializer is not a literal
 
@@ -393,5 +409,30 @@ class KeyStore
     // port:pending java.security.KeyStore.SimpleLoadStoreParameter: a nested class (R13)
 
     // port:pending java.security.KeyStore.TrustedCertificateEntry: a nested class (R13)
+}
+
+@("port:oracle java.security.KeyStore#aliases()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, KeyStore)];
+    storage[] = __traits(initSymbol, KeyStore)[];
+    auto self = cast(KeyStore) storage.ptr; // no constructor: the body never reads it
+    assert(threw!KeyStoreException(collectException(self.KeyStore.aliases())));
+}
+
+@("port:oracle java.security.KeyStore#getProviderName()")
+@system unittest
+{
+    auto storage = new void[__traits(classInstanceSize, KeyStore)];
+    storage[] = __traits(initSymbol, KeyStore)[];
+    auto self = cast(KeyStore) storage.ptr; // no constructor: the body never reads it
+    assert(self.KeyStore.getProviderName() == "(no provider)");
 }
 // port:end
