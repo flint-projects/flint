@@ -1,0 +1,7 @@
+{"dModule":"flint.o4","decls":[
+{"by":"members","dKind":"class","dName":"Fixed","element":"o4.Fixed","facts":{"O4":"off"},"javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"k":"Block","p":[131,138],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[131,-1],"sym":"M:java.lang.Object.<init>()V"}]},"by":"members","element":"o4.Fixed#<init>()","k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"implicit","p":[116,138],"role":"ctor","sym":"M:o4.Fixed.<init>()V"},
+{"body":{"k":"Block","p":[169,194],"stmts":[{"k":"Return","p":[179,188],"x":{"c":"3","k":"Lit","p":[186,187],"rules":["B2"],"t":"I"}}]},"by":"members","dMods":["static"],"dName":"three","dType":"int","element":"o4.Fixed#three()","k":"Method","line":8,"mods":["public","static"],"name":"three","p":[143,194],"returns":"I","role":"method","sym":"M:o4.Fixed.three()I"},
+{"body":{"k":"Block","p":[217,242],"stmts":[{"k":"Return","p":[227,236],"x":{"c":"0","k":"Lit","p":[234,235],"rules":["B2"],"t":"I"}}]},"by":"members","dName":"size","dType":"int","element":"o4.Fixed#size()","k":"Method","line":11,"mods":["public"],"name":"size","p":[199,242],"returns":"I","role":"method","sym":"M:o4.Fixed.size()I"}
+],"mods":["public"],"name":"o4.Fixed","nesting":"top","p":[88,244],"super":"Ljava/lang/Object;","sym":"T:o4.Fixed","typeParams":[{"bounds":["Ljava/lang/Object;"],"dName":"T","k":"TypeParam","name":"T","p":[88,244],"sym":"V:T:o4.Fixed/0"}]}
+],"package":"o4","schema":"flint.fir/1","source":"o4-1/o4/Fixed.java","unit":"o4.Fixed"}

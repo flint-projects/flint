@@ -1,0 +1,9 @@
+{
+ "upstreams": [
+  {
+   "project": "o4",
+   "version": "1",
+   "repo": "o4repo"
+  }
+ ]
+}

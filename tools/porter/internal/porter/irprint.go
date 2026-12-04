@@ -152,6 +152,10 @@ func (p *Printer) TypeText(u *ir.Unit) (text string, err error) {
 			text += v
 			continue
 		}
+		if d.K == "Type" { // O4's engine, beside its façade
+			text += "\n\n" + LayOut(p.Root, p.typeDecl(d, 0, nil))
+			continue
+		}
 		member, _ := p.member(d, nil, 0)
 		text += "\n\n" + member
 	}
@@ -201,6 +205,9 @@ func dNameOf(n *ir.Node) string {
 
 func typeParamList(n *ir.Node) string {
 	if len(n.TypeParams) == 0 {
+		if ir.IsLazy(n) {
+			return "()" // O4's façade rule F1: a ()-template, analysed only where called
+		}
 		return ""
 	}
 	names := make([]string, len(n.TypeParams))
@@ -380,6 +387,9 @@ func (p *Printer) member(m *ir.Node, owner *ir.Node, indent int, scopes ...*loca
 	}
 	switch m.K {
 	case "Method":
+		if vars := ir.LazyUnlessScalar(m); len(vars) > 0 {
+			return p.lazyUnlessScalar(m, owner, scope, vars), ""
+		}
 		return p.method(m, owner, scope)
 	case "Field":
 		return strings.Join(p.field(m, scope), "\n"), ""
@@ -408,6 +418,27 @@ func (p *Printer) member(m *ir.Node, owner *ir.Node, indent int, scopes ...*loca
 	}
 	printFail(m, "no D form for a %s member", m.K)
 	return "", ""
+}
+
+// lazyUnlessScalar is a member O4's F1 made a ()-template for non-scalar instances only: a function under
+// `static if (__traits(isScalar, V))`, the template otherwise, each with the member's documentation.
+func (p *Printer) lazyUnlessScalar(m, owner *ir.Node, scope *locals, vars []string) string {
+	eager, lazy := *m, *m
+	eager.Facts, lazy.Facts = map[string]string{}, map[string]string{ir.O4Name: ir.O4Lazy}
+	for k, v := range m.Facts {
+		if k != ir.O4Name {
+			eager.Facts[k], lazy.Facts[k] = v, v
+		}
+	}
+	function, _ := p.method(&eager, owner, scope)
+	template, _ := p.method(&lazy, owner, scope)
+	tests := make([]string, len(vars))
+	for i, v := range vars {
+		tests[i] = "__traits(isScalar, " + v + ")"
+	}
+	return "// O4 (F1): IFTI applies no literal narrowing, so a scalar instance keeps a function.\nstatic if (" +
+		strings.Join(tests, " || ") + ")\n{\n" + Indented("    "+function, "    ") + "\n}\nelse\n{\n" +
+		Indented("    "+template, "    ") + "\n}"
 }
 
 func (p *Printer) params(m *ir.Node) string {

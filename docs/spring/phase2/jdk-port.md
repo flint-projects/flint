@@ -73,7 +73,12 @@ Every JDK module must satisfy all eight rules.
 3. **Erased engine, thin typed facade** [B-1]:
    - generic collections are one non-template engine per shape, driven by a small descriptor (size, hash, equals, copy);
    - `HashMap!(K, V)` is a facade of a few lines;
-   - a new element type must add almost no code.
+   - a new element type must add almost no code;
+   - **naming a façade analyses no bodies**: its non-virtual members with bodies are `()`-templates, except where an
+     argument may need a literal conversion IFTI doesn't make (a scalar instance keeps a function). The compiler's
+     pass O4 applies this to every generic type it compiles and splits a class's type-free members into an
+     `Erased<Name>` engine by plan (`"optimize": {"O4": true}`); `api/compiler/facades.json` records the hand-written
+     façades' choices (compiler-ir.md 4.4).
 4. **Big data is reached only from the functions that need it.** Unicode, tz, locale and case tables live in their own data leaves.
    - Common functions take an ASCII or fast path that never references the tables. `equalsIgnoreCase` on ASCII must not link the case tables.
    - Tables are immutable `static immutable` data in `.rodata`, compact (packed runs, not 16-byte entries), built by a checked-in generator.

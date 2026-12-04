@@ -227,3 +227,43 @@ func TestParseOpt(t *testing.T) {
 		t.Error("an unknown pass is refused")
 	}
 }
+
+// O4 under translation validation (compiler-ir.md 4.4): three OpenJDK static bodies
+// (Integer.rotateLeft, Integer.lowestOneBit, Math.abs) in a generic fixture type that opts
+// in to the engine split. With --opt=O4 they move to the engine ErasedO4Erase, with the T-free field, and the
+// replays and records, called through O4Erase!(Object), agree with the base tree on DMD and LDC.
+func TestTVO4EngineSplitKeepsTheOracleResults(t *testing.T) {
+	tvCompilers(t)
+	c, goldens := tvCase(t, "o4-erase")
+	root, _ := filepath.Abs("../../../..")
+	passes, err := ir.NewRegistry(OptimizerPasses...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := &FIRTV{Corpus: c, Passes: passes, Printer: &Printer{Root: root}, Goldens: goldens}
+	bodies, err := f.Prepare()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(bodies) != 3 || len(f.Excluded) > 0 || len(goldens) != 3 {
+		t.Fatalf("%d bodies, %d goldens, excluded %v", len(bodies), len(goldens), f.Excluded)
+	}
+	opt, err := f.Build([]string{ir.O4Name})
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := opt["flint_tv/o4erase.d"]
+	if !strings.Contains(text, "class O4Erase(E) : ErasedO4Erase") ||
+		!strings.Contains(text, "abstract class ErasedO4Erase") {
+		t.Fatalf("the opt tree has no engine split:\n%s", text)
+	}
+	r, err := RunTV(bodies, f.Build, TVOptions{Passes: []string{ir.O4Name}, Scratch: t.TempDir(),
+		Log: func(m string) { t.Log(m) }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log(r.String())
+	if !r.Green() || r.Replays != 3 || r.Records == 0 {
+		t.Fatalf("--opt=O4: %s", r)
+	}
+}

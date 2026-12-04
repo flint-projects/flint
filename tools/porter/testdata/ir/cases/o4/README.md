@@ -1,0 +1,3 @@
+# o4
+
+O4 (erased engines under thin template façades). Box<E> opts in ({"O4": true}): its members free of E (the int fields, size, isFull, clear, the static nextIndex) move to the engine ErasedBox, which Box extends; offer, pick, choose and either stay in the façade; the private choose and the final either become ()-templates (F1), the virtual pick stays a function. Pair<A> has no plan choice: F1 only (its static twice and final self become ()-templates; its virtual get stays). Fixed<T> opts out ({"O4": false}): nothing changes. The refusals (a generic superclass, a constructor passing arguments to the superclass, a port:hand block, an overload set with a virtual member, a delegate parameter, a taken address) are the unit tests of o4_test.go.
