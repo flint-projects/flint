@@ -6,10 +6,12 @@ package porter
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strings"
 
@@ -36,6 +38,15 @@ type LibraryOptions struct {
 	Census  string // the census JSON path ("" : <Out>/census.json)
 	Rounds  int    // the most declaration rounds (base facts and refusals settle across rounds)
 	Log     func(string)
+	// Oracle, when set, is a census whose build section names the modules that type-check: every compiled body of
+	// those is replayed against Temurin on DMD and LDC (library_oracle.go), and the census keeps that build section.
+	Oracle        string
+	OracleScratch string
+	// Quarantine, when set, is a census whose build section names the modules the D compilers reject (the
+	// analysis's surprises, G9's): their types are refused from the first round, so the rest of the tree builds and
+	// the oracle can link it. The census then says so; the surprise count stays the unquarantined run's.
+	Quarantine string
+	Jobs       int
 }
 
 // languageTypes are the Java types the type map spells itself, so the compiler never declares them: they are D's own
@@ -50,8 +61,10 @@ func languageType(id string) string {
 		return "druntime's " + row.Druntime + " (R8)"
 	case row.Refuse != "":
 		return row.Refuse
-	case row.Arity > 0:
-		return "" // List, Set, Collection, Map, Optional: library types the compiler declares
+	case row.Arity > 0, id == "java.lang.Object", boxedClass[id]:
+		// List, Set, Collection, Map, Optional: library types the compiler declares; Object and the boxes are
+		// compiled classes too (ADR-038 decision 2, R5 and R23 for compiled code)
+		return ""
 	case row.D != "":
 		return "the rulebook's " + row.D + " (" + strings.Join(row.Rules, ",") + ")"
 	}
@@ -134,12 +147,21 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 	if opts.Census == "" {
 		opts.Census = filepath.Join(opts.Out, "census.json")
 	}
+	debug.SetGCPercent(50) // the rounds copy the corpus: keep the peak near the live set
 	l := &library{root: root, u: NewUniverse(root, cache), opts: opts, types: map[string]*libType{},
 		facts: map[string]*ir.BaseFacts{}, stubs: map[*ir.Node]string{}}
 	if err := l.load(); err != nil {
 		return nil, err
 	}
 	l.index()
+	for _, q := range strings.Split(opts.Quarantine, ",") {
+		if q == "" {
+			continue
+		}
+		if err := l.quarantine(q); err != nil {
+			return nil, err
+		}
+	}
 	if err := l.declare(); err != nil {
 		return nil, err
 	}
@@ -151,8 +173,34 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 	l.ctorDelegation()
 	l.dropMandated()
 	l.hoist()
+	var previous map[string]json.RawMessage
+	if opts.Oracle != "" {
+		data, err := os.ReadFile(opts.Oracle)
+		if err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(data, &previous); err != nil {
+			return nil, err
+		}
+		l.census.Build, l.census.Sizes = previous["build"], previous["sizes"]
+	}
 	if err := l.write(); err != nil {
 		return nil, err
+	}
+	if opts.Oracle != "" {
+		debug.FreeOSMemory() // the JVMs and compilers that follow need the room
+		res := l.runOracle(LibraryOracleOptions{Clean: cleanModules(previous["build"], l.census.Modules.List),
+			Scratch: opts.OracleScratch, Jobs: opts.Jobs, Compiler: compilerBinaries(root)})
+		if err := l.writeOracle(res); err != nil {
+			return nil, err
+		}
+		summary := *res
+		summary.Results = nil
+		raw, _ := json.Marshal(summary)
+		l.census.Oracle = raw
+		if err := l.census.write(l.opts.Census, filepath.Join(l.opts.Out, "summary.md")); err != nil {
+			return nil, err
+		}
 	}
 	return l.census, nil
 }
@@ -764,15 +812,40 @@ func LibraryMain(args []string, root string, stdout, stderr io.Writer) int {
 			opts.Census = value
 		case "--rounds":
 			fmt.Sscan(value, &opts.Rounds)
+		case "--oracle":
+			opts.Oracle = value
+		case "--quarantine":
+			opts.Quarantine = value
+		case "--oracle-scratch":
+			opts.OracleScratch = value
+		case "--jobs":
+			fmt.Sscan(value, &opts.Jobs)
 		default:
 			fmt.Fprintf(stderr, "flint-porter compile-library: unknown argument %s\n", name)
 			return 2
 		}
 	}
+	if opts.Oracle != "" && opts.OracleScratch == "" {
+		opts.OracleScratch = filepath.Join(filepath.Dir(opts.Out), "oracle")
+	}
 	if opts.JTree == "" || opts.Out == "" {
 		fmt.Fprintln(stderr, "usage: flint-porter compile-library --jtree DIR --out DIR [--cache C] [--project P] "+
 			"[--prefix flint.jdk] [--census FILE] [--rounds N]")
 		return 2
+	}
+	var qs []string
+	for _, q := range strings.Split(opts.Quarantine, ",") {
+		if abs, err := filepath.Abs(q); err == nil && q != "" {
+			qs = append(qs, abs)
+		}
+	}
+	opts.Quarantine = strings.Join(qs, ",")
+	for _, path := range []*string{&opts.JTree, &opts.Out, &opts.Census, &opts.Oracle, &opts.OracleScratch} {
+		if *path != "" {
+			if abs, err := filepath.Abs(*path); err == nil {
+				*path = abs // the oracle's JVMs and runners run in directories of their own
+			}
+		}
 	}
 	opts.Log = func(s string) { fmt.Fprintln(stderr, "compile-library:", s) }
 	c, err := CompileLibrary(root, cache, opts)
@@ -812,4 +885,86 @@ func (l *library) noteBind(name, symbol string) {
 	if l.analysis != nil {
 		l.analysis.note("CL18", symbol)
 	}
+}
+
+// boxedClass are Java's boxed classes, compiled classes in the whole-library compile (ADR-038 decision 2).
+var boxedClass = map[string]bool{"java.lang.Boolean": true, "java.lang.Byte": true, "java.lang.Short": true,
+	"java.lang.Character": true, "java.lang.Integer": true, "java.lang.Long": true, "java.lang.Float": true,
+	"java.lang.Double": true}
+
+// cleanModules are the modules a build section reports clean on every compiler it ran.
+func cleanModules(build json.RawMessage, modules []*LibraryModule) map[string]bool {
+	var b struct {
+		Compilers map[string]struct {
+			Failing map[string][]string `json:"failing"`
+		} `json:"compilers"`
+	}
+	out := map[string]bool{}
+	if json.Unmarshal(build, &b) != nil || len(b.Compilers) == 0 {
+		return out
+	}
+	for _, m := range modules {
+		ok := true
+		for _, c := range b.Compilers {
+			if _, failing := c.Failing[m.Module]; failing {
+				ok = false
+			}
+		}
+		out[m.Module] = ok
+	}
+	return out
+}
+
+// compilerBinaries are the pinned DMD and LDC of the checkout's .tools, else the PATH's.
+func compilerBinaries(root string) map[string]string {
+	out := map[string]string{"dmd": "dmd", "ldc2": "ldc2"}
+	for name, rel := range map[string]string{"dmd": ".tools/dmd2/linux/bin64/dmd",
+		"ldc2": ".tools/ldc2-1.43.0-linux-x86_64/bin/ldc2"} {
+		if _, err := os.Stat(filepath.Join(root, rel)); err == nil {
+			out[name] = filepath.Join(root, rel)
+		}
+	}
+	return out
+}
+
+// quarantine refuses the types of the modules a census's build found failing (and whose instantiations failed).
+func (l *library) quarantine(path string) error {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var c struct {
+		Modules struct {
+			List []*LibraryModule `json:"list"`
+		} `json:"modules"`
+		Build struct {
+			Compilers map[string]struct {
+				Failing      map[string][]string `json:"failing"`
+				Instantiated map[string][]string `json:"instantiationFailing"`
+			} `json:"compilers"`
+		} `json:"build"`
+	}
+	if err := json.Unmarshal(data, &c); err != nil {
+		return err
+	}
+	bad := map[string]bool{}
+	for _, b := range c.Build.Compilers {
+		for m := range b.Failing {
+			bad[m] = true
+		}
+		for m := range b.Instantiated {
+			bad[m] = true
+		}
+	}
+	n := 0
+	for _, m := range c.Modules.List {
+		if bad[m.Module] {
+			if lt := l.types[m.Java]; lt != nil && lt.refused == "" {
+				lt.refused = "quarantined: the D compilers reject its module (a G9 surprise)"
+				n++
+			}
+		}
+	}
+	l.log("quarantined %d types", n)
+	return nil
 }
