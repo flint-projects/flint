@@ -206,6 +206,15 @@ func (l *library) declareSnapshot(class, field string) bool {
 	return false
 }
 
+// explicitDefaultCtor is CL54's written-out default constructor, with at most its base's no-argument constructor's
+// attributes, which it calls (CL9: Pattern.LastNode's base Node reads the snapshot getter accept_, no pure read).
+func (l *library) explicitDefaultCtor(t *ir.Node) string {
+	ctor := &ir.Node{K: "Method", Role: "ctor", Name: "<init>", Body: &ir.Node{K: "Block"},
+		Element: t.Element + "#<init>()"}
+	attrs := l.implicitSuper(t, ctor, []string{"pure", "nothrow", "@nogc"})
+	return strings.TrimSpace("this() "+strings.Join(attrs, " ")) + "\n{\n}"
+}
+
 // placeSnapshots puts a unit's snapshot forms into its printed declarations: the class members (getters, S1
 // constants, snapshot constructors) replace the static data's declarations, the holder goes at module level, and the
 // imports the forms need go on the top-level type.
@@ -231,7 +240,7 @@ func (l *library) placeSnapshots(p *Printer, u *ir.Unit) {
 			if strings.Contains(text, "this()(") && !declaresCtor(t) {
 				// a snapshot constructor would take D's implicit default constructor away from the class's
 				// subclasses: it is written out (CL54)
-				text = "this() pure nothrow @nogc\n{\n}\n\n" + text
+				text = l.explicitDefaultCtor(t) + "\n\n" + text
 				l.analysis.note("CL54", t.Element)
 			}
 			n := &ir.Node{K: "Alias", Name: "snapshot", By: "compile-library", Implicit: true}

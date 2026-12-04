@@ -192,3 +192,21 @@ func TestDefaultsAliasesArePrivate(t *testing.T) {
 		t.Fatalf("Defaults:\n%s", text)
 	}
 }
+
+func TestExplicitDefaultConstructorTakesTheBaseAttributes(t *testing.T) {
+	// CL54 beside CL9: Pattern.LastNode's written-out default constructor calls Node's, which reads a snapshot
+	// getter (no pure): it says nothrow @nogc, not pure
+	base := &ir.Node{K: "Method", Role: "ctor", Name: "<init>", Attrs: []string{"nothrow", "@nogc"},
+		Body: &ir.Node{K: "Block"}}
+	node := g9Type("Node", "class", nil, nil, base)
+	last := g9Type("LastNode", "class", nil, []string{"Node"})
+	last.Super = "La/Node;"
+	l := g9Library(node, last)
+	if got := l.explicitDefaultCtor(last); got != "this() nothrow @nogc\n{\n}" {
+		t.Fatalf("got %q", got)
+	}
+	base.Attrs = []string{"pure", "nothrow", "@nogc"}
+	if got := l.explicitDefaultCtor(last); got != "this() pure nothrow @nogc\n{\n}" {
+		t.Fatalf("pure base: %q", got)
+	}
+}
