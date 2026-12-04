@@ -599,6 +599,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL57"] = "instance initializers run in each constructor that doesn't start with this(...), after super(...)"
 	analysisTitles["CL56"] = "an interface with default methods gets an adapter class its lambdas and local classes extend"
 	analysisTitles["CL55"] = "a body converting a type variable to Object_ is a stub in instances with no D conversion"
 	analysisTitles["CL54"] = "a class given a snapshot constructor keeps an explicit default constructor"
