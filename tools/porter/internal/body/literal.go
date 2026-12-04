@@ -119,8 +119,26 @@ func floatD(v float64, isFloat bool) string {
 			return "float.infinity"
 		}
 		return "double.infinity"
+	case math.IsInf(v, -1):
+		if isFloat {
+			return "-float.infinity"
+		}
+		return "-double.infinity"
 	case math.IsNaN(v):
 		return "double.nan"
+	}
+	if v != 0 && math.Abs(v) < map[bool]float64{false: 0x1p-1022, true: 0x1p-126}[isFloat] {
+		// a subnormal: LDC rejects its decimal literal as not representable; m * 2^min_normal * 2^-mantissa is exact
+		sign := ""
+		if v < 0 {
+			sign = "-"
+		}
+		if isFloat {
+			m := math.Float32bits(float32(v)) & 0x7fffff
+			return fmt.Sprintf("(%s%d * 0x1p-126f * 0x1p-23f)", sign, m)
+		}
+		m := math.Float64bits(v) & 0xfffffffffffff
+		return fmt.Sprintf("(%s%d * 0x1p-1022 * 0x1p-52)", sign, m)
 	}
 	s := strconv.FormatFloat(v, 'g', -1, bits)
 	digits := strings.TrimLeft(strings.Split(strings.Split(s, "e")[0], "-")[0], "0.")

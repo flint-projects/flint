@@ -241,7 +241,7 @@ func (s *spelling) spell(t *sigType, nullable, element, throwables bool) (string
 	}
 	full := canonicalOf(t.name)
 	base := lastOf(full)
-	if row := tables.Type(full); row != nil && !(row.Arity > 0 && Library(s.in)) {
+	if row := tables.Type(full); row != nil && !(Library(s.in) && libraryYields(full, row)) {
 		if d, ok, err := s.mapped(row, base, t.args, nullable, element, throwables); ok || err != nil {
 			return d, err
 		}
@@ -405,7 +405,9 @@ func (s *spelling) wildcardBound(generic string, params []TypeParamInfo, i int) 
 		return "", refuseDecl("unbounded wildcard")
 	}
 	bound := params[i].Bound
-	if bound == "" || bound == "java.lang.Object" || bound == "Object" {
+	if Library(s.in) && (bound == "" || bound == "java.lang.Object" || bound == "Object") {
+		bound = "java.lang.Object" // the compiled root class (ADR-038 decision 2)
+	} else if bound == "" || bound == "java.lang.Object" || bound == "Object" {
 		s.rules["R27"] = true
 		return "Object", nil
 	}
@@ -437,6 +439,13 @@ func (s *spelling) wildcardBound(generic string, params []TypeParamInfo, i int) 
 		s.use(name, symbol)
 	}
 	return target, nil
+}
+
+// libraryYields reports whether a type-map row yields to the whole-library compile's own declaration: the library
+// types (List, Set, Collection, Map, Optional, rows with an arity), and, under ADR-038's decision 2, Java's Object
+// (the compiled root class) and the boxes (compiled classes, R5 for compiled code).
+func libraryYields(full string, row *tables.TypeRow) bool {
+	return row.Arity > 0 || full == "java.lang.Object" || boxes["L"+strings.ReplaceAll(full, ".", "/")+";"] != ""
 }
 
 // Library reports whether the declaration inputs are the whole-library compile's (ADR-038): the type map's library

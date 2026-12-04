@@ -72,7 +72,7 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 		return nil, &Refusal{Form: "pending field", Detail: name + ": " + m.Why, Slice: "facts"}
 	}
 	static := dt.javaIfc || contains(m.Mods, "static")
-	fact := &FieldFact{Any: m.Type == sigObject}
+	fact := &FieldFact{Any: m.Type == sigObject && !Library(f.d.in)}
 	switch {
 	case m.Storage == "skipped":
 		return nil, &Refusal{Form: "serialVersionUID", Slice: "facts"}
@@ -145,7 +145,7 @@ func (f *DeclFacts) world(sym string) *Symbol {
 // type variable or a generic type (B43, R27) spells as the declarations do: the template's own type parameter, or a
 // mapped generic type's template instance; the type's parameters and the member template's are in scope.
 func (f *DeclFacts) TypeD(owner, member *Node, sig string) (string, []string, *Refusal) {
-	if sig == sigObject {
+	if sig == sigObject && !Library(f.d.in) {
 		return "", nil, &Refusal{Form: "Object local", Detail: "R23 Any", Slice: "facts"}
 	}
 	dt := f.d.byID[typeID(owner)]
@@ -166,7 +166,7 @@ func (f *DeclFacts) TypeD(owner, member *Node, sig string) (string, []string, *R
 			sp.params[tp.Name] = true
 		}
 	}
-	if boxed, ok := boxedD(sig); ok {
+	if boxed, ok := boxedD(sig); ok && !Library(f.d.in) {
 		return boxed, []string{"Nullable=std.typecons.Nullable"}, nil
 	}
 	spelled, err := sp.typeD(sig, false, false, true)
@@ -325,3 +325,40 @@ func (f *DeclFacts) Inherited(owner *Node, sym string) (*FieldFact, *Refusal) {
 
 // LibraryMode reports whether the declarations are the whole-library compile's (ADR-038).
 func (f *DeclFacts) LibraryMode() bool { return Library(f.d.in) }
+
+// ObjectConversion is how an expression of a reference type becomes Java's Object in the whole-library compile
+// (ADR-038 decision 2, R23 for compiled code): a class the library declares converts implicitly (it extends the root
+// class); an interface or a type variable converts through D's dynamic cast to the root class; a String, an array, a
+// druntime Throwable or a type outside the library has no D form yet. dtype is the root class's D spelling.
+func (f *DeclFacts) ObjectConversion(owner *Node, sig string) (cast bool, dtype string, imports []string,
+	refusal *Refusal) {
+	root, imps, r := f.TypeD(owner, nil, sigObject)
+	if r != nil {
+		return false, "", nil, r
+	}
+	switch {
+	case sig == sigObject || sig == sigNull:
+		return false, root, imps, nil
+	case strings.HasPrefix(sig, "T"):
+		return true, root, imps, nil
+	case sig == sigString || strings.HasPrefix(sig, "["):
+		return false, "", nil, &Refusal{Form: "conversion to Object", Detail: sig + " is no D class (R23)",
+			Slice: "rulebook", Rule: "R23"}
+	}
+	t, err := parseSig(sig)
+	if err != nil || t.kind != 'L' {
+		return false, "", nil, &Refusal{Form: "conversion to Object", Detail: sig, Slice: "rulebook", Rule: "R23"}
+	}
+	dt := f.d.byID[canonicalOf(t.name)]
+	switch {
+	case dt == nil || dt.node.DKind == "":
+		return false, "", nil, &Refusal{Form: "conversion to Object", Detail: sig + " is not declared",
+			Slice: "rulebook", Rule: "R23"}
+	case dt.throwable:
+		return false, "", nil, &Refusal{Form: "conversion to Object", Detail: sig + " extends druntime's Throwable",
+			Slice: "rulebook", Rule: "R23"}
+	case dt.javaIfc:
+		return true, root, imps, nil
+	}
+	return false, root, imps, nil
+}
