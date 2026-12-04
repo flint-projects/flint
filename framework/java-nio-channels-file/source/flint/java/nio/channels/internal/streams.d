@@ -31,8 +31,8 @@
 +/
 module flint.java.nio.channels.internal.streams;
 
-import flint.conc.monitor : Entered, monitorEnter, monitorExit, reserveMonitor;
 import flint.conc.parker : sectionOwner;
+import flint.conc.parklock : newParkLock, ParkLock;
 import flint.java.io.inputstream : InputStream;
 import flint.java.io.outputstream : OutputStream;
 import flint.java.nio.bytebuffer : ByteBuffer;
@@ -130,9 +130,12 @@ final class ReadableByteChannelImpl : AbstractInterruptibleChannel, ReadableByte
 {
     private InputStream in_;
     private ubyte[] buf_;
+    // One transfer at a time (Java's readLock/writeLock); a waiting fiber suspends (ParkLock, not D's synchronized).
+    private ParkLock lock_;
 
     package(flint.java.nio.channels) this(InputStream in_)
     {
+        lock_ = newParkLock();
         this.in_ = in_;
     }
 
@@ -144,13 +147,12 @@ final class ReadableByteChannelImpl : AbstractInterruptibleChannel, ReadableByte
             throw new ClosedChannelException;
         const len = dst.remaining();
         int totalRead, bytesRead;
-        // The stream may suspend the fiber (a socket or a pipe): flint.conc's monitor, not D's synchronized
+        // The stream may suspend the fiber (a socket or a pipe): flint.conc's park lock, not D's synchronized
         // (druntime's monitor is recursive per OS thread and would let another fiber of this worker in).
         auto self = sectionOwner();
-        while (monitorEnter(this, self) == Entered.needsEntry)
-            reserveMonitor(this);
+        lock_.lock(self, long.max, null);
         scope (exit)
-            monitorExit(this, self);
+            lock_.unlock(self);
         {
             while (totalRead < len)
             {
@@ -183,9 +185,12 @@ final class WritableByteChannelImpl : AbstractInterruptibleChannel, WritableByte
 {
     private OutputStream out_;
     private byte[] buf_;
+    // One transfer at a time (Java's readLock/writeLock); a waiting fiber suspends (ParkLock, not D's synchronized).
+    private ParkLock lock_;
 
     package(flint.java.nio.channels) this(OutputStream out_)
     {
+        lock_ = newParkLock();
         this.out_ = out_;
     }
 
@@ -197,13 +202,12 @@ final class WritableByteChannelImpl : AbstractInterruptibleChannel, WritableByte
             throw new ClosedChannelException;
         const len = src.remaining();
         int totalWritten;
-        // The stream may suspend the fiber (a socket or a pipe): flint.conc's monitor, not D's synchronized
+        // The stream may suspend the fiber (a socket or a pipe): flint.conc's park lock, not D's synchronized
         // (druntime's monitor is recursive per OS thread and would let another fiber of this worker in).
         auto self = sectionOwner();
-        while (monitorEnter(this, self) == Entered.needsEntry)
-            reserveMonitor(this);
+        lock_.lock(self, long.max, null);
         scope (exit)
-            monitorExit(this, self);
+            lock_.unlock(self);
         {
             while (totalWritten < len)
             {
