@@ -65,6 +65,29 @@ def list_sources(args):
 GENERATED_SOURCES = {
     ('java.base', 'java/lang'): ('CharacterData00.java', 'CharacterData01.java', 'CharacterData02.java',
                                  'CharacterData03.java', 'CharacterData0E.java', 'CharacterDataLatin1.java'),
+    # M7 for java.nio (cutover 5): the X-Buffer template's public typed buffers and their heap implementations, and
+    # genExceptions' exceptions. The direct and byte-view buffers (Direct*, ByteBufferAs*) stay out: they are
+    # Unsafe/ScopedMemoryAccess memory, an engine's
+    ('java.base', 'java/nio'): (
+        'BufferOverflowException.java', 'BufferUnderflowException.java', 'ByteBuffer.java', 'CharBuffer.java',
+        'DoubleBuffer.java', 'FloatBuffer.java', 'HeapByteBuffer.java', 'HeapByteBufferR.java', 'HeapCharBuffer.java',
+        'HeapCharBufferR.java', 'HeapDoubleBuffer.java', 'HeapDoubleBufferR.java', 'HeapFloatBuffer.java',
+        'HeapFloatBufferR.java', 'HeapIntBuffer.java', 'HeapIntBufferR.java', 'HeapLongBuffer.java',
+        'HeapLongBufferR.java', 'HeapShortBuffer.java', 'HeapShortBufferR.java', 'IntBuffer.java',
+        'InvalidMarkException.java', 'LongBuffer.java', 'ReadOnlyBufferException.java', 'ShortBuffer.java'),
+    ('java.base', 'java/nio/channels'): (
+        'AcceptPendingException.java', 'AlreadyBoundException.java', 'AlreadyConnectedException.java',
+        'AsynchronousCloseException.java', 'CancelledKeyException.java', 'ClosedByInterruptException.java',
+        'ClosedChannelException.java', 'ClosedSelectorException.java', 'ConnectionPendingException.java',
+        'FileLockInterruptionException.java', 'IllegalBlockingModeException.java',
+        'IllegalChannelGroupException.java', 'IllegalSelectorException.java', 'InterruptedByTimeoutException.java',
+        'NoConnectionPendingException.java', 'NonReadableChannelException.java', 'NonWritableChannelException.java',
+        'NotYetBoundException.java', 'NotYetConnectedException.java', 'OverlappingFileLockException.java',
+        'ReadPendingException.java', 'ShutdownChannelGroupException.java', 'UnresolvedAddressException.java',
+        'UnsupportedAddressTypeException.java', 'WritePendingException.java'),
+    ('java.base', 'java/nio/charset'): (
+        'CharacterCodingException.java', 'CharsetDecoder.java', 'CharsetEncoder.java',
+        'IllegalCharsetNameException.java', 'UnsupportedCharsetException.java'),
 }
 
 
