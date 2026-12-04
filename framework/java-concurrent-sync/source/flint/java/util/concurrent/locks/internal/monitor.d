@@ -25,7 +25,7 @@ import flint.java.util.concurrent.locks.internal.parking : currentParker, waitIn
 Enter `obj`'s monitor, as Java's `monitorenter` (the start of a `synchronized` block or method): wait without a time
 limit until no other logical thread holds it; interrupts do not end the wait. `NullPointerException` for null.
 +/
-package(flint.java) void enterSynchronized(Object obj)
+void enterSynchronized(Object obj)
 {
     if (obj is null)
         throwNullPointer();
@@ -36,7 +36,7 @@ package(flint.java) void enterSynchronized(Object obj)
 
 /// Leave `obj`'s monitor once, as Java's `monitorexit`. `IllegalMonitorStateException` when the calling thread does
 /// not hold it, and `NullPointerException` for null.
-package(flint.java) void exitSynchronized(Object obj)
+void exitSynchronized(Object obj)
 {
     if (obj is null)
         throwNullPointer();
@@ -61,7 +61,7 @@ Throws, in Java's order: `NullPointerException` for a null `obj`; `IllegalArgume
 "current thread is not owner"; `InterruptedException` when the thread is interrupted before the wait, or during it
 without being notified first (clearing the interrupt status).
 +/
-package(flint.java) void objectWait(Object obj, long timeoutMillis)
+void objectWait(Object obj, long timeoutMillis)
 {
     if (obj is null)
         throwNullPointer();
@@ -87,7 +87,7 @@ Java's `obj.wait(timeoutMillis, nanos)`: `wait(timeoutMillis)`, one millisecond 
 After the null check, `IllegalArgumentException` "timeout value is negative", or "nanosecond timeout value out of
 range" for `nanos` outside 0 .. 999999, before anything else.
 +/
-package(flint.java) void objectWait(Object obj, long timeoutMillis, int nanos)
+void objectWait(Object obj, long timeoutMillis, int nanos)
 {
     if (obj is null)
         throwNullPointer();
@@ -102,7 +102,7 @@ package(flint.java) void objectWait(Object obj, long timeoutMillis, int nanos)
 
 /// Java's `obj.notify()`: wake one thread waiting on `obj`. `IllegalMonitorStateException` "current thread is not
 /// owner" when the calling thread does not hold `obj`'s monitor.
-package(flint.java) void objectNotify(Object obj)
+void objectNotify(Object obj)
 {
     if (obj is null)
         throwNullPointer();
@@ -112,7 +112,7 @@ package(flint.java) void objectNotify(Object obj)
 
 /// Java's `obj.notifyAll()`: wake every thread waiting on `obj`. `IllegalMonitorStateException` "current thread is
 /// not owner" when the calling thread does not hold `obj`'s monitor.
-package(flint.java) void objectNotifyAll(Object obj)
+void objectNotifyAll(Object obj)
 {
     if (obj is null)
         throwNullPointer();
