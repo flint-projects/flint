@@ -1,0 +1,13 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"method","sym":"M:java.lang.Enum.<init>(Ljava/lang/String;I)V"},
+{"kind":"method","sym":"M:java.lang.Enum.ordinal()I"},
+{"kind":"method","sym":"M:java.lang.Object.<init>()V"},
+{"kind":"method","sym":"M:java.lang.Record.<init>()V"},
+{"kind":"method","mods":["interface"],"sym":"M:java.util.function.Supplier.get()Ljava/lang/Object;"},
+{"kind":"type","sym":"T:java.lang.Enum"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.lang.Record"},
+{"kind":"type","sym":"T:java.lang.Runnable"},
+{"kind":"type","sym":"T:java.lang.String"},
+{"kind":"type","sym":"T:java.util.function.Supplier"}
+]}

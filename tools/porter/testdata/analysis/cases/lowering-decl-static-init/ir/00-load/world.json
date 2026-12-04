@@ -1,0 +1,7 @@
+{"schema":"flint.fir/1","symbols":[
+{"kind":"method","mods":["static"],"sym":"M:java.lang.Integer.parseInt(Ljava/lang/String;)I"},
+{"kind":"method","sym":"M:java.lang.Object.<init>()V"},
+{"kind":"type","sym":"T:java.lang.Integer"},
+{"kind":"type","sym":"T:java.lang.Object"},
+{"kind":"type","sym":"T:java.lang.String"}
+]}

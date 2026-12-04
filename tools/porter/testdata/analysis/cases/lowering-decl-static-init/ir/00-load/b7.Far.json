@@ -1,0 +1,7 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":5,"members":[
+{"body":{"implicit":true,"k":"Block","p":[95,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[95,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":5,"mods":["public"],"name":"<init>","origin":"mandated","p":[95,-1],"role":"ctor","sym":"M:b7.Far.<init>()V"},
+{"init":{"k":"New","p":[141,150],"sym":"M:b7.Far.<init>()V","t":"Lb7/Far;"},"k":"Field","line":6,"mods":["public","static","final"],"name":"ONE","p":[111,151],"sym":"F:b7.Far.ONE:Lb7/Far;","type":"Lb7/Far;"},
+{"body":{"k":"Block","p":[180,207],"stmts":[{"k":"Return","p":[190,201],"x":{"k":"GetStatic","p":[197,200],"sym":"F:b7.Far.ONE:Lb7/Far;","t":"Lb7/Far;"}}]},"k":"Method","line":7,"mods":["public","static"],"name":"one","p":[156,207],"returns":"Lb7/Far;","role":"method","sym":"M:b7.Far.one()Lb7/Far;"}
+],"mods":["public"],"name":"b7.Far","nesting":"top","p":[88,209],"super":"Ljava/lang/Object;","sym":"T:b7.Far"}
+],"package":"b7","schema":"flint.fir/1","source":"b7-1/b7/Far.java","unit":"b7.Far"}

@@ -1,0 +1,124 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "g2-1/g2/Base.java",
+ "module": "",
+ "package": "g2",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "g2.Base",
+   "binary": "g2/Base",
+   "nesting": "top_level",
+   "line": 4,
+   "p": [119, 261],
+   "flags": ["public", "abstract"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 4,
+     "p": [135, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [135, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [135, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [135, -1],
+         "implicit": true,
+         "n": 135,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "runs", "line": 5, "p": [152, 161], "t": "int", "desc": "I"},
+    {
+     "k": "method",
+     "name": "helper",
+     "line": 7,
+     "p": [167, 204],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [181, 204],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [191, 198],
+        "x": {
+         "k": "unary",
+         "p": [191, 197],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [191, 195],
+          "name": "runs",
+          "n": 191,
+          "sym": {"kind": "field", "owner": "g2.Base", "name": "runs", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "run",
+     "line": 11,
+     "p": [210, 259],
+     "flags": ["public", "final"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [234, 259],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [244, 253],
+        "x": {
+         "k": "call",
+         "p": [244, 252],
+         "n": 244,
+         "via": "this",
+         "name": "helper",
+         "callee": {"owner": "g2.Base", "name": "helper", "desc": "()V", "params": []},
+         "dispatch": "virtual",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Blocked.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b7.Blocked",
+   "binary": "b7/Blocked",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [112, 322],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [119, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [119, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [119, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [119, -1],
+         "implicit": true,
+         "n": 119,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "ONE",
+     "line": 7,
+     "p": [139, 187],
+     "flags": ["public", "static", "final"],
+     "t": "b7.Blocked",
+     "desc": "Lb7/Blocked;",
+     "init": {
+      "k": "new",
+      "p": [173, 186],
+      "n": 177,
+      "class": "b7.Blocked",
+      "callee": {"owner": "b7.Blocked", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "b7.Blocked"
+     }
+    },
+    {"k": "field", "name": "COUNT", "line": 8, "p": [192, 222], "flags": ["public", "static", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 9,
+     "p": [227, 260],
+     "body": {
+      "k": "block",
+      "p": [227, 260],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [244, 254],
+        "x": {
+         "k": "assign",
+         "p": [244, 253],
+         "lhs": {
+          "k": "ident",
+          "p": [244, 249],
+          "name": "COUNT",
+          "n": 244,
+          "sym": {"kind": "field", "owner": "b7.Blocked", "name": "COUNT", "t": "int", "desc": "I", "static": true, "final": true},
+          "via": "static",
+          "t": "int"
+         },
+         "rhs": {"k": "literal", "p": [252, 253], "lit": "int", "t": "int", "const": "1"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "one",
+     "line": 12,
+     "p": [265, 320],
+     "flags": ["public", "static"],
+     "desc": "()Lb7/Blocked;",
+     "sig": "()b7.Blocked",
+     "ret": "b7.Blocked",
+     "body": {
+      "k": "block",
+      "p": [293, 320],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [303, 314],
+        "x": {
+         "k": "ident",
+         "p": [310, 313],
+         "name": "ONE",
+         "n": 310,
+         "sym": {"kind": "field", "owner": "b7.Blocked", "name": "ONE", "t": "b7.Blocked", "desc": "Lb7/Blocked;", "static": true, "final": true},
+         "via": "static",
+         "t": "b7.Blocked"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

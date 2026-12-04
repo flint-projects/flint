@@ -1,0 +1,305 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Point.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b7.Point",
+   "binary": "b7/Point",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 653],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "field",
+     "name": "ORIGIN",
+     "line": 6,
+     "p": [113, 161],
+     "flags": ["public", "static", "final"],
+     "t": "b7.Point",
+     "desc": "Lb7/Point;",
+     "init": {
+      "k": "new",
+      "p": [148, 160],
+      "n": 152,
+      "class": "b7.Point",
+      "callee": {"owner": "b7.Point", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+      "dispatch": "special",
+      "args": [
+       {"k": "literal", "p": [158, 159], "lit": "int", "t": "int", "const": "0"}
+      ],
+      "t": "b7.Point"
+     }
+    },
+    {
+     "k": "field",
+     "name": "UNIT",
+     "line": 7,
+     "p": [166, 213],
+     "flags": ["private", "static", "final"],
+     "t": "b7.Point",
+     "desc": "Lb7/Point;",
+     "init": {
+      "k": "new",
+      "p": [200, 212],
+      "n": 204,
+      "class": "b7.Point",
+      "callee": {"owner": "b7.Point", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+      "dispatch": "special",
+      "args": [
+       {"k": "literal", "p": [210, 211], "lit": "int", "t": "int", "const": "1"}
+      ],
+      "t": "b7.Point"
+     }
+    },
+    {
+     "k": "field",
+     "name": "MADE",
+     "line": 8,
+     "p": [218, 258],
+     "flags": ["public", "static", "final"],
+     "t": "b7.Point",
+     "desc": "Lb7/Point;",
+     "init": {
+      "k": "call",
+      "p": [251, 257],
+      "n": 251,
+      "via": "static",
+      "name": "make",
+      "callee": {"owner": "b7.Point", "name": "make", "desc": "()Lb7/Point;", "params": [], "static": true},
+      "dispatch": "static",
+      "itype": "()b7.Point",
+      "t": "b7.Point"
+     }
+    },
+    {
+     "k": "field",
+     "name": "SIZE",
+     "line": 9,
+     "p": [263, 316],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "init": {
+      "k": "call",
+      "p": [294, 315],
+      "n": 302,
+      "recv": {
+       "k": "ident",
+       "p": [294, 301],
+       "name": "Integer",
+       "n": 294,
+       "sym": {"kind": "class", "name": "java.lang.Integer"},
+       "t": "java.lang.Integer"
+      },
+      "name": "parseInt",
+      "callee": {"owner": "java.lang.Integer", "name": "parseInt", "desc": "(Ljava/lang/String;)I", "params": ["java.lang.String"], "static": true},
+      "dispatch": "static",
+      "itype": "(java.lang.String)int",
+      "args": [
+       {"k": "literal", "p": [311, 314], "lit": "string", "t": "java.lang.String", "const": "2"}
+      ],
+      "t": "int"
+     }
+    },
+    {"k": "field", "name": "x", "line": 10, "p": [321, 341], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 11,
+     "p": [346, 394],
+     "flags": ["private"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [360, 365], "name": "x", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [367, 394],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [367, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [367, -1],
+         "implicit": true,
+         "n": 367,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [377, 388],
+        "x": {
+         "k": "assign",
+         "p": [377, 387],
+         "lhs": {
+          "k": "select",
+          "p": [377, 383],
+          "name": "x",
+          "n": 382,
+          "x": {"k": "this", "p": [377, 381], "t": "b7.Point"},
+          "sym": {"kind": "field", "owner": "b7.Point", "name": "x", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [386, 387],
+          "name": "x",
+          "n": 386,
+          "sym": {"kind": "parameter", "name": "x", "t": "int", "decl": 360},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "make",
+     "line": 14,
+     "p": [399, 462],
+     "flags": ["public", "static"],
+     "desc": "()Lb7/Point;",
+     "sig": "()b7.Point",
+     "ret": "b7.Point",
+     "body": {
+      "k": "block",
+      "p": [426, 462],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [436, 456],
+        "x": {
+         "k": "new",
+         "p": [443, 455],
+         "n": 447,
+         "class": "b7.Point",
+         "callee": {"owner": "b7.Point", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+         "dispatch": "special",
+         "args": [
+          {"k": "literal", "p": [453, 454], "lit": "int", "t": "int", "const": "2"}
+         ],
+         "t": "b7.Point"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "isOrigin",
+     "line": 17,
+     "p": [467, 531],
+     "flags": ["public"],
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [493, 531],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [503, 525],
+        "x": {
+         "k": "binary",
+         "p": [510, 524],
+         "op": "==",
+         "opClass": "reference",
+         "opType": "java.lang.Object",
+         "l": {"k": "this", "p": [510, 514], "t": "b7.Point"},
+         "r": {
+          "k": "ident",
+          "p": [518, 524],
+          "name": "ORIGIN",
+          "n": 518,
+          "sym": {"kind": "field", "owner": "b7.Point", "name": "ORIGIN", "t": "b7.Point", "desc": "Lb7/Point;", "static": true, "final": true},
+          "via": "static",
+          "t": "b7.Point"
+         },
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "unit",
+     "line": 20,
+     "p": [536, 591],
+     "flags": ["public", "static"],
+     "desc": "()Lb7/Point;",
+     "sig": "()b7.Point",
+     "ret": "b7.Point",
+     "body": {
+      "k": "block",
+      "p": [563, 591],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [573, 585],
+        "x": {
+         "k": "ident",
+         "p": [580, 584],
+         "name": "UNIT",
+         "n": 580,
+         "sym": {"kind": "field", "owner": "b7.Point", "name": "UNIT", "t": "b7.Point", "desc": "Lb7/Point;", "static": true, "final": true},
+         "via": "static",
+         "t": "b7.Point"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "made",
+     "line": 23,
+     "p": [596, 651],
+     "flags": ["public", "static"],
+     "desc": "()Lb7/Point;",
+     "sig": "()b7.Point",
+     "ret": "b7.Point",
+     "body": {
+      "k": "block",
+      "p": [623, 651],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [633, 645],
+        "x": {
+         "k": "ident",
+         "p": [640, 644],
+         "name": "MADE",
+         "n": 640,
+         "sym": {"kind": "field", "owner": "b7.Point", "name": "MADE", "t": "b7.Point", "desc": "Lb7/Point;", "static": true, "final": true},
+         "via": "static",
+         "t": "b7.Point"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

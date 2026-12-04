@@ -1,0 +1,8 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":4,"members":[
+{"body":{"implicit":true,"k":"Block","p":[135,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[135,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":4,"mods":["public"],"name":"<init>","origin":"mandated","p":[135,-1],"role":"ctor","sym":"M:g2.Base.<init>()V"},
+{"k":"Field","line":5,"name":"runs","p":[152,161],"sym":"F:g2.Base.runs:I","type":"I"},
+{"body":{"k":"Block","p":[181,204],"stmts":[{"k":"ExprStmt","p":[191,198],"x":{"k":"IncDec","op":"post++","p":[191,197],"t":"I","x":{"k":"GetField","p":[191,195],"recv":{"implicit":true,"k":"This","p":[191,195],"t":"Lg2/Base;"},"sym":"F:g2.Base.runs:I","t":"I"}}}]},"k":"Method","line":7,"name":"helper","p":[167,204],"returns":"V","role":"method","sym":"M:g2.Base.helper()V"},
+{"body":{"k":"Block","p":[234,259],"stmts":[{"k":"ExprStmt","p":[244,253],"x":{"dispatch":"virtual","k":"Call","p":[244,252],"recv":{"implicit":true,"k":"This","p":[244,252],"t":"Lg2/Base;"},"sym":"M:g2.Base.helper()V","t":"V"}}]},"k":"Method","line":11,"mods":["public","final"],"name":"run","p":[210,259],"returns":"V","role":"method","sym":"M:g2.Base.run()V"}
+],"mods":["public","abstract"],"name":"g2.Base","nesting":"top","p":[119,261],"super":"Ljava/lang/Object;","sym":"T:g2.Base"}
+],"package":"g2","schema":"flint.fir/1","source":"g2-1/g2/Base.java","unit":"g2.Base"}

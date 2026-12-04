@@ -1,0 +1,397 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.fir-analysis/1",
+ "title": "Analysis",
+ "description": "analysis.json (flint-porter analysis --report): the whole-library analysis's result (G2, coordination graalvm-design.md sections 3, 4.2 and 10). Canonical JSON (compiler-ir.md 1.5): keys sorted, defaults omitted, integers only, one list element per line. Symbols are FIR's T:/M:/F: strings; a type symbol of an array is its element's followed by [].",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.fir-analysis/1"
+  },
+  "corpus": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "the sha256 of the corpus's inputs: the facts hold under it (I10)"
+  },
+  "mode": {
+   "enum": [
+    "library",
+    "app"
+   ]
+  },
+  "k": {
+   "type": "string",
+   "pattern": "^([0-9]+|inf)$",
+   "description": "the saturation cutoff"
+  },
+  "universe": {
+   "type": "object",
+   "properties": {
+    "types": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "corpusTypes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "externalTypes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "arrayTypes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "lambdaTypes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "methods": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bodies": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "fields": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "templateFlows": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "templateEdges": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "invokes": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "solver": {
+   "type": "object",
+   "properties": {
+    "flows": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "uses": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "observers": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "invokes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "satInvokes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "saturated": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "open": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "facts": {
+   "type": "object",
+   "properties": {
+    "nodes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "exact": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "types": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "saturated": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "open": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "nullOnly": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "empty": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "nonNull": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "calls": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "unreachable": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "reach": {
+   "type": "object",
+   "properties": {
+    "methods": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "types": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "instantiated": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "fieldsRead": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "fieldsWritten": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "entries": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "precision": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "k": {
+      "type": "string"
+     },
+     "reachedMethods": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "virtualSites": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "devirtualizable": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "unknownSites": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "casts": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "castsDecided": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "instanceOfs": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "instanceOfsDecided": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "nullChecks": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "nullChecksRemovable": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "saturatedFlows": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "openFlows": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "flows": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "k"
+    ],
+    "description": "one row of the precision table: what O1 could use at a cutoff"
+   }
+  },
+  "census": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "feature": {
+      "type": "string"
+     },
+     "layer": {
+      "enum": [
+       "analysis",
+       "lowering"
+      ]
+     },
+     "members": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "entries": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "example": {
+      "type": "string"
+     },
+     "trace": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "site": {
+      "type": "string",
+      "description": "what the example uses: the callee, the native method, the refused form and its detail"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "feature",
+     "layer",
+     "members",
+     "example"
+    ],
+    "description": "an unsupported feature: the reached members with it, the public entries reaching one of them, one shortest trace from an entry"
+   },
+   "description": "sorted by entries, then members, then feature"
+  },
+  "moduleEdges": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "names",
+       "links"
+      ]
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "from",
+     "to",
+     "kind",
+     "count"
+    ],
+    "description": "a unit-to-unit edge of reachable code: names (what the code names) or links (the methods its calls dispatch to); compile-library's DAG"
+   },
+   "description": "sorted by from, to, kind"
+  },
+  "callGraph": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "caller": {
+      "type": "string"
+     },
+     "callees": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "caller",
+     "callees"
+    ]
+   },
+   "description": "the call graph over reached methods, by caller"
+  },
+  "saturation": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string"
+     },
+     "saturated": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "open": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "type"
+    ]
+   },
+   "description": "the declared types with the most saturated or open flows"
+  },
+  "unreachable": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "corpus methods nothing reaches, sorted"
+  }
+ },
+ "required": [
+  "schema",
+  "corpus",
+  "mode",
+  "k"
+ ],
+ "additionalProperties": false
+}

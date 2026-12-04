@@ -1,0 +1,1152 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "g2-1/g2/Registry.java",
+ "module": "",
+ "package": "g2",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "g2.Registry",
+   "binary": "g2/Registry",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [129, 1850],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [136, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [136, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [136, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [136, -1],
+         "implicit": true,
+         "n": 136,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "last", "line": 7, "p": [157, 176], "flags": ["private"], "t": "g2.Shape", "desc": "Lg2/Shape;"},
+    {"k": "field", "name": "exposed", "line": 8, "p": [181, 202], "flags": ["public"], "t": "g2.Shape", "desc": "Lg2/Shape;"},
+    {
+     "k": "field",
+     "name": "cells",
+     "line": 9,
+     "p": [207, 252],
+     "flags": ["private", "final"],
+     "t": "java.lang.Object[]",
+     "desc": "[Ljava/lang/Object;",
+     "init": {
+      "k": "new_array",
+      "p": [238, 251],
+      "dims": [
+       {"k": "literal", "p": [249, 250], "lit": "int", "t": "int", "const": "4"}
+      ],
+      "t": "java.lang.Object[]"
+     }
+    },
+    {"k": "field", "name": "PREFIX", "line": 10, "p": [257, 284], "flags": ["static", "final"], "t": "java.lang.String", "desc": "Ljava/lang/String;"},
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 12,
+     "p": [290, 328],
+     "body": {
+      "k": "block",
+      "p": [290, 328],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [307, 322],
+        "x": {
+         "k": "assign",
+         "p": [307, 321],
+         "lhs": {
+          "k": "ident",
+          "p": [307, 313],
+          "name": "PREFIX",
+          "n": 307,
+          "sym": {"kind": "field", "owner": "g2.Registry", "name": "PREFIX", "t": "java.lang.String", "desc": "Ljava/lang/String;", "static": true, "final": true},
+          "via": "static",
+          "t": "java.lang.String"
+         },
+         "rhs": {"k": "literal", "p": [316, 321], "lit": "string", "t": "java.lang.String", "const": "g2:"},
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "make",
+     "line": 16,
+     "p": [334, 471],
+     "flags": ["public"],
+     "desc": "(Z)Lg2/Shape;",
+     "sig": "(boolean)g2.Shape",
+     "params": [
+      {"k": "var", "p": [352, 365], "name": "round", "t": "boolean"}
+     ],
+     "ret": "g2.Shape",
+     "body": {
+      "k": "block",
+      "p": [367, 471],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [377, 429],
+        "name": "s",
+        "t": "g2.Shape",
+        "init": {
+         "k": "cond",
+         "p": [387, 428],
+         "c": {
+          "k": "ident",
+          "p": [387, 392],
+          "name": "round",
+          "n": 387,
+          "sym": {"kind": "parameter", "name": "round", "t": "boolean", "decl": 352},
+          "t": "boolean"
+         },
+         "a": {
+          "k": "new",
+          "p": [395, 410],
+          "n": 399,
+          "class": "g2.Circle",
+          "callee": {"owner": "g2.Circle", "name": "<init>", "desc": "(D)V", "params": ["double"]},
+          "dispatch": "special",
+          "args": [
+           {"k": "literal", "p": [406, 409], "lit": "double", "t": "double", "const": "1.0"}
+          ],
+          "t": "g2.Circle"
+         },
+         "b": {
+          "k": "new",
+          "p": [413, 428],
+          "n": 417,
+          "class": "g2.Square",
+          "callee": {"owner": "g2.Square", "name": "<init>", "desc": "(D)V", "params": ["double"]},
+          "dispatch": "special",
+          "args": [
+           {"k": "literal", "p": [424, 427], "lit": "double", "t": "double", "const": "2.0"}
+          ],
+          "t": "g2.Square"
+         },
+         "t": "g2.Shape"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [438, 447],
+        "x": {
+         "k": "assign",
+         "p": [438, 446],
+         "lhs": {
+          "k": "ident",
+          "p": [438, 442],
+          "name": "last",
+          "n": 438,
+          "sym": {"kind": "field", "owner": "g2.Registry", "name": "last", "t": "g2.Shape", "desc": "Lg2/Shape;"},
+          "via": "this",
+          "t": "g2.Shape"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [445, 446],
+          "name": "s",
+          "n": 445,
+          "sym": {"kind": "local_variable", "name": "s", "t": "g2.Shape", "decl": 377},
+          "t": "g2.Shape"
+         },
+         "t": "g2.Shape"
+        }
+       },
+       {
+        "k": "return",
+        "p": [456, 465],
+        "x": {
+         "k": "ident",
+         "p": [463, 464],
+         "name": "s",
+         "n": 463,
+         "sym": {"kind": "local_variable", "name": "s", "t": "g2.Shape", "decl": 377},
+         "t": "g2.Shape"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "total",
+     "line": 22,
+     "p": [477, 673],
+     "flags": ["public"],
+     "desc": "(Lg2/Shape;)D",
+     "sig": "(g2.Shape)double",
+     "params": [
+      {"k": "var", "p": [497, 508], "name": "given", "t": "g2.Shape"}
+     ],
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [510, 673],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [520, 544],
+        "name": "a",
+        "t": "double",
+        "init": {
+         "k": "call",
+         "p": [531, 543],
+         "n": 537,
+         "recv": {
+          "k": "ident",
+          "p": [531, 536],
+          "name": "given",
+          "n": 531,
+          "sym": {"kind": "parameter", "name": "given", "t": "g2.Shape", "decl": 497},
+          "t": "g2.Shape"
+         },
+         "name": "area",
+         "callee": {"owner": "g2.Shape", "name": "area", "desc": "()D", "params": [], "interface": true},
+         "dispatch": "interface",
+         "itype": "()double",
+         "t": "double"
+        }
+       },
+       {
+        "k": "local",
+        "p": [553, 582],
+        "name": "mine",
+        "t": "g2.Shape",
+        "init": {
+         "k": "new",
+         "p": [566, 581],
+         "n": 570,
+         "class": "g2.Circle",
+         "callee": {"owner": "g2.Circle", "name": "<init>", "desc": "(D)V", "params": ["double"]},
+         "dispatch": "special",
+         "args": [
+          {"k": "literal", "p": [577, 580], "lit": "double", "t": "double", "const": "2.0"}
+         ],
+         "t": "g2.Circle"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [591, 608],
+        "x": {
+         "k": "compound",
+         "p": [591, 607],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [591, 592],
+          "name": "a",
+          "n": 591,
+          "sym": {"kind": "local_variable", "name": "a", "t": "double", "decl": 520},
+          "t": "double"
+         },
+         "rhs": {
+          "k": "call",
+          "p": [596, 607],
+          "n": 601,
+          "recv": {
+           "k": "ident",
+           "p": [596, 600],
+           "name": "mine",
+           "n": 596,
+           "sym": {"kind": "local_variable", "name": "mine", "t": "g2.Shape", "decl": 553},
+           "t": "g2.Shape"
+          },
+          "name": "area",
+          "callee": {"owner": "g2.Shape", "name": "area", "desc": "()D", "params": [], "interface": true},
+          "dispatch": "interface",
+          "itype": "()double",
+          "t": "double"
+         },
+         "opType": "double",
+         "t": "double"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [617, 635],
+        "x": {
+         "k": "compound",
+         "p": [617, 634],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [617, 618],
+          "name": "a",
+          "n": 617,
+          "sym": {"kind": "local_variable", "name": "a", "t": "double", "decl": 520},
+          "t": "double"
+         },
+         "rhs": {
+          "k": "call",
+          "p": [622, 634],
+          "n": 622,
+          "via": "this",
+          "name": "helper",
+          "callee": {"owner": "g2.Registry", "name": "helper", "desc": "(Lg2/Shape;)D", "params": ["g2.Shape"]},
+          "dispatch": "special",
+          "itype": "(g2.Shape)double",
+          "args": [
+           {
+            "k": "ident",
+            "p": [629, 633],
+            "name": "mine",
+            "n": 629,
+            "sym": {"kind": "local_variable", "name": "mine", "t": "g2.Shape", "decl": 553},
+            "t": "g2.Shape"
+           }
+          ],
+          "t": "double"
+         },
+         "opType": "double",
+         "t": "double"
+        }
+       },
+       {
+        "k": "return",
+        "p": [644, 667],
+        "x": {
+         "k": "binary",
+         "p": [651, 666],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "double",
+         "l": {
+          "k": "ident",
+          "p": [651, 652],
+          "name": "a",
+          "n": 651,
+          "sym": {"kind": "local_variable", "name": "a", "t": "double", "decl": 520},
+          "t": "double"
+         },
+         "r": {
+          "k": "call",
+          "p": [655, 666],
+          "n": 660,
+          "recv": {
+           "k": "ident",
+           "p": [655, 659],
+           "name": "last",
+           "n": 655,
+           "sym": {"kind": "field", "owner": "g2.Registry", "name": "last", "t": "g2.Shape", "desc": "Lg2/Shape;"},
+           "via": "this",
+           "t": "g2.Shape"
+          },
+          "name": "area",
+          "callee": {"owner": "g2.Shape", "name": "area", "desc": "()D", "params": [], "interface": true},
+          "dispatch": "interface",
+          "itype": "()double",
+          "t": "double"
+         },
+         "t": "double"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "helper",
+     "line": 30,
+     "p": [679, 829],
+     "flags": ["private"],
+     "desc": "(Lg2/Shape;)D",
+     "sig": "(g2.Shape)double",
+     "params": [
+      {"k": "var", "p": [701, 708], "name": "s", "t": "g2.Shape"}
+     ],
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [710, 829],
+      "stmts": [
+       {
+        "k": "if",
+        "p": [720, 787],
+        "c": {
+         "k": "parens",
+         "p": [723, 746],
+         "x": {
+          "k": "instanceof",
+          "p": [724, 745],
+          "x": {
+           "k": "ident",
+           "p": [724, 725],
+           "name": "s",
+           "n": 724,
+           "sym": {"kind": "parameter", "name": "s", "t": "g2.Shape", "decl": 701},
+           "t": "g2.Shape"
+          },
+          "pattern": {
+           "k": "binding",
+           "p": [737, 745],
+           "var": {"k": "var", "p": [737, 745], "name": "c", "t": "g2.Circle"}
+          },
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [747, 787],
+         "stmts": [
+          {
+           "k": "return",
+           "p": [761, 777],
+           "x": {
+            "k": "call",
+            "p": [768, 776],
+            "n": 770,
+            "recv": {
+             "k": "ident",
+             "p": [768, 769],
+             "name": "c",
+             "n": 768,
+             "sym": {"kind": "binding_variable", "name": "c", "t": "g2.Circle", "decl": 737},
+             "t": "g2.Circle"
+            },
+            "name": "area",
+            "callee": {"owner": "g2.Circle", "name": "area", "desc": "()D", "params": []},
+            "dispatch": "virtual",
+            "itype": "()double",
+            "t": "double"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [796, 823],
+        "x": {
+         "k": "call",
+         "p": [803, 822],
+         "n": 816,
+         "recv": {
+          "k": "parens",
+          "p": [803, 815],
+          "x": {
+           "k": "cast",
+           "p": [804, 814],
+           "n": 805,
+           "type": "g2.Square",
+           "cast": "downcast",
+           "x": {
+            "k": "ident",
+            "p": [813, 814],
+            "name": "s",
+            "n": 813,
+            "sym": {"kind": "parameter", "name": "s", "t": "g2.Shape", "decl": 701},
+            "t": "g2.Shape"
+           },
+           "t": "g2.Square"
+          },
+          "t": "g2.Square"
+         },
+         "name": "area",
+         "callee": {"owner": "g2.Square", "name": "area", "desc": "()D", "params": []},
+         "dispatch": "virtual",
+         "itype": "()double",
+         "t": "double"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "unused",
+     "line": 37,
+     "p": [835, 888],
+     "flags": ["private"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [857, 888],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [867, 882],
+        "x": {
+         "k": "assign",
+         "p": [867, 881],
+         "lhs": {
+          "k": "index",
+          "p": [867, 875],
+          "a": {
+           "k": "ident",
+           "p": [867, 872],
+           "name": "cells",
+           "n": 867,
+           "sym": {"kind": "field", "owner": "g2.Registry", "name": "cells", "t": "java.lang.Object[]", "desc": "[Ljava/lang/Object;", "final": true},
+           "via": "this",
+           "t": "java.lang.Object[]"
+          },
+          "i": {"k": "literal", "p": [873, 874], "lit": "int", "t": "int", "const": "0"},
+          "t": "java.lang.Object"
+         },
+         "rhs": {"k": "literal", "p": [878, 881], "lit": "string", "t": "java.lang.String", "const": "x"},
+         "t": "java.lang.Object"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "label",
+     "line": 41,
+     "p": [894, 1006],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Ljava/lang/String;",
+     "sig": "(java.lang.Object)java.lang.String",
+     "params": [
+      {"k": "var", "p": [914, 922], "name": "o", "t": "java.lang.Object"}
+     ],
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [924, 1006],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [934, 974],
+        "name": "sup",
+        "t": "java.util.function.Supplier<java.lang.String>",
+        "init": {
+         "k": "lambda",
+         "p": [957, 973],
+         "fn": {
+          "iface": "java.util.function.Supplier<java.lang.String>",
+          "method": {"owner": "java.util.function.Supplier", "name": "get", "desc": "()Ljava/lang/Object;", "params": [], "interface": true},
+          "mtype": "()java.lang.String"
+         },
+         "params": [],
+         "bodyKind": "expression",
+         "body": {
+          "k": "binary",
+          "p": [963, 973],
+          "op": "+",
+          "opClass": "string",
+          "opType": "java.lang.String",
+          "l": {
+           "k": "ident",
+           "p": [963, 969],
+           "name": "PREFIX",
+           "n": 963,
+           "sym": {"kind": "field", "owner": "g2.Registry", "name": "PREFIX", "t": "java.lang.String", "desc": "Ljava/lang/String;", "static": true, "final": true},
+           "via": "static",
+           "t": "java.lang.String"
+          },
+          "r": {
+           "k": "ident",
+           "p": [972, 973],
+           "name": "o",
+           "n": 972,
+           "sym": {"kind": "parameter", "name": "o", "t": "java.lang.Object", "decl": 914},
+           "t": "java.lang.Object",
+           "conv": ["string"]
+          },
+          "t": "java.lang.String"
+         },
+         "captures": [
+          {"name": "o", "t": "java.lang.Object", "decl": 914}
+         ],
+         "t": "java.util.function.Supplier<java.lang.String>"
+        }
+       },
+       {
+        "k": "return",
+        "p": [983, 1000],
+        "x": {
+         "k": "call",
+         "p": [990, 999],
+         "n": 994,
+         "recv": {
+          "k": "ident",
+          "p": [990, 993],
+          "name": "sup",
+          "n": 990,
+          "sym": {"kind": "local_variable", "name": "sup", "t": "java.util.function.Supplier<java.lang.String>", "decl": 934},
+          "t": "java.util.function.Supplier<java.lang.String>"
+         },
+         "name": "get",
+         "callee": {"owner": "java.util.function.Supplier", "name": "get", "desc": "()Ljava/lang/Object;", "params": [], "interface": true},
+         "dispatch": "interface",
+         "itype": "()java.lang.String",
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "count",
+     "line": 46,
+     "p": [1012, 1082],
+     "flags": ["public"],
+     "varargs": true,
+     "desc": "([Ljava/lang/String;)I",
+     "sig": "(java.lang.String[])int",
+     "params": [
+      {"k": "var", "p": [1029, 1044], "name": "names", "t": "java.lang.String[]"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1046, 1082],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1056, 1076],
+        "x": {
+         "k": "select",
+         "p": [1063, 1075],
+         "name": "length",
+         "n": 1069,
+         "x": {
+          "k": "ident",
+          "p": [1063, 1068],
+          "name": "names",
+          "n": 1063,
+          "sym": {"kind": "parameter", "name": "names", "t": "java.lang.String[]", "decl": 1029},
+          "t": "java.lang.String[]"
+         },
+         "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "callCount",
+     "line": 50,
+     "p": [1088, 1150],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1111, 1150],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1121, 1144],
+        "x": {
+         "k": "call",
+         "p": [1128, 1143],
+         "n": 1128,
+         "via": "this",
+         "name": "count",
+         "callee": {"owner": "g2.Registry", "name": "count", "desc": "([Ljava/lang/String;)I", "params": ["java.lang.String[]"], "varargs": true},
+         "dispatch": "virtual",
+         "varargs": true,
+         "itype": "(java.lang.String[])int",
+         "args": [
+          {"k": "literal", "p": [1134, 1137], "lit": "string", "t": "java.lang.String", "const": "a"},
+          {"k": "literal", "p": [1139, 1142], "lit": "string", "t": "java.lang.String", "const": "b"}
+         ],
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "first",
+     "line": 54,
+     "p": [1156, 1210],
+     "flags": ["public"],
+     "desc": "()Ljava/lang/Object;",
+     "sig": "()java.lang.Object",
+     "ret": "java.lang.Object",
+     "body": {
+      "k": "block",
+      "p": [1178, 1210],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1188, 1204],
+        "x": {
+         "k": "index",
+         "p": [1195, 1203],
+         "a": {
+          "k": "ident",
+          "p": [1195, 1200],
+          "name": "cells",
+          "n": 1195,
+          "sym": {"kind": "field", "owner": "g2.Registry", "name": "cells", "t": "java.lang.Object[]", "desc": "[Ljava/lang/Object;", "final": true},
+          "via": "this",
+          "t": "java.lang.Object[]"
+         },
+         "i": {"k": "literal", "p": [1201, 1202], "lit": "int", "t": "int", "const": "0"},
+         "t": "java.lang.Object"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "method", "name": "nativeTime", "line": 58, "p": [1216, 1248], "flags": ["public", "native"], "desc": "()J", "sig": "()long", "ret": "long"},
+    {
+     "k": "method",
+     "name": "task",
+     "line": 60,
+     "p": [1254, 1475],
+     "flags": ["public"],
+     "desc": "(I)Ljava/lang/Runnable;",
+     "sig": "(int)java.lang.Runnable",
+     "params": [
+      {"k": "var", "p": [1275, 1286], "name": "n", "t": "int", "flags": ["final"]}
+     ],
+     "ret": "java.lang.Runnable",
+     "body": {
+      "k": "block",
+      "p": [1288, 1475],
+      "stmts": [
+       {
+        "k": "local_class",
+        "p": [1298, 1439],
+        "decl": {
+         "k": "class",
+         "name": "g2.Registry$1Counter",
+         "binary": "g2/Registry$1Counter",
+         "nesting": "local",
+         "line": 61,
+         "p": [1298, 1439],
+         "super": "java.lang.Object",
+         "interfaces": ["java.lang.Runnable"],
+         "captures": [
+          {"name": "n", "t": "int", "decl": 1275}
+         ],
+         "capturesThis": true,
+         "members": [
+          {
+           "k": "ctor",
+           "name": "<init>",
+           "line": 61,
+           "p": [1298, -1],
+           "implicit": true,
+           "origin": "mandated",
+           "desc": "()V",
+           "sig": "()void",
+           "body": {
+            "k": "block",
+            "p": [1298, -1],
+            "implicit": true,
+            "stmts": [
+             {
+              "k": "expr",
+              "p": [1298, -1],
+              "implicit": true,
+              "x": {
+               "k": "call",
+               "p": [1298, -1],
+               "implicit": true,
+               "n": 1298,
+               "ctorCall": "super",
+               "name": "super",
+               "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+               "dispatch": "special",
+               "itype": "()void",
+               "t": "void"
+              }
+             }
+            ]
+           }
+          },
+          {"k": "field", "name": "seen", "line": 62, "p": [1346, 1355], "t": "int", "desc": "I"},
+          {
+           "k": "method",
+           "name": "run",
+           "line": 64,
+           "p": [1369, 1429],
+           "flags": ["public"],
+           "desc": "()V",
+           "sig": "()void",
+           "ret": "void",
+           "body": {
+            "k": "block",
+            "p": [1387, 1429],
+            "stmts": [
+             {
+              "k": "expr",
+              "p": [1405, 1415],
+              "x": {
+               "k": "compound",
+               "p": [1405, 1414],
+               "op": "+",
+               "opClass": "numeric",
+               "lhs": {
+                "k": "ident",
+                "p": [1405, 1409],
+                "name": "seen",
+                "n": 1405,
+                "sym": {"kind": "field", "owner": "g2.Registry$1Counter", "name": "seen", "t": "int", "desc": "I"},
+                "via": "this",
+                "t": "int"
+               },
+               "rhs": {
+                "k": "ident",
+                "p": [1413, 1414],
+                "name": "n",
+                "n": 1413,
+                "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 1275},
+                "t": "int"
+               },
+               "opType": "int",
+               "t": "int"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [1448, 1469],
+        "x": {
+         "k": "new",
+         "p": [1455, 1468],
+         "n": 1459,
+         "class": "g2.Registry$1Counter",
+         "callee": {"owner": "g2.Registry$1Counter", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "t": "g2.Registry$1Counter"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "anon",
+     "line": 71,
+     "p": [1481, 1623],
+     "flags": ["public"],
+     "desc": "()Lg2/Shape;",
+     "sig": "()g2.Shape",
+     "ret": "g2.Shape",
+     "body": {
+      "k": "block",
+      "p": [1501, 1623],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1511, 1617],
+        "x": {
+         "k": "new",
+         "p": [1518, 1616],
+         "n": 1522,
+         "class": "g2.Shape",
+         "callee": {"owner": "g2.Registry$1", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "body": {
+          "k": "class",
+          "name": "g2.Registry$1",
+          "binary": "g2/Registry$1",
+          "nesting": "anonymous",
+          "line": 72,
+          "p": [1530, 1616],
+          "super": "java.lang.Object",
+          "interfaces": ["g2.Shape"],
+          "capturesThis": true,
+          "members": [
+           {
+            "k": "ctor",
+            "name": "<init>",
+            "line": 72,
+            "p": [1530, -1],
+            "implicit": true,
+            "origin": "mandated",
+            "desc": "()V",
+            "sig": "()void",
+            "body": {
+             "k": "block",
+             "p": [1530, -1],
+             "implicit": true,
+             "stmts": [
+              {
+               "k": "expr",
+               "p": [1530, -1],
+               "implicit": true,
+               "x": {
+                "k": "call",
+                "p": [1530, -1],
+                "implicit": true,
+                "n": 1530,
+                "ctorCall": "super",
+                "name": "super",
+                "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+                "dispatch": "special",
+                "itype": "()void",
+                "t": "void"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "k": "method",
+            "name": "area",
+            "line": 73,
+            "p": [1544, 1606],
+            "flags": ["public"],
+            "desc": "()D",
+            "sig": "()double",
+            "ret": "double",
+            "body": {
+             "k": "block",
+             "p": [1565, 1606],
+             "stmts": [
+              {
+               "k": "return",
+               "p": [1583, 1592],
+               "x": {"k": "literal", "p": [1590, 1591], "lit": "int", "t": "int", "const": "0", "conv": ["widen:double"]}
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "t": "g2.Registry$1"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "pairArea",
+     "line": 79,
+     "p": [1629, 1749],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/String;)D",
+     "sig": "(java.lang.String)double",
+     "params": [
+      {"k": "var", "p": [1652, 1660], "name": "n", "t": "java.lang.String"}
+     ],
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [1662, 1749],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [1672, 1710],
+        "name": "p",
+        "t": "g2.Pair",
+        "init": {
+         "k": "new",
+         "p": [1681, 1709],
+         "n": 1685,
+         "class": "g2.Pair",
+         "callee": {"owner": "g2.Pair", "name": "<init>", "desc": "(Ljava/lang/String;Lg2/Shape;)V", "params": ["java.lang.String", "g2.Shape"]},
+         "dispatch": "special",
+         "args": [
+          {
+           "k": "ident",
+           "p": [1690, 1691],
+           "name": "n",
+           "n": 1690,
+           "sym": {"kind": "parameter", "name": "n", "t": "java.lang.String", "decl": 1652},
+           "t": "java.lang.String"
+          },
+          {
+           "k": "new",
+           "p": [1693, 1708],
+           "n": 1697,
+           "class": "g2.Circle",
+           "callee": {"owner": "g2.Circle", "name": "<init>", "desc": "(D)V", "params": ["double"]},
+           "dispatch": "special",
+           "args": [
+            {"k": "literal", "p": [1704, 1707], "lit": "double", "t": "double", "const": "3.0"}
+           ],
+           "t": "g2.Circle"
+          }
+         ],
+         "t": "g2.Pair"
+        }
+       },
+       {
+        "k": "return",
+        "p": [1719, 1743],
+        "x": {
+         "k": "call",
+         "p": [1726, 1742],
+         "n": 1736,
+         "recv": {
+          "k": "call",
+          "p": [1726, 1735],
+          "n": 1728,
+          "recv": {
+           "k": "ident",
+           "p": [1726, 1727],
+           "name": "p",
+           "n": 1726,
+           "sym": {"kind": "local_variable", "name": "p", "t": "g2.Pair", "decl": 1672},
+           "t": "g2.Pair"
+          },
+          "name": "shape",
+          "callee": {"owner": "g2.Pair", "name": "shape", "desc": "()Lg2/Shape;", "params": []},
+          "dispatch": "virtual",
+          "itype": "()g2.Shape",
+          "t": "g2.Shape"
+         },
+         "name": "area",
+         "callee": {"owner": "g2.Shape", "name": "area", "desc": "()D", "params": [], "interface": true},
+         "dispatch": "interface",
+         "itype": "()double",
+         "t": "double"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "kind",
+     "line": 84,
+     "p": [1755, 1848],
+     "flags": ["public"],
+     "desc": "(Lg2/Point;)Lg2/Kind;",
+     "sig": "(g2.Point)g2.Kind",
+     "params": [
+      {"k": "var", "p": [1772, 1779], "name": "p", "t": "g2.Point"}
+     ],
+     "ret": "g2.Kind",
+     "body": {
+      "k": "block",
+      "p": [1781, 1848],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1791, 1842],
+        "x": {
+         "k": "cond",
+         "p": [1798, 1841],
+         "c": {
+          "k": "binary",
+          "p": [1798, 1807],
+          "op": ">",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "call",
+           "p": [1798, 1803],
+           "n": 1800,
+           "recv": {
+            "k": "ident",
+            "p": [1798, 1799],
+            "name": "p",
+            "n": 1798,
+            "sym": {"kind": "parameter", "name": "p", "t": "g2.Point", "decl": 1772},
+            "t": "g2.Point"
+           },
+           "name": "x",
+           "callee": {"owner": "g2.Point", "name": "x", "desc": "()I", "params": []},
+           "dispatch": "virtual",
+           "itype": "()int",
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [1806, 1807], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "a": {
+          "k": "select",
+          "p": [1810, 1820],
+          "name": "ROUND",
+          "n": 1815,
+          "x": {
+           "k": "ident",
+           "p": [1810, 1814],
+           "name": "Kind",
+           "n": 1810,
+           "sym": {"kind": "enum", "name": "g2.Kind"},
+           "t": "g2.Kind"
+          },
+          "sym": {"kind": "enum_constant", "owner": "g2.Kind", "name": "ROUND", "t": "g2.Kind", "desc": "Lg2/Kind;", "static": true, "final": true},
+          "t": "g2.Kind"
+         },
+         "b": {
+          "k": "call",
+          "p": [1823, 1841],
+          "n": 1835,
+          "recv": {
+           "k": "select",
+           "p": [1823, 1834],
+           "name": "SQUARE",
+           "n": 1828,
+           "x": {
+            "k": "ident",
+            "p": [1823, 1827],
+            "name": "Kind",
+            "n": 1823,
+            "sym": {"kind": "enum", "name": "g2.Kind"},
+            "t": "g2.Kind"
+           },
+           "sym": {"kind": "enum_constant", "owner": "g2.Kind", "name": "SQUARE", "t": "g2.Kind", "desc": "Lg2/Kind;", "static": true, "final": true},
+           "t": "g2.Kind"
+          },
+          "name": "next",
+          "callee": {"owner": "g2.Kind", "name": "next", "desc": "()Lg2/Kind;", "params": []},
+          "dispatch": "virtual",
+          "itype": "()g2.Kind",
+          "t": "g2.Kind"
+         },
+         "t": "g2.Kind"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{"decls":[
+{"by":"load","javaKind":"record","k":"Type","line":3,"members":[
+{"body":{"implicit":true,"k":"Block","p":[20,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[20,-1],"sym":"M:java.lang.Record.<init>()V"}]},"implicit":true,"k":"Method","line":3,"mods":["public"],"name":"<init>","origin":"mandated","p":[20,-1],"params":[{"implicit":true,"k":"Param","local":"L1","name":"x","p":[33,-1],"type":"I"},{"implicit":true,"k":"Param","local":"L2","name":"y","p":[40,-1],"type":"I"}],"role":"ctor","sym":"M:g2.Point.<init>(II)V"},
+{"k":"Field","line":3,"mods":["private","final"],"name":"x","p":[33,38],"sym":"F:g2.Point.x:I","type":"I"},
+{"k":"Field","line":3,"mods":["private","final"],"name":"y","p":[40,45],"sym":"F:g2.Point.y:I","type":"I"},
+{"implicit":true,"k":"Method","line":3,"mods":["public","final"],"name":"toString","origin":"mandated","returns":"Ljava/lang/String;","role":"method","sym":"M:g2.Point.toString()Ljava/lang/String;"},
+{"implicit":true,"k":"Method","line":3,"mods":["public","final"],"name":"hashCode","origin":"mandated","returns":"I","role":"method","sym":"M:g2.Point.hashCode()I"},
+{"implicit":true,"k":"Method","line":3,"mods":["public","final"],"name":"equals","origin":"mandated","params":[{"implicit":true,"k":"Param","local":"L1","name":"o","type":"Ljava/lang/Object;"}],"returns":"Z","role":"method","sym":"M:g2.Point.equals(Ljava/lang/Object;)Z"},
+{"implicit":true,"k":"Method","line":3,"mods":["public"],"name":"x","origin":"mandated","returns":"I","role":"method","sym":"M:g2.Point.x()I"},
+{"implicit":true,"k":"Method","line":3,"mods":["public"],"name":"y","origin":"mandated","returns":"I","role":"method","sym":"M:g2.Point.y()I"}
+],"mods":["public","final"],"name":"g2.Point","nesting":"top","p":[13,50],"super":"Ljava/lang/Record;","sym":"T:g2.Point"}
+],"package":"g2","schema":"flint.fir/1","source":"g2-1/g2/Point.java","unit":"g2.Point"}

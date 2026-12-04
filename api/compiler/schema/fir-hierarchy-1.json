@@ -1,0 +1,96 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.fir-hierarchy/1",
+ "title": "Hierarchy index",
+ "description": "hierarchy.json (flint-porter analysis --hierarchy-report): every corpus type, method and field with its extension policy (G1, api/compiler/extension-policy.json), as the hierarchy facts write it. Canonical JSON, one element per line.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.fir-hierarchy/1"
+  },
+  "mode": {
+   "enum": [
+    "library",
+    "app"
+   ]
+  },
+  "types": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "sym": {
+      "type": "string"
+     },
+     "super": {
+      "type": "string"
+     },
+     "interfaces": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "subtypes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "fact": {
+      "type": "string",
+      "pattern": "^type:(open|closed):[a-z-]+ cone:(closed|open(:T:.+)?)$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "sym",
+     "fact"
+    ]
+   }
+  },
+  "methods": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "sym": {
+      "type": "string"
+     },
+     "fact": {
+      "type": "string",
+      "pattern": "^entry:(open|closed|escaped):[a-z-]+ targets:(open|closed):[a-z-]+( overrides:.+)?( overriders:[0-9]+)?$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "sym",
+     "fact"
+    ]
+   }
+  },
+  "fields": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "sym": {
+      "type": "string"
+     },
+     "fact": {
+      "type": "string",
+      "pattern": "^writes:(open|closed):[a-z-]+$"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "sym",
+     "fact"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema",
+  "mode"
+ ],
+ "additionalProperties": false
+}
