@@ -280,6 +280,9 @@
   "objectResults": true,
   "longArrays": 256,
   "runnerMemoryBytes": 12884901888,
+  "ownMinimalSubclass": true,
+  "identityHashes": true,
+  "privateForwarders": true,
   "boxes": [
    {
     "java": "java.lang.Boolean",
@@ -406,32 +409,32 @@
   "noOracleReasons": [
    {
     "form": "it controls processes, threads or the JVM",
-    "count": 424,
+    "count": 456,
     "reason": "no-run: the body, or a compiled body it calls, controls processes, threads or the JVM (noRun); running it would end or disturb the oracle's own processes. Its behaviour is checked by the engines' tests and the ported jtreg tests."
    },
    {
     "form": "it may block",
-    "count": 20,
+    "count": 22,
     "reason": "no-run: it parks, waits, sleeps or joins (blocking) and would hold the recording until its timeout; covered by the concurrency engines' tests."
    },
    {
     "form": "Temurin: a call does not return within 5000 ms on Temurin",
-    "count": 16,
+    "count": 19,
     "reason": "it blocks, or runs past the call limit, on Temurin for the sampled inputs (a huge sampled size or count), so no case is recorded."
    },
    {
     "form": "Temurin: the JVM exited while running it",
-    "count": 4,
+    "count": 5,
     "reason": "it crashes the recording JVM (stack-walking frames made without a constructor): a real native boundary of the JVM."
    },
    {
     "form": "a member of an inner class",
-    "count": 126,
+    "count": 139,
     "reason": "its object needs an outer instance, which the oracle doesn't make yet; the body runs where its outer class's bodies create and use it."
    },
    {
     "form": "a generic method",
-    "count": 40,
+    "count": 45,
     "reason": "its type arguments are inferred per call site; the oracle samples no type arguments for a method (a class's are erased, erasedInstances)."
    },
    {
@@ -441,37 +444,37 @@
    },
    {
     "form": "a constructor of an abstract class",
-    "count": 162,
+    "count": 167,
     "reason": "a non-public or sealed abstract class's constructor runs only as a subclass's super call: neither D's BlackHole (in another module) nor a generated Java subclass can call it; it is exercised by its subclasses' constructor bodies."
    },
    {
     "form": "Temurin: a case calls a method the oracle's minimal subclass leaves abstract",
-    "count": 14,
+    "count": 18,
     "reason": "on the minimal subclass, a case calls an abstract method it implements as nothing (AbstractMethodError on Temurin), and no instantiated concrete class inherits the body."
    },
    {
     "form": "Temurin: no sampled receiver is made on Temurin",
-    "count": 12,
+    "count": 15,
     "reason": "every sampled constructor input throws on Temurin, so no object is made (its only constructors need valid encodings, keys or addresses)."
    },
    {
     "form": "a member of an abstract class without a concrete receiver",
-    "count": 573,
+    "count": 609,
     "reason": "no compiled concrete subclass that G2 marks instantiated inherits it and is made by a sampled constructor, and no public constructor makes its minimal subclass: in the compiled library only an outside subclass runs it."
    },
    {
     "form": "an interface's default method without a concrete receiver",
-    "count": 205,
+    "count": 211,
     "reason": "no compiled implementation that G2 marks instantiated inherits it and is made by a sampled constructor (every one overrides it, or none is instantiated): in the compiled library only an outside implementation runs it."
    },
    {
     "form": "Temurin: Temurin gave a result the oracle can't compare",
-    "count": 222,
+    "count": 238,
     "reason": "its result is an object the oracle can't compare: of an interface or Object declared type, a lambda's or an anonymous class's, a class with no comparable fields, or an array of objects."
    },
    {
     "form": "a parameter the oracle doesn't sample",
-    "count": 124,
+    "count": 137,
     "reason": "a parameter of a type the oracle has no samples for (an array of objects, a functional or generic interface outside oracle.json's interfaces menu, a type variable of a method)."
    },
    {
@@ -483,8 +486,18 @@
     "form": "replay",
     "count": 10,
     "reason": "Temurin's outcome names a class the compiled tree doesn't have (an uncompiled implementation such as sun.nio.ch's channels or sun.util.calendar.ZoneInfo, or an uncompiled exception): the boundary of the compiled library."
+   },
+   {
+    "form": "an abstract method D's introspection can't see",
+    "count": 4,
+    "reason": "the minimal subclass can't implement an abstract method that heads an overload set whose first member isn't public: __traits(getOverloads) skips that member on DMD and LDC, so the subclass stays abstract (the factory's static assert says so). SignatureSpi's engineInitVerify(PublicKey) and engineInitSign(PrivateKey); a concrete subclass G2 marks instantiated would stand in for it."
+   },
+   {
+    "form": "a compiler-synthesized variant with no Java method of its own",
+    "count": 1,
+    "reason": "the compiler synthesizes a variant of a Java method (CL61's NullPointerException.fillInStackTrace()@unlocked) that has no Java method of its name to record on Temurin; the method it varies is recorded and replayed as itself."
    }
   ],
-  "reason": "The whole-library compile's oracle (ADR-038, compile-library --oracle). An instance body's object is made per case by a compiled constructor of its class whose parameters are sampled without a reference (no arrays preferred, then the most parameters; javac's default constructor when the source declares none), through the same constructor on Temurin and in D, so both objects hold what Java's constructor gives them. A class without one runs the body on an object made without a constructor on both sides: Temurin's Unsafe.allocateInstance, and in D the class's init image with every field of the class and its bases zeroed, so a field's value is Java's zero default on both sides (D's own defaults, a char's 0xFFFF or a float's NaN, never show). With skipUnmade, a case whose constructor throws on Temurin is left out: it tests the constructor, whose own oracle covers it. With fallback, a body whose receiver is constructed also runs on the object made without a constructor, and that run's verdict stands when the constructed run gives none (its constructor reaches a compiler stub in D, or Temurin makes no receiver from the samples); a constructed run that verifies or differs decides. With r26Fields, a differing case of an instance body where Temurin throws NullPointerException with no null argument (a null field of the object threw) and D gives another outcome without reaching a stub is R26's (D-JDK-20: D reads a null array or String field as empty), and a body whose every difference is such a case counts as a deviation, not a failure; on an object made without a constructor, a String result Temurin spells with \"null\" (its string conversion of a null field) is also met by the same text with each \"null\" removed, D's empty field. With recordDifferences, a body whose replay disagrees is run again in record mode (body.DRecord) and its verdict names the first differing case, Temurin's outcome and D's; a body whose differing cases all reach a compiler stub in D counts as reaching a stub, not as a different result. With erasedInstances, a member of a generic class runs on the class's erased D instance: each template parameter bound to its erasure's compiled class (its first bound's class, over Object_ when that is generic, else the root class Object_), the instance that runs what Java's erased bytecode runs; its parameters and result are typed by their erasures on both sides. With concreteReceivers, an instance body of an abstract class or an interface (a default method) runs on an object of a compiled concrete subclass or implementation that G2's points-to analysis (library mode, run on the loaded corpus after the tree is written) marks instantiated, made by that class's own sampled constructor: the closest such class that reaches the body by Java's dispatch, so neither it nor any type between it and the declaring type declares a method of the body's name; Temurin constructs that class and invokes the declaring type's method, D casts the object to the declaring type as the class instantiates it. With minimalSubclass, an abstract class's constructor, and an instance body no concrete receiver reaches, run on the \"receivers\" row's minimal subclass. With inheritedLookup, a default method the compile copies into an implementing class (CL26) is found on Temurin through the class's supertypes. With isolateReplays, a module runner the compiler rejects drops the replays its errors name (an error's line or its instantiation trace in a replay), each with the error as its noOracle reason, and builds again with the rest; DMD compiles the runner with -allinst, as the archive's objects are, so the runner never pulls its module's own archive object in. With effects, a constructor body's object and, after a void body returns, an object made per case are compared field by field (at most maxFields, the class's own fields first, then its superclasses'): a primitive by value, a String and a primitive array by content (null as empty, R26), an array of references by length and a reference by null-ness, read in D through tupleof by the declaring class's depth in the base-class chain; the object made without a constructor is shared by a body's cases and has none, since a case D leaves out (R26) would leave the two objects apart. With objectResults, a non-null result of a compiled class is compared by its class (D's typeid) and the declared result class's fields. An array result of more than longArrays elements is compared by its length and a digest of its elements (a 2^25-element literal exhausted LDC). Each runner's compile is limited to runnerMemoryBytes of address space (prlimit), so a runaway compile fails alone rather than taking the machine's memory. A box result (boxes) is compared through its accessor; a java.lang.Number Temurin records by its toString text, through toString. noRun lists the bodies that never run; noOracleReasons are the declared reasons a compiled body has no oracle verdict, with the bodies each covered in the last census: a noOracle body whose reason has no row there fails ADR-038's gate."
+  "reason": "The whole-library compile's oracle (ADR-038, compile-library --oracle). An instance body's object is made per case by a compiled constructor of its class whose parameters are sampled without a reference (no arrays preferred, then the most parameters; javac's default constructor when the source declares none), through the same constructor on Temurin and in D, so both objects hold what Java's constructor gives them. A class without one runs the body on an object made without a constructor on both sides: Temurin's Unsafe.allocateInstance, and in D the class's init image with every field of the class and its bases zeroed, so a field's value is Java's zero default on both sides (D's own defaults, a char's 0xFFFF or a float's NaN, never show). With skipUnmade, a case whose constructor throws on Temurin is left out: it tests the constructor, whose own oracle covers it. With fallback, a body whose receiver is constructed also runs on the object made without a constructor, and that run's verdict stands when the constructed run gives none (its constructor reaches a compiler stub in D, or Temurin makes no receiver from the samples); a constructed run that verifies or differs decides. With r26Fields, a differing case of an instance body where Temurin throws NullPointerException with no null argument (a null field of the object threw) and D gives another outcome without reaching a stub is R26's (D-JDK-20: D reads a null array or String field as empty), and a body whose every difference is such a case counts as a deviation, not a failure; on an object made without a constructor, a String result Temurin spells with \"null\" (its string conversion of a null field) is also met by the same text with each \"null\" removed, D's empty field. With recordDifferences, a body whose replay disagrees is run again in record mode (body.DRecord) and its verdict names the first differing case, Temurin's outcome and D's; a body whose differing cases all reach a compiler stub in D counts as reaching a stub, not as a different result. With erasedInstances, a member of a generic class runs on the class's erased D instance: each template parameter bound to its erasure's compiled class (its first bound's class, over Object_ when that is generic, else the root class Object_), the instance that runs what Java's erased bytecode runs; its parameters and result are typed by their erasures on both sides. With concreteReceivers, an instance body of an abstract class or an interface (a default method) runs on an object of a compiled concrete subclass or implementation that G2's points-to analysis (library mode, run on the loaded corpus after the tree is written) marks instantiated, made by that class's own sampled constructor: the closest such class that reaches the body by Java's dispatch, so neither it nor any type between it and the declaring type declares a method of the body's name; Temurin constructs that class and invokes the declaring type's method, D casts the object to the declaring type as the class instantiates it. With minimalSubclass, an abstract class's constructor, and an instance body no concrete receiver reaches, run on the \"receivers\" row's minimal subclass. With inheritedLookup, a default method the compile copies into an implementing class (CL26) is found on Temurin through the class's supertypes. With isolateReplays, a module runner the compiler rejects drops the replays its errors name (an error's line or its instantiation trace in a replay), each with the error as its noOracle reason, and builds again with the rest; DMD compiles the runner with -allinst, as the archive's objects are, so the runner never pulls its module's own archive object in. With effects, a constructor body's object and, after a void body returns, an object made per case are compared field by field (at most maxFields, the class's own fields first, then its superclasses'): a primitive by value, a String and a primitive array by content (null as empty, R26), an array of references by length and a reference by null-ness, read in D through tupleof by the declaring class's depth in the base-class chain; the object made without a constructor is shared by a body's cases and has none, since a case D leaves out (R26) would leave the two objects apart. With objectResults, a non-null result of a compiled class is compared by its class (D's typeid) and the declared result class's fields. An array result of more than longArrays elements is compared by its length and a digest of its elements (a 2^25-element literal exhausted LDC). Each runner's compile is limited to runnerMemoryBytes of address space (prlimit), so a runaway compile fails alone rather than taking the machine's memory. A box result (boxes) is compared through its accessor; a java.lang.Number Temurin records by its toString text, through toString. noRun lists the bodies that never run; noOracleReasons are the declared reasons a compiled body has no oracle verdict, with the bodies each covered in the last census: a noOracle body whose reason has no row there fails ADR-038's gate. With ownMinimalSubclass, an abstract class's object is the oracle's own minimal subclass (body.MinimalSubclassD), declared in the module copy: it forwards every constructor with its default arguments and implements each abstract method D's introspection sees, package and protected ones included, by returning its result type's default value; std.typecons.BlackHole forwarded neither. With identityHashes, a String result holding a qualified class name, '@' and 1 to 8 hex digits (Object.toString) is compared with those digits masked on both sides: the identity hash differs between two runs of one JVM, and the class name and the rest of the text are still compared. With privateForwarders, a private or protected static body whose name another member of its class shares is called through a forwarder the module copy inserts into the class: a call through the class's name skips an overload set's first member when it is private or protected (DMD and LDC), so the call failed to compile or resolved to another overload by an implicit conversion."
  }
 }

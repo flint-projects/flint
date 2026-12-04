@@ -572,11 +572,16 @@ func culprits(errs []replayError, spans []replaySpan) (map[*oracleBody]string, b
 // moduleCopy is a module's scratch copy with its replays appended, and the lines each replay takes.
 func moduleCopy(text string, imports []string, obs []*oracleBody) (string, []replaySpan) {
 	var b strings.Builder
-	b.WriteString(text + "\n" + strings.Join(imports, "\n") + "\n")
+	// an import the module already has at its top level is left out: a second import of a template's name makes
+	// an overload set, and a module's own deduction against it (List!T) fails
+	extra := newImports(text, imports)
+	text, unplaced := oracleBase(text, obs)
+	b.WriteString(text + "\n" + strings.Join(extra, "\n") + "\n")
 	var spans []replaySpan
 	for _, ob := range obs {
 		b.WriteString("\n")
 		start := strings.Count(b.String(), "\n") + 1
+		ob.replay = unforwarded(ob.replay, ob, unplaced)
 		b.WriteString(ob.replay)
 		spans = append(spans, replaySpan{ob: ob, start: start, end: start + strings.Count(ob.replay, "\n")})
 	}
@@ -738,4 +743,139 @@ func limitedCommand(bin string, args ...string) *exec.Cmd {
 		}
 	}
 	return exec.Command(bin, args...)
+}
+
+// forwarderPrefix names the forwarders the module copy declares for private static bodies (privateForwarders).
+const forwarderPrefix = "oracleForward_"
+
+// sharesName reports whether another method of t has m's D name.
+func sharesName(t, m *ir.Node) bool {
+	for _, o := range t.Members {
+		if o != m && o.K == "Method" && o.Role != "ctor" && dNameOf(o) == dNameOf(m) {
+			return true
+		}
+	}
+	return false
+}
+
+// forwarded is the module's text with, for each body called through a forwarder (oracle.json "library"
+// privateForwarders), a static member template that forwards its arguments to the body's overload set, declared in
+// the body's class just before the body's declaration (found by its port:translated marker): inside the class, D
+// resolves the set with its private members.
+func forwarded(text string, obs []*oracleBody) (string, map[string]bool) {
+	lines := strings.Split(text, "\n")
+	insert := map[int][]string{}
+	// one forwarder per class and name: it forwards to the whole overload set. Keyed by the replay's call, which
+	// names the class
+	placed, unplaced := map[string]bool{}, map[string]bool{}
+	for _, ob := range obs {
+		if ob.forward == "" || placed[ob.target.Call] {
+			continue
+		}
+		at := declarationLine(lines, ob.info.element, strings.TrimPrefix(ob.forward, forwarderPrefix))
+		if at < 0 {
+			unplaced[ob.forward] = true
+			continue
+		}
+		placed[ob.target.Call] = true
+		indent := lines[at][:len(lines[at])-len(strings.TrimLeft(lines[at], " "))]
+		insert[at] = append(insert[at], indent+"static auto "+ob.forward+"(A...)(auto ref A args) { return "+
+			strings.TrimPrefix(ob.forward, forwarderPrefix)+"(args); } // port:oracle forwarder")
+	}
+	for f := range unplaced {
+		for call := range placed {
+			if strings.HasSuffix(call, "."+f) {
+				delete(unplaced, f) // another body of the set placed the class's forwarder
+			}
+		}
+	}
+	if len(insert) == 0 {
+		return text, unplaced
+	}
+	var out []string
+	for i, l := range lines {
+		out = append(out, insert[i]...)
+		out = append(out, l)
+	}
+	return strings.Join(out, "\n"), unplaced
+}
+
+// declarationLine is the first line of the declaration of the body whose port:translated or compiler:stub marker
+// names element
+// (its UDAs included), or -1: the lines above the marker's opening brace at the brace's indentation, past the
+// signature's continuation lines.
+func declarationLine(lines []string, element, dname string) int {
+	translated, stub := "// port:translated "+element+":", "// compiler:stub "+element
+	for i, l := range lines {
+		if !strings.Contains(l, translated) && strings.TrimSpace(l) != stub {
+			continue
+		}
+		brace := -1
+		for j := i - 1; j >= 0; j-- {
+			l := strings.TrimSpace(lines[j])
+			if l == "{" {
+				brace = j
+				break
+			}
+			if !strings.HasPrefix(l, "import ") && !strings.HasPrefix(l, "//") {
+				break // the body's scoped imports and comments come between its brace and its marker
+			}
+		}
+		if brace < 1 {
+			return -1
+		}
+		indent := len(lines[brace]) - len(strings.TrimLeft(lines[brace], " "))
+		at := -1
+		for j := brace - 1; j >= 0; j-- {
+			l := lines[j]
+			own := len(l) - len(strings.TrimLeft(l, " "))
+			if strings.TrimSpace(l) == "" || own < indent {
+				break
+			}
+			if own == indent {
+				if at >= 0 && !strings.HasPrefix(strings.TrimSpace(l), "@") {
+					break
+				}
+				if at < 0 && !strings.Contains(l, dname+"(") {
+					return -1
+				}
+				at = j
+			}
+		}
+		return at
+	}
+	return -1
+}
+
+// oracleBase is the module's text as the replays and the records of obs need it: the forwarders inserted into its
+// classes (privateForwarders) and the oracle's minimal subclass (ownMinimalSubclass) declared after it. unplaced are
+// the forwarders no declaration took.
+func oracleBase(text string, obs []*oracleBody) (string, map[string]bool) {
+	text, unplaced := forwarded(text, obs)
+	for _, ob := range obs {
+		if ob.target.Abstract && ob.target.OwnMinimal || ob.alt != nil && ob.alt.target.Abstract && ob.alt.target.OwnMinimal {
+			text += "\n" + body.MinimalSubclassD
+			break
+		}
+	}
+	return text, unplaced
+}
+
+// unforwarded is a replay or record of ob calling the body by its own name when no declaration took its forwarder.
+func unforwarded(text string, ob *oracleBody, unplaced map[string]bool) string {
+	if ob.forward == "" || !unplaced[ob.forward] {
+		return text
+	}
+	return strings.ReplaceAll(text, "."+ob.forward+"(", "."+strings.TrimPrefix(ob.forward, forwarderPrefix)+"(")
+}
+
+// newImports are the imports the module doesn't already have as top-level lines.
+func newImports(text string, imports []string) []string {
+	var out []string
+	for _, k := range imports {
+		if !strings.Contains("\n"+text+"\n", "\n"+k+"\n") {
+			out = append(out, k)
+		}
+	}
+	return out
 }

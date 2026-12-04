@@ -4,6 +4,9 @@
 package porter
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -224,5 +227,79 @@ func TestVolatileFieldsCompareThroughTheirWord(t *testing.T) {
 		func(string) (string, error) { return "E", nil })
 	if err != nil || !strings.Contains(text, `assert(oracleField!(0, "readOnly")(receiver).get() == 1L,`) {
 		t.Fatalf("replay: %v\n%s", err, text)
+	}
+}
+
+// TestPrivateForwardersReachAHiddenOverload: D's lookup from outside a class skips an overload set whose first
+// member is private (Socket.isBound(int)); the forwarder the module copy inserts before the body's declaration
+// resolves the set inside the class, so the replay calls the private body (oracle.json "library" privateForwarders).
+func TestPrivateForwardersReachAHiddenOverload(t *testing.T) {
+	text := `module sock;
+
+@safe:
+
+class Socket
+{
+    @(1)
+    private static bool isBound(int s) pure nothrow
+        @nogc
+    {
+        // port:translated java.net.Socket#isBound(int): B1
+        return (s & 1) != 0;
+    }
+
+    bool isBound()
+    {
+        // port:translated java.net.Socket#isBound(): B1
+        return true;
+    }
+
+    private static int bits(int s)
+    {
+        import std.math : abs;
+        // port:translated java.net.Socket#bits(int): B1
+        return abs(s);
+    }
+
+    private static int bits()
+    {
+        // compiler:stub java.net.Socket#bits()
+        return 0;
+    }
+}
+`
+	ob := &oracleBody{info: &oracleInfo{element: "java.net.Socket#isBound(int)"}, forward: forwarderPrefix + "isBound",
+		target: body.ReplayTarget{Call: "Socket.oracleForward_isBound"}}
+	second := &oracleBody{info: &oracleInfo{element: "java.net.Socket#isBound()"}, forward: forwarderPrefix + "isBound",
+		target: body.ReplayTarget{Call: "Socket.oracleForward_isBound"}}
+	bits := &oracleBody{info: &oracleInfo{element: "java.net.Socket#bits(int)"}, forward: forwarderPrefix + "bits",
+		target: body.ReplayTarget{Call: "Socket.oracleForward_bits"}}
+	got, unplaced := forwarded(text, []*oracleBody{ob, second, bits})
+	if len(unplaced) > 0 || strings.Count(got, "oracleForward_isBound(A...)") != 1 ||
+		!strings.Contains(got, "    static auto oracleForward_bits(A...)(auto ref A args) { return bits(args); } "+
+			"// port:oracle forwarder\n    private static int bits(int s)") {
+		t.Fatalf("one forwarder per name, placed past a body's scoped imports:\n%s", got)
+	}
+	want := "    static auto oracleForward_isBound(A...)(auto ref A args) { return isBound(args); } " +
+		"// port:oracle forwarder\n    @(1)\n    private static bool isBound(int s) pure nothrow"
+	if !strings.Contains(got, want) {
+		t.Fatalf("forwarder not before the declaration and its UDA:\n%s", got)
+	}
+	dmd, err := exec.LookPath("dmd")
+	if err != nil {
+		t.Skip("dmd is not on PATH")
+	}
+	dir := t.TempDir()
+	source := got + "\nunittest\n{\n    assert(Socket.oracleForward_isBound(1) && !Socket.oracleForward_isBound(2));\n" +
+		"    assert(Socket.oracleForward_bits(-3) == 3 && Socket.oracleForward_bits() == 0);\n}\n"
+	os.WriteFile(filepath.Join(dir, "sock.d"), []byte(source), 0o644)
+	os.WriteFile(filepath.Join(dir, "main.d"), []byte("void main() {}\n"), 0o644)
+	out, err := exec.Command(dmd, "-unittest", "-preview=dip1000", "-of="+filepath.Join(dir, "t"),
+		filepath.Join(dir, "sock.d"), filepath.Join(dir, "main.d")).CombinedOutput()
+	if err != nil {
+		t.Fatalf("%s\n%s", out, source)
+	}
+	if out, err := exec.Command(filepath.Join(dir, "t")).CombinedOutput(); err != nil {
+		t.Fatalf("%s", out)
 	}
 }

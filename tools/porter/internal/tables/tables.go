@@ -348,6 +348,17 @@ type OracleLibrary struct {
 	LongArrays int `json:"longArrays"`
 	// RunnerMemoryBytes limits each runner compile's address space (0: no limit).
 	RunnerMemoryBytes int64 `json:"runnerMemoryBytes"`
+	// OwnMinimalSubclass makes an abstract class's objects as the oracle's own minimal subclass, declared in the
+	// module copy, instead of std.typecons.BlackHole (which can't forward constructors with default arguments or
+	// reach package and protected abstract methods).
+	OwnMinimalSubclass bool `json:"ownMinimalSubclass"`
+	// IdentityHashes compares a String result with its identity hashes (a class name, '@' and hex digits) masked on
+	// both sides: the hash differs between two runs of one JVM.
+	IdentityHashes bool `json:"identityHashes"`
+	// PrivateForwarders calls a private or protected static method through a forwarder inserted into its class in
+	// the module copy when the method shares its name with another member: a call through the class's name skips an
+	// overload set's first member when it is private or protected.
+	PrivateForwarders bool `json:"privateForwarders"`
 	// Boxes are the box result types compared through their accessor.
 	Boxes []*OracleBox `json:"boxes"`
 	// NoRun are the bodies the oracle never runs on Temurin.

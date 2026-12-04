@@ -1148,6 +1148,14 @@ type ReplayTarget struct {
 	// LongArrays, when set, compares an array result of more elements than it by its length and a digest of its
 	// elements instead of a literal (the whole-library oracle's: a 2^25-element literal exhausts the compiler).
 	LongArrays int
+	// OwnMinimal makes an abstract class's objects as MinimalSubclass, declared in the module copy, instead of
+	// std.typecons.BlackHole (oracle.json "library" ownMinimalSubclass).
+	OwnMinimal bool
+	// MaskIdentity compares a String result through oracleMaskIdentity when Temurin's text holds a class name
+	// followed by '@' and an identity hash (Object.toString's spelling): the hash differs between two runs of one
+	// JVM, so both sides' hex digits are masked and the class name and the rest of the text are compared (oracle.json
+	// "library" identityHashes).
+	MaskIdentity bool
 	// ResultFields are an object result's fields, compared with a case's "obj:" result (oracle.json "library"
 	// objectResults); ResultClass maps the class Temurin's result has to the D class name typeid gives (a template
 	// instance's name ends with "!(": its arguments are compared by the fields) or "" when it isn't compiled.
@@ -1234,7 +1242,7 @@ func fieldChecks(b *strings.Builder, indent, obj string, probes []FieldProbe, va
 			if err != nil {
 				continue
 			}
-			cond = fmt.Sprintf("%s.get() == %dL", expr, n)
+			cond = fmt.Sprintf("%s.get() == %s", expr, intD(n, true)) // long.min by name: -9223372036854775808L overflows
 		case p.Kind == "length" || p.Kind == "array" && strings.HasPrefix(v, "len:"):
 			n, err := strconv.Atoi(strings.TrimPrefix(v, "len:"))
 			if err != nil || !strings.HasPrefix(v, "len:") {
@@ -1251,7 +1259,9 @@ func fieldChecks(b *strings.Builder, indent, obj string, probes []FieldProbe, va
 			cond = strings.TrimSuffix(strings.TrimPrefix(line, "assert("), ");")
 		}
 		msg := stringD("oracle: field " + p.Owner + "." + p.Name + " differs from Temurin's " + head(v, 60))
-		fmt.Fprintf(b, "%sassert(%s, %s);\n", indent, cond, msg)
+		// a field the compiled class doesn't declare (a pending field the compile left out) reads as void: it has
+		// nothing to compare
+		fmt.Fprintf(b, "%sstatic if (!is(typeof(%s) == void))\n%s    assert(%s, %s);\n", indent, expr, indent, cond, msg)
 	}
 	return nil
 }
@@ -1265,17 +1275,80 @@ type Unboxing struct {
 // statement is an expression written as a statement: a minimal subclass's object made only for its constructor's
 // effects is not cast to its class, a cast D rejects as having no effect.
 func statement(expression string) string {
-	if strings.HasPrefix(expression, "(cast(") && strings.Contains(expression, ") new BlackHole!(") &&
-		strings.HasSuffix(expression, ")") {
-		return expression[strings.Index(expression, ") new BlackHole!(")+2 : len(expression)-1]
+	for _, minimal := range []string{"BlackHole", MinimalSubclass} {
+		if strings.HasPrefix(expression, "(cast(") && strings.Contains(expression, ") new "+minimal+"!(") &&
+			strings.HasSuffix(expression, ")") {
+			return expression[strings.Index(expression, ") new "+minimal+"!(")+2 : len(expression)-1]
+		}
 	}
 	return expression
 }
+
+// TypedObjectNull, as a key of a replay's Names, makes a null Object argument typed with Names' spelling of
+// java.lang.Object (the whole-library oracle's); the per-type porter's committed replays keep an untyped null.
+const TypedObjectNull = "#typedObjectNull"
+
+// MinimalSubclass is the whole-library oracle's minimal concrete subclass template (MinimalSubclassD), declared in
+// the module copy the replays run in (oracle.json "library" ownMinimalSubclass).
+const MinimalSubclass = "OracleMinimal"
+
+// MinimalSubclassD declares MinimalSubclass: a subclass of an abstract class B that forwards every constructor of B
+// (its default arguments included) and implements each abstract method D's introspection sees by returning its result
+// type's default value, as std.typecons.BlackHole does. Declared in B's own module copy, it overrides the package and
+// protected abstract methods that BlackHole, declared in std.typecons, can't reach, and never names a result type's
+// own `init` member (a Java method named init). __traits(getOverloads) skips an overload set's first member when it
+// isn't public (DMD and LDC alike), so an abstract method that heads such a set stays unimplemented: the factory's
+// static assert then names it, and the replay that needs the object has no oracle.
+const MinimalSubclassD = `
+// port:oracle the whole-library oracle's minimal subclass of an abstract class
+class OracleMinimal(B) : B
+{
+    import std.traits : Parameters, ReturnType;
+
+    this(A...)(auto ref A args)
+    {
+        super(args);
+    }
+
+    static foreach (name; __traits(allMembers, B))
+        static if (name != "__ctor" && name != "__dtor")
+            static foreach (i, f; __traits(getOverloads, B, name, true))
+                static if (__traits(isAbstractFunction, f))
+                    mixin(oracleMinimalOverride!(B, name, i));
+}
+
+template oracleMinimalOverride(B, string name, size_t i)
+{
+    import std.traits : ReturnType;
+
+    alias f = __traits(getOverloads, B, name, true)[i];
+    enum string attributes = () {
+        string s;
+        static foreach (a; __traits(getFunctionAttributes, f))
+            s ~= " " ~ a;
+        return s;
+    }();
+    enum string overload = "__traits(getOverloads, B, \"" ~ name ~ "\", true)[" ~ i.stringof ~ "]";
+    enum oracleMinimalOverride = "override " ~ (is(ReturnType!f == void) ? "void" : "ReturnType!(" ~ overload ~ ")")
+        ~ " " ~ name ~ "(Parameters!(" ~ overload ~ ") args)" ~ attributes ~ " { "
+        ~ (is(ReturnType!f == void) ? "" : "ReturnType!(" ~ overload ~ ") result; return result; ") ~ "}";
+}
+
+template oracleMinimalClass(B)
+{
+    static assert(!__traits(isAbstractClass, OracleMinimal!B),
+        "oracle: an abstract method D's introspection can't see (an overload set whose first member isn't public)");
+    alias oracleMinimalClass = OracleMinimal!B;
+}
+`
 
 // construct is the expression that makes New's object from the arguments' D text: an abstract class's through
 // its minimal concrete subclass, typed as the class itself (whose package and private members the subclass, declared
 // in std.typecons, doesn't reach).
 func (t ReplayTarget) construct(args string) string {
+	if t.Abstract && t.OwnMinimal {
+		return "(cast(" + t.New + ") new " + MinimalSubclass + "!(" + t.New + ")(" + args + "))"
+	}
 	if t.Abstract {
 		return "(cast(" + t.New + ") new BlackHole!(" + t.New + ")(" + args + "))"
 	}
@@ -1287,6 +1360,10 @@ func (t ReplayTarget) construct(args string) string {
 
 // prologue is what a replay and a record import before their cases.
 func (t ReplayTarget) prologue() string {
+	if t.Abstract && t.OwnMinimal {
+		// the factory's static assert names an abstract method the subclass can't implement
+		return "    alias oracleMinimalChecked = oracleMinimalClass!(" + t.New + ");\n\n"
+	}
 	if t.Abstract {
 		return "    import std.typecons : BlackHole;\n\n"
 	}
@@ -1363,6 +1440,11 @@ func nullOf(t JType, names map[string]string) string {
 	}
 	if names[t.Name] == "Any" {
 		return "Any.init"
+	}
+	if d := names[t.Name]; t.Kind == Ref && t.Name == "java.lang.Object" && d != "" && names[TypedObjectNull] != "" {
+		// a compiled Object (the whole-library oracle's Object_): typed, so an overload set taking both Object_ and
+		// another reference (StringBuilder.insert) resolves as Java's does
+		return "cast(" + d + ") null"
 	}
 	if t.Kind != Ref || t.Name == Unknown || t.Name == "java.lang.Object" {
 		return "null"
@@ -1530,7 +1612,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	label := stringD("port:oracle " + element)
 	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", strings.TrimSuffix(fitted("@(", label+")"), ")"), attr)
 	needsFloat := floatingIn(returns) || target.Unbox != nil && target.Unbox.Type.Floating()
-	for _, f := range target.Fields {
+	for _, f := range append(append([]FieldProbe{}, target.Fields...), target.ResultFields...) {
 		needsFloat = needsFloat || f.Type.Floating()
 	}
 	thrown := false
@@ -1562,6 +1644,12 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	for _, c := range cases {
 		if target.hasFields(c) {
 			b.WriteString(fieldReader)
+			break
+		}
+	}
+	for _, c := range cases {
+		if _, ok := maskedIdentity(derefOr(c.Result)); ok && target.MaskIdentity && c.Throws == "" {
+			b.WriteString(identityMasker)
 			break
 		}
 	}
@@ -1649,6 +1737,14 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 				}
 				text := StringValue(units)
 				c.Result = &text
+			}
+		}
+		if target.MaskIdentity && caseReturns.Kind == Str && c.Throws == "" {
+			if masked, ok := maskedIdentity(derefOr(c.Result)); ok {
+				// every spelling of the call is masked: the one-line assertion and the receiver-bound one
+				c.Result, invoke = &masked, "oracleMaskIdentity("+invoke+")"
+				unboxed := unbox
+				unbox = func(call string) string { return "oracleMaskIdentity(" + unboxed(call) + ")" }
 			}
 		}
 		if elems, ok := ParseArray(derefOr(c.Result)); ok && target.LongArrays > 0 && returns.Kind == Array &&
@@ -2088,4 +2184,102 @@ func digestExpectation(invoke string, elems []Value, returns JType) (string, boo
 	}
 	return fmt.Sprintf("{ auto elements = %s; assert(elements.length == %d); ulong digest = %dUL; "+
 		"foreach (e; elements) %s assert(digest == %dUL); }", invoke, len(elems), offset, step, h), true
+}
+
+// identityMasker is the replay's local function that replaces the hex digits of each identity hash in a text with
+// '#': a run of 1 to 8 lowercase hex digits after an '@' that follows a qualified class name (Object.toString's
+// getClass().getName()), ending the text or followed by a character that continues neither a number, a name nor a
+// dotted name (maskIdentity is the same rule in Go).
+const identityMasker = `    static string oracleMaskIdentity(string text)
+    {
+        static bool hex(char c) => c >= '0' && c <= '9' || c >= 'a' && c <= 'f';
+        static bool name(char c) => c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+            || c == '_' || c == '$';
+        // a qualified class name ends the text: name characters and dots, with a dot, ending in a name character
+        static bool qualified(string before)
+        {
+            size_t k = before.length;
+            bool dot;
+            while (k > 0 && (name(before[k - 1]) || before[k - 1] == '.'))
+            {
+                dot = dot || before[k - 1] == '.';
+                k--;
+            }
+            return dot && before.length > 0 && name(before[$ - 1]);
+        }
+        string out_;
+        size_t i;
+        while (i < text.length)
+        {
+            if (text[i] == '@' && qualified(text[0 .. i]))
+            {
+                size_t j = i + 1;
+                while (j < text.length && j - i <= 8 && hex(text[j]))
+                    j++;
+                if (j > i + 1 && (j == text.length || !hex(text[j]) && !name(text[j]) && text[j] != '.'))
+                {
+                    out_ ~= "@#";
+                    i = j;
+                    continue;
+                }
+            }
+            out_ ~= text[i];
+            i++;
+        }
+        return out_;
+    }
+
+`
+
+// maskIdentity is identityMasker's rule over UTF-16 units; ok reports whether some identity hash was masked.
+func maskIdentity(units []uint16) ([]uint16, bool) {
+	hex := func(c uint16) bool { return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' }
+	name := func(c uint16) bool {
+		return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '$'
+	}
+	var out []uint16
+	masked := false
+	qualified := func(before []uint16) bool {
+		k, dot := len(before), false
+		for k > 0 && (name(before[k-1]) || before[k-1] == '.') {
+			dot = dot || before[k-1] == '.'
+			k--
+		}
+		return dot && len(before) > 0 && name(before[len(before)-1])
+	}
+	for i := 0; i < len(units); {
+		if units[i] == '@' && qualified(units[:i]) {
+			j := i + 1
+			for j < len(units) && j-i <= 8 && hex(units[j]) {
+				j++
+			}
+			if j > i+1 && (j == len(units) || !hex(units[j]) && !name(units[j]) && units[j] != '.') {
+				out, i, masked = append(out, '@', '#'), j, true
+				continue
+			}
+		}
+		out = append(out, units[i])
+		i++
+	}
+	return out, masked
+}
+
+// maskedIdentity is a String result's canonical value with its identity hashes masked, when it has any.
+func maskedIdentity(v Value) (Value, bool) {
+	if !strings.HasPrefix(v, "s:") {
+		return "", false
+	}
+	var units []uint16
+	for _, f := range strings.Fields(v[2:]) {
+		u, err := strconv.ParseUint(f, 16, 16)
+		if err != nil {
+			return "", false
+		}
+		units = append(units, uint16(u))
+	}
+	out, ok := maskIdentity(units)
+	if !ok {
+		return "", false
+	}
+	return StringValue(out), true
 }

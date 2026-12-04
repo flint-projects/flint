@@ -418,6 +418,15 @@
      "type": "integer",
      "minimum": 0
     },
+    "ownMinimalSubclass": {
+     "type": "boolean"
+    },
+    "identityHashes": {
+     "type": "boolean"
+    },
+    "privateForwarders": {
+     "type": "boolean"
+    },
     "boxes": {
      "type": "array",
      "items": {
@@ -547,6 +556,9 @@
     "objectResults",
     "longArrays",
     "runnerMemoryBytes",
+    "ownMinimalSubclass",
+    "identityHashes",
+    "privateForwarders",
     "boxes",
     "noRun",
     "noOracleReasons",

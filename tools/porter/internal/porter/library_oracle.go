@@ -80,10 +80,13 @@ type oracleBody struct {
 	concrete  string
 	abstract  bool
 	inherited bool
-	// fields are the object\'s fields compared after the body returns (oracle.json "library" effects)
+	// fields are the object's fields compared after the body returns (oracle.json "library" effects)
 	fields []body.FieldProbe
 	// resultFields are an object result's fields (oracle.json "library" objectResults)
 	resultFields []body.FieldProbe
+	// forward is the D member a private static body is called through (oracle.json "library" privateForwarders):
+	// forwarded inserts it into the module copy's class
+	forward string
 }
 
 // unconstructedSuffix marks the element of a body's run on an object made without a constructor.
@@ -174,7 +177,7 @@ func (l *library) oracleCandidates(ix *oracleIndex) []*oracleBody {
 func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.Node, lt *libType,
 	m *ir.Node) *oracleBody {
 	ob := &oracleBody{module: module, info: &oracleInfo{element: m.Element, typeID: lt.id, project: l.opts.Project,
-		tag: l.pinTag(), name: m.Name, values: map[string]bool{}, names: map[string]string{}}}
+		tag: l.pinTag(), name: m.Name, values: map[string]bool{}, names: map[string]string{body.TypedObjectNull: "yes"}}}
 	info := ob.info
 	noOracle := func(why string) *oracleBody { ob.reason = why; return ob }
 	ctor := m.Role == "ctor"
@@ -213,8 +216,15 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 		return noOracle("an interface's default method")
 	case abstract && !info.static && !rules.ConcreteReceivers && !rules.MinimalSubclass:
 		return noOracle("a member of an abstract class (no minimal subclass in compiled code yet)")
-	case lt.outer != nil && !lt.hoisted && !hasWord(t.DMods, "static") && t.Nesting == "inner":
+	case lt.outer != nil && !lt.hoisted && !hasWord(t.DMods, "static") && t.Nesting == "inner",
+		ctor && t.Nesting == "inner":
+		// a hoisted inner class's constructor still takes its outer instance on Temurin
 		return noOracle("a member of an inner class (its outer instance)")
+	case strings.Contains(m.Element, "@") && !strings.Contains(m.Element[strings.Index(m.Element, "@"):], "."):
+		// a variant the compiler synthesizes (NullPointerException#fillInStackTrace()@unlocked, CL61) has no Java
+		// method of its own name; its Java body is checked as the method it varies
+		return noOracle("a compiler-synthesized variant with no Java method of its own (" +
+			m.Element[strings.Index(m.Element, "@")+1:] + ")")
 	case blocking(m) != "":
 		return noOracle(blocking(m))
 	case ix.noRunWhy(lt.id, m) != "":
@@ -243,6 +253,14 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 			(!strings.ContainsAny(dtype, "!(") || generic && rules.ErasedInstances) &&
 			!stillGeneric(dtype, t.TypeParams) && !stillGeneric(dtype, m.TypeParams):
 			info.names[pt.Name] = dtype // sampled as a typed null (the oracle's reference sample)
+			// the replay imports the type it names: the module may import it only inside its bodies (CL48)
+			if pl := l.types[pt.Name]; pl != nil && pl.lang == "" && pl.refused == "" {
+				// a language type (druntime's Throwable) has no module of the tree's to import
+				if _, imp := l.calls.spelled(pl); strings.Contains(imp, ".") {
+					name, symbol, _ := strings.Cut(imp, "=")
+					ob.imports = append(ob.imports, "import "+headPart(symbol)+" : "+name+";")
+				}
+			}
 		default:
 			return noOracle("a parameter the oracle doesn't sample (" + pt.String() + ")")
 		}
@@ -265,12 +283,39 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 		ob.target = body.ReplayTarget{New: spelled, Sandbox: ob.target.Sandbox}
 	case info.static:
 		ob.target = body.ReplayTarget{Call: spelled + "." + info.dMember, Sandbox: ob.target.Sandbox}
+		if rules.PrivateForwarders && (hasWord(m.Mods, "private") || hasWord(m.Mods, "protected")) &&
+			sharesName(t, m) {
+			// a call through the class's name (C.f(...)) skips an overload set's first member when it is private or
+			// protected, on DMD and LDC: it fails to compile, or resolves to another overload by an implicit
+			// conversion (StringConcatHelper.prepend(2L, buf, false) ran prepend(long,byte[],char)). The replay
+			// calls a forwarder the module copy's class declares, resolved inside the class as its own code is
+			ob.forward = forwarderPrefix + info.dMember
+			ob.target.Call = spelled + "." + ob.forward
+		}
 	case iface || abstract:
 		// a compiled concrete subclass or implementation that G2 says is instantiated stands in for the object
 		// (oracle.json "library" concreteReceivers); an abstract class without one, its minimal subclass
 		c, cast, why := ix.concreteFor(lt, m)
 		switch {
 		case c != nil:
+			if _, args := templateArgsOf(cast); len(args) == len(t.TypeParams) && len(args) > 0 {
+				// a typed null names its type as the concrete class instantiates the declaring type, not as the
+				// erased instance does: Iterable!(Throwable)'s forEach takes Consumer!(Throwable)
+				bound := map[string]string{}
+				for i, tp := range t.TypeParams {
+					bound[dNameOf(tp)] = args[i]
+				}
+				java := 0
+				for _, p := range m.Params {
+					if p.Implicit && (p.Local == "F" || p.Local == "N") {
+						continue
+					}
+					if pt := info.params[java]; info.names[pt.Name] != "" {
+						info.names[pt.Name] = substitute(p.DType, bound)
+					}
+					java++
+				}
+			}
 			info.maker = c.maker
 			ob.concrete = c.lt.binary
 			if ob.concrete == "" {
@@ -346,8 +391,10 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 		}
 	}
 	ob.target.LongArrays = rules.LongArrays // a long array result by its length and digest, never a literal
+	ob.target.OwnMinimal, ob.target.MaskIdentity = rules.OwnMinimalSubclass, rules.IdentityHashes
 	if ob.alt != nil {
 		ob.alt.target.LongArrays = ob.target.LongArrays
+		ob.alt.target.OwnMinimal, ob.alt.target.MaskIdentity = ob.target.OwnMinimal, ob.target.MaskIdentity
 	}
 	ob.target.Names, ob.target.Values = info.names, info.values
 	return ob
@@ -712,6 +759,9 @@ func bodyVerdict(ob *oracleBody, verdicts map[string]map[string]string) verdict 
 		if !strings.HasPrefix(why, "replay: ") {
 			why, compiler = c, "ldc2"
 		}
+		if declared, ok := strings.CutPrefix(why, "replay: declared: "); ok {
+			return verdict{"noOracle", oracleForm(declared), declared}
+		}
 		return verdict{"noOracle", "its replay doesn't compile", compiler + ": " + strings.TrimPrefix(why, "replay: ")}
 	case d == "" && c == "":
 		return verdict{kind: "verified"}
@@ -1009,6 +1059,10 @@ func (l *library) runModule(compiler, bin, dir, module string, imports []string,
 		for _, ob := range obs {
 			if e, dropped := bad[ob]; dropped {
 				out[ob.info.element] = "replay: its replay doesn't compile: " + head(e, 200)
+				if i := strings.Index(e, "oracle: "); i >= 0 {
+					// the oracle's own static assert names why the replay can't be built
+					out[ob.info.element] = "replay: declared: " + strings.TrimRight(head(e[i+len("oracle: "):], 200), "\"`")
+				}
 				continue
 			}
 			kept = append(kept, ob)
@@ -1051,7 +1105,7 @@ func (l *library) runModule(compiler, bin, dir, module string, imports []string,
 			read(so)
 		}
 	}
-	l.explainDifferences(compiler, bin, dir, module, string(text)+"\n"+strings.Join(imports, "\n")+"\n", jdkLib,
+	l.explainDifferences(compiler, bin, dir, module, string(text)+"\n"+strings.Join(newImports(string(text), imports), "\n")+"\n", jdkLib,
 		handLib, obs, out)
 	return out, ""
 }
@@ -1083,7 +1137,13 @@ func (l *library) explainDifferences(compiler, bin, dir, module, text, jdkLib, h
 	rdir := filepath.Join(dir, "record")
 	os.MkdirAll(rdir, 0o755)
 	copyPath := filepath.Join(rdir, "module.d")
-	os.WriteFile(copyPath, []byte(text+"\n"+strings.Join(records, "\n")+"\n"), 0o644)
+	// the records call the bodies as the replays do: through the module copy's forwarders, on the oracle's minimal
+	// subclass
+	base, unplaced := oracleBase(text, differing)
+	for i, ob := range differing {
+		records[i] = unforwarded(records[i], ob, unplaced)
+	}
+	os.WriteFile(copyPath, []byte(base+"\n"+strings.Join(records, "\n")+"\n"), 0o644)
 	runner := filepath.Join(rdir, "runner.d")
 	os.WriteFile(runner, []byte(strings.ReplaceAll(strings.ReplaceAll(libraryRunner(module), "port:oracle ",
 		"port:record "), "flint_compile_library_oracle_runner", "flint_compile_library_record_runner")), 0o644)
