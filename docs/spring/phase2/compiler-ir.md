@@ -1056,6 +1056,13 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   else a concrete subtype's); a class no such constructor makes gets its receiver from a constructor taking those
   objects, else from its own static factory (`OracleBody.Factory`). A receiver whose class has an `advanceWith`
   method calls it once before the body in extra cases (`Case.Prepared`).
+- **Objects and verdicts** (oracle-coverage-6, 2026-12-04): an object sample is built from its parts to
+  `objectDepth` (`body.ExprValue`: declared `valueSamples` (static factory calls; object and enum constants are pending
+  fields in the tree, B45), a public constructor or factory taking objects, a concrete subtype, an inner class through
+  its outer instance; Temurin builds it by reflection); a reference field's object has `nestedFields` of its own fields
+  compared (`FieldProbe.Parent`); a body whose sole action is throwing an exception made from literals compares its
+  message too and counts as full evidence (`soleThrows`, "contract"); a constructed receiver's run that reaches a stub
+  is the body's verdict, never the fallback's (`stubVerdictStands`).
 
 ### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
 
