@@ -37,6 +37,7 @@ var CallsPass = &Pass{Name: CallsName, Version: 2, Stage: StageJL, Needs: []stri
 	}}
 
 func callsCode(cd code, decls Decls) {
+	cd.library = libMode(decls)
 	c := &calls{cd: cd, decls: decls, thrown: map[*Node]bool{}, statementForm: map[*Node]bool{},
 		atomic: map[*Node]*FieldFact{}, assignStmt: map[*Node]bool{}}
 	for _, root := range codeRoots(cd.member) {
@@ -878,14 +879,21 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 			}
 		case isNumeric(at) && isNumeric(p) && widens(at, p):
 		case libMode(c.decls) && isArray(at) && anyArrayTarget(at, p):
-			// the whole-library compile (G9, V11): R23's Any is a struct, so no array converts to it, nor an array of
-			// class references to Any[]
-			return nil, false, callsRefuse(a, keep("conversion", "%s to R23's Any in argument", at))
-		case isArray(at) && arrayWidens(at, p):
-		case libMode(c.decls) && p == sigObject && at != sigObject:
-			// the whole-library compile: an Object parameter is R23's Any, which a class reference doesn't convert to
-			return nil, false, callsRefuse(a, keep("conversion", "%s to R23's Any in argument", at))
-		case classType(at) && classType(p) && !isAny(c.cd, c.decls, unconv(a)) && !unknown && boxes[at] == "":
+			// the whole-library compile (G9, V11): no array of class references converts to an Object[] (D's arrays
+			// aren't covariant), nor an array to R23's Any
+			return nil, false, callsRefuse(a, keep("conversion", "%s to %s in argument", at, p))
+		case isArray(at) && arrayWidens(at, p) && !(c.cd.library && p == sigObject):
+		case c.cd.library && p == sigObject:
+			// ADR-038 decision 2: an Object parameter takes the root class (an interface or type variable cast)
+			if conv := toObject(c.cd, c.decls, a, CallsName); conv.K == "Refused" {
+				return nil, false, conv
+			} else if conv != a {
+				n.Args[i] = conv
+			}
+		case c.cd.library && strings.HasPrefix(p, "T"):
+			// a template's own parameter: the instance's D type checks the argument (G9's instantiated-type rules)
+		case classType(at) && classType(p) && !isAny(c.cd, c.decls, unconv(a)) && !unknown &&
+			(boxes[at] == "" || c.cd.library):
 			b34 = true // the argument passes as the subtype it is; D converts a derived class reference implicitly
 		default:
 			return nil, false, callsRefuse(a, keep("conversion", "%s to %s in argument", at, p))

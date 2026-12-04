@@ -3,7 +3,10 @@
 
 package ir
 
-import "sort"
+import (
+	"sort"
+	"strings"
+)
 
 // ConvertName is the convert pass's name.
 const ConvertName = "convert"
@@ -20,6 +23,7 @@ var ConvertPass = &Pass{Name: ConvertName, Version: 1, Stage: StageJL, Needs: []
 	}}
 
 func convertCode(cd code, decls Decls) {
+	cd.library = libMode(decls)
 	contexts(cd, decls, ConvertName)
 	lowerExprs(cd, ConvertName, func(cd code, n *Node) *Node { return convert(cd, decls, n) })
 }
@@ -41,6 +45,14 @@ func keepParens(from, to *Node) *Node {
 }
 
 func conv(cd code, n *Node) *Node {
+	if cd.library {
+		switch n.Kind {
+		case "box":
+			return boxCall(n, n.X, n.T)
+		case "unbox":
+			return unboxCall(n, n.X, n.T)
+		}
+	}
 	switch n.Kind {
 	case "widen", "unchecked", "string":
 		return n // D widens implicitly; an unchecked conversion has no run-time form; string conversion is B19's
@@ -144,6 +156,14 @@ func implicitCopy(n *Node) *Node {
 // cast is B14 (primitive casts), B34 (an upcast javac proves) and B35 (a boxing or unboxing cast).
 func cast(cd code, n *Node) *Node {
 	x := n.X
+	if cd.library {
+		switch n.Kind {
+		case "box":
+			return boxCall(n, x, n.Type)
+		case "unbox":
+			return unboxCall(n, x, n.Type)
+		}
+	}
 	switch n.Kind {
 	case "box":
 		return box(cd, n, x, n.Type)
@@ -197,7 +217,7 @@ func classType(sig string) bool {
 
 // anyField reports whether an expression reads an Object-typed field of the class, which is R23's Any.
 func anyField(cd code, x *Node) bool {
-	return x.K == "GetField" && x.T == sigObject
+	return x.K == "GetField" && x.T == sigObject && !cd.library
 }
 
 // contexts checks the assignment and return contexts B1, B8 and B9 convert into (JLS 5.2): null into a String is
@@ -209,17 +229,23 @@ func contexts(cd code, decls Decls, pass string) {
 			switch n.K {
 			case "Return":
 				if n.X != nil && cd.member.K == "Method" {
-					// the whole-library compile: a method returning Object returns R23's Any, which a class
-					// reference doesn't convert to without AnyOf
-					any := libMode(decls) && cd.member.Returns == sigObject
-					n.X = context(cd, decls, n.X, cd.member.Returns, any, pass)
+					n.X = context(cd, decls, n.X, cd.member.Returns, false, pass)
+					if cd.library && cd.member.Returns == sigObject {
+						n.X = toObject(cd, decls, n.X, pass) // ADR-038 decision 2: Object is the root class
+					}
 				}
 			case "Var":
 				if n.Init != nil {
 					n.Init = context(cd, decls, n.Init, n.Type, false, pass)
+					if cd.library && n.Type == sigObject {
+						n.Init = toObject(cd, decls, n.Init, pass)
+					}
 				}
 			case "Assign":
 				n.Rhs = context(cd, decls, n.Rhs, n.Lhs.T, isAny(cd, decls, n.Lhs), pass)
+				if cd.library && n.Lhs.T == sigObject {
+					n.Rhs = toObject(cd, decls, n.Rhs, pass)
+				}
 			}
 			return n
 		})
@@ -228,6 +254,9 @@ func contexts(cd code, decls Decls, pass string) {
 
 // isAny reports whether a field read or write is R23's Any storage.
 func isAny(cd code, decls Decls, n *Node) bool {
+	if cd.library {
+		return false // ADR-038 decision 2: Object is the compiled root class, not R23's Any
+	}
 	if (n.K == "ArrayGet" || n.K == "CheckedIndex") && n.T == sigObject {
 		return true // an element of Java's Object[], R23's Any[] (B43: a type variable's value stored in it needs AnyOf)
 	}
@@ -253,7 +282,7 @@ func context(cd code, decls Decls, x *Node, target string, any bool, pass string
 		return keepParens(x, out)
 	case any && x.T != sigNull && !isAny(cd, decls, x):
 		return refused(x, Refuse("conversion", "%s to R23's Any", x.T), pass)
-	case x.T == sigNull && boxes[target] != "":
+	case x.T == sigNull && boxes[target] != "" && !cd.library:
 		return refused(x, Refuse("null boxed value", "%s (B35: a null Nullable is .init)", target), pass)
 	}
 	return x
@@ -276,4 +305,66 @@ func addImport(t *Node, name, module string) {
 func libMode(d Decls) bool {
 	l, ok := d.(interface{ LibraryMode() bool })
 	return ok && l.LibraryMode()
+}
+
+// boxNames are each boxed class's primitive accessor (JLS 5.1.7, 5.1.8: what javac's boxing and unboxing call).
+var boxNames = map[string]string{"Z": "booleanValue", "B": "byteValue", "S": "shortValue", "C": "charValue",
+	"I": "intValue", "J": "longValue", "F": "floatValue", "D": "doubleValue"}
+
+// boxCall is R5 for compiled code (ADR-038 decision 2): boxing is Java's own `Integer.valueOf(x)`, which the calls
+// pass resolves to the compiled class's declaration.
+func boxCall(at, x *Node, to string) *Node {
+	prim := boxes[to]
+	if to == "Ljava/lang/Character;" {
+		prim = "C"
+	}
+	if prim == "" || x.T != prim {
+		return refused(at, Refuse("boxing", "of %s to %s", x.T, to), ConvertName)
+	}
+	owner := strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(to, "L"), ";"), "/", ".")
+	call := &Node{K: "Call", Sym: "M:" + owner + ".valueOf(" + prim + ")" + to, Dispatch: "static", Args: []*Node{x},
+		T: to, P: at.P, Implicit: true}
+	tag(call, "R5")
+	return keepParens(at, call)
+}
+
+// unboxCall is R5 for compiled code: unboxing is Java's `x.intValue()`, whose receiver check throws
+// NullPointerException for null as Java does (the nulls pass, B22).
+func unboxCall(at, x *Node, to string) *Node {
+	prim := boxes[x.T]
+	if x.T == "Ljava/lang/Character;" {
+		prim = "C"
+	}
+	if prim == "" {
+		return refused(at, Refuse("unboxing", "of %s to %s", x.T, to), ConvertName)
+	}
+	owner := strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(x.T, "L"), ";"), "/", ".")
+	call := &Node{K: "Call", Sym: "M:" + owner + "." + boxNames[prim] + "()" + prim, Dispatch: "virtual", Recv: x,
+		T: prim, P: at.P, Implicit: true}
+	tag(call, "R5")
+	return keepParens(at, call)
+}
+
+// toObject converts a value into Java's Object in the whole-library compile (ADR-038 decision 2): an interface or a
+// type variable through D's dynamic cast to the root class, a library class implicitly; anything else is refused.
+func toObject(cd code, decls Decls, x *Node, pass string) *Node {
+	conv, ok := decls.(interface {
+		ObjectConversion(owner *Node, sig string) (bool, string, []string, *Refusal)
+	})
+	if !ok || x.K == "Refused" {
+		return x
+	}
+	needCast, dtype, imports, r := conv.ObjectConversion(cd.owner, unconv(x).T)
+	if r != nil {
+		return refused(x, r, pass)
+	}
+	if !needCast {
+		return x
+	}
+	for _, imp := range imports {
+		addImportEntry(cd.owner, imp)
+	}
+	out := &Node{K: "DynCast", Type: sigObject, DType: dtype, X: x, T: sigObject, P: x.P, Implicit: true, By: pass}
+	tag(out, "R23")
+	return out
 }

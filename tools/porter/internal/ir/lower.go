@@ -266,6 +266,9 @@ func sortRules(rules []string) {
 type code struct {
 	owner  *Node // the Type
 	member *Node // the Method, Init, Field or EnumConstant
+	// library: the whole-library compile's facts (ADR-038), whose Object is the compiled root class and whose boxes
+	// are compiled classes (R5 and R23 for compiled code)
+	library bool
 }
 
 // eachCode visits every member of the corpus's types that holds code, nested member types included. Local and
