@@ -139,8 +139,8 @@ func (d *desugar) functionals(s *Node) []*Node {
 func declaredType(m *Node, local string) string {
 	t := ""
 	Walk(m, "", func(_ string, n *Node) bool {
-		if t != "" {
-			return false
+		if t != "" || n.K == "Type" && n != m {
+			return false // CL76: a class lowered into the body (B49, B50) numbers its own locals
 		}
 		if (n.K == "Param" || n.K == "Var") && n.Local == local {
 			t = n.Type
@@ -154,8 +154,8 @@ func declaredType(m *Node, local string) string {
 func declaredName(m *Node, local string) string {
 	name := ""
 	Walk(m, "", func(_ string, n *Node) bool {
-		if name != "" {
-			return false
+		if name != "" || n.K == "Type" && n != m {
+			return false // CL76: a class lowered into the body (B49, B50) numbers its own locals
 		}
 		if (n.K == "Param" || n.K == "Var") && n.Local == local {
 			name = n.Name
