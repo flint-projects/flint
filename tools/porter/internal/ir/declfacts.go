@@ -309,10 +309,12 @@ func (f *DeclFacts) Callee(owner *Node, sym, recv string) (*CalleeFact, *Refusal
 	case m == nil:
 		return bridged, why
 	case m.K == "Refused" && bridged != nil && why == nil && Library(f.d.in) &&
-		(contains(m.Mods, "static") || bridged.Static && bridged.Template == ""):
+		(contains(m.Mods, "static") || bridged.Static && (bridged.Template == "" ||
+			strings.HasPrefix(bridged.Template, "(cast("))):
 		// M5: the class's own pending static member (a native: Double#doubleToRawLongBits) has an engine binding, or
-		// any own member a library.json intrinsic (no receiver: NullPointerException#getExtendedNPEMessage), which
-		// the whole-library compile's callee facts answered with
+		// any own member a library.json intrinsic (no receiver: NullPointerException#getExtendedNPEMessage) or a
+		// binding whose template casts its result (M4: Thread's own currentThread()), which the whole-library
+		// compile's callee facts answered with
 		return bridged, nil
 	case m.K == "Refused":
 		return nil, &Refusal{Form: "calls a pending member", Detail: m.Element, Slice: "facts"}

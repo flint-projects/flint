@@ -433,6 +433,14 @@ func (p *Printer) member(m *ir.Node, owner *ir.Node, indent int, scopes ...*loca
 		if !m.Static {
 			printFail(m, "an instance initializer (lowering folds it into the constructors)")
 		}
+		if m.Kind == "shared" && m.Body != nil && m.Body.Kind == "lines" {
+			// the whole-library compile's process startup (CL69: the java.lang.Thread factory's registration)
+			text := "shared static this()\n{\n"
+			for _, line := range m.Body.Names {
+				text += "    " + line + "\n"
+			}
+			return text + "}", ""
+		}
 		return "static this()\n{\n" + p.statements(m.Body, scope.method(m), "    ") + "}", ""
 	}
 	printFail(m, "no D form for a %s member", m.K)
