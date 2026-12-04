@@ -884,6 +884,63 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   (`flint.compile-library-census/1`) in a fixed order: the same inputs give the same tree and census whatever the job
   count.
 
+### 1.17 The Java forms J1–J4, as built (`tools/porter/internal/ir`: `functional.go`, `forms.go`, `foreach.go`, `calls.go`, `statements.go`)
+
+The forms B6 refused, lowered with J2ObjC's algorithms (google/j2objc, Apache-2.0; the pass catalog is coordination
+`notes/engine-reports/j2objc-passes.md`), re-implemented on the FIR, not transcribed. Where it differs from 1.2, 1.12
+and 2.3, this section is normative. `Porter.Emit` stays the only emit path; the translator refuses every one of these
+forms, so no body it writes changes.
+
+**Where each form is lowered.** `desugar` (L7) rewrites a form into statements the later passes already lower, so
+every expression inside still goes through `convert`, `operators`, `calls`, `nulls`, `arrays`, `control` and `order`:
+
+| Rule | Form | Lowering |
+|---|---|---|
+| B48 | `Outer.this`, an enclosing instance's member (inner member class) | `calls`: D's `this.outer` (R13's nested class), the enclosing class's facts; B27 on `this.outer` |
+| B50 | lambda, method reference | `desugar`: a `static final` local class before the statement; its method is lowered by the whole body pipeline with the enclosing member's facts (a synthetic method, its fresh locals above the enclosing member's) |
+| B51 | switch expression evaluated first in its statement | `desugar`: a variable and a statement switch before the statement, `yield` assigns it and breaks (through a label when nested) |
+| B52 | pattern switch, arrow cases | `desugar`: an if-chain over `InstanceOf` with bindings (B25), the selector once, a `NullCheck` unless `case null` |
+| B53 | for-each over an Iterable | `desugar`: `Hoist iterator = x.iterator()`, a `NullCheck`, `while (hasNext())` with the variable from `next()` (unboxed through a variable) |
+| B54 | try-with-resources | `desugar`: per resource `scope (success)` close (`ScopeExit` with `kind: success`) and a catch of `Exception` that closes with `addSuppressed`, then rethrows |
+| B55 | a label on a block | `control`: `Goto` to a unique label after the block; reused loop labels renamed (B38) |
+| B56 | boxed `x op= v`, `x++` as statements | `desugar`: `x = box(op(unbox(x), v))` with javac's `conv`; `convert` lowers the boxing |
+| B57 | varargs call | `members` declares a non-Object varargs parameter as a plain array; `calls` packs the trailing arguments (`NewArray`, B31) |
+
+**Capture shapes and their D forms (B50).** Java captures values; D's closures capture variables, and a delegate
+that escapes allocates its frame on the GC heap (not `@nogc`). The choice per shape, as built and as the next
+slices extend it:
+
+| Capture shape | Built form (J1) | Allocation per evaluation | Where a cheaper form applies (not built) |
+|---|---|---|---|
+| none | `static final class LambdaN : I` without fields, `new LambdaN()` | one object (Java may reuse one; JLS 15.27.4 leaves identity unspecified) | an S2 static object once G8 lands: zero run-time allocation; a D `function` literal where the compiled API takes a function pointer |
+| effectively final locals | one field per capture, holding its value; the constructor copies them | one object | a `scope` delegate literal where the callee's D parameter is a `scope` delegate (A4 proves it doesn't escape): zero; a templated functor struct only inside an engine's hot path (A7's template cost) |
+| the enclosing instance (`this`, an implicit member, `this::m`) | an `outer_` field; every `this` in the body is `outer_` | one object | `&this.m` (a bound D delegate, no allocation) where the API takes a delegate |
+| a bound receiver other than `this` (`expr::m`), `super::m` | refused | — | a `receiver` field evaluated at creation with Java's null check there |
+
+A D delegate literal or a frame-capturing nested class is never generated for an interface-typed context: the
+interface keeps Java's behaviour (identity per evaluation, `Object` methods, defaults through R3), and a frame closure
+would allocate where the class form allocates the same one object. The class is `static` (no frame pointer) and
+`final` (no vtable beyond the interface's).
+
+**Locals.** `nextLocal` reads a floor for a lambda's synthetic method (the enclosing member's next free local), so the
+passes' fresh locals inside the lambda never reuse an enclosing local's symbol. The classes are named `LambdaN` per
+member (D's names are per function), their symbols carry the expression's source offset (I9).
+
+**Schema (`flint.fir/1` minor 7):** `ForEach.conv` (an array element's conversions, from jtree), `Lambda.returns`,
+`MethodRef.returns` and `MethodRef.types` (javac's `mtype`), `ScopeExit.kind` (`success`), and the stage-L kind `Goto`.
+
+**Not built (refused, with their own reasons):** local and anonymous classes (B49 is reserved for the static local
+class with explicit capture fields, J2ObjC's InnerClassExtractor: it needs the local class's own members as facts in
+every body pass); an enclosing instance two steps out; a pattern switch with colon cases, constant labels or record
+patterns; a switch expression after an effect in its statement; Object varargs (R7's `Any[]` facade).
+
+**Goldens:** `j2objc-enhanced-for`, `j2objc-labels`, `j2objc-resources`, `j2objc-switch`, `j2objc-autobox`,
+`j2objc-varargs`, `j2objc-outer` (Java inputs derived from J2ObjC's translator tests, with the attribution line in
+each source) and `forms-lambda` (Flint's own), each with `bodies.expected`. Their oracle check (the case's Java on
+Temurin against the expected D on DMD and LDC) is in coordination `notes/engine-reports/java-forms/oracle/`.
+
+Whole-JDK result: `coordination/notes/engine-reports/java-forms.md`.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

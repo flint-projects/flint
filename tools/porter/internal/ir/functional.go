@@ -34,7 +34,7 @@ import (
 // `outer_`. The body is lowered with the enclosing member's facts, so names resolve as Java resolves them in a
 // lambda; a refusal inside the body is the member's first refusal.
 //
-// The capture shapes and their D forms (compiler-ir.md 1.16 holds the table and the delegate and functor cases):
+// The capture shapes and their D forms (compiler-ir.md 1.17 holds the table and the delegate and functor cases):
 // no capture, a class without fields; effectively final locals, one field each; the enclosing instance, `outer_`.
 // Method references are the same class with the body Java's forms give (static: a forwarding call; unbound: the
 // first parameter is the receiver; `this::m`: a call on outer_; `T::new`, `T[]::new`: a creation). A bound receiver
