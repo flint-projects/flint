@@ -798,9 +798,9 @@ func throwablesText(p string) string {
 		"    const name = javaClassName(typeid(t).name);\n" +
 		"    return t.msg is null ? name : name ~ \": \" ~ t.msg;\n}\n\n" +
 		"/// A compiled class's Java name from its D name: the prefix and each type's own module segment dropped, a\n" +
-		"/// keyword's `_` stripped (" + p + "java.io.ioexception.IOException is java.io.IOException).\n" +
+		"/// keyword's `_` stripped (" + strings.TrimSuffix(p, "internal.") + "java.io.ioexception.IOException is java.io.IOException).\n" +
 		"string javaClassName(string d) pure nothrow\n{\n" +
-		"    enum prefix = \"" + p + "\";\n" +
+		"    enum prefix = \"" + strings.TrimSuffix(p, "internal.") + "\";\n" +
 		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        return d;\n" +
 		"    string[] parts;\n    size_t from = prefix.length;\n" +
 		"    foreach (i; prefix.length .. d.length + 1)\n    {\n" +
@@ -870,7 +870,7 @@ func (l *library) boundaryText(p string, cls func(string) (string, string, bool)
 		"auto javaBoundary(alias call, Args...)(auto ref Args args)\n{\n" +
 		"    try\n        return call(args);\n    catch (Exception e)\n        throw compiled(e);\n}\n\n" +
 		"private Exception compiled(Exception e) pure nothrow\n{\n" +
-		"    enum compiledPrefix = \"" + p + "\";\n    const d = typeid(e).name;\n" +
+		"    enum compiledPrefix = \"" + strings.TrimSuffix(p, "internal.") + "\";\n    const d = typeid(e).name;\n" +
 		"    if (d.length > compiledPrefix.length && d[0 .. compiledPrefix.length] == compiledPrefix)\n        return e;\n" +
 		"    switch (handJavaName(d))\n    {\n" + strings.Join(cases, "\n") + "\n    default:\n        return e;\n    }\n}\n\n" +
 		"// flint:java's class flint.java.lang.illegalmonitorstateexception.IllegalMonitorStateException is\n" +

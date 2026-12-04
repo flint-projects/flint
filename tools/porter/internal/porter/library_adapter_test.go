@@ -342,3 +342,15 @@ func TestFillInStackTraceCallFollowsTheSuperCall(t *testing.T) {
 		t.Fatalf("implicit %d, this(...) %d", len(implicit.Body.Stmts), len(delegating.Body.Stmts))
 	}
 }
+
+func TestRuntimeJavaNamesUseTheTreePrefix(t *testing.T) {
+	// the runtime modules are <prefix>.internal.*, the compiled classes <prefix>.*: Java names strip the latter
+	if text := throwablesText("flint.jdk.internal."); !strings.Contains(text, `enum prefix = "flint.jdk.";`) {
+		t.Fatal("throwables: the tree's prefix")
+	}
+	l := g9Library()
+	l.u = &Universe{}
+	if text := l.boundaryText("flint.jdk.internal.", nil); !strings.Contains(text, `enum compiledPrefix = "flint.jdk.";`) {
+		t.Fatal("boundary: the tree's prefix")
+	}
+}
