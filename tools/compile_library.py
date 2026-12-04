@@ -68,6 +68,8 @@ def emit(args):
            'false' if args.no_build_init else 'true']
     if getattr(args, 'validate', 'on') == 'off':
         cmd += ['--validate', 'off']
+    if getattr(args, 'o4', None):
+        cmd += ['--o4', args.o4]
     start = time.monotonic()
     env = dict(os.environ, FLINT_ROOT=ROOT)
     env.setdefault('JAVA_TOOL_OPTIONS', '-Xmx2g')
@@ -815,6 +817,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=0)
     ap.add_argument('--no-cache', action='store_true')
     ap.add_argument('--no-build-init', action='store_true', help='skip build-time initialization (buildinit)')
+    ap.add_argument('--o4', help="run O4 on the lowered tree: 'corpus' (CorpusInstances) or a G2 analysis report "
+                    "(analysis.json: its unreachable methods give O4's instantiation sets)")
     ap.add_argument('--analysis', help="G2's analysis.json (flint-porter analysis --report): its module edges' "
                     'component structure goes in the census')
     ap.add_argument('--keep-scratch', action='store_true', help="keep the oracle's scratch (the Temurin "

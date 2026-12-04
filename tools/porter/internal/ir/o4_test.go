@@ -256,3 +256,20 @@ func TestO4SplitsByInstantiationEvidence(t *testing.T) {
 		t.Errorf("a public type splits only by plan: decision %q", box.Facts[O4Name])
 	}
 }
+
+// G2's sets: an instantiation only an unreachable method makes (here its result type) is no evidence for E1.
+func TestReachableInstancesSkipUnreachableMethods(t *testing.T) {
+	user := &Unit{Name: "p.User", Decls: []*Node{{K: "Type", Sym: "T:p.User", Members: []*Node{
+		{K: "Method", Sym: "M:p.User.live()Lp/Box;", Returns: "Lp/Box<Ljava/lang/String;>;"},
+		{K: "Method", Sym: "M:p.User.dead()Lp/Box;", Returns: "Lp/Box<Ljava/lang/Integer;>;"}}}}}
+	c, _ := o4Fixture("", func(t *Node) { t.Members = t.Members[:2] })
+	c.Units = append(c.Units, user)
+	box := c.Units[0].Decls[0].Sym
+	if args, open := CorpusInstances(c).Instances(box); len(args) != 2 || open {
+		t.Fatalf("corpus: %v %v", args, open)
+	}
+	args, open := ReachableInstances(c, map[string]bool{"M:p.User.dead()Lp/Box;": true}).Instances(box)
+	if len(args) != 1 || args[0][0] != "Ljava/lang/String;" || open {
+		t.Fatalf("reachable: %v %v", args, open)
+	}
+}

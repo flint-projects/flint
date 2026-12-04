@@ -139,7 +139,13 @@ type corpusInstances struct {
 func (c *corpusInstances) Instances(sym string) ([][]string, bool) { return c.args[sym], c.open[sym] }
 
 // CorpusInstances scans a corpus for its generic types' instantiations.
-func CorpusInstances(c *Corpus) InstanceSets {
+func CorpusInstances(c *Corpus) InstanceSets { return ReachableInstances(c, nil) }
+
+// ReachableInstances is G2's instantiation sets (graalvm-design.md 6.3): CorpusInstances' scan over the code the
+// points-to analysis reaches only, a method it proves unreachable (in unreachable, by symbol) contributing nothing,
+// its signature included. A nil set is CorpusInstances. Openness is unchanged: a public or protected type stays open in
+// library mode, whatever the analysis saw.
+func ReachableInstances(c *Corpus, unreachable map[string]bool) InstanceSets {
 	out := &corpusInstances{args: map[string][][]string{}, open: map[string]bool{}}
 	generic := map[string]*Node{} // binary name with slashes -> Type
 	for _, u := range c.Units {
@@ -193,6 +199,9 @@ func CorpusInstances(c *Corpus) InstanceSets {
 	for _, u := range c.Units {
 		for _, d := range u.Decls {
 			Walk(d, "", func(_ string, n *Node) bool {
+				if n.K == "Method" && unreachable[n.Sym] {
+					return false
+				}
 				for _, s := range []string{n.T, n.Type, n.Returns, n.Super} {
 					if strings.Contains(s, "<") {
 						note(s)

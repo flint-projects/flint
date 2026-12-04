@@ -53,6 +53,10 @@ type LibraryOptions struct {
 	// proves as static data (S1, S2).
 	BuildInit bool
 	Jobs      int
+	// O4 runs ADR-037 Phase C's O4 on the lowered tree (F1's ()-templates, E1's engine split): "" off, "corpus" with
+	// CorpusInstances' over-approximation, or a G2 analysis report (flint-porter analysis --report) whose unreachable
+	// methods make State.Instances (ir.ReachableInstances).
+	O4 string
 }
 
 // languageTypes are the Java types the type map spells itself, so the compiler never declares them: they are D's own
@@ -201,6 +205,11 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 	l.census = newCensus(l)
 	l.analyzeDecls()
 	l.lower()
+	if opts.O4 != "" {
+		if err := l.runO4(); err != nil {
+			return nil, err
+		}
+	}
 	if l.validating() {
 		l.widenProtected()
 	}
@@ -874,6 +883,8 @@ func LibraryMain(args []string, root string, stdout, stderr io.Writer) int {
 			opts.OracleScratch = value
 		case "--jobs":
 			fmt.Sscan(value, &opts.Jobs)
+		case "--o4":
+			opts.O4 = value
 		default:
 			fmt.Fprintf(stderr, "flint-porter compile-library: unknown argument %s\n", name)
 			return 2
@@ -894,6 +905,11 @@ func LibraryMain(args []string, root string, stdout, stderr io.Writer) int {
 		}
 	}
 	opts.Quarantine = strings.Join(qs, ",")
+	if opts.O4 != "" && opts.O4 != "corpus" {
+		if abs, err := filepath.Abs(opts.O4); err == nil {
+			opts.O4 = abs
+		}
+	}
 	for _, path := range []*string{&opts.JTree, &opts.Out, &opts.Census, &opts.Oracle, &opts.OracleScratch} {
 		if *path != "" {
 			if abs, err := filepath.Abs(*path); err == nil {
@@ -1020,5 +1036,46 @@ func (l *library) quarantine(path string) error {
 		}
 	}
 	l.log("quarantined %d types", n)
+	return nil
+}
+
+// runO4 is O4 on the lowered tree, with G2's instantiation sets when a report is given (State.Instances).
+func (l *library) runO4() error {
+	st := &ir.State{Corpus: l.final.Corpus}
+	if l.opts.O4 != "corpus" {
+		data, err := os.ReadFile(l.opts.O4)
+		if err != nil {
+			return err
+		}
+		var report struct {
+			Unreachable []string `json:"unreachable"`
+		}
+		if err := json.Unmarshal(data, &report); err != nil {
+			return err
+		}
+		unreachable := map[string]bool{}
+		for _, sym := range report.Unreachable {
+			unreachable[sym] = true
+		}
+		st.Instances = ir.ReachableInstances(l.final.Corpus, unreachable)
+	}
+	if err := ir.O4Pass.Run(st); err != nil {
+		return err
+	}
+	split, lazy := 0, 0
+	for _, u := range l.final.Corpus.Units {
+		if len(u.Decls) > 1 && u.Decls[1].K == "Type" && strings.HasPrefix(u.Decls[1].DName, ir.O4EnginePrefix) {
+			split++
+		}
+		for _, d := range u.Decls {
+			ir.Walk(d, "", func(_ string, n *ir.Node) bool {
+				if n.K == "Method" && ir.IsLazy(n) {
+					lazy++
+				}
+				return true
+			})
+		}
+	}
+	l.log("O4: %d engine splits, %d members made ()-templates (instances: %s)", split, lazy, l.opts.O4)
 	return nil
 }
