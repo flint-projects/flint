@@ -199,6 +199,9 @@ func buildFields() ([]nodeField, map[string]int) {
 	for i := 0; i < nodeType.NumField(); i++ {
 		f := nodeType.Field(i)
 		name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
+		if !f.IsExported() || name == "-" {
+			continue // the in-memory origin of a copy (facts.go): not part of flint.fir/1
+		}
 		nf := nodeField{name: name, index: i, kind: f.Type.Kind()}
 		nf.nodes = f.Type == reflect.TypeOf((*Node)(nil)) || f.Type == reflect.TypeOf([]*Node(nil))
 		fields = append(fields, nf)
@@ -261,6 +264,149 @@ func (n *Node) Children() []Child {
 		}
 	}
 	return out
+}
+
+// childFields is how many node-valued fields eachChild visits (a test keeps it equal to the Node struct's).
+const childFields = 33
+
+// eachChild calls f on every child of n, without reflection: the single-node fields, then the lists in order.
+func (n *Node) eachChild(f func(*Node)) {
+	if n.Body != nil {
+		f(n.Body)
+	}
+	if n.Init != nil {
+		f(n.Init)
+	}
+	if n.Decl != nil {
+		f(n.Decl)
+	}
+	if n.Cond != nil {
+		f(n.Cond)
+	}
+	if n.Then != nil {
+		f(n.Then)
+	}
+	if n.Else != nil {
+		f(n.Else)
+	}
+	if n.Var != nil {
+		f(n.Var)
+	}
+	if n.Guard != nil {
+		f(n.Guard)
+	}
+	if n.Lock != nil {
+		f(n.Lock)
+	}
+	if n.Finally != nil {
+		f(n.Finally)
+	}
+	if n.Detail != nil {
+		f(n.Detail)
+	}
+	if n.X != nil {
+		f(n.X)
+	}
+	if n.I != nil {
+		f(n.I)
+	}
+	if n.L != nil {
+		f(n.L)
+	}
+	if n.R != nil {
+		f(n.R)
+	}
+	if n.Lhs != nil {
+		f(n.Lhs)
+	}
+	if n.Rhs != nil {
+		f(n.Rhs)
+	}
+	if n.Recv != nil {
+		f(n.Recv)
+	}
+	if n.Outer != nil {
+		f(n.Outer)
+	}
+	for _, c := range n.TypeParams {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Members {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Params {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Stmts {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Inits {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Update {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Cases {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Labels {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Resources {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Catches {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Args {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Dims {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Elems {
+		if c != nil {
+			f(c)
+		}
+	}
+	for _, c := range n.Annotations {
+		if c != nil {
+			f(c)
+		}
+	}
+}
+
+// Visit visits n and its descendants in pre-order, as Walk without the paths and the reflection (children in
+// eachChild's order); returning false skips a node's children.
+func Visit(n *Node, visit func(n *Node) bool) {
+	if n == nil || !visit(n) {
+		return
+	}
+	n.eachChild(func(c *Node) { Visit(c, visit) })
 }
 
 // Walk visits n and its descendants in pre-order (fields by name, lists in order) with each node's path from n;
