@@ -587,6 +587,12 @@ func (c *libCalls) Delegation(owner *ir.Node, sym string, self bool, n int) (*ir
 		case "(Ljava/lang/String;Ljava/lang/Throwable;)V":
 			f.Params = []string{"Ljava/lang/String;", "Ljava/lang/Throwable;"}
 			f.Complete = []string{"$1", "file", "line", "$2"}
+		case "(Ljava/lang/Throwable;)V":
+			// Java's Throwable(cause): the message is the cause's toString, null for none (the tree's runtime)
+			f.Params = []string{"Ljava/lang/Throwable;"}
+			f.Complete = []string{"causeMessage($1)", "file", "line", "$1"}
+			f.Imports = []string{"causeMessage=" + c.l.opts.Prefix + ".internal.throwables.causeMessage"}
+			f.Attrs = []string{"pure", "nothrow"}
 		default:
 			return nil, &ir.Refusal{Form: "super(...) of a druntime Throwable", Detail: el, Slice: "rulebook",
 				Rule: "R8"}

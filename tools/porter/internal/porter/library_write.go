@@ -701,6 +701,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"    while (v > 0)\n    {\n        digits[--at] = cast(char)('0' + v % 10);\n        v /= 10;\n    }\n" +
 		"    if (value < 0)\n        digits[--at] = '-';\n    return digits[at .. $].idup;\n}\n"
 	out[p+"strings"] = head + stringsText(p)
+	out[p+"throwables"] = head + throwablesText(p)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
 		"/// Throws Java's NullPointerException.\npragma(inline, false) noreturn throwNullPointerException() pure\n" +
@@ -774,4 +775,35 @@ func stringsText(p string) string {
 		"/// Float.toString: the shortest decimal that rounds back (flint:serde's, checked against OpenJDK 21).\n" +
 		"string javaString(float value) pure nothrow\n{\n    return javaFloatString(value);\n}\n\n" +
 		"/// Double.toString.\nstring javaString(double value) pure nothrow\n{\n    return javaDoubleString(value);\n}\n"
+}
+
+// throwablesText is the runtime throwables module: Java's Throwable.toString of a D throwable (its Java class name
+// from the compiled tree's D name), for R8's Throwable(cause) message.
+func throwablesText(p string) string {
+	return "/// Java's Throwable text for the compiled tree's throwables (R8).\nmodule " + p + "throwables;\n\n@safe:\n\n" +
+		"/// Java's Throwable(cause) message: the cause's toString, or null for none.\n" +
+		"string causeMessage(Throwable cause) pure nothrow\n{\n" +
+		"    return cause is null ? null : javaThrowableString(cause);\n}\n\n" +
+		"/// Java's Throwable.toString: the class name, then \": \" and the message when there is one.\n" +
+		"string javaThrowableString(Throwable t) pure nothrow\n{\n" +
+		"    const name = javaClassName(typeid(t).name);\n" +
+		"    return t.msg is null ? name : name ~ \": \" ~ t.msg;\n}\n\n" +
+		"// A compiled class's Java name from its D name: the prefix and each type's own module segment dropped, a\n" +
+		"// keyword's `_` stripped (" + p + "java.io.ioexception.IOException is java.io.IOException).\n" +
+		"private string javaClassName(string d) pure nothrow\n{\n" +
+		"    enum prefix = \"" + p + "\";\n" +
+		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        return d;\n" +
+		"    string[] parts;\n    size_t from = prefix.length;\n" +
+		"    foreach (i; prefix.length .. d.length + 1)\n    {\n" +
+		"        if (i == d.length || d[i] == '.')\n        {\n            parts ~= d[from .. i];\n" +
+		"            from = i + 1;\n        }\n    }\n" +
+		"    string name;\n    foreach (i, part; parts)\n    {\n" +
+		"        if (i + 1 < parts.length && lowerAscii(parts[i + 1]) == trimKeyword(part))\n            continue;\n" +
+		"        name ~= (name.length ? \".\" : \"\") ~ (i + 1 < parts.length ? trimKeyword(part) : part);\n    }\n" +
+		"    return name;\n}\n\n" +
+		"private string trimKeyword(string s) pure nothrow @nogc\n{\n" +
+		"    return s.length && s[$ - 1] == '_' ? s[0 .. $ - 1] : s;\n}\n\n" +
+		"private string lowerAscii(string s) pure nothrow\n{\n    char[] out_ = s.dup;\n" +
+		"    foreach (ref c; out_)\n        if (c >= 'A' && c <= 'Z')\n            c += 'a' - 'A';\n" +
+		"    return out_.idup;\n}\n"
 }

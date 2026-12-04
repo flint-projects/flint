@@ -1251,6 +1251,14 @@ func (c *calls) delegation(s *Node) *Node {
 				out = append(out, args[i-1])
 				continue
 			}
+			if fn, arg, ok := strings.Cut(strings.TrimSuffix(item, ")"), "($"); ok && strings.HasSuffix(item, ")") {
+				// a helper of one argument (R8's cause message: `causeMessage($1)`), imported by the fact
+				if i, err := strconv.Atoi(arg); err == nil && i >= 1 && i <= len(args) {
+					out = append(out, &Node{K: "DCall", Callee: fn, Args: []*Node{args[i-1]}, T: sigString,
+						Implicit: true, By: CallsName})
+					continue
+				}
+			}
 			t := map[string]string{"file": sigString, "line": "I"}[item]
 			if t == "" {
 				t = sigNull

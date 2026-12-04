@@ -281,3 +281,17 @@ func TestAdapterDefaultsAreOverridden(t *testing.T) {
 		t.Fatalf("each %v, next %v", own.DMods, other.DMods)
 	}
 }
+
+func TestThrowableCauseConstructorCompletes(t *testing.T) {
+	// R8: super(cause) to druntime's Exception passes Java's message, the cause's toString (the tree's runtime)
+	thr := g9Type("Throwable", "class", nil, nil)
+	thr.Sym, thr.Element = "T:java.lang.Throwable", "java.lang.Throwable"
+	l := g9Library(thr)
+	l.types["java.lang.Throwable"].lang = "Throwable"
+	f, r := l.calls.Delegation(&ir.Node{K: "Type", Sym: "T:a.E"}, "M:java.lang.Throwable.<init>(Ljava/lang/Throwable;)V",
+		false, 1)
+	if r != nil || strings.Join(f.Complete, " ") != "causeMessage($1) file line $1" ||
+		f.Imports[0] != "causeMessage=flint.jdk.internal.throwables.causeMessage" {
+		t.Fatalf("%+v %+v", f, r)
+	}
+}
