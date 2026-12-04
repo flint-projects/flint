@@ -91,6 +91,23 @@ class RewriteTests(unittest.TestCase):
             'public import flint.java.lang.illegalargumentexception : IllegalArgumentException;\n'
             'public import flint.java.lang.illegalstateexception : IllegalStateException;\n'))
 
+    def test_lazy_and_qualified_spellings_move_too(self):
+        self.write('framework/x/source/x.d', (
+            'module x;\n\nvoid f()\n{\n'
+            '    throw new imported!"flint.java.lang.runtimeexception".IllegalStateException("s");\n}\n'
+            'alias A = flint.java.lang.runtimeexception.IllegalArgumentException;\n'
+            'alias R = flint.java.lang.runtimeexception.RuntimeException;\n'
+            'enum s = "flint.java.lang.runtimeexception.IllegalStateException";\n'))
+        code, report = self.run_tool('--write')
+        self.assertEqual(report['imports'], 2)
+        self.assertEqual(self.read('framework/x/source/x.d'), (
+            'module x;\n\nvoid f()\n{\n'
+            '    throw new imported!"flint.java.lang.illegalstateexception".IllegalStateException("s");\n}\n'
+            'alias A = flint.java.lang.illegalargumentexception.IllegalArgumentException;\n'
+            'alias R = flint.java.lang.runtimeexception.RuntimeException;\n'
+            'enum s = "flint.java.lang.runtimeexception.IllegalStateException";\n'))
+        self.assertEqual(self.run_tool('--check')[0], 0)
+
     def test_a_whole_module_import_gains_the_types_the_file_names(self):
         self.write('boot/x/source/x.d', 'module x;\n\nimport flint.java.lang.runtimeexception;\n\n'
                                         'void g() { throw new IllegalStateException("s"); }\n')

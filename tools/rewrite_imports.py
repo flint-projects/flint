@@ -13,7 +13,9 @@ IllegalArgumentException and IllegalStateException). The compiler emits one modu
 aggregate no longer resolves once the type cuts over. For every listed type whose hand module (its
 api/framework/mapping.json row) differs from its own compiled module, every `import <hand module> : ..., Name, ...;`
 in the repository's D sources loses `Name`, and `import <own module> : Name;` follows it with the same indentation
-and qualifiers (`public`, `static`); a renamed import keeps its alias. An import left with no names is replaced.
+and qualifiers (`public`, `static`); a renamed import keeps its alias. An import left with no names is replaced. The
+other spellings of the hand path move too: `imported!"<hand module>".Name` and a fully qualified
+`<hand module>.Name`.
 Lines are wrapped at 120 columns with a four-space continuation, as dfmt writes them. A whole-module import of a hand
 aggregate gains a selective import of each listed type the file names.
 
@@ -170,7 +172,22 @@ def rewrite(text, table):
             out.append(statement(indent, quals, target, [name]))
         return '\n'.join(out)
 
-    return STATEMENT.sub(replace, text), changes
+    text = STATEMENT.sub(replace, text)
+
+    # the other spellings of a hand path: `imported!"module".Name` and a fully qualified `module.Name`
+    def lazy(m):
+        target = table.get(m.group('module'), {}).get(m.group('name'))
+        if target is None:
+            return m.group(0)
+        changes.append((m.group('module'), m.group('name'), target))
+        return m.group(0).replace(m.group('module'), target, 1)
+
+    text = LAZY.sub(lazy, text)
+    return QUALIFIED.sub(lazy, text), changes
+
+
+LAZY = re.compile(r'imported!"(?P<module>[\w.]+)"\s*\.\s*(?P<name>\w+)')
+QUALIFIED = re.compile(r'(?<![\w."])(?P<module>flint(?:\.\w+)+)\.(?P<name>[A-Z]\w*)\b')
 
 
 def main(argv=None):

@@ -95,11 +95,12 @@ class LinkClosureTests(unittest.TestCase):
 
     def test_retired_first_object_allowances_are_all_byte_budgeted(self):
         # ADR-036 retired the live first-object allowances because each leaf's budget caps the placed bytes.
-        budgeted = closure.budgeted_leaves(closure.ROOT)
+        # A leaf may since have moved to another package (a compiled one, ADR-038 cutover 2); its budget moved with it.
+        budgeted = {leaf for _package, leaf in closure.budgeted_leaves(closure.ROOT)}
         for row in closure.FIRST_OBJECT_ROWS:
             record = closure.LEGACY_RECORD.fullmatch(row)
             self.assertIsNotNone(record, row)
-            self.assertIn(record.group(1, 2), budgeted, row)
+            self.assertIn(record.group(2), budgeted, row)
 
     def budgeted_audit(self, root, symbols, budget=None, baseline=()):
         """Run main() on a synthetic package whose probe links `symbols` at 300 bytes over the control."""

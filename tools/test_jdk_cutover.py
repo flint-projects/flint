@@ -121,6 +121,27 @@ class CutoverTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('imports flint.jdk.internal.throwables, which no compiled package holds', out)
 
+    def test_the_runtime_holder_takes_the_runtime_its_listed_types_reach(self):
+        for name, imports in (('throwables', ['flint.java.internal.compiled.names']), ('names', []),
+                              ('division', [])):
+            rel = 'packages/core/source/flint/java/internal/compiled/%s.d' % name
+            os.makedirs(os.path.dirname(os.path.join(self.tree, rel)), exist_ok=True)
+            with open(os.path.join(self.tree, rel), 'w', encoding='utf-8') as f:
+                f.write(module_text('flint.java.internal.compiled.' + name, imports))
+        self.add('java.util.A', 'flint.java.util.a', imports=['flint.java.internal.compiled.throwables'])
+        self.assertEqual(self.run_command('check')[0], 1)  # no package holds the runtime yet
+        self.policy['leaf']['runtime'] = True
+        code, out = self.run_command('write')
+        self.assertEqual(code, 0, out)
+        self.assertTrue(os.path.isfile(self.committed('leaf', 'flint.java.internal.compiled.throwables')))
+        self.assertTrue(os.path.isfile(self.committed('leaf', 'flint.java.internal.compiled.names')))
+        self.assertFalse(os.path.exists(self.committed('leaf', 'flint.java.internal.compiled.division')))
+        self.assertEqual(json.loads(self.run_command('check')[1])['packages']['leaf'], [
+            'flint.java.internal.compiled.names', 'flint.java.internal.compiled.throwables', 'flint.java.util.a'])
+        self.policy['other'] = {'types': ['java.util.B'], 'runtime': True}
+        code, out = self.run_command('check')
+        self.assertIn('only one package holds the generated runtime: leaf, other', out)
+
     def test_a_type_the_compiler_refuses_or_two_packages_claim_fails(self):
         self.policy['leaf']['types'].append('java.util.R')
         code, out = self.run_command('check')
