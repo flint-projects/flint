@@ -1325,6 +1325,66 @@ rule for them (O8's first rows).
 through its outer class's U, park; Slot: VarHandles from a static block, a boolean, a local object; one refusal per
 form). Whole-JDK result: `coordination/notes/engine-reports/unsafe-varhandle.md`.
 
+### 1.22 Cutover: a compiled package replaces a hand package (ADR-038 rule 6; `tools/jdk_cutover.py`, `policy/compiled-packages.json`)
+
+A hand JDK package cuts over when the compiler's modules for its Java types can take its place: the hand sources are
+deleted and the compiled ones take their names, in one landing. Coordinator decisions of 2026-12-04 (coordination
+`notes/engine-reports/cutover-1.md`, which also holds the readiness ranking): the namespace stays `flint.java.*` (Q1),
+budgets re-baseline once per package at cutover (Q3), the compiler writes the doc comments (Q6), and the train checks
+regeneration (Q5). Cutover 1, flint:java-concurrent (`Callable`, `TimeoutException`), lands on C7.
+
+- **Where the sources live.** In the hand package's own directory, `framework/<package>/source/`, at the compiled
+  tree's paths, byte for byte the `compile-library` output (O4 on, build-time initialization on: the census's options).
+  Nothing else is under `source/`. The package keeps its DUB name, its policy entry, its `bench/`, `closure/`,
+  `closure.json`, `leaf-budgets.json` and `tests/`: tests, probes and benches are not library code. The
+  `compile-library` tree under `.flint/compile-lib` stays the parallel tree for everything not cut over.
+- **Module names (Q1, C7).** Public import paths stay stable (AGENTS.md). The compiler's prefix map, driven by
+  `policy/compiled-packages.json`, emits a listed type's module under the hand module's name
+  (`flint.java.util.concurrent.callable`); the types not cut over keep the parallel prefix `flint.jdk`. Users change
+  no imports, and the package's `module`/`also` in `policy/framework.json`, its closure probes and its leaf budgets
+  keep their keys.
+- **How it is declared.**
+  - `policy/compiled-packages.json` (`flint.compiled-packages/1`) lists, per cut-over package, the Java top-level
+    types it holds. That list is the only hand-written input: the files follow from it.
+  - `policy/framework.json` keeps the package's entry; its `licence` is `GPL-2.0-only WITH Classpath-exception-2.0`
+    (OpenJDK code, with LICENSE and NOTICE), and its `dependencies` are what the compiled modules import (the
+    structural gate checks them). `policy/packages.json`, the 37 engine packages, is unchanged: a compiled JDK package
+    is a framework module (ADR-030).
+  - `dub.sdl` keeps the package's name and configurations; only `license` and `description` change. DUB users keep
+    their dependency, so locks change only when the compiled closure adds one (`flint lock` each project, then
+    `tools/check_locks.py`).
+  - The mapping rows (`api/framework/mapping.json`) of the cut-over elements record how each is compiled and every
+    difference from Java (regenerate `docs/spring/java-differences.md` with `tools/api_differences.py --write`).
+- **Region tags (C6).** The whole-library compile's regions carry `// port:generated compile-library/1 ...`, emit
+  mode's `port-skeleton/1`. The porter gate (C4, `porter/gate_compiled.go`) leaves every region of a package listed
+  in `policy/compiled-packages.json` to `jdk_cutover.py check`, drops the listed types from its hand-reproduction
+  corpus, and fails a `port-skeleton` region inside a compiled package or a `compile-library` region outside one. Its
+  digest check still covers every region. Dropping a type from the corpus leaves its rows in
+  `api/porter-baseline.json` (divergences, skeleton divergences) stale, which the gate reports as "fewer than
+  listed": the cutover landing removes them with `gates.py --gate porter --write-baseline`.
+- **When a package can cut over.**
+  - Every member its users call is compiled and oracle-verified on DMD and LDC, or has a listed reason (a declared
+    noOracle reason, an R26 deviation, a declaration without a body).
+  - Its size stays within the package's and leaves' caps; the re-baseline at cutover is one measured commit, hand
+    → compiled, with `Budget-Raise-Approved: api-growth-rule` (Q3); after that the caps only shrink.
+  - **Its compiled import closure is its own:** every compiled module its modules import is in the package or in a
+    cut-over package it depends on (`jdk_cutover.py` refuses any other closure). A compiled class extends compiled
+    bases (`Object_`, the compiled `IOException`, `RuntimeException`), which are not the hand world's, so a hand
+    user's `catch (IOException)` would miss a compiled subclass. Hence the next cutover is the compiled Throwable
+    family (Q2).
+  - An import cycle never spans two packages; the DUB package boundary follows the hand package where the compiled
+    modules are acyclic across it (Q7).
+- **How regeneration is checked.** `tools/jdk_cutover.py check` emits the whole library into a scratch tree from the
+  whole-library jtree corpus (`.flint/compile-lib/jtree-full`; `--tree DIR` reuses an emitted tree) and compares
+  every listed module with the committed file. A file that differs, is missing or isn't the output of a listed type
+  fails, as does a type the compiler refuses or two packages claim, or a closure that leaves the compiled packages
+  (exit 1). A missing input is an error, exit 2. `write --tree DIR` copies the output in, so a compiler, table or
+  upstream change that alters a cut-over module lands with its regenerated files (and their tests, sizes and oracle
+  verdicts). The merge train's local porter gate (`tools/merge_train.py` LocalPorterGate) runs the check beside the
+  porter gate once a package is listed, reading the corpus from `~/.flint/cache/compile-lib/jtree-full`; red is red,
+  exit 2 is "could not run". Tests: `tools/test_jdk_cutover.py`, `tools/test_merge_train_local_gate.py`,
+  `porter/gate_compiled_test.go`.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

@@ -68,5 +68,62 @@ class LocalGateTests(unittest.TestCase):
         self.assertEqual(self.train(remote, None).verify('c' * 40), (True, 'ok'))
 
 
+class Done:
+    def __init__(self, returncode):
+        self.returncode, self.stdout, self.stderr = returncode, 'out %d' % returncode, ''
+
+
+class CompiledPackageCheckTests(unittest.TestCase):
+    """Q5 (coordinator, 2026-12-04): once a package has cut over, the local porter gate also runs
+    tools/jdk_cutover.py check, and its verdict counts like the porter gate's."""
+
+    def gate(self, packages):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        if packages is not None:
+            (root / 'policy').mkdir()
+            (root / 'policy' / 'compiled-packages.json').write_text(
+                '{"schema": "flint.compiled-packages/1", "packages": %s}' % packages)
+        return mt.LocalPorterGate(root / 'porter', repo=root), root
+
+    def checks(self, packages, codes):
+        gate, root = self.gate(packages)
+        gate.worktree = root
+        calls = []
+
+        def run(command, **kwargs):
+            calls.append(command[command.index('--') + 2:])
+            return Done(codes[len(calls) - 1])
+        ok, log = gate.checks({}, run=run)
+        return ok, log, calls
+
+    def test_no_compiled_package_runs_the_porter_gate_alone(self):
+        for packages in (None, '{}'):
+            ok, _log, calls = self.checks(packages, [0])
+            self.assertTrue(ok)
+            self.assertEqual(calls, [['tools/gates.py', '--gate', 'porter']])
+
+    def test_a_listed_package_adds_the_regeneration_check(self):
+        listed = '{"java-concurrent": {"types": ["java.util.concurrent.Callable"]}}'
+        ok, log, calls = self.checks(listed, [0, 0])
+        self.assertTrue(ok)
+        self.assertEqual(calls, [['tools/gates.py', '--gate', 'porter'], ['tools/jdk_cutover.py', 'check']])
+        self.assertIn('jdk_cutover check: exit 0', log)
+        self.assertFalse(self.checks(listed, [0, 1])[0])  # a module that differs from the compiler's fails
+        self.assertFalse(self.checks(listed, [1, 0])[0])
+        self.assertIsNone(self.checks(listed, [0, 2])[0])  # a missing corpus could not run: never blocks
+        self.assertFalse(self.checks(listed, [1, 2])[0])  # but a red porter gate still fails
+
+    def test_compiled_packages_listed(self):
+        gate, root = self.gate(None)
+        self.assertFalse(mt.compiled_packages_listed(root))
+        (root / 'policy').mkdir()
+        (root / 'policy' / 'compiled-packages.json').write_text('not json')
+        self.assertFalse(mt.compiled_packages_listed(root))
+        (root / 'policy' / 'compiled-packages.json').write_text('{"packages": {"p": {"types": []}}}')
+        self.assertTrue(mt.compiled_packages_listed(root))
+
+
 if __name__ == '__main__':
     unittest.main()
