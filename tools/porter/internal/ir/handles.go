@@ -174,6 +174,9 @@ func (f *DeclFacts) AtomicField(class, name string) (*atomicStorage, *Refusal) {
 		switch {
 		case m.K == "Refused":
 			return nil, &Refusal{Form: "pending field", Detail: name + ": " + m.Why, Slice: "facts"}
+		case m.Storage == StorageAtomic && !isPrim(m.Type) && !AtomicSlots:
+			return nil, handleRefuse("volatile field", "%s.%s is %s: a reference's ProcessSlot waits for the cap "+
+				"decision (AtomicSlots)", class, name, m.DType)
 		case m.Storage != StorageAtomic:
 			return nil, handleRefuse("plain field through a handle", "%s.%s is not volatile: its storage is a "+
 				"plain D field, not flint:conc's (decision 4)", class, name)
