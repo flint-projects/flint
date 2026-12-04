@@ -231,6 +231,21 @@ type Oracle struct {
 	Receivers OracleReceivers `json:"receivers"`
 	// R14 says how a String input holding a lone surrogate, which D's UTF-8 strings hold as U+FFFD, is compared.
 	R14 OracleR14 `json:"r14"`
+	// Natives are the sample types whose objects need native code, and the D version that provides it.
+	Natives OracleNatives `json:"natives"`
+}
+
+// OracleNatives is oracle.json's "natives": a replay case that builds a sample of one of these types needs the
+// version (FlintNativeOpenssl), so it is written inside `version (...)`, and the oracle's runner links the natives.
+type OracleNatives struct {
+	Samples []*OracleNativeSample `json:"samples"`
+	Reason  string                `json:"reason"`
+}
+
+// OracleNativeSample is one "natives" row: a Java type and the D version its objects need.
+type OracleNativeSample struct {
+	Java    string `json:"java"`
+	Version string `json:"version"`
 }
 
 // OracleR14 is oracle.json's "r14": with LoneSurrogateTwins, each input passing a String with a lone surrogate is
@@ -845,6 +860,16 @@ func (s *OracleInterfaceSample) Fits(args []string) bool {
 		}
 	}
 	return true
+}
+
+// NativeVersion is the D version a sample of a Java type needs ("" for none).
+func NativeVersion(java string) string {
+	for _, r := range T().Oracle.Natives.Samples {
+		if r.Java == java {
+			return r.Version
+		}
+	}
+	return ""
 }
 
 // R14Rules is how the oracle compares a String input holding a lone surrogate.

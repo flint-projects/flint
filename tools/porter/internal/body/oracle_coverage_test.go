@@ -270,3 +270,32 @@ func TestLoneSurrogatesReplayThroughTheirR14Twin(t *testing.T) {
 		t.Error("a golden without the twin replays as it did:", text, err)
 	}
 }
+
+// TestNativeSamplesAreGatedByTheirVersion: a case that builds a sample whose objects call native code (oracle.json
+// "natives": a real SecureRandom) is written inside `version (FlintNativeOpenssl)`, so a build without OpenSSL skips
+// it instead of failing it, and the runner reads the version the replay needs.
+func TestNativeSamplesAreGatedByTheirVersion(t *testing.T) {
+	random := JType{Kind: Ref, Name: "java.security.SecureRandom"}
+	sample := NewValue{Type: random.Name}.Value()
+	if tables.NativeVersion(random.Name) != "FlintNativeOpenssl" || nativeVersion(Case{Args: []Value{sample}}) == "" {
+		t.Fatal("oracle.json gates SecureRandom samples on FlintNativeOpenssl")
+	}
+	void := "void"
+	cases := []Case{{Args: []Value{"null"}, Result: &void}, {Args: []Value{sample}, Result: &void}}
+	text, err := DReplay("p.G#init(SecureRandom)", ReplayTarget{Call: "G.init",
+		Names: map[string]string{random.Name: "SecureRandom"}}, []JType{random}, TVoid, cases, noException)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, gated, ok := strings.Cut(text, "version (FlintNativeOpenssl)")
+	if !ok || !strings.Contains(before, "G.init(cast(SecureRandom) null);") ||
+		!strings.Contains(gated, "        G.init(new SecureRandom());") || strings.Contains(before, "new SecureRandom()") {
+		t.Error(text)
+	}
+	if v := NativeVersions(text); len(v) != 1 || v[0] != "FlintNativeOpenssl" {
+		t.Error(v)
+	}
+	if v := NativeVersions("unittest {}"); len(v) != 0 {
+		t.Error("a replay without native samples needs no version", v)
+	}
+}

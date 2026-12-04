@@ -249,5 +249,14 @@
  "r14": {
   "loneSurrogateTwins": true,
   "reason": "R14: D's strings are UTF-8, so a String sample holding a lone surrogate (\"\\ud800\") reaches D as U+FFFD, a documented difference. Each input passing such a String is also recorded on Temurin with U+FFFD in its place, the input D actually receives, and the replay holds D to that twin's outcome; the lone-surrogate case itself is recorded but replayed through its twin. A golden recorded before the twins replays as it did."
+ },
+ "natives": {
+  "samples": [
+   {
+    "java": "java.security.SecureRandom",
+    "version": "FlintNativeOpenssl"
+   }
+  ],
+  "reason": "A sample of one of these types is a real object whose construction calls native code (OpenSSL's random generator behind `new SecureRandom()`), present only where the build sets the version. A replay case that builds one is written inside `version (<version>)`, as the hand tests that need OpenSSL are, so a build without the natives skips it rather than failing it. The oracle's D runner links the package's natives itself for such a replay (`tools/local_natives.py flags`), whether or not the run was started under `tools/local_natives.py run --`; when it can't, the run stops with an environment error naming the version, never a body disagreement."
  }
 }
