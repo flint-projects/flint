@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"flint/tools/porter/internal/buildinit"
 	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/tables"
 )
@@ -49,7 +50,7 @@ func (l *library) write() error {
 	if err := os.RemoveAll(filepath.Join(out, "packages")); err != nil {
 		return err
 	}
-	p := &Printer{Root: l.root, DefaultsParams: true}
+	p := &Printer{Root: l.root, DefaultsParams: true, Verbatim: map[*ir.Node]string{}}
 	var modules []*LibraryModule
 	texts := map[string]string{}
 	units := map[string]*ir.Unit{}
@@ -66,6 +67,7 @@ func (l *library) write() error {
 		lt := l.types[libCanonical(u.Name)]
 		u.DModule, u.Upstream, u.LicenceLine, u.Leaf = lt.module, upstream, licenceLine, true
 		u.Licence = l.licence(u)
+		l.placeSnapshots(p, u)
 		l.settlePrint(p, u)
 		mod, text, err := l.moduleText(p, u)
 		if err != nil {
@@ -120,6 +122,12 @@ func (l *library) write() error {
 	if err := writeLibFile(filepath.Join(out, "packages", stubDUB, "source", strings.ReplaceAll(stub.module, ".", "/")+
 		".d"), stub.text); err != nil {
 		return err
+	}
+	if len(l.snapshots) > 0 && l.opts.Prefix == "flint.jdk" {
+		path := filepath.Join(out, "packages", stubDUB, "source", "flint", "jdk", "internal", "snapshot.d")
+		if err := writeLibFile(path, buildinit.SnapshotTagSource); err != nil {
+			return err
+		}
 	}
 	if runtime, ok := l.runtimeSources(); ok {
 		for module, text := range runtime {

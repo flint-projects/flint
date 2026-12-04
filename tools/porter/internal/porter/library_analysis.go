@@ -207,6 +207,7 @@ func (l *library) analyzeDecls() {
 	l.checkJavaObject()
 	l.throwableAmbiguity()
 	l.rootOverlay()
+	l.enumOverlays()
 	l.checkAtomics()
 	l.checkScopes()
 	l.checkMixins()
@@ -598,6 +599,8 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL31"] = "a class given a snapshot constructor keeps an explicit default constructor"
+	analysisTitles["CL30"] = "a Java enum is a class: values() and valueOf(String) overlays, constants built at build time"
 	analysisTitles["CL26"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"
 	analysisTitles["CL21"] = "forwarder to the base's implementation of a re-listed interface's function"
 	analysisTitles["CL15a"] = "abstract declaration of an interface function an abstract class leaves unimplemented"

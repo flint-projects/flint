@@ -221,6 +221,13 @@ func (l *library) inferAttrs(decls ir.Decls) {
 		changed := false
 		for _, b := range bodies {
 			attrs := l.newAttrs(b[1], l.implicitSuper(b[0], b[1], ir.BodyAttrs(b[0], b[1], decls)))
+			if snapshot, lazy := l.snapshotRead(b[1]); snapshot || lazy {
+				// V4: a static served by a getter (S2's holder, B45's ProcessSlot) is no pure read; B45's allocates
+				attrs = removeWord(attrs, "pure")
+				if lazy {
+					attrs = removeWord(attrs, "@nogc")
+				}
+			}
 			if strings.Join(attrs, " ") != strings.Join(b[1].Attrs, " ") {
 				b[1].Attrs = attrs
 				changed = true

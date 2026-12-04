@@ -64,11 +64,14 @@ def repo_import_roots():
 
 def emit(args):
     porter = os.path.join(ROOT, '.flint', 'bin', 'flint-porter')
-    cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', args.out]
+    cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', args.out, '--build-init',
+           'false' if args.no_build_init else 'true']
     if getattr(args, 'validate', 'on') == 'off':
         cmd += ['--validate', 'off']
     start = time.monotonic()
-    proc = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, FLINT_ROOT=ROOT))
+    env = dict(os.environ, FLINT_ROOT=ROOT)
+    env.setdefault('JAVA_TOOL_OPTIONS', '-Xmx2g')
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     sys.stderr.write(proc.stderr)
     if proc.returncode != 0:
         sys.exit(proc.returncode)
@@ -721,7 +724,8 @@ def oracle(args):
     rounds = 0
     for rounds in range(1, 5):
         proc = subprocess.run([porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine',
-                               ','.join(quarantine)], capture_output=True, text=True, env=env)
+                               ','.join(quarantine), '--build-init', 'false' if args.no_build_init else 'true'],
+                              capture_output=True, text=True, env=env)
         if proc.returncode != 0:
             sys.stderr.write(proc.stderr[-3000:])
             sys.exit(proc.returncode)
@@ -739,7 +743,7 @@ def oracle(args):
         subprocess.run(['cp', os.path.join(qout, 'census.json'), path], check=True)
         quarantine.append(path)
     cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine', ','.join(quarantine),
-           '--oracle', os.path.join(qout, 'census.json'), '--oracle-scratch', scratch, '--jobs', jobs]
+           '--build-init', 'false' if args.no_build_init else 'true', '--oracle', os.path.join(qout, 'census.json'), '--oracle-scratch', scratch, '--jobs', jobs]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     sys.stderr.write(proc.stderr[-3000:])
     print('oracle: %.1f s, exit %d' % (time.monotonic() - start, proc.returncode))
@@ -784,6 +788,7 @@ def main():
     ap.add_argument('--compilers', default='dmd,ldc2')
     ap.add_argument('--jobs', type=int, default=0)
     ap.add_argument('--no-cache', action='store_true')
+    ap.add_argument('--no-build-init', action='store_true', help='skip build-time initialization (buildinit)')
     ap.add_argument('--split', action='store_true', help='one job per module instead of per strongly connected '
                     'component (D checks a module of a cycle alone)')
     args = ap.parse_args()
