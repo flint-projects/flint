@@ -85,6 +85,13 @@
 {"ctor":["null","null","s:61"],"args":["null","s:e9 74 e9"],"throws":"java.lang.NullPointerException"},
 {"ctor":["null","null","s:31 32 33"],"args":["null","s:61 62 63"],"throws":"java.lang.NullPointerException"}
 ]},
+"java.security.cert.CertificateFactory#generateCertPath(List)":{"source":"74757322e189945ebe205793e51abd7a1b940db5abdf819052fef253833edd92","cases":[
+{"args":["null"],"throws":"java.lang.NullPointerException"},
+{"args":["iface:java.util.List<java.security.cert.Certificate>#java.util.List.of()"],"throws":"java.lang.NullPointerException"}
+]},
+"java.security.cert.CertificateFactory#getCertPathEncodings()":{"source":"bdf92dd09c79ebc699c5dc66282db56407e7b4568be20b79cd9700659d6cf17e","cases":[
+{"args":[],"throws":"java.lang.NullPointerException"}
+]},
 "java.security.cert.CertificateFactory#getInstance(String)":{"source":"b37fb59fb555ab24805d39976704d18291c23ce2e8af034cd222ddf473925387","cases":[
 {"args":["s:"],"throws":"java.security.cert.CertificateException"},
 {"args":["s:61"],"throws":"java.security.cert.CertificateException"},
