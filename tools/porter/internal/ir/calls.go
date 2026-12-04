@@ -223,6 +223,13 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 	}
 	switch n.K {
 	case "Call":
+		if c.cd.library && n.Sym == "M:jdk.internal.reflect.Reflection.getCallerClass()Ljava/lang/Class;" &&
+			tables.CallerClassNull(cd.member.Element) != "" {
+			// library.json's callerClassNull (coordinator decision): no SecurityManager, the caller class is null
+			lit := &Node{K: "Lit", T: sigNull, P: n.P, Implicit: n.Implicit, Parens: n.Parens}
+			tag(lit, "B2")
+			return lit
+		}
 		if c.statementForm[n] {
 			return n // Objects.requireNonNull as a statement: the statement walk lowers it (B18)
 		}

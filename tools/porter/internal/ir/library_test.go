@@ -161,3 +161,13 @@ func TestLibraryConstantsOfUndeclaredStatics(t *testing.T) {
 		t.Fatalf("hand mode: %+v", out)
 	}
 }
+
+// library.json's callerClassNull: inside AccessController.doPrivileged, Reflection.getCallerClass() is null.
+func TestCallerClassFoldsToNull(t *testing.T) {
+	member := &Node{K: "Method", Element: "java.security.AccessController#doPrivileged(PrivilegedAction)"}
+	c := &calls{cd: code{owner: &Node{K: "Type"}, member: member, library: true}, decls: libraryDecls{}}
+	call := &Node{K: "Call", Sym: "M:jdk.internal.reflect.Reflection.getCallerClass()Ljava/lang/Class;", T: "Ljava/lang/Class;"}
+	if out := c.expr(call, &scopes{}); out.K != "Lit" || out.T != sigNull {
+		t.Fatalf("doPrivileged: %+v", out)
+	}
+}

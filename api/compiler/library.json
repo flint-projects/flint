@@ -201,7 +201,21 @@
    "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
   }
  },
- "callerClassNull": {},
+ "callerClassNull": {
+  "java.security.AccessController#doPrivileged(PrivilegedAction)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivileged(PrivilegedAction,AccessControlContext)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivileged(PrivilegedAction,AccessControlContext,Permission...)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivileged(PrivilegedExceptionAction)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivileged(PrivilegedExceptionAction,AccessControlContext)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivileged(PrivilegedExceptionAction,AccessControlContext,Permission...)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivilegedWithCombiner(PrivilegedAction)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivilegedWithCombiner(PrivilegedAction,AccessControlContext,Permission...)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivilegedWithCombiner(PrivilegedExceptionAction)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.security.AccessController#doPrivilegedWithCombiner(PrivilegedExceptionAction,AccessControlContext,Permission...)": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds AccessController's privileged-frame bookkeeping, so null keeps the behaviour",
+  "java.lang.ClassLoader#getParent()": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds the class-loader permission check",
+  "java.lang.ClassLoader#getPlatformClassLoader()": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds the class-loader permission check",
+  "java.lang.ClassLoader#getSystemClassLoader()": "no SecurityManager in Flint (JDK 24 removed it, JEP 486): the caller class only feeds the class-loader permission check"
+ },
  "constants": {
   "F:java.lang.String.COMPACT_STRINGS:Z": {
    "value": "true",
