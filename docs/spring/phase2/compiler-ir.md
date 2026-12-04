@@ -1040,6 +1040,13 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
     is `cast(Object_) null`;
   - a String result's identity hashes (a qualified class name, `@`, 1 to 8 hex digits) are masked on both sides
     (`identityHashes`).
+- **Evidence strength** (oracle-coverage-4, 2026-12-04): a verified body's verdict is graded by what its replay
+  compared (`body.Evidence`): a result, state (a constructed object's or a void body's object's fields, a throwable's
+  message, cause and class through the tree's runtime, the arrays passed in, the statics a static body writes), only
+  exceptions, or only a constructor not throwing. The last two count as `verifiedExceptionOnly`, by cause, not as
+  verified (`evidenceBuckets`). Statics are set to Temurin's values before each call and compared after it
+  (`staticEffects`), so the order the bodies run in doesn't matter; reference arguments are sampled only as null or a
+  menu lambda, so arrays are the arguments a body can change (`argumentEffects`).
 
 ### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
 
