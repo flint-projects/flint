@@ -44,6 +44,9 @@ type TypeInfo struct {
 	D         string `json:"d,omitempty"`         // its row's D symbol: mapped, or predicted (R1) for a batch type
 	Predicted bool   `json:"predicted,omitempty"` // the row is R1's prediction
 	Excluded  string `json:"excluded,omitempty"`  // an excluded row's category
+	// NoSlot is why the type's DUB package can't import flint:conc's ProcessSlot, which B45's lazy statics are
+	// stored in ("" when it can, or isn't known).
+	NoSlot    string `json:"noSlot,omitempty"`
 	Kind      string `json:"kind,omitempty"`      // its plan kind ("" without a plan)
 	Templated bool   `json:"templated,omitempty"` // its plan's storage is templated (not erased)
 	JDK       bool   `json:"jdk,omitempty"`       // ported from the JDK (jdk-port.md rule 1 places it in a leaf)

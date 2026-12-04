@@ -232,6 +232,11 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 			pending = append(pending, m)
 			continue
 		}
+		if m.K == "Field" && m.Storage == ir.StorageLazy && p.Verbatim[m] == "" {
+			flush()
+			blocks = append(blocks, p.lazyStatic(m, scope))
+			continue
+		}
 		if m.K == "Field" && p.Verbatim[m] == "" {
 			fields = append(fields, p.field(m, scope)...)
 			continue
@@ -310,6 +315,31 @@ func (p *Printer) field(f *ir.Node, scope *locals) []string {
 		decl += " = " + p.expr(f.Init, scope.method(f)).text
 	}
 	return append(append(ddocLines(f.Doc, 4), udas(f)...), strings.Join(append(parts, decl+";"), " "))
+}
+
+// lazyStatic is B45's static final with a non-constant initializer: its ProcessSlot, and the getter of the field's
+// name that publishes the initializer's value once, computed in a nested `pure nothrow` function.
+func (p *Printer) lazyStatic(f *ir.Node, scope *locals) string {
+	if f.DType == "" || f.Init == nil {
+		printFail(f, "%s: a lazy static without its D type or initializer", f.Sym)
+	}
+	name, slot := dNameOf(f), dNameOf(f)+"_"
+	init := p.expr(f.Init, scope.method(f)).text
+	lines := append(ddocLines(f.Doc, 4), udas(f)...)
+	lines = append(lines, strings.Join(append(append([]string(nil), f.DMods...), f.DType+" "+name+"() @property nothrow"),
+		" "),
+		"{",
+		"    static "+f.DType+" initial() pure nothrow",
+		"    {",
+		"        return "+init+";",
+		"    }",
+		"",
+		"    auto value = "+slot+".get();",
+		"    return value is null ? "+slot+".setIfAbsent(initial()) : value;",
+		"}",
+		"",
+		"private static shared ProcessSlot!("+f.DType+") "+slot+";")
+	return strings.Join(lines, "\n")
 }
 
 // enumConstant is an enum member's lines: its documentation, then `NAME = value,`.

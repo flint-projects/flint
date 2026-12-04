@@ -298,6 +298,10 @@ func (b *IRComparison) declared() (*ir.State, map[string]irMember) {
 				if m.Element != "" && strings.HasPrefix(m.Sym, "M:") {
 					idx[m.Element] = irMember{t, m}
 				}
+			case "Field":
+				if m.Element != "" && m.Storage == ir.StorageLazy {
+					idx[m.Element] = irMember{t, m} // B45's lazy statics, which --ir-adopt emits
+				}
 			case "Method":
 				if m.Element != "" {
 					idx[m.Element] = irMember{t, m}
@@ -319,6 +323,22 @@ func (b *IRComparison) declared() (*ir.State, map[string]irMember) {
 	}
 	b.declSt, b.declKey, b.declIdx = st, key, idx
 	return st, idx
+}
+
+// LazyStatic is B45's declaration of a static final the IR's constants pass stores lazily, as the printer writes it,
+// when --ir-adopt emits the IR's lowering ("" otherwise: the field stays pending).
+func (b *IRComparison) LazyStatic(element string) string {
+	if b == nil || !b.Adopt || b.Declare == nil {
+		return ""
+	}
+	_, idx := b.declared()
+	m, ok := idx[element]
+	if !ok || m.method.K != "Field" || m.method.Storage != ir.StorageLazy {
+		return ""
+	}
+	g := *m.method
+	g.Doc, g.Annotations = "", nil
+	return b.printer.lazyStatic(&g, nil)
 }
 
 // compareDecls lowers a candidate with the IR's own declaration facts (B3) and B5's call facts from the translator's

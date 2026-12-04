@@ -176,6 +176,8 @@ type Item struct {
 	Outer   *Item
 	Nested  []*Item
 	Hoisted bool
+	// Pulled: a member type the manifests leave out, emitted because the batch needs it (transitive.go)
+	Pulled  bool
 	nested  map[string]*Derived
 	refused map[string]string
 }
@@ -556,6 +558,15 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 					}
 					translated, ok := constants[element] // B33: a constant expression the body forms translate
 					if !ok && (str(d.Value) == "" || !Literal.MatchString(py.Strip(*d.Value))) {
+						if ctx.u.Bodies != nil && ctx.u.Bodies.IR != nil {
+							// B45 under --ir-adopt: the IR's lazy static (a ProcessSlot and its getter)
+							if text := ctx.u.Bodies.IR.LazyStatic(element); text != "" {
+								ctx.scope.Used.Set("ProcessSlot", "flint.conc.slot.ProcessSlot")
+								members = append(members, fieldMember{joinLines(ddoc(f.Javadoc, 4), []string{text}),
+									element, status(Rules{}), text})
+								return nil
+							}
+						}
 						return Unsupportedf("a constant whose initializer is not a literal")
 					}
 					rules := Rules{}

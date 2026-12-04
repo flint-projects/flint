@@ -722,6 +722,11 @@ func (e *typeEnv) Constructors(typeID string) ([]*body.Callee, error) {
 		if c.Unmapped == "" {
 			r := e.u.Row(entry.Project, entry.Tag, typeID+"#"+str(m.Signature))
 			if r == nil || (r.Status != "ported" && r.Status != "adapted") {
+				// the batch fixpoint: a constructor another type of the same batch declares (derived in an earlier
+				// pass) is called as it will land, as mapped does for methods
+				r = e.u.Bodies.batchRow(typeID + "#" + str(m.Signature))
+			}
+			if r == nil || (r.Status != "ported" && r.Status != "adapted") {
 				c.Unmapped = "unmapped constructor " + typeID + "#" + str(m.Signature)
 			}
 			for _, rule := range r.rulesOrNil() {
@@ -1431,6 +1436,19 @@ func (b *BodyTranslator) noteDeclared(symbol string, d *Derived) {
 		rs := d.Rows[el]
 		member := MemberSymbol(symbol, el)
 		b.batch[el] = &Row{Status: rs.Status, D: &member, Rules: rs.Rules}
+	}
+}
+
+// forgetDeclared drops what noteDeclared recorded of a derivation that is no longer emitted (a pulled member type
+// nothing uses, transitive.go), with its nested types.
+func (b *BodyTranslator) forgetDeclared(d *Derived) {
+	if b == nil || d == nil {
+		return
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, el := range d.RowKeys {
+		delete(b.batch, el)
 	}
 }
 

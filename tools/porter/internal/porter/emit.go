@@ -38,6 +38,9 @@ type Porter struct {
 	Log       func(string)
 	// NestedDropped are nested types (R13) the compile check pointed into, refused with the reason.
 	NestedDropped map[string]string
+	// Transitive pulls the member types the batch needs into it (transitive.go); EmitMain sets it unless
+	// --no-transitive.
+	Transitive bool
 	// LastEmit is EmitMain's final batch (B3's superset check reads its derivations); Derivations are every type's
 	// latest derivation and item across all its attempts and passes (B3's census declares them all).
 	LastEmit    *EmitResult

@@ -801,6 +801,45 @@ and `bodies.expected`). `lower`'s generic `new` now stops at its callee facts (t
 
 Whole-JDK result: `coordination/notes/engine-reports/compiler-b7.md`.
 
+### 1.14 Transitive emission, the batch fixpoint's constructors and static initializers (`porter/transitive.go`, `nested.go`, `bodies.go`; `ir/constants.go`)
+
+The batch emits what its bodies need when the porter can derive it, and settles across the batch. Where it differs
+from 1.7, 1.11 and R13 (2.2), this section is normative.
+
+- **Member types the manifests leave out** (R13). A private or package-private nested class or interface of an emitted
+  type is pulled into the batch when a declaration or body of its outer type (or of another pulled member type) names
+  it: a field's type or initializer, a signature, a body, a supertype (`neededNested`, a fixpoint). It gets a manifest
+  entry synthesized from its declaration (every member, private ones included; in the run's own copy of the type map,
+  so a clone such as the porter gate's never sees another run's entries) and is emitted under R13 in its outer type's
+  region and module. Its placement, DUB reachability (the emit's unreachable-package check), closure probe and leaf
+  budget are therefore the outer type's. Not pulled: enums, records, annotations, an inner class of a generic type,
+  serialization proxies, a type a `port:hand` block declares, and the member types of a type whose plan says
+  `"nested": "pending"`. After a derivation, a pulled type that the outer type's text names nowhere but in its own
+  declaration, its R13 alias, `// port:pending` lines and `port:body` regions is left out again, and its rows are
+  forgotten (`unusedPulled`, `forgetDeclared`): the batch never pays for a type only pending members need. A pulled
+  type that doesn't derive keeps the pending line the batch wrote before (`a nested class (R13)`). `--emit` reports
+  the pulled types it emits with the declaration that needs each (`pulledTypes`); `--no-transitive` turns it off.
+- **Constructors in the batch fixpoint.** A constructor another type of the batch declares (derived in an earlier
+  pass) is called as it will land, as methods already were (`Constructors` reads the batch rows).
+- **Hoisted member types** carry no `static` in the IR's head either (the porter's form; a hoisted type is module
+  level).
+- **B45, static initializers** (O13's lowering half, `constants`). A static final reference field whose initializer
+  is not a constant becomes a `private static shared ProcessSlot!(C) NAME_` and a getter `static C NAME() @property
+  nothrow` that publishes the value once (`setIfAbsent`), computed in a nested `pure nothrow` function. Readers keep
+  the field's spelling. Java runs a class's static initializers once, in order, at first active use (JLS 12.4); the
+  getter runs one initializer at its field's first read. They agree when the initializer has no effect but the new
+  object: D's `pure` rejects any other effect, including a read of another lazy static, so no initialization cycle can
+  form. Taken only for `new C(constants)` of a type declared in the same unit, in a class without a static
+  initializer block, in a DUB package that depends on flint:conc (`TypeInfo.noSlot`). Everything else keeps the field
+  pending, with the blocker in its reason (`a constant whose initializer is not a literal (B45: ...)`): primitives
+  and Strings, other initializers and static blocks wait for O13's class-initialization guard. Cost: one atomic load
+  per read, one `ProcessSlot!C` instance per field type, nothing linked a program doesn't read; a module constructor
+  would run every initializer at start-up, link them all, and abort on a module cycle. `Porter.Emit` writes the
+  getter under `--ir-adopt` (the IR's text); otherwise the field stays pending as before.
+
+**Golden:** `testdata/ir/cases/decl-static-init` (Point: two lazy statics and their readers; one pending field per
+refused form, including a `noSlot` type). Whole-JDK result: `coordination/notes/engine-reports/transitive-emit.md`.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

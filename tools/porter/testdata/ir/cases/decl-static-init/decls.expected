@@ -1,0 +1,56 @@
+module b7.Blocked: flint.b7
+module b7.Far: flint.b7
+module b7.Point: flint.b7
+row b7.Blocked: ported
+    class Blocked
+pending b7.Blocked#COUNT: a constant whose initializer is not a literal (B45: no initializer)
+pending b7.Blocked#ONE: a constant whose initializer is not a literal (B45: the class has a static initializer block (O13's guard))
+row b7.Blocked#one(): ported
+    static Blocked one()
+row b7.Far: ported
+    class Far
+pending b7.Far#ONE: a constant whose initializer is not a literal (B45: :far has no DUB dependency on flint:conc (ProcessSlot))
+row b7.Far#one(): ported
+    static Far one()
+row b7.Point: ported
+    class Point
+row b7.Point#<init>(int): ported
+    private this(int x)
+pending b7.Point#MADE: a constant whose initializer is not a literal (B45: an initializer other than new C(constants) (O13's guard))
+row b7.Point#ORIGIN: ported
+    static Point ORIGIN() @property nothrow
+    {
+        static Point initial() pure nothrow
+        {
+            return new Point(0);
+        }
+    
+        auto value = ORIGIN_.get();
+        return value is null ? ORIGIN_.setIfAbsent(initial()) : value;
+    }
+    
+    private static shared ProcessSlot!(Point) ORIGIN_;
+pending b7.Point#SIZE: a constant whose initializer is not a literal (B45: a primitive or String (O13's guard))
+decl b7.Point#UNIT
+    private static Point UNIT() @property nothrow
+    {
+        static Point initial() pure nothrow
+        {
+            return new Point(1);
+        }
+    
+        auto value = UNIT_.get();
+        return value is null ? UNIT_.setIfAbsent(initial()) : value;
+    }
+    
+    private static shared ProcessSlot!(Point) UNIT_;
+row b7.Point#isOrigin(): ported
+    bool isOrigin()
+row b7.Point#made(): ported
+    static Point made()
+row b7.Point#make(): ported
+    static Point make()
+row b7.Point#unit(): ported
+    static Point unit()
+decl b7.Point#x
+    private int x;

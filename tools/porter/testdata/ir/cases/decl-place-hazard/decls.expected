@@ -3,7 +3,7 @@ module b3.Crate: flint.b3
 row b3.Box: ported
     class Box(T)
 row b3.Box.Lid: ported
-    static class BoxLid
+    class BoxLid
 row b3.Box.Lid#size(): ported
     int size()
 row b3.Crate: ported

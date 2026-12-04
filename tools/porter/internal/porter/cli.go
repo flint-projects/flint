@@ -396,6 +396,15 @@ func (p *Porter) EmitMain(opts EmitOptions, stdout, stderr io.Writer) int {
 		Set("modules", len(result.Files)).Set("declared", declared).Set("openBodies", openBodies).
 		Set("rows", rowCount).Set("pending", pendingCount).Set("rejected", rejected).
 		Set("compileErrors", compileErrors).Set("keptRegions", keptAny)
+	if len(p.U.Pulled) > 0 { // transitive emission: the types the batch pulled in and emits, and why
+		pulled := py.NewDict()
+		for _, k := range sortedStringKeys(p.U.Pulled) {
+			if result.DerivedOf(k) != nil {
+				pulled.Set(k, p.U.Pulled[k])
+			}
+		}
+		summary.Set("pulledTypes", pulled)
+	}
 	if p.U.Bodies != nil {
 		summary.Set("translatedBodies", p.U.Bodies.Report(result.Files))
 	}
@@ -634,7 +643,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	var settle, settleReport, settleRows, commitMessage string
 	pipeline, jobs := false, 0
 	var compare, yield, inPlace, strip, predict, dryRun, translateBodies, bodyYield, oracle, unlock, tv bool
-	var listSources, typed, irAdopt bool
+	var listSources, typed, irAdopt, noTransitive bool
 	var jtreeDir, jtreeReport, irBodies, irJtree, irDecls string
 	modes := 0
 	fail := func(msg string) int {
@@ -713,6 +722,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			irAdopt = true
 		case "--typed":
 			typed = true
+		case "--no-transitive":
+			noTransitive = true
 		default:
 			return fail("unrecognized arguments: " + a)
 		}
@@ -775,7 +786,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 	u := NewUniverse(root, cacheAbs)
 	u.Predict = predict && yield
 	u.Project = project
-	p := &Porter{U: u, Helper: NewHelper(helper), Repo: NewRepo(root)}
+	p := &Porter{U: u, Helper: NewHelper(helper), Repo: NewRepo(root), Transitive: !noTransitive}
 	p.Repo.UseLeafImports()
 	if listSources {
 		return ListSources(u, stdout)

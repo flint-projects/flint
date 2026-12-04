@@ -20,7 +20,8 @@ import (
 //     back inside it (`alias Name = OuterName;`), so it isn't instantiated per type argument; its row cites R13. An
 //     inner class of a generic type would lose its outer object there and stays pending.
 //
-// Anything else (private and package-private nested types, annotations, records, enums with fields, methods or
+// A private or package-private nested class the batch needs is pulled in too (transitive.go). Anything else (other
+// private and package-private nested types, annotations, records, enums with fields, methods or
 // interfaces, serialization proxies with readResolve or writeReplace, nested types ported by hand, and the nested
 // types of a type whose port plan says "nested": "pending") stays a `// port:pending <id>: a nested <kind> (R13)`
 // line, as before. A nested type whose derivation
@@ -42,7 +43,7 @@ func nestedPlan(u *Universe, outer *Item, decl *TypeDecl) string {
 		return "the port plan keeps the nested types pending"
 	}
 	entry, ok := u.Types[id]
-	if !ok || (str(entry.T.Visibility) != "public" && str(entry.T.Visibility) != "protected") {
+	if !ok || (str(entry.T.Visibility) != "public" && str(entry.T.Visibility) != "protected" && u.Pulled[id] == "") {
 		return "not public API"
 	}
 	if row := u.Rows[id]; row != nil && (row.Status == "ported" || row.Status == "adapted") && row.Generated == nil {
@@ -104,6 +105,25 @@ func (p *Porter) NestItems(item *Item) {
 	if item.Tree == nil {
 		return
 	}
+	if p.Transitive {
+		// transitive emission: the member types the manifests leave out that the batch needs
+		needed := neededNested(p.U, item)
+		for _, decl := range item.Class.Types {
+			id := item.Type + "." + decl.Name
+			why, ok := needed[id]
+			if _, pinned := p.U.Types[id]; !ok || pinned {
+				continue
+			}
+			synthesizeEntry(p.U, item, decl, id)
+			if _, registered := p.U.Types[id]; !registered {
+				continue
+			}
+			if p.U.Pulled == nil {
+				p.U.Pulled = map[string]string{}
+			}
+			p.U.Pulled[id] = "named by " + why
+		}
+	}
 	for _, decl := range item.Class.Types {
 		if nestedPlan(p.U, item, decl) != "" {
 			continue
@@ -119,6 +139,7 @@ func (p *Porter) NestItems(item *Item) {
 		} else {
 			child.Symbol = item.Symbol + "." + DName(decl.Name)
 		}
+		child.Pulled = p.U.Pulled[id] != ""
 		child.DefaultPlan = DefaultPlan(child)
 		child.Scope.SelfRow = &Row{Status: "predicted", D: &child.Symbol, Predicted: true}
 		item.Nested = append(item.Nested, child)
@@ -141,9 +162,17 @@ func (item *Item) Descendants() []*Item {
 func DeriveTree(item *Item, u *Universe, facts map[string]Facts, filled map[string][]string, strip bool,
 	dropped map[string]string, check func(*Derived, string) error) (*Derived, error) {
 	item.nested, item.refused = map[string]*Derived{}, map[string]string{}
+	var handNames map[string]bool
+	if hand, ok := filled[HandKey(item.Type)]; ok {
+		handNames = memberNamesOf(strings.Join(hand, "\n"))
+	}
 	for _, child := range item.Nested {
 		if why, ok := dropped[child.Type]; ok {
-			item.refused[child.Type] = why
+			item.refused[child.Type] = refusedWhy(child, why)
+			continue
+		}
+		if child.Pulled && handNames[DName(child.Class.Name)] {
+			item.refused[child.Type] = "" // a port:hand block declares it: never pulled
 			continue
 		}
 		var d *Derived
@@ -160,12 +189,35 @@ func DeriveTree(item *Item, u *Universe, facts map[string]Facts, filled map[stri
 			if AsUnsupported(err) == nil {
 				return nil, err
 			}
-			item.refused[child.Type] = err.Error()
+			item.refused[child.Type] = refusedWhy(child, err.Error())
 			continue
 		}
 		item.nested[child.Type] = d
 	}
-	return Derive(item, u, facts[item.Type], filled, strip)
+	d, err := Derive(item, u, facts[item.Type], filled, strip)
+	for err == nil {
+		// transitive emission: a pulled member type nothing the batch emits names is left out again
+		unused := unusedPulled(item, d)
+		if len(unused) == 0 {
+			break
+		}
+		for _, id := range unused {
+			u.Bodies.forgetDeclared(item.nested[id])
+			delete(item.nested, id)
+			item.refused[id] = ""
+		}
+		d, err = Derive(item, u, facts[item.Type], filled, strip)
+	}
+	return d, err
+}
+
+// refusedWhy is the pending reason of a nested type that isn't emitted: a pulled one (transitive emission) keeps the
+// line the batch wrote before it was pulled.
+func refusedWhy(child *Item, why string) string {
+	if child.Pulled {
+		return ""
+	}
+	return why
 }
 
 // deriveEnum is a constants-only enum (R15's first case): a D enum with Java's constants in order, `ported`.
@@ -202,7 +254,7 @@ func embedNested(item *Item, decl *TypeDecl, d *Derived) (members []lined, hoist
 		child, nd := children[id], item.nested[id]
 		if child == nil || nd == nil {
 			reason := "a nested " + nested.Kind + " (R13)"
-			if why, ok := item.refused[id]; ok {
+			if why, ok := item.refused[id]; ok && why != "" {
 				reason += ": " + why
 			}
 			d.setPending(id, reason)

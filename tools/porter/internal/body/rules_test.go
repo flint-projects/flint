@@ -35,7 +35,7 @@ func TestBodyRulesAreInTheRuleTable(t *testing.T) {
 			}
 		}
 	}
-	if count != 44 { // B1-B44
+	if count != 45 { // B1-B45
 		t.Errorf("rules.go declares %d body rules", count)
 	}
 }

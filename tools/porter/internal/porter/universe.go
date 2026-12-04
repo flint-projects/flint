@@ -201,6 +201,11 @@ type Universe struct {
 	Sources map[string]string
 	// Bodies translates method bodies in Derive when set (porter-plan M5).
 	Bodies *BodyTranslator
+	// Pulled are the member types the manifests leave out that a batch pulled in (transitive emission), with why.
+	Pulled map[string]string
+	// loadedTypes is Types as loaded, once a run synthesized manifest entries into its own copy (transitive.go): a
+	// clone shares the loaded map, never another run's entries.
+	loadedTypes map[string]*TypeEntry
 	// Bindings are api/port-plan/engine-bindings.json's rows, by internal Java method id (bindings.go).
 	Bindings map[string]*Binding
 	// Defaults are each upstream plan's "defaults" (plan v2), by plan file stem (<project>-<version>).
@@ -229,8 +234,12 @@ func (u *Universe) Clone() *Universe {
 	if u.shared != nil {
 		base = u.shared
 	}
+	types := u.Types
+	if u.loadedTypes != nil {
+		types = u.loadedTypes
+	}
 	return &Universe{Root: u.Root, Cache: u.Cache, Pins: u.Pins, Repos: u.Repos, Classifiers: u.Classifiers,
-		Manifests: u.Manifests, Types: u.Types, BySimple: u.BySimple, Plans: u.Plans, Rows: u.Rows, RowOrder: u.RowOrder,
+		Manifests: u.Manifests, Types: types, BySimple: u.BySimple, Plans: u.Plans, Rows: u.Rows, RowOrder: u.RowOrder,
 		Bindings: u.Bindings, Defaults: u.Defaults, Jtree: u.Jtree, index: map[string]*sourceIndex{}, shared: base}
 }
 
