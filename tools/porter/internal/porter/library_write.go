@@ -691,6 +691,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"int checkIndex(int index, size_t length) pure\n{\n    if (cast(uint) index >= length)\n" +
 		"        throw new " + xn + "(\"Index \" ~ decimal(index) ~ \" out of bounds for length \" ~ " +
 		"decimal(cast(int) length));\n    return index;\n}\n\n" +
+		arraycopyText(xn) +
 		"/// `size` when it isn't negative, else NegativeArraySizeException.\n" +
 		"size_t checkSize(int size) pure\n{\n    if (size < 0)\n        throw new " + sn + "(decimal(size));\n" +
 		"    return size;\n}\n\n" +
@@ -703,4 +704,46 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"/// Throws Java's NullPointerException.\npragma(inline, false) noreturn throwNullPointerException() pure\n" +
 		"{\n    throw new " + nn + "();\n}\n"
 	return out, true
+}
+
+// arraycopyText is library.json's System.arraycopy intrinsic in the runtime arrays module: HotSpot's checks in its
+// order and messages (typeArrayKlass/objArrayKlass::copy_array), throwing the compiled exception class xn; overlapping
+// ranges copy as through a temporary. Typed D arrays: no ArrayStoreException; a null array is empty (R26).
+func arraycopyText(xn string) string {
+	return "/// Java's `System.arraycopy` over typed arrays (library.json's intrinsic).\n" +
+		"void arraycopy(S, T)(scope S[] src, int srcPos, scope T[] dest, int destPos, int length) pure\n" +
+		"        if (is(S : T))\n{\n" +
+		"    if (srcPos < 0 || destPos < 0 || length < 0)\n    {\n" +
+		"        if (srcPos < 0)\n            throw new " + xn + "(\"arraycopy: source index \" ~ decimalLong(srcPos) ~ " +
+		"\" out of bounds for \" ~ arrayName!S(src.length));\n" +
+		"        if (destPos < 0)\n            throw new " + xn + "(\"arraycopy: destination index \" ~ " +
+		"decimalLong(destPos) ~ \" out of bounds for \" ~ arrayName!T(dest.length));\n" +
+		"        throw new " + xn + "(\"arraycopy: length \" ~ decimalLong(length) ~ \" is negative\");\n    }\n" +
+		"    const lastSource = cast(ulong) length + cast(uint) srcPos;\n" +
+		"    const lastDestination = cast(ulong) length + cast(uint) destPos;\n" +
+		"    if (lastSource > src.length)\n        throw new " + xn + "(\"arraycopy: last source index \" ~ " +
+		"decimalLong(lastSource) ~ \" out of bounds for \" ~ arrayName!S(src.length));\n" +
+		"    if (lastDestination > dest.length)\n        throw new " + xn + "(\"arraycopy: last destination index \" ~ " +
+		"decimalLong(lastDestination) ~ \" out of bounds for \" ~ arrayName!T(dest.length));\n" +
+		"    if (length == 0)\n        return;\n" +
+		"    auto from = src[srcPos .. srcPos + length];\n    auto to = dest[destPos .. destPos + length];\n" +
+		"    if (cast(const(void)*) &to[0] > cast(const(void)*) &from[0])\n" +
+		"        foreach_reverse (i; 0 .. length)\n            to[i] = from[i];\n" +
+		"    else\n        foreach (i; 0 .. length)\n            to[i] = from[i];\n}\n\n" +
+		"// The Java type name HotSpot prints for an array of T: \"int[3]\", or \"object array[3]\" for references.\n" +
+		"private string arrayName(T)(size_t length) pure nothrow\n{\n" +
+		"    static if (is(T == bool))\n        enum name = \"boolean[\";\n" +
+		"    else static if (is(T == byte))\n        enum name = \"byte[\";\n" +
+		"    else static if (is(T == wchar))\n        enum name = \"char[\";\n" +
+		"    else static if (is(T == short))\n        enum name = \"short[\";\n" +
+		"    else static if (is(T == int))\n        enum name = \"int[\";\n" +
+		"    else static if (is(T == long))\n        enum name = \"long[\";\n" +
+		"    else static if (is(T == float))\n        enum name = \"float[\";\n" +
+		"    else static if (is(T == double))\n        enum name = \"double[\";\n" +
+		"    else\n        enum name = \"object array[\";\n" +
+		"    return name ~ decimalLong(length) ~ \"]\";\n}\n\n" +
+		"private string decimalLong(long value) pure nothrow\n{\n    char[20] digits;\n    size_t at = digits.length;\n" +
+		"    ulong magnitude = value < 0 ? -cast(ulong) value : value;\n    do\n    {\n" +
+		"        digits[--at] = cast(char)('0' + magnitude % 10);\n        magnitude /= 10;\n    }\n" +
+		"    while (magnitude != 0);\n    return (value < 0 ? \"-\" : \"\") ~ digits[at .. $].idup;\n}\n\n"
 }

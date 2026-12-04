@@ -4,6 +4,7 @@
 package porter
 
 import (
+	"flint/tools/porter/internal/tables"
 	"regexp"
 	"strconv"
 	"strings"
@@ -493,6 +494,13 @@ func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir
 	ownerBin, name, desc := splitSym(sym)
 	typeID := libCanonical(ownerBin)
 	el := c.element(sym)
+	if in := tables.Intrinsic(el); in != nil && name != "<init>" {
+		// library.json: the compiled tree's own runtime implements it (CL52), throwing the compiled exceptions
+		fn := in.Function
+		c.l.analysis.note("CL58", el)
+		return &ir.CalleeFact{D: fn, Static: true, Params: append([]string(nil), in.Params...), Attrs: in.Attrs,
+			Imports: []string{fn + "=" + c.l.opts.Prefix + ".internal." + in.Module + "." + fn}}, nil
+	}
 	if name != "<init>" && !c.rootDeclares(typeID, sym) {
 		if f, r := c.bound(el); f != nil || r != nil {
 			return f, r

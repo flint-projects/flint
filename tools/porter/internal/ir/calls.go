@@ -902,6 +902,7 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 	}
 	b34 := false
 	unknown := false
+	var arrays []string // the AnyArray arguments' types, in order: an intrinsic's source and destination
 	for _, p := range f.Params {
 		unknown = unknown || p == "?"
 	}
@@ -909,6 +910,12 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 		p := f.Params[i]
 		at := unconv(a).T
 		switch {
+		case p == AnyArray:
+			// an intrinsic's array parameter (library.json, System.arraycopy's): D's template takes typed arrays
+			if !isArray(at) {
+				return nil, false, callsRefuse(a, keep("conversion", "%s to an array parameter", at))
+			}
+			arrays = append(arrays, at)
 		case strings.ReplaceAll(at, "$", "/") == strings.ReplaceAll(p, "$", "/"): // a nested class by either name
 		case p == "?":
 			if isPrim(at) || isAny(c.cd, c.decls, unconv(a)) {
@@ -957,7 +964,28 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 			return nil, false, callsRefuse(a, keep("conversion", "%s to %s in argument", at, p))
 		}
 	}
+	if len(arrays) == 2 && arrays[0] != arrays[1] {
+		// D converts a source element to the destination's only when they are one type or the destination is the
+		// root class and the source a class (no interface, String, array or primitive)
+		src, dst := arrays[0][1:], arrays[1][1:]
+		cast, _, _, r := objectConversionOf(c.decls, c.cd.owner, src)
+		if !(dst == sigObject && classType(src) && src != sigString && r == nil && !cast) {
+			return nil, false, callsRefuse(n, keep("conversion", "%s elements to %s in %s", src, dst, symName(n.Sym)))
+		}
+	}
 	return n.Args, b34, nil
+}
+
+// AnyArray is an intrinsic's parameter that takes any array (library.json).
+const AnyArray = "[*"
+
+// objectConversionOf asks the facts how a type converts to Object (the whole-library compile's); outside it, a
+// refusal.
+func objectConversionOf(decls Decls, owner *Node, sig string) (bool, string, []string, *Refusal) {
+	if c, ok := decls.(objectConversion); ok {
+		return c.ObjectConversion(owner, sig)
+	}
+	return false, "", nil, Refuse("conversion to Object", "%s", sig)
 }
 
 // widens is JLS 5.1.2's primitive widening.

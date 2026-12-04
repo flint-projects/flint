@@ -1,0 +1,15 @@
+{
+ "schema": "flint.compiler.library/1",
+ "description": "The whole-library compile's element rules (ADR-038; compile-library only, the hand pipeline never reads them). intrinsics: a Java element the compiled tree implements in its own runtime support module (<prefix>.internal.<module>, CL52), throwing the compiled exception classes; params are the D side's parameter types as JVM signatures, `[*` any array (an argument must be one, of an element type D converts). callerClassNull: a method whose Reflection.getCallerClass() folds to null (coordinator decision on stub-engines section 4: Flint has no SecurityManager, and JDK 24 removed it, JEP 486), each with its reason.",
+ "intrinsics": {
+  "java.lang.System#arraycopy(Object,int,Object,int,int)": {
+   "module": "arrays",
+   "function": "arraycopy",
+   "params": ["[*", "I", "[*", "I", "I"],
+   "attrs": ["pure"],
+   "rule": "R26",
+   "reason": "HotSpot's copy over typed D arrays: its ArrayIndexOutOfBoundsException messages in its check order, overlapping ranges as through a temporary; the element type replaces Java's Object erasure, so ArrayStoreException can't arise; a null array is empty (R26), where Java throws NullPointerException"
+  }
+ },
+ "callerClassNull": {}
+}

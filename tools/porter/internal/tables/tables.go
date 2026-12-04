@@ -34,6 +34,7 @@ type Tables struct {
 	Extension   ExtensionPolicy
 	Validation  Validation
 	Facades     FacadeTable
+	Library     LibraryTable
 
 	reserved    map[string]bool
 	annotations map[string]*Annotation
@@ -56,6 +57,7 @@ var Files = map[string]string{
 	"extension-policy.json":        "flint.compiler.extension-policy/1",
 	"validation.json":              "flint.compiler.validation/1",
 	"facades.json":                 "flint.compiler.facades/1",
+	"library.json":                 "flint.compiler.library/1",
 }
 
 // FacadeTable is facades.json: the hand-written generic façades and their O4 choices (compiler-ir.md 4.4).
@@ -190,6 +192,30 @@ type Areas struct {
 		Reason  string `json:"reason"`
 	} `json:"licenceSibling"`
 }
+
+// LibraryTable is library.json: the whole-library compile's element rules (ADR-038).
+type LibraryTable struct {
+	Schema          string                       `json:"schema"`
+	Description     string                       `json:"description"`
+	Intrinsics      map[string]*LibraryIntrinsic `json:"intrinsics"`
+	CallerClassNull map[string]string            `json:"callerClassNull"`
+}
+
+// LibraryIntrinsic is a Java element the compiled tree implements in its own runtime support module.
+type LibraryIntrinsic struct {
+	Module   string   `json:"module"`
+	Function string   `json:"function"`
+	Params   []string `json:"params"`
+	Attrs    []string `json:"attrs"`
+	Rule     string   `json:"rule"`
+	Reason   string   `json:"reason"`
+}
+
+// Intrinsic is library.json's intrinsic for a Java element (nil: none).
+func Intrinsic(element string) *LibraryIntrinsic { return T().Library.Intrinsics[element] }
+
+// CallerClassNull is the reason a method's Reflection.getCallerClass() folds to null ("" when it doesn't).
+func CallerClassNull(element string) string { return T().Library.CallerClassNull[element] }
 
 // Helper is one helpers.json row: a D function translated bodies call.
 type Helper struct {
@@ -653,6 +679,7 @@ func Load(dir string) (*Tables, error) {
 		"extension-policy.json": &t.Extension,
 		"validation.json":       &t.Validation,
 		"facades.json":          &t.Facades,
+		"library.json":          &t.Library,
 	} {
 		if err := decode(dir, name, into); err != nil {
 			return nil, err

@@ -210,3 +210,20 @@ func TestExplicitDefaultConstructorTakesTheBaseAttributes(t *testing.T) {
 		t.Fatalf("pure base: %q", got)
 	}
 }
+
+func TestLibraryIntrinsicIsTheTreeRuntime(t *testing.T) {
+	// library.json: System.arraycopy is the compiled tree's runtime arraycopy (CL58), its arrays any arrays
+	sys := &ir.Node{K: "Type", Sym: "T:java.lang.System", Name: "java.lang.System", DName: "System", DKind: "class",
+		Element: "java.lang.System", JavaKind: "class"}
+	l := g9Library(sys)
+	sym := "M:java.lang.System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V"
+	l.calls.elements = map[string]string{sym: "java.lang.System#arraycopy(Object,int,Object,int,int)"}
+	f, r := l.calls.Callee(&ir.Node{K: "Type", Sym: "T:a.Q"}, sym, "")
+	if r != nil || f.D != "arraycopy" || !f.Static || len(f.Params) != 5 || f.Params[0] != ir.AnyArray ||
+		f.Imports[0] != "arraycopy=flint.jdk.internal.arrays.arraycopy" {
+		t.Fatalf("arraycopy: %+v %+v", f, r)
+	}
+	if !strings.Contains(arraycopyText("X"), `"arraycopy: last destination index "`) {
+		t.Fatal("HotSpot's messages")
+	}
+}
