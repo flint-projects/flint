@@ -289,9 +289,9 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 					visibility(fd), dtype, dname, tn, on)
 			default:
 				roots = append(roots, &s2root{cp: cp, fp: fp, cs: cs, value: sf.Value,
-					slot: e.names.Type(cp.Class) + "_" + dname})
+					slot: SlotName(e.names.Type(cp.Class), dname)})
 				mf.Members[cp.Class] += fmt.Sprintf("%sstatic %s %s() @property nothrow @nogc\n{\n    return snapshot_.%s;\n}\n",
-					visibility(fd), dtype, dname, e.names.Type(cp.Class)+"_"+dname)
+					visibility(fd), dtype, dname, SlotName(e.names.Type(cp.Class), dname))
 			}
 		}
 	}
@@ -692,4 +692,10 @@ func dString(units []uint16) string {
 	}
 	b.WriteByte('"')
 	return b.String()
+}
+
+// SlotName is an S2 root's member of the module's holder struct: the class's D spelling and the field's D name. A
+// member type's spelling is dotted (FdLibm.RemPio2), which no D identifier holds, so its dots become underscores.
+func SlotName(typeSpelling, field string) string {
+	return strings.ReplaceAll(typeSpelling, ".", "_") + "_" + field
 }

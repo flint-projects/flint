@@ -5,7 +5,6 @@ package porter
 
 import (
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
@@ -58,9 +57,6 @@ func (l *library) buildInit() error {
 	names.Plain = buildinit.JavaNames{X: r.Index}
 	l.pendingNames(names)
 	forms := r.Emit(names)
-	for _, mf := range forms {
-		fixSlots(mf)
-	}
 	rep := &BTIReport{Classes: map[string]int{}, Fields: map[string]int{}, Demoted: map[string]int{},
 		Examples: map[string]string{}}
 	l.snapshots = map[string]*libSnapshot{}
@@ -207,9 +203,9 @@ func (l *library) placeSnapshots(p *Printer, u *ir.Unit) {
 		if text := s.forms.Members[t.Sym]; text != "" {
 			if strings.Contains(text, "this()(") && !declaresCtor(t) {
 				// a snapshot constructor would take D's implicit default constructor away from the class's
-				// subclasses: it is written out (CL31)
+				// subclasses: it is written out (CL47)
 				text = "this() pure nothrow @nogc\n{\n}\n\n" + text
-				l.analysis.note("CL31", t.Element)
+				l.analysis.note("CL47", t.Element)
 			}
 			n := &ir.Node{K: "Alias", Name: "snapshot", By: "compile-library", Implicit: true}
 			p.Verbatim[n] = strings.TrimRight(text, "\n")
@@ -321,7 +317,7 @@ func (l *library) enumsAsClasses(c *ir.Corpus) int {
 	return n
 }
 
-// enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL30), and makes its Java
+// enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL46), and makes its Java
 // constructors stubs: a constant's object is built by the build-time snapshot (or stays pending), never at run time
 // through the constructor, which would need javac's synthetic name and ordinal parameters.
 func (l *library) enumOverlays() {
@@ -366,10 +362,10 @@ func (l *library) enumOverlays() {
 					"throw new IllegalArgumentException(\"No enum constant "+lt.id+".\" ~ name);")
 				addForcedImport(t, "IllegalArgumentException="+iae.d)
 			} else {
-				valueOf.Body = stubBody("CL30: IllegalArgumentException isn't compiled")
+				valueOf.Body = stubBody("CL46: IllegalArgumentException isn't compiled")
 			}
 		} else {
-			why := "CL30: an enum constant of " + lt.id + " isn't declared (no build-time value)"
+			why := "CL46: an enum constant of " + lt.id + " isn't declared (no build-time value)"
 			values.Body, valueOf.Body = stubBody(why), stubBody(why)
 		}
 		if values.Body.Kind == "stub" || valueOf.Body.Kind == "stub" {
@@ -396,30 +392,8 @@ func (l *library) enumOverlays() {
 				addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
 			}
 		}
-		l.analysis.note("CL30", lt.id)
+		l.analysis.note("CL46", lt.id)
 	})
-}
-
-var slotRe = regexp.MustCompile(`snapshot_\.([A-Za-z_][\w.]*)`)
-
-// fixSlots gives a member type's holder slots identifiers: buildinit names a slot <type spelling>_<field>, and a
-// member type's spelling is dotted (FdLibm.RemPio2), which no D identifier holds (reported to build-time-init).
-func fixSlots(mf *buildinit.ModuleForms) {
-	slots := map[string]bool{}
-	for _, text := range mf.Members {
-		for _, m := range slotRe.FindAllStringSubmatch(text, -1) {
-			if strings.Contains(m[1], ".") {
-				slots[m[1]] = true
-			}
-		}
-	}
-	for slot := range slots {
-		flat := strings.ReplaceAll(slot, ".", "_")
-		for k, text := range mf.Members {
-			mf.Members[k] = strings.ReplaceAll(text, "snapshot_."+slot, "snapshot_."+flat)
-		}
-		mf.Holder = strings.ReplaceAll(mf.Holder, " "+slot+";", " "+flat+";")
-	}
 }
 
 // declaresCtor reports whether a class prints a constructor of its own (not D's implicit default one).
