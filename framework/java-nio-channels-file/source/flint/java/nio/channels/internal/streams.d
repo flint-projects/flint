@@ -31,6 +31,8 @@
 +/
 module flint.java.nio.channels.internal.streams;
 
+import flint.conc.monitor : Entered, monitorEnter, monitorExit, reserveMonitor;
+import flint.conc.parker : sectionOwner;
 import flint.java.io.inputstream : InputStream;
 import flint.java.io.outputstream : OutputStream;
 import flint.java.nio.bytebuffer : ByteBuffer;
@@ -142,7 +144,13 @@ final class ReadableByteChannelImpl : AbstractInterruptibleChannel, ReadableByte
             throw new ClosedChannelException;
         const len = dst.remaining();
         int totalRead, bytesRead;
-        synchronized (this)
+        // The stream may suspend the fiber (a socket or a pipe): flint.conc's monitor, not D's synchronized
+        // (druntime's monitor is recursive per OS thread and would let another fiber of this worker in).
+        auto self = sectionOwner();
+        while (monitorEnter(this, self) == Entered.needsEntry)
+            reserveMonitor(this);
+        scope (exit)
+            monitorExit(this, self);
         {
             while (totalRead < len)
             {
@@ -189,7 +197,13 @@ final class WritableByteChannelImpl : AbstractInterruptibleChannel, WritableByte
             throw new ClosedChannelException;
         const len = src.remaining();
         int totalWritten;
-        synchronized (this)
+        // The stream may suspend the fiber (a socket or a pipe): flint.conc's monitor, not D's synchronized
+        // (druntime's monitor is recursive per OS thread and would let another fiber of this worker in).
+        auto self = sectionOwner();
+        while (monitorEnter(this, self) == Entered.needsEntry)
+            reserveMonitor(this);
+        scope (exit)
+            monitorExit(this, self);
         {
             while (totalWritten < len)
             {
