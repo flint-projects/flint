@@ -717,6 +717,13 @@ func (c *calls) stringCall(n *Node) *Node {
 		length := &Node{K: "DMember", X: recv, DName: "length", T: "I", Implicit: true}
 		zero := &Node{K: "Lit", T: "I", C: "0", Implicit: true}
 		return lowered(n, &Node{K: "Binary", Op: "==", OpType: "I", L: length, R: zero}, "B12", "B21")
+	case c.cd.library && n.Sym == "M:java.lang.String.charAt(I)C" && len(n.Args) == 1 && n.Args[0].T == "I":
+		// R14: Java's UTF-16 index over D's UTF-8, through the tree's javaCharAt (StringIndexOutOfBoundsException
+		// with Java's message; a null String is empty, R26)
+		addAdapted(c.cd, "R14")
+		addAdapted(c.cd, "R26")
+		addImport(c.cd.owner, "javaCharAt", LibraryStringModule)
+		return lowered(n, &Node{K: "DCall", Callee: "javaCharAt", Args: []*Node{recv, n.Args[0]}, T: "C"}, "B12", "B24")
 	case n.Sym == "M:java.lang.String.equals(Ljava/lang/Object;)Z" && len(n.Args) == 1 && n.Args[0].T == sigString:
 		addAdapted(c.cd, "R26")
 		return lowered(n, &Node{K: "Binary", Op: "==", OpType: sigString, L: recv, R: n.Args[0]}, "B12", "B21")

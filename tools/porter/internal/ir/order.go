@@ -516,7 +516,7 @@ func effect(n *Node) bool {
 			return true
 		}
 		switch n.Callee {
-		case "idiv", "irem", "ldiv", "lrem", nullHelper:
+		case "idiv", "irem", "ldiv", "lrem", nullHelper, "javaCharAt":
 			return true
 		}
 	case "Access", "New", "DNew", "Assign", "CompoundAssign", "IncDec", "CheckedIndex", "ArrayGet":

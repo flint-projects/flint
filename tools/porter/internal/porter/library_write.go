@@ -700,7 +700,11 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"    char[12] digits;\n    size_t at = digits.length;\n    long v = value < 0 ? -cast(long) value : value;\n" +
 		"    while (v > 0)\n    {\n        digits[--at] = cast(char)('0' + v % 10);\n        v /= 10;\n    }\n" +
 		"    if (value < 0)\n        digits[--at] = '-';\n    return digits[at .. $].idup;\n}\n"
-	out[p+"strings"] = head + stringsText(p)
+	sim, sin, ok5 := cls("java.lang.StringIndexOutOfBoundsException")
+	if !ok5 {
+		return nil, false
+	}
+	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin)
 	out[p+"throwables"] = head + throwablesText(p)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
@@ -806,4 +810,24 @@ func throwablesText(p string) string {
 		"private string lowerAscii(string s) pure nothrow\n{\n    char[] out_ = s.dup;\n" +
 		"    foreach (ref c; out_)\n        if (c >= 'A' && c <= 'Z')\n            c += 'a' - 'A';\n" +
 		"    return out_.idup;\n}\n"
+}
+
+// charAtText is the runtime strings module's String.charAt (R14): the UTF-16 unit at a Java index of a UTF-8 string,
+// StringIndexOutOfBoundsException with Java 21's message past either end.
+func charAtText(module, name string) string {
+	return "\nimport " + module + " : " + name + ";\n\n" +
+		"/// Java's `s.charAt(index)`: the UTF-16 code unit at a Java index (R14), a supplementary character's two\n" +
+		"/// surrogates in turn; a null String is empty (R26).\n" +
+		"wchar javaCharAt(string s, int index) pure\n{\n    int unit;\n    size_t i;\n" +
+		"    while (i < s.length)\n    {\n        uint c = s[i];\n        size_t n = 1;\n" +
+		"        if (c >= 0xF0)\n            n = 4;\n        else if (c >= 0xE0)\n            n = 3;\n" +
+		"        else if (c >= 0xC0)\n            n = 2;\n        if (n > 1)\n        {\n" +
+		"            c &= 0x7F >> n;\n            foreach (k; 1 .. n)\n" +
+		"                c = c << 6 | (i + k < s.length ? s[i + k] & 0x3F : 0);\n        }\n" +
+		"        if (c >= 0x10000)\n        {\n            if (unit == index)\n" +
+		"                return cast(wchar)(0xD800 + ((c - 0x10000) >> 10));\n" +
+		"            if (unit + 1 == index)\n                return cast(wchar)(0xDC00 + ((c - 0x10000) & 0x3FF));\n" +
+		"            unit += 2;\n        }\n        else\n        {\n            if (unit == index)\n" +
+		"                return cast(wchar) c;\n            unit++;\n        }\n        i += n;\n    }\n" +
+		"    throw new " + name + "(\"Index \" ~ javaString(index) ~ \" out of bounds for length \" ~ javaString(unit));\n}\n"
 }

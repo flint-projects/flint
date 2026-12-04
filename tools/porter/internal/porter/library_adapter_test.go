@@ -295,3 +295,14 @@ func TestThrowableCauseConstructorCompletes(t *testing.T) {
 		t.Fatalf("%+v %+v", f, r)
 	}
 }
+
+func TestCharAtIsUTF16(t *testing.T) {
+	// R14: the runtime's charAt walks UTF-8 by UTF-16 units and throws Java 21's message past the end
+	text := charAtText("m", "StringIndexOutOfBoundsException")
+	for _, want := range []string{"wchar javaCharAt(string s, int index) pure", "0xD800 + ((c - 0x10000) >> 10)",
+		`" out of bounds for length "`} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+}

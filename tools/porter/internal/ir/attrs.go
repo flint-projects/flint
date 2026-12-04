@@ -53,8 +53,10 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 		switch n.K {
 		case "DCall":
 			switch n.Callee {
-			case "idiv", "irem", "ldiv", "lrem", "throwNullPointerException":
+			case "idiv", "irem", "ldiv", "lrem", "throwNullPointerException", "javaCharAt":
 				nothrow, nogc = false, false
+			case "javaString":
+				nogc = false // the tree's string conversion allocates its result
 			}
 			if n.Sym != "" {
 				callee(n)
