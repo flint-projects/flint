@@ -362,3 +362,12 @@ func (f *DeclFacts) ObjectConversion(owner *Node, sig string) (cast bool, dtype 
 	}
 	return false, root, imps, nil
 }
+
+// InterfaceAdapter is the base class of a lambda's or a local class's declaration implementing an interface (the
+// whole-library compile's call facts give it, R3): "" when it has no default methods.
+func (f *DeclFacts) InterfaceAdapter(owner *Node, sig string) (string, []string, *Refusal) {
+	if a, ok := f.calls.(interfaceAdapter); ok {
+		return a.InterfaceAdapter(owner, sig)
+	}
+	return "", nil, nil
+}

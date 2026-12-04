@@ -348,9 +348,7 @@ func unboxCall(at, x *Node, to string) *Node {
 // toObject converts a value into Java's Object in the whole-library compile (ADR-038 decision 2): an interface or a
 // type variable through D's dynamic cast to the root class, a library class implicitly; anything else is refused.
 func toObject(cd code, decls Decls, x *Node, pass string) *Node {
-	conv, ok := decls.(interface {
-		ObjectConversion(owner *Node, sig string) (bool, string, []string, *Refusal)
-	})
+	conv, ok := decls.(objectConversion)
 	if !ok || x.K == "Refused" {
 		return x
 	}
@@ -367,4 +365,55 @@ func toObject(cd code, decls Decls, x *Node, pass string) *Node {
 	out := &Node{K: "DynCast", Type: sigObject, DType: dtype, X: x, T: sigObject, P: x.P, Implicit: true, By: pass}
 	tag(out, "R23")
 	return out
+}
+
+// objectConversion is the optional ObjectConversion of a declaration-facts provider (the whole-library compile's).
+type objectConversion interface {
+	ObjectConversion(owner *Node, sig string) (bool, string, []string, *Refusal)
+}
+
+// LibraryMode and ObjectConversion pass through a lambda's facts (B50) to the enclosing member's: a lambda body of
+// the whole-library compile is lowered as the library's (ADR-038 decision 2).
+func (l *lambdaDecls) LibraryMode() bool { return libMode(l.Decls) }
+
+func (l *lambdaDecls) ObjectConversion(owner *Node, sig string) (bool, string, []string, *Refusal) {
+	if c, ok := l.Decls.(objectConversion); ok {
+		return c.ObjectConversion(owner, sig)
+	}
+	return false, "", nil, nil
+}
+
+// LibraryMode and ObjectConversion pass through a local or anonymous class's facts (B49) the same way.
+func (l *localClassDecls) LibraryMode() bool { return libMode(l.Decls) }
+
+func (l *localClassDecls) ObjectConversion(owner *Node, sig string) (bool, string, []string, *Refusal) {
+	if c, ok := l.Decls.(objectConversion); ok {
+		return c.ObjectConversion(owner, sig)
+	}
+	return false, "", nil, nil
+}
+
+// interfaceAdapter is the optional InterfaceAdapter of a declaration-facts provider (the whole-library compile's).
+type interfaceAdapter interface {
+	InterfaceAdapter(owner *Node, sig string) (string, []string, *Refusal)
+}
+
+// adapterOf is the base class of a lambda's or a local class's declaration implementing an interface in the
+// whole-library compile (ADR-038, R3): the interface's adapter, an abstract class of the root class that mixes the
+// interface's default methods in once (a lambda inside a default method can't mix them in again: D's mixin would
+// recurse). "" when the interface declares no default methods.
+func adapterOf(decls Decls, owner *Node, sig string) (string, []string, *Refusal) {
+	a, ok := decls.(interfaceAdapter)
+	if !ok || !libMode(decls) {
+		return "", nil, nil
+	}
+	return a.InterfaceAdapter(owner, sig)
+}
+
+func (l *lambdaDecls) InterfaceAdapter(owner *Node, sig string) (string, []string, *Refusal) {
+	return adapterOf(l.Decls, owner, sig)
+}
+
+func (l *localClassDecls) InterfaceAdapter(owner *Node, sig string) (string, []string, *Refusal) {
+	return adapterOf(l.Decls, owner, sig)
 }

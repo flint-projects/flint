@@ -39,6 +39,7 @@ func operatorsCode(cd code, decls Decls) {
 			return true
 		})
 	}
+	cd.library = libMode(decls) // ADR-038 decision 2: Object is the compiled root class, compared with `is`
 	o := &operators{cd: cd, decls: decls, statementLevel: statementLevel}
 	lowerExprs(cd, OperatorsName, func(_ code, n *Node) *Node { return o.expr(n) })
 }
@@ -477,6 +478,18 @@ func (o *operators) cond(n *Node) *Node {
 		case br.K == "Conv" && br.Kind == "widen" && isPrim(br.T):
 			br.DType = primD(br.T)
 		case br.K == "Conv" && br.Kind == "narrow":
+		case br.T == n.T && br.K == "DNew" && o.cd.library && classType(n.T) && contains(br.Rules, "B50"):
+			// a lambda's class (B50) is a D class of its own: both arms of the conditional are typed as Java's
+			// interface (ADR-038: their D common base would be the root class)
+			id, imps, r := o.decls.TypeD(o.cd.owner, o.cd.member, n.T)
+			if r != nil {
+				return o.refuse(n, r)
+			}
+			for _, imp := range imps {
+				addImportEntry(o.cd.owner, imp)
+			}
+			*b = &Node{K: "DynCast", Type: n.T, DType: id, X: br, T: n.T, P: br.P, Implicit: true, By: OperatorsName}
+			tag(*b, "B50")
 		case br.T == n.T || br.T == sigNull:
 		case isPrim(n.T) || !classType(br.T):
 			return o.refuse(n, Refuse("conditional", "of %s and %s", n.Then.T, n.Else.T))

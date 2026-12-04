@@ -43,6 +43,11 @@ func (c *control) monitorCall(f *CalleeFact, sym string, object *Node) *Node {
 	for _, imp := range f.Imports {
 		addImportEntry(c.cd.owner, imp)
 	}
+	if c.cd.library && object != nil && object.K != "This" {
+		// ADR-038 decision 2: the monitor engine takes a D Object; an interface or type variable reaches it through
+		// the root class's dynamic cast
+		object = toObject(c.cd, c.decls, object, ControlName)
+	}
 	call := &Node{K: "DCall", Sym: sym, Callee: f.D, Text: f.Template, Recv: object, T: "V", Implicit: true,
 		By: ControlName}
 	tag(call, "B27")
