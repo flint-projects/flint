@@ -133,6 +133,19 @@ pragma(inline, true) Parker logicalParker() nothrow
     return threadParker;
 }
 
+/++
+The lock owner for one non-reentrant section of engine or framework code (a once-open, a close, a compile): the
+calling logical thread's parker when known (`logicalParker`), else a fresh parker for this section alone, on a
+platform thread whose Java runtime hasn't named its own yet. A fresh parker is never remembered, so it can't
+differ from the one the thread's `Thread` gets later. Allocates only in that last case.
++/
+Parker sectionOwner() nothrow
+{
+    if (auto known = logicalParker())
+        return known;
+    return new Parker;
+}
+
 /// Record the calling OS thread's own parker for `logicalParker`; it stays this thread's for the thread's life.
 void rememberThreadParker(Parker parker) nothrow @nogc
 {
