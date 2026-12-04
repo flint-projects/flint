@@ -1,7 +1,7 @@
 /** Original Flint tests for the Java SE 21 Callable contract. */
 module callable_test;
 
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 
 @safe:
 

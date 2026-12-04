@@ -1,6 +1,6 @@
 name "java-concurrent"
-description "Java SE concurrency facades for Flint"
-license "Apache-2.0"
+description "Java SE Callable and TimeoutException, compiled from OpenJDK 21.0.13 (ADR-038)"
+license "GPL-2.0-only WITH Classpath-exception-2.0"
 targetType "library"
 sourcePaths "source"
 importPaths "source"

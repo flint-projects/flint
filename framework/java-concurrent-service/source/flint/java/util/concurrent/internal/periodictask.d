@@ -14,7 +14,7 @@ import flint.java.util.concurrent.delayed : Delayed;
 import flint.java.util.concurrent.executionexception : ExecutionException;
 import flint.java.util.concurrent.future : Future, FutureState;
 import flint.java.util.concurrent.scheduledfuture : RunnableScheduledFuture;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 
 @safe:
 

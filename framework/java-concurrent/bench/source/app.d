@@ -1,7 +1,7 @@
 module app;
 
 import core.stdc.stdio : fputc, stdout;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 
 @safe:
 

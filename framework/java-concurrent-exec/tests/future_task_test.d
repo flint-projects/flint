@@ -4,12 +4,12 @@ import core.thread.osthread : Thread; // ADR-026 requires the declaring module o
 import flint.java.lang : NullPointerException;
 import flint.java.lang.runnable : Runnable;
 import flint.java.util.concurrent : TimeUnit;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.cancellationexception : CancellationException;
 import flint.java.util.concurrent.executionexception : ExecutionException;
 import flint.java.util.concurrent.future : FutureState;
 import flint.java.util.concurrent.futuretask : FutureTask;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 
 @safe:
 

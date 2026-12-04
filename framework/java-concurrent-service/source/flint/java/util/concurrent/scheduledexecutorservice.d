@@ -15,7 +15,7 @@ import flint.java.lang.thread : InterruptSink, Thread, ThreadState;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.list : List;
 import flint.java.util.concurrent : TimeUnit, convert, toNanos;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.delayed : Delayed;
 import flint.java.util.concurrent.executorservice : ExecutorService, closeService;
 import flint.java.util.concurrent.internal.periodictask : PeriodicControl, PeriodicHost, PeriodicTask;

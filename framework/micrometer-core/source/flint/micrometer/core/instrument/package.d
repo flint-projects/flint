@@ -57,7 +57,7 @@ import flint.java.lang.string : stringHashCode, valueOf;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.time : Duration;
 import flint.java.util.concurrent : TimeUnit, toMillis, toNanos;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.comparator : stableSort;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.list : List;

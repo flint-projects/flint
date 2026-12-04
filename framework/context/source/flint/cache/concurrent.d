@@ -20,7 +20,7 @@ import flint.java.io.ioexception : IOException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
 import flint.java.util.collection : Collection;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 
 @safe:
 

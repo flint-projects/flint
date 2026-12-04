@@ -32,7 +32,7 @@
     "flint.java.util.concurrent.locks.internal.parking",
     "flint.java.util.concurrent.recursivetask",
     "flint.java.util.concurrent.rejectedexecutionexception",
-    "flint.java.util.concurrent.timeoutexception",
+    "flint.jdk.java.util.concurrent.timeoutexception",
     "flint.java.util.iterator",
     "flint.java.util.list",
     "flint.java.util.nosuchelementexception",

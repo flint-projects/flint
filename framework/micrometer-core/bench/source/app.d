@@ -3,7 +3,7 @@ module app;
 import core.stdc.stdio : fputc, stdout;
 import flint.java.time : Duration;
 import flint.java.util.concurrent : TimeUnit;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.function_ : Supplier;
 import flint.micrometer.core.instrument : Clock, MockClock, Tags, Timer;
 import flint.micrometer.core.instrument.distribution : CountAtBucket, DistributionStatisticConfig,

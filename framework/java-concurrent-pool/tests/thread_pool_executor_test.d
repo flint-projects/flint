@@ -12,7 +12,7 @@ import flint.java.lang.thread : Thread;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.concurrent : TimeUnit;
 import flint.java.util.concurrent.blockingqueue : BlockingQueue;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.executionexception : ExecutionException;
 import flint.java.util.concurrent.executors : Executors;
 import flint.java.util.concurrent.executorservice : ExecutorService;

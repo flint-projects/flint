@@ -10,11 +10,11 @@ import flint.java.lang.interruptedexception : InterruptedException;
 import flint.java.lang.runnable : Runnable;
 import flint.java.lang.thread : InterruptSink, Thread, ThreadState;
 import flint.java.util.concurrent : TimeUnit, toNanos;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.cancellationexception : CancellationException;
 import flint.java.util.concurrent.executionexception : ExecutionException;
 import flint.java.util.concurrent.future : Future, RunnableFuture;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 
 @safe:
 

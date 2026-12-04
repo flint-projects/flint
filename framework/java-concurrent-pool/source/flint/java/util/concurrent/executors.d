@@ -39,7 +39,7 @@
 /// The Java type `java.util.concurrent.Executors`.
 module flint.java.util.concurrent.executors;
 
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.executorservice : ExecutorService;
 import flint.java.lang.runnable : Runnable;
 import flint.java.util.concurrent.scheduledexecutorservice : ScheduledExecutorService;

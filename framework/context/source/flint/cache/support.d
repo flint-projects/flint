@@ -19,7 +19,7 @@ import flint.java.util.collection : Collection;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.set : Set;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 
 @safe:
 

@@ -41,7 +41,7 @@
     "flint.java.util.concurrent.rejectedexecutionexception",
     "flint.java.util.concurrent.rejectedexecutionhandler",
     "flint.java.util.concurrent.threadfactory",
-    "flint.java.util.concurrent.timeoutexception",
+    "flint.jdk.java.util.concurrent.timeoutexception",
     "flint.java.util.iterator",
     "flint.java.util.list",
     "flint.java.util.nosuchelementexception",

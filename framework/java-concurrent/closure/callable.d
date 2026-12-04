@@ -1,6 +1,6 @@
 module callable_probe;
 
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 
 @safe:
 

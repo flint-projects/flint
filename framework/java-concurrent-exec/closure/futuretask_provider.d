@@ -5,7 +5,7 @@ import flint.conc.park : park, wakeAll;
 import flint.java.lang.interruptedexception : InterruptedException;
 import flint.java.lang.thread : InterruptSink, Thread, ThreadState;
 import flint.java.util.concurrent : TimeUnit, toNanos;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 
 @safe:
 

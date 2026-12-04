@@ -15,7 +15,7 @@ import flint.java.lang.runnable : Runnable;
 import flint.java.lang.thread : Thread;
 import flint.java.util.list : List;
 import flint.java.util.concurrent : TimeUnit;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.executorservice : ExecutorService;
 import flint.java.util.concurrent.internal.periodictask : PeriodicControl;
 import flint.java.util.concurrent.scheduledexecutorservice : ScheduledExecutorService;

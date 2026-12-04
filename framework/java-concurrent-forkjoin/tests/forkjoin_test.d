@@ -8,7 +8,7 @@ import flint.java.lang.runtimeexception : IllegalStateException, RuntimeExceptio
 import flint.java.lang.thread : Thread;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.concurrent : TimeUnit;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.cancellationexception : CancellationException;
 import flint.java.util.concurrent.countedcompleter : CountedCompleter, ErasedCountedCompleter;
 import flint.java.util.concurrent.executionexception : ExecutionException;
@@ -19,7 +19,7 @@ import flint.java.util.concurrent.future : Future, FutureState;
 import flint.java.util.concurrent.recursiveaction : RecursiveAction;
 import flint.java.util.concurrent.recursivetask : RecursiveTask;
 import flint.java.util.concurrent.rejectedexecutionexception : RejectedExecutionException;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 
 @safe:
 

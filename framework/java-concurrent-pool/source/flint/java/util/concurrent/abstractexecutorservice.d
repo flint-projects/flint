@@ -40,7 +40,7 @@
 module flint.java.util.concurrent.abstractexecutorservice;
 
 import flint.java.util.arraylist : ArrayList;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.executorservice : ExecutorService;
 import flint.java.util.concurrent.future : Future;
 import flint.java.lang.runnable : Runnable;

@@ -23,7 +23,7 @@ import flint.java.util.queue : Queue;
 import flint.java.util.concurrent : TimeUnit, convert, toNanos;
 import flint.java.util.concurrent.abstractexecutorservice : AbstractExecutorService;
 import flint.java.util.concurrent.blockingqueue : BlockingQueue;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.executorservice : ExecutorService, closeService;
 import flint.java.util.concurrent.future : Future;
 import flint.java.util.concurrent.locks.contracts : Condition;

@@ -18,7 +18,7 @@ import flint.java.util.concurrent.executorservice : ExecutorService, closeServic
 import flint.java.util.concurrent.future : Future;
 import flint.java.util.concurrent.futuretask : FutureTask;
 import flint.java.util.concurrent.scheduledfuture : RunnableScheduledFuture;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 
 @safe:
 

@@ -45,7 +45,7 @@
     "flint.java.util.concurrent.scheduledfuture",
     "flint.java.util.concurrent.threadfactory",
     "flint.java.util.concurrent.threadpoolexecutor",
-    "flint.java.util.concurrent.timeoutexception",
+    "flint.jdk.java.util.concurrent.timeoutexception",
     "flint.java.util.iterator",
     "flint.java.util.list",
     "flint.java.util.nosuchelementexception",

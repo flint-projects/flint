@@ -21,7 +21,7 @@ import core.memory : GC;
 import flint.java.lang : NullPointerException, Runnable;
 import flint.java.util : List;
 import flint.java.util.concurrent : TimeUnit;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.function_ : BooleanSupplier, DoubleSupplier, Supplier;
 import flint.java.util.function_.intsupplier : IntSupplier;
 import flint.java.util.function_.longsupplier : LongSupplier;

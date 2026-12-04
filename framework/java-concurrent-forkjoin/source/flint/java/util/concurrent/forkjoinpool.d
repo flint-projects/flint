@@ -62,7 +62,7 @@ import flint.java.lang.unsupportedoperationexception : UnsupportedOperationExcep
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.collection : Collection;
 import flint.java.util.concurrent : TimeUnit, toNanos;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.cancellationexception : CancellationException;
 import flint.java.util.concurrent.executorservice : ExecutorService;
 import flint.java.util.concurrent.forkjointask : AdaptedTasks, ErasedForkJoinTask, ForkJoinTask,

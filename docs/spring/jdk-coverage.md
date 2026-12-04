@@ -247,7 +247,7 @@ Each is adapted R1 with a note naming its leaf module until the JDK aggregate re
 - `java.util.concurrent.AbstractExecutorService`: declared in `flint.java.util.concurrent.abstractexecutorservice`
 - `java.util.concurrent.BlockingQueue`: declared in `flint.java.util.concurrent.blockingqueue`
 - `java.util.concurrent.BrokenBarrierException`: declared in `flint.java.util.concurrent.brokenbarrierexception`
-- `java.util.concurrent.Callable`: declared in `flint.java.util.concurrent.callable`
+- `java.util.concurrent.Callable`: declared in `flint.jdk.java.util.concurrent.callable`
 - `java.util.concurrent.CancellationException`: declared in `flint.java.util.concurrent.cancellationexception`
 - `java.util.concurrent.CompletableFuture`: declared in `flint.java.util.concurrent.completablefuture`
 - `java.util.concurrent.CompletionException`: declared in `flint.java.util.concurrent.completionexception`
@@ -276,7 +276,7 @@ Each is adapted R1 with a note naming its leaf module until the JDK aggregate re
 - `java.util.concurrent.ScheduledThreadPoolExecutor`: declared in `flint.java.util.concurrent.scheduledthreadpoolexecutor`
 - `java.util.concurrent.ThreadFactory`: declared in `flint.java.util.concurrent.threadfactory`
 - `java.util.concurrent.ThreadPoolExecutor`: declared in `flint.java.util.concurrent.threadpoolexecutor`
-- `java.util.concurrent.TimeoutException`: declared in `flint.java.util.concurrent.timeoutexception`
+- `java.util.concurrent.TimeoutException`: declared in `flint.jdk.java.util.concurrent.timeoutexception`
 - `java.util.concurrent.atomic.AtomicMarkableReference`: declared in `flint.java.util.concurrent.atomic.atomicmarkablereference`
 - `java.util.concurrent.atomic.AtomicReference`: declared in `flint.java.util.concurrent.atomic.atomicreference`
 - `java.util.concurrent.atomic.AtomicStampedReference`: declared in `flint.java.util.concurrent.atomic.atomicstampedreference`

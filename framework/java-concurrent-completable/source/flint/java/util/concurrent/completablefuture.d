@@ -70,7 +70,7 @@ import flint.java.util.concurrent.forkjointask : ForkJoinTask;
 import flint.java.util.concurrent.future : Future, FutureState;
 import flint.java.util.concurrent.internal.delayscheduler : DelayedTask, delay;
 import flint.java.util.concurrent.locks.internal.parking : parkCurrent, unparkThread;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 import flint.java.util.function_.consumer : Consumer;
 import flint.java.util.function_.function_ : Function;
 import flint.java.util.function_.supplier : Supplier;

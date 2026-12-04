@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,724 | 1,903 | 1,145 | 2,000 | 9,794 |
+| framework | openjdk@21.0.13 | 4,723 | 1,904 | 1,145 | 2,000 | 9,794 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -3944,8 +3944,8 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.concurrent.BlockingQueue#remove(Object)` | `flint.java.util.concurrent.blockingqueue.BlockingQueue.remove` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.concurrent.BrokenBarrierException` | `flint.java.util.concurrent.brokenbarrierexception.BrokenBarrierException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions), [R26](api-mapping.md#r26-null-arrays) | An empty detail is absent in Flint. Java preserves an explicitly empty String. |
 | `java.util.concurrent.BrokenBarrierException#<init>(String)` | `flint.java.util.concurrent.brokenbarrierexception.BrokenBarrierException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
-| `java.util.concurrent.Callable` | `flint.java.util.concurrent.callable.Callable` | [R1](api-mapping.md#r1-packages-and-names), [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R9](api-mapping.md#r9-functional-interfaces) |  |
-| `java.util.concurrent.Callable#call()` | `flint.java.util.concurrent.callable.Callable.call` | [R8](api-mapping.md#r8-exceptions) |  |
+| `java.util.concurrent.Callable` | `flint.jdk.java.util.concurrent.callable.Callable` | [R1](api-mapping.md#r1-packages-and-names), [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R9](api-mapping.md#r9-functional-interfaces) | Compiled (ADR-038): the compiler's interface Callable(V), held by flint:java-concurrent (policy/compiled-packages.json). |
+| `java.util.concurrent.Callable#call()` | `flint.jdk.java.util.concurrent.callable.Callable.call` | [R8](api-mapping.md#r8-exceptions) |  |
 | `java.util.concurrent.CancellationException` | `flint.java.util.concurrent.cancellationexception.CancellationException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions), [R26](api-mapping.md#r26-null-arrays) | Import the nominal unchecked exception from this leaf. An empty D detail is absent under R26. |
 | `java.util.concurrent.CancellationException#<init>(String)` | `flint.java.util.concurrent.cancellationexception.CancellationException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.concurrent.CompletableFuture` | `flint.java.util.concurrent.completablefuture.CompletableFuture` | [R1](api-mapping.md#r1-packages-and-names), [R27](api-mapping.md#r27-generic-types-and-generic-methods), [D-JDK-17](api-mapping.md#deviations) | D class template over the non-template ErasedCompletableFuture (Java's CompletableFuture<?>). Import it from flint.java.util.concurrent.completablefuture (flint:java-concurrent-completable). |
@@ -4215,7 +4215,8 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.concurrent.TimeUnit#toMinutes(long)` | `flint.java.util.concurrent.toMinutes` | [R20](api-mapping.md#r20-enums-with-methods-but-no-fields-or-interfaces) | Same-module conversion function called with UFCS. |
 | `java.util.concurrent.TimeUnit#toNanos(long)` | `flint.java.util.concurrent.toNanos` | [R20](api-mapping.md#r20-enums-with-methods-but-no-fields-or-interfaces) | Same-module conversion function called with UFCS. |
 | `java.util.concurrent.TimeUnit#toSeconds(long)` | `flint.java.util.concurrent.toSeconds` | [R20](api-mapping.md#r20-enums-with-methods-but-no-fields-or-interfaces) | Same-module conversion function called with UFCS. |
-| `java.util.concurrent.TimeoutException` | `flint.java.util.concurrent.timeoutexception.TimeoutException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) |  |
+| `java.util.concurrent.TimeoutException` | `flint.jdk.java.util.concurrent.timeoutexception.TimeoutException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Compiled (ADR-038): extends D's Exception, as Java's checked Exception maps (R8). Throwable's members are language-type members the compiled class doesn't declare: read the detail message as msg; getMessage() is not a member yet. |
+| `java.util.concurrent.TimeoutException#<init>()` | `flint.jdk.java.util.concurrent.timeoutexception.TimeoutException.this` | [R8](api-mapping.md#r8-exceptions) | The compiled no-argument constructor records its own module's file and line, not the caller's (R8's two-declaration form is not emitted in library mode yet). |
 
 #### java.util.concurrent.atomic
 

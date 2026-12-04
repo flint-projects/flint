@@ -57,7 +57,7 @@ import flint.java.lang.runtimeexception : IllegalStateException, RuntimeExceptio
 import flint.java.lang.thread : Thread;
 import flint.java.util.collection : Collection;
 import flint.java.util.concurrent : TimeUnit, toNanos;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.cancellationexception : CancellationException;
 import flint.java.util.concurrent.executionexception : ExecutionException;
 import flint.java.util.concurrent.forkjoinpool : ForkJoinPool;
@@ -65,7 +65,7 @@ import flint.java.util.concurrent.forkjoinworkerthread : ForkJoinWorkerThread;
 import flint.java.util.concurrent.future : Future, FutureState, RunnableFuture;
 import flint.java.util.concurrent.internal.workqueue : WorkQueue;
 import flint.java.util.concurrent.locks.internal.parking : parkCurrent, unparkThread;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 import flint.java.util.list : List;
 
 @safe:

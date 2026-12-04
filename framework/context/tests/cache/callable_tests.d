@@ -5,7 +5,7 @@ import flint.cache.concurrent : ConcurrentMapCache;
 import flint.cache.support : NoOpCache;
 import flint.engine.aot.any : Any;
 import flint.java.lang : ClassCastException, IllegalStateException, NullPointerException;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import std.exception : collectException;
 
 @safe:

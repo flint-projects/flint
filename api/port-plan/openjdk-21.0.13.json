@@ -1537,7 +1537,7 @@
 },
 "java.util.concurrent.TimeoutException": {
 "kind": "class",
-"module": "flint.java.util.concurrent.timeoutexception",
+"module": "flint.jdk.java.util.concurrent.timeoutexception",
 "d": "TimeoutException",
 "status": "adapted",
 "rules": [
@@ -1734,7 +1734,7 @@
 "java.util.Map.Entry": "flint.java.util.MapEntry is a D template, which a plan kind does not describe yet",
 "java.util.Optional": "flint.java.util.Optional is a D template, which a plan kind does not describe yet",
 "java.util.Set": "flint.java.util.Set is a D template, which a plan kind does not describe yet",
-"java.util.concurrent.Callable": "flint.java.util.concurrent.callable.Callable is a D template, which a plan kind does not describe yet",
+"java.util.concurrent.Callable": "flint.jdk.java.util.concurrent.callable.Callable is a D template, which a plan kind does not describe yet",
 "java.util.concurrent.atomic.AtomicReference": "flint.java.util.concurrent.atomic.atomicreference.AtomicReference is a D template, which a plan kind does not describe yet",
 "java.util.function.BiConsumer": "flint.java.util.function_.BiConsumer is a D template, which a plan kind does not describe yet",
 "java.util.function.BiFunction": "flint.java.util.function_.BiFunction is a D template, which a plan kind does not describe yet",

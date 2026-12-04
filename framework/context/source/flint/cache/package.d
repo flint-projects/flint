@@ -8,7 +8,7 @@ module flint.cache;
 import flint.engine.aot.any : Any;
 import flint.java.lang.runtimeexception : RuntimeException;
 import flint.java.util.collection : Collection;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 
 @safe:
 

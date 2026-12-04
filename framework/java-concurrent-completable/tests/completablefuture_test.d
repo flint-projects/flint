@@ -16,7 +16,7 @@ import flint.java.util.concurrent.executionexception : ExecutionException;
 import flint.java.util.concurrent.executor : Executor;
 import flint.java.util.concurrent.forkjoinpool : ForkJoinPool;
 import flint.java.util.concurrent.future : FutureState;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 import flint.java.util.function_.function_ : Function;
 
 @safe:

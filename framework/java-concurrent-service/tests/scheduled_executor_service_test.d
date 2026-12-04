@@ -6,7 +6,7 @@ import flint.conc.wait : waitUntil;
 import flint.java.lang : IllegalArgumentException, NullPointerException;
 import flint.java.lang.runnable : Runnable;
 import flint.java.util.concurrent : TimeUnit;
-import flint.java.util.concurrent.callable : Callable;
+import flint.jdk.java.util.concurrent.callable : Callable;
 import flint.java.util.concurrent.cancellationexception : CancellationException;
 import flint.java.util.concurrent.executionexception : ExecutionException;
 import flint.java.util.concurrent.future : FutureState;
@@ -15,7 +15,7 @@ import flint.java.util.concurrent.executorservice : ExecutorService;
 import flint.java.util.concurrent.rejectedexecutionexception : RejectedExecutionException;
 import flint.java.util.concurrent.scheduledexecutorservice : OffloadScheduledExecutorService, ScheduledExecutorService;
 import flint.java.util.concurrent.scheduledfuture : RunnableScheduledFuture, ScheduledFuture;
-import flint.java.util.concurrent.timeoutexception : TimeoutException;
+import flint.jdk.java.util.concurrent.timeoutexception : TimeoutException;
 import std.exception : assertThrown;
 
 @safe:

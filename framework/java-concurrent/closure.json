@@ -1,14 +1,14 @@
 {
   "schema": "flint.jdk-closure/1",
   "probes": {
-    "flint.java.util.concurrent.callable": {
+    "flint.jdk.java.util.concurrent.callable": {
       "call": {
         "source": "closure/callable.d",
         "leaves": [],
         "data": []
       }
     },
-    "flint.java.util.concurrent.timeoutexception": {
+    "flint.jdk.java.util.concurrent.timeoutexception": {
       "throw-catch": {
         "source": "closure/timeout.d",
         "leaves": [],
