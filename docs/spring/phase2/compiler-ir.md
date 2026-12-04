@@ -834,8 +834,11 @@ from 1.7, 1.11 and R13 (2.2), this section is normative.
   pending, with the blocker in its reason (`a constant whose initializer is not a literal (B45: ...)`): primitives
   and Strings, other initializers and static blocks wait for O13's class-initialization guard. Cost: one atomic load
   per read, one `ProcessSlot!C` instance per field type, nothing linked a program doesn't read; a module constructor
-  would run every initializer at start-up, link them all, and abort on a module cycle. `Porter.Emit` writes the
-  getter under `--ir-adopt` (the IR's text); otherwise the field stays pending as before.
+  would run every initializer at start-up, link them all, and abort on a module cycle. **Not emitted yet:**
+  `Porter.Emit` leaves the field pending. The D purity check works as intended but refuses the whole type: an
+  `--ir-adopt` run that emitted ECPoint's getter failed with "`pure` function `initial` cannot call impure
+  constructor", because the porter declares ECPoint's private constructor without `pure`. Emission waits for the
+  attrs pass to prove the constructor `pure nothrow` before the field is declared (the landing path's step).
 
 **Golden:** `testdata/ir/cases/decl-static-init` (Point: two lazy statics and their readers; one pending field per
 refused form, including a `noSlot` type). Whole-JDK result: `coordination/notes/engine-reports/transitive-emit.md`.
