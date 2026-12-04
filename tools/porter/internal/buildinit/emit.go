@@ -60,6 +60,21 @@ type Names interface {
 	Module(sym string) string
 }
 
+// Owners is an optional Names: a class's spelling as the owner of its statics (their getters and holder slots), where
+// it may differ from Type, its spelling as a value. A generic class owns statics (one per Java class, as the getter
+// inside the D template returns one holder slot) but has no instance spelling without type arguments.
+type Owners interface {
+	Owner(sym string) string
+}
+
+// ownerOf is a class's owner spelling: Names' Owner when it has one, else its Type.
+func ownerOf(n Names, sym string) string {
+	if o, ok := n.(Owners); ok {
+		return o.Owner(sym)
+	}
+	return n.Type(sym)
+}
+
 // JavaNames is the plain spelling: a class by its simple binary name with '$' dropped (Outer$Inner is OuterInner,
 // compile-library's R13 spelling), a field by its Java name, types by the rulebook's primitive map, String as
 // string, and the module as flint.jdk.<package>.<lower-case name>.
@@ -107,7 +122,17 @@ type NamesFile struct {
 	Types   map[string]string    `json:"types,omitempty"`   // T: -> D spelling
 	Fields  map[string][2]string `json:"fields,omitempty"`  // F: -> [D name, D type]
 	Modules map[string]string    `json:"modules,omitempty"` // top-level T: -> D module
-	Plain   JavaNames            `json:"-"`
+	// Owners are the classes whose statics the tree declares but that have no value spelling (generic classes)
+	Owners map[string]string `json:"owners,omitempty"`
+	Plain  JavaNames         `json:"-"`
+}
+
+// Owner is a class's spelling as the owner of its statics.
+func (n *NamesFile) Owner(sym string) string {
+	if v := n.Owners[sym]; v != "" {
+		return v
+	}
+	return n.Type(sym)
 }
 
 func (n *NamesFile) Type(sym string) string {
@@ -251,8 +276,8 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 				e.demote(fp, "the compiled tree doesn't declare the field")
 				continue
 			}
-			if e.names.Type(cp.Class) == "" {
-				// a generic class (each D instance would get its own static) or one the tree refuses
+			if ownerOf(e.names, cp.Class) == "" {
+				// a class the tree refuses (a generic one owns its statics through Owner)
 				e.demote(fp, "the compiled tree doesn't declare its class as one D type")
 				continue
 			}
@@ -294,9 +319,9 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 					visibility(fd), dtype, dname, tn, on)
 			default:
 				roots = append(roots, &s2root{cp: cp, fp: fp, cs: cs, value: sf.Value,
-					slot: SlotName(e.names.Type(cp.Class), dname)})
+					slot: SlotName(ownerOf(e.names, cp.Class), dname)})
 				mf.Members[cp.Class] += fmt.Sprintf("%sstatic %s %s() @property nothrow @nogc\n{\n    return snapshot_.%s;\n}\n",
-					visibility(fd), dtype, dname, SlotName(e.names.Type(cp.Class), dname))
+					visibility(fd), dtype, dname, SlotName(ownerOf(e.names, cp.Class), dname))
 			}
 		}
 	}

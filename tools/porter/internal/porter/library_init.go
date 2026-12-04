@@ -51,7 +51,7 @@ func LibraryInitNames(root, cache string, opts LibraryOptions) (*buildinit.Names
 // initNames reads the table off the final declarations.
 func (l *library) initNames() *buildinit.NamesFile {
 	n := &buildinit.NamesFile{Schema: "flint.init-names/1", Types: map[string]string{},
-		Fields: map[string][2]string{}, Modules: map[string]string{}}
+		Fields: map[string][2]string{}, Modules: map[string]string{}, Owners: map[string]string{}}
 	for _, id := range l.order {
 		lt := l.types[id]
 		sym := "T:" + lt.binary
@@ -69,11 +69,17 @@ func (l *library) initNames() *buildinit.NamesFile {
 				break
 			}
 		}
-		if decl == nil || lt.refused != "" || generic {
+		if decl == nil || lt.refused != "" {
 			n.Types[sym] = ""
 			continue
 		}
 		n.Types[sym] = strings.TrimPrefix(lt.d, top.module+".")
+		if generic {
+			// B45 for a generic class's statics: Java's one static is the getter's one holder slot in every D
+			// instance; the class has no value spelling (an instance needs type arguments)
+			n.Owners[sym] = n.Types[sym]
+			n.Types[sym] = ""
+		}
 		for _, m := range decl.Members {
 			if m.K == "Field" && m.DName != "" && m.DType != "" {
 				n.Fields[m.Sym] = [2]string{m.DName, m.DType}
