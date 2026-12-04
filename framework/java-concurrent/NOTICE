@@ -1,0 +1,10 @@
+Flint Java Concurrent (compiled)
+Copyright 2026 The Flint authors
+
+This package holds OpenJDK 21.0.13's java.util.concurrent.Callable and TimeoutException as the Java-to-D compiler
+emits them (ADR-038; tools/jdk_cutover.py, policy/compiled-packages.json), over flint:java-throwables' runtime. It
+includes OpenJDK code under the notices retained in the source (JSR-166, released to the public domain). Its tests
+are original.
+
+SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
+See LICENSE for the license and Classpath Exception.

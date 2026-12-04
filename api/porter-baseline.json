@@ -1235,10 +1235,6 @@
    "elements": 1,
    "reason": "triage: java.util.concurrent.Executor#execute(Runnable): api+mapping: dmd: hand has 3 lines, generated 1 | hand adapted ['R7', 'R9'], porter ported []"
   },
-  "java.util.concurrent.TimeoutException": {
-   "elements": 2,
-   "reason": "triage: java.util.concurrent.TimeoutException#<init>(): api: dmd: hand `TimeoutException.__ctor public pure nothrow @nogc @safe TimeoutException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @nogc @safe` / generat"
-  },
   "java.util.concurrent.atomic.AtomicBoolean": {
    "elements": 22,
    "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.concurrent.atomic.AtomicBoolean#<init>(): api: dmd: hand `AtomicBoolean.__ctor public nothrow @nogc @safe AtomicBoolean(bool initialValue = false) nothrow @nogc @safe final` / generated `AtomicBoolean.__ctor public @safe AtomicBoolean() @safe fina"
