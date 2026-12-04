@@ -36,7 +36,7 @@ import flint.java.util.concurrent.locks.internal.monitor : exitSynchronized;
 import flint.java.util.concurrent.locks.internal.monitor : objectNotifyAll;
 import flint.java.internal.nullcheck : throwNullPointerException;
 import flint.java.io.ioexception : IOException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
@@ -104,7 +104,7 @@ class PipedReader : Reader
     private void initPipe(int pipeSize)
     {
         // port:body java.io.PipedReader#initPipe(int)
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (pipeSize <= 0)
             throw new IllegalArgumentException("Pipe size <= 0");

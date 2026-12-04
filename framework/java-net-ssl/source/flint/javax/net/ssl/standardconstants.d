@@ -29,7 +29,7 @@
 /// The Java type `javax.net.ssl.StandardConstants`.
 module flint.javax.net.ssl.standardconstants;
 
-import flint.java.lang.error : AssertionError;
+import flint.java.lang.assertionerror : AssertionError;
 
 @safe:
 

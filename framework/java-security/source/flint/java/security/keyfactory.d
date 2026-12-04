@@ -38,7 +38,7 @@ import flint.java.security.provider : ProviderService;
 import flint.java.security.publickey : PublicKey;
 import flint.engine.aot.any : Any;
 import flint.java.util.iterator : Iterator;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 import flint.java.lang.nullpointerexception : NullPointerException;

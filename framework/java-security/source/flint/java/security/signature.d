@@ -32,7 +32,7 @@ module flint.java.security.signature;
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 import flint.java.security.algorithmparameters : AlgorithmParameters;
 import flint.java.nio.bytebuffer : ByteBuffer;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.privatekey : PrivateKey;
 import flint.java.security.provider : Provider;
 import flint.java.security.provider : ProviderService;

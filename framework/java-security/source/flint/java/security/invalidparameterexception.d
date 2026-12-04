@@ -27,7 +27,7 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/java/security/InvalidParameterException.java.
 module flint.java.security.invalidparameterexception;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 

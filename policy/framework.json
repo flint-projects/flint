@@ -14,7 +14,8 @@
    "dependencies": [
     "core",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/aop/bench",
@@ -49,7 +50,8 @@
    "upstream": "aspectj@1.9.27",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/aspectj/bench",
@@ -87,7 +89,8 @@
     "conc",
     "engine-aot",
     "jakarta-annotation",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/core/bench",
@@ -349,6 +352,7 @@
     "jackson-core",
     "java",
     "java-text",
+    "java-throwables",
     "serde"
    ],
    "bench": {
@@ -445,6 +449,7 @@
    "dependencies": [
     "engine-aot",
     "java-sys",
+    "java-throwables",
     "os",
     "serde"
    ],
@@ -482,7 +487,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-base64/bench",
@@ -591,7 +597,8 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-collections/bench",
@@ -623,7 +630,8 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-collections-arraydeque/bench",
@@ -655,7 +663,8 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-collections-priorityqueue/bench",
@@ -724,7 +733,8 @@
     "conc",
     "engine-aot",
     "java",
-    "java-concurrent-sync"
+    "java-concurrent-sync",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-locks/bench",
@@ -771,7 +781,8 @@
     "java-concurrent-locks",
     "java-concurrent-rejection",
     "java-concurrent-service",
-    "java-concurrent-sync"
+    "java-concurrent-sync",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-pool/bench",
@@ -821,7 +832,8 @@
     "java-concurrent",
     "java-concurrent-exec",
     "java-concurrent-forkjoin",
-    "java-concurrent-sync"
+    "java-concurrent-sync",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-completable/bench",
@@ -872,7 +884,8 @@
     "java-concurrent-rejection",
     "java-concurrent-service",
     "java-concurrent-sync",
-    "java-sys"
+    "java-sys",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-forkjoin/bench",
@@ -920,7 +933,8 @@
     "conc",
     "java",
     "java-concurrent",
-    "java-concurrent-sync"
+    "java-concurrent-sync",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-exec/bench",
@@ -963,7 +977,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "conc",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-copyonwrite/bench",
@@ -998,7 +1013,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "conc",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-copyonwrite-set/bench",
@@ -1032,7 +1048,8 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-rejection/bench",
@@ -1073,7 +1090,8 @@
     "java-concurrent",
     "java-concurrent-exec",
     "java-concurrent-rejection",
-    "java-concurrent-sync"
+    "java-concurrent-sync",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-concurrent-service/bench",
@@ -1162,6 +1180,7 @@
     "conc",
     "engine-aot",
     "java",
+    "java-throwables",
     "serde"
    ],
    "bench": {
@@ -1188,10 +1207,8 @@
   },
   "java-io": {
    "directory": "framework/java-io",
-   "module": "flint.java.io.unsupportedencodingexception",
+   "module": "flint.java.io.pipedinputstream",
    "also": [
-    "flint.java.io.interruptedioexception",
-    "flint.java.io.pipedinputstream",
     "flint.java.io.pipedoutputstream",
     "flint.java.io.pipedreader",
     "flint.java.io.pipedwriter",
@@ -1203,12 +1220,13 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-concurrent-sync"
+    "java-concurrent-sync",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-io/bench",
     "baseline": "framework/java-io/bench/baseline",
-    "edit_source": "framework/java-io/source/flint/java/io/unsupportedencodingexception.d"
+    "edit_source": "framework/java-io/source/flint/java/io/pipedinputstream.d"
    },
    "budget": {
     "dmd_cold_seconds": 0.9,
@@ -1244,7 +1262,8 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-lang-annotation/bench",
@@ -1286,7 +1305,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-math/bench",
@@ -1324,7 +1344,8 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-nio/bench",
@@ -1370,7 +1391,8 @@
     "java",
     "java-nio",
     "java-nio-char-buffer",
-    "java-nio-numeric-buffers"
+    "java-nio-numeric-buffers",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-nio-buffers/bench",
@@ -1411,7 +1433,8 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-nio"
+    "java-nio",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-nio-char-buffer/bench",
@@ -1483,7 +1506,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "java",
-    "java-nio-buffers"
+    "java-nio-buffers",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-nio-channels/bench",
@@ -1577,6 +1601,7 @@
     "java-nio-channels-spi",
     "java-nio-file",
     "java-nio-file-files",
+    "java-throwables",
     "os"
    ],
    "bench": {
@@ -1624,6 +1649,7 @@
     "java",
     "java-nio-buffers",
     "java-nio-channels",
+    "java-throwables",
     "os"
    ],
    "bench": {
@@ -1675,7 +1701,8 @@
     "engine-aot",
     "java",
     "java-nio",
-    "java-nio-char-buffer"
+    "java-nio-char-buffer",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-nio-numeric-buffers/bench",
@@ -1728,7 +1755,8 @@
     "java",
     "java-nio",
     "java-nio-buffers",
-    "java-nio-char-buffer"
+    "java-nio-char-buffer",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-nio-charset/bench",
@@ -1809,7 +1837,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-nio-file/bench",
@@ -1850,6 +1879,7 @@
     "java",
     "java-filetime",
     "java-nio-file",
+    "java-throwables",
     "os"
    ],
    "bench": {
@@ -1904,7 +1934,8 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-io"
+    "java-io",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net/bench",
@@ -1928,6 +1959,183 @@
     "compiler_peak_rss_bytes"
    ]
   },
+  "java-throwables": {
+   "directory": "framework/java-throwables",
+   "module": "flint.java.lang.runtimeexception",
+   "also": [
+    "flint.java.io.charconversionexception",
+    "flint.java.io.eofexception",
+    "flint.java.io.filenotfoundexception",
+    "flint.java.io.interruptedioexception",
+    "flint.java.io.invalidclassexception",
+    "flint.java.io.invalidobjectexception",
+    "flint.java.io.ioerror",
+    "flint.java.io.ioexception",
+    "flint.java.io.notactiveexception",
+    "flint.java.io.notserializableexception",
+    "flint.java.io.objectstreamexception",
+    "flint.java.io.optionaldataexception",
+    "flint.java.io.streamcorruptedexception",
+    "flint.java.io.syncfailedexception",
+    "flint.java.io.uncheckedioexception",
+    "flint.java.io.unsupportedencodingexception",
+    "flint.java.io.utfdataformatexception",
+    "flint.java.io.writeabortedexception",
+    "flint.java.lang.abstractmethoderror",
+    "flint.java.lang.arithmeticexception",
+    "flint.java.lang.arrayindexoutofboundsexception",
+    "flint.java.lang.arraystoreexception",
+    "flint.java.lang.assertionerror",
+    "flint.java.lang.bootstrapmethoderror",
+    "flint.java.lang.classcastexception",
+    "flint.java.lang.classcircularityerror",
+    "flint.java.lang.classformaterror",
+    "flint.java.lang.classnotfoundexception",
+    "flint.java.lang.clonenotsupportedexception",
+    "flint.java.lang.enumconstantnotpresentexception",
+    "flint.java.lang.error",
+    "flint.java.lang.exceptionininitializererror",
+    "flint.java.lang.illegalaccesserror",
+    "flint.java.lang.illegalaccessexception",
+    "flint.java.lang.illegalargumentexception",
+    "flint.java.lang.illegalcallerexception",
+    "flint.java.lang.illegalmonitorstateexception",
+    "flint.java.lang.illegalstateexception",
+    "flint.java.lang.illegalthreadstateexception",
+    "flint.java.lang.incompatibleclasschangeerror",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.instantiationerror",
+    "flint.java.lang.instantiationexception",
+    "flint.java.lang.internalerror",
+    "flint.java.lang.interruptedexception",
+    "flint.java.lang.layerinstantiationexception",
+    "flint.java.lang.linkageerror",
+    "flint.java.lang.matchexception",
+    "flint.java.lang.negativearraysizeexception",
+    "flint.java.lang.noclassdeffounderror",
+    "flint.java.lang.nosuchfielderror",
+    "flint.java.lang.nosuchfieldexception",
+    "flint.java.lang.nosuchmethoderror",
+    "flint.java.lang.nosuchmethodexception",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.numberformatexception",
+    "flint.java.lang.object",
+    "flint.java.lang.outofmemoryerror",
+    "flint.java.lang.reflectiveoperationexception",
+    "flint.java.lang.securityexception",
+    "flint.java.lang.stackoverflowerror",
+    "flint.java.lang.stringindexoutofboundsexception",
+    "flint.java.lang.threaddeath",
+    "flint.java.lang.typenotpresentexception",
+    "flint.java.lang.unknownerror",
+    "flint.java.lang.unsatisfiedlinkerror",
+    "flint.java.lang.unsupportedclassversionerror",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.lang.verifyerror",
+    "flint.java.lang.virtualmachineerror",
+    "flint.java.lang.wrongthreadexception",
+    "flint.java.internal.compiled"
+   ],
+   "repo": "framework",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
+   "upstream": "openjdk@21.0.13",
+   "java_types": [
+    "java.io.CharConversionException",
+    "java.io.EOFException",
+    "java.io.FileNotFoundException",
+    "java.io.IOError",
+    "java.io.IOException",
+    "java.io.InterruptedIOException",
+    "java.io.InvalidClassException",
+    "java.io.InvalidObjectException",
+    "java.io.NotActiveException",
+    "java.io.NotSerializableException",
+    "java.io.ObjectStreamException",
+    "java.io.OptionalDataException",
+    "java.io.StreamCorruptedException",
+    "java.io.SyncFailedException",
+    "java.io.UTFDataFormatException",
+    "java.io.UncheckedIOException",
+    "java.io.UnsupportedEncodingException",
+    "java.io.WriteAbortedException",
+    "java.lang.AbstractMethodError",
+    "java.lang.ArithmeticException",
+    "java.lang.ArrayIndexOutOfBoundsException",
+    "java.lang.ArrayStoreException",
+    "java.lang.AssertionError",
+    "java.lang.BootstrapMethodError",
+    "java.lang.ClassCastException",
+    "java.lang.ClassCircularityError",
+    "java.lang.ClassFormatError",
+    "java.lang.ClassNotFoundException",
+    "java.lang.CloneNotSupportedException",
+    "java.lang.EnumConstantNotPresentException",
+    "java.lang.Error",
+    "java.lang.ExceptionInInitializerError",
+    "java.lang.IllegalAccessError",
+    "java.lang.IllegalAccessException",
+    "java.lang.IllegalArgumentException",
+    "java.lang.IllegalCallerException",
+    "java.lang.IllegalMonitorStateException",
+    "java.lang.IllegalStateException",
+    "java.lang.IllegalThreadStateException",
+    "java.lang.IncompatibleClassChangeError",
+    "java.lang.IndexOutOfBoundsException",
+    "java.lang.InstantiationError",
+    "java.lang.InstantiationException",
+    "java.lang.InternalError",
+    "java.lang.InterruptedException",
+    "java.lang.LayerInstantiationException",
+    "java.lang.LinkageError",
+    "java.lang.MatchException",
+    "java.lang.NegativeArraySizeException",
+    "java.lang.NoClassDefFoundError",
+    "java.lang.NoSuchFieldError",
+    "java.lang.NoSuchFieldException",
+    "java.lang.NoSuchMethodError",
+    "java.lang.NoSuchMethodException",
+    "java.lang.NullPointerException",
+    "java.lang.NumberFormatException",
+    "java.lang.Object",
+    "java.lang.OutOfMemoryError",
+    "java.lang.ReflectiveOperationException",
+    "java.lang.RuntimeException",
+    "java.lang.SecurityException",
+    "java.lang.StackOverflowError",
+    "java.lang.StringIndexOutOfBoundsException",
+    "java.lang.ThreadDeath",
+    "java.lang.TypeNotPresentException",
+    "java.lang.UnknownError",
+    "java.lang.UnsatisfiedLinkError",
+    "java.lang.UnsupportedClassVersionError",
+    "java.lang.UnsupportedOperationException",
+    "java.lang.VerifyError",
+    "java.lang.VirtualMachineError",
+    "java.lang.WrongThreadException"
+   ],
+   "dependencies": [],
+   "bench": {
+    "fixture": "framework/java-throwables/bench",
+    "baseline": "framework/java-throwables/bench/baseline",
+    "edit_source": "framework/java-throwables/source/flint/java/lang/runtimeexception.d"
+   },
+   "budget": {
+    "dmd_cold_seconds": 0.9,
+    "dmd_incremental_seconds": 0.6,
+    "ldc_cold_seconds": 5.4,
+    "ldc_incremental_seconds": 2.7,
+    "incremental_linked_bytes": 1,
+    "compiler_peak_rss_bytes": 536870912,
+    "template_instances": 1
+   },
+   "provisional": [
+    "dmd_cold_seconds",
+    "dmd_incremental_seconds",
+    "ldc_cold_seconds",
+    "ldc_incremental_seconds",
+    "compiler_peak_rss_bytes"
+   ]
+  },
   "java-net-exceptions": {
    "directory": "framework/java-net-exceptions",
    "module": "flint.java.net.unknownhostexception",
@@ -1938,7 +2146,8 @@
     "java.net.UnknownHostException"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-exceptions/bench",
@@ -1973,7 +2182,8 @@
    ],
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-http-cookie/bench",
@@ -2007,7 +2217,8 @@
     "java.net.HttpRetryException"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-http-retry-exception/bench",
@@ -2043,7 +2254,8 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-net-address"
+    "java-net-address",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-interface-address/bench",
@@ -2084,7 +2296,8 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-net-exceptions"
+    "java-net-exceptions",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-address/bench",
@@ -2220,7 +2433,8 @@
     "java",
     "java-net",
     "java-net-address",
-    "java-net-socket-address"
+    "java-net-socket-address",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-datagram/bench",
@@ -2322,7 +2536,8 @@
    "dependencies": [
     "java",
     "java-net",
-    "java-net-socket-address"
+    "java-net-socket-address",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-proxy/bench",
@@ -2362,7 +2577,8 @@
     "java",
     "java-net",
     "java-net-address",
-    "java-net-exceptions"
+    "java-net-exceptions",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-socket-address/bench",
@@ -2395,7 +2611,8 @@
     "java.net.SocketException"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-socket-exception/bench",
@@ -2429,7 +2646,8 @@
    ],
    "dependencies": [
     "java",
-    "java-io"
+    "java-io",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-socket-timeout-exception/bench",
@@ -2473,7 +2691,8 @@
     "engine-aot",
     "java",
     "java-net-address",
-    "java-net-exceptions"
+    "java-net-exceptions",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-spi/bench",
@@ -2545,7 +2764,8 @@
     "java.net.MalformedURLException"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-url-exception/bench",
@@ -2580,7 +2800,8 @@
     "java.net.ProtocolException"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-protocol-exception/bench",
@@ -2615,7 +2836,8 @@
     "java.net.UnknownServiceException"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-unknown-service-exception/bench",
@@ -2649,6 +2871,7 @@
    "dependencies": [
     "engine-aot",
     "java",
+    "java-throwables",
     "validate"
    ],
    "bench": {
@@ -2692,7 +2915,8 @@
    "dependencies": [
     "conc",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-locale/bench",
@@ -2738,7 +2962,8 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-locale"
+    "java-locale",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-text/bench",
@@ -2909,6 +3134,7 @@
     "java",
     "java-math",
     "java-nio-buffers",
+    "java-throwables",
     "java-util"
    ],
    "bench": {
@@ -2952,7 +3178,8 @@
    ],
    "dependencies": [
     "java",
-    "java-locale"
+    "java-locale",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-text-break/bench",
@@ -2996,7 +3223,8 @@
     "java",
     "java-locale",
     "java-text",
-    "java-text-break"
+    "java-text-break",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-text-collation/bench",
@@ -3040,7 +3268,8 @@
     "flint.java.text.internal.normalization.ffi.utf8proc"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-text-normalizer/bench",
@@ -3080,7 +3309,8 @@
    "dependencies": [
     "java",
     "java-locale",
-    "java-text"
+    "java-text",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-text-decimal/bench",
@@ -3125,7 +3355,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-time/bench",
@@ -3167,7 +3398,8 @@
    "dependencies": [
     "conc",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-util/bench",
@@ -3204,7 +3436,8 @@
    ],
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-util-jar/bench",
@@ -3274,7 +3507,8 @@
    "upstream": "openjdk@21.0.13",
    "dependencies": [
     "java",
-    "java-filetime"
+    "java-filetime",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-zip-entry/bench",
@@ -3349,6 +3583,7 @@
    ],
    "dependencies": [
     "java",
+    "java-throwables",
     "java-zip"
    ],
    "unsafe": [
@@ -3386,7 +3621,8 @@
     "java.util.zip.ZipException"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-zip-exception/bench",
@@ -3420,7 +3656,8 @@
     "java.util.zip.ZipError"
    ],
    "dependencies": [
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-zip-error/bench",
@@ -3490,7 +3727,8 @@
     "java",
     "java-math",
     "java-nio-buffers",
-    "java-security"
+    "java-security",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-crypto/bench",
@@ -3523,7 +3761,8 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-security"
+    "java-security",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-net-ssl/bench",
@@ -3559,6 +3798,7 @@
     "core",
     "engine-aot",
     "java",
+    "java-throwables",
     "slf4j-api",
     "tx"
    ],
@@ -3592,7 +3832,8 @@
    "upstream": "micrometer-commons@1.18.0",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/micrometer-commons/bench",
@@ -3625,6 +3866,7 @@
    "dependencies": [
     "engine-aot",
     "java",
+    "java-throwables",
     "micrometer-commons"
    ],
    "bench": {
@@ -3658,7 +3900,8 @@
    "dependencies": [
     "engine-aot",
     "java",
-    "java-concurrent"
+    "java-concurrent",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/micrometer-core/bench",
@@ -3694,6 +3937,7 @@
     "engine-aot",
     "engine-reactor",
     "java",
+    "java-throwables",
     "log",
     "serde"
    ],
@@ -3737,6 +3981,7 @@
     "engine-aot",
     "engine-reactor",
     "java",
+    "java-throwables",
     "slf4j-api"
    ],
    "bench": {
@@ -3782,7 +4027,8 @@
     "context",
     "core",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/data-commons/bench",
@@ -3817,7 +4063,8 @@
     "core",
     "engine-aot",
     "jakarta-annotation",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/beans/bench",
@@ -3861,7 +4108,8 @@
     "jakarta-validation",
     "java",
     "java-concurrent",
-    "java-text"
+    "java-text",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/context/bench",
@@ -3895,7 +4143,8 @@
     "arena",
     "core",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/expression/bench",
@@ -3928,7 +4177,8 @@
    "dependencies": [
     "conc",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/thymeleaf/bench",
@@ -3961,7 +4211,8 @@
    "dependencies": [
     "conc",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/jakarta-validation/bench",
@@ -3996,6 +4247,7 @@
     "jakarta-validation",
     "java",
     "java-regex",
+    "java-throwables",
     "serde",
     "validate"
    ],
@@ -4029,7 +4281,8 @@
    "upstream": "jakarta-servlet@6.1.0",
    "dependencies": [
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/jakarta-servlet/bench",
@@ -4070,7 +4323,8 @@
     "jackson-core",
     "jackson-databind",
     "jakarta-servlet",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/web/bench",
@@ -4106,6 +4360,7 @@
     "engine-aot",
     "jakarta-servlet",
     "java",
+    "java-throwables",
     "web"
    ],
    "bench": {
@@ -4152,6 +4407,7 @@
     "jakarta-servlet",
     "java",
     "java-io",
+    "java-throwables",
     "web",
     "webmvc"
    ],
@@ -4189,7 +4445,8 @@
     "engine-aot",
     "engine-web",
     "jakarta-servlet",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/engine-servlet/bench",
@@ -4230,6 +4487,7 @@
     "core",
     "engine-aot",
     "java",
+    "java-throwables",
     "java-util"
    ],
    "bench": {
@@ -4270,6 +4528,7 @@
     "core",
     "engine-aot",
     "java",
+    "java-throwables",
     "java-util"
    ],
    "bench": {
@@ -4313,7 +4572,8 @@
     "ai-commons",
     "core",
     "engine-aot",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "ai/ai-model/bench",
@@ -4346,7 +4606,8 @@
    "dependencies": [
     "conc",
     "engine-security",
-    "java"
+    "java",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "security/security-crypto/bench",
@@ -4389,6 +4650,7 @@
     "engine-aot",
     "engine-reactor",
     "java",
+    "java-throwables",
     "jdbc",
     "security-crypto"
    ],
@@ -4424,6 +4686,7 @@
     "engine-aot",
     "jakarta-servlet",
     "java",
+    "java-throwables",
     "security-core"
    ],
    "test_dependencies": ["framework-test"],
@@ -4462,6 +4725,7 @@
     "engine-aot",
     "jakarta-servlet",
     "java",
+    "java-throwables",
     "security-core",
     "security-crypto",
     "security-web"

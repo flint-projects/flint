@@ -14,7 +14,8 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : MemberDescriptorRef;
 import flint.engine.aot.objects : objectToString;
 import flint.java.lang.classcastexception : ClassCastException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 

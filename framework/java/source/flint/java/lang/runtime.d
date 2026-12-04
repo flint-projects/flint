@@ -280,7 +280,7 @@ private final class ShutdownHookRun()
 private noreturn throwShutdownInProgress()()
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
 
     throw new IllegalStateException("Shutdown in progress");
 }
@@ -288,7 +288,7 @@ private noreturn throwShutdownInProgress()()
 private noreturn throwHookArgument()(string message)
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(message);
 }

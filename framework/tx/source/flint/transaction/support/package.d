@@ -27,8 +27,10 @@ module flint.transaction.support;
 
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
 import flint.engine.reactor.local : FiberLocal;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
-    RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.throwable : javaToString;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : stringHashCode;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.collection : Collection;

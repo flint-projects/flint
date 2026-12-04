@@ -26,7 +26,7 @@ import flint.engine.aot.objects : statelessInstance;
 import flint.java.lang.autocloseable : AutoCloseable;
 import flint.java.lang.double_ : Double;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.time : Duration;
 import flint.java.util.concurrent : TimeUnit, toNanos;
 import flint.micrometer.core.instrument : Clock;

@@ -98,7 +98,7 @@ final class PollSelector : AbstractSelector
 
     override int select(long timeout)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (timeout < 0)
             throw new IllegalArgumentException("Negative timeout");
@@ -314,7 +314,7 @@ final class PollKey : AbstractSelectionKey
 
     override SelectionKey interestOps(int ops)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         ensureValid();
         if ((ops & ~channel_.validOps()) != 0)

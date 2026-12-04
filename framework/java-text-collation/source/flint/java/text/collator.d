@@ -55,7 +55,7 @@ module flint.java.text.collator;
 
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.text.characteriterator : CharacterIterator;
 import flint.java.text.collationkey : CollationKey;

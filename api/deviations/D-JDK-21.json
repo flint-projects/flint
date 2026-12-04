@@ -1,0 +1,5 @@
+{
+ "id": "D-JDK-21",
+ "deviation": "A compiled throwable's `getMessage()`, `getLocalizedMessage()` and `getCause()` are `nothrow`: Java's Throwable declares them on the compiled root, `JavaThrowable`, as ordinary virtuals (CL81). An override whose Java body can throw is wrapped, so an exception escaping it becomes a D `Error` (`JavaNothrowEscape`, which carries the exception). Java code that catches a RuntimeException thrown from `getMessage()` or `getCause()` doesn't catch it. In OpenJDK 21 thirteen overrides can throw; two are in flint:java-throwables: `WriteAbortedException#getMessage()` and `UncheckedIOException#getCause()`.",
+ "reason": "With throwing members every throwable's `toString`, message and cause callers carry unwinding paths: the Throwable family's cutover cost an application 30 to 68 KB. With `nothrow` members it costs 3.5 to 5.7 KB (compile round 9). The wrapped bodies only build a message or return a field, so the escape needs an out-of-memory or a failing `toString` of a nested exception (coordinator decision, 2026-12-04)."
+}

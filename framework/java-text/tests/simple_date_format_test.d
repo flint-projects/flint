@@ -465,15 +465,16 @@ unittest
     auto empty = new ParseException("", -7);
     assert(empty.getMessage() is null);
     assert(empty.getErrorOffset() == -7);
-    assert(empty.toString() == typeid(empty).name);
+    // ParseException is declared in simpledateformat.d, so its Java-style name keeps that module
+    assert(empty.toString() == "java.text.simpledateformat.ParseException");
 
     auto absent = new ParseException(null, int.min);
     assert(absent.getMessage() is null);
     assert(absent.getErrorOffset() == int.min);
-    assert(absent.toString() == typeid(absent).name);
+    assert(absent.toString() == "java.text.simpledateformat.ParseException");
 
     auto message = new ParseException("é😀 invalid", int.max);
     assert(message.getMessage() == "é😀 invalid");
     assert(message.getErrorOffset() == int.max);
-    assert(message.toString() == typeid(message).name ~ ": é😀 invalid");
+    assert(message.toString() == "java.text.simpledateformat.ParseException" ~ ": é😀 invalid");
 }

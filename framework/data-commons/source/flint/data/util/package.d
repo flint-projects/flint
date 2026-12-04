@@ -7,7 +7,7 @@ module flint.data.util;
 
 import flint.java.lang.iterable : Iterable;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.list : List;
 import flint.java.util.objects : Objects;

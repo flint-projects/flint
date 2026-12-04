@@ -399,7 +399,7 @@ abstract class HealthEndpointSupport
     /// Over `registry` and `groups`.
     protected this(HealthContributorRegistry registry, HealthEndpointGroups groups)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (registry is null)
             throw new IllegalArgumentException("'registry' must not be null");

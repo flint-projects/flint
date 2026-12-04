@@ -13,7 +13,7 @@ currency's table index (R11).
 module flint.java.text.decimalformatsymbols;
 
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.text.internal.decimalformatsymbols : DecimalSymbolData;
 import flint.java.util.currency : Currency;
 import flint.java.util.locale : Locale;

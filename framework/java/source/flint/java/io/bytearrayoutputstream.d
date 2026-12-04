@@ -31,7 +31,7 @@ class ByteArrayOutputStream : OutputStream
     {
         if (size < 0)
         {
-            import flint.java.lang.runtimeexception : IllegalArgumentException;
+            import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
             throw new IllegalArgumentException(negativeSizeMessage(size));
         }

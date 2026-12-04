@@ -3,7 +3,8 @@ module flint.java.util.regex.pattern;
 
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.function_ : Function, Predicate;
 import flint.java.util.regex.internal.engine : Region, Regex, RegexFlag, RegexSyntaxException, compileRegex;
 import flint.java.util.regex.matchresult : MatchResult;

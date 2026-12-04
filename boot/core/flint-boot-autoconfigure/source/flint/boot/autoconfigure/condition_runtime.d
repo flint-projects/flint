@@ -13,7 +13,7 @@ import flint.engine.aot.name : simpleTypeName, typeNameOf;
 import flint.java.lang.boolean : Boolean;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : String, stringHashCode;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.collection : Collection;

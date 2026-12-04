@@ -17,7 +17,7 @@
 module flint.security.crypto.bcrypt;
 
 import flint.conc.slot : ProcessSlot;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.security.crypto.password : AbstractValidatingPasswordEncoder;
 

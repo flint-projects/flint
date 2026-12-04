@@ -13,12 +13,12 @@ unittest
     static assert(is(PortUnreachableException : SocketException));
     static assert(is(PortUnreachableException : IOException));
 
-    const auto absent = new PortUnreachableException();
+    auto absent = new PortUnreachableException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert((new PortUnreachableException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new PortUnreachableException("");
+    auto empty = new PortUnreachableException("");
     assert(empty.getMessage() is null);
 
     const line = __LINE__ + 1;

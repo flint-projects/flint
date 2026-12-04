@@ -16,7 +16,7 @@ come from the caller's `SecureRandom`, or the pinned OpenSSL's DRBG.
 +/
 module flint.javax.crypto.internal.ciphers;
 
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.security.algorithmparameters : AlgorithmParameters;
 import flint.java.security.ffi.crypto : CryptoStatus, NativeCipher, NativeKey, PkeyType, RsaPadding;
 import flint.java.security.internal.algorithms : Algorithm, Kind, lookup, ServiceType;

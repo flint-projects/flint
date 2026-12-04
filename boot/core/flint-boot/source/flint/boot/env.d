@@ -12,7 +12,7 @@
 /// column a value came from.
 module flint.boot.env;
 
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.boot.origin : Origin, OriginTrackedValue, TextResourceOrigin;
 
 @safe:

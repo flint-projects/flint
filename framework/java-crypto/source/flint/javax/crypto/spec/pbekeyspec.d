@@ -29,9 +29,9 @@
 /// The Java type `javax.crypto.spec.PBEKeySpec`.
 module flint.javax.crypto.spec.pbekeyspec;
 
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.security.spec.keyspec : KeySpec;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 
@@ -70,7 +70,7 @@ class PBEKeySpec : KeySpec
     {
         // port:body javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int,int)
         import flint.java.lang.nullpointerexception : NullPointerException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         this.password = password.length == 0 ? (new wchar[1])[0 .. 0] : password.dup; // a non-null empty array
         if (salt is null)
@@ -95,7 +95,7 @@ class PBEKeySpec : KeySpec
     {
         // port:body javax.crypto.spec.PBEKeySpec#<init>(char[],byte[],int)
         import flint.java.lang.nullpointerexception : NullPointerException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         this.password = password.length == 0 ? (new wchar[1])[0 .. 0] : password.dup; // a non-null empty array
         if (salt is null)

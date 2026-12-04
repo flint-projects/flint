@@ -39,7 +39,7 @@ import flint.javax.net.ssl.sslsessioncontext : SSLSessionContext;
 import flint.java.security.securerandom : SecureRandom;
 import flint.javax.net.ssl.trustmanager : TrustManager;
 import flint.java.internal.nullcheck : throwNullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 

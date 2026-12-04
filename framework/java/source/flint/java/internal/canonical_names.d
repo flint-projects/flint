@@ -17,14 +17,11 @@ static immutable string[2][] canonicalNames = [
     ["flint.java.io.datainputstream.DataInputStream", "flint.java.io.DataInputStream"],
     ["flint.java.io.dataoutput.DataOutput", "flint.java.io.DataOutput"],
     ["flint.java.io.dataoutputstream.DataOutputStream", "flint.java.io.DataOutputStream"],
-    ["flint.java.io.eofexception.EOFException", "flint.java.io.EOFException"],
     ["flint.java.io.file.File", "flint.java.io.File"],
     ["flint.java.io.fileinputstream.FileInputStream", "flint.java.io.FileInputStream"],
-    ["flint.java.io.filenotfoundexception.FileNotFoundException", "flint.java.io.FileNotFoundException"],
     ["flint.java.io.filterinputstream.FilterInputStream", "flint.java.io.FilterInputStream"],
     ["flint.java.io.filteroutputstream.FilterOutputStream", "flint.java.io.FilterOutputStream"],
     ["flint.java.io.inputstream.InputStream", "flint.java.io.InputStream"],
-    ["flint.java.io.ioexception.IOException", "flint.java.io.IOException"],
     ["flint.java.io.outputstream.OutputStream", "flint.java.io.OutputStream"],
     ["flint.java.io.outputstreamwriter.OutputStreamWriter", "flint.java.io.OutputStreamWriter"],
     ["flint.java.io.printstream.PrintStream", "flint.java.io.PrintStream"],
@@ -32,32 +29,7 @@ static immutable string[2][] canonicalNames = [
     ["flint.java.io.pushbackinputstream.PushbackInputStream", "flint.java.io.PushbackInputStream"],
     ["flint.java.io.sequenceinputstream.SequenceInputStream", "flint.java.io.SequenceInputStream"],
     ["flint.java.io.stringwriter.StringWriter", "flint.java.io.StringWriter"],
-    ["flint.java.io.uncheckedioexception.UncheckedIOException", "flint.java.io.UncheckedIOException"],
-    ["flint.java.io.utfdataformatexception.UTFDataFormatException", "flint.java.io.UTFDataFormatException"],
     ["flint.java.io.writer.Writer", "flint.java.io.Writer"],
-    ["flint.java.lang.arithmeticexception.ArithmeticException", "flint.java.lang.ArithmeticException"],
-    ["flint.java.lang.classcastexception.ClassCastException", "flint.java.lang.ClassCastException"],
-    ["flint.java.lang.error.AssertionError", "flint.java.lang.AssertionError"],
-    ["flint.java.lang.error.Error_", "flint.java.lang.Error_"],
-    [
-        "flint.java.lang.illegalmonitorstateexception.IllegalMonitorStateException",
-        "flint.java.lang.IllegalMonitorStateException"
-    ],
-    [
-        "flint.java.lang.indexoutofboundsexception.IndexOutOfBoundsException",
-        "flint.java.lang.IndexOutOfBoundsException"
-    ],
-    ["flint.java.lang.instantiationexception.InstantiationException", "flint.java.lang.InstantiationException"],
-    ["flint.java.lang.interruptedexception.InterruptedException", "flint.java.lang.InterruptedException"],
-    ["flint.java.lang.nullpointerexception.NullPointerException", "flint.java.lang.NullPointerException"],
-    ["flint.java.lang.numberformatexception.NumberFormatException", "flint.java.lang.NumberFormatException"],
-    ["flint.java.lang.runtimeexception.IllegalArgumentException", "flint.java.lang.IllegalArgumentException"],
-    ["flint.java.lang.runtimeexception.IllegalStateException", "flint.java.lang.IllegalStateException"],
-    ["flint.java.lang.runtimeexception.RuntimeException", "flint.java.lang.RuntimeException"],
-    [
-        "flint.java.lang.unsupportedoperationexception.UnsupportedOperationException",
-        "flint.java.lang.UnsupportedOperationException"
-    ],
     ["flint.java.util.arraylist.ErasedArrayList", "flint.java.util.ErasedArrayList"],
     ["flint.java.util.arraylist.ErasedList", "flint.java.util.ErasedList"],
     [

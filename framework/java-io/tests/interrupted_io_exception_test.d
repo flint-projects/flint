@@ -12,14 +12,14 @@ unittest
 {
     static assert(is(InterruptedIOException : IOException));
 
-    const absent = new InterruptedIOException;
+    auto absent = new InterruptedIOException;
     assert(absent.getMessage() is null && absent.getCause() is null);
     assert(absent.bytesTransferred == 0);
 
-    const nullMessage = new InterruptedIOException(null);
+    auto nullMessage = new InterruptedIOException(null);
     assert(nullMessage.getMessage() is null);
 
-    const empty = new InterruptedIOException("");
+    auto empty = new InterruptedIOException("");
     assert(empty.getMessage() !is null && empty.getMessage().length == 0);
 
     auto interrupted = new InterruptedIOException("interrupted");

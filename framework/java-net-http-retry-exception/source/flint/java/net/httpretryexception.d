@@ -54,7 +54,7 @@ class HttpRetryException : IOException
     }
 
     /// The reason for the retry, which is the detail message.
-    string getReason() const pure nothrow @nogc
+    string getReason()
     {
         return getMessage();
     }

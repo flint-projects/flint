@@ -5,7 +5,7 @@
 /// `HmacCore`.
 module flint.javax.crypto.internal.macs;
 
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.security.ffi.crypto : CryptoStatus, NativeMac;
 import flint.java.security.internal.algorithms : Algorithm, Kind;

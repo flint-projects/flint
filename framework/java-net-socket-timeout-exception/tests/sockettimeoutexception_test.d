@@ -13,13 +13,13 @@ unittest
     static assert(is(SocketTimeoutException : InterruptedIOException));
     static assert(is(SocketTimeoutException : IOException));
 
-    const auto absent = new SocketTimeoutException();
+    auto absent = new SocketTimeoutException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert(absent.bytesTransferred == 0);
     assert((new SocketTimeoutException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new SocketTimeoutException("");
+    auto empty = new SocketTimeoutException("");
     assert(empty.getMessage() !is null);
     assert(empty.getMessage().length == 0);
 

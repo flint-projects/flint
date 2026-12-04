@@ -17,7 +17,9 @@ The reactive transaction types arrive with Phase 2.
 module flint.transaction;
 
 import flint.core : NestedRuntimeException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, javaToString;
+import flint.java.lang.throwable : javaToString;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.collection : Collection;
 
@@ -566,19 +568,19 @@ class TransactionSystemException : TransactionException
 
     /// Return the exception that was the first to be thrown within the failed transaction: the application
     /// exception, if any, or the `TransactionSystemException`'s own cause.
-    Throwable getOriginalException() pure nothrow @nogc
+    Throwable getOriginalException()
     {
         return applicationException !is null ? applicationException : getCause();
     }
 
     /// `contains` with a type parameter (R4), declared again because the override below hides the inherited one.
-    bool contains(T : Throwable)() pure nothrow @nogc
+    bool contains(T : Throwable)()
     {
         return contains(typeid(T));
     }
 
     /// Also matches the application exception.
-    override bool contains(const TypeInfo_Class exType) pure nothrow @nogc
+    override bool contains(const TypeInfo_Class exType)
     {
         if (super.contains(exType))
             return true;

@@ -13,8 +13,8 @@ module flint.test.util;
 import flint.engine.aot.text : decimal, doubleText, tryParseLong, tryParseULong;
 import flint.jackson.databind : JsonMapper;
 import flint.jackson.databind.node : JsonNode, JsonNodeFactory, JsonNodeType;
-import flint.java.lang.error : AssertionError;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.assertionerror : AssertionError;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : String, valueOf;
 import flint.util : Assert;
 
@@ -26,13 +26,13 @@ struct AssertionErrors
     /// Fails with `message`.
     static void fail(string message)
     {
-        throw new AssertionError(message);
+        throw new AssertionError(message, null);
     }
 
     /// Fails with `message` and Spring's `expected:<...> but was:<...>` suffix.
     static void fail(string message, string expected, string actual)
     {
-        throw new AssertionError(message ~ " expected:<" ~ expected ~ "> but was:<" ~ actual ~ ">");
+        throw new AssertionError(message ~ " expected:<" ~ expected ~ "> but was:<" ~ actual ~ ">", null);
     }
 
     /// Fails unless `condition`.

@@ -12,6 +12,7 @@ dependency "flint:java-concurrent" version="*"
 dependency "flint:java-concurrent-exec" version="*"
 dependency "flint:java-concurrent-forkjoin" version="*"
 dependency "flint:java-concurrent-sync" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

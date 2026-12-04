@@ -31,23 +31,26 @@ unittest
     static assert(typeNameOf!(HashMap!(int, int)) == "flint.java.util.HashMap!(int, int)");
 }
 
-@("moved classes keep the package module's name in typeNameOf and in Java's toString")
+@("moved classes keep the package module's name in typeNameOf; compiled throwables print Java's names")
 unittest
 {
-    static assert(typeNameOf!IOException == "flint.java.io.IOException");
+    // the Throwable family is compiled (flint:java-throwables, ADR-038 cutover 2): one module per type, no
+    // @CanonicalName, and Java's toString prints Java's class name (Throwable#toString, getClass().getName())
+    static assert(typeNameOf!IOException == "flint.java.io.ioexception.IOException");
     static assert(typeNameOf!File == "flint.java.io.File" && typeNameOf!InputStream == "flint.java.io.InputStream");
-    static assert(typeNameOf!ClassCastException == "flint.java.lang.ClassCastException");
+    static assert(typeNameOf!ClassCastException == "flint.java.lang.classcastexception.ClassCastException");
     static assert(typeNameOf!NoSuchElementException == "flint.java.util.NoSuchElementException");
-    assert(javaToString(new IOException("x")) == "flint.java.io.IOException: x");
-    assert(javaToString(new EOFException) == "flint.java.io.EOFException");
-    assert(javaToString(new FileNotFoundException("f")) == "flint.java.io.FileNotFoundException: f");
-    assert(new UncheckedIOException(new IOException("inner")).getMessage() == "flint.java.io.IOException: inner");
-    assert(javaToString(new ClassCastException("c")) == "flint.java.lang.ClassCastException: c");
-    assert(javaToString(new ArithmeticException) == "flint.java.lang.ArithmeticException");
-    assert(javaToString(NumberFormatException.forInputString(
-            "q")) == "flint.java.lang.NumberFormatException: For input string: \"q\"");
-    assert(javaToString(new NoSuchElementException("n")) == "flint.java.util.NoSuchElementException: n");
-    assert(javaToString(new ConcurrentModificationException) == "flint.java.util.ConcurrentModificationException");
+    assert(javaToString(new IOException("x")) == "java.io.IOException: x");
+    assert(javaToString(new EOFException) == "java.io.EOFException");
+    assert(javaToString(new FileNotFoundException("f")) == "java.io.FileNotFoundException: f");
+    assert(new UncheckedIOException(new IOException("inner")).getMessage() == "java.io.IOException: inner");
+    assert(javaToString(new ClassCastException("c")) == "java.lang.ClassCastException: c");
+    assert(javaToString(new ArithmeticException) == "java.lang.ArithmeticException");
+    assert(javaToString(new NumberFormatException(`For input string: "q"`))
+            == "java.lang.NumberFormatException: For input string: \"q\"");
+    // hand classes over a compiled base print the Java name of their own D module path
+    assert(javaToString(new NoSuchElementException("n")) == "java.util.NoSuchElementException: n");
+    assert(javaToString(new ConcurrentModificationException) == "java.util.ConcurrentModificationException");
 }
 
 @("an IOException subclass declared elsewhere keeps its own name")

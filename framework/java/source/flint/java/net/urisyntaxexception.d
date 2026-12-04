@@ -31,7 +31,7 @@ module flint.java.net.urisyntaxexception;
 
 import flint.engine.aot.text : decimal;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 

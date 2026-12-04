@@ -2,8 +2,10 @@
 /// Java SE 21 ExecutionException, implemented from the public contract.
 module flint.java.util.concurrent.executionexception;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
-    RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.throwable : javaToString;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 
@@ -71,7 +73,7 @@ class ExecutionException : Exception
     }
 
     /// Return the dynamic class name and its detail, if present.
-    override string toString() const
+    override string toString()
     {
         return javaToString(this);
     }

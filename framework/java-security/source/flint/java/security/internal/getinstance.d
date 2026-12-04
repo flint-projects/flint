@@ -10,7 +10,7 @@ the Java boundary: `NoSuchAlgorithmException`, `NoSuchProviderException` and `Il
 +/
 module flint.java.security.internal.getinstance;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.internal.algorithms : Algorithm, findProvider, findService, lookup,
     ProviderId, serviceName, ServiceType;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
@@ -145,7 +145,7 @@ unittest
     }
 
     enum nsae = "flint.java.security.nosuchalgorithmexception.NoSuchAlgorithmException: ";
-    enum iae = "flint.java.lang.runtimeexception.IllegalArgumentException: ";
+    enum iae = "flint.java.lang.illegalargumentexception.IllegalArgumentException: ";
     enum nspe = "flint.java.security.nosuchproviderexception.NoSuchProviderException: ";
     assert(getService(ServiceType.mac, "hmacSHA256").entry.name == "HmacSHA256");
     assert(message(() => getService(ServiceType.mac, "HmacFoo").entry.name) == nsae ~ "HmacFoo Mac not available");

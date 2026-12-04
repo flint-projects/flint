@@ -50,7 +50,9 @@ import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.numberformatexception : NumberFormatException;
 import flint.java.lang.objectmethods : javaHashCode;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : valueOf;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.charset : Charset, UnsupportedCharsetException;
@@ -3176,13 +3178,13 @@ abstract class NumberUtils
             body = body[0 .. $ - 1];
         const unsigned = hasPrefix(body, "-") || hasPrefix(body, "+") ? body[1 .. $] : body;
         if (!isJavaFloatingSyntax(unsigned))
-            throw NumberFormatException.forInputString(s);
+            throw new NumberFormatException(`For input string: "` ~ s ~ `"`);
         static if (is(T == float))
             const parsed = tryParseFloat(body);
         else
             const parsed = tryParseDouble(body);
         if (!parsed.ok)
-            throw NumberFormatException.forInputString(s);
+            throw new NumberFormatException(`For input string: "` ~ s ~ `"`);
         return parsed.value;
     }
 
@@ -6415,7 +6417,9 @@ private struct MimeTypeParser
         catch (UnsupportedCharsetException ex)
             throw new InvalidMimeTypeException(input, "unsupported charset '" ~ ex.getCharsetName() ~ "'");
         catch (IllegalArgumentException ex)
-            throw new InvalidMimeTypeException(input, ex.getMessage());
+            // the MimeType constructor's own detail: Java's getMessage is overridable, so it isn't pure on the
+            // compiled throwables (ADR-038 cutover 2); D's msg is that detail
+            throw new InvalidMimeTypeException(input, ex.msg);
         hasParsed = true;
     }
 }

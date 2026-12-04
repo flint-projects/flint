@@ -9,7 +9,8 @@ import flint.engine.aot.descriptor : Descriptor, DescriptorTable, TypeKind;
 import flint.java.classref : ClassRef, classOf;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : stringHashCode;
 
 @safe:

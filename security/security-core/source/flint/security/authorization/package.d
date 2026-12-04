@@ -14,7 +14,7 @@
 +/
 module flint.security.authorization;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : valueOf;
 import flint.security.access : AccessDeniedException;
 import flint.security.authentication : AuthenticationTrustResolverImpl;

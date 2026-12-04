@@ -34,7 +34,7 @@ unittest
     static assert(is(CancellationException : IllegalStateException));
     auto empty = new CancellationException;
     assert(empty.getMessage() is null && empty.getCause() is null);
-    assert(empty.toString() == typeid(empty).name);
+    assert(empty.toString() == "java.util.concurrent.CancellationException");
     auto cause = new NamedCause;
     assert(empty.initCause(cause) is empty && empty.getCause() is cause);
     assertThrown!IllegalStateException(empty.initCause(null));
@@ -43,10 +43,10 @@ unittest
     foreach (message; [cast(string) null, "", detail[0 .. 0]])
     {
         auto absent = new CancellationException(message);
-        assert(absent.getMessage() is null && absent.toString() == typeid(absent).name);
+        assert(absent.getMessage() is null && absent.toString() == "java.util.concurrent.CancellationException");
     }
     auto full = new CancellationException(detail);
-    assert(full.getMessage() == detail && full.toString() == typeid(full).name ~ ": " ~ detail);
+    assert(full.getMessage() == detail && full.toString() == "java.util.concurrent.CancellationException" ~ ": " ~ detail);
 }
 
 @("completion constructs the cause lifecycle the public contract specifies")

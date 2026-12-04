@@ -19,7 +19,7 @@ have no implementation yet: an OAEP cipher's `getParameters()` is null.
 module flint.javax.crypto.internal.parameters;
 
 import flint.java.io.ioexception : IOException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.internal.nullcheck : throwNullPointerException;
 import flint.java.lang.integer : Integer;
 import flint.java.security.algorithmparameters : AlgorithmParameters;

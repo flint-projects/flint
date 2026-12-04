@@ -30,7 +30,7 @@
 module flint.javax.crypto.spec.secretkeyspec;
 
 import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.spec.keyspec : KeySpec;
 import flint.javax.crypto.secretkey : SecretKey;
 import flint.java.internal.arrays : checkIndex;

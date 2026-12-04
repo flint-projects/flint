@@ -34,7 +34,7 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.objects : assumeClass, assumeClasses;
 import flint.java.lang.objectmethods : javaHashCode;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : valueOf;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.lang.iterable : throwIterableNullAction;

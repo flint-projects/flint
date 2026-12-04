@@ -49,9 +49,9 @@ class ServletException : Exception
     }
 
     /// Java's `ServletException(Throwable)`: the message is `rootCause.toString()`, or null; the cause is set.
-    this(Throwable rootCause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(Throwable rootCause, string file = __FILE__, size_t line = __LINE__)
     {
-        import flint.java.lang.runtimeexception : javaToString;
+        import flint.java.lang.throwable : javaToString;
 
         super(rootCause is null ? null : javaToString(rootCause), file, line, rootCause);
         causeSet = true;
@@ -80,7 +80,9 @@ class ServletException : Exception
     /// link only into programs that call it.
     final ServletException initCause(Throwable cause)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, javaToString;
+        import flint.java.lang.throwable : javaToString;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         if (causeSet)
             throw new IllegalStateException("Can't overwrite cause with " ~ (cause is null ? "a null" : javaToString(
@@ -469,7 +471,7 @@ class ServletRequestWrapper : ServletRequest
     this(ServletRequest request)
     {
         if (request is null)
-            throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException("Request cannot be null");
+            throw new imported!"flint.java.lang.illegalargumentexception".IllegalArgumentException("Request cannot be null");
         this.request = request;
     }
 
@@ -483,7 +485,7 @@ class ServletRequestWrapper : ServletRequest
     void setRequest(ServletRequest request)
     {
         if (request is null)
-            throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException("Request cannot be null");
+            throw new imported!"flint.java.lang.illegalargumentexception".IllegalArgumentException("Request cannot be null");
         this.request = request;
     }
 
@@ -707,7 +709,7 @@ class ServletResponseWrapper : ServletResponse
     this(ServletResponse response)
     {
         if (response is null)
-            throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException("Response cannot be null");
+            throw new imported!"flint.java.lang.illegalargumentexception".IllegalArgumentException("Response cannot be null");
         this.response = response;
     }
 
@@ -721,7 +723,7 @@ class ServletResponseWrapper : ServletResponse
     void setResponse(ServletResponse response)
     {
         if (response is null)
-            throw new imported!"flint.java.lang.runtimeexception".IllegalArgumentException("Response cannot be null");
+            throw new imported!"flint.java.lang.illegalargumentexception".IllegalArgumentException("Response cannot be null");
         this.response = response;
     }
 

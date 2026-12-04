@@ -109,7 +109,7 @@ struct Float
         const result = parseDouble(s);
         if (result.status == FloatingDecimalStatus.ok)
             return cast(float) result.value;
-        throw NumberFormatException.forInputString(s);
+        throw NumberFormatException.forInputString(s, 10);
     }
 
     /// Java's `Float.valueOf(float)`: the value itself (R5).

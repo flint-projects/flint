@@ -37,7 +37,7 @@ import flint.java.lang.comparable : Comparable;
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.buffer : Buffer, arraySize, boundMessage, checkFromToIndex, checkIndex, checkRange;
 import flint.java.nio.bufferoverflowexception : BufferOverflowException;

@@ -24,7 +24,8 @@ import flint.java.io.writer : Writer;
 import flint.java.io.unsupportedencodingexception : UnsupportedEncodingException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.numberformatexception : NumberFormatException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.charset : Charset;
 import flint.java.util.locale : Locale;
@@ -616,7 +617,7 @@ class MockHttpServletRequest : HttpServletRequest
     /// Replaces the preferred locales; at least one is required.
     void setPreferredLocales(Locale[] locales)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (locales.length == 0)
             throw new IllegalArgumentException("Locale list must not be empty");

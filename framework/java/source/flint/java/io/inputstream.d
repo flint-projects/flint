@@ -58,7 +58,7 @@ abstract class InputStream : Closeable
     /// A negative length is rejected before any read.
     ubyte[] readNBytes(int length)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (length < 0)
             throw new IllegalArgumentException("len < 0");

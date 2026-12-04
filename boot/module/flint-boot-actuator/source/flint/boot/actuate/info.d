@@ -9,7 +9,7 @@ module flint.boot.actuate.info;
 import flint.boot.actuate.endpoint.annotation : Endpoint, ReadOperation;
 import flint.engine.aot.any : Any;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.collections : Collections;
 import flint.java.util.linkedhashmap : LinkedHashMap;
 import flint.java.util.list : List;

@@ -24,7 +24,7 @@ import flint.cache : Cache;
 import flint.engine.aot.any : Any;
 import flint.java.lang.classcastexception : ClassCastException;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.security.core.userdetails : UserCache, UserDetails;
 
 @safe:

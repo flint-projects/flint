@@ -16,7 +16,7 @@ import flint.aopalliance.aop : Advice;
 import flint.core : NestedRuntimeException;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, MemberDescriptorRef;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.list : List;
 
 @safe:

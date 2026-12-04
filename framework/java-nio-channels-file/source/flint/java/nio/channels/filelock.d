@@ -53,7 +53,7 @@ abstract class FileLock : AutoCloseable
     protected this(FileChannel channel, long position, long size, bool shared_)
     {
         import flint.java.lang.nullpointerexception : NullPointerException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (channel is null)
             throw new NullPointerException("Null channel");

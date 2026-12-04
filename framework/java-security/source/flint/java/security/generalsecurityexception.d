@@ -27,7 +27,7 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/java/security/GeneralSecurityException.java.
 module flint.java.security.generalsecurityexception;
 
-import flint.java.lang.runtimeexception : javaToString;
+import flint.java.lang.throwable : javaToString;
 
 @safe:
 
@@ -60,7 +60,7 @@ class GeneralSecurityException : Exception
         return msg;
     }
 
-    override string toString() const
+    override string toString()
     {
         return javaToString(this);
     }

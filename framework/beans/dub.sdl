@@ -10,6 +10,7 @@ dependency "flint:java" version="*"
 dependency "flint:jakarta-annotation" version="*"
 dependency "flint:core" version="*"
 dependency "flint:conc" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

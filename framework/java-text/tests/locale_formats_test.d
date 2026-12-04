@@ -7,7 +7,7 @@ without it (D-JDK-12). Numbers cover every corpus locale; dates the root and Eng
 +/
 module flint.java.text.locale_formats_test;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.text : DateFormat, NumberFormat, SimpleDateFormat;
 import flint.java.util.date : Date;

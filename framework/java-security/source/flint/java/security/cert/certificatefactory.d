@@ -39,7 +39,7 @@ import flint.java.util.iterator : Iterator;
 import flint.java.util.list : List;
 import flint.java.util.collection : Collection;
 import flint.java.security.cert.certificateexception : CertificateException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.internal.nullcheck : throwNullPointerException;

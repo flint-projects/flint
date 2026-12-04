@@ -68,7 +68,7 @@ class ReferenceQueue(T)
     +/
     Reference!T remove(long timeout)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.java.lang.system : System;
         import flint.java.lang.thread : Thread;
 

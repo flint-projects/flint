@@ -56,7 +56,7 @@ import flint.conc.slot : ProcessSlot;
 import flint.java.lang.interruptedexception : InterruptedException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.runnable : Runnable;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.thread : Thread;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.concurrent : TimeUnit, toNanos;
@@ -897,7 +897,7 @@ abstract class ErasedCompletableFuture
     /// The completion state, as Java's `toString` reports it after the identity.
     override string toString()
     {
-        import flint.java.lang.runtimeexception : javaToString;
+        import flint.java.lang.throwable : javaToString;
 
         auto r = result();
         const count = getNumberOfDependents();

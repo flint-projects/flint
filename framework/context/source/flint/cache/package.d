@@ -47,7 +47,7 @@ interface Cache
     {
         import flint.engine.aot.name : typeNameOf;
         import flint.java.lang.classcastexception : ClassCastException;
-        import flint.java.lang.runtimeexception : IllegalStateException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         if (value.isNull())
             return T.init;

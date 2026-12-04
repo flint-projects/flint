@@ -253,7 +253,7 @@ unittest
 {
     import core.memory : GC;
     import flint.java.lang.runnable : Runnable;
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
     import flint.micrometer.core.instrument : MockClock, Tags;
     import std.exception : assertThrown;
 
@@ -315,7 +315,7 @@ version (unittest)
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
     import flint.java.util.function_ : DoubleSupplier;
     import flint.micrometer.core.instrument : Tags;
     import std.exception : assertThrown;
@@ -417,7 +417,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
     import flint.java.util.concurrent.callable : Callable;
     import flint.micrometer.core.instrument : Tags;
     import std.exception : assertThrown;
@@ -460,7 +460,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
     import flint.java.util.function_ : Supplier;
     import flint.micrometer.core.instrument : Tags;
     import std.exception : assertThrown;
@@ -505,7 +505,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
     import flint.micrometer.core.instrument : Tags;
 
     static void delegate() @safe wrapAdvance(Timer timer, MockClock clock)
@@ -553,7 +553,7 @@ unittest
 unittest
 {
     import core.memory : GC;
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
     import flint.java.util.concurrent.callable : Callable;
     import flint.java.util.function_ : Supplier;
     import flint.micrometer.core.instrument : Tags;

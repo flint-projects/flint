@@ -76,7 +76,7 @@ MappedByteBuffer mapChannel(FileChannelImpl channel, FileChannel.MapMode mode, l
 private void checkMap(FileChannelImpl channel, FileChannel.MapMode mode, long position, long size)
 {
     import flint.java.lang.nullpointerexception : NullPointerException;
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     if (size > int.max)
         throwIllegal("Size exceeds Integer.MAX_VALUE");
@@ -163,7 +163,7 @@ private final class ChannelMapping : MappedMemory
 
 pragma(inline, false) private noreturn throwIllegal(string message)
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(message);
 }

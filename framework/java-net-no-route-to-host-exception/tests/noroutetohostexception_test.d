@@ -13,12 +13,12 @@ unittest
     static assert(is(NoRouteToHostException : SocketException));
     static assert(is(NoRouteToHostException : IOException));
 
-    const auto absent = new NoRouteToHostException();
+    auto absent = new NoRouteToHostException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert((new NoRouteToHostException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new NoRouteToHostException("");
+    auto empty = new NoRouteToHostException("");
     assert(empty.getMessage() is null);
 
     const line = __LINE__ + 1;

@@ -86,7 +86,7 @@ unittest
     assert(collectException!UnknownFormatConversionException(String.format("%é")).getConversion() == "é");
     assert(collectException!UnknownFormatConversionException(String.format("%😀")).getConversion() == "\uFFFD");
     assert(collectException!UnknownFormatConversionException(String.format("%\xFF")).getConversion() == "\uFFFD");
-    const duplicate = collectException!DuplicateFormatFlagsException(String.format("%--5s"));
+    auto duplicate = collectException!DuplicateFormatFlagsException(String.format("%--5s"));
     assert(duplicate.getFlags() == "-");
     assert(duplicate.getMessage() == "Flags = '-'");
     assert((new DuplicateFormatFlagsException(null)).getMessage() == "Flags = ''"); // R26
@@ -128,7 +128,7 @@ unittest
 
     void check(string format, string message)
     {
-        const error = collectException!IllegalFormatException(String.format(format));
+        auto error = collectException!IllegalFormatException(String.format(format));
         assert(error !is null && error.getMessage() == message, format);
     }
 
@@ -166,7 +166,7 @@ unittest
     const mismatch = collectException!FormatFlagsConversionMismatchException(String.format("%#2B"));
     assert(mismatch.getFlags() == "#" && mismatch.getConversion() == 'b');
 
-    const surrogate = new FormatFlagsConversionMismatchException(null, cast(wchar) 0xD800);
+    auto surrogate = new FormatFlagsConversionMismatchException(null, cast(wchar) 0xD800);
     assert(surrogate.getFlags().length == 0 && surrogate.getConversion() == 0xD800);
     assert(surrogate.getMessage() == "Conversion = \uFFFD, Flags = ");
     assert((new IllegalFormatFlagsException(null)).getMessage() == "Flags = ''");
@@ -193,7 +193,7 @@ unittest
 
     const mismatch = collectException!FormatFlagsConversionMismatchException(String.format("%(+X", 17));
     assert(mismatch.getConversion() == 'x' && mismatch.getFlags() == "+(");
-    const wrongType = collectException!IllegalFormatConversionException(String.format("%(+X", "bad"));
+    auto wrongType = collectException!IllegalFormatConversionException(String.format("%(+X", "bad"));
     assert(wrongType.getMessage() == "x != java.lang.String");
     const staticMismatch = collectException!FormatFlagsConversionMismatchException(String.format("%,+X", "bad"));
     assert(staticMismatch.getFlags() == ",");
@@ -205,7 +205,7 @@ unittest
 {
     import std.exception : collectException;
 
-    const explicit = collectException!MissingFormatArgumentException(String.format("%2$-10.004S", "one"));
+    auto explicit = collectException!MissingFormatArgumentException(String.format("%2$-10.004S", "one"));
     assert(explicit.getFormatSpecifier() == "%-2$10.4S");
     assert(explicit.getMessage() == "Format specifier '%-2$10.4S'");
     const radix = collectException!MissingFormatArgumentException(String.format("%003$#08X"));
@@ -226,12 +226,12 @@ unittest
     import flint.java.util.formatter : IllegalFormatCodePointException;
     import std.exception : collectException;
 
-    const negative = collectException!IllegalFormatCodePointException(String.format("%c", cast(byte)-1));
+    auto negative = collectException!IllegalFormatCodePointException(String.format("%c", cast(byte)-1));
     assert(negative.getCodePoint() == -1 && negative.getMessage() == "Code point = 0xffffffff");
-    const tooLarge = collectException!IllegalFormatCodePointException(String.format("%c", 0x110000));
+    auto tooLarge = collectException!IllegalFormatCodePointException(String.format("%c", 0x110000));
     assert(tooLarge.getCodePoint() == 0x110000 && tooLarge.getMessage() == "Code point = 0x110000");
     assert((new IllegalFormatCodePointException(int.min)).getMessage() == "Code point = 0x80000000");
-    const longArgument = collectException!IllegalFormatConversionException(String.format("%c", 65L));
+    auto longArgument = collectException!IllegalFormatConversionException(String.format("%c", 65L));
     assert(longArgument.getMessage() == "c != java.lang.Long");
     assert(String.format("[%3c][%3c]", cast(wchar) 0xd800, 0xdfff) == "[  \uFFFD][  \uFFFD]");
     assert(String.format("[%3c]", 0x1f600) == "[ 😀]");
@@ -257,7 +257,7 @@ unittest
     assert(String.format("[%+012.3e][%(012.2E]", 1.5, -1.25) == "[+001.500e+00][(001.25E+00)]");
     assert(String.format("[% 012E][%+010E][%010E]", double.infinity, double.nan,
             cast(Object) null) == "[    INFINITY][       NAN][      NULL]");
-    const wrongType = collectException!IllegalFormatConversionException(String.format("%E", 7));
+    auto wrongType = collectException!IllegalFormatConversionException(String.format("%E", 7));
     assert(wrongType.getMessage() == "e != java.lang.Integer");
 }
 
@@ -278,7 +278,7 @@ unittest
     assert(String.format("[%+012.4g][%(012.4G]", 0.125, -12_345.0) == "[+000000.1250][(01.235E+04)]");
     assert(String.format("[%+012G][%+010G][%010G]", double.infinity, double.nan,
             cast(Object) null) == "[   +INFINITY][       NAN][      NULL]");
-    const wrongType = collectException!IllegalFormatConversionException(String.format("%G", 7));
+    auto wrongType = collectException!IllegalFormatConversionException(String.format("%G", 7));
     assert(wrongType.getMessage() == "g != java.lang.Integer");
 }
 
@@ -300,7 +300,7 @@ unittest
 
     assert(String.format("[%+014A][%020.6a]", 1.5, 1.0) == "[+0X0000001.8P0][0x00000000000001.000000p0]");
     assert(String.format("[%012A][%+012A]", cast(Object) null, double.nan) == "[        NULL][         NAN]");
-    const wrongType = collectException!IllegalFormatConversionException(String.format("%A", 7));
+    auto wrongType = collectException!IllegalFormatConversionException(String.format("%A", 7));
     assert(wrongType.getMessage() == "a != java.lang.Integer");
 }
 
@@ -313,7 +313,7 @@ unittest
     assert(String.format("[%3C][%-4C]", 0x00DF, 0xFB03) == "[ SS][FFI ]");
     assert(String.format("[%6C][%3C]", cast(Object) null, 0xD800) == "[  NULL][  \uFFFD]");
     assert(String.format("%S", "Straße é ﬃ 𐐨") == "STRASSE É FFI 𐐀");
-    const wrongType = collectException!IllegalFormatConversionException(String.format("%C", "abc"));
+    auto wrongType = collectException!IllegalFormatConversionException(String.format("%C", "abc"));
     assert(wrongType.getMessage() == "c != java.lang.String");
 }
 
@@ -475,7 +475,7 @@ unittest
     // R26: a null flag slice counts as empty.
     assert((new UnknownFormatFlagsException(null)).getMessage() == "Flags = ");
 
-    const wrong = collectException!IllegalFormatConversionException(String.format("%d", "x"));
+    auto wrong = collectException!IllegalFormatConversionException(String.format("%d", "x"));
     assert(wrong.getConversion() == 'd' && wrong.getMessage() == "d != java.lang.String");
 }
 

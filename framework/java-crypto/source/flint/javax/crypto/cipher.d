@@ -27,7 +27,8 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/javax/crypto/Cipher.java.
 module flint.javax.crypto.cipher;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.security.algorithmparameters : AlgorithmParameters;
 import flint.java.security.internal.algorithms : Algorithm, attribute, lookup, ProviderId, ServiceType;

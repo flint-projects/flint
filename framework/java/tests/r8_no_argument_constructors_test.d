@@ -1,7 +1,8 @@
-/// R8's no-argument constructor (coordinator decision, 2026-12-04). A generated class's `new X()` reaches a template
+/// R8's no-argument constructor (coordinator decision, 2026-12-04). A ported class's `new X()` reaches a template
 /// that records the caller's file and line, beside the message constructor, so `new X("msg")` is not ambiguous; its
 /// body is a protected `(line, file)` constructor, which a subclass's no-argument constructor calls as
-/// `super(line, file)`. The hand-written bases keep their `this()` and add that protected constructor.
+/// `super(line, file)`. A compiled throwable's `this()` is plain and out of line instead (CL82): it records no file
+/// or line, as Java has none.
 module flint.java.r8_no_argument_constructors_test;
 
 import flint.java.io.ioexception : IOException;
@@ -14,9 +15,12 @@ import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.instantiationexception : InstantiationException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.numberformatexception : NumberFormatException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
-import flint.java.lang.virtualmachineerror : InternalError, VirtualMachineError;
+import flint.java.lang.virtualmachineerror : VirtualMachineError;
+import flint.java.lang.internalerror : InternalError;
 
 @safe:
 
@@ -48,7 +52,9 @@ private void noArgument(X)()
     const at = __LINE__ + 1;
     auto m = new X("msg");
     assert(m.msg == "msg" && m.file == __FILE__ && m.line == at, X.stringof);
-    static assert(!__traits(compiles, new X(1, "f.d")), X.stringof ~ ": the (line, file) constructor is protected");
+    // IndexOutOfBoundsException(long index) is Java's own: (1, "f.d") is that index and a file, not (line, file)
+    static if (!is(X == IndexOutOfBoundsException))
+        static assert(!__traits(compiles, new X(1, "f.d")), X.stringof ~ ": the (line, file) constructor is protected");
 }
 
 private void subclassed(Base)()
@@ -94,11 +100,11 @@ unittest
 @("message and cause, an explicit null cause, and a cause alone keep Java's constructors")
 unittest
 {
+    // the compiled family (ADR-038 cutover 2) has Java's constructors only: these declare (String, Throwable) and
+    // (Throwable); ArithmeticException, ClassCastException, IllegalMonitorStateException, InstantiationException,
+    // NullPointerException and NumberFormatException don't in Java
     static foreach (X; AliasSeq!(RuntimeException, IllegalStateException, IllegalArgumentException,
-            ArithmeticException, ClassCastException,
-            IllegalMonitorStateException,
-            InstantiationException, NullPointerException,
-            NumberFormatException, UnsupportedOperationException, Error_, IOException))
+            UnsupportedOperationException, Error_, IOException))
         causes!X();
     // InternalError and IndexOutOfBoundsException take message and cause; IndexOutOfBoundsException's Java API has
     // no cause constructor, and InternalError has no typeof(null) overload yet
@@ -107,12 +113,11 @@ unittest
     assert(new IndexOutOfBoundsException("m", null).msg == "m");
 }
 
-@("the generated form records the caller's file and line: CloneNotSupportedException")
+@("the compiled no-argument constructor is plain and out of line, without a file or line (CL82)")
 unittest
 {
-    const at = __LINE__ + 1;
     auto e = new CloneNotSupportedException();
-    assert(e.msg is null && e.file == __FILE__ && e.line == at);
+    assert(e.msg is null && e.file is null && e.line == size_t.max);
 }
 
 @("no existing caller changes: a no-argument RuntimeException's cause can still be initialized once")

@@ -23,7 +23,7 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor, MethodDescriptor;
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : stringHashCode;
 
 @safe:

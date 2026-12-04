@@ -64,7 +64,7 @@
 module flint.java.time.zone.internal.suppliedrules;
 
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.time : Instant, LocalDate, LocalDateTime, ZoneOffset;
 import flint.java.time.zone.internal.rulestorage : LocalMatch, RuleStorage;
 import flint.java.time.zone.zoneoffsettransition : ZoneOffsetTransition;

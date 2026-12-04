@@ -28,7 +28,7 @@
 
 module flint.java.util.zip.ziperror;
 
-import flint.java.lang.virtualmachineerror : InternalError;
+import flint.java.lang.internalerror : InternalError;
 
 @safe:
 

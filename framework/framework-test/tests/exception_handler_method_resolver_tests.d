@@ -194,7 +194,7 @@ version (FlintExceptionHandlerMediaTypes)
         auto ex = collectException!IllegalStateException(resolverFor!AmbiguousMediaTypeController());
         assert(ex !is null);
         assert(ex.msg.canFind("Ambiguous @ExceptionHandler method mapped for [ExceptionHandler{exceptionType="
-                ~ "flint.java.lang.IllegalArgumentException, mediaType=application/json}]"));
+                ~ "java.lang.IllegalArgumentException, mediaType=application/json}]"));
         assert(ex.msg.canFind("AmbiguousMediaTypeController.handleJson()"));
         assert(ex.msg.canFind("AmbiguousMediaTypeController.handleJsonToo()"));
     }

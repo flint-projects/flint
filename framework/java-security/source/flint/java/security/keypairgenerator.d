@@ -34,7 +34,7 @@ import flint.java.security.keypair : KeyPair;
 import flint.java.security.keypairgeneratorspi : KeyPairGeneratorSpi;
 import flint.java.security.provider : Provider;
 import flint.java.security.securerandom : SecureRandom;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 

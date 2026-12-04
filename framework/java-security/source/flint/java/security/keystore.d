@@ -31,7 +31,7 @@ module flint.java.security.keystore;
 
 import flint.java.util.date : Date;
 import flint.java.util.enumeration : Enumeration;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.key : Key;
 import flint.java.security.keystoreexception : KeyStoreException;
 import flint.java.security.keystorespi : KeyStoreSpi;

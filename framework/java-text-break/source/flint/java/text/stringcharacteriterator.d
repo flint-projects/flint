@@ -44,7 +44,7 @@
 module flint.java.text.stringcharacteriterator;
 
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.text.characteriterator : CharacterIterator;
 import flint.java.text.internal.utf16units : javaHashCode, toUtf16;
 

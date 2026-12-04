@@ -16,7 +16,7 @@ import std.typecons : Nullable;
     auto failure = new TemplateInputException("failed", origin, 7, 8, cause);
     TemplateEngineException boundary = failure;
     assert(boundary.getCause() is cause);
-    auto readMessage = () pure nothrow @nogc => boundary.getMessage();
+    auto readMessage = () => boundary.getMessage();
     assert(readMessage() == `failed (template: "parsing/parsingexception01.html" - line 7, col 8)`);
     assert(failure.getTemplateName() == origin);
     assert(failure.hasLineAndCol() && failure.getLine().get() == 7 && failure.getCol().get() == 8);

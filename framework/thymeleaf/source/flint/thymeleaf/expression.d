@@ -21,7 +21,7 @@
 module flint.thymeleaf.expression;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.linkedhashset : LinkedHashSet;
 import flint.java.util.list : List;

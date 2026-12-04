@@ -1,26 +1,4 @@
 {
-  "probes": {
-    "flint.java.io.unsupportedencodingexception": {
-      "throw-catch": {
-        "data": [],
-        "leaves": [
-          "flint.java.io",
-          "flint.java.io.closeable",
-          "flint.java.io.flushable",
-          "flint.java.lang",
-          "flint.java.lang.system",
-          "flint.java.nio.charset",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable",
-          "flint.java.io.ioexception"
-        ],
-        "source": "closure/unsupported.d"
-      }
-    }
-  },
+  "probes": {},
   "schema": "flint.jdk-closure/1"
 }

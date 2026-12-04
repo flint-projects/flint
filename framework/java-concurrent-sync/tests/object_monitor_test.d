@@ -8,7 +8,7 @@ import flint.java.lang : NullPointerException;
 import flint.java.lang.illegalmonitorstateexception : IllegalMonitorStateException;
 import flint.java.lang.interruptedexception : InterruptedException;
 import flint.java.lang.runnable : Runnable;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.thread : Thread;
 import flint.java.util.concurrent.locks.internal.monitor : enterSynchronized, exitSynchronized,
     holdsMonitor, objectNotify, objectNotifyAll, objectWait;

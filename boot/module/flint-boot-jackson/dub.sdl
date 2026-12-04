@@ -14,6 +14,7 @@ dependency "flint:engine-aot" version="*"
 dependency "flint:jackson-annotations" version="*"
 dependency "flint:jackson-core" version="*"
 dependency "flint:jackson-databind" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

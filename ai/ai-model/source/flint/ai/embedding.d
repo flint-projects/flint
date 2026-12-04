@@ -347,7 +347,7 @@ class EmbeddingResultMetadata : ResultMetadata
         static ModalityType getModalityType(MimeType mimeType)
         {
             import flint.ai.chat.messages.response_value : joinRecord;
-            import flint.java.lang.runtimeexception : IllegalArgumentException;
+            import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
             if (mimeType.isCompatibleWith(imageType))
                 return ModalityType.IMAGE;
@@ -389,7 +389,7 @@ class EmbeddingResultMetadata : ResultMetadata
     /// Rejects an absent modality or MIME type.
     this(string documentId, Nullable!ModalityType modalityType, Nullable!MimeType mimeType, Any documentData)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (modalityType.isNull)
             throw new IllegalArgumentException("ModalityType must not be null");

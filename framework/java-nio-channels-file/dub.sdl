@@ -13,6 +13,7 @@ dependency "flint:java-nio-channels" version="*"
 dependency "flint:java-nio-channels-spi" version="*"
 dependency "flint:java-nio-file" version="*"
 dependency "flint:java-nio-file-files" version="*"
+dependency "flint:java-throwables" version="*"
 dependency "flint:os" version="*"
 
 configuration "library" {

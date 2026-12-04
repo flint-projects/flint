@@ -7,7 +7,7 @@ every root and English corpus locale, every style pair, and the Buddhist and Jap
 +/
 module flint.java.util.internal.locale.date_patterns_test;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.internal.locale.golden_support : array, inBothSets, javaLocale, rows, withAllLocales;
 import flint.java.util.internal.locale.patterns : DateNames, dateNames, dateTimePattern,

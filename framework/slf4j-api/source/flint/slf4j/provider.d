@@ -311,7 +311,7 @@ struct FlintLogAppender
     /// event's key-value pairs (MDC entries arrive as `mdc.<key>`) and the throwable as Java prints it.
     static void append(LoggingEvent event)
     {
-        import flint.java.lang.runtimeexception : javaToString;
+        import flint.java.lang.throwable : javaToString;
         import flint.log : Field;
         import flint.slf4j.event : toInt;
 
@@ -410,7 +410,7 @@ final class FiberMDCAdapter : MDCAdapter
 
     private static void replace(MdcContext next)
     {
-        import flint.java.lang.runtimeexception : IllegalStateException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         const error = mdcLocal.set(next);
         if (error.code)

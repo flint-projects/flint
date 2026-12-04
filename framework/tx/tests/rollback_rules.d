@@ -312,7 +312,7 @@ unittest
     assert(new RollbackRuleAttribute("A") == new NoRollbackRuleAttribute("A"));
     assert(new NoRollbackRuleAttribute("A").toString() == "NoRollbackRuleAttribute with pattern [A]");
     assert(RollbackRuleAttribute.ROLLBACK_ON_RUNTIME_EXCEPTIONS()
-            .getExceptionName() == "flint.java.lang.RuntimeException");
+            .getExceptionName() == "flint.java.lang.runtimeexception.RuntimeException");
 }
 
 @("DefaultTransactionAttribute resolves its timeout, qualifier and labels")

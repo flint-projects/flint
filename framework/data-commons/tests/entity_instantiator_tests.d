@@ -237,7 +237,7 @@ unittest
     auto instantiator = new EntityInstantiators().getInstantiatorFor(entity);
     auto error = collectException!MappingInstantiationException(instantiator.createInstance(entity, valuesFor(entity)));
     assert(error !is null && error.getEntityCreator() is null && error.getConstructorArguments().isEmpty());
-    const failure = cast(BeanInstantiationException) error.getCause();
+    auto failure = cast(BeanInstantiationException) error.getCause();
     assert(failure !is null && failure.getBeanClass() == classOf!Object.name);
     const cause = cast(const IllegalStateException) failure.getCause();
     assert(cause !is null && cause.msg == "default callback rejected the object");

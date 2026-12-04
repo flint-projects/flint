@@ -23,7 +23,7 @@ import flint.ai.chat.messages.response_value : NullableText, ToolResponse, joinR
 import flint.ai.chat.messages.tool_call_value : ToolCall;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : stringHashCode;
 import flint.java.util.linkedhashmap : LinkedHashMap;
 import flint.java.util.list : List;

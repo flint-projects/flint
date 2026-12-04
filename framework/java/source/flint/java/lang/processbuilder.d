@@ -515,7 +515,7 @@ private noreturn throwNull()()
 private noreturn throwArgument()(string prefix, ProcessBuilder.Redirect redirect)
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(prefix ~ redirect.toString());
 }

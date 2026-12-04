@@ -15,7 +15,8 @@
 module flint.security.core;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 

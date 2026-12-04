@@ -6,7 +6,7 @@ module flint.java.util.concurrent.scheduled_thread_pool_executor_test;
 import core.atomic : atomicLoad, atomicOp, atomicStore;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.runnable : Runnable;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.thread : Thread;
 import flint.java.util.concurrent : TimeUnit;
 import flint.java.util.concurrent.cancellationexception : CancellationException;

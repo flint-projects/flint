@@ -7,7 +7,7 @@ module flint.data.domain.aggregate_root;
 import flint.data.annotation : Transient;
 import flint.data.domain.events : AfterDomainEventPublication, DomainEvents;
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.collection : Collection;
 import flint.java.util.collections : Collections;

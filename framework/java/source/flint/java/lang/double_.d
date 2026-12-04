@@ -140,7 +140,7 @@ struct Double
         const result = parseDouble(s);
         if (result.status == FloatingDecimalStatus.ok)
             return result.value;
-        throw NumberFormatException.forInputString(s);
+        throw NumberFormatException.forInputString(s, 10);
     }
 
     /// Java's `Double.valueOf(double)`: the value itself (R5).

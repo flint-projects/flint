@@ -516,7 +516,7 @@ unittest
     assert(reply.head[0 .. 15] == "HTTP/1.1 500 \r\n", reply.head);
     assert(find(reply.head, "\r\nConnection: close\r\n") > 0, reply.head);
     assert(reply.content == `{"status":500,"path":"/throw","message":"boom",`
-            ~ `"exception":"flint.java.lang.IllegalStateException","at":"/error"}`, reply.content);
+            ~ `"exception":"flint.java.lang.illegalstateexception.IllegalStateException","at":"/error"}`, reply.content);
     ubyte[1] rest;
     assert(socket.receive(rest[]) == 0, "the connection stays open after a 500");
 }

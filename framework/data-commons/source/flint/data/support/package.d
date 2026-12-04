@@ -7,7 +7,7 @@ module flint.data.support;
 import flint.data.domain.scroll_position : KeysetScrollPosition, ScrollPosition;
 import flint.data.domain.window : Window;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.list : List;

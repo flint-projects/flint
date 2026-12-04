@@ -30,7 +30,7 @@
 module flint.javax.net.ssl.sslparameters;
 
 import flint.java.security.algorithmconstraints : AlgorithmConstraints;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.javax.net.ssl.snimatcher : SNIMatcher;
 import flint.javax.net.ssl.sniservername : SNIServerName;
 import flint.java.util.list : List;

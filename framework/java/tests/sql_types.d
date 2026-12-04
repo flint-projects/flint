@@ -31,7 +31,7 @@ unittest
     auto plain = new SQLException();
     assert(plain.getMessage() is null && plain.getSQLState() is null && plain.getErrorCode() == 0);
     assert(new SQLException("x", "42000", cause).getCause() is cause);
-    assert(new SQLException(cause).getMessage() == "flint.java.lang.IllegalStateException: socket closed");
+    assert(new SQLException(cause).getMessage() == "java.lang.IllegalStateException: socket closed");
     assert(first.toString() == "flint.java.sql.SQLException: duplicate key");
 }
 

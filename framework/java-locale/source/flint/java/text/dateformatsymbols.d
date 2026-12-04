@@ -372,7 +372,7 @@ class DateFormatSymbols
         {
             if (row.length < 5)
             {
-                import flint.java.lang.runtimeexception : IllegalArgumentException;
+                import flint.java.lang.illegalargumentexception : IllegalArgumentException;
                 import flint.java.lang.string : decimal;
 
                 throw new IllegalArgumentException(

@@ -57,12 +57,12 @@ unittest
 
         auto explicitCause = new ExecutionException(message, original);
         assert(explicitCause.getMessage() is null);
-        assert(explicitCause.toString() == typeid(explicitCause).name);
+        assert(explicitCause.toString() == "java.util.concurrent.ExecutionException");
         assert(explicitCause.getCause() is original);
     }
     auto detailed = new ExecutionException(text, original);
     assert(detailed.getMessage() == text);
-    assert(detailed.toString() == typeid(detailed).name ~ ": " ~ text);
+    assert(detailed.toString() == "java.util.concurrent.ExecutionException" ~ ": " ~ text);
 }
 
 @("explicit causes preserve identity and are already initialized")

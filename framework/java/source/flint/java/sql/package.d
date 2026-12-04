@@ -19,7 +19,7 @@ module flint.java.sql;
 
 import flint.engine.aot.any : Any;
 import flint.java.lang.autocloseable : AutoCloseable;
-import flint.java.lang.runtimeexception : javaToString;
+import flint.java.lang.throwable : javaToString;
 import flint.java.util.properties : Properties;
 public import flint.java.sql.time : Time;
 public import flint.java.sql.timestamp : Timestamp;

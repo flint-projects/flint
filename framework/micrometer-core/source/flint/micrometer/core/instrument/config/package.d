@@ -18,7 +18,7 @@
 module flint.micrometer.core.instrument.config;
 
 import flint.java.lang.integer : Integer;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 

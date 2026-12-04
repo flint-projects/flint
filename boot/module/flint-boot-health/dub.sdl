@@ -13,6 +13,7 @@ dependency "flint:core" version="*"
 dependency "flint:jackson-annotations" version="*"
 dependency "flint:java" version="*"
 dependency "flint:engine-aot" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

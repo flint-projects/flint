@@ -170,7 +170,7 @@ unittest
     auto provider = new TestProvider(new Users);
     assert(cast(NullUserCache) provider.getUserCache() !is null);
     provider.setUserCache(null);
-    const failure = collectException!IllegalArgumentException(provider.afterPropertiesSet());
+    auto failure = collectException!IllegalArgumentException(provider.afterPropertiesSet());
     assert(failure !is null && failure.msg == "A user cache must be set");
 }
 
@@ -239,7 +239,7 @@ unittest
 {
     auto users = new Users;
     users.failure = new Exception("backend unavailable");
-    const failure = collectException!InternalAuthenticationServiceException(new TestProvider(users)
+    auto failure = collectException!InternalAuthenticationServiceException(new TestProvider(users)
             .authenticate(request()));
     assert(failure !is null && failure.getCause() is users.failure);
 }
@@ -249,7 +249,7 @@ unittest
 {
     auto users = new Users;
     users.returnNull = true;
-    const failure = collectException!InternalAuthenticationServiceException(new TestProvider(users)
+    auto failure = collectException!InternalAuthenticationServiceException(new TestProvider(users)
             .authenticate(request()));
     assert(failure !is null
             && failure.msg == "UserDetailsService returned null, which is an interface contract violation");
@@ -269,7 +269,7 @@ unittest
 {
     auto provider = new TestProvider(new Users);
     assert(provider.isHideUserNotFoundExceptions());
-    const failure = collectException!BadCredentialsException(provider.authenticate(request("missing")));
+    auto failure = collectException!BadCredentialsException(provider.authenticate(request("missing")));
     assert(failure !is null && cast(const(UsernameNotFoundException)) failure.getCause() !is null);
 }
 
@@ -407,7 +407,7 @@ unittest
     provider.setPasswordEncoder(encoder);
     provider.setUserDetailsPasswordService(updates);
     provider.setCompromisedPasswordChecker(checker);
-    const failure = collectException!CompromisedPasswordException(provider.authenticate(request()));
+    auto failure = collectException!CompromisedPasswordException(provider.authenticate(request()));
     assert(failure !is null && failure.msg == "The provided password is compromised, please change your password");
     assert(checker.lastPassword == "koala" && updates.updates == 0 && encoder.upgrades == 0);
 }
@@ -576,7 +576,7 @@ unittest
             LocaleContextHolder.getLocale(), "Credentials rejected");
     provider.setMessageSource(messages);
 
-    const failure = collectException!BadCredentialsException(provider.authenticate(request("rod", "wrong")));
+    auto failure = collectException!BadCredentialsException(provider.authenticate(request("rod", "wrong")));
     assert(failure !is null && failure.msg == "Credentials rejected");
 }
 

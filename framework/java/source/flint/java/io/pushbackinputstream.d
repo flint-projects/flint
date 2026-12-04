@@ -32,7 +32,7 @@ class PushbackInputStream : FilterInputStream
         super(input);
         if (size <= 0)
         {
-            import flint.java.lang.runtimeexception : IllegalArgumentException;
+            import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
             throw new IllegalArgumentException("size <= 0");
         }

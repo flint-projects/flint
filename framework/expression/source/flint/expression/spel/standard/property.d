@@ -29,7 +29,7 @@ import flint.expression.spel : SpelEvaluationException, SpelMessage;
 import flint.expression.spel.standard.literal : LiteralParser, utf16Length;
 import flint.expression.spel.context : EvaluationContextAccess, descriptorProperty, propertyTargetType;
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.list : List;
 
 @safe:

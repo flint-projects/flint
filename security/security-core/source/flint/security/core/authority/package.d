@@ -21,7 +21,7 @@
 module flint.security.core.authority;
 
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : stringHashCode;
 import flint.java.time : Instant;
 import flint.security.core : GrantedAuthority;

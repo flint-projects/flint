@@ -214,7 +214,7 @@ final class HexFormat
     /// Render a requested number of low hexadecimal digits.
     string toHexDigits(long value, int digits) const pure
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (cast(uint) digits > 16)
             throw new IllegalArgumentException("Hexadecimal digit count must be between 0 and 16");
@@ -374,7 +374,7 @@ pragma(inline, false) void consumeMarker(scope const(char)[] text, ref size_t at
 
 pragma(inline, false) noreturn failParse(string message) pure
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(message);
 }
@@ -434,7 +434,7 @@ pragma(inline, false) ulong parseDigitRange(scope const(char)[] text, int fromIn
 
 ulong parseDigits(scope const(char)[] text, uint limit) pure
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     if (text.length > limit)
     {

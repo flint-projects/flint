@@ -25,7 +25,8 @@ import flint.java.io.ioexception : IOException;
 import flint.java.io.outputstream : byteWriteEnd;
 import flint.java.io.printwriter : PrintWriter;
 import flint.java.io.writer : Writer;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.locale : Locale;
 
 @safe:

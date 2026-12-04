@@ -557,7 +557,7 @@ unittest
     f.preparedStatement.updateFailure = sqlException;
 
     auto d = new Dispatcher(idParam, sql);
-    const ex = expectThrows!UncategorizedSQLException({ f.template_.update(d); });
+    auto ex = expectThrows!UncategorizedSQLException({ f.template_.update(d); });
     assert(ex.getCause() is sqlException);
     assert(f.count("ps.setInt(1,6666)") == 1);
     assert(f.count("ps.close") == 1);
@@ -777,7 +777,7 @@ unittest
     f.resultSet.nextResults = script(true);
     f.connection.createdStatement = f.preparedStatement;
 
-    const ex = expectThrows!RuntimeException({
+    auto ex = expectThrows!RuntimeException({
         f.template_.query(sql, rowCallbackHandler((ResultSet) { throw runtimeException; }));
     });
     assert(ex.msg == runtimeException.msg);
@@ -836,7 +836,7 @@ unittest
     f.statement.updateFailure = sqlException;
     f.connection.createdStatement = f.statement;
 
-    const ex = expectThrows!DataAccessException({ f.template_.update(sql); });
+    auto ex = expectThrows!DataAccessException({ f.template_.update(sql); });
     assert(ex.getCause() is sqlException);
     assert(f.count("stmt.close") == 1);
     assert(f.count("con.close") >= 1);
@@ -1111,7 +1111,7 @@ unittest
 
     auto setter = new IdSetter(ids.dup);
 
-    const ex = expectThrows!DataAccessException({ f.template_.batchUpdate(sql, setter); });
+    auto ex = expectThrows!DataAccessException({ f.template_.batchUpdate(sql, setter); });
     assert(ex.getCause() is sqlException);
     assert(f.count("ps.addBatch") == 2);
     assert(f.count("ps.setInt(1,100)") == 1);
@@ -1273,7 +1273,7 @@ unittest
     auto template_ = new JdbcTemplate(f.dataSource, false);
     auto rcch = new RowCountCallbackHandler;
 
-    const ex = expectThrows!CannotGetJdbcConnectionException({
+    auto ex = expectThrows!CannotGetJdbcConnectionException({
         template_.query("SELECT ID, FORENAME FROM CUSTMR WHERE ID < 3", rcch);
     });
     assert(ex.getCause() is sqlException);
@@ -1290,7 +1290,7 @@ unittest
     f.template_.afterPropertiesSet();
     auto rcch = new RowCountCallbackHandler;
 
-    const ex = expectThrows!CannotGetJdbcConnectionException({
+    auto ex = expectThrows!CannotGetJdbcConnectionException({
         f.template_.query("SELECT ID, FORENAME FROM CUSTMR WHERE ID < 3", rcch);
     });
     assert(ex.getCause() is sqlException);
@@ -1332,7 +1332,7 @@ private void doTestCouldNotGetConnectionInOperationWithExceptionTranslatorInitia
     f.template_.setLazyInit(false);
     initialize(f.template_);
     auto rcch = new RowCountCallbackHandler;
-    const ex = expectThrows!CannotGetJdbcConnectionException({
+    auto ex = expectThrows!CannotGetJdbcConnectionException({
         f.template_.query("SELECT ID, FORENAME FROM CUSTMR WHERE ID < 3", rcch);
     });
     assert(ex.getCause() is sqlException);
@@ -1366,7 +1366,7 @@ unittest
     f.preparedStatement.updateFailure = sqlException;
 
     auto pss = preparedStatementSetter((PreparedStatement ps) { ps.setString(1, name); });
-    const ex = expectThrows!DataAccessException({ new JdbcTemplate(f.dataSource).update(sql, pss); });
+    auto ex = expectThrows!DataAccessException({ new JdbcTemplate(f.dataSource).update(sql, pss); });
     assert(ex.getCause() is sqlException);
     assert(f.count("ps.setString(1,Gary)") == 1);
     assert(f.count("ps.close") == 1);
@@ -1412,7 +1412,7 @@ unittest
         }
     }
 
-    const ex = expectThrows!SQLWarningException({ t.query(sql, new Extractor); });
+    auto ex = expectThrows!SQLWarningException({ t.query(sql, new Extractor); });
     assert(ex.getCause() is warnings);
     assert(f.count("rs.close") == 1);
     assert(f.count("ps.close") == 1);
@@ -1459,7 +1459,7 @@ version (FlintJdbcErrorCodeTranslator)
 
         f.template_.setExceptionTranslator(new SQLErrorCodeSQLExceptionTranslator(f.dataSource));
 
-        const ex = expectThrows!BadSqlGrammarException({
+        auto ex = expectThrows!BadSqlGrammarException({
             f.template_.query(sql, rowCallbackHandler((ResultSet rs) { throw sqlException; }));
         });
         assert(ex.getCause() is sqlException);
@@ -1482,7 +1482,7 @@ version (FlintJdbcErrorCodeTranslator)
 
         f.template_.setExceptionTranslator(new SQLErrorCodeSQLExceptionTranslator("MySQL"));
 
-        const ex = expectThrows!BadSqlGrammarException({
+        auto ex = expectThrows!BadSqlGrammarException({
             f.template_.query(sql, rowCallbackHandler((ResultSet rs) { throw sqlException; }));
         });
         assert(ex.getCause() is sqlException);
@@ -1513,7 +1513,7 @@ unittest
     template_.setExceptionTranslator(new SQLStateSQLExceptionTranslator);
     template_.afterPropertiesSet();
 
-    const ex = expectThrows!BadSqlGrammarException({
+    auto ex = expectThrows!BadSqlGrammarException({
         template_.query(sql, rowCallbackHandler((ResultSet rs) { throw sqlException; }));
     });
     assert(ex.getCause() is sqlException);

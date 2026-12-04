@@ -5,7 +5,7 @@
 module flint.data.core;
 
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 public import flint.data.core.property_resolution_exception : PropertyResolutionException;
 public import flint.data.core.type_information : TypeInformation;
 

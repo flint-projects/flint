@@ -4,7 +4,8 @@ module flint.java.util.concurrent.completablefuture_test;
 
 import core.atomic : atomicLoad, atomicOp, atomicStore;
 import flint.java.lang.runnable : Runnable;
-import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.thread : Thread;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.concurrent : TimeUnit;
@@ -109,7 +110,7 @@ unittest
     }
     catch (CompletionException e)
         assert(e.getCause() is boom);
-    import flint.java.lang.runtimeexception : javaToString;
+    import flint.java.lang.throwable : javaToString;
 
     const expected = "java.util.concurrent.CompletableFuture[Completed exceptionally: " ~ javaToString(boom) ~ "]";
     assert(f.toString() == expected);

@@ -3053,7 +3053,7 @@ final class FlintDataSource : DataSource
     }
 }
 
-private alias IllegalStateExceptionShim = imported!"flint.java.lang.runtimeexception".IllegalStateException;
+private alias IllegalStateExceptionShim = imported!"flint.java.lang.illegalstateexception".IllegalStateException;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Text helpers

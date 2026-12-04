@@ -29,7 +29,7 @@
 /// The Java type `java.security.spec.EncodedKeySpec`.
 module flint.java.security.spec.encodedkeyspec;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.spec.keyspec : KeySpec;
 
 @safe:

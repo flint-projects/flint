@@ -36,7 +36,8 @@ import flint.engine.aot.objects : assumeClass, assumeClasses, asObjects, objectE
 import flint.java.lang.classcastexception : ClassCastException;
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.objectmethods : javaHashCode;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : valueOf;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.lang.iterable : throwIterableNullAction;

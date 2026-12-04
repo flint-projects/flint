@@ -1,7 +1,7 @@
 module flint.java.util.locale;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.set : Set;
 import std.typecons : Nullable;
 

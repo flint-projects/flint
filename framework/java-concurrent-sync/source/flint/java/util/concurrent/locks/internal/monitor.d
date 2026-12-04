@@ -148,7 +148,7 @@ private noreturn throwNotOwner()
 private noreturn throwIllegalArgument(string message)
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(message);
 }

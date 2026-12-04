@@ -30,7 +30,7 @@
 module flint.java.sql.timestamp;
 
 import flint.java.util.date : Date;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.internal.nullcheck : throwNullPointerException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 

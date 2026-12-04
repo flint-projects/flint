@@ -35,7 +35,7 @@ import flint.java.security.provider : Provider;
 import flint.java.internal.nullcheck : throwNullPointerException;
 import flint.java.security.cert.certpathbuilderresult : CertPathBuilderResult;
 import flint.java.security.cert.certpathparameters : CertPathParameters;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 import flint.java.lang.nullpointerexception : NullPointerException;

@@ -12,7 +12,7 @@ import flint.engine.aot.objects : objectEquals, objectToHash, objectToString;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.objectmethods : javaHashCode;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.abstractcollection : AbstractCollection;
 import flint.java.util.collection : Collection;

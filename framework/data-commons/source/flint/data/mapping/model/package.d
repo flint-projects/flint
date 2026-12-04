@@ -23,7 +23,7 @@ import flint.engine.aot.objects : statelessInstance;
 import flint.java.classref : ClassRef, classOf;
 import flint.java.lang.iterable : Iterable;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.collections : Collections;
 import flint.java.util.comparator : Comparator;

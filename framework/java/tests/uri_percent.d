@@ -50,7 +50,7 @@ unittest
     assert(failureMessage("//[::%25en%30]/") == "Illegal character in scope id at index 10: //[::%25en%30]/");
 }
 
-private string failureMessage(string input) pure
+private string failureMessage(string input)
 {
     try
         URI.create(input);

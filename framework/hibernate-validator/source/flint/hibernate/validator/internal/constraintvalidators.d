@@ -304,7 +304,7 @@ bool isValid(ref const BuiltinConstraint c, ref const PreparedCheck prepared, re
 // HV000032, wrapping the IllegalArgumentException that names the attribute problem.
 private ValidationException initializationFailure(string simple, ref Any value, string problem)
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     return new ValidationException("HV000032: Unable to initialize " ~ validatorClass(simple,
             value) ~ ".", new IllegalArgumentException(problem));

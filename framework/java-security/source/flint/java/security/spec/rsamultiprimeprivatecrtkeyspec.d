@@ -71,7 +71,7 @@ class RSAMultiPrimePrivateCrtKeySpec : RSAPrivateKeySpec
             BigInteger crtCoefficient, RSAOtherPrimeInfo[] otherPrimeInfo, AlgorithmParameterSpec keyParams)
     {
         // port:body java.security.spec.RSAMultiPrimePrivateCrtKeySpec#<init>(BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,BigInteger,RSAOtherPrimeInfo[],AlgorithmParameterSpec)
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         super(modulus, privateExponent, keyParams);
         nonNull(modulus, "the modulus parameter must be non-null");

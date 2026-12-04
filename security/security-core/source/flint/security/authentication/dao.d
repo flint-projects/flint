@@ -20,7 +20,7 @@ import flint.context.support : DelegatingMessageSource, MessageSourceAccessor;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.objects : objectEquals;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.security.authentication : AccountExpiredException, AuthenticationProvider,
     BadCredentialsException, CredentialsExpiredException,
     DisabledException, InternalAuthenticationServiceException, LockedException, UsernamePasswordAuthenticationToken;

@@ -217,7 +217,7 @@ final class SimpleApiKey : ApiKey
     /// Creates a key whose value is present. The empty string is allowed.
     this(string value)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (value is null)
             throw new IllegalArgumentException("API key value must not be null");

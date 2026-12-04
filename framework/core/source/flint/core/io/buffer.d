@@ -21,7 +21,7 @@
 /// The Java package `org.springframework.core.io.buffer`.
 module flint.core.io.buffer;
 
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.list : List;
 
 @safe:

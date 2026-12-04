@@ -29,7 +29,8 @@
  */
 module flint.java.nio.charset.codermalfunctionerror;
 
-import flint.java.lang.runtimeexception : IllegalStateException, javaToString;
+import flint.java.lang.throwable : javaToString;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 
@@ -46,7 +47,7 @@ class CoderMalfunctionError : Exception
 
     /// Initializes an instance with the unexpected exception that was thrown. The message is `cause.toString()`,
     /// or null for a null cause.
-    this(Exception cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this(Exception cause, string file = __FILE__, size_t line = __LINE__)
     {
         super(cause is null ? null : javaToString(cause), file, line);
         cause_ = cause;
@@ -78,7 +79,7 @@ class CoderMalfunctionError : Exception
     }
 
     /// Java's `Throwable.toString()`: the class name, then `: message` when there is one.
-    override string toString() const
+    override string toString()
     {
         return javaToString(this);
     }

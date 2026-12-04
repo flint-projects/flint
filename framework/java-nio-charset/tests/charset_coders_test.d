@@ -571,7 +571,7 @@ unittest
     auto error = collectException!CoderMalfunctionError(new ThrowingDecoder(boom)
             .decode(ByteBuffer.allocate(1), CharBuffer.allocate(1), true));
     assert(error !is null && error.getCause() is boom);
-    assert(error.getMessage() == "flint.java.lang.IllegalStateException: boom");
+    assert(error.getMessage() == "java.lang.IllegalStateException: boom");
 
     auto overflow = new BufferOverflowException();
     error = collectException!CoderMalfunctionError(new ThrowingDecoder(overflow)

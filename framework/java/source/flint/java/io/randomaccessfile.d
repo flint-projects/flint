@@ -72,7 +72,7 @@ class RandomAccessFile : DataOutput, DataInput, Closeable
     this(File file, string mode)
     {
         import flint.java.io.filedescriptor : openInto, throwNullFile;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.os.file : FileOpenMode;
 
         FileOpenMode openMode;

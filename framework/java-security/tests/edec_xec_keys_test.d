@@ -49,7 +49,7 @@ private bool threw(E)(Exception e, string message)
     return e !is null && typeid(e) is typeid(E) && e.msg == message;
 }
 
-private enum ike = "flint.java.security.invalidkeyexception.InvalidKeyException: ";
+private enum ike = "java.security.InvalidKeyException: ";
 
 @("EdDSA keys from EdECPrivateKeySpec and EdECPublicKeySpec, and their components")
 unittest

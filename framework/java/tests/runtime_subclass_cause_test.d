@@ -85,9 +85,7 @@ unittest
 {
     checkOpenCause(new ArrayIndexOutOfBoundsException("boom"));
     checkOpenCause(new ArrayIndexOutOfBoundsException(5));
-    checkFixedCause(new ArrayIndexOutOfBoundsException("boom", null), null);
-    auto cause = new IllegalArgumentException("cause");
-    checkFixedCause(new ArrayIndexOutOfBoundsException("boom", cause), cause);
+    // Java's ArrayIndexOutOfBoundsException has no cause constructors (compiled, ADR-038 cutover 2)
 }
 
 @("NegativeArraySizeException cause initialization")

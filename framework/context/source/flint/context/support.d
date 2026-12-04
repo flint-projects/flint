@@ -62,7 +62,7 @@ import flint.engine.aot.name : canonicalTypeName, typeNameOf;
 import flint.engine.aot.query : DerivedQuery;
 import flint.engine.aot.registry : AotRegistry, RegistryPopulator, checkContractVersion, installedRegistry;
 import flint.java.lang.runnable : Runnable;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : valueOf;
 import flint.java.util.comparator : stableSort;
 import flint.java.util.linkedhashmap : LinkedHashMap;

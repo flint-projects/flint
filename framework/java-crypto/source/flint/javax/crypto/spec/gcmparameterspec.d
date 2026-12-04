@@ -30,7 +30,7 @@
 module flint.javax.crypto.spec.gcmparameterspec;
 
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.internal.arrays : checkSize;
 
 @safe:

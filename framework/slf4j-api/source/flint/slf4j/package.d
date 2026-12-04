@@ -653,7 +653,7 @@ final class MDC
 
     private static void checkKey(string key)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (key is null)
             throw new IllegalArgumentException("key parameter cannot be null");

@@ -2,7 +2,7 @@
 /// BreakIterator and StringCharacterIterator against Temurin 21.0.13+9 (tests/golden, tools/GenBreakData.java).
 module flint.java.text.breakiterator_test;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.text.breakiterator : BreakIterator;
 import flint.java.text.characteriterator : CharacterIterator;

@@ -32,7 +32,7 @@
 module flint.java.util.nosuchelementexception;
 
 import flint.engine.aot.name : CanonicalName, typeNameOf;
-import flint.java.lang.runtimeexception : CanonicalRuntimeName, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 
@@ -45,7 +45,6 @@ even to null (R8).
 @CanonicalName("flint.java.util.NoSuchElementException")
 class NoSuchElementException : RuntimeException
 {
-    mixin CanonicalRuntimeName;
 
     /// The detail message, with a cause that can still be initialized.
     this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow

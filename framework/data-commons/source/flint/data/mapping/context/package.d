@@ -9,7 +9,7 @@ import flint.data.core.type_information : TypeInformation, registeredDescriptor;
 import flint.data.mapping : MappingException, PersistentPropertyPath;
 import flint.data.mapping.model.abstract_persistent_property : AbstractPersistentProperty;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.util : StringUtils;
 import std.typecons : Nullable;
 

@@ -21,7 +21,7 @@ class StringWriter : Writer
     /// Starts empty with a buffer capacity hint. Zero is allowed; a negative size is rejected.
     this(int initialSize)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (initialSize < 0)
             throw new IllegalArgumentException("Negative buffer size");

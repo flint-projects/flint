@@ -31,7 +31,7 @@ module flint.java.util.properties;
 
 import flint.engine.aot.name : CanonicalName;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.system : System;
 import flint.java.util.set : Set;
 import flint.java.util.linkedhashset : LinkedHashSet;

@@ -32,6 +32,7 @@ module flint.javax.crypto.spec.deskeyspec;
 import flint.java.security.invalidkeyexception : InvalidKeyException;
 import flint.java.security.spec.keyspec : KeySpec;
 import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+import flint.java.internal.arrays : arrayIndexOutOfBounds;
 
 @safe:
 
@@ -91,7 +92,7 @@ class DESKeySpec : KeySpec
         if (cast(int) key.length - offset < DES_KEY_LEN)
             throw new InvalidKeyException("Wrong key size");
         if (offset < 0)
-            throw ArrayIndexOutOfBoundsException.forArrayIndex(offset, cast(int) key.length);
+            throw arrayIndexOutOfBounds(offset, cast(int) key.length);
         // Each byte of a parity-adjusted DES key has an odd number of set bits.
         foreach (b; key[offset .. offset + DES_KEY_LEN])
             if ((popcnt(cast(ubyte) b) & 1) == 0)
@@ -130,7 +131,7 @@ class DESKeySpec : KeySpec
         if (cast(int) key.length - offset < DES_KEY_LEN)
             throw new InvalidKeyException("Wrong key size");
         if (offset < 0)
-            throw ArrayIndexOutOfBoundsException.forArrayIndex(offset, cast(int) key.length);
+            throw arrayIndexOutOfBounds(offset, cast(int) key.length);
         foreach (ref weak; weakKeys)
         {
             bool same = true;

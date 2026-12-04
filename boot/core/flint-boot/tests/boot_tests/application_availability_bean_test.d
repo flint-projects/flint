@@ -146,7 +146,7 @@ version (FlintAvailabilityLogging)
         AvailabilityChangeEvent!LivenessState.publish(s.context,
                 new IOException("connection error"), LivenessState.BROKEN);
         assert(loggedLine("Application availability state LivenessState changed to BROKEN: "
-                ~ "flint.java.io.IOException: connection error"));
+                ~ "java.io.IOException: connection error"));
     }
 
     /// `CustomEventSource`.

@@ -29,7 +29,7 @@ import flint.expression.spel.standard.arithmetic : ArithmeticExpression, isRootR
 import flint.expression.spel.standard.literal : utf16Length;
 import flint.expression.spel.standard.property : PropertyStep, evaluationErrorAt, readPathStep;
 import flint.java.lang.arithmeticexception : ArithmeticException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 

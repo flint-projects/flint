@@ -646,7 +646,7 @@ private noreturn throwNullPointerException()
 private noreturn throwIllegalThreadState()()
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
 
     throw new IllegalStateException();
 }
@@ -662,7 +662,7 @@ private noreturn throwInterrupted()()
 private noreturn throwNegativeTimeout()()
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException("timeout value is negative");
 }
@@ -670,7 +670,7 @@ private noreturn throwNegativeTimeout()()
 private noreturn throwNanosOutOfRange()()
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException("nanosecond timeout value out of range");
 }
@@ -678,7 +678,7 @@ private noreturn throwNanosOutOfRange()()
 private noreturn throwStartFailed()()
 {
     pragma(inline, false);
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
 
     throw new IllegalStateException("unable to create native thread");
 }

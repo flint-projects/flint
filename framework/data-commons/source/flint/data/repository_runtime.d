@@ -10,7 +10,7 @@ import flint.data.repository : NoRepositoryBean, Repository;
 import flint.java.lang.classcastexception : ClassCastException;
 import flint.java.lang.iterable : Iterable;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.list : List;
