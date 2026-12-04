@@ -632,6 +632,9 @@ func (l *library) fieldProbes(t *ir.Node) []body.FieldProbe {
 			if f.K != "Field" || hasWord(f.Mods, "static") || len(out) >= limit {
 				continue
 			}
+			if f.Implicit && f.By == "compile-library" {
+				continue // the compiler's own state (CL62's cause_ and suppressed_), which Temurin's object hasn't
+			}
 			jt := jtypeOf(erasedSig(f.Type, scope))
 			d := strings.TrimSpace(f.DType)
 			kind := ""

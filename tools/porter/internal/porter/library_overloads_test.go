@@ -105,3 +105,17 @@ func TestThrowableSignaturesImportLazily(t *testing.T) {
 		t.Fatalf("a lazy spelling imports its module:\n%s", text)
 	}
 }
+
+func TestFieldProbesLeaveTheCompilersOwnFields(t *testing.T) {
+	// CL62's cause_ and suppressed_ have no Temurin counterpart: probing them made every exception result
+	// uncomparable (Pattern#error lost its verdict)
+	java := &ir.Node{K: "Field", Name: "index", DName: "index", DType: "int", Type: "I"}
+	own := &ir.Node{K: "Field", Name: "causeSet_", DName: "causeSet_", DType: "bool", Type: "Z", Implicit: true,
+		By: "compile-library", DMods: []string{"private"}}
+	e := g9Type("E", "class", nil, nil, java, own)
+	l := g9Library(e)
+	probes := l.fieldProbes(e)
+	if len(probes) != 1 || probes[0].Name != "index" {
+		t.Fatalf("probes %+v", probes)
+	}
+}
