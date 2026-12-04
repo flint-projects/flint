@@ -2993,22 +2993,32 @@
     },
     "jdk.internal.util.ArraysSupport#mismatch(boolean[],boolean[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(boolean[],int,boolean[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3017,30 +3027,50 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(byte[],byte[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(byte[],int,byte[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3049,30 +3079,50 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(char[],char[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(char[],int,char[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3081,30 +3131,50 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(short[],short[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(short[],int,short[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3113,30 +3183,50 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(int[],int[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(int[],int,int[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3145,30 +3235,50 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(long[],long[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(long[],int,long[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3177,30 +3287,50 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(float[],float[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(float[],int,float[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3209,30 +3339,50 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(double[],double[],int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.util.ArraysSupport#mismatch(double[],int,double[],int,int)": {
       "d": "arraysSupportMismatch",
-      "module": "flint.engine.aot.arraysupport",
+      "module": "flint.java.internal.arraysupport",
       "args": [
         "$1",
         "$2",
@@ -3241,11 +3391,21 @@
         "$5"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). The caller has checked the ranges."
+      "note": "HotSpot's vectorizedMismatch as 32-element block compares; float and double by floatToIntBits/doubleToLongBits (NaNs match, 0.0 and -0.0 don't). A range past an array fails as Java's element loop does; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from <type> array because \\\"a\\\" is null\" (or \"b\") when a range needs an element of a null array"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" at the first index past an array, after the elements both ranges hold are compared, as Java's element loop"
+        }
+      ]
     },
     "jdk.internal.math.DoubleToDecimal#toString(double)": {
       "d": "javaDoubleString",
@@ -3273,293 +3433,493 @@
     },
     "jdk.internal.util.ByteArray#getBoolean(byte[],int)": {
       "d": "byteArrayGetBoolean",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from byte/boolean array because \\\"array\\\" is null\" (store to, for a set)"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" (the array's length)"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getChar(byte[],int)": {
       "d": "byteArrayGetChar",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getShort(byte[],int)": {
       "d": "byteArrayGetShort",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getUnsignedShort(byte[],int)": {
       "d": "byteArrayGetUnsignedShort",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getInt(byte[],int)": {
       "d": "byteArrayGetInt",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getFloat(byte[],int)": {
       "d": "byteArrayGetFloat",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getFloatRaw(byte[],int)": {
       "d": "byteArrayGetFloat",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getLong(byte[],int)": {
       "d": "byteArrayGetLong",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getDouble(byte[],int)": {
       "d": "byteArrayGetDouble",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#getDoubleRaw(byte[],int)": {
       "d": "byteArrayGetDouble",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setBoolean(byte[],int,boolean)": {
       "d": "byteArraySetBoolean",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot load from byte/boolean array because \\\"array\\\" is null\" (store to, for a set)"
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\" (the array's length)"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setChar(byte[],int,char)": {
       "d": "byteArraySetChar",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setShort(byte[],int,short)": {
       "d": "byteArraySetShort",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setUnsignedShort(byte[],int,int)": {
       "d": "byteArraySetShort",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setInt(byte[],int,int)": {
       "d": "byteArraySetInt",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setFloat(byte[],int,float)": {
       "d": "byteArraySetFloat",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setFloatRaw(byte[],int,float)": {
       "d": "byteArraySetFloatRaw",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setLong(byte[],int,long)": {
       "d": "byteArraySetLong",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setDouble(byte[],int,double)": {
       "d": "byteArraySetDouble",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     },
     "jdk.internal.util.ByteArray#setDoubleRaw(byte[],int,double)": {
       "d": "byteArraySetDoubleRaw",
-      "module": "flint.engine.aot.bytearray",
+      "module": "flint.java.internal.bytearray",
       "args": [
         "$1",
         "$2",
         "$3"
       ],
       "attrs": [
-        "pure",
-        "nothrow",
-        "@nogc"
+        "pure"
       ],
-      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle) as a shift-and-or LDC folds into one load or store and a byte swap; the caller leaves room for the value."
+      "note": "Big-endian view of the caller's own buffer (the JDK's byte-array view VarHandle): one bounds check, then a shift-and-or LDC folds into one load or store and a byte swap. Failures are Temurin 21's class and message; the compiled tree's boundary (CL60) rethrows the compiled class.",
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException \"Cannot read the array length because \\\"ba\\\" is null\""
+        },
+        {
+          "when": "out of range",
+          "java": "java.lang.ArrayIndexOutOfBoundsException",
+          "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
+        }
+      ]
     }
   }
 }
