@@ -544,3 +544,34 @@ func elementD(v Value, t JType) (string, error) {
 	}
 	return intD(n, t.Name == "long"), nil
 }
+
+// nativeVersion is the D version a case's samples need (oracle.json "natives"): an object sample, constant or factory
+// call of a type whose objects call native code; "" when none does.
+func nativeVersion(c Case) string {
+	for _, v := range append(append([]Value{}, c.Ctor...), c.Args...) {
+		typeID := ""
+		if n, ok := ParseNew(v); ok {
+			typeID = n.Type
+		} else if t, _, ok := valueSample(v); ok {
+			typeID = t
+		}
+		if version := tables.NativeVersion(typeID); typeID != "" && version != "" {
+			return version
+		}
+	}
+	return ""
+}
+
+// NativeVersions are the D versions a replay's text requires, in order: its `version (FlintNative...)` blocks.
+func NativeVersions(replay string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, part := range strings.Split(replay, "version (")[1:] {
+		version, _, ok := strings.Cut(part, ")")
+		if ok && strings.HasPrefix(version, "FlintNative") && !seen[version] {
+			seen[version] = true
+			out = append(out, version)
+		}
+	}
+	return out
+}

@@ -5,6 +5,7 @@
     python3 tools/local_natives.py revert             # put back exactly the recipes `apply` changed
     python3 tools/local_natives.py status             # what is applied now
     python3 tools/local_natives.py run -- <command>   # apply, run the command, revert (even when it fails)
+    python3 tools/local_natives.py flags --package P  # print P's native versions and linker flags, writing no recipe
 
 A checkout's committed recipes carry no `// BEGIN FLINT NATIVE` blocks: they point at one machine's install, so a
 committed block breaks every other checkout (AGENTS.md: never commit them). Without them every check that links a
@@ -22,6 +23,11 @@ BLOCKED"). The verifiers emit them the same way (coordination notes compile-scop
 
 The saved state lives in .flint/local-natives/ (ignored). `apply` on an already applied checkout re-emits and keeps
 the first saved originals. On venus run it under `measure_queue.py hold` like any build.
+
+`flags` builds the same shims over the same install but writes no recipe: it prints, as JSON, the `versions` and
+linker flags the blocks of a package's DUB closure would give (`{"versions": [...], "lflags": [...]}`). The Temurin
+oracle's D runner uses it to link a replay that builds a real `SecureRandom` whether or not the run was started under
+`run --` (api/compiler/oracle.json "natives").
 """
 from __future__ import annotations
 
@@ -30,6 +36,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -194,10 +201,66 @@ def status(root: Path) -> dict:
     return {'recipes': rows, 'blocks_not_applied_here': stray}
 
 
+def recipe_blocks(root: Path, target: str) -> dict[str, str]:
+    """The native block of every native recipe, by repository-relative path, as --emit-dub would write it."""
+    sys.path.insert(0, str(root / 'tools'))
+    import native_build  # noqa: E402 (tools/native_build.py: the emit's own block builder, files untouched)
+    native_build.WORKSPACE = native_build.Workspace(None)
+    args = argparse.Namespace(lock=str(root / 'policy' / 'native-lock.json'), profile='ci', library=[], target=target,
+                              phase='build', work_dir=str(root / '.native'), prefix=None, jobs=1, cc=None, cxx=None,
+                              cmake_toolchain=None, sanitize=None, no_dependencies=False, no_shims=False,
+                              retarget_dub=False, shims_only=True, workspace=None, with_codegen=False, emit_dub=False,
+                              allow_webview=False, pkg_config='pkg-config')
+    builder = native_build.Builder(args, json.loads((root / 'policy' / 'native-lock.json').read_text()))
+    return builder.dub_recipe_blocks()
+
+
+def closure_recipes(root: Path, package: str) -> list[str]:
+    """The repository-relative recipes of a package's DUB closure (`dub describe :<package>`), in DUB's order."""
+    described = subprocess.run(['dub', 'describe', ':' + package], cwd=root, capture_output=True, text=True)
+    if described.returncode != 0:
+        raise SystemExit(f'local-natives: dub describe :{package} failed: {described.stderr[-400:]}')
+    out = []
+    for row in json.loads(described.stdout).get('packages', []):
+        path = Path(row.get('path', ''))
+        if path.is_dir() and path.resolve().is_relative_to(root.resolve()):
+            out.append(str((path.resolve() / 'dub.sdl').relative_to(root.resolve())))
+    return out
+
+
+def block_flags(blocks: dict[str, str], recipes: list[str]) -> dict[str, list[str]]:
+    """The versions and linker flags the blocks of the given recipes declare, each once, at its first place."""
+    versions, lflags = [], []
+    for recipe in recipes:
+        for line in blocks.get(recipe, '').splitlines():
+            found = re.match(r'(versions|lflags) ("(?:[^"\\]|\\.)*")', line)
+            if not found:
+                continue
+            value = json.loads(found.group(2))
+            into = versions if found.group(1) == 'versions' else lflags
+            if value not in into:
+                into.append(value)
+    return {'versions': versions, 'lflags': lflags}
+
+
+def flags(root: Path, target: str, package: str, log=sys.stderr, blocks=None) -> dict[str, list[str]]:
+    """A package's native versions and linker flags, built as `apply` builds them, with no recipe written."""
+    if blocks is None:
+        ensure_install(root, target, log)
+        command = [sys.executable, 'tools/native_build.py', '--profile', 'ci', '--target', target, '--phase', 'build',
+                   '--shims-only']
+        print('local-natives: ' + ' '.join(command[1:]), file=log)
+        if subprocess.run(command, cwd=root, stdout=log, stderr=log).returncode != 0:
+            raise SystemExit('local-natives: native_build.py failed')
+        blocks = recipe_blocks(root, target)
+    return block_flags(blocks, closure_recipes(root, package))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('command', choices=('apply', 'revert', 'status', 'run'))
+    parser.add_argument('command', choices=('apply', 'revert', 'status', 'run', 'flags'))
     parser.add_argument('--target', default=None, help='native target (default: this host)')
+    parser.add_argument('--package', default=None, help='for flags: the DUB package (java-security)')
     parser.add_argument('argv', nargs=argparse.REMAINDER, help='for run: -- <command> [args...]')
     a = parser.parse_args(argv)
     target = a.target or host_target()
@@ -209,6 +272,13 @@ def main(argv=None) -> int:
         return 0
     if a.command == 'status':
         print(json.dumps(status(ROOT), indent=1))
+        return 0
+    if a.command == 'flags':
+        if not a.package and a.argv[:1] == ['--package'] and len(a.argv) == 2:
+            a.package = a.argv[1]  # `flags --package P`: REMAINDER takes what follows the command
+        if not a.package:
+            parser.error('flags needs --package')
+        print(json.dumps(flags(ROOT, target, a.package)))
         return 0
     command = a.argv[1:] if a.argv[:1] == ['--'] else a.argv
     if not command:

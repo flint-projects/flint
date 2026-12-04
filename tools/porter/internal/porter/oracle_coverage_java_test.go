@@ -231,3 +231,34 @@ func TestFluentResultsAreTheReceiver(t *testing.T) {
 		t.Error(text, err)
 	}
 }
+
+// TestNativeFlagsComeFromTheBlocksOrLocalNatives: native versions are spelled per compiler and the archives grouped;
+// a replay needing a version neither the applied blocks nor tools/local_natives.py flags give stops the run with an
+// EnvironmentProblem naming it, never a body's failure.
+func TestNativeFlagsComeFromTheBlocksOrLocalNatives(t *testing.T) {
+	flags := nativeFlags("/x/ldc2", []string{"FlintNativeOpenssl", "FlintNativeOpenssl"}, []string{"/l/libssl.a", "-lm"})
+	if strings.Join(flags, " ") != "-d-version=FlintNativeOpenssl -L--start-group -L/l/libssl.a -L-lm -L--end-group" {
+		t.Error(flags)
+	}
+	if f := nativeFlags("dmd", []string{"FlintNativeOpenssl"}, nil); f[0] != "-version=FlintNativeOpenssl" {
+		t.Error(f)
+	}
+	if nativeFlags("dmd", nil, []string{"-lm"}) != nil {
+		t.Error("no native version, no native flags")
+	}
+	if m := missingVersions([]string{"A", "B"}, []string{"B"}); len(m) != 1 || m[0] != "A" {
+		t.Error(m)
+	}
+	repo := NewRepo(t.TempDir()) // no checkout: neither dub nor tools/local_natives.py can answer
+	if f := repo.NativeLinkFlags("java-security", "dmd", nil); f != nil {
+		t.Error("a replay that needs no version gets nothing", f)
+	}
+	defer func() {
+		problem, ok := recover().(*EnvironmentProblem)
+		if !ok || !strings.Contains(problem.Msg, "FlintNativeOpenssl") || !strings.Contains(problem.Msg, "local_natives") {
+			t.Error("a missing native environment is an EnvironmentProblem", problem)
+		}
+	}()
+	repo.NativeLinkFlags("java-security", "dmd", []string{"FlintNativeOpenssl"})
+	t.Error("no EnvironmentProblem")
+}

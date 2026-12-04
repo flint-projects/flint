@@ -1317,7 +1317,15 @@ void main(string[] args) @system
 	}
 	// the package's native code (OpenSSL behind SecureRandom) when local natives are applied, so a replay that builds
 	// a real object reaches it; the archives are grouped, so their order doesn't matter
-	args = append(args, p.Repo.NativeLinkFlags(item.Package, compiler)...)
+	var need []string // the native versions the replays' gated cases need (oracle.json "natives")
+	p.U.Bodies.mu.Lock()
+	for _, el := range elements {
+		if r := p.U.Bodies.replay[el]; r != nil {
+			need = append(need, missingVersions(body.NativeVersions(r.text), need)...)
+		}
+	}
+	p.U.Bodies.mu.Unlock()
+	args = append(args, p.Repo.NativeLinkFlags(item.Package, compiler, need)...)
 	args = append(args, "-of="+filepath.Join(dir, "runner"), source)
 	cmd := exec.Command(compiler, args...)
 	cmd.Dir, cmd.Env = dir, CompilerEnv()

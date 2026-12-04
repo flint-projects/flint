@@ -72,5 +72,20 @@ class LocalNativesTest(unittest.TestCase):
         self.assertEqual(local_natives.status(self.root)['blocks_not_applied_here'], ['framework/java/dub.sdl'])
 
 
+class FlagsTest(unittest.TestCase):
+    def test_block_flags_reads_the_closures_blocks_once_each(self):
+        blocks = {'framework/java-security/dub.sdl': '\n// BEGIN FLINT NATIVE\nversions "FlintNativeOpenssl" '
+                  'platform="linux-x86_64"\nlflags "/i/libssl.a" platform="linux-x86_64"\nlflags "-lm" '
+                  'platform="linux-x86_64"\n// END FLINT NATIVE\n',
+                  'packages/conc/dub.sdl': '\n// BEGIN FLINT NATIVE\nversions "FlintNativeLibyaml" '
+                  'platform="linux-x86_64"\nlflags "/i/libyaml.a" platform="linux-x86_64"\nlflags "-lm" '
+                  'platform="linux-x86_64"\n// END FLINT NATIVE\n',
+                  'framework/other/dub.sdl': '\nversions "FlintNativeCurl" platform="linux-x86_64"\n'}
+        got = local_natives.block_flags(blocks, ['framework/java-security/dub.sdl', 'packages/conc/dub.sdl',
+                                                 'framework/java/dub.sdl'])
+        self.assertEqual(got, {'versions': ['FlintNativeOpenssl', 'FlintNativeLibyaml'],
+                               'lflags': ['/i/libssl.a', '-lm', '/i/libyaml.a']})
+
+
 if __name__ == '__main__':
     unittest.main()

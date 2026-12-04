@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -113,6 +114,7 @@ type Repo struct {
 	importMu    sync.Mutex
 	importPaths map[string][]string
 	nativeFlags map[string][]string
+	localFlags  map[string][2][]string
 	textMu      sync.Mutex
 	texts       map[string]string
 }
@@ -251,20 +253,19 @@ func (r *Repo) ImportPaths(pkg string) []string {
 	return paths
 }
 
-// NativeLinkFlags are what a package's closure needs to call its native code: DUB's linker flags (`dub describe
-// --data=lflags`, the native archives and system libraries) and the `FlintNative*` versions that switch the
-// bindings on (`--data=versions`, each as DMD's -version= or LDC's -d-version=). Both come from the local native blocks
-// `tools/local_natives.py run --` applies; without them there are none. Each flag appears once, at its first place.
-func (r *Repo) NativeLinkFlags(pkg, compiler string) []string {
+// NativeLinkFlags are what a package's closure needs to call its native code: the `FlintNative*` versions that
+// switch the bindings on (DMD's -version=, LDC's -d-version=) and the linker flags (the native archives, grouped, and
+// system libraries). They come from the local native blocks when `tools/local_natives.py run --` has applied them
+// (`dub describe --data=versions,lflags`). When a replay needs versions those blocks don't give (need, from
+// api/compiler/oracle.json "natives"), they come from `tools/local_natives.py flags`, which builds the same shims and
+// writes no recipe, so the result doesn't depend on how the run was started. A needed version neither gives is an
+// EnvironmentProblem, never a body's failure.
+func (r *Repo) NativeLinkFlags(pkg, compiler string, need []string) []string {
 	r.importMu.Lock()
 	defer r.importMu.Unlock()
-	key := pkg + " " + compiler
+	key := pkg + " " + compiler + " " + strings.Join(need, ",")
 	if flags, ok := r.nativeFlags[key]; ok {
 		return flags
-	}
-	version := "-version="
-	if strings.Contains(filepath.Base(compiler), "ldc") {
-		version = "-d-version="
 	}
 	describe := func(data string) []string {
 		cmd := exec.Command("dub", "describe", ":"+pkg, "--data="+data, "--data-list")
@@ -282,29 +283,95 @@ func (r *Repo) NativeLinkFlags(pkg, compiler string) []string {
 		}
 		return out
 	}
-	var flags []string
-	seen := map[string]bool{}
+	var versions []string
 	for _, v := range describe("versions") {
-		if strings.HasPrefix(v, "FlintNative") && !seen[v] {
-			seen[v] = true
-			flags = append(flags, version+v)
+		if strings.HasPrefix(v, "FlintNative") {
+			versions = append(versions, v)
 		}
 	}
-	if len(flags) > 0 {
-		flags = append(flags, "-L--start-group")
-		for _, f := range describe("lflags") {
-			if !seen[f] {
-				seen[f] = true
-				flags = append(flags, "-L"+f)
-			}
-		}
-		flags = append(flags, "-L--end-group")
+	lflags := []string(nil)
+	if len(versions) > 0 {
+		lflags = describe("lflags")
 	}
+	if missing := missingVersions(need, versions); len(missing) > 0 {
+		versions, lflags = r.localNatives(pkg, missing)
+	}
+	flags := nativeFlags(compiler, versions, lflags)
 	if r.nativeFlags == nil {
 		r.nativeFlags = map[string][]string{}
 	}
 	r.nativeFlags[key] = flags
 	return flags
+}
+
+// localNatives are a package's native versions and linker flags from `tools/local_natives.py flags`, which needs no
+// applied block; missing are the versions the replay needs, named in the EnvironmentProblem when they don't come.
+func (r *Repo) localNatives(pkg string, missing []string) ([]string, []string) {
+	if r.localFlags == nil {
+		r.localFlags = map[string][2][]string{}
+	}
+	if got, ok := r.localFlags[pkg]; ok {
+		return got[0], got[1]
+	}
+	cmd := exec.Command("python3", "tools/local_natives.py", "flags", "--package", pkg)
+	cmd.Dir, cmd.Env = r.Root, CompilerEnv()
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	var got struct {
+		Versions []string `json:"versions"`
+		Lflags   []string `json:"lflags"`
+	}
+	if err := cmd.Run(); err != nil || json.Unmarshal(stdout.Bytes(), &got) != nil ||
+		len(missingVersions(missing, got.Versions)) > 0 {
+		panic(&EnvironmentProblem{fmt.Sprintf("the oracle's replays of :%s need %s (api/compiler/oracle.json "+
+			"\"natives\"), and tools/local_natives.py flags could not set it up: %s", pkg, strings.Join(missing, ", "),
+			py.Tail(py.Strip(stderr.String()), 400))})
+	}
+	r.localFlags[pkg] = [2][]string{got.Versions, got.Lflags}
+	return got.Versions, got.Lflags
+}
+
+// missingVersions are the needed versions a set doesn't hold.
+func missingVersions(need, have []string) []string {
+	var out []string
+	for _, v := range need {
+		found := false
+		for _, h := range have {
+			found = found || h == v
+		}
+		if !found {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// nativeFlags spells native versions and linker flags for a compiler: each version once, then the linker flags once
+// each inside one archive group.
+func nativeFlags(compiler string, versions, lflags []string) []string {
+	if len(versions) == 0 {
+		return nil
+	}
+	version := "-version="
+	if strings.Contains(filepath.Base(compiler), "ldc") {
+		version = "-d-version="
+	}
+	var flags []string
+	seen := map[string]bool{}
+	for _, v := range versions {
+		if !seen[v] {
+			seen[v] = true
+			flags = append(flags, version+v)
+		}
+	}
+	flags = append(flags, "-L--start-group")
+	for _, f := range lflags {
+		if !seen[f] {
+			seen[f] = true
+			flags = append(flags, "-L"+f)
+		}
+	}
+	return append(flags, "-L--end-group")
 }
 
 // PrefetchImportPaths runs `dub describe` for several packages, one at a time (DUB shares state on disk).

@@ -1319,10 +1319,20 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			fmt.Fprintf(&b, "    // R26: %d recorded case(s) with a null String or array argument are not replayed (a null D slice is empty).\n", n)
 		}
 	}
+	gated, versions := map[string]*strings.Builder{}, []string(nil)
 	for _, c := range cases {
 		if nullString(c, params, target.CtorParams) || r26Empty(c, cases, params, target.CtorParams) ||
 			r14Replayed(c, cases, params, target.CtorParams) {
 			continue
+		}
+		// a case that builds a sample needing native code (oracle.json "natives") goes in that version's block
+		w := &b
+		if version := nativeVersion(c); version != "" {
+			if gated[version] == nil {
+				gated[version] = &strings.Builder{}
+				versions = append(versions, version)
+			}
+			w = gated[version]
 		}
 		args, err := dArgs(c.Args, params, target.Names, target.Values)
 		if err != nil {
@@ -1344,7 +1354,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		}
 		if c.Result != nil && *c.Result == SelfResult {
 			// the body returns its own object (a fluent setter): compared by identity with the receiver
-			if err := expectSelf(&b, target, receiver, args); err != nil {
+			if err := expectSelf(w, target, receiver, args); err != nil {
 				return "", err
 			}
 			continue
@@ -1354,7 +1364,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			if err != nil {
 				return "", err
 			}
-			done, err := spreadCase(&b, c, args, cargs, target, returns, invoke, exception)
+			done, err := spreadCase(w, c, args, cargs, target, returns, invoke, exception)
 			if err != nil {
 				return "", err
 			}
@@ -1367,17 +1377,17 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 				return "", fmt.Errorf("observations do not match the observers")
 			}
 			if len(c.Observed) == 0 {
-				fmt.Fprintf(&b, "    %s\n", fitted("    ", statement(invoke)+";"))
+				fmt.Fprintf(w, "    %s\n", fitted("    ", statement(invoke)+";"))
 				continue
 			}
-			fmt.Fprintf(&b, "    {\n        %s\n", fitted("        ", "auto made = "+invoke+";"))
+			fmt.Fprintf(w, "    {\n        %s\n", fitted("        ", "auto made = "+invoke+";"))
 			for i, o := range c.Observed {
-				if err := expect(&b, "        ", "made."+target.Observers[i]+"()", o, target.ObserverTypes[i],
+				if err := expect(w, "        ", "made."+target.Observers[i]+"()", o, target.ObserverTypes[i],
 					exception); err != nil {
 					return "", err
 				}
 			}
-			b.WriteString("    }\n")
+			w.WriteString("    }\n")
 			continue
 		}
 		r := ""
@@ -1395,16 +1405,27 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		}
 		// a receiver made outside the assertion must not throw: only a case that returns hoists it
 		if receiver == "" || fitsLine("    ", line) || strings.HasPrefix(r, "!") {
-			if err := expect(&b, "    ", invoke, r, returns, exception); err != nil {
+			if err := expect(w, "    ", invoke, r, returns, exception); err != nil {
 				return "", err
 			}
 			continue
 		}
 		// a call on a receiver made per case: the receiver first, then the call on it, each laid out to fit
-		fmt.Fprintf(&b, "    {\n        %s\n", fitted("        ", "auto receiver = "+receiver+";"))
+		fmt.Fprintf(w, "    {\n        %s\n", fitted("        ", "auto receiver = "+receiver+";"))
 		call := "receiver." + target.Call + "(" + strings.Join(args, ", ") + ")"
-		if err := expect(&b, "        ", call, r, returns, exception); err != nil {
+		if err := expect(w, "        ", call, r, returns, exception); err != nil {
 			return "", err
+		}
+		w.WriteString("    }\n")
+	}
+	for _, version := range versions {
+		fmt.Fprintf(&b, "    // these cases build a real object that needs native code (oracle.json \"natives\"): without %s\n"+
+			"    // they are skipped, as the hand tests that need it are\n    version (%s)\n    {\n", version, version)
+		for _, line := range strings.SplitAfter(gated[version].String(), "\n") {
+			if strings.TrimSpace(line) != "" {
+				b.WriteString("    ")
+			}
+			b.WriteString(line)
 		}
 		b.WriteString("    }\n")
 	}
