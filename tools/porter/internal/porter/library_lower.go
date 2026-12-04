@@ -437,14 +437,8 @@ func (c *libCalls) bound(el string) (*ir.CalleeFact, *ir.Refusal) {
 				imp[0] + " takes or returns the hand-written " + hand + ", not the compiled type (CL32)", Slice: "engine"}
 		}
 	}
-	_, sig, _ := strings.Cut(el, "#")
-	f := &ir.CalleeFact{D: r.template, Template: r.template, Static: true}
-	_, params, _ := strings.Cut(strings.TrimSuffix(sig, ")"), "(")
-	for _, p := range SplitArguments(params) {
-		if strings.TrimSpace(p) != "" {
-			f.Params = append(f.Params, "?")
-		}
-	}
+	f := &ir.CalleeFact{D: r.template, Template: r.template, Static: true, Params: libraryBindingParams(el),
+		Attrs: b.Attrs}
 	for _, imp := range r.imports {
 		f.Imports = append(f.Imports, imp[0]+"="+imp[1])
 	}

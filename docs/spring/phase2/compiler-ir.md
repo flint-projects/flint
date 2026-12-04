@@ -956,7 +956,11 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   emitted.
 - **Bodies.** Every body, field initializer and instance initializer goes through `ir.LowerMember` with the IR's own
   declaration facts plus `libCalls`: callees, constructors, delegations and fields of any declared type as the compiler
-  declared them, JDK internals only through `api/port-plan/engine-bindings.json`. A body with a refusal becomes a stub
+  declared them, JDK internals only through `api/port-plan/engine-bindings.json` (a binding's primitive parameter is
+  its JVM letter, so a primitive argument passes by identity or widening, and a reference is checked by the engine's D
+  signature; the row's `attrs` are the callee's, so a caller keeps `pure nothrow @nogc` through it; a row binds the
+  calls from other classes, while a class's own pending native is still answered by its own declaration facts).
+  A body with a refusal becomes a stub
   (`throw compilerStub("<form> [<slice> <rule>]: <detail>")`, Java's UnsupportedOperationException from the generated
   `<prefix>.internal.compilerstub`); a refused field initializer makes the field pending; a refused instance
   initializer stubs the constructors. Attributes are inferred to their greatest fixpoint over the whole library.
