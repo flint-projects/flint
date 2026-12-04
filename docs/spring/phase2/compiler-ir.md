@@ -1879,6 +1879,18 @@ records the count. G7 adds the value-type hazard and A7's template-count predict
 storage over a type variable yet (those fields stay in the façade), so the `Object`-versus-`Any` choice for erased
 storage waits for G2's evidence that no D value type reaches it.
 
+**On the compiled library (ADR-038; `compile-library --o4 corpus|REPORT`).** `ir.ReachableInstances` is G2's
+`State.Instances`: CorpusInstances' scan over the code G2's points-to analysis reaches, a method its report lists
+unreachable contributing nothing (signature included); openness is unchanged, so a public or protected type stays open.
+Three rules make O4 legal there:
+- E1's engine takes over the façade's class base when that is the compiled root class `Object_` (a class of Object
+  extends it), so the façade never extends two classes.
+- F1 keeps a final instance function a function when any interface of the corpus declares its name and arity (Enum's
+  `compareTo` implements `Comparable!E`; a template implements nothing).
+- E1 keeps in the façade a function an interface declares (CL15a's abstract declarations included: D takes an
+  interface's implementation from the declaring class only) and one calling an interface function through `this`
+  (ChronoLocalDateImpl#daysUntil's `toEpochDay()`), which the engine can't see.
+
 **Java hazards.** Generics are erased in Java, so moving T-free code changes no behaviour for any instance. Two
 differences favour Java: a static field moved to the engine is one per type, as Java's (a template has one per
 instance), and `X!T` now converts to `ErasedX`. A façade member made a template infers its attributes, and its mangled

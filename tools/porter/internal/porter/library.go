@@ -1055,6 +1055,32 @@ func (l *library) runO4() error {
 			unreachable[sym] = true
 		}
 		st.Instances = ir.ReachableInstances(l.final.Corpus, unreachable)
+		// what G2's sets change against CorpusInstances: the closed generic types whose instance count differs, and
+		// those that cross E1's evidence threshold (two distinct instances)
+		corpus := ir.CorpusInstances(l.final.Corpus)
+		closed, fewer, crossed, dropped := 0, 0, 0, 0
+		for _, u := range l.final.Corpus.Units {
+			for _, d := range u.Decls {
+				if d.K != "Type" || len(d.TypeParams) == 0 {
+					continue
+				}
+				a, open := st.Instances.Instances(d.Sym)
+				b, _ := corpus.Instances(d.Sym)
+				dropped += len(b) - len(a)
+				if open {
+					continue
+				}
+				closed++
+				if len(a) < len(b) {
+					fewer++
+				}
+				if len(a) < 2 && len(b) >= 2 {
+					crossed++
+				}
+			}
+		}
+		l.log("O4: G2's sets: %d instantiations of unreachable code dropped; %d closed generic types, %d with fewer "+
+			"instances than CorpusInstances, %d below E1's two-instance evidence", dropped, closed, fewer, crossed)
 	}
 	if err := ir.O4Pass.Run(st); err != nil {
 		return err

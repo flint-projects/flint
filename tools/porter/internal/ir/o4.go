@@ -6,6 +6,7 @@ package ir
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -30,6 +31,7 @@ var O4Pass = &Pass{Name: O4Name, Version: 1, Stage: StageO, Needs: []string{firA
 	Gives: []string{firArtifact, O4Name},
 	After: []string{AttrsName}, Run: func(s *State) error {
 		refs := addressTaken(s.Corpus)
+		ifaces := interfaceFunctions(s.Corpus)
 		sets := s.Instances
 		if sets == nil {
 			sets = CorpusInstances(s.Corpus)
@@ -38,7 +40,7 @@ var O4Pass = &Pass{Name: O4Name, Version: 1, Stage: StageO, Needs: []string{firA
 			if len(u.Decls) == 0 || u.Decls[0].K != "Type" {
 				continue
 			}
-			if engine := o4Type(u.Decls[0], refs, sets); engine != nil {
+			if engine := o4Type(u.Decls[0], refs, sets, ifaces); engine != nil {
 				u.Decls = append([]*Node{u.Decls[0], engine}, u.Decls[1:]...)
 			}
 		}
@@ -77,7 +79,7 @@ func LazyUnlessScalar(m *Node) []string {
 const O4EnginePrefix = "Erased"
 
 // o4Type applies F1 and E1 to one top-level type; it returns the engine E1 made, or nil.
-func o4Type(t *Node, addressed map[string]bool, sets InstanceSets) *Node {
+func o4Type(t *Node, addressed map[string]bool, sets InstanceSets, ifaces map[string]bool) *Node {
 	if len(t.TypeParams) == 0 || t.DKind == "" {
 		return nil
 	}
@@ -101,10 +103,10 @@ func o4Type(t *Node, addressed map[string]bool, sets InstanceSets) *Node {
 	// inside a closed set is a candidate; an open type splits only when its plan opts in
 	if plan == O4PlanOn || !open && len(args) >= 2 {
 		var why string
-		engine, why = o4Split(t, vars)
+		engine, why = o4Split(t, vars, ifaces)
 		decision = why + "; " + evidence
 	}
-	lazy := o4Lazy(t, vars, addressed)
+	lazy := o4Lazy(t, vars, addressed, ifaces)
 	if lazy > 0 {
 		decision += fmt.Sprintf("; F1: %d members are ()-templates", lazy)
 	}
@@ -320,14 +322,17 @@ func MentionsTypeVar(sig string, vars map[string]bool) bool {
 
 // o4Split moves the members free of the type variables to an engine; it returns the engine (nil when nothing moves
 // or the type isn't eligible) and the decision.
-func o4Split(t *Node, vars map[string]bool) (*Node, string) {
+func o4Split(t *Node, vars, ifaces map[string]bool) (*Node, string) {
 	switch {
 	case t.DKind != "class":
 		return nil, "not split: a " + t.DKind + " (an interface's members are signatures, cheap to instantiate)"
 	case t.Super != "" && MentionsTypeVar(t.Super, vars):
 		return nil, "not split: the superclass is generic over the type's parameters"
 	}
-	hasSuper := t.Super != "" && t.Super != "Ljava/lang/Object;" && len(t.Bases) > 0
+	// ADR-038 decision 2: in the whole-library compile a class of Object extends the compiled root class Object_,
+	// a class base the engine takes over as a superclass's (the façade can't extend both)
+	rootBase := len(t.Bases) > 0 && (t.Bases[0] == "Object_" || strings.HasSuffix(t.Bases[0], ".Object_"))
+	hasSuper := t.Super != "" && (t.Super != "Ljava/lang/Object;" || rootBase) && len(t.Bases) > 0
 	uses := map[*Node]o4Uses{}
 	bySym := map[string]*Node{}
 	for _, m := range t.Members {
@@ -347,6 +352,14 @@ func o4Split(t *Node, vars map[string]bool) (*Node, string) {
 	moves := map[*Node]bool{}
 	for m, u := range uses {
 		moves[m] = !u.vars && m.Role != "ctor" && m.Origin == "" && m.Element != ""
+		if m.K == "Method" && !contains(m.DMods, "static") && ifaces[o4FunctionKey(m)] {
+			// D takes an interface's implementation from the class declaring the interface, never from a base class:
+			// a function an interface of the corpus declares (CL15a's abstract declarations included) stays
+			moves[m] = false
+		}
+		if m.Body != nil && callsInterfaceOnThis(m.Body, ifaces) {
+			moves[m] = false // the engine can't see an interface function the façade inherits or implements
+		}
 	}
 	// a member stays when it references one that stays: the engine can't see the façade's members
 	for changed := true; changed; {
@@ -425,7 +438,7 @@ func superArgs(ctor *Node) bool {
 // doesn't make: a variadic parameter or a delegate (D's literal narrowing and contextual lambda typing). A parameter
 // typed by a type variable makes it a template for non-scalar instances only (O4LazyUnlessScalar). An overload
 // set changes together or not at all, so overload resolution between a template and a function never starts.
-func o4Lazy(t *Node, vars map[string]bool, addressed map[string]bool) int {
+func o4Lazy(t *Node, vars map[string]bool, addressed, ifaces map[string]bool) int {
 	eligible := map[*Node]bool{}
 	byName := map[string][]*Node{}
 	for _, m := range t.Members {
@@ -433,7 +446,7 @@ func o4Lazy(t *Node, vars map[string]bool, addressed map[string]bool) int {
 			continue
 		}
 		byName[dNameOrName(m)] = append(byName[dNameOrName(m)], m)
-		eligible[m] = o4LazyEligible(t, m, addressed)
+		eligible[m] = o4LazyEligible(t, m, addressed, ifaces)
 	}
 	n := 0
 	for _, m := range t.Members {
@@ -460,7 +473,7 @@ func o4Lazy(t *Node, vars map[string]bool, addressed map[string]bool) int {
 	return n
 }
 
-func o4LazyEligible(t, m *Node, addressed map[string]bool) bool {
+func o4LazyEligible(t, m *Node, addressed, ifaces map[string]bool) bool {
 	switch {
 	case m.Role == "ctor" || m.Body == nil || m.Origin != "" || IsLazy(m) || len(m.TypeParams) > 0:
 		return false
@@ -468,6 +481,10 @@ func o4LazyEligible(t, m *Node, addressed map[string]bool) bool {
 		return false
 	case !contains(m.DMods, "static") && !contains(m.DMods, "final") && !contains(m.DMods, "private"):
 		return false // virtual (an interface's default method is R3's Defaults mixin): a template can't be
+	case !contains(m.DMods, "static") && !contains(m.DMods, "private") && ifaces[o4FunctionKey(m)]:
+		// a final function may implement an interface's (Enum's compareTo, Comparable's), which a template can't:
+		// any interface of the corpus declaring the name with that arity keeps it a function
+		return false
 	case m.Varargs:
 		return false
 	}
@@ -507,4 +524,44 @@ func addressTaken(c *Corpus) map[string]bool {
 		}
 	}
 	return out
+}
+
+// interfaceFunctions are the name/arity keys of every function the corpus's interfaces declare (o4FunctionKey).
+func interfaceFunctions(c *Corpus) map[string]bool {
+	out := map[string]bool{}
+	for _, u := range c.Units {
+		for _, d := range u.Decls {
+			Walk(d, "", func(_ string, n *Node) bool {
+				if n.K == "Type" && (n.JavaKind == "interface" || n.DKind == "interface") {
+					for _, m := range n.Members {
+						if m.K == "Method" && !contains(m.Mods, "static") {
+							out[o4FunctionKey(m)] = true
+						}
+					}
+				}
+				return true
+			})
+		}
+	}
+	return out
+}
+
+// o4FunctionKey is a method's D name and arity.
+func o4FunctionKey(m *Node) string { return dNameOrName(m) + "/" + strconv.Itoa(len(m.Params)) }
+
+// callsInterfaceOnThis reports whether a body calls, unqualified or through `this`, a function an interface of the
+// corpus declares (ChronoLocalDateImpl#daysUntil's toEpochDay()).
+func callsInterfaceOnThis(body *Node, ifaces map[string]bool) bool {
+	found := false
+	Walk(body, "", func(_ string, n *Node) bool {
+		if found || n.K == "Type" || n.K == "Lambda" {
+			return false
+		}
+		if (n.K == "Call" || n.K == "DCall") && n.Sym != "" && (n.Recv == nil || n.Recv.K == "This" && n.Recv.Depth == 0) {
+			name := symName(n.Sym)
+			found = ifaces[name+"/"+strconv.Itoa(len(n.Args))]
+		}
+		return !found
+	})
+	return found
 }

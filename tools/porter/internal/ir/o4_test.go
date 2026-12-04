@@ -273,3 +273,41 @@ func TestReachableInstancesSkipUnreachableMethods(t *testing.T) {
 		t.Fatalf("reachable: %v %v", args, open)
 	}
 }
+
+// The whole-library compile (ADR-038 decision 2): a class of Object extends Object_, which E1's engine takes over as
+// the façade's superclass; and a final function an interface of the corpus declares stays a function (F1).
+func TestO4OnTheCompiledLibrary(t *testing.T) {
+	c, box := o4Fixture(O4PlanOn, func(t *Node) { t.Bases = []string{"Object_", "Sized"} })
+	runO4(t, c)
+	if len(c.Units[0].Decls) != 2 {
+		t.Fatalf("no split: %q", box.Facts[O4Name])
+	}
+	engine := c.Units[0].Decls[1]
+	if len(engine.Bases) != 1 || engine.Bases[0] != "Object_" || box.Bases[0] != engine.DName ||
+		hasWord(box.Bases, "Object_") {
+		t.Fatalf("bases: façade %v, engine %v", box.Bases, engine.Bases)
+	}
+	c, box = o4Fixture("", nil)
+	first := &Node{K: "Method", Sym: "M:p.Firsts.first(Ljava/lang/Object;)Ljava/lang/Object;", Role: "method",
+		Name: "first", DName: "first", Params: []*Node{{K: "Param", Name: "e"}}}
+	c.Units = append(c.Units, &Unit{Name: "p.Firsts", Decls: []*Node{{K: "Type", Sym: "T:p.Firsts",
+		JavaKind: "interface", DKind: "interface", Members: []*Node{first}}}})
+	runO4(t, c)
+	if IsLazy(member(box, "first")) {
+		t.Fatal("a final function an interface declares stays a function")
+	}
+	if !IsLazy(member(box, "twice")) {
+		t.Fatalf("a static one still becomes a ()-template: %v", member(box, "twice").Facts)
+	}
+	// E1: a function an interface declares stays in the façade (D implements an interface in the declaring class)
+	c, box = o4Fixture(O4PlanOn, nil)
+	size := &Node{K: "Method", Sym: "M:p.Sized.size()I", Role: "method", Name: "size", DName: "size"}
+	c.Units = append(c.Units, &Unit{Name: "p.Sized", Decls: []*Node{{K: "Type", Sym: "T:p.Sized",
+		JavaKind: "interface", DKind: "interface", Members: []*Node{size}}}})
+	runO4(t, c)
+	if member(box, "size") == nil {
+		t.Fatalf("size moved to the engine: %q", box.Facts[O4Name])
+	}
+}
+
+func hasWord(list []string, w string) bool { return contains(list, w) }

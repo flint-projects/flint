@@ -748,7 +748,8 @@ def oracle(args):
     rounds = 0
     for rounds in range(1, 5):
         proc = subprocess.run([porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine',
-                               ','.join(quarantine), '--build-init', 'false' if args.no_build_init else 'true'],
+                               ','.join(quarantine), '--build-init', 'false' if args.no_build_init else 'true']
+                              + (['--o4', args.o4] if getattr(args, 'o4', None) else []),
                               capture_output=True, text=True, env=env)
         if proc.returncode != 0:
             sys.stderr.write(proc.stderr[-3000:])
@@ -768,6 +769,8 @@ def oracle(args):
         quarantine.append(path)
     cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine', ','.join(quarantine),
            '--build-init', 'false' if args.no_build_init else 'true', '--oracle', os.path.join(qout, 'census.json'), '--oracle-scratch', scratch, '--jobs', jobs]
+    if getattr(args, 'o4', None):
+        cmd += ['--o4', args.o4]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     sys.stderr.write(proc.stderr[-3000:])
     print('oracle: %.1f s, exit %d' % (time.monotonic() - start, proc.returncode))
