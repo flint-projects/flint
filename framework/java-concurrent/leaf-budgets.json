@@ -1,11 +1,11 @@
 {
   "flint.java.util.concurrent.callable": {
     "incremental_linked_bytes": 810,
-    "template_instances": 40
+    "template_instances": 36
   },
   "flint.java.util.concurrent.timeoutexception": {
-    "incremental_linked_bytes": 687,
-    "template_instances": 40,
+    "incremental_linked_bytes": 12272,
+    "template_instances": 35,
     "control": "tools/jdk-closure-controls/d-exception.d"
   }
 }

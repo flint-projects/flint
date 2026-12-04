@@ -11,7 +11,14 @@
     "flint.java.util.concurrent.timeoutexception": {
       "throw-catch": {
         "source": "closure/timeout.d",
-        "leaves": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
         "data": []
       }
     }
