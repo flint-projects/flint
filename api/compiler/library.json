@@ -366,6 +366,33 @@
    "receiver": true,
    "rule": "R8",
    "reason": "M3: an InternalLock is never made (useMonitors), so the receiver is null and the call throws Java's NullPointerException (R8)"
+  },
+  "java.lang.String#coder()": {
+   "module": "strings",
+   "function": "javaCoder",
+   "params": [],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "String's coder over Java's view of a D string: LATIN1 when every UTF-16 unit fits a byte (COMPACT_STRINGS), else UTF16; AbstractStringBuilder.append(String) asks it"
+  },
+  "java.lang.String#getBytes(byte[],int,byte)": {
+   "module": "strings",
+   "function": "javaGetBytes",
+   "params": [
+    "[*",
+    "I",
+    "B"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "String's package-private copy into a builder's value array: its LATIN1 or UTF-16 bytes (host order, as StringUTF16 writes them) through System.arraycopy's checks, or StringLatin1.inflate's; oracle round 4's 11 throwable getMessage() bodies append Strings through it"
   }
  },
  "callerClassNull": {

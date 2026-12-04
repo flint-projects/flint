@@ -706,7 +706,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 	if !ok5 {
 		return nil, false
 	}
-	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin)
+	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin) + stringBytesText(p)
 	om, on, ok8 := cls("java.lang.Object")
 	if !ok8 {
 		return nil, false
@@ -1001,4 +1001,36 @@ func locksText(p, objectModule, object string) string {
 		"/// `lock.unlock()` on the null field.\nvoid internalLockUnlock(InternalLock) pure\n" + npe + "\n" +
 		"/// `lock.tryLock()` on the null field.\nbool internalLockTryLock(InternalLock) pure\n" + npe + "\n" +
 		"/// `lock.isHeldByCurrentThread()` on the null field.\nbool internalLockHeld(InternalLock) pure\n" + npe
+}
+
+// stringBytesText is the runtime strings module's String internals that AbstractStringBuilder calls (oracle round 4:
+// StringBuilder.append(String) stopped at them): coder() and getBytes(byte[], int, byte) over Java's view of a UTF-8
+// string, its UTF-16 units (R14), LATIN1 when every unit fits a byte (COMPACT_STRINGS, library.json's constant).
+// UTF-16 bytes are in the host's order, as StringUTF16's HI_BYTE_SHIFT gives them.
+func stringBytesText(p string) string {
+	return "\n/// Java's view of a string: its UTF-16 code units (R14).\nprivate wchar[] javaUnits(string s) pure nothrow\n{\n" +
+		"    wchar[] units;\n    size_t i;\n    while (i < s.length)\n    {\n        uint c = s[i];\n        size_t n = 1;\n" +
+		"        if (c >= 0xF0)\n            n = 4;\n        else if (c >= 0xE0)\n            n = 3;\n" +
+		"        else if (c >= 0xC0)\n            n = 2;\n        if (n > 1)\n        {\n            c &= 0x7F >> n;\n" +
+		"            foreach (k; 1 .. n)\n                c = c << 6 | (i + k < s.length ? s[i + k] & 0x3F : 0);\n        }\n" +
+		"        if (c >= 0x10000)\n            units ~= [cast(wchar)(0xD800 + ((c - 0x10000) >> 10)),\n" +
+		"                cast(wchar)(0xDC00 + ((c - 0x10000) & 0x3FF))];\n        else\n            units ~= cast(wchar) c;\n" +
+		"        i += n;\n    }\n    return units;\n}\n\n" +
+		"/// Java's `s.coder()`: 0 (LATIN1) when every UTF-16 unit fits a byte, else 1 (UTF16).\n" +
+		"byte javaCoder(string s) pure nothrow\n{\n    foreach (u; javaUnits(s))\n        if (u > 0xFF)\n" +
+		"            return 1;\n    return 0;\n}\n\n" +
+		"/// Java's `s.getBytes(dst, dstBegin, coder)`: the string's value array copied in (System.arraycopy's checks), or\n" +
+		"/// a LATIN1 string inflated into a UTF16 destination (StringLatin1.inflate's index checks).\n" +
+		"void javaGetBytes(string s, byte[] dst, int dstBegin, byte coder) pure\n{\n" +
+		"    import " + p + "arrays : arraycopy, checkIndex;\n\n" +
+		"    auto units = javaUnits(s);\n    const own = javaCoder(s);\n" +
+		"    if (own == coder)\n    {\n        auto value = new byte[units.length << own];\n" +
+		"        foreach (k, u; units)\n        {\n            if (own == 0)\n                value[k] = cast(byte) u;\n" +
+		"            else\n                putUnit(value, k << 1, u);\n        }\n" +
+		"        arraycopy(value, 0, dst, dstBegin << coder, cast(int) value.length);\n        return;\n    }\n" +
+		"    foreach (k, u; units)\n    {\n        const at = (dstBegin + cast(int) k) << 1;\n" +
+		"        checkIndex(at, dst.length);\n        checkIndex(at + 1, dst.length);\n        putUnit(dst, at, u);\n    }\n}\n\n" +
+		"private void putUnit(byte[] value, size_t at, wchar u) pure nothrow @nogc\n{\n    version (BigEndian)\n    {\n" +
+		"        value[at] = cast(byte)(u >> 8);\n        value[at + 1] = cast(byte) u;\n    }\n    else\n    {\n" +
+		"        value[at] = cast(byte) u;\n        value[at + 1] = cast(byte)(u >> 8);\n    }\n}\n"
 }
