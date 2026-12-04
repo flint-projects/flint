@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://flint.dev/schema/flint.compiler.library/1",
  "title": "Whole-library compile element rules",
- "description": "api/compiler/library.json: intrinsics (Java element -> the compiled tree's runtime function) and callerClassNull (methods whose getCallerClass() folds to null).",
+ "description": "api/compiler/library.json: intrinsics (Java element -> the compiled tree's runtime function) and callerClassNull (methods whose getCallerClass() folds to null); engineTypes (a JDK-internal type -> the compiled tree's runtime type, M3).",
  "type": "object",
  "properties": {
   "schema": {
@@ -20,6 +20,7 @@
       "enum": [
        "arrays",
        "division",
+       "locks",
        "nullcheck",
        "strings",
        "throwables"
@@ -98,6 +99,41 @@
     ],
     "additionalProperties": false
    }
+  },
+  "engineTypes": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z][\\w.]*\\.[A-Z]\\w*$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "module": {
+      "enum": [
+       "locks"
+      ]
+     },
+     "d": {
+      "type": "string",
+      "pattern": "^[A-Za-z_]\\w*$"
+     },
+     "rule": {
+      "type": "string",
+      "pattern": "^[RBM][0-9]+$"
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "module",
+     "d",
+     "rule",
+     "reason"
+    ],
+    "additionalProperties": false
+   }
   }
  },
  "required": [
@@ -105,7 +141,8 @@
   "description",
   "intrinsics",
   "callerClassNull",
-  "constants"
+  "constants",
+  "engineTypes"
  ],
  "additionalProperties": false
 }

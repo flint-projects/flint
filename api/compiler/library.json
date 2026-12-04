@@ -296,6 +296,76 @@
    ],
    "rule": "R8",
    "reason": "C11: the tree's runtime nullcheck module, so a caller doesn't import java.util.Objects (about 500 modules: Arrays, Comparator): Java's NullPointerException for null, else the object; the message is the exception's"
+  },
+  "jdk.internal.misc.InternalLock#newLockOrNull()": {
+   "module": "locks",
+   "function": "newLockOrNull",
+   "params": [],
+   "attrs": [
+    "pure",
+    "nothrow",
+    "@nogc"
+   ],
+   "rule": "R8",
+   "reason": "stub-engines decision 3: the JDK's -Djdk.io.useMonitors=true path; the streams and readers take synchronized on the monitor engine (B27), which suspends the fiber on contention (engines-3): no lock"
+  },
+  "jdk.internal.misc.InternalLock#newLockOr(Object)": {
+   "module": "locks",
+   "function": "newLockOr",
+   "params": [
+    "?"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow",
+    "@nogc"
+   ],
+   "rule": "R8",
+   "reason": "stub-engines decision 3: the JDK's -Djdk.io.useMonitors=true path; the streams and readers take synchronized on the monitor engine (B27), which suspends the fiber on contention (engines-3): the object itself, which callers lock with synchronized"
+  },
+  "jdk.internal.misc.InternalLock#lock()": {
+   "module": "locks",
+   "function": "internalLockLock",
+   "params": [],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "M3: an InternalLock is never made (useMonitors), so the receiver is null and the call throws Java's NullPointerException (R8)"
+  },
+  "jdk.internal.misc.InternalLock#unlock()": {
+   "module": "locks",
+   "function": "internalLockUnlock",
+   "params": [],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "M3: an InternalLock is never made (useMonitors), so the receiver is null and the call throws Java's NullPointerException (R8)"
+  },
+  "jdk.internal.misc.InternalLock#tryLock()": {
+   "module": "locks",
+   "function": "internalLockTryLock",
+   "params": [],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "M3: an InternalLock is never made (useMonitors), so the receiver is null and the call throws Java's NullPointerException (R8)"
+  },
+  "jdk.internal.misc.InternalLock#isHeldByCurrentThread()": {
+   "module": "locks",
+   "function": "internalLockHeld",
+   "params": [],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "M3: an InternalLock is never made (useMonitors), so the receiver is null and the call throws Java's NullPointerException (R8)"
   }
  },
  "callerClassNull": {
@@ -317,6 +387,14 @@
   "F:java.lang.String.COMPACT_STRINGS:Z": {
    "value": "true",
    "reason": "HotSpot's default (-XX:+CompactStrings): String's static block sets it to true, and the compiled StringBuilder then keeps LATIN1 bytes until a char needs UTF-16, as on Temurin"
+  }
+ },
+ "engineTypes": {
+  "jdk.internal.misc.InternalLock": {
+   "module": "locks",
+   "d": "InternalLock",
+   "rule": "M3",
+   "reason": "stub-engines decision 3: the JDK's -Djdk.io.useMonitors=true path; the streams and readers take synchronized on the monitor engine (B27), which suspends the fiber on contention (engines-3); never made, so a lock field is null and an instanceof test is false"
   }
  }
 }

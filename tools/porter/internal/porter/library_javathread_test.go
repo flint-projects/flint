@@ -2,6 +2,9 @@ package porter
 
 import (
 	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -71,5 +74,50 @@ func TestCurrentThreadBindingAndFactory(t *testing.T) {
 	l2.u, l2.calls.texts, l2.calls.st = l.u, l.calls.texts, l2.final
 	if l2.javaThreadFactory() {
 		t.Fatal("a factory over an undeclared constructor")
+	}
+}
+
+// M3: library.json's engine type spells jdk.internal.misc.InternalLock as the runtime locks module's class, which
+// is never made; its members on the null field throw Java's NullPointerException.
+func TestInternalLockIsTheRuntimesNeverMadeLock(t *testing.T) {
+	l := g9Library(g9Type("Object_", "class", nil, nil))
+	in := &libraryInputs{l: l, cache: map[string]*ir.TypeInfo{}}
+	if info := in.Type("jdk.internal.misc.InternalLock"); info == nil || info.D != "flint.jdk.internal.locks.InternalLock" {
+		t.Fatalf("type info %+v", info)
+	}
+	var compilers []string
+	for _, c := range []string{"dmd", "ldc2"} {
+		if _, err := exec.LookPath(c); err == nil {
+			compilers = append(compilers, c)
+		}
+	}
+	if len(compilers) == 0 {
+		t.Skip("neither dmd nor ldc2 is on PATH")
+	}
+	dir := t.TempDir()
+	files := map[string]string{
+		"t/internal/locks.d": locksText("t.internal.", "t.object", "Object_"),
+		"t/object.d":         "module t.object;\n@safe:\nclass Object_\n{\n}\n",
+		"t/internal/nullcheck.d": "module t.internal.nullcheck;\n@safe:\nclass NPE : Exception\n{\n    this() pure nothrow " +
+			"@nogc\n    {\n        super(\"npe\");\n    }\n}\nnoreturn throwNullPointerException() pure\n{\n    throw new NPE();\n}\n",
+		"t/use.d": "module t.use;\nimport t.internal.locks;\nimport t.object : Object_;\nimport t.internal.nullcheck : NPE;\n" +
+			"@safe unittest\n{\n    InternalLock lock = newLockOrNull();\n    auto o = new Object_;\n    assert(lock is null);\n" +
+			"    assert(newLockOr(o) is o);\n    assert(cast(InternalLock) o is null);\n    bool threw;\n" +
+			"    try\n        internalLockLock(lock);\n    catch (NPE)\n        threw = true;\n    assert(threw);\n}\n",
+	}
+	for path, text := range files {
+		if err := os.MkdirAll(filepath.Join(dir, filepath.Dir(path)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, path), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, c := range compilers {
+		cmd := exec.Command(c, "-I.", "-i", "-unittest", "-main", "-run", "t/use.d")
+		cmd.Dir = dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Errorf("%s: %v\n%s", c, err, out)
+		}
 	}
 }
