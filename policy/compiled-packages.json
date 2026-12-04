@@ -2,6 +2,13 @@
  "schema": "flint.compiled-packages/1",
  "description": "ADR-038 rule 6: the framework packages whose sources are the Java-to-D compiler's output, and the Java top-level types each holds. tools/jdk_cutover.py writes their source/ from a compile-library tree and checks it byte for byte against a fresh emit (compiler-ir.md 1.22). A package listed here holds no hand-written source.",
  "packages": {
+  "java-concurrent": {
+   "replaced": "the hand Callable and TimeoutException of flint:java-concurrent (cutover 3, 2026-12-04)",
+   "types": [
+    "java.util.concurrent.Callable",
+    "java.util.concurrent.TimeoutException"
+   ]
+  },
   "java-throwables": {
    "replaced": "the hand Throwable family of flint:java, java-io and the java.lang/java.io leaves (cutover 2, 2026-12-04)",
    "runtime": true,

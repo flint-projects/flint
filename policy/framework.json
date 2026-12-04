@@ -695,9 +695,15 @@
     "flint.java.util.concurrent.timeoutexception"
    ],
    "repo": "framework",
-   "licence": "Apache-2.0",
+   "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
-   "dependencies": [],
+   "java_types": [
+    "java.util.concurrent.Callable",
+    "java.util.concurrent.TimeoutException"
+   ],
+   "dependencies": [
+    "java-throwables"
+   ],
    "bench": {
     "fixture": "framework/java-concurrent/bench",
     "baseline": "framework/java-concurrent/bench/baseline",

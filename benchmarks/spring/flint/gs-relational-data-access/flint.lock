@@ -152,7 +152,7 @@ name = "flint:java-concurrent"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = []
+dependencies = ["flint:java-throwables"]
 
 [[package]]
 name = "flint:java-locale"
