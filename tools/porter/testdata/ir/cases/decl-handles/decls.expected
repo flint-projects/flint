@@ -1,0 +1,88 @@
+module b47.Gate: flint.b47
+module b47.Item: flint.b47
+module b47.Slot: flint.b47
+row b47.Gate: ported
+    class Gate
+row b47.Gate#addCount(long): ported
+    final long addCount(long delta)
+row b47.Gate#addState(int): ported
+    final int addState(int delta)
+row b47.Gate#casHead(Gate.Node,Gate.Node): ported
+    final bool casHead(Gate.Node expect, Gate.Node update)
+row b47.Gate#casPlain(int,int): ported
+    final bool casPlain(int expect, int update)
+row b47.Gate#casState(int,int): ported
+    final bool casState(int expect, int update)
+row b47.Gate#clear(int): ported
+    final int clear(int bits)
+decl b47.Gate#count
+    private shared ProcessWord count_;
+    (decision 4: shared ProcessWord)
+row b47.Gate#count(): ported
+    final long count()
+row b47.Gate#fence(): ported
+    final void fence()
+decl b47.Gate#head
+    private shared ProcessSlot!(Gate.Node) head;
+    (decision 4: shared ProcessSlot!(Gate.Node))
+row b47.Gate#offset(): ported
+    static long offset()
+row b47.Gate#pause(long): ported
+    final void pause(long nanos)
+decl b47.Gate#plain
+    private int plain;
+row b47.Gate#release(): ported
+    final void release()
+decl b47.Gate#state
+    private shared ProcessWord state;
+    (decision 4: shared ProcessWord)
+row b47.Gate#swapHead(Gate.Node): ported
+    final Gate.Node swapHead(Gate.Node update)
+row b47.Gate.Node: ported
+    static final class Node
+row b47.Gate.Node#relax(int): ported
+    package void relax(int s)
+row b47.Gate.Node#status: ported
+    package shared ProcessWord status;
+    (decision 4: shared ProcessWord)
+row b47.Gate.Node#unset(int): ported
+    package int unset(int bits)
+row b47.Item: ported
+    class Item
+row b47.Slot: ported
+    class Slot
+row b47.Slot#at(int[],int): ported
+    static int at(int[] a, int i)
+decl b47.Slot#bound
+    private shared ProcessWord bound;
+    (decision 4: shared ProcessWord)
+row b47.Slot#claim(Slot,int): ported
+    static bool claim(Slot s, int b)
+decl b47.Slot#done
+    private shared ProcessWord done;
+    (decision 4: shared ProcessWord)
+row b47.Slot#finish(): ported
+    bool finish()
+row b47.Slot#grow(): ported
+    int grow()
+row b47.Slot#isDone(): ported
+    bool isDone()
+decl b47.Slot#item
+    private shared ProcessSlot!(Item) item;
+    (decision 4: shared ProcessSlot!(Item))
+row b47.Slot#offer(Item): ported
+    bool offer(Item i)
+row b47.Slot#peek(): ported
+    Item peek()
+row b47.Slot#publish(Item): ported
+    void publish(Item i)
+handle b47.Gate.Node#STATUS: offset b47.Gate$Node.status
+handle b47.Gate#U: unsafe
+handle b47.Gate#STATE: offset b47.Gate.state
+handle b47.Gate#COUNT: offset b47.Gate.count
+handle b47.Gate#HEAD: offset b47.Gate.head
+handle b47.Gate#PLAIN: offset b47.Gate.plain
+handle b47.Slot#ITEM: field b47.Slot.item
+handle b47.Slot#BOUND: field b47.Slot.bound
+handle b47.Slot#DONE: field b47.Slot.done
+handle b47.Slot#AA: array I

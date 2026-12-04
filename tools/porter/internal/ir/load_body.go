@@ -449,6 +449,18 @@ func (l *loader) call(n *jtree.Node, e *Node) {
 		e.Recv = l.receiver(n)
 	}
 	e.Args = l.exprs(n.Args)
+	if polymorphic(n.Callee) {
+		// JLS 15.12.3: a signature-polymorphic method (VarHandle's access modes, MethodHandle.invoke) is invoked
+		// with its arguments' own types: javac packs no array and boxes nothing (its invokevirtual descriptor is
+		// the invocation type), whatever the declared Object... says
+		e.Varargs = false
+		for i, a := range e.Args {
+			for a.K == "Conv" && a.Kind == "box" && a.Implicit {
+				a = a.X
+			}
+			e.Args[i] = a
+		}
+	}
 	for _, t := range n.TypeArgs {
 		e.TypeArgs = append(e.TypeArgs, l.sig(n, t))
 	}
@@ -456,6 +468,16 @@ func (l *loader) call(n *jtree.Node, e *Node) {
 		e.Inferred = append(e.Inferred, name+"="+l.sig(n, t))
 	}
 	sort.Strings(e.Inferred)
+}
+
+// polymorphic reports whether javac resolved a call to a signature-polymorphic method (JLS 15.12.3): a varargs
+// method of VarHandle whose one parameter is Object[] (its access modes), or MethodHandle's invoke and invokeExact.
+func polymorphic(m *jtree.MethodRef) bool {
+	if m == nil || !m.Varargs || len(m.Params) != 1 || m.Params[0] != "java.lang.Object[]" {
+		return false
+	}
+	return m.Owner == "java.lang.invoke.VarHandle" ||
+		m.Owner == "java.lang.invoke.MethodHandle" && (m.Name == "invoke" || m.Name == "invokeExact")
 }
 
 // concat flattens a left-nested chain of string + into one Concat (compiler-ir.md 1.3, item 8); a parenthesized

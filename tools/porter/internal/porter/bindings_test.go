@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"flint/tools/porter/internal/body"
+	"flint/tools/porter/internal/ir"
 )
 
 // Rows as the engine workstreams wrote them (coordinator/engine-concurrency, -io, -locale, -security), against
@@ -129,5 +130,115 @@ func TestTheEngineBindingTableLoads(t *testing.T) {
 	if len(b) == 0 || b["java.lang.Object#wait()"].Args != "$0, 0L" ||
 		b["sun.util.locale.provider.LocaleProviderAdapter#getAdapter(Class,Locale)"].Args != "LocaleId.of($2)" {
 		t.Error("engine-bindings.json")
+	}
+}
+
+// boundEnv is a translator environment over the checked-in binding table, whose modules are the tree's own sources
+// (flint:conc's word and slot) or the texts above.
+func boundEnv(t *testing.T) (*typeEnv, *Universe) {
+	t.Helper()
+	root := repoRoot(t)
+	u := newFakeUniverse(map[string]*TypeEntry{}, map[string]*Row{}, map[string]*Plan{})
+	u.Bindings = LoadBindings(root + "/api/port-plan/engine-bindings.json")
+	u.Bodies = &BodyTranslator{DeclaredKind: func(module string) string {
+		if text, ok := bindingModules[module]; ok {
+			return text
+		}
+		path := root + "/packages/conc/source/" + strings.ReplaceAll(module, ".", "/") + ".d"
+		if strings.HasPrefix(module, "flint.conc.") {
+			if raw, err := os.ReadFile(path); err == nil {
+				return string(raw)
+			}
+		}
+		return ""
+	}}
+	scope := &Scope{U: u, Package: "java.util.concurrent.locks", Used: newUsed(), TypeVariables: map[string]bool{},
+		Imports: map[string]string{}}
+	return &typeEnv{u: u, ctx: &context{typeID: "java.util.concurrent.locks.AbstractQueuedSynchronizer",
+		decl: &TypeDecl{}, scope: scope, u: u}}, u
+}
+
+// TestBoundCalleesKeepJavasDispatch is the jtree cross-check's AbstractQueuedSynchronizer finding: U.park(false,
+// nanos) binds to parkCurrent with the receiver U dropped, and javac resolves it as an instance call of Unsafe. The
+// translator's callee said static, the cross-check's two "static" disagreements. A row whose receiver is dropped
+// ("receiver": "ignore") or named ($0) binds an instance method; any other row a static one.
+func TestBoundCalleesKeepJavasDispatch(t *testing.T) {
+	env, u := boundEnv(t)
+	for key, static := range map[string]bool{
+		"jdk.internal.misc.Unsafe#park(boolean,long)": false, "jdk.internal.misc.Unsafe#unpark(Object)": false,
+		"java.lang.VirtualThreads#park()": true, "java.lang.Object#wait(long)": false,
+	} {
+		if u.Bindings[key] == nil {
+			t.Fatalf("no row %s", key)
+		}
+		if got := !u.Bindings[key].Instance(); got != static {
+			t.Errorf("%s: static %v, want %v", key, got, static)
+		}
+	}
+	owner, name := "jdk.internal.misc.Unsafe", "park"
+	callees, err := env.boundOwner(owner, name)
+	if err != nil || len(callees) != 1 {
+		t.Fatalf("%v %v", callees, err)
+	}
+	if c := callees[0]; c.Static || c.Template != "parkCurrent($1, $2)" {
+		t.Errorf("U.park's callee: static %v, template %q", c.Static, c.Template)
+	}
+	callees, err = env.boundOwner("java.lang.VirtualThreads", "park")
+	if err != nil || len(callees) != 2 || !callees[0].Static || !callees[1].Static {
+		t.Errorf("VirtualThreads.park: %v %v", callees, err)
+	}
+}
+
+// TestAtomicBindingRows: B47's rows ("on") load, the translator refuses them (the IR's calls pass lowers them), and the
+// IR's bridge reads each one's ProcessWord and ProcessSlot members from the flint:conc sources that declare them.
+func TestAtomicBindingRows(t *testing.T) {
+	env, u := boundEnv(t)
+	d := &envDecls{env: env}
+	on := 0
+	for key, b := range u.Bindings {
+		if b.On == nil {
+			continue
+		}
+		on++
+		if !strings.Contains(b.Waits, "B47") || !b.Instance() {
+			t.Errorf("%s: waits %q, instance %v", key, b.Waits, b.Instance())
+		}
+		f, why, ok := d.atomic(key)
+		if !ok || why != nil || f.Atomic == nil || f.Atomic.Word == "" && f.Atomic.Slot == "" {
+			t.Errorf("%s: %+v %v %v", key, f, why, ok)
+		}
+	}
+	if on < 60 {
+		t.Errorf("%d B47 rows", on)
+	}
+	for key, want := range map[string]ir.AtomicFact{
+		"jdk.internal.misc.Unsafe#compareAndSetInt(Object,long,int,int)": {Word: "compareAndSet", Storage: "$2",
+			Of: "$1", Args: []string{"$3", "$4"}},
+		"jdk.internal.misc.Unsafe#getAndAddInt(Object,long,int)": {Word: "getAndAddInt", Storage: "$2", Of: "$1",
+			Args: []string{"$3"}},
+		"jdk.internal.misc.Unsafe#weakCompareAndSetReference(Object,long,Object,Object)": {Slot: "compareAndSet",
+			Storage: "$2", Of: "$1", Args: []string{"$3", "$4"}},
+		"jdk.internal.misc.Unsafe#getReferenceVolatile(Object,long)": {Slot: "getVolatile", Storage: "$2", Of: "$1"},
+		"java.lang.invoke.VarHandle#getVolatile(Object[])":           {Word: "get", Slot: "getVolatile", Storage: "$0"},
+		"java.lang.invoke.VarHandle#getAndAdd(Object[])": {Word: "getAndAdd", Int: "getAndAddInt", Storage: "$0",
+			Args: []string{"$1"}},
+		"java.lang.invoke.VarHandle#compareAndExchange(Object[])": {Slot: "compareAndExchange", Storage: "$0",
+			Args: []string{"$1", "$2"}},
+	} {
+		f, why, _ := d.atomic(key)
+		if why != nil || f == nil || fmt.Sprint(*f.Atomic) != fmt.Sprint(want) ||
+			strings.Join(f.Attrs, " ") != "nothrow @nogc" {
+			t.Errorf("%s: %+v %v", key, f, why)
+		}
+	}
+	// a VarHandle element spelled with varargs finds the Object[] row
+	if _, why, ok := d.atomic("java.lang.invoke.VarHandle#compareAndSet(Object...)"); !ok || why != nil {
+		t.Error("VarHandle#compareAndSet(Object...)", why)
+	}
+	// a row whose module the tree lacks is refused with the reason
+	u.Bodies.DeclaredKind = func(string) string { return "" }
+	if _, why, ok := d.atomic("jdk.internal.misc.Unsafe#compareAndSetInt(Object,long,int,int)"); !ok || why == nil ||
+		!strings.Contains(why.Detail, "flint.conc.word is not in the tree") {
+		t.Errorf("missing module: %v", why)
 	}
 }

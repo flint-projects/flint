@@ -987,6 +987,9 @@ func (d *envDecls) usable(c *body.Callee, form string) *ir.Refusal {
 
 func (d *envDecls) Callee(_ *ir.Node, sym, recv string) (*ir.CalleeFact, *ir.Refusal) {
 	el := d.element(sym)
+	if f, why, ok := d.atomic(el); ok {
+		return f, why
+	}
 	typeID, sig, _ := strings.Cut(el, "#")
 	name, _, _ := strings.Cut(sig, "(")
 	var found *body.Callee
@@ -1013,6 +1016,62 @@ func (d *envDecls) Callee(_ *ir.Node, sym, recv string) (*ir.CalleeFact, *ir.Ref
 		return nil, r
 	}
 	return d.fact(found, imports), nil
+}
+
+// atomic is B47's fact of an engine binding row over a field's flint:conc storage ("on"): the ProcessWord and
+// ProcessSlot members it names, checked against the modules that declare them. ok is false for any other element.
+// A signature-polymorphic VarHandle method's element may spell its Object[] parameter as varargs.
+func (d *envDecls) atomic(el string) (*ir.CalleeFact, *ir.Refusal, bool) {
+	b := d.env.u.Bindings[el]
+	if b == nil {
+		b = d.env.u.Bindings[strings.ReplaceAll(el, "...", "[]")]
+	}
+	if b == nil || b.On == nil {
+		return nil, nil, false
+	}
+	fact := &ir.AtomicFact{Storage: b.On.Storage, Of: b.On.Of}
+	refuse := func(format string, args ...any) (*ir.CalleeFact, *ir.Refusal, bool) {
+		return nil, &ir.Refusal{Form: "engine binding", Detail: el + ": " + fmt.Sprintf(format, args...),
+			Slice: "facts", Rule: "B47"}, true
+	}
+	for _, t := range []*BindingTarget{{D: b.D, Module: b.Module}, b.Reference, b.Int} {
+		if t == nil {
+			continue
+		}
+		typ, member, _ := strings.Cut(strings.TrimPrefix(t.D, t.Module+"."), ".")
+		text := ""
+		if d.env.u.Bodies != nil && d.env.u.Bodies.DeclaredKind != nil {
+			text = d.env.u.Bodies.DeclaredKind(t.Module)
+		}
+		if text == "" {
+			return refuse("module %s is not in the tree", t.Module)
+		}
+		if _, ok := declaredName(text, typ); !ok {
+			return refuse("%s declares no %s", t.Module, typ)
+		}
+		if _, ok := declaredName(text, member); !ok {
+			return refuse("%s declares no %s.%s", t.Module, typ, member)
+		}
+		switch {
+		case typ == "ProcessWord" && t == b.Int:
+			fact.Int = member
+		case typ == "ProcessWord" && fact.Word == "":
+			fact.Word = member
+		case typ == "ProcessSlot" && fact.Slot == "":
+			fact.Slot = member
+		default:
+			return refuse("%s is not a ProcessWord or ProcessSlot member it can take", t.D)
+		}
+	}
+	for _, raw := range b.Items {
+		var item string
+		if err := json.Unmarshal(raw, &item); err != nil || !bindingPlaceholderRe.MatchString(item) {
+			return refuse("argument %s is not $N", raw)
+		}
+		fact.Args = append(fact.Args, item)
+	}
+	// flint:conc's operations are shared nothrow @nogc; reading shared storage is not pure
+	return &ir.CalleeFact{D: b.D, Atomic: fact, Attrs: []string{"nothrow", "@nogc"}}, nil, true
 }
 
 // callee finds the translator's callee of an element: an engine binding (by javac's owner, else by the receiver's

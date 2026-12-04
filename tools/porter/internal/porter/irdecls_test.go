@@ -117,6 +117,10 @@ func declarationsOf(dir string) (string, error) {
 					b.WriteString("alias " + n.Name + " = " + n.Target + "\n")
 				case "HandBlock":
 					b.WriteString("hand " + n.Type + ": " + strings.Join(n.Names, ", ") + "\n")
+				case "Field":
+					if n.Storage == ir.StorageHandle { // R29: no declaration and no row; B47 takes the calls on it
+						b.WriteString("handle " + n.Element + ": " + ir.HandleOf(n) + "\n")
+					}
 				case "Type":
 					if len(n.Mixins) > 0 {
 						b.WriteString("mixins " + n.Element + ": " + strings.Join(n.Mixins, ", ") + "\n")
