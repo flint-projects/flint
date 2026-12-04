@@ -123,6 +123,9 @@ func TestThrowableSignaturesImportLazily(t *testing.T) {
 	if got := lazySpelling("List!(CS)[] x.CS", map[string]string{"CS": "L"}); got != "List!(L)[] x.CS" {
 		t.Fatal(got)
 	}
+	if got := eagerSpelling(`List!(imported!"a.b".CS)[]`); got != "List!(CS)[]" {
+		t.Fatal(got) // the oracle samples the parameter as the type it names
+	}
 	_, text, err := l.moduleText(&Printer{}, l.final.Corpus.Units[2])
 	if err != nil {
 		t.Fatal(err)
