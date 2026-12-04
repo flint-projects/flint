@@ -25,6 +25,26 @@ var (
 	fileLine     = []string{"string file = __FILE__", "ulong line = cast(ulong)__LINE__"}
 )
 
+// R8's no-argument constructor of a Throwable subclass. Java's `new X()` reaches a template, so the caller's file
+// and line are recorded; it forwards to a protected (line, file) constructor that holds the body, and that a
+// subclass's no-argument constructor calls as super(line, file). A plain `this(string file = __FILE__, size_t line =
+// __LINE__)` beside the message constructor `this(string s, string file = __FILE__, size_t line = __LINE__)` makes
+// `new X("msg")` ambiguous; the template's (file, line) parameters can't be the protected constructor's either, as
+// two overloads matching (string, size_t) exactly are ambiguous too, hence its (line, file) order.
+const (
+	r8DefaultHead  = "this()(string file = __FILE__, size_t line = __LINE__) pure nothrow"
+	r8InternalHead = "protected this(size_t line, string file) pure nothrow"
+	r8InternalDoc  = "/// R8: the no-argument constructor's body, with the caller's file and line; a subclass's\n" +
+		"/// no-argument constructor calls it as `super(line, file)`."
+)
+
+// r8Default is the text of R8's no-argument constructor: the template forwarder, with prefix (deprecation,
+// visibility), then the protected constructor holding body (its lines inside the braces, indented).
+func r8Default(prefix, body string) string {
+	return prefix + r8DefaultHead + "\n{\n    this(line, file);\n}\n\n" + r8InternalDoc + "\n" + r8InternalHead + "\n{\n" +
+		body + "}"
+}
+
 // BaseName is bean_types.base_name: the D name of a mapped superclass or interface.
 func BaseName(java string, scope *Scope) (string, error) {
 	java, _ = StripAnnotations(java)
@@ -124,6 +144,15 @@ func SuperArguments(arguments []string, baseOverloads [][]string) ([]string, err
 			out = append(out, p...)
 		}
 		return out
+	}
+	if len(arguments) == 0 {
+		// R8's no-argument constructor: the base's protected (line, file) constructor (r8Default)
+		for _, params := range baseOverloads {
+			// describe!(Base) spells it with D's size_t as ulong
+			if len(params) == 2 && params[0] == "ulong line" && params[1] == "string file" {
+				return []string{"line", "file"}, nil
+			}
+		}
 	}
 	for _, params := range baseOverloads {
 		at := FileLineAt(params)
@@ -298,7 +327,9 @@ func DeriveConstructor(ctor *Callable, decl *TypeDecl, scope *Scope, names map[s
 				}
 			}
 			if baseOverloads != nil {
-				if call[1] == "this" {
+				if call[1] == "this" && len(args) == 0 {
+					args = []string{"line", "file"} // R8's no-argument constructor (r8Default)
+				} else if call[1] == "this" {
 					args = append(args, "file", "line")
 				} else if args, err = SuperArguments(args, baseOverloads); err != nil {
 					return fail(err)
@@ -328,6 +359,22 @@ func DeriveConstructor(ctor *Callable, decl *TypeDecl, scope *Scope, names map[s
 				return fail(err)
 			}
 			body = append([]string{"super(" + strings.Join(args, ", ") + ");"}, body...)
+		}
+		if len(parameters) == 0 {
+			var inner strings.Builder
+			for _, s := range body {
+				inner.WriteString("    " + s + "\n")
+			}
+			sorted := rules.Sorted()
+			status := "ported"
+			if len(sorted) > 0 {
+				status = "adapted"
+			}
+			prefix := deprecated
+			if visibility != "public" {
+				prefix += visibility + " "
+			}
+			return r8Default(prefix, inner.String()), status, sorted, "<init>()", nil
 		}
 		parameters = append(parameters, "string file = __FILE__", "size_t line = __LINE__")
 		suffix = " pure nothrow"

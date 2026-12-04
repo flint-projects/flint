@@ -31,14 +31,21 @@ module flint.java.lang.clonenotsupportedexception;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.lang.CloneNotSupportedException sha256:1648038eddfef34353882bf66ba941c4391b0bbbf98b646dee59ff69dc209301
+// port:generated port-skeleton/1 openjdk@21.0.13 java.lang.CloneNotSupportedException sha256:35c958fe9455998b5385b88a3ad3cfc4e86acaa5511e309f41a48c79a7b74325
 /// Thrown to indicate that the `clone` method in class `Object` has been called to clone an object, but that the
 /// object's class does not implement the `Cloneable` interface. Applications that override the `clone` method can also
 /// throw this exception to indicate that an object could not or should not be cloned.
 class CloneNotSupportedException : Exception
 {
     /// Constructs a `CloneNotSupportedException` with no detail message.
-    this(string file = __FILE__, size_t line = __LINE__) pure nothrow
+    this()(string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        this(line, file);
+    }
+
+    /// R8: the no-argument constructor's body, with the caller's file and line; a subclass's
+    /// no-argument constructor calls it as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow
     {
         // port:body java.lang.CloneNotSupportedException#<init>()
         super(null, file, line);

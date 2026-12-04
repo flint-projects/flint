@@ -409,9 +409,19 @@ func (p *Printer) params(m *ir.Node) string {
 	return strings.Join(parts, ", ")
 }
 
+// r8DefaultCtor reports whether a constructor is R8's no-argument one (a Throwable's, whose only parameters are
+// R8's file and line): printed as r8Default's template and protected (line, file) constructor.
+func r8DefaultCtor(m *ir.Node) bool {
+	return m.Role == "ctor" && len(m.Params) == 2 && m.Params[0].Implicit && m.Params[0].DName == "file" &&
+		m.Params[1].Implicit && m.Params[1].DName == "line"
+}
+
 // signature is a function's declaration without its body.
 func (p *Printer) signature(m *ir.Node) string {
 	parts := append([]string(nil), m.DMods...)
+	if r8DefaultCtor(m) {
+		return stacked(m, strings.Join(append(parts, r8DefaultHead), " "))
+	}
 	var head string
 	if m.Role == "ctor" {
 		head = "this(" + p.params(m) + ")"
@@ -441,6 +451,13 @@ func (p *Printer) method(m *ir.Node, owner *ir.Node, scope *locals) (string, str
 		return joinLines(ddocLines(m.Doc, 4), []string{sig + " => " + p.expr(m.Body, inner).text + ";"}), ""
 	}
 	full := sig + "\n{\n" + p.functionBody(m, inner) + "}"
+	if r8DefaultCtor(m) {
+		prefix := strings.Join(m.DMods, " ")
+		if prefix != "" {
+			prefix += " "
+		}
+		full = r8Default(prefix, p.functionBody(m, inner))
+	}
 	if owner != nil && owner.DKind == "interface" && hasMod(m.Mods, "default") {
 		// R3: the interface declares it, and `mixin template Defaults` carries the body for implementors
 		return joinLines(ddocLines(m.Doc, 4), []string{sig + ";"}), joinLines(ddocLines(m.Doc, 8), []string{full})
