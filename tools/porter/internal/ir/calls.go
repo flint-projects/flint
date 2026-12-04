@@ -875,8 +875,12 @@ func (c *calls) newObject(n *Node) *Node {
 // instanceOf is B25's D type: `x instanceof T` on a class reference variable; nulls lowers it to D's dynamic cast.
 func (c *calls) instanceOf(n *Node) *Node {
 	x := n.X
-	if !receiverVariable(c.cd, x) || !classType(x.T) || isAny(c.cd, c.decls, x) {
+	self := x.K == "This" && x.Depth == 0 && !(c.cd.member.K == "Method" && contains(c.cd.member.Mods, "static"))
+	if !(receiverVariable(c.cd, x) || self) || !classType(x.T) || isAny(c.cd, c.decls, x) {
 		return callsRefuse(n, keep("instanceof", "of a %s %s", x.K, x.T))
+	}
+	if self {
+		tag(x, "B3") // `this instanceof C` (SQLException's constructors test their own subclass): cast(C) this
 	}
 	if !classType(n.Type) {
 		return callsRefuse(n, keep("instanceof", "a %s", n.Type))

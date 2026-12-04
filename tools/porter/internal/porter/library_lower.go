@@ -117,6 +117,11 @@ func (l *library) lower() {
 				l.stub(t, m, why)
 				continue
 			}
+			if why := l.errorCatch(m.Body); why != "" {
+				l.analysis.note("CL59", m.Element)
+				l.stub(t, m, why)
+				continue
+			}
 			if why := l.widenedRefusal(m.Body); why != "" {
 				l.analysis.note("CL31", m.Element)
 				l.stub(t, m, why)
@@ -892,4 +897,38 @@ func (c *libCalls) spelledFor(owner *ir.Node, lt *libType) (string, string) {
 	module := headPart(symbol)
 	c.l.analysis.note("CL18", module+"."+d)
 	return module + "." + d, "#" + module + "=" + module
+}
+
+// errorCatch is CL59: a catch of a subclass of java.lang.Error (OutOfMemoryError, StackOverflowError) is no catch D's
+// @safe code may write, whose Error is druntime's (R8: its catch skips cleanup); B28 refuses Error and Throwable
+// themselves, this their subclasses the library declares.
+func (l *library) errorCatch(body *ir.Node) string {
+	why := ""
+	ir.Walk(body, "", func(_ string, n *ir.Node) bool {
+		if why != "" || n.K == "Type" {
+			return false
+		}
+		if n.K == "Try" {
+			for _, cc := range n.Catches {
+				for _, t := range cc.Types {
+					if l.extendsError(l.typeOfSig(t)) {
+						why = "CL59: catch of " + t + ", a java.lang.Error (D's @safe code catches only Exception)"
+					}
+				}
+			}
+		}
+		return why == ""
+	})
+	return why
+}
+
+// extendsError reports whether a library class is java.lang.Error or a subclass.
+func (l *library) extendsError(lt *libType) bool {
+	for t, n := lt, 0; t != nil && n < 32; n++ {
+		if t.id == "java.lang.Error" {
+			return true
+		}
+		t = l.typeOfSig(t.node.Super)
+	}
+	return false
 }

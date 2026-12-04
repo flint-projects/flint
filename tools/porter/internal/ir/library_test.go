@@ -120,3 +120,23 @@ func TestLibraryStringConversionOfPrimitives(t *testing.T) {
 		t.Fatalf("hand mode: %+v", r)
 	}
 }
+
+// B9 in the whole-library compile: an assignment or ++/-- of a local named nowhere else in its statement's expression
+// may stand inside the expression; a local read again there, or a boolean assignment, stays refused.
+func TestLibraryInExpressionWritesOfALocal(t *testing.T) {
+	local := func(id, sig string) *Node { return &Node{K: "Local", Local: id, T: sig} }
+	read := &Node{K: "Assign", Lhs: local("L1", "I"), Rhs: &Node{K: "Call", T: "I"}, T: "I"}
+	inc := &Node{K: "IncDec", Op: "++", X: local("L2", "I"), T: "I"}
+	twice := &Node{K: "IncDec", Op: "++", X: local("L3", "I"), T: "I"}
+	flag := &Node{K: "Assign", Lhs: local("L4", "Z"), Rhs: &Node{K: "Call", T: "Z"}, T: "Z"}
+	body := &Node{K: "Block", Stmts: []*Node{
+		{K: "While", Cond: &Node{K: "Binary", Op: ">", L: read, R: &Node{K: "Lit", T: "I", C: "0"}, T: "Z"},
+			Body: &Node{K: "Block"}},
+		{K: "ExprStmt", X: &Node{K: "Assign", Lhs: &Node{K: "ArrayGet", X: local("L5", "[I"), I: inc}, Rhs: local("L6", "I")}},
+		{K: "ExprStmt", X: &Node{K: "Binary", Op: "+", L: twice, R: local("L3", "I"), T: "I"}},
+		{K: "If", Cond: &Node{K: "Unary", Op: "!", X: flag, T: "Z"}, Then: &Node{K: "Block"}}}}
+	got := ownTargets(code{owner: &Node{K: "Type"}, member: &Node{K: "Method", Body: body}})
+	if !got[read] || !got[inc] || got[twice] || got[flag] {
+		t.Fatalf("read %v, index %v, read twice %v, boolean %v", got[read], got[inc], got[twice], got[flag])
+	}
+}

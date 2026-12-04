@@ -240,3 +240,26 @@ func TestDanglingElseGetsABlock(t *testing.T) {
 		t.Fatalf("no block:\n%s", text)
 	}
 }
+
+func TestLibraryErrorCatchAndEndlessLoops(t *testing.T) {
+	// CL59: a catch of an Error subclass is stubbed; a labeled endless loop ending a function gets assert(0)
+	errT := g9Type("Error", "class", nil, nil)
+	errT.Sym, errT.Element = "T:java.lang.Error", "java.lang.Error"
+	oome := g9Type("OutOfMemoryError", "class", nil, nil)
+	oome.Super = "Ljava/lang/Error;"
+	l := g9Library(errT, oome)
+	try := &ir.Node{K: "Try", Body: &ir.Node{K: "Block"}, Catches: []*ir.Node{{K: "Catch",
+		Types: []string{"La/OutOfMemoryError;"}, Body: &ir.Node{K: "Block"}}}}
+	if why := l.errorCatch(&ir.Node{K: "Block", Stmts: []*ir.Node{try}}); !strings.HasPrefix(why, "CL59") {
+		t.Fatalf("catch: %q", why)
+	}
+	loop := &ir.Node{K: "Labeled", Label: "again", Body: &ir.Node{K: "While", Cond: &ir.Node{K: "Lit", T: "Z", C: "true"},
+		Body: &ir.Node{K: "Block"}}}
+	if !endsInLabeledEndlessLoop(&ir.Node{K: "Block", Stmts: []*ir.Node{loop}}) {
+		t.Fatal("labeled while (true)")
+	}
+	loop.Body.Cond = &ir.Node{K: "Local", T: "Z"}
+	if endsInLabeledEndlessLoop(&ir.Node{K: "Block", Stmts: []*ir.Node{loop}}) {
+		t.Fatal("a conditional loop")
+	}
+}

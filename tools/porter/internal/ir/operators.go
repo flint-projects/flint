@@ -41,6 +41,9 @@ func operatorsCode(cd code, decls Decls) {
 	}
 	cd.library = libMode(decls) // ADR-038 decision 2: Object is the compiled root class, compared with `is`
 	o := &operators{cd: cd, decls: decls, statementLevel: statementLevel}
+	if cd.library {
+		o.ownTarget = ownTargets(cd) // the whole-library compile; the hand pipeline keeps B9's statement-level form
+	}
 	lowerExprs(cd, OperatorsName, func(_ code, n *Node) *Node { return o.expr(n) })
 }
 
@@ -48,7 +51,71 @@ type operators struct {
 	cd             code
 	decls          Decls
 	statementLevel map[*Node]bool // the assignments and updates a statement holds directly
+	// ownTarget are the assignments and ++/-- inside an expression whose target is a local the statement's
+	// expression names nowhere else: Java's left-to-right order and D's can't disagree about it (B9)
+	ownTarget map[*Node]bool
 }
+
+// ownTargets finds B9's in-expression assignments and updates of a local named once in its statement's expression
+// (`while ((n = in.read(buf)) > 0)`, `buf[count++] = b` with a local count).
+func ownTargets(cd code) map[*Node]bool {
+	out := map[*Node]bool{}
+	expression := func(root *Node) {
+		if root == nil || stmtNodeKinds[root.K] {
+			return
+		}
+		uses := map[string]int{}
+		var writes []*Node
+		Walk(root, "", func(_ string, n *Node) bool {
+			switch n.K {
+			case "Lambda", "Type", "LocalClass":
+				return false
+			case "Local":
+				uses[n.Local]++
+			case "Assign", "CompoundAssign":
+				if n != root && n.Lhs != nil && n.Lhs.K == "Local" {
+					writes = append(writes, n)
+				}
+			case "IncDec":
+				if n != root && n.X != nil && n.X.K == "Local" {
+					writes = append(writes, n)
+				}
+			}
+			return true
+		})
+		for _, w := range writes {
+			target := w.Lhs
+			if w.K == "IncDec" {
+				target = w.X
+			}
+			// a boolean assignment D would read as a condition (`!(done = test())`) stays refused
+			if target.Local != "" && uses[target.Local] == 1 && !(w.K == "Assign" && w.T == "Z") {
+				out[w] = true
+			}
+		}
+	}
+	for _, root := range codeRoots(cd.member) {
+		Walk(*root, "", func(_ string, n *Node) bool {
+			if !stmtNodeKinds[n.K] {
+				return true
+			}
+			expression(n.Cond)
+			expression(n.X)
+			expression(n.Init)
+			for _, u := range n.Update {
+				expression(u)
+			}
+			return true
+		})
+	}
+	return out
+}
+
+// stmtNodeKinds are FIR's statement kinds.
+var stmtNodeKinds = map[string]bool{"Block": true, "Var": true, "ExprStmt": true, "If": true, "While": true,
+	"DoWhile": true, "For": true, "ForEach": true, "Labeled": true, "Break": true, "Continue": true, "Return": true,
+	"Throw": true, "Yield": true, "Switch": true, "Sync": true, "Try": true, "Assert": true, "LocalClass": true,
+	"Empty": true}
 
 func (o *operators) refuse(n *Node, r *Refusal) *Node { return refused(n, r, OperatorsName) }
 
@@ -65,18 +132,18 @@ func (o *operators) expr(n *Node) *Node {
 	case "Cond":
 		return o.cond(n)
 	case "Assign":
-		if !o.statementLevel[n] {
+		if !o.statementLevel[n] && !o.ownTarget[n] {
 			return o.refuse(n, Defer("B5", "B9", "assignment inside an expression", ""))
 		}
 		tag(n, "B9")
 		return n
 	case "CompoundAssign":
-		if !o.statementLevel[n] {
+		if !o.statementLevel[n] && !o.ownTarget[n] {
 			return o.refuse(n, Defer("B5", "B9", "assignment inside an expression", ""))
 		}
 		return o.compound(n)
 	case "IncDec":
-		if !o.statementLevel[n] {
+		if !o.statementLevel[n] && !o.ownTarget[n] {
 			return o.refuse(n, Defer("B5", "B9", "++/-- inside an expression", ""))
 		}
 		tag(n, "B9")

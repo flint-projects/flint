@@ -581,7 +581,13 @@ func (p *Printer) functionBody(m *ir.Node, scope *locals) string {
 				"a type argument with no D conversion to Object_ (a String, an array or a druntime Throwable, R23)") +
 				");\n"
 		}
-		return head + p.statements(b, scope, indent)
+		text := head + p.statements(b, scope, indent)
+		if endsInLabeledEndlessLoop(b) && m.Role != "ctor" && m.DType != "" && m.DType != "void" {
+			// D's flow analysis counts a labeled continue as leaving `while (true)` (StringLatin1#lastIndexOf's
+			// startSearchForLastChar): the end of the function is unreachable, as Java knows
+			text += indent + "assert(0);\n"
+		}
+		return text
 	}
 	printFail(b, "a function body is a Block or a body region, not a %s", b.K)
 	return ""
@@ -1246,4 +1252,21 @@ func literal(n *ir.Node) dexpr {
 	}
 	printFail(n, "a constant of type %s", n.T)
 	return dexpr{}
+}
+
+// endsInLabeledEndlessLoop reports whether a body's last statement is a labeled loop without a condition, or with the
+// constant true one.
+func endsInLabeledEndlessLoop(b *ir.Node) bool {
+	if len(b.Stmts) == 0 {
+		return false
+	}
+	last := b.Stmts[len(b.Stmts)-1]
+	if last.K != "Labeled" || last.Body == nil {
+		return false
+	}
+	loop := last.Body
+	if loop.K != "While" && loop.K != "For" {
+		return false
+	}
+	return loop.Cond == nil || loop.Cond.K == "Lit" && loop.Cond.C == "true"
 }
