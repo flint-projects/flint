@@ -73,6 +73,18 @@
    "M:jdk.internal.util.Preconditions."
   ]
  },
+ "values": {
+  "rule": "S3",
+  "reason": "String is a value in the compiled tree (D's string, R14; the runtime's intrinsics) and in the simulator: a call of one of these members has no effect but its result and initializes no class, where Java's implementation reaches StringUTF16 and Preconditions (CL83: a CharacterData table's (\"...\").toCharArray() made its class run time through StringUTF16's native isBigEndian)",
+  "methods": [
+   "M:java.lang.String.charAt(I)C",
+   "M:java.lang.String.equals(Ljava/lang/Object;)Z",
+   "M:java.lang.String.hashCode()I",
+   "M:java.lang.String.isEmpty()Z",
+   "M:java.lang.String.length()I",
+   "M:java.lang.String.toCharArray()[C"
+  ]
+ },
  "access": {
   "rule": "B47",
   "reason": "VarHandle and Unsafe accessors: B47 binds each to a flint:conc storage operation on the object it names, a field read or write; they may change that object",

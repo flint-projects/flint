@@ -1,0 +1,205 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Tables.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Tables",
+   "binary": "binit/Tables",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [188, 384],
+   "flags": ["final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [194, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [194, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [194, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [194, -1],
+         "implicit": true,
+         "n": 194,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "X",
+     "line": 7,
+     "p": [213, 260],
+     "flags": ["static", "final"],
+     "t": "char[]",
+     "desc": "[C",
+     "init": {
+      "k": "call",
+      "p": [237, 259],
+      "n": 246,
+      "recv": {
+       "k": "parens",
+       "p": [237, 245],
+       "x": {"k": "literal", "p": [238, 244], "lit": "string", "t": "java.lang.String", "const": "\u4800\u100fA\ue800"},
+       "t": "java.lang.String",
+       "const": "\u4800\u100fA\ue800"
+      },
+      "name": "toCharArray",
+      "callee": {"owner": "java.lang.String", "name": "toCharArray", "desc": "()[C", "params": []},
+      "dispatch": "virtual",
+      "itype": "()char[]",
+      "t": "char[]"
+     }
+    },
+    {
+     "k": "field",
+     "name": "Y",
+     "line": 8,
+     "p": [265, 309],
+     "flags": ["static", "final"],
+     "t": "char[]",
+     "desc": "[C",
+     "init": {
+      "k": "call",
+      "p": [289, 308],
+      "n": 295,
+      "recv": {"k": "literal", "p": [289, 294], "lit": "string", "t": "java.lang.String", "const": "\u00e9t\u00e9"},
+      "name": "toCharArray",
+      "callee": {"owner": "java.lang.String", "name": "toCharArray", "desc": "()[C", "params": []},
+      "dispatch": "virtual",
+      "itype": "()char[]",
+      "t": "char[]"
+     }
+    },
+    {
+     "k": "method",
+     "name": "at",
+     "line": 10,
+     "p": [315, 382],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [329, 334], "name": "i", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [336, 382],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [346, 376],
+        "x": {
+         "k": "binary",
+         "p": [353, 375],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "index",
+          "p": [353, 357],
+          "a": {
+           "k": "ident",
+           "p": [353, 354],
+           "name": "X",
+           "n": 353,
+           "sym": {"kind": "field", "owner": "binit.Tables", "name": "X", "t": "char[]", "desc": "[C", "static": true, "final": true},
+           "via": "static",
+           "t": "char[]"
+          },
+          "i": {
+           "k": "ident",
+           "p": [355, 356],
+           "name": "i",
+           "n": 355,
+           "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 329},
+           "t": "int"
+          },
+          "t": "char",
+          "conv": ["widen:int"]
+         },
+         "r": {
+          "k": "index",
+          "p": [360, 375],
+          "a": {
+           "k": "ident",
+           "p": [360, 361],
+           "name": "Y",
+           "n": 360,
+           "sym": {"kind": "field", "owner": "binit.Tables", "name": "Y", "t": "char[]", "desc": "[C", "static": true, "final": true},
+           "via": "static",
+           "t": "char[]"
+          },
+          "i": {
+           "k": "binary",
+           "p": [362, 374],
+           "op": "%",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [362, 363],
+            "name": "i",
+            "n": 362,
+            "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 329},
+            "t": "int"
+           },
+           "r": {
+            "k": "select",
+            "p": [366, 374],
+            "name": "length",
+            "n": 368,
+            "x": {
+             "k": "ident",
+             "p": [366, 367],
+             "name": "Y",
+             "n": 366,
+             "sym": {"kind": "field", "owner": "binit.Tables", "name": "Y", "t": "char[]", "desc": "[C", "static": true, "final": true},
+             "via": "static",
+             "t": "char[]"
+            },
+            "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+            "t": "int"
+           },
+           "t": "int"
+          },
+          "t": "char",
+          "conv": ["widen:int"]
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

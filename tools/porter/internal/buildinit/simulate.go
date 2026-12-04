@@ -1543,6 +1543,13 @@ func (s *Simulator) intrinsic(sym string, recv any, args []any) (any, bool) {
 		return prim{'I', uint64(int64(h))}, true
 	case "M:java.lang.String.toString()Ljava/lang/String;", "M:java.lang.String.intern()Ljava/lang/String;":
 		return str, true
+	case "M:java.lang.String.toCharArray()[C":
+		// CL83: a new array of the units (CharacterData's tables, `("...").toCharArray()`)
+		a := &arr{elem: "C", vals: make([]any, len(str.u))}
+		for i, u := range str.u {
+			a.vals[i] = prim{'C', uint64(u)}
+		}
+		return a, true
 	}
 	abortf("calls %s (String is a value in the simulator)", sym)
 	return nil, false

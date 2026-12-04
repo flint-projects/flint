@@ -1,0 +1,4 @@
+{
+ "doc": "CL83: String is a value (D's string, R14; the runtime's intrinsics): a static initializer's (\"...\").toCharArray() of a non-Latin-1 literal is a build-time S1 table, where Java's implementation reaches StringUTF16 (a native) and Preconditions, which made CharacterData00..0E run-time classes; the simulator answers it as Temurin does",
+ "schema": "flint.init-case/1"
+}

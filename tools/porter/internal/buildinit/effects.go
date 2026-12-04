@@ -621,6 +621,9 @@ func (w *walker) callSym(sym, exact string) {
 // `this` under a known receiver type).
 func (w *walker) call(n *ir.Node) {
 	x := w.a.X
+	if w.a.Policy.ValueCall(n.Sym) {
+		return // CL83: a String value method, as the compiled tree's runtime and the simulator hold it
+	}
 	if p := w.a.Policy.UnsafeCall(n.Sym); p != "" {
 		w.e.unsafe("calls " + n.Sym + " (S3: " + strings.TrimSuffix(p, "(") + ")")
 		return

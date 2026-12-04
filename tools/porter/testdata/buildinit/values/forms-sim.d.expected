@@ -1,0 +1,6 @@
+// module flint.jdk.binit.tables
+
+// members of T:binit.Tables
+package static immutable wchar[] X = [cast(wchar) 18432, cast(wchar) 4111, cast(wchar) 65, cast(wchar) 59392];
+package static immutable wchar[] Y = [cast(wchar) 233, cast(wchar) 116, cast(wchar) 233];
+

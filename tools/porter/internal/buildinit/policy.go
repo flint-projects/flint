@@ -32,6 +32,7 @@ type Policy struct {
 	Stateful    namedList `json:"stateful"`
 	Unsafe      namedList `json:"unsafe"`
 	Pure        namedList `json:"pure"`
+	Values      namedList `json:"values"`
 	Access      namedList `json:"access"`
 	Handles     namedList `json:"handles"`
 	Budgets     struct {
@@ -84,6 +85,10 @@ func (p *Policy) UnsafeCall(sym string) string { return prefixed(p.Unsafe.Method
 
 // PureCall reports whether a call outside the corpus is declared pure.
 func (p *Policy) PureCall(sym string) bool { return prefixed(p.Pure.Methods, sym) != "" }
+
+// ValueCall reports whether a call is a member of a language type the compiled tree holds as a value (String, R14):
+// its only effect is its result, and it initializes no class (CL83).
+func (p *Policy) ValueCall(sym string) bool { return prefixed(p.Values.Methods, sym) != "" }
 
 // Forbidden is the forbidden policy type a class is or extends ("" when none). x supplies the corpus hierarchy; a
 // class outside it is matched by name only.

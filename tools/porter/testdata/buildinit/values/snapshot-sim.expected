@@ -1,0 +1,40 @@
+{
+ "schema": "flint.snapshot/1",
+ "classes": [
+  {
+   "class": "T:binit.Tables",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Tables.X:[C",
+     "value": "@1"
+    },
+    {
+     "field": "F:binit.Tables.Y:[C",
+     "value": "@2"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "array": "[C",
+     "values": [
+      "18432",
+      "4111",
+      "65",
+      "59392"
+     ]
+    },
+    {
+     "id": 2,
+     "array": "[C",
+     "values": [
+      "233",
+      "116",
+      "233"
+     ]
+    }
+   ]
+  }
+ ]
+}

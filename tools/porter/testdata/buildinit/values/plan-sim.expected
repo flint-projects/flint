@@ -1,0 +1,24 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.Tables",
+   "init": "build",
+   "tier": "simulator",
+   "fields": [
+    {
+     "field": "F:binit.Tables.X:[C",
+     "form": "S1",
+     "reason": "a primitive array only read by element and length (static immutable)",
+     "bytes": 32
+    },
+    {
+     "field": "F:binit.Tables.Y:[C",
+     "form": "S1",
+     "reason": "a primitive array only read by element and length (static immutable)",
+     "bytes": 30
+    }
+   ]
+  }
+ ]
+}

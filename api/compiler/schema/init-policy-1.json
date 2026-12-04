@@ -239,6 +239,33 @@
     "types"
    ],
    "additionalProperties": false
+  },
+  "values": {
+   "type": "object",
+   "description": "method symbol prefixes of the language types the compiled tree holds as values (String is D's string, R14): their only effect is their result, and they initialize no class",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "methods": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "rule",
+    "reason",
+    "methods"
+   ],
+   "additionalProperties": false
   }
  },
  "required": [
