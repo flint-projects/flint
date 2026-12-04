@@ -95,7 +95,7 @@ func probeExpr(p FieldProbe, obj string) string {
 	case p.Owner == ThrowableState && p.Name == "cause":
 		return fmt.Sprintf("imported!%q.javaGetCause(%s)", p.DName+".throwables", obj)
 	case p.Owner == ThrowableState && p.Name == "class":
-		return fmt.Sprintf("imported!%q.javaClassName(typeid(%s).name)", p.DName+".names", obj)
+		return fmt.Sprintf("imported!%q.javaNameOf(%s)", p.DName+".names", obj) // CL70: javac's binary name
 	}
 	return fmt.Sprintf("oracleField!(%d, %q)(%s)", p.Depth, p.DName, obj)
 }
