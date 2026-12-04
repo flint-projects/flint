@@ -51753,6 +51753,8 @@
 "java.security.KeyStore#setKeyEntry(String,Key,char[],Certificate[])":{"status":"adapted","d":"flint.java.security.keystore.KeyStore.setKeyEntry","rules":["R14","R26"],"generated":"port-skeleton/1"},
 "java.security.KeyStore#setKeyEntry(String,byte[],Certificate[])":{"status":"ported","d":"flint.java.security.keystore.KeyStore.setKeyEntry","generated":"port-skeleton/1"},
 "java.security.KeyStore#store(OutputStream,char[])":{"status":"adapted","d":"flint.java.security.keystore.KeyStore.store","rules":["R14"],"generated":"port-skeleton/1"},
+"java.security.KeyStore#aliases()":{"status":"ported","d":"flint.java.security.keystore.KeyStore.aliases","generated":"port-skeleton/1"},
+"java.security.KeyStore#getProviderName()":{"status":"ported","d":"flint.java.security.keystore.KeyStore.getProviderName","generated":"port-skeleton/1"},
 "java.security.KeyStoreException":{"status":"ported","d":"flint.java.security.keystoreexception.KeyStoreException","generated":"port-skeleton/1"},
 "java.security.KeyStoreException#<init>()":{"status":"ported","d":"flint.java.security.keystoreexception.KeyStoreException.this","generated":"port-skeleton/1"},
 "java.security.KeyStoreException#<init>(String)":{"status":"ported","d":"flint.java.security.keystoreexception.KeyStoreException.this","generated":"port-skeleton/1"},
