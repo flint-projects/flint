@@ -1,0 +1,76 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Spawns.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Spawns",
+   "binary": "binit/Spawns",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 169],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "T",
+     "line": 6,
+     "p": [123, 167],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.Thread",
+     "desc": "Ljava/lang/Thread;",
+     "init": {
+      "k": "new",
+      "p": [154, 166],
+      "n": 158,
+      "class": "java.lang.Thread",
+      "callee": {"owner": "java.lang.Thread", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "java.lang.Thread"
+     }
+    }
+   ]
+  }
+ ]
+}

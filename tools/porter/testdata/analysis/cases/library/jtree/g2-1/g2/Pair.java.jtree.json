@@ -1,0 +1,82 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "g2-1/g2/Pair.java",
+ "module": "",
+ "package": "g2",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "record",
+   "name": "g2.Pair",
+   "binary": "g2/Pair",
+   "nesting": "top_level",
+   "line": 4,
+   "p": [123, 171],
+   "flags": ["public", "final"],
+   "super": "java.lang.Record",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 4,
+     "p": [130, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "(Ljava/lang/String;Lg2/Shape;)V",
+     "sig": "(java.lang.String,g2.Shape)void",
+     "params": [
+      {"k": "var", "p": [142, -1], "implicit": true, "name": "name", "t": "java.lang.String", "inferredType": true},
+      {"k": "var", "p": [155, -1], "implicit": true, "name": "shape", "t": "g2.Shape", "inferredType": true}
+     ],
+     "body": {
+      "k": "block",
+      "p": [130, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [130, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [130, -1],
+         "implicit": true,
+         "n": 130,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Record", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "name", "line": 4, "p": [142, 153], "flags": ["private", "final"], "t": "java.lang.String", "desc": "Ljava/lang/String;"},
+    {"k": "field", "name": "shape", "line": 4, "p": [155, 166], "flags": ["private", "final"], "t": "g2.Shape", "desc": "Lg2/Shape;"},
+    {"k": "method", "name": "toString", "line": 4, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()Ljava/lang/String;", "sig": "()java.lang.String", "ret": "java.lang.String"},
+    {"k": "method", "name": "hashCode", "line": 4, "implicit": true, "origin": "mandated", "flags": ["public", "final"], "desc": "()I", "sig": "()int", "ret": "int"},
+    {
+     "k": "method",
+     "name": "equals",
+     "line": 4,
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public", "final"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(java.lang.Object)boolean",
+     "params": [
+      {"k": "var", "name": "o", "implicit": true, "t": "java.lang.Object"}
+     ],
+     "ret": "boolean"
+    },
+    {"k": "method", "name": "name", "line": 4, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()Ljava/lang/String;", "sig": "()java.lang.String", "ret": "java.lang.String"},
+    {"k": "method", "name": "shape", "line": 4, "implicit": true, "origin": "mandated", "flags": ["public"], "desc": "()Lg2/Shape;", "sig": "()g2.Shape", "ret": "g2.Shape"}
+   ]
+  }
+ ]
+}

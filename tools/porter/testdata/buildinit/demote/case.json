@@ -1,0 +1,4 @@
+{
+ "doc": "Classes that stay at run time, each for one rule: S3 a call outside the corpus (System.getProperty), S5 allocating a Thread, S2 writing another class's static, S1 a run-time superclass, a trigger of a run-time class, S10 a static written after initialization, and S9 an initializer that throws (the analysis passes, the simulator aborts, Temurin records the error)",
+ "schema": "flint.init-case/1"
+}

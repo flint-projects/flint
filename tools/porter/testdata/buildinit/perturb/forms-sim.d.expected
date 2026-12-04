@@ -1,0 +1,23 @@
+// module flint.jdk.binit.cyclea
+import flint.jdk.internal.snapshot : SnapshotTag;
+
+// members of T:binit.CycleA
+static int[] X() @property nothrow @nogc
+{
+    return snapshot_.CycleA_X;
+}
+
+// Build-time class initialization (S2): this module's static objects, built at compile time.
+private struct Snapshot_
+{
+    int[] CycleA_X;
+}
+
+private Snapshot_ snapshot_ = Snapshot_([2]);
+
+// module flint.jdk.binit.cycleb
+
+// members of T:binit.CycleB
+static immutable int[] Y = [1, 2];
+static immutable int[] Z = [2];
+

@@ -1,0 +1,14 @@
+{
+ "doc": "G5 seeded checks the analysis lets through (the case's policy declares System.getProperty pure, and java.util.HashMap and Object outside the corpus pure): the perturbation run catches the user.home value (envdep, S4), the driver refuses an identity-hash-keyed HashMap (S6, S3), and S8 catches a two-class initialization cycle whose values depend on which class initializes first",
+ "policy": {
+  "dropUnsafe": [
+   "M:java.lang.System."
+  ],
+  "pure": [
+   "M:java.lang.System.getProperty(",
+   "M:java.util.HashMap.",
+   "M:java.lang.Object.<init>("
+  ]
+ },
+ "schema": "flint.init-case/1"
+}

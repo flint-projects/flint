@@ -1,0 +1,27 @@
+{"mode":"library","schema":"flint.fir-hierarchy/1",
+"fields":[
+{"fact":"writes:closed:final","sym":"F:b7.Blocked.COUNT:I"},
+{"fact":"writes:closed:final","sym":"F:b7.Blocked.ONE:Lb7/Blocked;"},
+{"fact":"writes:closed:final","sym":"F:b7.Far.ONE:Lb7/Far;"},
+{"fact":"writes:closed:final","sym":"F:b7.Point.MADE:Lb7/Point;"},
+{"fact":"writes:closed:final","sym":"F:b7.Point.ORIGIN:Lb7/Point;"},
+{"fact":"writes:closed:final","sym":"F:b7.Point.SIZE:I"},
+{"fact":"writes:closed:final","sym":"F:b7.Point.UNIT:Lb7/Point;"},
+{"fact":"writes:closed:final","sym":"F:b7.Point.x:I"}
+],
+"methods":[
+{"fact":"entry:open:always targets:closed:constructor","sym":"M:b7.Blocked.<init>()V"},
+{"fact":"entry:open:always targets:closed:static","sym":"M:b7.Blocked.one()Lb7/Blocked;"},
+{"fact":"entry:open:always targets:closed:constructor","sym":"M:b7.Far.<init>()V"},
+{"fact":"entry:open:always targets:closed:static","sym":"M:b7.Far.one()Lb7/Far;"},
+{"fact":"entry:closed:private targets:closed:constructor","sym":"M:b7.Point.<init>(I)V"},
+{"fact":"entry:open:always targets:closed:closed-cone","sym":"M:b7.Point.isOrigin()Z"},
+{"fact":"entry:open:always targets:closed:static","sym":"M:b7.Point.made()Lb7/Point;"},
+{"fact":"entry:open:always targets:closed:static","sym":"M:b7.Point.make()Lb7/Point;"},
+{"fact":"entry:open:always targets:closed:static","sym":"M:b7.Point.unit()Lb7/Point;"}
+],
+"types":[
+{"fact":"type:open:always cone:open","super":"T:java.lang.Object","sym":"T:b7.Blocked"},
+{"fact":"type:open:always cone:open","super":"T:java.lang.Object","sym":"T:b7.Far"},
+{"fact":"type:closed:no-outside-constructor cone:closed","super":"T:java.lang.Object","sym":"T:b7.Point"}
+]}

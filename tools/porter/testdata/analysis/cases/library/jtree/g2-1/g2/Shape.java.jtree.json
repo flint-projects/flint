@@ -1,0 +1,45 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "g2-1/g2/Shape.java",
+ "module": "",
+ "package": "g2",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "g2.Shape",
+   "binary": "g2/Shape",
+   "nesting": "top_level",
+   "line": 4,
+   "p": [83, 187],
+   "flags": ["public", "abstract"],
+   "members": [
+    {"k": "method", "name": "area", "line": 5, "p": [112, 126], "flags": ["public", "abstract"], "desc": "()D", "sig": "()double", "ret": "double"},
+    {
+     "k": "method",
+     "name": "name",
+     "line": 7,
+     "p": [132, 185],
+     "flags": ["public", "default"],
+     "default": true,
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [154, 185],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [164, 179],
+        "x": {"k": "literal", "p": [171, 178], "lit": "string", "t": "java.lang.String", "const": "shape"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

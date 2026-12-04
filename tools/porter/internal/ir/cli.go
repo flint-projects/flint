@@ -23,6 +23,12 @@ const usage = `usage:
 // Main is flint-porter's ir subcommand: run the FIR pipeline over a jtree directory, or the golden runner (DIR
 // defaults to tools/porter/testdata/ir under the checkout root).
 func Main(args []string, root string, stdout, stderr io.Writer) int {
+	return MainWith(args, root, stdout, stderr, Default())
+}
+
+// MainWith is Main over a registry of passes: flint-porter's own adds the analysis passes (internal/analysis), which
+// depend on this package.
+func MainWith(args []string, root string, stdout, stderr io.Writer, reg *Registry) int {
 	fail := func(format string, a ...any) int {
 		fmt.Fprint(stderr, usage)
 		fmt.Fprintf(stderr, "flint-porter ir: error: "+format+"\n", a...)
@@ -79,7 +85,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) int {
 		if golden == "" {
 			golden = filepath.Join(root, "tools", "porter", "testdata", "ir")
 		}
-		results, err := RunGolden(golden, Default(), update)
+		results, err := RunGolden(golden, reg, update)
 		if err != nil {
 			fmt.Fprintln(stderr, "error:", err)
 			return 1
@@ -114,7 +120,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) int {
 		api = filepath.Join(root, "api")
 	}
 	st := &State{JTree: inputs, API: api}
-	ran, err := Default().Run(st, o)
+	ran, err := reg.Run(st, o)
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		return 1

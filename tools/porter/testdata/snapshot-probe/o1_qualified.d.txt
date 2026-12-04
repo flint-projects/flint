@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module o1_qualified;
+@safe:
+class C { int m() nothrow @nogc { return 1; } }
+class D : C { override int m() nothrow @nogc { return 2; } }
+// O1's direct call: a qualified member call outside the class (as super.m() is inside it)
+int direct(C obj) nothrow @nogc { return obj.C.m(); }
+void main() @system
+{
+    import core.stdc.stdio : printf;
+    C x = new D;
+    printf("virtual %d qualified %d\n", x.m(), direct(x));
+    assert(x.m() == 2 && direct(x) == 1);
+}

@@ -1,0 +1,65 @@
+{
+ "schema": "flint.snapshot/1",
+ "classes": [
+  {
+   "class": "T:binit.CycleA",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.CycleA.X:[I",
+     "value": "@1"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "array": "[I",
+     "values": [
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "class": "T:binit.CycleB",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.CycleB.Y:[I",
+     "value": "@1"
+    },
+    {
+     "field": "F:binit.CycleB.Z:[I",
+     "value": "@2"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "array": "[I",
+     "values": [
+      "1",
+      "2"
+     ]
+    },
+    {
+     "id": 2,
+     "array": "[I",
+     "values": [
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Home",
+   "status": "missing",
+   "reason": "no Temurin run, and the simulator: initializes java.lang.System, outside the corpus"
+  },
+  {
+   "class": "T:binit.Ids",
+   "status": "missing",
+   "reason": "no Temurin run, and the simulator: allocates java.util.HashMap, outside the corpus"
+  }
+ ]
+}

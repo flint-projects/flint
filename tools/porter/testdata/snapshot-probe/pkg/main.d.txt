@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module main;
+import flint.jdk.collections : Collections;
+void main() { assert(Collections.EMPTY_LIST.size == 0 && Collections.EMPTY_LIST is Collections.EMPTY_LIST); }

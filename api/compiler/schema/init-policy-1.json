@@ -1,0 +1,256 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.init-policy/1",
+ "title": "Build-time initialization policy",
+ "description": "api/compiler/init-policy.json: forbidden snapshot classes (S5), unsafe and pure calls (S3), R29 handle types, budgets and the perturbation environment (graalvm-design.md section 7).",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.init-policy/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "forbidden": {
+   "type": "object",
+   "description": "classes never snapshotted, by binary name; a subtype is forbidden too",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "types": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "rule",
+    "reason",
+    "types"
+   ],
+   "additionalProperties": false
+  },
+  "unsafe": {
+   "type": "object",
+   "description": "method symbol prefixes an initializer may not call at build time",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "methods": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "rule",
+    "reason",
+    "methods"
+   ],
+   "additionalProperties": false
+  },
+  "pure": {
+   "type": "object",
+   "description": "method symbol prefixes outside the corpus whose only effect is their result",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "methods": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "rule",
+    "reason",
+    "methods"
+   ],
+   "additionalProperties": false
+  },
+  "handles": {
+   "type": "object",
+   "description": "handle types and the calls that make handles, which R29 removes",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "types": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "methods": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "rule",
+    "reason",
+    "types",
+    "methods"
+   ],
+   "additionalProperties": false
+  },
+  "budgets": {
+   "type": "object",
+   "properties": {
+    "snapshotBytes": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "simulatorSteps": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "orderMembers": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "snapshotBytes",
+    "simulatorSteps",
+    "orderMembers"
+   ],
+   "additionalProperties": false
+  },
+  "perturbation": {
+   "type": "object",
+   "properties": {
+    "reason": {
+     "type": "string"
+    },
+    "env": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "properties": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "vm": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "env",
+    "properties",
+    "vm"
+   ],
+   "additionalProperties": false
+  },
+  "access": {
+   "type": "object",
+   "description": "accessor method symbol prefixes outside the corpus: field reads and writes of the object they name",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "methods": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "rule",
+    "reason",
+    "methods"
+   ],
+   "additionalProperties": false
+  },
+  "stateful": {
+   "type": "object",
+   "description": "classes an initializer may allocate but whose objects are never snapshotted",
+   "properties": {
+    "rule": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "types": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "required": [
+    "rule",
+    "reason",
+    "types"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "schema",
+  "forbidden",
+  "stateful",
+  "unsafe",
+  "pure",
+  "access",
+  "handles",
+  "budgets",
+  "perturbation"
+ ],
+ "additionalProperties": false
+}

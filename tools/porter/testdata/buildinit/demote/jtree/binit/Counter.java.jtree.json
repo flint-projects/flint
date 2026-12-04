@@ -1,0 +1,119 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Counter.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Counter",
+   "binary": "binit/Counter",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 245],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "count", "line": 6, "p": [124, 141], "flags": ["static"], "t": "int", "desc": "I"},
+    {
+     "k": "field",
+     "name": "START",
+     "line": 7,
+     "p": [146, 188],
+     "flags": ["public", "static", "final"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [180, 187],
+      "elems": [
+       {
+        "k": "ident",
+        "p": [181, 186],
+        "name": "count",
+        "n": 181,
+        "sym": {"kind": "field", "owner": "binit.Counter", "name": "count", "t": "int", "desc": "I", "static": true},
+        "via": "static",
+        "t": "int"
+       }
+      ],
+      "t": "int[]"
+     }
+    },
+    {
+     "k": "method",
+     "name": "bump",
+     "line": 8,
+     "p": [193, 243],
+     "flags": ["public", "static"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [219, 243],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [229, 237],
+        "x": {
+         "k": "unary",
+         "p": [229, 236],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [229, 234],
+          "name": "count",
+          "n": 229,
+          "sym": {"kind": "field", "owner": "binit.Counter", "name": "count", "t": "int", "desc": "I", "static": true},
+          "via": "static",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.Base",
+   "init": "runtime",
+   "reasons": [
+    "S3: calls M:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String; (S3: M:java.lang.System.)"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Base.WHERE:Ljava/lang/String;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Counter",
+   "init": "build",
+   "tier": "simulator+temurin",
+   "fields": [
+    {
+     "field": "F:binit.Counter.count:I",
+     "form": "mutable",
+     "reason": "written after initialization (S10): shared static storage, not data"
+    },
+    {
+     "field": "F:binit.Counter.START:[I",
+     "form": "S1",
+     "reason": "a primitive array only read by element and length (static immutable)",
+     "bytes": 28
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Derived",
+   "init": "runtime",
+   "reasons": [
+    "S1: its supertype binit.Base initializes at run time"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Derived.OWN:[I",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Env",
+   "init": "runtime",
+   "reasons": [
+    "S3: calls M:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String; (S3: M:java.lang.System.)"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Env.HOME:Ljava/lang/String;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Reader",
+   "init": "runtime",
+   "reasons": [
+    "its initializer initializes binit.Env, which initializes at run time"
+   ],
+   "triggers": [
+    "T:binit.Env"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Reader.COPY:Ljava/lang/String;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Spawns",
+   "init": "runtime",
+   "reasons": [
+    "S3: allocates a java.lang.Thread (S5) in T:binit.Spawns",
+    "S3: calls M:java.lang.Thread.\u003cinit\u003e()V outside the corpus"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Spawns.T:Ljava/lang/Thread;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Throws",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: error: S9: the initializer throws java.lang.NegativeArraySizeException: -1"
+   ],
+   "tier": "temurin",
+   "fields": [
+    {
+     "field": "F:binit.Throws.BAD:[I",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Writer",
+   "init": "runtime",
+   "reasons": [
+    "S2: writes F:binit.Counter.count:I, a static of another class"
+   ],
+   "triggers": [
+    "T:binit.Counter"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Writer.BOX:[I",
+     "form": "S4"
+    }
+   ]
+  }
+ ]
+}

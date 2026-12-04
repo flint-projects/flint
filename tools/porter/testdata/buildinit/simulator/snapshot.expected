@@ -1,0 +1,187 @@
+{
+ "schema": "flint.snapshot/1",
+ "java": "temurin-jdk-21.0.13+9",
+ "classes": [
+  {
+   "class": "T:binit.Arith",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Arith.WRAP:I",
+     "value": "-2147483648"
+    },
+    {
+     "field": "F:binit.Arith.LWRAP:J",
+     "value": "9223372036854775807"
+    },
+    {
+     "field": "F:binit.Arith.SHIFTS:I",
+     "value": "-10"
+    },
+    {
+     "field": "F:binit.Arith.LSHIFT:J",
+     "value": "2"
+    },
+    {
+     "field": "F:binit.Arith.DIV:I",
+     "value": "-4"
+    },
+    {
+     "field": "F:binit.Arith.NEXT:C",
+     "value": "99"
+    },
+    {
+     "field": "F:binit.Arith.D:D",
+     "value": "d:4599676419421066581"
+    },
+    {
+     "field": "F:binit.Arith.F:F",
+     "value": "f:1065353216"
+    },
+    {
+     "field": "F:binit.Arith.FROM_NAN:I",
+     "value": "0"
+    },
+    {
+     "field": "F:binit.Arith.SAT:J",
+     "value": "9223372036854775807"
+    },
+    {
+     "field": "F:binit.Arith.NARROW:B",
+     "value": "-56"
+    },
+    {
+     "field": "F:binit.Arith.TEXT:Ljava/lang/String;",
+     "value": "s:6e 3d 31 2c 74 72 75 65 63 39 32 32 33 33 37 32 30 33 36 38 35 34 37 37 35 38 30 37"
+    },
+    {
+     "field": "F:binit.Arith.SUM:I",
+     "value": "236"
+    },
+    {
+     "field": "F:binit.Arith.KIND:I",
+     "value": "10"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Uses",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Uses.PAIR:Lbinit/Pair;",
+     "value": "@1"
+    },
+    {
+     "field": "F:binit.Uses.TWIN:Lbinit/Pair;",
+     "value": "@3"
+    },
+    {
+     "field": "F:binit.Uses.GRID:[[I",
+     "value": "@5"
+    },
+    {
+     "field": "F:binit.Uses.WORDS:[Ljava/lang/String;",
+     "value": "@8"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "class": "T:binit.Pair",
+     "fields": [
+      [
+       "F:binit.Pair.both:[I",
+       "@2"
+      ],
+      [
+       "F:binit.Pair.label:Ljava/lang/String;",
+       "s:70 61 69 72"
+      ],
+      [
+       "F:binit.Pair.left:I",
+       "236"
+      ],
+      [
+       "F:binit.Pair.right:I",
+       "10"
+      ]
+     ]
+    },
+    {
+     "id": 2,
+     "array": "[I",
+     "values": [
+      "236",
+      "10"
+     ]
+    },
+    {
+     "id": 3,
+     "class": "T:binit.Pair",
+     "fields": [
+      [
+       "F:binit.Pair.both:[I",
+       "@4"
+      ],
+      [
+       "F:binit.Pair.label:Ljava/lang/String;",
+       "s:74 77 69 6e"
+      ],
+      [
+       "F:binit.Pair.left:I",
+       "3"
+      ],
+      [
+       "F:binit.Pair.right:I",
+       "3"
+      ]
+     ]
+    },
+    {
+     "id": 4,
+     "array": "[I",
+     "values": [
+      "3",
+      "3"
+     ]
+    },
+    {
+     "id": 5,
+     "array": "[[I",
+     "values": [
+      "@6",
+      "@7"
+     ]
+    },
+    {
+     "id": 6,
+     "array": "[I",
+     "values": [
+      "0",
+      "1",
+      "2"
+     ]
+    },
+    {
+     "id": 7,
+     "array": "[I",
+     "values": [
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    {
+     "id": 8,
+     "array": "[Ljava/lang/String;",
+     "values": [
+      "s:61",
+      "s:62",
+      "s:6e 3d 31 2c 74 72 75 65 63 39 32 32 33 33 37 32 30 33 36 38 35 34 37 37 35 38 30 37"
+     ]
+    }
+   ]
+  }
+ ]
+}

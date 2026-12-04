@@ -1,0 +1,106 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Throws.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Throws",
+   "binary": "binit/Throws",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 222],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "BAD",
+     "line": 6,
+     "p": [123, 171],
+     "flags": ["public", "static", "final"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [155, 170],
+      "dims": [
+       {
+        "k": "call",
+        "p": [163, 169],
+        "n": 163,
+        "via": "static",
+        "name": "size",
+        "callee": {"owner": "binit.Throws", "name": "size", "desc": "()I", "params": [], "static": true},
+        "dispatch": "static",
+        "itype": "()int",
+        "t": "int"
+       }
+      ],
+      "t": "int[]"
+     }
+    },
+    {
+     "k": "method",
+     "name": "size",
+     "line": 7,
+     "p": [176, 220],
+     "flags": ["static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [194, 220],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [204, 214],
+        "x": {"k": "literal", "p": [211, 213], "lit": "int", "t": "int", "const": "-1"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

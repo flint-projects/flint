@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s1_arrays;
+@safe:
+final class Tables
+{
+    // S1: a primitive array the analysis proves read-only after <clinit>
+    static immutable int[] DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    static immutable wchar[] HEX = "0123456789abcdef"w;
+    enum string NAME = "tables";
+    enum long BIG = 0x7fff_ffff_ffff_ffffL;
+}
+int digit(size_t i) pure nothrow @nogc { return Tables.DIGITS[i]; } // pure may read immutable statics
+void main() @system
+{
+    import core.stdc.stdio : printf;
+    assert(digit(9) == 9 && Tables.HEX[15] == 'f' && Tables.NAME.length == 6);
+    printf("s1_arrays ok\n");
+}

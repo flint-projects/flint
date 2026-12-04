@@ -222,6 +222,8 @@ emitted.
     computed under (`assume[]` per unit). Emission refuses a fact whose digest isn't the run's.
 11. **I11, no silent Java difference.** A lowering whose observable behaviour differs from Java's records its R
     rule on the member's row, as `body.Result.Adapted` does today for R26.
+12. **I12, analysis facts.** A fact an analysis pass wrote on a stage-J node (keys `hierarchy`, `pta`) is equal on
+    every node built from that node, at every later stage (section 1.15).
 
 ### 1.5 Serialized form, `flint.fir/1`
 
@@ -843,6 +845,96 @@ from 1.7, 1.11 and R13 (2.2), this section is normative.
 **Golden:** `testdata/ir/cases/decl-static-init` (Point: two lazy statics and their readers; one pending field per
 refused form, including a `noSlot` type). Whole-JDK result: `coordination/notes/engine-reports/transitive-emit.md`.
 
+### 1.15 The analysis before emit, as built in G0–G2 (`tools/porter/internal/analysis`; `ir/facts.go`)
+
+The design is GraalVM native-image's points-to analysis restated over FIR stage J (coordination
+`graalvm-design.md`). Where this section differs from that design, this section is normative. Nothing in
+`internal/porter` reads the analysis yet, and no generated file changes: O1 and O4 consume it later.
+
+**Passes** (`analysis.Registry()`, flint-porter's registry; `flint-porter ir --passes ...,hierarchy,pta,...`):
+- `hierarchy` (G1, needs `world`, gives `hierarchy`) and `pta` (G2, needs `hierarchy`, gives `pta`) run on stage J,
+  after `world` and before the lowering. They refuse any other stage.
+- `census` (needs `pta` and `lowered`, after `pending`) reads each pending member's first refusal for the census.
+- `flint-porter analysis --jtree DIR [--lower] [--k N|inf] [-j N] [--report FILE] [--hierarchy-report FILE]
+  [--precision] [--verify-ir] [--dump-ir P|all --output DIR]` runs `load,world,hierarchy,pta` (with `--lower`, the
+  declaration and body passes and `census` after them) and prints time, heap, sizes, precision and the census.
+
+**Facts across lowering (G0, I12).** `Node.Facts["hierarchy"]` and `Node.Facts["pta"]` are written on stage J and
+sealed in a ledger the corpus keeps in memory. The pass manager applies one rule after every pass: a node a pass
+puts in place of a child carrying analysis facts takes the facts it lacks, and the child's J origin becomes its
+origin (a list child matches by index when the list kept its length, a Type's member by symbol). `copyNode` records
+the original as a copy's origin (B39's multi-catch clauses, a receiver read twice). The verifier checks I12 on every
+node: an analysis fact equals its J origin's. A corpus read back from a dump has facts but no ledger, and I12 is then
+not checked. A pass declaring `Keeps` (the analysis passes) puts no node in place of another and is not
+snapshotted.
+
+**G1: the universe and the extension policy.**
+- Dense IDs in symbol order: every corpus type (nested, local and anonymous included), a class per lambda and
+  method reference (`T:<owner>$$Lambda@<offset>`), every world type, and every array type the corpus names
+  (`T:<element>[]`); every method (with a synthetic `<clinit>()V` and `<instinit>()V` per corpus type, and each
+  lambda class's functional method) and every field.
+- Supertypes are reflexive and transitive bitsets. A type with a supertype outside the corpus has unknown further
+  supertypes; the subtype test then answers "unknown" only when the other type's cone is open or outside the corpus,
+  and, for a class, when the superclass chain leaves the corpus. External types are interfaces or classes by how
+  the corpus uses them (implemented or an interface call's owner; extended, a virtual call's owner or allocated).
+- Overriding is JLS 8.4.8.1 with generic supertypes' type arguments substituted before erasure, so
+  `String.compareTo(String)` overrides `Comparable<T>.compareTo(T)`. Dispatch is JLS 15.12.4.4: the superclass
+  chain, then the maximally specific default method.
+- The extension policy is `api/compiler/extension-policy.json` (`flint.compiler.extension-policy/1`): per mode
+  (library, app) and element kind (type, method entry, method targets, field writes), conditions in order with
+  the policy and reason of the first that holds. The conditions are the analysis's vocabulary, checked at load. A
+  type's cone is open when it or a subtype in the universe is open. A method entry is `escaped` when it overrides
+  a method outside code can name (or may: a supertype is outside the corpus) in a type outside code can't name:
+  it is an entry once its class is instantiated.
+- Facts: `type:<policy>:<condition> cone:closed|open[:T:via]` on a Type; `entry:… targets:… [overrides:M|M]
+  [overriders:N]` on a Method; `writes:…` on a Field. `--hierarchy-report` writes `flint.fir-hierarchy/1`
+  (`api/compiler/schema/fir-hierarchy-1.json`). Not built: A1's `dmd -X` scan of hand-written D subclasses
+  (ADR-038 retires hand-written library D; app mode, G11, takes Flint AOT's classes).
+
+**G2: reachability and points-to, library mode.**
+- Graph construction builds a template per method with code, on `-j` workers; templates name universe IDs only,
+  so they are the same on any worker count. Each local has one flow; every expression flow is filtered by its
+  erased static type (javac's checkcasts make it hold). Lambda bodies share their enclosing method's template
+  (their captures are its locals); a local class's `K<n>` reads the enclosing method's local.
+- Modelled beyond calls, fields and arrays: string conversion (`toString` on a non-String operand), boxing
+  (`valueOf`) and unboxing (`xValue`), for-each over an Iterable (`iterator`, `hasNext`, `next`),
+  try-with-resources (`close`), varargs packing, `Array.clone`, a record's implicit canonical constructor's field
+  stores, a default constructor's `super()`, enum `values`/`valueOf` and record accessors. A catch parameter is
+  open. Throw flows (A5) are G3's.
+- States: at most K exact types and a null bit, then saturated (every instantiated subtype of the declared type),
+  then open (types outside the universe too). An open value of a closed cone reads the instantiated subtypes of
+  its type, so it stays precise while there are at most K of them. A saturated flow's uses read the
+  all-instantiated flow; a saturated receiver's invoke reads its target's one saturated invoke.
+- Roots: L1's open entries (public or protected members of types outside code can name; parameters open,
+  receivers open for an open type, results escaping; a public constructor of an instantiable class instantiates
+  it), L1's escaped entries on instantiation, L2's open fields, L3's unknown calls (an open receiver on an
+  overridable method, or a receiver class outside the corpus), and L5's class initializers of reached types. An
+  open receiver also links the target and its overrides in open classes: an outside subclass runs what it
+  inherits. L4 (engine callbacks) and L6 (snapshot objects) wait for bindings v2 and G4.
+- Escape: a value passed to an unknown or external call, returned from an entry or stored in an open field
+  escapes; an escaping array (or a saturated or open escape under a type arrays belong to) opens its elements.
+- Facts (`pta`): on a reference expression `exact:T`, `types:T|T`, `sat`, `open`, `null` or `empty`, then
+  `nonnull` when null never reaches it; on a call also `targets:M|M`, `targets:sat`, `targets:none` and `unknown`;
+  `unreachable` on a method nothing reaches; `instantiated` on a Type; a field's state on its Field.
+- `--report` writes `flint.fir-analysis/1` (`api/compiler/schema/fir-analysis-1.json`): the corpus digest (I10),
+  the universe's and solver's sizes, fact counts, reach counts and the unreachable methods, the precision table,
+  the census, the unit-to-unit module edges of reachable code (`names`: what the code names; `links`: what its
+  calls dispatch to) for compile-library's DAG, the call graph and the most saturated declared types.
+- The census ranks unsupported features by the public entries that reach a member having one (strongly connected
+  components of the call graph, entry sets as bitsets) with one shortest trace: native methods without a usable
+  engine binding, unmapped or excluded callees outside the library (by owner), load refusals, and, after
+  `census`, each pending member's first refusal.
+
+**Goldens:** `tools/porter/testdata/analysis/cases/` (`flint-porter analysis --golden`, `go test
+./internal/analysis`): `library` (every policy condition the case's types reach, a local allocation through an
+open interface, an open parameter, a private field, a cast never taken, a lambda, a local class escaping as a
+Runnable, an abstract class only an outside subclass instantiates, records), and `lowering-generics` and
+`lowering-decl-static-init`, which run the analysis and then every declaration and body pass with `--verify-ir`:
+the facts survive to stage L on DCall, Assign, Local and Refused nodes. 1 and 8 workers give the same bytes. The
+whole-JDK measurement (budget, determinism, precision table, census) is `coordination/notes/engine-reports/
+g2-analysis.md`; `FLINT_ANALYSIS_JDK=<jtree dir> go test ./internal/analysis -run TestWholeJDK` enforces the
+budget (10 s and 1 GB allocated above the loaded corpus) and 1-against-N byte identity.
+
 ### 1.16 The whole-library compile (ADR-038; `porter/library*.go`, `tools/compile_library.py`)
 
 `flint-porter compile-library --jtree DIR --out DIR [--prefix flint.jdk]` compiles every type of a jtree corpus into
@@ -884,7 +976,98 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   (`flint.compile-library-census/1`) in a fixed order: the same inputs give the same tree and census whatever the job
   count.
 
-### 1.17 The Java forms J1–J4, as built (`tools/porter/internal/ir`: `functional.go`, `forms.go`, `foreach.go`, `calls.go`, `statements.go`)
+### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
+
+GraalVM's build-time initialization adapted to D (design: coordination `notes/engine-reports/graalvm-design.md` §7).
+A static initializer runs at build time only where the analysis proves it safe; its values become D source. Where it
+differs from the design, this section is normative. Nothing in `Porter.Emit` or the whole-library compile calls it
+yet: it writes artifacts the compile reads (§10's interface).
+
+**Command.** `flint-porter init-plan --jtree DIR [--out DIR] [--no-temurin] [--readers FILE] [--emit-d DIR
+[--names FILE | --library]] [--policy FILE] [--java DIR]` loads the corpus (`load`, `world`), classifies, evaluates and writes
+`init-plan.json` (`flint.init-plan/1`) and `snapshot.json` (`flint.snapshot/1`); `--emit-d` writes each D module's
+declarations (`forms.json`, and text for review). The whole JDK takes about 7 s with Temurin and 3 GB.
+
+**Policy as data:** `api/compiler/init-policy.json` (`flint.compiler.init-policy/1`): the forbidden classes (S5:
+never allocated by a build-time initializer), the stateful classes (allocated, never snapshotted: Throwable), the
+unsafe call prefixes (S3: System, Runtime, Class, reflection, Object.hashCode/getClass, ServiceLoader, the default
+locale and time zone), the pure calls outside the corpus, the B47 accessors (field accesses on the object they name),
+the R29 handle types and handle-making calls (VarHandle, MethodHandle, Unsafe, `objectFieldOffset`: such a static is
+form `handle`, its initializer is not run), the budgets, and the perturbation environment.
+
+**Classification (G4).**
+- **Effects** are A3-lite summaries over the class-hierarchy graph (no PTA): per method, and per exact receiver type
+  for calls on `this` (`new HashMap<>().put(..)` dispatches HashMap's hooks exactly). A receiver is exact when it is
+  a local only ever assigned `new C(..)`, a final (or effectively final) static initialized by `new C(..)` or by a
+  static factory whose every return is `new C(..)`. Each method has one local summary (its own effects and callees);
+  an initializer's effects are its local summary closed over the callees it reaches, breadth first.
+- **The world is closed for initializers.** The extension policy's open types (§4.1 of the design) don't apply: an
+  initializer has no parameters, and every object it reaches was allocated by corpus code at build time (reflection,
+  `Class.forName` and `ServiceLoader`, the ways to bring in another class, are unsafe calls). So a virtual call takes
+  the corpus cone's implementations.
+- **Rules:** S1 relevant supertypes; S2 effect-safe (no write of another class's static; a mutation of an object the
+  initializer didn't allocate is unsafe when it also reads another class's mutable reference static, and a mutation
+  of an object another class's static holds always is); S3 unknown is unsafe (natives, calls outside the corpus,
+  refused bodies, the policy's prefixes, javac's generated record `equals`/`hashCode`/`toString`, an enum's
+  `valueOf`); S5 forbidden allocations; S10 effectively final statics (private or package-private, never assigned
+  outside the initializer: otherwise form `mutable`, shared storage, not data, and not snapshotted); a class is
+  build only if every class its initializer triggers is (or has nothing to initialize), re-checked after evaluation.
+  S8 cycles of the trigger graph among build classes are recorded per class (`order`).
+- **Forms before evaluation:** `S0` (javac constant), `handle`, `mutable`, `S4` (run-time class), `pending`.
+
+**Evaluation (G4 tier 1, G5 tier 2).**
+- **Simulator:** an interpreter of the static initializer over stage J (Java arithmetic with JLS 5.1.3 conversions,
+  shifts and division, string concatenation of integral, char, boolean and String operands, 1-D and n-D arrays,
+  loops, labelled jumps, int, char and String switches, `new` with field initializers and `this(..)` chains, javac's
+  record constructors and accessors, enum constants, box caches, String's value methods, calls dispatched on the
+  receiver's exact class, other build classes initialized first). Anything else aborts the class to tier 2.
+- **Temurin:** a generated `InitDriver.java` in source-launch mode on the pinned `temurin-jdk-21.0.13+9`, with
+  `--add-opens` for every corpus package: `Class.forName(c, true, ..)` in trigger order, then a reflective walk of
+  each static into the canonical form (S5 and S6 refusals, objects outside the corpus, lambdas). A second walk over
+  every initialized corpus class's statics finds objects a build class shares with another class (V16): a root
+  another build class's static holds becomes an alias (`r:`), an interior object refuses that static.
+- **Checks:** a second JVM in the perturbed environment (`user.*`, `TZ`, `LANG`, line separator, encoding, another
+  working directory, `-Xshare:off`, `-XX:hashCode=2`) and another valid trigger order must give the same canonical
+  bytes (else `envdep`, S4); an S8 cycle (at most 4 classes) runs once per first trigger (else `order`); tier 1 and
+  tier 2 must agree byte for byte (else `disagree`). An initializer that throws is S9 (`error`). Temurin only
+  demotes; a demoted class's values aren't kept (they may be the build machine's).
+- **Snapshot format:** per class, its statics in source order and its objects numbered in depth-first pre-order;
+  values in the oracle's `body.Value` text (`s:` UTF-16 hex, `f:`/`d:` raw bits), `@id`, `e:` enum constant, `r:`
+  alias; object fields from the top superclass down, each class's sorted by symbol.
+
+**D forms (G8),** as the probe settled them on DMD 2.114 and LDC 1.43 (`testdata/snapshot-probe`,
+`TestSnapshotFormsProbe`):
+- **S1:** `enum T NAME = v;` for a primitive, String or null (floats as exact hex literals, `nan` only canonical);
+  `static immutable T[] NAME = [..];` for a primitive array only read by element and length.
+- **S2:** the design's `private static C NAME_ = new C(..);` is rejected by both compilers ("is a thread-local class
+  and cannot have a static initializer"). The form is one private thread-local **holder struct** per D module,
+  initialized by one compile-time expression (a CTFE builder function when objects are shared or cyclic), and a
+  getter of the field's name, `static C NAME() @property nothrow @nogc { return snapshot_.C_NAME; }`. The objects
+  land in `.data` (not the GC heap), every thread's holder points at the same objects, the GC scans them, cycles and
+  interface-typed roots work, and a monitor works on them. Each class a graph instantiates gets
+  `package(flint) this()(SnapshotTag, fields..) pure nothrow @nogc`, which emits no symbol unless used; LDC's
+  `--gc-sections` drops the instance and the holder's generated `__xopEquals`/`__xtoHash` (DMD keeps them).
+  `SnapshotTag` lives in `flint.jdk.internal.snapshot`.
+- **Refused to S3 by the emitter:** an array two references share (D duplicates array literals in static data), an
+  object of another module's graph (CTFE can't read another module's static), a class the tree doesn't spell, a
+  cycle through a private field of another module, a non-canonical NaN (CTFE quiets signalling NaNs).
+- **Readers of an S2 static aren't `pure`** (a pure function can't read mutable static data): V4 and the attrs pass
+  must treat a snapshot getter as impure, as they treat B45's.
+- **Names:** the emitter spells through `Names` (a class's D spelling, a field's D name and type, a module).
+  `porter.LibraryInitNames` (`library_init.go`) reads them off the whole-library compile's settled stage-L
+  declarations (`init-plan --library`, which also writes `names.json`, `flint.init-names/1`); a refused, generic,
+  local or anonymous class spells nothing, so the static that needs it is refused to S3. `--names FILE` takes a table.
+- Arrays a holder's roots and objects hold are static data too: one array for every thread (probe
+  `arrays-across-threads`).
+
+**Golden data:** `tools/porter/testdata/buildinit/<case>/` (`java/`, `jtree/`, `case.json` with policy additions;
+`plan-sim.expected`, `snapshot-sim.expected`, `forms-sim.d.expected` without a JVM, `plan.expected` and
+`snapshot.expected` with Temurin; `FLINT_INIT_UPDATE=1` rewrites them). Cases: `simulator` (arithmetic, arrays,
+nested `new`, cross-unit), `forms` (S1, S2, an alias, a cycle; `TestEmittedFormsCompile` compiles and runs the
+emitted D on both compilers), `demote` (one class per rule, S9 included), `perturb` (a seeded `System.getProperty`,
+an identity-hash-keyed map and a two-class order cycle, each caught by tier 2).
+
+### 1.18 The Java forms J1–J4, as built (`tools/porter/internal/ir`: `functional.go`, `forms.go`, `foreach.go`, `calls.go`, `statements.go`)
 
 The forms B6 refused, lowered with J2ObjC's algorithms (google/j2objc, Apache-2.0; the pass catalog is coordination
 `notes/engine-reports/j2objc-passes.md`), re-implemented on the FIR, not transcribed. Where it differs from 1.2, 1.12

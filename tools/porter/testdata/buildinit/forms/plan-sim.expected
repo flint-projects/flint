@@ -1,0 +1,51 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.Shapes",
+   "init": "build",
+   "tier": "simulator",
+   "fields": [
+    {
+     "field": "F:binit.Shapes.ORIGIN:Lbinit/Shapes$Point;",
+     "form": "S2",
+     "bytes": 40
+    },
+    {
+     "field": "F:binit.Shapes.UNIT:Lbinit/Shapes$Point;",
+     "form": "S2",
+     "bytes": 40
+    },
+    {
+     "field": "F:binit.Shapes.SAME:Lbinit/Shapes$Point;",
+     "form": "S2",
+     "bytes": 40
+    },
+    {
+     "field": "F:binit.Shapes.TABLE:[I",
+     "form": "S1",
+     "reason": "a primitive array only read by element and length (static immutable)",
+     "bytes": 36
+    },
+    {
+     "field": "F:binit.Shapes.NAME:Ljava/lang/String;",
+     "form": "S1",
+     "bytes": 37
+    },
+    {
+     "field": "F:binit.Shapes.BIG:J",
+     "form": "S0"
+    },
+    {
+     "field": "F:binit.Shapes.HALF:D",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Shapes.RING:Lbinit/Shapes$Node;",
+     "form": "S2",
+     "bytes": 110
+    }
+   ]
+  }
+ ]
+}

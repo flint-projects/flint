@@ -1,0 +1,429 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Uses.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Uses",
+   "binary": "binit/Uses",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 542],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "PAIR",
+     "line": 6,
+     "p": [121, 185],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Pair",
+     "desc": "Lbinit/Pair;",
+     "init": {
+      "k": "new",
+      "p": [153, 184],
+      "n": 157,
+      "class": "binit.Pair",
+      "callee": {"owner": "binit.Pair", "name": "<init>", "desc": "(II)V", "params": ["int", "int"]},
+      "dispatch": "special",
+      "args": [
+       {
+        "k": "select",
+        "p": [162, 171],
+        "name": "SUM",
+        "n": 168,
+        "x": {
+         "k": "ident",
+         "p": [162, 167],
+         "name": "Arith",
+         "n": 162,
+         "sym": {"kind": "class", "name": "binit.Arith"},
+         "t": "binit.Arith"
+        },
+        "sym": {"kind": "field", "owner": "binit.Arith", "name": "SUM", "t": "int", "desc": "I", "static": true, "final": true},
+        "t": "int"
+       },
+       {
+        "k": "select",
+        "p": [173, 183],
+        "name": "KIND",
+        "n": 179,
+        "x": {
+         "k": "ident",
+         "p": [173, 178],
+         "name": "Arith",
+         "n": 173,
+         "sym": {"kind": "class", "name": "binit.Arith"},
+         "t": "binit.Arith"
+        },
+        "sym": {"kind": "field", "owner": "binit.Arith", "name": "KIND", "t": "int", "desc": "I", "static": true, "final": true},
+        "t": "int"
+       }
+      ],
+      "t": "binit.Pair"
+     }
+    },
+    {
+     "k": "field",
+     "name": "TWIN",
+     "line": 7,
+     "p": [190, 234],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Pair",
+     "desc": "Lbinit/Pair;",
+     "init": {
+      "k": "new",
+      "p": [222, 233],
+      "n": 226,
+      "class": "binit.Pair",
+      "callee": {"owner": "binit.Pair", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+      "dispatch": "special",
+      "args": [
+       {"k": "literal", "p": [231, 232], "lit": "int", "t": "int", "const": "3"}
+      ],
+      "t": "binit.Pair"
+     }
+    },
+    {
+     "k": "field",
+     "name": "GRID",
+     "line": 8,
+     "p": [239, 288],
+     "flags": ["public", "static", "final"],
+     "t": "int[][]",
+     "desc": "[[I",
+     "init": {
+      "k": "new_array",
+      "p": [274, 287],
+      "dims": [
+       {"k": "literal", "p": [282, 283], "lit": "int", "t": "int", "const": "2"},
+       {"k": "literal", "p": [285, 286], "lit": "int", "t": "int", "const": "3"}
+      ],
+      "t": "int[][]"
+     }
+    },
+    {
+     "k": "field",
+     "name": "WORDS",
+     "line": 9,
+     "p": [293, 353],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.String[]",
+     "desc": "[Ljava/lang/String;",
+     "init": {
+      "k": "new_array",
+      "p": [330, 352],
+      "elems": [
+       {"k": "literal", "p": [331, 334], "lit": "string", "t": "java.lang.String", "const": "a"},
+       {"k": "literal", "p": [336, 339], "lit": "string", "t": "java.lang.String", "const": "b"},
+       {
+        "k": "select",
+        "p": [341, 351],
+        "name": "TEXT",
+        "n": 347,
+        "x": {
+         "k": "ident",
+         "p": [341, 346],
+         "name": "Arith",
+         "n": 341,
+         "sym": {"kind": "class", "name": "binit.Arith"},
+         "t": "binit.Arith"
+        },
+        "sym": {"kind": "field", "owner": "binit.Arith", "name": "TEXT", "t": "java.lang.String", "desc": "Ljava/lang/String;", "static": true, "final": true},
+        "t": "java.lang.String"
+       }
+      ],
+      "t": "java.lang.String[]"
+     }
+    },
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 10,
+     "p": [358, 540],
+     "body": {
+      "k": "block",
+      "p": [358, 540],
+      "stmts": [
+       {
+        "k": "for",
+        "p": [375, 534],
+        "inits": [
+         {
+          "k": "local",
+          "p": [380, 389],
+          "name": "i",
+          "t": "int",
+          "init": {"k": "literal", "p": [388, 389], "lit": "int", "t": "int", "const": "0"}
+         }
+        ],
+        "c": {
+         "k": "binary",
+         "p": [391, 406],
+         "op": "<",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [391, 392],
+          "name": "i",
+          "n": 391,
+          "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 380},
+          "t": "int"
+         },
+         "r": {
+          "k": "select",
+          "p": [395, 406],
+          "name": "length",
+          "n": 400,
+          "x": {
+           "k": "ident",
+           "p": [395, 399],
+           "name": "GRID",
+           "n": 395,
+           "sym": {"kind": "field", "owner": "binit.Uses", "name": "GRID", "t": "int[][]", "desc": "[[I", "static": true, "final": true},
+           "via": "static",
+           "t": "int[][]"
+          },
+          "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "t": "boolean"
+        },
+        "update": [
+         {
+          "k": "expr",
+          "p": [408, 411],
+          "x": {
+           "k": "unary",
+           "p": [408, 411],
+           "op": "post++",
+           "x": {
+            "k": "ident",
+            "p": [408, 409],
+            "name": "i",
+            "n": 408,
+            "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 380},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         }
+        ],
+        "body": {
+         "k": "block",
+         "p": [413, 534],
+         "stmts": [
+          {
+           "k": "for",
+           "p": [427, 524],
+           "inits": [
+            {
+             "k": "local",
+             "p": [432, 441],
+             "name": "j",
+             "t": "int",
+             "init": {"k": "literal", "p": [440, 441], "lit": "int", "t": "int", "const": "0"}
+            }
+           ],
+           "c": {
+            "k": "binary",
+            "p": [443, 461],
+            "op": "<",
+            "opClass": "numeric",
+            "opType": "int",
+            "l": {
+             "k": "ident",
+             "p": [443, 444],
+             "name": "j",
+             "n": 443,
+             "sym": {"kind": "local_variable", "name": "j", "t": "int", "decl": 432},
+             "t": "int"
+            },
+            "r": {
+             "k": "select",
+             "p": [447, 461],
+             "name": "length",
+             "n": 455,
+             "x": {
+              "k": "index",
+              "p": [447, 454],
+              "a": {
+               "k": "ident",
+               "p": [447, 451],
+               "name": "GRID",
+               "n": 447,
+               "sym": {"kind": "field", "owner": "binit.Uses", "name": "GRID", "t": "int[][]", "desc": "[[I", "static": true, "final": true},
+               "via": "static",
+               "t": "int[][]"
+              },
+              "i": {
+               "k": "ident",
+               "p": [452, 453],
+               "name": "i",
+               "n": 452,
+               "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 380},
+               "t": "int"
+              },
+              "t": "int[]"
+             },
+             "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+             "t": "int"
+            },
+            "t": "boolean"
+           },
+           "update": [
+            {
+             "k": "expr",
+             "p": [463, 466],
+             "x": {
+              "k": "unary",
+              "p": [463, 466],
+              "op": "post++",
+              "x": {
+               "k": "ident",
+               "p": [463, 464],
+               "name": "j",
+               "n": 463,
+               "sym": {"kind": "local_variable", "name": "j", "t": "int", "decl": 432},
+               "t": "int"
+              },
+              "t": "int"
+             }
+            }
+           ],
+           "body": {
+            "k": "block",
+            "p": [468, 524],
+            "stmts": [
+             {
+              "k": "expr",
+              "p": [486, 510],
+              "x": {
+               "k": "assign",
+               "p": [486, 509],
+               "lhs": {
+                "k": "index",
+                "p": [486, 496],
+                "a": {
+                 "k": "index",
+                 "p": [486, 493],
+                 "a": {
+                  "k": "ident",
+                  "p": [486, 490],
+                  "name": "GRID",
+                  "n": 486,
+                  "sym": {"kind": "field", "owner": "binit.Uses", "name": "GRID", "t": "int[][]", "desc": "[[I", "static": true, "final": true},
+                  "via": "static",
+                  "t": "int[][]"
+                 },
+                 "i": {
+                  "k": "ident",
+                  "p": [491, 492],
+                  "name": "i",
+                  "n": 491,
+                  "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 380},
+                  "t": "int"
+                 },
+                 "t": "int[]"
+                },
+                "i": {
+                 "k": "ident",
+                 "p": [494, 495],
+                 "name": "j",
+                 "n": 494,
+                 "sym": {"kind": "local_variable", "name": "j", "t": "int", "decl": 432},
+                 "t": "int"
+                },
+                "t": "int"
+               },
+               "rhs": {
+                "k": "binary",
+                "p": [499, 509],
+                "op": "+",
+                "opClass": "numeric",
+                "opType": "int",
+                "l": {
+                 "k": "binary",
+                 "p": [499, 505],
+                 "op": "*",
+                 "opClass": "numeric",
+                 "opType": "int",
+                 "l": {
+                  "k": "ident",
+                  "p": [499, 500],
+                  "name": "i",
+                  "n": 499,
+                  "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 380},
+                  "t": "int"
+                 },
+                 "r": {"k": "literal", "p": [503, 505], "lit": "int", "t": "int", "const": "10"},
+                 "t": "int"
+                },
+                "r": {
+                 "k": "ident",
+                 "p": [508, 509],
+                 "name": "j",
+                 "n": 508,
+                 "sym": {"kind": "local_variable", "name": "j", "t": "int", "decl": 432},
+                 "t": "int"
+                },
+                "t": "int"
+               },
+               "t": "int"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

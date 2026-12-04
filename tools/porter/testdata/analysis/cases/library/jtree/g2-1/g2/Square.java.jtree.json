@@ -1,0 +1,130 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "g2-1/g2/Square.java",
+ "module": "",
+ "package": "g2",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "g2.Square",
+   "binary": "g2/Square",
+   "nesting": "top_level",
+   "line": 4,
+   "p": [77, 254],
+   "super": "java.lang.Object",
+   "interfaces": ["g2.Shape"],
+   "members": [
+    {"k": "field", "name": "side", "line": 5, "p": [113, 131], "flags": ["final"], "t": "double", "desc": "D"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [137, 190],
+     "desc": "(D)V",
+     "sig": "(double)void",
+     "params": [
+      {"k": "var", "p": [144, 155], "name": "side", "t": "double"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [157, 190],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [157, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [157, -1],
+         "implicit": true,
+         "n": 157,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [167, 184],
+        "x": {
+         "k": "assign",
+         "p": [167, 183],
+         "lhs": {
+          "k": "select",
+          "p": [167, 176],
+          "name": "side",
+          "n": 172,
+          "x": {"k": "this", "p": [167, 171], "t": "g2.Square"},
+          "sym": {"kind": "field", "owner": "g2.Square", "name": "side", "t": "double", "desc": "D", "final": true},
+          "t": "double"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [179, 183],
+          "name": "side",
+          "n": 179,
+          "sym": {"kind": "parameter", "name": "side", "t": "double", "decl": 144},
+          "t": "double"
+         },
+         "t": "double"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "area",
+     "line": 11,
+     "p": [196, 252],
+     "flags": ["public"],
+     "desc": "()D",
+     "sig": "()double",
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [217, 252],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [227, 246],
+        "x": {
+         "k": "binary",
+         "p": [234, 245],
+         "op": "*",
+         "opClass": "numeric",
+         "opType": "double",
+         "l": {
+          "k": "ident",
+          "p": [234, 238],
+          "name": "side",
+          "n": 234,
+          "sym": {"kind": "field", "owner": "g2.Square", "name": "side", "t": "double", "desc": "D", "final": true},
+          "via": "this",
+          "t": "double"
+         },
+         "r": {
+          "k": "ident",
+          "p": [241, 245],
+          "name": "side",
+          "n": 241,
+          "sym": {"kind": "field", "owner": "g2.Square", "name": "side", "t": "double", "desc": "D", "final": true},
+          "via": "this",
+          "t": "double"
+         },
+         "t": "double"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

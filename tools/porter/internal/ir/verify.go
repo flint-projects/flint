@@ -13,7 +13,7 @@ import (
 
 // Problem is one broken invariant (compiler-ir.md 1.4): the invariant's ID, where, and what.
 type Problem struct {
-	Inv  string // schema, pos, I1, I3, I4, I6, I7, I9
+	Inv  string // schema, pos, I1, I3, I4, I6, I7, I9, I12
 	Unit string
 	Path string
 	Msg  string
@@ -59,7 +59,9 @@ func (ps Problems) Has(inv string) bool {
 //   - I7 refusals (B8): after lowering, a Refused node is a pending member or nested type, in a Type's members and
 //     with its element; a refusal anywhere else makes its whole member pending, so the lowering replaces the member;
 //   - I9 determinism: units, world symbols and inferred type arguments are sorted and unique; no declaration
-//     symbol is declared twice.
+//     symbol is declared twice;
+//   - I12 analysis facts (G0): a fact an analysis pass wrote (hierarchy, pta) equals, on every later node, the fact
+//     of the stage-J node it was built from (facts.go); checked when the analysis ran in this process.
 //
 // Not checked yet: I2 (needs the context types, B4), I5 (effect summaries, B5), I8 (hand blocks arrive with B3),
 // I10 (optimizer facts, Phase C), I11 (adapted rows, B3).
@@ -226,6 +228,9 @@ func (v *verifier) node(n *Node, path string, c ctx) {
 		v.add("I4", v.unit, path, "%s in stage %s", n.K, v.c.Header.Stage)
 	}
 	v.stageForms(n, path)
+	for _, msg := range v.c.factProblems(n) {
+		v.add("I12", v.unit, path, "%s", msg)
+	}
 	if n.K == "Refused" && v.c.Header.Stage != StageJ && v.c.Header.Stage != StageJL {
 		if !memberPath.MatchString(path) {
 			v.add("I7", v.unit, path, "a refusal outside a type's members in stage %s (its member is pending)",

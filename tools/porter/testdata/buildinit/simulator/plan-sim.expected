@@ -1,0 +1,99 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.Arith",
+   "init": "build",
+   "tier": "simulator",
+   "fields": [
+    {
+     "field": "F:binit.Arith.WRAP:I",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.LWRAP:J",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.SHIFTS:I",
+     "form": "S0"
+    },
+    {
+     "field": "F:binit.Arith.LSHIFT:J",
+     "form": "S0"
+    },
+    {
+     "field": "F:binit.Arith.DIV:I",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.NEXT:C",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.D:D",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.F:F",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.FROM_NAN:I",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.SAT:J",
+     "form": "S0"
+    },
+    {
+     "field": "F:binit.Arith.NARROW:B",
+     "form": "S0"
+    },
+    {
+     "field": "F:binit.Arith.TEXT:Ljava/lang/String;",
+     "form": "S1",
+     "bytes": 100
+    },
+    {
+     "field": "F:binit.Arith.SUM:I",
+     "form": "S1"
+    },
+    {
+     "field": "F:binit.Arith.KIND:I",
+     "form": "S1"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Uses",
+   "init": "build",
+   "triggers": [
+    "T:binit.Arith"
+   ],
+   "tier": "simulator",
+   "fields": [
+    {
+     "field": "F:binit.Uses.PAIR:Lbinit/Pair;",
+     "form": "S2",
+     "bytes": 108
+    },
+    {
+     "field": "F:binit.Uses.TWIN:Lbinit/Pair;",
+     "form": "S2",
+     "bytes": 108
+    },
+    {
+     "field": "F:binit.Uses.GRID:[[I",
+     "form": "S2",
+     "bytes": 96
+    },
+    {
+     "field": "F:binit.Uses.WORDS:[Ljava/lang/String;",
+     "form": "S2",
+     "bytes": 186
+    }
+   ]
+  }
+ ]
+}

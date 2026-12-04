@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_array_threads;
+@safe:
+struct SnapshotTag {}
+final class Box { int[] data; this()(SnapshotTag, int[] d) pure nothrow @nogc { data = d; } }
+private struct Snapshot { int[][] GRID; Box BOX; }
+private static Snapshot snapshot_ = Snapshot([[0, 1, 2], [10, 11, 12]], new Box(SnapshotTag.init, [5, 6]));
+void main() @system
+{
+    import core.thread : Thread;
+    import core.stdc.stdio : printf;
+    auto t = new Thread({ snapshot_.GRID[1][2] = 99; snapshot_.BOX.data[0] = 42; });
+    t.start(); t.join();
+    printf("grid %d box %d\n", snapshot_.GRID[1][2], snapshot_.BOX.data[0]);
+    assert(snapshot_.GRID[1][2] == 99, "a root array is per thread");
+    assert(snapshot_.BOX.data[0] == 42, "an object's array is per thread");
+}

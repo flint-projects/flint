@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s1_float;
+@safe:
+double fromBits(ulong b) pure nothrow @nogc @trusted { return *cast(double*) &b; }
+ulong bitsOf(double d) pure nothrow @nogc @trusted { return *cast(ulong*) &d; }
+// float constants spelled as hex literals (exact), and a NaN with a payload through a CTFE bit cast
+enum double MIN_SUB = 0x0.0000000000001p-1022;
+enum double NEG_ZERO = -0.0;
+immutable double PAYLOAD_NAN = fromBits(0x7ff0000000000001UL);
+immutable double CANON_NAN = double.nan;
+void main() @system
+{
+    import core.stdc.stdio : printf;
+    assert(bitsOf(MIN_SUB) == 1 && bitsOf(NEG_ZERO) == 0x8000000000000000UL);
+    assert(bitsOf(CANON_NAN) == 0x7ff8000000000000UL);
+    // G8 finding: CTFE quiets a signalling NaN, so a NaN payload is refused for S1/S2
+    assert(bitsOf(PAYLOAD_NAN) == 0x7ff8000000000001UL, "CTFE kept a signalling NaN");
+    printf("s1_float ok\n");
+}

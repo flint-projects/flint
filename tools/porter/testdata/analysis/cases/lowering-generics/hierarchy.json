@@ -1,0 +1,26 @@
+{"mode":"library","schema":"flint.fir-hierarchy/1",
+"fields":[
+{"fact":"writes:open:always","sym":"F:b7.Box.size:I"},
+{"fact":"writes:open:always","sym":"F:b7.Refusals.slots:[Ljava/lang/Object;"}
+],
+"methods":[
+{"fact":"entry:open:always targets:closed:constructor","sym":"M:b7.Box.<init>()V"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Box.add(Ljava/lang/Object;)Z"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Box.copy([Ljava/lang/Object;)[Ljava/lang/Object;"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Box.element()Ljava/lang/Object;"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Box.offer(Ljava/lang/Object;)Z"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Box.peek()Ljava/lang/Object;"},
+{"fact":"entry:open:always targets:closed:static","sym":"M:b7.Box.pick(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Box.same(Ljava/util/List;)Ljava/util/List;"},
+{"fact":"entry:open:always targets:closed:constructor","sym":"M:b7.Refusals.<init>()V"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Refusals.isBox(Ljava/lang/Object;)Z"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Refusals.raw(Ljava/util/List;)I"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Refusals.size()I"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Refusals.store(Ljava/lang/Object;)V"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Refusals.typeArguments()I"},
+{"fact":"entry:open:always targets:open:always","sym":"M:b7.Refusals.unchecked(Ljava/lang/Object;)Ljava/lang/Object;"}
+],
+"types":[
+{"fact":"type:open:always cone:open","super":"T:java.lang.Object","sym":"T:b7.Box"},
+{"fact":"type:open:always cone:open","super":"T:java.lang.Object","sym":"T:b7.Refusals"}
+]}

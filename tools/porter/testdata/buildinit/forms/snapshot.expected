@@ -1,0 +1,113 @@
+{
+ "schema": "flint.snapshot/1",
+ "java": "temurin-jdk-21.0.13+9",
+ "classes": [
+  {
+   "class": "T:binit.Shapes",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Shapes.ORIGIN:Lbinit/Shapes$Point;",
+     "value": "@1"
+    },
+    {
+     "field": "F:binit.Shapes.UNIT:Lbinit/Shapes$Point;",
+     "value": "@2"
+    },
+    {
+     "field": "F:binit.Shapes.SAME:Lbinit/Shapes$Point;",
+     "value": "@1"
+    },
+    {
+     "field": "F:binit.Shapes.TABLE:[I",
+     "value": "@3"
+    },
+    {
+     "field": "F:binit.Shapes.NAME:Ljava/lang/String;",
+     "value": "s:73 68 61 70 65 73 33"
+    },
+    {
+     "field": "F:binit.Shapes.BIG:J",
+     "value": "8589934588"
+    },
+    {
+     "field": "F:binit.Shapes.HALF:D",
+     "value": "d:4602678819172646912"
+    },
+    {
+     "field": "F:binit.Shapes.RING:Lbinit/Shapes$Node;",
+     "value": "@4"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "class": "T:binit.Shapes$Point",
+     "fields": [
+      [
+       "F:binit.Shapes$Point.x:I",
+       "0"
+      ],
+      [
+       "F:binit.Shapes$Point.y:I",
+       "0"
+      ]
+     ],
+     "refs": 2
+    },
+    {
+     "id": 2,
+     "class": "T:binit.Shapes$Point",
+     "fields": [
+      [
+       "F:binit.Shapes$Point.x:I",
+       "1"
+      ],
+      [
+       "F:binit.Shapes$Point.y:I",
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": 3,
+     "array": "[I",
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "id": 4,
+     "class": "T:binit.Shapes$Node",
+     "fields": [
+      [
+       "F:binit.Shapes$Node.name:Ljava/lang/String;",
+       "s:61"
+      ],
+      [
+       "F:binit.Shapes$Node.next:Lbinit/Shapes$Node;",
+       "@5"
+      ]
+     ],
+     "refs": 2
+    },
+    {
+     "id": 5,
+     "class": "T:binit.Shapes$Node",
+     "fields": [
+      [
+       "F:binit.Shapes$Node.name:Ljava/lang/String;",
+       "s:62"
+      ],
+      [
+       "F:binit.Shapes$Node.next:Lbinit/Shapes$Node;",
+       "@4"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

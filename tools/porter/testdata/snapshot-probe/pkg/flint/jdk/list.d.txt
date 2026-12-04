@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module flint.jdk.list;
+@safe:
+import flint.jdk.base : AbstractList;
+import flint.jdk.snapshot : SnapshotTag;
+final class EmptyList : AbstractList
+{
+    private Object[] elementData;
+    package(flint) this()(SnapshotTag, int modCount, Object[] elementData) pure nothrow @nogc
+    {
+        super(SnapshotTag.init, modCount);
+        this.elementData = elementData;
+    }
+    size_t size() const nothrow @nogc { return elementData.length; }
+}

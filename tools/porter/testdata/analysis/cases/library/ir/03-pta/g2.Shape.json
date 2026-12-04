@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","element":"g2.Shape","facts":{"hierarchy":"type:open:always cone:open"},"javaKind":"interface","k":"Type","line":4,"members":[
+{"element":"g2.Shape#area()","facts":{"hierarchy":"entry:open:always targets:open:always overriders:3"},"k":"Method","line":5,"mods":["public","abstract"],"name":"area","p":[112,126],"returns":"D","role":"method","sym":"M:g2.Shape.area()D"},
+{"body":{"k":"Block","p":[154,185],"stmts":[{"k":"Return","p":[164,179],"x":{"c":"s:73 68 61 70 65","facts":{"pta":"exact:T:java.lang.String nonnull"},"k":"Lit","p":[171,178],"t":"Ljava/lang/String;"}}]},"element":"g2.Shape#name()","facts":{"hierarchy":"entry:open:always targets:open:always overriders:1"},"k":"Method","line":7,"mods":["public","default"],"name":"name","p":[132,185],"returns":"Ljava/lang/String;","role":"method","sym":"M:g2.Shape.name()Ljava/lang/String;"}
+],"mods":["public","abstract"],"name":"g2.Shape","nesting":"top","p":[83,187],"sym":"T:g2.Shape"}
+],"package":"g2","schema":"flint.fir/1","source":"g2-1/g2/Shape.java","unit":"g2.Shape"}

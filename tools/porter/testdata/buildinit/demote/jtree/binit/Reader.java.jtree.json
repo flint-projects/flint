@@ -1,0 +1,83 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Reader.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Reader",
+   "binary": "binit/Reader",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 168],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "COPY",
+     "line": 6,
+     "p": [123, 166],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "init": {
+      "k": "select",
+      "p": [157, 165],
+      "name": "HOME",
+      "n": 161,
+      "x": {
+       "k": "ident",
+       "p": [157, 160],
+       "name": "Env",
+       "n": 157,
+       "sym": {"kind": "class", "name": "binit.Env"},
+       "t": "binit.Env"
+      },
+      "sym": {"kind": "field", "owner": "binit.Env", "name": "HOME", "t": "java.lang.String", "desc": "Ljava/lang/String;", "static": true, "final": true},
+      "t": "java.lang.String"
+     }
+    }
+   ]
+  }
+ ]
+}

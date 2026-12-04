@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s1_arrays_neg;
+@safe:
+final class Tables { static immutable int[] DIGITS = [0, 1, 2]; }
+void takesMutable(int[] a) nothrow @nogc {}
+// expected: rejected (V11): Java passes the array where its mutable type is expected
+void f() nothrow @nogc { takesMutable(Tables.DIGITS); }
+void main() {}

@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_array_holder;
+@safe:
+final class C { int x; this(int x) pure nothrow @nogc { this.x = x; } }
+private static C[1] ROOT_ = [new C(1)];
+void main() @system { assert(ROOT_[0].x == 1); }

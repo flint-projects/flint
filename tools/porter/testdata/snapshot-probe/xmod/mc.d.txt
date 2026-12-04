@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module mc;
+@safe:
+import ma : A;
+// a root equal to another module's root: a forwarding getter (no static data of its own)
+A ALIAS() @property nothrow @nogc { return A.EMPTY; }
+// a pure reader of a snapshot root (expected: rejected, a pure function cannot read mutable static data)
+int pureRead() pure nothrow @nogc { return A.EMPTY.v; }
+void main() {}

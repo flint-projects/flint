@@ -1,0 +1,7 @@
+{"decls":[
+{"by":"load","javaKind":"interface","k":"Type","line":3,"members":[
+{"interfaces":["Lg2/Token;"],"javaKind":"class","k":"Type","line":4,"members":[
+{"body":{"implicit":true,"k":"Block","p":[74,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[74,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":4,"mods":["public"],"name":"<init>","origin":"mandated","p":[74,-1],"role":"ctor","sym":"M:g2.Token$Word.<init>()V"}
+],"mods":["public","static","final"],"name":"g2.Token.Word","nesting":"static","p":[68,109],"super":"Ljava/lang/Object;","sym":"T:g2.Token$Word"}
+],"mods":["public","abstract","sealed"],"name":"g2.Token","nesting":"top","p":[13,111],"sym":"T:g2.Token"}
+],"package":"g2","schema":"flint.fir/1","source":"g2-1/g2/Token.java","unit":"g2.Token"}

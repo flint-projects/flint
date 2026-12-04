@@ -1,0 +1,271 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Pair.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Pair",
+   "binary": "binit/Pair",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 439],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {"k": "field", "name": "left", "line": 6, "p": [121, 136], "flags": ["final"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "right", "line": 7, "p": [141, 157], "flags": ["final"], "t": "int", "desc": "I"},
+    {
+     "k": "field",
+     "name": "both",
+     "line": 8,
+     "p": [162, 192],
+     "flags": ["final"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [181, 191],
+      "dims": [
+       {"k": "literal", "p": [189, 190], "lit": "int", "t": "int", "const": "2"}
+      ],
+      "t": "int[]"
+     }
+    },
+    {
+     "k": "field",
+     "name": "label",
+     "line": 9,
+     "p": [197, 219],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "init": {"k": "literal", "p": [212, 218], "lit": "string", "t": "java.lang.String", "const": "pair"}
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 10,
+     "p": [224, 360],
+     "desc": "(II)V",
+     "sig": "(int,int)void",
+     "params": [
+      {"k": "var", "p": [229, 237], "name": "left", "t": "int"},
+      {"k": "var", "p": [239, 248], "name": "right", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [250, 360],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [250, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [250, -1],
+         "implicit": true,
+         "n": 250,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [260, 277],
+        "x": {
+         "k": "assign",
+         "p": [260, 276],
+         "lhs": {
+          "k": "select",
+          "p": [260, 269],
+          "name": "left",
+          "n": 265,
+          "x": {"k": "this", "p": [260, 264], "t": "binit.Pair"},
+          "sym": {"kind": "field", "owner": "binit.Pair", "name": "left", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [272, 276],
+          "name": "left",
+          "n": 272,
+          "sym": {"kind": "parameter", "name": "left", "t": "int", "decl": 229},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [286, 305],
+        "x": {
+         "k": "assign",
+         "p": [286, 304],
+         "lhs": {
+          "k": "select",
+          "p": [286, 296],
+          "name": "right",
+          "n": 291,
+          "x": {"k": "this", "p": [286, 290], "t": "binit.Pair"},
+          "sym": {"kind": "field", "owner": "binit.Pair", "name": "right", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [299, 304],
+          "name": "right",
+          "n": 299,
+          "sym": {"kind": "parameter", "name": "right", "t": "int", "decl": 239},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [314, 329],
+        "x": {
+         "k": "assign",
+         "p": [314, 328],
+         "lhs": {
+          "k": "index",
+          "p": [314, 321],
+          "a": {
+           "k": "ident",
+           "p": [314, 318],
+           "name": "both",
+           "n": 314,
+           "sym": {"kind": "field", "owner": "binit.Pair", "name": "both", "t": "int[]", "desc": "[I", "final": true},
+           "via": "this",
+           "t": "int[]"
+          },
+          "i": {"k": "literal", "p": [319, 320], "lit": "int", "t": "int", "const": "0"},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [324, 328],
+          "name": "left",
+          "n": 324,
+          "sym": {"kind": "parameter", "name": "left", "t": "int", "decl": 229},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [338, 354],
+        "x": {
+         "k": "assign",
+         "p": [338, 353],
+         "lhs": {
+          "k": "index",
+          "p": [338, 345],
+          "a": {
+           "k": "ident",
+           "p": [338, 342],
+           "name": "both",
+           "n": 338,
+           "sym": {"kind": "field", "owner": "binit.Pair", "name": "both", "t": "int[]", "desc": "[I", "final": true},
+           "via": "this",
+           "t": "int[]"
+          },
+          "i": {"k": "literal", "p": [343, 344], "lit": "int", "t": "int", "const": "1"},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [348, 353],
+          "name": "right",
+          "n": 348,
+          "sym": {"kind": "parameter", "name": "right", "t": "int", "decl": 239},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 16,
+     "p": [365, 437],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [370, 378], "name": "same", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [380, 437],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [390, 407],
+        "x": {
+         "k": "call",
+         "p": [390, 406],
+         "n": 390,
+         "ctorCall": "this",
+         "name": "this",
+         "callee": {"owner": "binit.Pair", "name": "<init>", "desc": "(II)V", "params": ["int", "int"]},
+         "dispatch": "special",
+         "itype": "(int,int)void",
+         "args": [
+          {
+           "k": "ident",
+           "p": [395, 399],
+           "name": "same",
+           "n": 395,
+           "sym": {"kind": "parameter", "name": "same", "t": "int", "decl": 370},
+           "t": "int"
+          },
+          {
+           "k": "ident",
+           "p": [401, 405],
+           "name": "same",
+           "n": 401,
+           "sym": {"kind": "parameter", "name": "same", "t": "int", "decl": 370},
+           "t": "int"
+          }
+         ],
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [416, 431],
+        "x": {
+         "k": "assign",
+         "p": [416, 430],
+         "lhs": {
+          "k": "ident",
+          "p": [416, 421],
+          "name": "label",
+          "n": 416,
+          "sym": {"kind": "field", "owner": "binit.Pair", "name": "label", "t": "java.lang.String", "desc": "Ljava/lang/String;"},
+          "via": "this",
+          "t": "java.lang.String"
+         },
+         "rhs": {"k": "literal", "p": [424, 430], "lit": "string", "t": "java.lang.String", "const": "twin"},
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "schema": "flint.port-plan/2",
+ "upstream": "g2-1",
+ "types": {
+  "g2.Kind": {"kind": "enum", "module": "g2.kind", "d": "Kind", "status": "ported"}
+ }
+}

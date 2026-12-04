@@ -1,0 +1,972 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Arith.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Arith",
+   "binary": "binit/Arith",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 1415],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "WRAP",
+     "line": 6,
+     "p": [122, 179],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "init": {
+      "k": "binary",
+      "p": [153, 178],
+      "op": "+",
+      "opClass": "numeric",
+      "opType": "int",
+      "l": {
+       "k": "select",
+       "p": [153, 170],
+       "name": "MAX_VALUE",
+       "n": 161,
+       "x": {
+        "k": "ident",
+        "p": [153, 160],
+        "name": "Integer",
+        "n": 153,
+        "sym": {"kind": "class", "name": "java.lang.Integer"},
+        "t": "java.lang.Integer"
+       },
+       "sym": {"kind": "field", "owner": "java.lang.Integer", "name": "MAX_VALUE", "t": "int", "desc": "I", "static": true, "final": true},
+       "t": "int",
+       "const": "2147483647"
+      },
+      "r": {
+       "k": "call",
+       "p": [173, 178],
+       "n": 173,
+       "via": "static",
+       "name": "one",
+       "callee": {"owner": "binit.Arith", "name": "one", "desc": "()I", "params": [], "static": true},
+       "dispatch": "static",
+       "itype": "()int",
+       "t": "int"
+      },
+      "t": "int"
+     }
+    },
+    {
+     "k": "field",
+     "name": "LWRAP",
+     "line": 7,
+     "p": [184, 240],
+     "flags": ["public", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "init": {
+      "k": "binary",
+      "p": [217, 239],
+      "op": "-",
+      "opClass": "numeric",
+      "opType": "long",
+      "l": {
+       "k": "select",
+       "p": [217, 231],
+       "name": "MIN_VALUE",
+       "n": 222,
+       "x": {
+        "k": "ident",
+        "p": [217, 221],
+        "name": "Long",
+        "n": 217,
+        "sym": {"kind": "class", "name": "java.lang.Long"},
+        "t": "java.lang.Long"
+       },
+       "sym": {"kind": "field", "owner": "java.lang.Long", "name": "MIN_VALUE", "t": "long", "desc": "J", "static": true, "final": true},
+       "t": "long",
+       "const": "-9223372036854775808"
+      },
+      "r": {
+       "k": "call",
+       "p": [234, 239],
+       "n": 234,
+       "via": "static",
+       "name": "one",
+       "callee": {"owner": "binit.Arith", "name": "one", "desc": "()I", "params": [], "static": true},
+       "dispatch": "static",
+       "itype": "()int",
+       "t": "int",
+       "conv": ["widen:long"]
+      },
+      "t": "long"
+     }
+    },
+    {
+     "k": "field",
+     "name": "SHIFTS",
+     "line": 8,
+     "p": [245, 316],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "const": "-10",
+     "init": {
+      "k": "binary",
+      "p": [278, 315],
+      "op": "^",
+      "opClass": "numeric",
+      "opType": "int",
+      "l": {
+       "k": "binary",
+       "p": [278, 303],
+       "op": "^",
+       "opClass": "numeric",
+       "opType": "int",
+       "l": {
+        "k": "parens",
+        "p": [278, 288],
+        "x": {
+         "k": "binary",
+         "p": [279, 287],
+         "op": ">>",
+         "opClass": "shift",
+         "opType": "int",
+         "l": {"k": "literal", "p": [279, 282], "lit": "int", "t": "int", "const": "-17"},
+         "r": {"k": "literal", "p": [286, 287], "lit": "int", "t": "int", "const": "2"},
+         "t": "int",
+         "const": "-5"
+        },
+        "t": "int",
+        "const": "-5"
+       },
+       "r": {
+        "k": "parens",
+        "p": [291, 303],
+        "x": {
+         "k": "binary",
+         "p": [292, 302],
+         "op": ">>>",
+         "opClass": "shift",
+         "opType": "int",
+         "l": {"k": "literal", "p": [292, 295], "lit": "int", "t": "int", "const": "-17"},
+         "r": {"k": "literal", "p": [300, 302], "lit": "int", "t": "int", "const": "28"},
+         "t": "int",
+         "const": "15"
+        },
+        "t": "int",
+        "const": "15"
+       },
+       "t": "int",
+       "const": "-12"
+      },
+      "r": {
+       "k": "parens",
+       "p": [306, 315],
+       "x": {
+        "k": "binary",
+        "p": [307, 314],
+        "op": "<<",
+        "opClass": "shift",
+        "opType": "int",
+        "l": {"k": "literal", "p": [307, 308], "lit": "int", "t": "int", "const": "1"},
+        "r": {"k": "literal", "p": [312, 314], "lit": "int", "t": "int", "const": "33"},
+        "t": "int",
+        "const": "2"
+       },
+       "t": "int",
+       "const": "2"
+      },
+      "t": "int",
+      "const": "-10"
+     }
+    },
+    {
+     "k": "field",
+     "name": "LSHIFT",
+     "line": 9,
+     "p": [321, 364],
+     "flags": ["public", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "const": "2",
+     "init": {
+      "k": "binary",
+      "p": [355, 363],
+      "op": "<<",
+      "opClass": "shift",
+      "opType": "long",
+      "l": {"k": "literal", "p": [355, 357], "lit": "long", "t": "long", "const": "1"},
+      "r": {"k": "literal", "p": [361, 363], "lit": "int", "t": "int", "const": "65"},
+      "t": "long",
+      "const": "2"
+     }
+    },
+    {
+     "k": "field",
+     "name": "DIV",
+     "line": 10,
+     "p": [369, 423],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "init": {
+      "k": "binary",
+      "p": [399, 422],
+      "op": "+",
+      "opClass": "numeric",
+      "opType": "int",
+      "l": {
+       "k": "binary",
+       "p": [399, 409],
+       "op": "/",
+       "opClass": "numeric",
+       "opType": "int",
+       "l": {"k": "literal", "p": [399, 401], "lit": "int", "t": "int", "const": "-7"},
+       "r": {
+        "k": "call",
+        "p": [404, 409],
+        "n": 404,
+        "via": "static",
+        "name": "two",
+        "callee": {"owner": "binit.Arith", "name": "two", "desc": "()I", "params": [], "static": true},
+        "dispatch": "static",
+        "itype": "()int",
+        "t": "int"
+       },
+       "t": "int"
+      },
+      "r": {
+       "k": "binary",
+       "p": [412, 422],
+       "op": "%",
+       "opClass": "numeric",
+       "opType": "int",
+       "l": {"k": "literal", "p": [412, 414], "lit": "int", "t": "int", "const": "-7"},
+       "r": {
+        "k": "call",
+        "p": [417, 422],
+        "n": 417,
+        "via": "static",
+        "name": "two",
+        "callee": {"owner": "binit.Arith", "name": "two", "desc": "()I", "params": [], "static": true},
+        "dispatch": "static",
+        "itype": "()int",
+        "t": "int"
+       },
+       "t": "int"
+      },
+      "t": "int"
+     }
+    },
+    {
+     "k": "field",
+     "name": "NEXT",
+     "line": 11,
+     "p": [428, 481],
+     "flags": ["public", "static", "final"],
+     "t": "char",
+     "desc": "C",
+     "init": {
+      "k": "cast",
+      "p": [460, 480],
+      "n": 461,
+      "type": "char",
+      "cast": "narrow",
+      "x": {
+       "k": "parens",
+       "p": [467, 480],
+       "x": {
+        "k": "binary",
+        "p": [468, 479],
+        "op": "+",
+        "opClass": "numeric",
+        "opType": "int",
+        "l": {"k": "literal", "p": [468, 471], "lit": "char", "t": "char", "const": "97", "conv": ["widen:int"]},
+        "r": {
+         "k": "call",
+         "p": [474, 479],
+         "n": 474,
+         "via": "static",
+         "name": "two",
+         "callee": {"owner": "binit.Arith", "name": "two", "desc": "()I", "params": [], "static": true},
+         "dispatch": "static",
+         "itype": "()int",
+         "t": "int"
+        },
+        "t": "int"
+       },
+       "t": "int"
+      },
+      "t": "char"
+     }
+    },
+    {
+     "k": "field",
+     "name": "D",
+     "line": 12,
+     "p": [486, 529],
+     "flags": ["public", "static", "final"],
+     "t": "double",
+     "desc": "D",
+     "init": {
+      "k": "binary",
+      "p": [517, 528],
+      "op": "/",
+      "opClass": "numeric",
+      "opType": "double",
+      "l": {
+       "k": "call",
+       "p": [517, 522],
+       "n": 517,
+       "via": "static",
+       "name": "one",
+       "callee": {"owner": "binit.Arith", "name": "one", "desc": "()I", "params": [], "static": true},
+       "dispatch": "static",
+       "itype": "()int",
+       "t": "int",
+       "conv": ["widen:double"]
+      },
+      "r": {"k": "literal", "p": [525, 528], "lit": "double", "t": "double", "const": "3.0"},
+      "t": "double"
+     }
+    },
+    {
+     "k": "field",
+     "name": "F",
+     "line": 13,
+     "p": [534, 578],
+     "flags": ["public", "static", "final"],
+     "t": "float",
+     "desc": "F",
+     "init": {
+      "k": "binary",
+      "p": [564, 577],
+      "op": "*",
+      "opClass": "numeric",
+      "opType": "float",
+      "l": {
+       "k": "cast",
+       "p": [564, 573],
+       "n": 565,
+       "type": "float",
+       "cast": "narrow",
+       "x": {
+        "k": "ident",
+        "p": [572, 573],
+        "name": "D",
+        "n": 572,
+        "sym": {"kind": "field", "owner": "binit.Arith", "name": "D", "t": "double", "desc": "D", "static": true, "final": true},
+        "via": "static",
+        "t": "double"
+       },
+       "t": "float"
+      },
+      "r": {"k": "literal", "p": [576, 577], "lit": "int", "t": "int", "const": "3", "conv": ["widen:float"]},
+      "t": "float"
+     }
+    },
+    {
+     "k": "field",
+     "name": "FROM_NAN",
+     "line": 14,
+     "p": [583, 639],
+     "flags": ["public", "static", "final"],
+     "t": "int",
+     "desc": "I",
+     "init": {
+      "k": "cast",
+      "p": [618, 638],
+      "n": 619,
+      "type": "int",
+      "cast": "narrow",
+      "x": {
+       "k": "parens",
+       "p": [624, 638],
+       "x": {
+        "k": "binary",
+        "p": [625, 637],
+        "op": "/",
+        "opClass": "numeric",
+        "opType": "double",
+        "l": {"k": "literal", "p": [625, 628], "lit": "double", "t": "double", "const": "0.0"},
+        "r": {
+         "k": "call",
+         "p": [631, 637],
+         "n": 631,
+         "via": "static",
+         "name": "zero",
+         "callee": {"owner": "binit.Arith", "name": "zero", "desc": "()D", "params": [], "static": true},
+         "dispatch": "static",
+         "itype": "()double",
+         "t": "double"
+        },
+        "t": "double"
+       },
+       "t": "double"
+      },
+      "t": "int"
+     }
+    },
+    {
+     "k": "field",
+     "name": "SAT",
+     "line": 15,
+     "p": [644, 688],
+     "flags": ["public", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "const": "9223372036854775807",
+     "init": {
+      "k": "cast",
+      "p": [675, 687],
+      "n": 676,
+      "type": "long",
+      "cast": "narrow",
+      "x": {"k": "literal", "p": [682, 687], "lit": "double", "t": "double", "const": "1.0E300"},
+      "t": "long",
+      "const": "9223372036854775807"
+     }
+    },
+    {
+     "k": "field",
+     "name": "NARROW",
+     "line": 16,
+     "p": [693, 738],
+     "flags": ["public", "static", "final"],
+     "t": "byte",
+     "desc": "B",
+     "const": "-56",
+     "init": {
+      "k": "cast",
+      "p": [727, 737],
+      "n": 728,
+      "type": "byte",
+      "cast": "narrow",
+      "x": {"k": "literal", "p": [734, 737], "lit": "int", "t": "int", "const": "200"},
+      "t": "byte",
+      "const": "-56"
+     }
+    },
+    {
+     "k": "field",
+     "name": "TEXT",
+     "line": 17,
+     "p": [743, 818],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "init": {
+      "k": "binary",
+      "p": [777, 817],
+      "op": "+",
+      "opClass": "string",
+      "opType": "java.lang.String",
+      "l": {
+       "k": "binary",
+       "p": [777, 809],
+       "op": "+",
+       "opClass": "string",
+       "opType": "java.lang.String",
+       "l": {
+        "k": "binary",
+        "p": [777, 802],
+        "op": "+",
+        "opClass": "string",
+        "opType": "java.lang.String",
+        "l": {
+         "k": "binary",
+         "p": [777, 795],
+         "op": "+",
+         "opClass": "string",
+         "opType": "java.lang.String",
+         "l": {
+          "k": "binary",
+          "p": [777, 789],
+          "op": "+",
+          "opClass": "string",
+          "opType": "java.lang.String",
+          "l": {"k": "literal", "p": [777, 781], "lit": "string", "t": "java.lang.String", "const": "n="},
+          "r": {
+           "k": "call",
+           "p": [784, 789],
+           "n": 784,
+           "via": "static",
+           "name": "one",
+           "callee": {"owner": "binit.Arith", "name": "one", "desc": "()I", "params": [], "static": true},
+           "dispatch": "static",
+           "itype": "()int",
+           "t": "int",
+           "conv": ["string"]
+          },
+          "t": "java.lang.String"
+         },
+         "r": {"k": "literal", "p": [792, 795], "lit": "char", "t": "char", "const": "44", "conv": ["string"]},
+         "t": "java.lang.String"
+        },
+        "r": {"k": "literal", "p": [798, 802], "lit": "boolean", "t": "boolean", "const": "true", "conv": ["string"]},
+        "t": "java.lang.String"
+       },
+       "r": {
+        "k": "ident",
+        "p": [805, 809],
+        "name": "NEXT",
+        "n": 805,
+        "sym": {"kind": "field", "owner": "binit.Arith", "name": "NEXT", "t": "char", "desc": "C", "static": true, "final": true},
+        "via": "static",
+        "t": "char",
+        "conv": ["string"]
+       },
+       "t": "java.lang.String"
+      },
+      "r": {
+       "k": "ident",
+       "p": [812, 817],
+       "name": "LWRAP",
+       "n": 812,
+       "sym": {"kind": "field", "owner": "binit.Arith", "name": "LWRAP", "t": "long", "desc": "J", "static": true, "final": true},
+       "via": "static",
+       "t": "long",
+       "conv": ["string"]
+      },
+      "t": "java.lang.String"
+     }
+    },
+    {"k": "field", "name": "SUM", "line": 18, "p": [823, 851], "flags": ["public", "static", "final"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "KIND", "line": 19, "p": [856, 885], "flags": ["public", "static", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 20,
+     "p": [890, 1266],
+     "body": {
+      "k": "block",
+      "p": [890, 1266],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [907, 917],
+        "name": "s",
+        "t": "int",
+        "init": {"k": "literal", "p": [915, 916], "lit": "int", "t": "int", "const": "0"}
+       },
+       {
+        "k": "for",
+        "p": [926, 1056],
+        "inits": [
+         {
+          "k": "local",
+          "p": [931, 940],
+          "name": "i",
+          "t": "int",
+          "init": {"k": "literal", "p": [939, 940], "lit": "int", "t": "int", "const": "0"}
+         }
+        ],
+        "c": {
+         "k": "binary",
+         "p": [942, 948],
+         "op": "<",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [942, 943],
+          "name": "i",
+          "n": 942,
+          "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 931},
+          "t": "int"
+         },
+         "r": {"k": "literal", "p": [946, 948], "lit": "int", "t": "int", "const": "10"},
+         "t": "boolean"
+        },
+        "update": [
+         {
+          "k": "expr",
+          "p": [950, 953],
+          "x": {
+           "k": "unary",
+           "p": [950, 953],
+           "op": "post++",
+           "x": {
+            "k": "ident",
+            "p": [950, 951],
+            "name": "i",
+            "n": 950,
+            "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 931},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         }
+        ],
+        "body": {
+         "k": "block",
+         "p": [955, 1056],
+         "stmts": [
+          {
+           "k": "if",
+           "p": [969, 1022],
+           "c": {
+            "k": "parens",
+            "p": [972, 980],
+            "x": {
+             "k": "binary",
+             "p": [973, 979],
+             "op": "==",
+             "opClass": "numeric",
+             "opType": "int",
+             "l": {
+              "k": "ident",
+              "p": [973, 974],
+              "name": "i",
+              "n": 973,
+              "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 931},
+              "t": "int"
+             },
+             "r": {"k": "literal", "p": [978, 979], "lit": "int", "t": "int", "const": "7"},
+             "t": "boolean"
+            },
+            "t": "boolean"
+           },
+           "then": {
+            "k": "block",
+            "p": [981, 1022],
+            "stmts": [
+             {"k": "continue", "p": [999, 1008]}
+            ]
+           }
+          },
+          {
+           "k": "expr",
+           "p": [1035, 1046],
+           "x": {
+            "k": "compound",
+            "p": [1035, 1045],
+            "op": "+",
+            "opClass": "numeric",
+            "lhs": {
+             "k": "ident",
+             "p": [1035, 1036],
+             "name": "s",
+             "n": 1035,
+             "sym": {"kind": "local_variable", "name": "s", "t": "int", "decl": 907},
+             "t": "int"
+            },
+            "rhs": {
+             "k": "binary",
+             "p": [1040, 1045],
+             "op": "*",
+             "opClass": "numeric",
+             "opType": "int",
+             "l": {
+              "k": "ident",
+              "p": [1040, 1041],
+              "name": "i",
+              "n": 1040,
+              "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 931},
+              "t": "int"
+             },
+             "r": {
+              "k": "ident",
+              "p": [1044, 1045],
+              "name": "i",
+              "n": 1044,
+              "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 931},
+              "t": "int"
+             },
+             "t": "int"
+            },
+            "opType": "int",
+            "t": "int"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "expr",
+        "p": [1065, 1073],
+        "x": {
+         "k": "assign",
+         "p": [1065, 1072],
+         "lhs": {
+          "k": "ident",
+          "p": [1065, 1068],
+          "name": "SUM",
+          "n": 1065,
+          "sym": {"kind": "field", "owner": "binit.Arith", "name": "SUM", "t": "int", "desc": "I", "static": true, "final": true},
+          "via": "static",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [1071, 1072],
+          "name": "s",
+          "n": 1071,
+          "sym": {"kind": "local_variable", "name": "s", "t": "int", "decl": 907},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       },
+       {"k": "local", "p": [1082, 1088], "name": "k", "t": "int"},
+       {
+        "k": "switch",
+        "p": [1097, 1242],
+        "x": {
+         "k": "parens",
+         "p": [1104, 1111],
+         "x": {
+          "k": "binary",
+          "p": [1105, 1110],
+          "op": "%",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [1105, 1106],
+           "name": "s",
+           "n": 1105,
+           "sym": {"kind": "local_variable", "name": "s", "t": "int", "decl": 907},
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [1109, 1110], "lit": "int", "t": "int", "const": "4"},
+          "t": "int"
+         },
+         "t": "int"
+        },
+        "cases": [
+         {
+          "k": "case",
+          "p": [1126, 1148],
+          "labels": [
+           {"k": "literal", "p": [1131, 1132], "lit": "int", "t": "int", "const": "0"}
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "expr",
+            "p": [1134, 1141],
+            "x": {
+             "k": "assign",
+             "p": [1134, 1140],
+             "lhs": {
+              "k": "ident",
+              "p": [1134, 1135],
+              "name": "k",
+              "n": 1134,
+              "sym": {"kind": "local_variable", "name": "k", "t": "int", "decl": 1082},
+              "t": "int"
+             },
+             "rhs": {"k": "literal", "p": [1138, 1140], "lit": "int", "t": "int", "const": "10"},
+             "t": "int"
+            }
+           },
+           {"k": "break", "p": [1142, 1148]}
+          ]
+         },
+         {
+          "k": "case",
+          "p": [1161, 1168],
+          "labels": [
+           {"k": "literal", "p": [1166, 1167], "lit": "int", "t": "int", "const": "1"}
+          ],
+          "arrow": false,
+          "stmts": []
+         },
+         {
+          "k": "case",
+          "p": [1181, 1203],
+          "labels": [
+           {"k": "literal", "p": [1186, 1187], "lit": "int", "t": "int", "const": "2"}
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "expr",
+            "p": [1189, 1196],
+            "x": {
+             "k": "assign",
+             "p": [1189, 1195],
+             "lhs": {
+              "k": "ident",
+              "p": [1189, 1190],
+              "name": "k",
+              "n": 1189,
+              "sym": {"kind": "local_variable", "name": "k", "t": "int", "decl": 1082},
+              "t": "int"
+             },
+             "rhs": {"k": "literal", "p": [1193, 1195], "lit": "int", "t": "int", "const": "20"},
+             "t": "int"
+            }
+           },
+           {"k": "break", "p": [1197, 1203]}
+          ]
+         },
+         {
+          "k": "case",
+          "p": [1216, 1232],
+          "labels": [
+           {"k": "default", "p": [1216, 1223]}
+          ],
+          "arrow": false,
+          "stmts": [
+           {
+            "k": "expr",
+            "p": [1225, 1232],
+            "x": {
+             "k": "assign",
+             "p": [1225, 1231],
+             "lhs": {
+              "k": "ident",
+              "p": [1225, 1226],
+              "name": "k",
+              "n": 1225,
+              "sym": {"kind": "local_variable", "name": "k", "t": "int", "decl": 1082},
+              "t": "int"
+             },
+             "rhs": {"k": "literal", "p": [1229, 1231], "lit": "int", "t": "int", "const": "30"},
+             "t": "int"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "k": "expr",
+        "p": [1251, 1260],
+        "x": {
+         "k": "assign",
+         "p": [1251, 1259],
+         "lhs": {
+          "k": "ident",
+          "p": [1251, 1255],
+          "name": "KIND",
+          "n": 1251,
+          "sym": {"kind": "field", "owner": "binit.Arith", "name": "KIND", "t": "int", "desc": "I", "static": true, "final": true},
+          "via": "static",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [1258, 1259],
+          "name": "k",
+          "n": 1258,
+          "sym": {"kind": "local_variable", "name": "k", "t": "int", "decl": 1082},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "one",
+     "line": 38,
+     "p": [1271, 1313],
+     "flags": ["static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1288, 1313],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1298, 1307],
+        "x": {"k": "literal", "p": [1305, 1306], "lit": "int", "t": "int", "const": "1"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "two",
+     "line": 41,
+     "p": [1318, 1360],
+     "flags": ["static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1335, 1360],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1345, 1354],
+        "x": {"k": "literal", "p": [1352, 1353], "lit": "int", "t": "int", "const": "2"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "zero",
+     "line": 44,
+     "p": [1365, 1413],
+     "flags": ["static"],
+     "desc": "()D",
+     "sig": "()double",
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [1386, 1413],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1396, 1407],
+        "x": {"k": "literal", "p": [1403, 1406], "lit": "double", "t": "double", "const": "0.0"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

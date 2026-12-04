@@ -1,0 +1,37 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b7.Box": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b7.Box",
+   "params": [
+    {
+     "name": "E"
+    }
+   ],
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b7.Refusals": {
+   "arity": [
+    1,
+    1
+   ],
+   "d": "flint.b7.Refusals",
+   "params": [
+    {
+     "name": "K"
+    }
+   ],
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

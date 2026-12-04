@@ -1,0 +1,30 @@
+{
+ "schema": "flint.snapshot/1",
+ "java": "temurin-jdk-21.0.13+9",
+ "classes": [
+  {
+   "class": "T:binit.Counter",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Counter.START:[I",
+     "value": "@1"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "array": "[I",
+     "values": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Throws",
+   "status": "error",
+   "reason": "S9: the initializer throws java.lang.NegativeArraySizeException: -1"
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "g2-1/g2/Circle.java",
+ "module": "",
+ "package": "g2",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "g2.Circle",
+   "binary": "g2/Circle",
+   "nesting": "top_level",
+   "line": 4,
+   "p": [60, 312],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "interfaces": ["g2.Shape"],
+   "members": [
+    {"k": "field", "name": "r", "line": 5, "p": [109, 132], "flags": ["private", "final"], "t": "double", "desc": "D"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [138, 189],
+     "flags": ["public"],
+     "desc": "(D)V",
+     "sig": "(double)void",
+     "params": [
+      {"k": "var", "p": [152, 160], "name": "r", "t": "double"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [162, 189],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [162, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [162, -1],
+         "implicit": true,
+         "n": 162,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [172, 183],
+        "x": {
+         "k": "assign",
+         "p": [172, 182],
+         "lhs": {
+          "k": "select",
+          "p": [172, 178],
+          "name": "r",
+          "n": 177,
+          "x": {"k": "this", "p": [172, 176], "t": "g2.Circle"},
+          "sym": {"kind": "field", "owner": "g2.Circle", "name": "r", "t": "double", "desc": "D", "final": true},
+          "t": "double"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [181, 182],
+          "name": "r",
+          "n": 181,
+          "sym": {"kind": "parameter", "name": "r", "t": "double", "decl": 152},
+          "t": "double"
+         },
+         "t": "double"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "area",
+     "line": 11,
+     "p": [195, 251],
+     "flags": ["public"],
+     "desc": "()D",
+     "sig": "()double",
+     "ret": "double",
+     "body": {
+      "k": "block",
+      "p": [216, 251],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [226, 245],
+        "x": {
+         "k": "binary",
+         "p": [233, 244],
+         "op": "*",
+         "opClass": "numeric",
+         "opType": "double",
+         "l": {
+          "k": "binary",
+          "p": [233, 240],
+          "op": "*",
+          "opClass": "numeric",
+          "opType": "double",
+          "l": {"k": "literal", "p": [233, 236], "lit": "double", "t": "double", "const": "3.0"},
+          "r": {
+           "k": "ident",
+           "p": [239, 240],
+           "name": "r",
+           "n": 239,
+           "sym": {"kind": "field", "owner": "g2.Circle", "name": "r", "t": "double", "desc": "D", "final": true},
+           "via": "this",
+           "t": "double"
+          },
+          "t": "double"
+         },
+         "r": {
+          "k": "ident",
+          "p": [243, 244],
+          "name": "r",
+          "n": 243,
+          "sym": {"kind": "field", "owner": "g2.Circle", "name": "r", "t": "double", "desc": "D", "final": true},
+          "via": "this",
+          "t": "double"
+         },
+         "t": "double"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "name",
+     "line": 15,
+     "p": [257, 310],
+     "flags": ["public"],
+     "desc": "()Ljava/lang/String;",
+     "sig": "()java.lang.String",
+     "ret": "java.lang.String",
+     "body": {
+      "k": "block",
+      "p": [278, 310],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [288, 304],
+        "x": {"k": "literal", "p": [295, 303], "lit": "string", "t": "java.lang.String", "const": "circle"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

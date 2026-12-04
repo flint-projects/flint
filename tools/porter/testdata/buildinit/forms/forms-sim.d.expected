@@ -1,0 +1,58 @@
+// module flint.jdk.binit.shapes
+import flint.jdk.internal.snapshot : SnapshotTag;
+
+// members of T:binit.Shapes
+static ShapesPoint ORIGIN() @property nothrow @nogc
+{
+    return snapshot_.Shapes_ORIGIN;
+}
+static ShapesPoint UNIT() @property nothrow @nogc
+{
+    return snapshot_.Shapes_UNIT;
+}
+static ShapesPoint SAME() @property nothrow @nogc
+{
+    return snapshot_.Shapes_SAME;
+}
+private static immutable int[] TABLE = [1, 2, 3];
+enum string NAME = "shapes3";
+enum double HALF = 0x1p-01;
+static ShapesNode RING() @property nothrow @nogc
+{
+    return snapshot_.Shapes_RING;
+}
+
+// members of T:binit.Shapes$Node
+package(flint) this()(SnapshotTag, string name, ShapesNode next) pure nothrow @nogc
+{
+    this.name = name;
+    this.next = next;
+}
+
+// members of T:binit.Shapes$Point
+package(flint) this()(SnapshotTag, int x, int y) pure nothrow @nogc
+{
+    this.x = x;
+    this.y = y;
+}
+
+// Build-time class initialization (S2): this module's static objects, built at compile time.
+private struct Snapshot_
+{
+    ShapesPoint Shapes_ORIGIN;
+    ShapesPoint Shapes_UNIT;
+    ShapesPoint Shapes_SAME;
+    ShapesNode Shapes_RING;
+}
+
+private Snapshot_ snapshot_ = buildSnapshot_();
+
+private Snapshot_ buildSnapshot_() pure nothrow
+{
+    auto o1 = new ShapesPoint(SnapshotTag.init, 0, 0);
+    auto o2 = new ShapesNode(SnapshotTag.init, "b", null);
+    auto o3 = new ShapesNode(SnapshotTag.init, "a", o2);
+    o2.next = o3;
+    return Snapshot_(o1, new ShapesPoint(SnapshotTag.init, 1, 1), o1, o3);
+}
+
