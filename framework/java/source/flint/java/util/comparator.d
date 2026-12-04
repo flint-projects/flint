@@ -43,20 +43,20 @@ interface Comparator(T)
     int compare(T a, T b);
 
     /// The `compare` method as a delegate.
-    final int delegate(T, T) @safe asDelegate()
+    final int delegate(T, T) @safe asDelegate()()
     {
         return &compare;
     }
 
     /// The reverse ordering.
-    final Comparator!T reversed()
+    final Comparator!T reversed()()
     {
         auto self = this;
         return of((T a, T b) => self.compare(b, a));
     }
 
     /// This ordering, then `other` for ties.
-    final Comparator!T thenComparing(Comparator!T other)
+    final Comparator!T thenComparing()(Comparator!T other)
     {
         auto self = this;
         return of((T a, T b) {
@@ -78,13 +78,13 @@ interface Comparator(T)
     }
 
     /// The natural ordering: `compareTo` when `T` declares it, else `<`.
-    static Comparator!T naturalOrder()
+    static Comparator!T naturalOrder()()
     {
         return of((T a, T b) => compareNatural(a, b));
     }
 
     /// The reverse of the natural ordering.
-    static Comparator!T reverseOrder()
+    static Comparator!T reverseOrder()()
     {
         return of((T a, T b) => compareNatural(b, a));
     }
@@ -108,13 +108,13 @@ interface Comparator(T)
     }
 
     /// Nulls first, then `comparator`.
-    static Comparator!T nullsFirst(Comparator!T comparator)
+    static Comparator!T nullsFirst()(Comparator!T comparator)
     {
         return of((T a, T b) => compareNulls(a, b, comparator, -1));
     }
 
     /// Nulls last, then `comparator`.
-    static Comparator!T nullsLast(Comparator!T comparator)
+    static Comparator!T nullsLast()(Comparator!T comparator)
     {
         return of((T a, T b) => compareNulls(a, b, comparator, 1));
     }

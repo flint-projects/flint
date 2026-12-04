@@ -49,7 +49,7 @@ interface Iterator(T)
     /// Remove the element last returned. Throws `UnsupportedOperationException` unless supported.
     void remove();
     /// Perform `action` on every remaining element, in iterator order.
-    final void forEachRemaining(Consumer!T action)
+    final void forEachRemaining()(Consumer!T action)
     {
         if (action is null)
             throw new NullPointerException();
