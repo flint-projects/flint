@@ -197,7 +197,11 @@ func (l *library) scopeOf(lt *libType, m *ir.Node) typeVarScope {
 
 // objectClass is the compiled root class's D name and its import.
 func (l *library) objectClass() (string, string) {
-	return "Object_", "import " + l.opts.Prefix + ".java.lang.object : Object_;"
+	module := l.opts.Prefix + ".java.lang.object"
+	if root := l.types["java.lang.Object"]; root != nil && root.module != "" {
+		module = root.module // C7: flint.java.lang.object once java.lang.Object is cut over
+	}
+	return "Object_", "import " + module + " : Object_;"
 }
 
 // erasedInstance is a generic class's D instance the oracle runs its members on (oracle.json "library"

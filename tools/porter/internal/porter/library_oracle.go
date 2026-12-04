@@ -411,7 +411,7 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 					jt = body.JType{Kind: body.Ref, Name: "java.lang.Throwable"}
 				}
 				ob.fields = append(ob.fields, body.FieldProbe{Owner: body.ThrowableState, Name: what,
-					DName: l.opts.Prefix + ".internal", Type: jt, Kind: kind})
+					DName: l.runtimePrefix(), Type: jt, Kind: kind})
 			}
 		}
 		ob.target.Fields = ob.fields
@@ -462,7 +462,7 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 	}
 	if rules.SoleThrows && soleThrow(m) {
 		// the body's sole action is throwing: its message is compared too (oracle.json "library" soleThrows)
-		ob.target.MessageRuntime = l.opts.Prefix + ".internal"
+		ob.target.MessageRuntime = l.runtimePrefix()
 		if ob.alt != nil {
 			ob.alt.target.MessageRuntime = ob.target.MessageRuntime
 		}
@@ -1080,7 +1080,17 @@ func (l *library) oracleArchives(compiler, bin, dir string, jobs int) (string, s
 	// its source in the repository)
 	handLib := filepath.Join(dir, "libhand.a")
 	os.Remove(handLib)
-	cmd := exec.Command(bin, append(append([]string{"-lib", "-of=" + handLib, "-i=-" + l.opts.Prefix}, flags...),
+	// the tree's own modules stay out of the hand archive: once a package is cut over (C7), the tree declares its
+	// types under the hand names (flint.java.lang.*) and its runtime under CompiledRuntimePrefix, which the hand
+	// packages also import; compiled twice, every runner's link failed on multiple definitions
+	excluded := []string{"-i=-" + l.opts.Prefix, "-i=-" + l.runtimePrefix()}
+	for id := range l.cutOver {
+		if lt := l.types[id]; lt != nil && lt.module != "" {
+			excluded = append(excluded, "-i=-"+lt.module)
+		}
+	}
+	sort.Strings(excluded[2:])
+	cmd := exec.Command(bin, append(append(append([]string{"-lib", "-of=" + handLib}, excluded...), flags...),
 		dummy)...)
 	cmd.Dir, cmd.Env = dir, CompilerEnv()
 	var stderr bytes.Buffer
