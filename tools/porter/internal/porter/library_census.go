@@ -382,6 +382,21 @@ func (c *LibraryCensus) Summary() string {
 	row("bodies stubbed", c.Bodies.Stubbed)
 	row("modules (D source bytes)", fmt.Sprintf("%d (%d)", c.Modules.Modules, c.Modules.Bytes))
 	row("DUB packages", len(c.Modules.Packages))
+	if len(c.Oracle) > 0 {
+		var o LibraryOracle
+		if json.Unmarshal(c.Oracle, &o) == nil {
+			row("oracle: compiled bodies / verified / failing / noOracle", fmt.Sprintf("%d / %d / %d / %d",
+				o.Candidates, o.Verified, o.Failing, o.NoOracle))
+			b.WriteString("\n| Oracle noOracle reason | Bodies |\n|---|---:|\n")
+			for _, e := range top(o.NoOracleBy, 15) {
+				fmt.Fprintf(&b, "| %s | %s |\n", e[1], e[0])
+			}
+			b.WriteString("\n| Oracle failure | Bodies |\n|---|---:|\n")
+			for _, e := range top(o.FailingBy, 15) {
+				fmt.Fprintf(&b, "| %s | %s |\n", e[1], e[0])
+			}
+		}
+	}
 	b.WriteString("\n| Analysis rule | Findings |\n|---|---:|\n")
 	for _, f := range c.Analysis {
 		fmt.Fprintf(&b, "| %s %s | %d |\n", f.Rule, f.Title, f.Count)
