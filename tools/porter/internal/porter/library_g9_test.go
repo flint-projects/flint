@@ -42,7 +42,7 @@ func g9Library(types ...*ir.Node) *library {
 	var index func(u *ir.Unit, t *ir.Node, outer *libType)
 	index = func(u *ir.Unit, t *ir.Node, outer *libType) {
 		id := libCanonical(strings.TrimPrefix(t.Sym, "T:"))
-		lt := &libType{id: id, node: t, unit: u, outer: outer, dname: dNameOf(t), module: u.DModule,
+		lt := &libType{id: id, binary: id, node: t, unit: u, outer: outer, dname: dNameOf(t), module: u.DModule,
 			d: u.DModule + "." + dNameOf(t)}
 		l.types[id], l.calls.nodes[id] = lt, t
 		l.order = append(l.order, id)
@@ -359,16 +359,21 @@ func TestG9HandTypesInEngineBindings(t *testing.T) {
 }
 
 func TestG9DefaultsImportsAreScoped(t *testing.T) {
-	// CL14i inside the mixin: a Defaults body's names are imported in the template, not at the mixing module's level
-	// (that reordered DMD's analysis into the ForkJoinTask!Void / CompletableFuture cycle)
+	// CL14i inside the default method: a Defaults body's names are imported in the function body, neither at the
+	// mixing module's level (which reordered DMD's analysis into the ForkJoinTask!Void / CompletableFuture cycle) nor in
+	// the mixin template (processed while the mixing class is analysed: EntrySetView's "has forward references")
 	iter := g9Type("Iterator", "interface", []string{"T"}, nil)
 	iter.Imports = []string{"Iterator=flint.jdk.java.util.iterator.Iterator",
 		"UnsupportedOperationException=flint.jdk.java.lang.unsupportedoperationexception.UnsupportedOperationException",
 		"Unused=flint.jdk.a.unused.Unused"}
-	got := defaultsImports(iter, "void remove()\n{\n    throw new UnsupportedOperationException(\"remove\");\n}")
-	want := "    import flint.jdk.java.lang.unsupportedoperationexception : UnsupportedOperationException;\n\n"
+	got := withBodyImports(iter, nil, "void remove()\n{\n    throw new UnsupportedOperationException(\"remove\");\n}")
+	want := "void remove()\n{\n    import flint.jdk.java.lang.unsupportedoperationexception : UnsupportedOperationException;\n" +
+		"    throw new UnsupportedOperationException(\"remove\");\n}"
 	if got != want {
-		t.Fatalf("defaultsImports:\n%q", got)
+		t.Fatalf("withBodyImports:\n%s", got)
+	}
+	if got := withBodyImports(iter, nil, "bool hasNext()\n{\n    return false;\n}"); strings.Contains(got, "import") {
+		t.Fatalf("no names, no imports:\n%s", got)
 	}
 	if instanceSpelling(iter) != "Iterator!(T)" {
 		t.Fatalf("instanceSpelling: %q", instanceSpelling(iter))
@@ -383,5 +388,113 @@ func TestG9ValidateSwitch(t *testing.T) {
 	if l.validating() || l.bodyRefusal(l.calls.nodes["a.E"], &ir.Node{K: "Method", Body: &ir.Node{K: "Block"}}) != "" ||
 		uninferable(m) != "U" {
 		t.Fatal("validate off")
+	}
+}
+
+func TestG9DefaultsBodiesLeaveTheModuleImports(t *testing.T) {
+	// CL14i: names only a Defaults body uses (it imports them itself) don't become module imports
+	text := "interface I\n{\n    Sig f();\n\n    mixin template Defaults()\n    {\n        Sig f()\n        {\n" +
+		"            import m.spined : Spined;\n            return new Spined();\n        }\n    }\n}\n"
+	named := codeIdentifiers(withoutDefaultsBodies(text))
+	if !named["Sig"] || named["Spined"] {
+		t.Fatalf("names: Sig %v, Spined %v\n%s", named["Sig"], named["Spined"], withoutDefaultsBodies(text))
+	}
+}
+
+func TestG9BodyOnlyImportsAreLocal(t *testing.T) {
+	// CL48: an import only a function body needs is declared in it; a declaration's stays at module level
+	region := "class C : Base\n{\n    Sig f(Arg a)\n    {\n        auto x = new Helper();\n        return null;\n    }\n\n" +
+		"    static if (is(T == int))\n    {\n        abstract void g();\n    }\n}\n"
+	imports := map[string]string{"Base": "m.base.Base", "Sig": "m.sig.Sig", "Arg": "m.arg.Arg", "Helper": "m.helper.Helper"}
+	names, text := localizeImports(region, imports, nil)
+	if !names["Base"] || !names["Sig"] || !names["Arg"] || names["Helper"] {
+		t.Fatalf("module names: %v", names)
+	}
+	want := "    {\n        import m.helper : Helper;\n        auto x = new Helper();"
+	if !strings.Contains(text, want) {
+		t.Fatalf("body import:\n%s", text)
+	}
+	if strings.Count(text, "import") != 1 {
+		t.Fatalf("one import:\n%s", text)
+	}
+}
+
+func TestG9LocalClasses(t *testing.T) {
+	// CL44/CL45: a lambda class (B50) says @safe on its functions, mixes its interface's Defaults in, and implements
+	// Object's equals that the interface redeclares with identity
+	and := g9Method("P", "and", "P!T", "P!T")
+	and.Mods, and.Body = []string{"default"}, &ir.Node{K: "Block"}
+	test := g9Method("P", "test", "bool", "T")
+	eq := g9Method("P", "equals", "bool", "Object")
+	p := g9Type("P", "interface", []string{"T"}, nil, test, and, eq)
+	own := &ir.Node{K: "Method", Role: "method", Name: "test", DName: "test", DType: "bool",
+		Params: []*ir.Node{{K: "Param", DType: "E"}}}
+	lambda := &ir.Node{K: "Type", DKind: "class", DName: "Lambda1", Bases: []string{"P!E"}, Members: []*ir.Node{own}}
+	host := g9Type("Q", "class", []string{"E"}, nil)
+	m := &ir.Node{K: "Method", Role: "method", Element: "a.Q#clear()", Body: &ir.Node{K: "Block",
+		Stmts: []*ir.Node{{K: "LocalClass", Decl: lambda}}}}
+	l := g9Library(p, host)
+	if why := l.localClasses(host, m); why != "" {
+		t.Fatal(why)
+	}
+	if !hasWord(own.Attrs, "@safe") {
+		t.Fatal("CL44: @safe")
+	}
+	if len(lambda.Mixins) != 1 || lambda.Mixins[0] != "P!(E).Defaults!(E)" {
+		t.Fatalf("CL45 mixin: %v", lambda.Mixins)
+	}
+	var equals *ir.Node
+	for _, x := range lambda.Members {
+		if x.Name == "equals" {
+			equals = x
+		}
+	}
+	if equals == nil || equals.Body.Kind != "lines" || equals.Body.Names[0] != "return this is p0;" {
+		t.Fatalf("CL45 equals: %+v", equals)
+	}
+	// CL47: two interface functions with one parameter list and incompatible results
+	next1 := g9Method("I1", "next", "int")
+	next2 := g9Method("I2", "next", "Nullable!int")
+	i1 := g9Type("I1", "interface", nil, nil, next1)
+	i2 := g9Type("I2", "interface", nil, nil, next2)
+	adapter := &ir.Node{K: "Type", DKind: "class", DName: "Adapter", Bases: []string{"I1", "I2"}}
+	m2 := &ir.Node{K: "Method", Role: "method", Element: "a.Q#it()", Body: &ir.Node{K: "Block",
+		Stmts: []*ir.Node{{K: "LocalClass", Decl: adapter}}}}
+	l = g9Library(i1, i2, host)
+	if why := l.localClasses(host, m2); !strings.HasPrefix(why, "CL47") {
+		t.Fatalf("CL47: %q", why)
+	}
+}
+
+func TestG9AmbiguousCall(t *testing.T) {
+	// CL46: a NodeBuilderOfInt is an IntConsumer and a Consumer!int, both forEachRemaining overloads' parameters
+	ic := g9Type("IntConsumer", "interface", nil, nil)
+	cons := g9Type("Consumer", "interface", []string{"T"}, nil)
+	nb := g9Type("NodeB", "interface", nil, []string{"IntConsumer", "Consumer!int"})
+	f1 := g9Method("Sp", "forEachRemaining", "void", "IntConsumer")
+	f2 := g9Method("Sp", "forEachRemaining", "void", "Consumer!int")
+	sp := g9Type("Sp", "interface", nil, nil, f1, f2)
+	l := g9Library(ic, cons, nb, sp)
+	call := &ir.Node{K: "Call", Sym: f1.Sym, Recv: &ir.Node{K: "Local", T: "La/Sp;"},
+		Args: []*ir.Node{{K: "Local", T: "La/NodeB;"}}}
+	if why := l.ambiguousCall(call, f1); !strings.HasPrefix(why, "CL46") {
+		t.Fatalf("CL46: %q", why)
+	}
+	call.Args[0].T = "La/IntConsumer;"
+	if why := l.ambiguousCall(call, f1); why != "" {
+		t.Fatalf("an exact match resolves: %q", why)
+	}
+}
+
+func TestG9OuterFromHoistedType(t *testing.T) {
+	// CL43: R13 declares a member type of a generic type at module level, where `this.outer` doesn't exist
+	itrs := g9Type("Itrs", "class", nil, nil)
+	outer := g9Type("Queue", "class", []string{"E"}, nil, itrs)
+	l := g9Library(outer)
+	l.types["a.Itrs"].hoisted = true
+	m := &ir.Node{K: "Method", Role: "method", Body: &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "ExprStmt",
+		X: &ir.Node{K: "GetField", Recv: &ir.Node{K: "This", Depth: 1}, Sym: "F:a.Queue.count:I"}}}}}
+	if why := l.bodyRefusal(itrs, m); !strings.HasPrefix(why, "CL43") {
+		t.Fatalf("CL43: %q", why)
 	}
 }

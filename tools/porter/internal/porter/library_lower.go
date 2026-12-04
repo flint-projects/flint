@@ -97,6 +97,7 @@ func (l *library) lower() {
 			}
 			if first := ir.LowerMember(t, m, decls); first != nil {
 				_, why := refusalText(first)
+				l.noteRefusal(m, why)
 				l.stub(t, m, why)
 				continue
 			}
@@ -129,6 +130,11 @@ func (l *library) lower() {
 				fileLineWords(m)
 			}
 			l.instanceStatics(t, m)
+			if why := l.localClasses(t, m); why != "" {
+				l.analysis.note("CL47", m.Element)
+				l.stub(t, m, why)
+				continue
+			}
 			l.qualifyDefaults(t, m)
 			if why := l.qualifyCopied(t, m); why != "" {
 				l.analysis.note("CL26p", m.Element)

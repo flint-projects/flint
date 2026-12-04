@@ -270,6 +270,7 @@ func (l *library) inferenceRefusal(body *ir.Node) string {
 		if p := uninferable(target); p != "" {
 			why = "CL27: D can't infer template parameter " + p + " of " + dNameOf(target) +
 				" (no parameter names it; javac inferred it from the target type)"
+			l.analysis.note("CL27", target.Element+": the callee") // D reports the failed deduction at it
 		}
 		return true
 	})
@@ -672,12 +673,27 @@ func (l *library) widenProtected() {
 			if m.K != "Method" && m.K != "Field" || m.Body == nil && m.Init == nil {
 				continue
 			}
+			// a default method's body is mixed into classes of other modules (R3): what it names must be visible
+			// from any module, Java's nest access to its outer type's private members included
+			mixed := t.DKind == "interface" && hasWord(m.Mods, "default")
 			ir.Walk(m, "", func(_ string, n *ir.Node) bool {
 				if n.Sym == "" || n == m || !(strings.HasPrefix(n.Sym, "M:") || strings.HasPrefix(n.Sym, "F:")) {
 					return true
 				}
 				olt := l.types[libCanonical(memberOwner(n.Sym))]
-				if olt == nil || olt.top() == self.top() {
+				if olt == nil || olt.top() == self.top() && !mixed || olt == self {
+					return true
+				}
+				if mixed {
+					if on := l.calls.nodes[olt.id]; on != nil {
+						for _, x := range on.Members {
+							if x.Sym == n.Sym && (x.K == "Method" || x.K == "Field") && (hasWord(x.DMods, "private") ||
+								hasWord(x.DMods, "protected") || hasWord(x.DMods, "package")) {
+								x.DMods = removeWord(removeWord(removeWord(x.DMods, "private"), "protected"), "package")
+								l.analysis.note("CL30", x.Element)
+							}
+						}
+					}
 					return true
 				}
 				on := l.calls.nodes[olt.id]
@@ -1065,6 +1081,10 @@ func (l *library) bodyRefusal(t, m *ir.Node) string {
 						ps = append(ps, p)
 					}
 				}
+				if amb := l.ambiguousCall(n, target); amb != "" {
+					why = amb
+					return
+				}
 				for i, a := range n.Args {
 					if i >= len(ps) || len(target.TypeParams) > 0 {
 						break
@@ -1090,6 +1110,20 @@ func (l *library) bodyRefusal(t, m *ir.Node) string {
 					}
 				}
 			}()
+		}
+		if n.DType != "" && why == "" {
+			scope := self
+			if t.DKind == "interface" && hasWord(m.Mods, "default") {
+				scope = nil // a default body is printed in the Defaults mixin: the bare name is no instance there
+			}
+			if raw := l.rawTemplate(scope, n.DType); raw != "" {
+				why = "CL36: " + raw + " names a template without arguments (a Java raw type)"
+				return false
+			}
+		}
+		if n.K == "This" && n.Depth > 0 && self != nil && self.hoisted && !localDepth(m.Body, n) {
+			why = "CL43: names its outer instance, but R13 declares " + self.dname + " at module level"
+			return false
 		}
 		switch n.K {
 		case "Var", "Hoist":
@@ -1397,12 +1431,9 @@ func (l *library) importAs(t, from *ir.Node, spelling string) {
 	l.importWords(t, spelling)
 }
 
-// defaultsImports is CL14i's import half inside the mixin (V1): a Defaults body is evaluated in the class that mixes
-// it in, so the names its default bodies use (UnsupportedOperationException in Iterator's remove) are imported inside
-// the mixin template itself, as scoped imports. Importing them at the mixing class's module level instead changes
-// the order DMD analyses the modules in, and that closes a template cycle (ForkJoinTask!Void and CompletableFuture's
-// AsyncRun: "cannot infer abstract attribute due to circular dependencies").
-func defaultsImports(t *ir.Node, text string) string {
+// defaultsImports are the import declarations a Defaults body's text needs (CL14i's import half): the names the
+// interface imports that the text uses, its own name left out ("" when none).
+func defaultsImports(t *ir.Node, text string, indent string) string {
 	named := codeIdentifiers(text)
 	var lines []string
 	seen := map[string]bool{}
@@ -1412,18 +1443,58 @@ func defaultsImports(t *ir.Node, text string) string {
 			continue
 		}
 		seen[name] = true
-		line := "    import " + headPart(symbol) + " : " + name + ";"
+		line := indent + "import " + headPart(symbol) + " : " + name + ";"
 		if lastPart(symbol) != name {
-			line = "    import " + headPart(symbol) + " : " + name + " = " + lastPart(symbol) + ";"
+			line = indent + "import " + headPart(symbol) + " : " + name + " = " + lastPart(symbol) + ";"
 		}
 		lines = append(lines, line)
 	}
 	sort.Strings(lines)
-	if len(lines) == 0 {
-		return ""
-	}
-	return strings.Join(lines, "\n") + "\n\n"
+	return strings.Join(lines, "\n")
 }
+
+// withBodyImports is CL14i inside a default method (V1): a Defaults body is evaluated in the class that mixes it in,
+// so the names its body uses (UnsupportedOperationException in Iterator's remove, StreamSupport in Collection's
+// stream) are imported inside the function body. A module-level import changes the order DMD analyses the modules in
+// (ForkJoinTask!Void and CompletableFuture's AsyncRun: "cannot infer abstract attribute due to circular
+// dependencies"), and an import in the mixin template is processed while the mixing class is analysed
+// (ConcurrentHashMap's EntrySetView: "has forward references"); a function's imports wait for its body.
+func withBodyImports(t, m *ir.Node, text string) string {
+	open := strings.Index(text, "\n{\n")
+	if open < 0 {
+		return text
+	}
+	rest := text[open+3:]
+	indent := rest[:len(rest)-len(strings.TrimLeft(rest, " "))]
+	imports := defaultsImports(t, rest, indent)
+	// the names a local class's own Defaults mixin spells in its signatures (CL45: Enumeration's asIterator
+	// iterator mixes Iterator's Defaults, whose forEachRemaining names Consumer)
+	if m != nil && m.Facts[bodyImportsFact] != "" {
+		var extra []string
+		for _, entry := range strings.Split(m.Facts[bodyImportsFact], ",") {
+			name, symbol, _ := strings.Cut(entry, "=")
+			line := indent + "import " + headPart(symbol) + " : " + name + ";"
+			if !strings.Contains(imports, line) {
+				extra = append(extra, line)
+			}
+		}
+		sort.Strings(extra)
+		if len(extra) > 0 {
+			if imports != "" {
+				imports += "\n"
+			}
+			imports += strings.Join(extra, "\n")
+		}
+	}
+	if imports == "" {
+		return text
+	}
+	return text[:open+3] + imports + "\n" + rest
+}
+
+// bodyImportsFact is the fact key under which a default method carries the NAME=symbol imports its body needs
+// beyond the names its text spells (CL45).
+const bodyImportsFact = "compile-library.bodyImports"
 
 // instanceSpelling is how a Defaults body names its interface (V5): a generic interface through the instance its
 // type parameters (the mixin's aliases) make, since the mixing class's scope sees the bare template.
@@ -1663,4 +1734,538 @@ func (l *library) valueRefusal(t, m *ir.Node) string {
 		return true
 	})
 	return why
+}
+
+// localClasses applies the type rules to the local and anonymous classes a lowered body declares (B49, B50's lambda
+// classes), which the declaration analysis never saw (they exist only once the body is lowered):
+//
+//	CL44 (V13) D infers no attribute for a local class's member functions, so an explicit constructor (a lambda's
+//	           captures) would be @system and a @safe body can't call it: each function says @safe;
+//	CL45 (V6)  a local class implements every interface function: an interface's defaults through its Defaults
+//	           mixin (R3), Object's equals and hashCode, which Java inherits and D's interfaces redeclare, with
+//	           Object's identity semantics, and any other one with a stub.
+func (l *library) localClasses(t, m *ir.Node) string {
+	if !l.validating() || m.Body == nil {
+		return ""
+	}
+	why := ""
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		if why != "" {
+			return false
+		}
+		var d *ir.Node
+		switch {
+		case n.K == "LocalClass":
+			d = n.Decl
+		case n.K == "New" && n.Decl != nil:
+			d = n.Decl
+		}
+		if d == nil || d.K != "Type" {
+			return true
+		}
+		for _, x := range d.Members {
+			if x.K == "Method" && x.Origin != "implicit" && !hasWord(x.Attrs, "@safe") && !hasWord(x.Attrs, "@trusted") &&
+				!hasWord(x.Attrs, "@system") {
+				x.Attrs = append(x.Attrs, "@safe")
+				l.analysis.note("CL44", m.Element)
+			}
+		}
+		if d.DKind == "class" || d.DKind == "" {
+			why = l.implementLocal(t, m, d)
+		}
+		return true
+	})
+	return why
+}
+
+// implementLocal is CL45 on one local class d declared in a body of t.
+func (l *library) implementLocal(t, m, decl *ir.Node) string {
+	// B50's lambda classes carry only their D base list: their Java interfaces are read back from it
+	shadow := *decl
+	d := &shadow
+	if len(d.Interfaces) == 0 && d.Super == "" {
+		for _, b := range d.Bases {
+			if lt := l.libTypeNamed(b); lt != nil && lt.binary != "" {
+				d.Interfaces = append(d.Interfaces, "L"+strings.ReplaceAll(lt.binary, ".", "/")+";")
+			}
+		}
+	}
+	var want []dsig
+	l.interfaceFunctions(d, map[string]string{}, map[string]bool{}, &want, map[string]bool{})
+	if len(want) == 0 {
+		return ""
+	}
+	if t.DKind == "interface" && hasWord(m.Mods, "default") {
+		l.mixinSignatureImports(m, d)
+	}
+	// CL47 (V6): two interface functions with one parameter list and results no single D function returns (R5's
+	// int for Iterator<Integer>'s next() beside PrimitiveIterator.OfInt's Nullable!int next()): no D class implements
+	// both, so the body declaring the class is stubbed
+	rets := map[string]string{}
+	for _, s := range want {
+		k := s.name + "(" + normType(strings.Join(s.params, ",")) + ")"
+		if r, ok := rets[k]; ok && !l.covariant(r, s.ret) && !l.covariant(s.ret, r) {
+			return "CL47: the local class must implement " + s.name + " returning both " + r + " and " + s.ret
+		}
+		rets[k] = s.ret
+	}
+	have := l.ownFunctions(d)
+	key := func(s dsig) string { return s.name + "(" + normType(strings.Join(s.params, ",")) + ")" }
+	// R3: the interfaces whose defaults the class lacks mix their Defaults in
+	for _, b := range d.Bases {
+		lt := l.libTypeOfBase(d, b)
+		if lt == nil {
+			continue
+		}
+		in := l.calls.nodes[lt.id]
+		if in == nil || in.DKind != "interface" || !hasDefaults(in) || in == t || t.DKind == "interface" {
+			// a lambda inside the interface's own default method (DoubleUnaryOperator#compose) can't mix the
+			// interface's Defaults in: the mixin would contain itself ("recursive mixin instantiation"); and a
+			// local class inside any interface's default body is printed in that interface's mixin, where the
+			// names another Defaults' signatures use (Iterator's Consumer) aren't imported: its defaults are
+			// stubbed below
+			continue
+		}
+		mixin := b + ".Defaults"
+		if name, args := templateArgsOf(b); len(args) > 0 {
+			mixin = name + "!(" + strings.Join(args, ", ") + ").Defaults!(" + strings.Join(args, ", ") + ")"
+		}
+		conflict := false
+		sub := substFor(in, b, nil)
+		for _, x := range in.Members {
+			if x.K == "Method" && hasWord(x.Mods, "default") && x.Body != nil {
+				var ps []string
+				for _, p := range paramTypes(x) {
+					ps = append(ps, substitute(p, sub))
+				}
+				if have[dNameOf(x)+"("+normType(strings.Join(ps, ","))+")"] {
+					conflict = true // CL26's case: the class overrides a default; the others are stubbed below
+				}
+			}
+		}
+		if conflict || hasWord(decl.Mixins, mixin) {
+			continue
+		}
+		decl.Mixins = append(decl.Mixins, mixin)
+		for _, x := range in.Members { // the defaults' signatures are spelled in the mixing module
+			if x.K == "Method" && hasWord(x.Mods, "default") && x.Body != nil {
+				l.importAs(t, in, substitute(x.DType, sub))
+				for _, p := range paramTypes(x) {
+					l.importAs(t, in, substitute(p, sub))
+				}
+			}
+		}
+		for k := range l.ownFunctions(&ir.Node{K: "Type", Mixins: []string{mixin}, Bases: d.Bases, Super: d.Super,
+			Interfaces: d.Interfaces}) {
+			have[k] = true
+		}
+		l.analysis.note("CL45", m.Element+": "+mixin)
+	}
+	for _, s := range want {
+		k := key(s)
+		if have[k] {
+			continue
+		}
+		have[k] = true
+		x := &ir.Node{K: "Method", Role: "method", Name: s.name, DName: s.name, DType: s.ret, Implicit: true,
+			By: "compile-library", Element: s.element + "@" + m.Element, Attrs: []string{"@safe"}}
+		for i, p := range s.params {
+			name := fmt.Sprintf("p%d", i)
+			x.Params = append(x.Params, &ir.Node{K: "Param", Name: name, DName: name, DType: p, Implicit: true})
+			l.importAs(t, l.calls.nodes[s.from], p)
+		}
+		l.importAs(t, l.calls.nodes[s.from], s.ret)
+		switch {
+		case s.name == "equals" && len(s.params) == 1 && normType(s.params[0]) == "Object":
+			x.Body = &ir.Node{K: "Block", Kind: "lines", Names: []string{"return this is p0;"}, Implicit: true}
+		case s.name == "hashCode" && len(s.params) == 0 && normType(s.ret) == "int":
+			x.Body = &ir.Node{K: "Block", Kind: "lines", Names: []string{"return cast(int) toHash();"}, Implicit: true}
+		default:
+			x.Body = stubBody("CL45: " + s.element + " is not implemented by the local class in " + m.Element)
+			addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+		}
+		decl.Members = append(decl.Members, x)
+		l.analysis.note("CL45", x.Element)
+	}
+	return ""
+}
+
+// rawTemplate is a spelling's first use of a generic library template without arguments where the bare name isn't
+// the current instance: qualified (`Subject.SecureSet`), or outside the template ("" when none). CL36.
+func (l *library) rawTemplate(self *libType, spelling string) string {
+	idx := libWordRe.FindAllStringIndex(spelling, -1)
+	for i, ix := range idx {
+		w := spelling[ix[0]:ix[1]]
+		if ix[1] < len(spelling) && (spelling[ix[1]] == '!' || spelling[ix[1]] == '.') {
+			continue
+		}
+		qualified := ix[0] > 0 && spelling[ix[0]-1] == '.'
+		lt := l.libTypeNamed(w)
+		if lt == nil || lt.dname != w {
+			continue
+		}
+		n := l.calls.nodes[lt.id]
+		if n == nil || len(n.TypeParams) == 0 {
+			continue
+		}
+		inside := false
+		for c := self; c != nil && !qualified; c = c.outer {
+			if c == lt {
+				inside = true
+			}
+			if c.hoisted {
+				break
+			}
+		}
+		_ = i
+		if !inside {
+			return w
+		}
+	}
+	return ""
+}
+
+// localDepth reports whether a This node sits inside a local or anonymous class of the body, where its depth counts
+// the local classes (CL43 judges only the member's own outer instance).
+func localDepth(body, this *ir.Node) bool {
+	found := false
+	var walk func(n *ir.Node, local bool)
+	walk = func(n *ir.Node, local bool) {
+		if n == nil || found {
+			return
+		}
+		if n == this {
+			found = local
+			return
+		}
+		inner := local || n.K == "LocalClass" || (n.K == "New" && n.Decl != nil)
+		for _, c := range n.Children() {
+			walk(c.Node, inner)
+		}
+	}
+	walk(body, false)
+	return found
+}
+
+// withoutDefaultsBodies is a module's text without the bodies of its R3 `mixin template Defaults` functions, for the
+// module-level import list (CL14i): those bodies import what they name themselves (withBodyImports), and a module
+// import only they need adds an edge to DMD's analysis order (DoubleStream's mapMulti lambda importing SpinedBuffer
+// and WhileOps closed the ForkJoinTask!Void cycle again for RecursiveAction).
+func withoutDefaultsBodies(text string) string {
+	lines := strings.Split(text, "\n")
+	var out []string
+	inDefaults, depth, bodyDepth := false, 0, -1
+	for _, line := range lines {
+		t := strings.TrimSpace(line)
+		if !inDefaults && strings.HasPrefix(t, "mixin template Defaults(") {
+			inDefaults, depth = true, 0
+			out = append(out, line)
+			continue
+		}
+		if !inDefaults {
+			out = append(out, line)
+			continue
+		}
+		opens, closes := strings.Count(line, "{"), strings.Count(line, "}")
+		if t == "{" && depth == 1 && bodyDepth < 0 {
+			bodyDepth = depth // a function body of the template begins
+		}
+		if bodyDepth < 0 || depth < bodyDepth || t == "{" && depth == bodyDepth {
+			out = append(out, line)
+		}
+		depth += opens - closes
+		if bodyDepth >= 0 && depth <= bodyDepth {
+			bodyDepth = -1
+		}
+		if depth <= 0 && closes > 0 {
+			inDefaults = false
+		}
+	}
+	return strings.Join(out, "\n")
+}
+
+// ambiguousCall is CL46 (V3): a one-argument call whose argument converts to the parameters of two overloads of
+// the name the receiver's type offers, with neither an exact match: Java picks the most specific, D reports "matches
+// multiple overloads after implicit conversions" (SpliteratorOfInt's forEachRemaining with a NodeBuilderOfInt, which
+// is an IntConsumer and a Consumer!int). "" when the call resolves.
+func (l *library) ambiguousCall(n, target *ir.Node) string {
+	if n.Recv == nil || len(n.Args) != 1 || target.Role != "method" {
+		return ""
+	}
+	recv := l.javaToD(n.Recv.T)
+	arg := n.Args[0]
+	for arg.K == "Conv" && arg.Implicit {
+		arg = arg.X
+	}
+	have := l.javaToD(arg.T)
+	if recv == "" || have == "" {
+		return ""
+	}
+	name := dNameOf(target)
+	params := map[string]bool{}
+	for _, s := range append([]string{recv}, sortedKeys(l.supertypes(recv))...) {
+		lt := l.libTypeNamed(s)
+		if lt == nil {
+			continue
+		}
+		on := l.calls.nodes[lt.id]
+		if on == nil {
+			continue
+		}
+		sub := instanceSubst(on, s)
+		for _, m := range on.Members {
+			if m.K == "Method" && m.Role == "method" && dNameOf(m) == name && len(m.TypeParams) == 0 {
+				if ps := paramTypes(m); len(ps) == 1 {
+					params[canonicalSpelling(substitute(ps[0], sub))] = true
+				}
+			}
+		}
+	}
+	supers := l.supertypes(have)
+	var accepts []string
+	for p := range params {
+		if p == canonicalSpelling(have) {
+			return "" // an exact match wins
+		}
+		for s := range supers {
+			if canonicalSpelling(s) == p {
+				accepts = append(accepts, p)
+				break
+			}
+		}
+	}
+	if len(accepts) < 2 {
+		return ""
+	}
+	sort.Strings(accepts)
+	return "CL46: " + have + " converts to " + strings.Join(accepts, " and ") + ", " + name + "'s overloads (D finds the call ambiguous)"
+}
+
+// bodyRegions are the line ranges [open, close] of the function bodies in a printed module region: a `{` line opening
+// a function (its previous line is no aggregate head, mixin template, static if/else or attribute block) inside the
+// module or an aggregate scope, to its matching `}` line.
+func bodyRegions(lines []string) [][2]int {
+	var out [][2]int
+	type frame struct{ body bool }
+	var stack []frame
+	prev := ""
+	for i, line := range lines {
+		t := strings.TrimSpace(line)
+		inBody := false
+		for _, f := range stack {
+			if f.body {
+				inBody = true
+				break
+			}
+		}
+		if t == "{" {
+			isScope := scopeHead(prev)
+			if !inBody && !isScope {
+				stack = append(stack, frame{body: true})
+				out = append(out, [2]int{i, -1})
+			} else {
+				stack = append(stack, frame{body: inBody})
+			}
+		} else if t == "}" {
+			if len(stack) > 0 {
+				top := stack[len(stack)-1]
+				stack = stack[:len(stack)-1]
+				if top.body {
+					still := false
+					for _, f := range stack {
+						still = still || f.body
+					}
+					if !still {
+						out[len(out)-1][1] = i
+					}
+				}
+			}
+		} else {
+			opens, closes := strings.Count(stripStrings(line), "{"), strings.Count(stripStrings(line), "}")
+			for k := 0; k < opens-closes; k++ {
+				stack = append(stack, frame{body: inBody})
+			}
+			for k := 0; k < closes-opens && len(stack) > 0; k++ {
+				stack = stack[:len(stack)-1]
+			}
+		}
+		if t != "" && !strings.HasPrefix(t, "//") {
+			prev = t
+		}
+	}
+	return out
+}
+
+var bodyImportRe = regexp.MustCompile(`(?m)^\s*import [\w.]+ : (\w+)`)
+
+var scopeHeadRe = regexp.MustCompile(`^(?:(?:public|private|protected|package|static|final|abstract|override|export|deprecated\([^)]*\))\s+)*(?:class|interface|struct|union|enum|mixin template|template)\b|^(?:static if|else|version|debug)\b|^@\w+:$|:$`)
+
+// scopeHead reports whether a line opens a scope of declarations rather than a function body.
+func scopeHead(line string) bool { return scopeHeadRe.MatchString(line) }
+
+// stripStrings blanks string and character literals so their braces don't count.
+func stripStrings(line string) string {
+	var b strings.Builder
+	quote := byte(0)
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		switch {
+		case quote != 0:
+			if c == '\\' {
+				i++
+			} else if c == quote {
+				quote = 0
+			}
+			b.WriteByte(' ')
+		case c == '"' || c == '\'' || c == '`':
+			quote = c
+			b.WriteByte(' ')
+		case c == '/' && i+1 < len(line) && line[i+1] == '/':
+			return b.String()
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
+}
+
+// localizeImports is CL48 (V8, module order): an import a module needs only inside function bodies is declared in
+// those bodies, not at module level. A module-level import is processed with the module's semantics, so every one
+// adds an edge to the order DMD analyses an import cycle in; through those edges a class deriving from a template
+// instance (CompletableFuture's AsyncRun : ForkJoinTask!Void) was analysed while that instance's own module was
+// still importing ("does not override any function" against ForkJoinTask!(Void)'s unresolved V), and which root
+// module a build component starts from decided whether it happened. A body's imports wait for the body. It returns
+// the module-level names and the region with the body imports inserted.
+func localizeImports(region string, imports map[string]string, keep map[string]bool) (map[string]bool, string) {
+	lines := strings.Split(region, "\n")
+	bodies := bodyRegions(lines)
+	inBody := make([]bool, len(lines))
+	for _, b := range bodies {
+		if b[1] < 0 {
+			continue
+		}
+		for i := b[0] + 1; i < b[1]; i++ {
+			inBody[i] = true
+		}
+	}
+	var decl strings.Builder
+	for i, line := range lines {
+		if !inBody[i] {
+			decl.WriteString(line + "\n")
+		}
+	}
+	moduleNames := codeIdentifiers(decl.String())
+	for name := range keep {
+		moduleNames[name] = true
+	}
+	insert := map[int][]string{}
+	for _, b := range bodies {
+		if b[1] < 0 {
+			continue
+		}
+		bodyText := strings.Join(lines[b[0]+1:b[1]], "\n")
+		used := codeIdentifiers(bodyText)
+		already := map[string]bool{} // a Defaults body imports its own names (withBodyImports)
+		for _, m := range bodyImportRe.FindAllStringSubmatch(bodyText, -1) {
+			already[m[1]] = true
+		}
+		var add []string
+		for name, symbol := range imports {
+			if used[name] && !moduleNames[name] && !already[name] {
+				add = append(add, "import "+headPart(symbol)+" : "+name+";")
+			}
+		}
+		if len(add) == 0 {
+			continue
+		}
+		sort.Strings(add)
+		indent := lines[b[0]][:len(lines[b[0]])-len(strings.TrimLeft(lines[b[0]], " "))] + "    "
+		for i := range add {
+			add[i] = indent + add[i]
+		}
+		insert[b[0]] = add
+	}
+	if len(insert) == 0 {
+		return moduleNames, region
+	}
+	var out []string
+	for i, line := range lines {
+		out = append(out, line)
+		out = append(out, insert[i]...)
+	}
+	return moduleNames, strings.Join(out, "\n")
+}
+
+// mixinSignatureImports records on a default method the imports that its body's local classes' Defaults mixins need
+// for their signatures (the names the mixed interface's default methods spell), since that body is printed in its
+// interface's mixin and evaluated in other modules (CL45, through withBodyImports).
+func (l *library) mixinSignatureImports(m, d *ir.Node) {
+	have := map[string]bool{}
+	var entries []string
+	if m.Facts != nil && m.Facts[bodyImportsFact] != "" {
+		entries = strings.Split(m.Facts[bodyImportsFact], ",")
+		for _, e := range entries {
+			have[e] = true
+		}
+	}
+	for _, mixin := range d.Mixins {
+		base, ok := mixinBase(mixin)
+		if !ok {
+			continue
+		}
+		lt := l.libTypeOfBase(d, base)
+		if lt == nil {
+			lt = l.libTypeNamed(base)
+		}
+		if lt == nil {
+			continue
+		}
+		in := l.calls.nodes[lt.id]
+		if in == nil {
+			continue
+		}
+		words := map[string]bool{}
+		for _, x := range in.Members {
+			if x.K == "Method" && hasWord(x.Mods, "default") && x.Body != nil {
+				for _, w := range libWordRe.FindAllString(x.DType, -1) {
+					words[w] = true
+				}
+				for _, p := range paramTypes(x) {
+					for _, w := range libWordRe.FindAllString(p, -1) {
+						words[w] = true
+					}
+				}
+			}
+		}
+		for _, imp := range in.Imports {
+			name, symbol, _ := strings.Cut(strings.TrimPrefix(imp, "!"), "=")
+			e := name + "=" + symbol
+			if words[name] && !strings.HasPrefix(name, "#") && strings.Contains(symbol, ".") && !have[e] {
+				have[e] = true
+				entries = append(entries, e)
+			}
+		}
+	}
+	if len(entries) == 0 {
+		return
+	}
+	sort.Strings(entries)
+	if m.Facts == nil {
+		m.Facts = map[string]string{}
+	}
+	m.Facts[bodyImportsFact] = strings.Join(entries, ",")
+	l.analysis.note("CL45", m.Element+": imports for "+d.DName)
+}
+
+// noteRefusal records, as a finding on the member, a G9 rule the lowering itself applied: CL32's unusable engine
+// binding, and CL49, the IR's library-mode conversions (an array, null or a string where R23's Any or a class is
+// expected, ir/calls.go), so the surprises metric finds the member's prediction.
+func (l *library) noteRefusal(m *ir.Node, why string) {
+	switch {
+	case !l.validating():
+	case strings.Contains(why, "(CL32)"):
+		l.analysis.note("CL32", m.Element)
+	case strings.Contains(why, "R23's Any in argument") || strings.Contains(why, "R14's string to"):
+		l.analysis.note("CL49", m.Element)
+	}
 }
