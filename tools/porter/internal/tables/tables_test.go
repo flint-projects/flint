@@ -125,6 +125,9 @@ func TestALoadRefusesWhatThePorterWouldMisread(t *testing.T) {
 		"identifiers.json": {`"suffix": "_"`, `"suffix": "_", "prefix": "x"`},
 		"oracle.json":      {`"flint.compiler.oracle/1"`, `"flint.compiler.oracle/2"`},
 		"annotations.json": {`"effect": "ignore", "reason": "javac's heap`, `"effect": "erase", "reason": "javac's heap`},
+		// the analysis takes the first row that holds: a list must end with the condition always
+		"extension-policy.json": {`"when": "always", "policy": "open", "reason": "a public or protected non-final`,
+			`"when": "default", "policy": "open", "reason": "a public or protected non-final`},
 	} {
 		dir := t.TempDir()
 		if err := os.MkdirAll(filepath.Join(dir, "api", "compiler"), 0o755); err != nil {

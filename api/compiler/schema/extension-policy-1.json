@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.extension-policy/1",
+ "title": "Extension policy",
+ "description": "api/compiler/extension-policy.json: the analysis's extension policy per type hierarchy, method entry, method target set and field, in library and app mode (G1). Each element takes the first row whose condition holds; each list ends with the condition always.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.extension-policy/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "internalPackages": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.]*\\.$"
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "names",
+    "reason"
+   ],
+   "additionalProperties": false
+  },
+  "library": {
+   "$ref": "#/$defs/mode"
+  },
+  "app": {
+   "$ref": "#/$defs/mode"
+  }
+ },
+ "required": [
+  "schema",
+  "description",
+  "internalPackages",
+  "library",
+  "app"
+ ],
+ "additionalProperties": false,
+ "$defs": {
+  "row": {
+   "type": "object",
+   "properties": {
+    "when": {
+     "type": "string",
+     "pattern": "^[a-z][a-z-]*$"
+    },
+    "policy": {
+     "enum": [
+      "open",
+      "closed",
+      "escaped"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "when",
+    "policy",
+    "reason"
+   ],
+   "additionalProperties": false
+  },
+  "mode": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/row"
+     }
+    },
+    "methodEntry": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/row"
+     }
+    },
+    "methodTargets": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/row"
+     }
+    },
+    "fieldWrites": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/row"
+     }
+    }
+   },
+   "required": [
+    "type",
+    "methodEntry",
+    "methodTargets",
+    "fieldWrites"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

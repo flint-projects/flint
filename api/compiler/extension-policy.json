@@ -1,0 +1,63 @@
+{
+ "schema": "flint.compiler.extension-policy/1",
+ "description": "The extension policy of the analysis (G1, coordination graalvm-design.md section 4.1, after GraalVM's partially-open-world ExtensionPolicy): for every type hierarchy, method entry, method target set and field of the corpus, whether code outside the compiled library can extend, call or write it. Each element takes the first row whose condition holds, in order. A closed row follows from a Java guarantee (final, private, sealed, enum, record, local), an enforced restriction (JPMS keeps sun.* and jdk.internal.* from applications; a package-private or private element is unreachable outside its package) or the port plan (v2 \"extensible\", R25). Library mode keeps open public API open (coordinator decision 1 of docs/spring/phase2/compiler-ir.md: O1 never finalizes open public API); app mode is flint build's closed world. Policies: open (outside code can do it), closed (it cannot), escaped (a method entry outside code reaches only through an instance the library lets escape: an override in a type it cannot name).",
+ "internalPackages": {
+  "names": ["sun.", "jdk.internal."],
+  "reason": "JDK-internal packages are not exported to applications (JPMS): no application type names, extends or calls into them"
+ },
+ "library": {
+  "type": [
+   {"when": "plan-extensible", "policy": "open", "reason": "the port plan declares it extensible (plan v2 \"extensible\": true)"},
+   {"when": "plan-not-extensible", "policy": "closed", "reason": "the port plan declares it not extensible (plan v2 \"extensible\": false)"},
+   {"when": "plan-final-class", "policy": "closed", "reason": "R25: an interface only the library implements (plan kind final class)"},
+   {"when": "final", "policy": "closed", "reason": "Java final: no subclass can exist"},
+   {"when": "external", "policy": "open", "reason": "declared outside the compiled universe (the world): its subtypes are unknown"},
+   {"when": "enum", "policy": "closed", "reason": "a Java enum: only its own constant bodies extend it (JLS 8.9)"},
+   {"when": "record", "policy": "closed", "reason": "a Java record is implicitly final (JLS 8.10)"},
+   {"when": "sealed", "policy": "closed", "reason": "sealed: the permits list names every direct subtype (JLS 8.1.1.2)"},
+   {"when": "local", "policy": "closed", "reason": "a local or anonymous class: no code outside its block can name it"},
+   {"when": "inaccessible", "policy": "closed", "reason": "private or package-private (or nested in one): no code outside its package can name it"},
+   {"when": "internal-package", "policy": "closed", "reason": "in sun.* or jdk.internal.*: not exported to applications"},
+   {"when": "no-outside-constructor", "policy": "closed", "reason": "a class with no public or protected constructor: no subclass outside its package can call super(...)"},
+   {"when": "always", "policy": "open", "reason": "a public or protected non-final class or interface: applications may extend it (decision 1)"}
+  ],
+  "methodEntry": [
+   {"when": "private", "policy": "closed", "reason": "private: callers are in its own top-level class"},
+   {"when": "package-private", "policy": "closed", "reason": "package-private: callers are in its own package"},
+   {"when": "inaccessible-override", "policy": "escaped", "reason": "overrides a method of a type outside code can name (or may: a supertype is outside the corpus): callable from outside on an instance the library lets escape"},
+   {"when": "inaccessible-type", "policy": "closed", "reason": "its type cannot be named outside the library"},
+   {"when": "always", "policy": "open", "reason": "public or protected in a type outside code can name: callers outside the analysis exist (root L1)"}
+  ],
+  "methodTargets": [
+   {"when": "static", "policy": "closed", "reason": "static: bound to its declaration"},
+   {"when": "constructor", "policy": "closed", "reason": "a constructor: bound to its class"},
+   {"when": "private", "policy": "closed", "reason": "private: never overridden"},
+   {"when": "final", "policy": "closed", "reason": "Java final: never overridden"},
+   {"when": "package-private", "policy": "closed", "reason": "package-private: only its own package overrides it"},
+   {"when": "closed-cone", "policy": "closed", "reason": "every subtype of its type is in the library: no override outside it"},
+   {"when": "always", "policy": "open", "reason": "an overridable public or protected method of an open hierarchy: an extension may override it"}
+  ],
+  "fieldWrites": [
+   {"when": "final", "policy": "closed", "reason": "final: written only by its initializer or constructor"},
+   {"when": "private", "policy": "closed", "reason": "private: written only by its own top-level class"},
+   {"when": "package-private", "policy": "closed", "reason": "package-private: written only by its own package"},
+   {"when": "inaccessible-type", "policy": "closed", "reason": "its type cannot be named outside the library"},
+   {"when": "always", "policy": "open", "reason": "a public or protected non-final field: outside code may write it (root L2)"}
+  ]
+ },
+ "app": {
+  "type": [
+   {"when": "external", "policy": "open", "reason": "declared outside the compiled universe (the world): its subtypes are unknown"},
+   {"when": "always", "policy": "closed", "reason": "app mode: the closed world of flint build, where Flint AOT knows every subclass (decision 2)"}
+  ],
+  "methodEntry": [
+   {"when": "always", "policy": "closed", "reason": "app mode: entries are the app's roots (A1-A3), not the public API"}
+  ],
+  "methodTargets": [
+   {"when": "always", "policy": "closed", "reason": "app mode: every override is in the closed world"}
+  ],
+  "fieldWrites": [
+   {"when": "always", "policy": "closed", "reason": "app mode: every writer is in the closed world"}
+  ]
+ }
+}
