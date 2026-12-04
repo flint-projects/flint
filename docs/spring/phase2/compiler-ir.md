@@ -1209,7 +1209,7 @@ unmasked a layer of body errors). Where it differs from 1.16, this section is no
 | CL47 | V6 | a body whose local class would implement one function with two incompatible results is stubbed |
 | CL48 | V8 | an import only function bodies need is declared in those bodies (a Defaults body's in the default method): module-level import edges decide the order DMD analyses an import cycle in, and through them a class deriving from a template instance was analysed while the instance's module was still importing |
 | CL49 | V11 | the IR's library-mode conversion refusals are findings on the member |
-| CL50 | V2 | the compiled root class `Object_` carries R11 once (`opEquals`, `toHash`) and its native `hashCode` and `toString` (ADR-038 decision 2) |
+| CL50 | V2 | the compiled root class `Object_` carries R11 once (`opEquals`, `toHash`) and its native `hashCode` and `toString` (ADR-038 decision 2); a call javac resolved to Object's own `equals`/`hashCode`/`toString` is `Object_`'s member, never the hand library's engine binding (`flint.java.lang.objectmethods`, D's `Object` only); Object's other bindings (monitorenter, wait, notify) stay |
 | CL51 | V1 | an interface the compiled library doesn't declare (`java.lang.constant.Constable`, a refused one) leaves the D base list |
 | CL52 | V1 | the body passes' throwing helpers are the tree's own (`<prefix>.internal.{division,arrays,nullcheck}`), throwing the compiled exception classes |
 | CL53 | V13 | a Java enum is a final class extending `Enum!E`: constants are static finals built at build time, `values()`/`valueOf(String)` overlays, the Java constructors stubs |
