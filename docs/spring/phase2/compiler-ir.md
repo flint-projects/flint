@@ -1047,6 +1047,15 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   verified (`evidenceBuckets`). Statics are set to Temurin's values before each call and compared after it
   (`staticEffects`), so the order the bodies run in doesn't matter; reference arguments are sampled only as null or a
   menu lambda, so arrays are the arguments a body can change (`argumentEffects`).
+- **Inputs** (oracle-coverage-5, 2026-12-04; `porter/oracle_inputs.go`): besides the sampled boundary inputs, each
+  body is recorded with up to two argument lists that pass its preconditions (`validInputs`): its top-level guards
+  (an if that throws, a checkIndex/checkFromToIndex/checkFromIndexSize/Arrays.rangeCheck call) evaluated over
+  candidates (small distinct counts and indexes, arrays and Strings of length 8, object samples), or with no readable
+  guard its parameters' names (an offset and a length stay inside the array). A reference parameter's candidate is an
+  object of its class (a public constructor of primitives and Strings, else a public static factory such as `of`,
+  else a concrete subtype's); a class no such constructor makes gets its receiver from a constructor taking those
+  objects, else from its own static factory (`OracleBody.Factory`). A receiver whose class has an `advanceWith`
+  method calls it once before the body in extra cases (`Case.Prepared`).
 
 ### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
 
