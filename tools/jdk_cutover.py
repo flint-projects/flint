@@ -8,13 +8,14 @@ replaced a hand package.
     python3 tools/jdk_cutover.py check [--tree DIR] [--jtree DIR]
 
 policy/compiled-packages.json (flint.compiled-packages/1) lists, per framework package that cut over, the Java
-top-level types whose compiled modules it holds. Those files are `flint-porter compile-library` output, byte for
-byte: one module per type, at the tree's own path under the package's `source/` directory. The compiler's prefix map
-(C7, driven by this policy) gives a listed type's module the hand module's name (`flint.java.<...>`), so users change
-no imports; the rest of the tree keeps the parallel prefix `flint.jdk`. Nothing else lives under the package's
-`source/`, and the files are never edited by hand: a change comes from the compiler, its tables or the pinned
-upstream, and `write` copies it in. Their regions carry the compile-library tag (C6), which the porter gate leaves to
-this check.
+top-level types whose compiled modules it holds; the one package marked `"runtime": true` also holds every module of
+the compiler's generated runtime that a listed type reaches (the runtime has no Java type). Those files are
+`flint-porter compile-library` output, byte for byte: one module per type, at the tree's own path under the package's
+`source/` directory. The compiler's prefix map (C7, driven by this policy) gives a listed type's module the hand
+module's name (`flint.java.<...>`), so users change no imports; the rest of the tree keeps the parallel prefix
+`flint.jdk`. Nothing else lives under the package's `source/`, and the files are never edited by hand: a change comes
+from the compiler, its tables or the pinned upstream, and `write` copies it in. Their regions carry the
+compile-library tag (C6), which the porter gate leaves to this check.
 
 `check` is the regeneration gate. Without --tree it emits the whole library into a scratch tree
 (`tools/compile_library.py emit`, the census's own options: O4 on, build-time initialization on) from the jtree
@@ -71,23 +72,40 @@ MODULE = re.compile(r'^module\s+([\w.]+);', re.M)
 
 
 def tree_modules(tree):
-    """The module names of every D file under the tree's packages, the runtime the census doesn't list included."""
-    out = set()
-    for dirpath, _dirs, files in os.walk(os.path.join(tree, 'packages')):
-        for f in files:
+    """{module: tree file} for every D file under the tree's packages, the runtime the census doesn't list included."""
+    out = {}
+    for dirpath, _dirs, files in sorted(os.walk(os.path.join(tree, 'packages'))):
+        for f in sorted(files):
             if f.endswith('.d'):
-                with open(os.path.join(dirpath, f), encoding='utf-8') as handle:
+                path = os.path.join(dirpath, f)
+                with open(path, encoding='utf-8') as handle:
                     m = MODULE.search(handle.read(8192))
                 if m:
-                    out.add(m.group(1))
+                    out[m.group(1)] = path
     return out
+
+
+def runtime_closure(starts, runtime):
+    """The generated runtime modules (no census type) the given tree files reach, through runtime modules only."""
+    seen, todo = set(), list(starts)
+    while todo:
+        with open(todo.pop(), encoding='utf-8') as f:
+            text = f.read()
+        for imported in IMPORT.findall(text):
+            if imported in runtime and imported not in seen:
+                seen.add(imported)
+                todo.append(runtime[imported])
+    return seen
 
 
 def selection(policy, census, modules, tree):
     """{package: {module: (tree file, path under source/)}} and the problems found selecting it."""
     problems, chosen, owner = [], {}, {}
-    # every module the tree declares: the Java types' (census) and the generated runtime's (flint.jdk.internal.*)
-    compiled = {m['module'] for m in modules.values()} | tree_modules(tree)
+    # every module the tree declares: the Java types' (census) and the generated runtime's
+    files = tree_modules(tree)
+    typed = {m['module'] for m in modules.values()}
+    compiled = typed | set(files)
+    runtime = {m: p for m, p in files.items() if m not in typed}
     for package, entry in sorted(policy['packages'].items()):
         chosen[package] = {}
         for java in entry['types']:
@@ -102,6 +120,16 @@ def selection(policy, census, modules, tree):
             owner[m['module']] = package
             rel = m['path'].split('/source/', 1)[1]
             chosen[package][m['module']] = (os.path.join(tree, m['path']), rel)
+    # the package that holds the runtime ("runtime": true) holds every runtime module a listed type reaches
+    holders = sorted(p for p, e in policy['packages'].items() if e.get('runtime'))
+    if len(holders) > 1:
+        problems.append('only one package holds the generated runtime: %s' % ', '.join(holders))
+    if holders:
+        starts = [path for mods in chosen.values() for path, _rel in mods.values()]
+        for module in sorted(runtime_closure(starts, runtime)):
+            path = runtime[module]
+            owner[module] = holders[0]
+            chosen[holders[0]][module] = (path, os.path.relpath(path, tree).split('/source/', 1)[1])
     framework = json.load(open(os.path.join(ROOT, 'policy', 'framework.json'), encoding='utf-8'))['modules']
     for package, mods in chosen.items():
         deps = set(framework.get(package, {}).get('dependencies', []))

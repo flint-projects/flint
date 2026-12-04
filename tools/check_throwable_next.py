@@ -8,8 +8,10 @@ holder with `flint.java.lang.collateralNext(t)`; reading `Throwable.next` direct
 The check is typed, like the class-monitor gate (FLINT-E0536), whose compile helpers it reuses: a private copy of the
 compiler's `object.d` marks the `Throwable.next` getter `deprecated` with this code, every framework module that can
 read it is type-checked (`-o-`) against that copy, and each tagged deprecation in a framework source is a finding. The
-setter stays allowed, and `framework/java/source/flint/java/lang/runtimeexception.d`, which implements the holder
-and `collateralNext`, is exempt. Ordinary builds never see the copy.
+setter stays allowed, and `framework/java/source/flint/java/lang/throwable.d`, which implements the holder and
+`collateralNext`, is exempt. So are the compiled packages (policy/compiled-packages.json, ADR-038): the compiler's
+throwables keep the cause and the suppressed list in fields of their own and read `next` only to move a cause D's
+constructor left there, which is regenerated, never written by hand. Ordinary builds never see the copy.
 
 A justified read suppresses its finding with a reason, on the finding's line or the line above:
 
@@ -31,7 +33,17 @@ from check_exchange_retention import _blank
 ROOT = Path(__file__).resolve().parent.parent
 CODE = 'FLINT-E0538'
 SOURCE_ROOTS = ('framework', 'boot', 'security', 'starters')
-EXEMPT = ('framework/java/source/flint/java/lang/runtimeexception.d',)
+EXEMPT = ('framework/java/source/flint/java/lang/throwable.d',)
+
+
+def compiled_sources(root):
+    """The source directories of the compiled packages (policy/compiled-packages.json): compiler output."""
+    path = root / 'policy' / 'compiled-packages.json'
+    if not path.is_file():
+        return []
+    framework = json.loads((root / 'policy' / 'framework.json').read_text(encoding='utf-8'))['modules']
+    return [(root / (framework.get(name, {}).get('directory') or 'framework/' + name) / 'source').resolve()
+            for name in json.loads(path.read_text(encoding='utf-8'))['packages']]
 FIX = 'walk the chain with flint.java.lang.collateralNext(t), which steps over the suppressed-list holder (D-JDK-2)'
 GETTER = re.compile(r'^(\s*)(@property inout\(Throwable\) next\(\) @trusted inout return scope pure nothrow @nogc)$',
                     re.M)
@@ -74,9 +86,12 @@ def workspace_imports(root):
 def candidates(root, files):
     """{path: blanked text} of the library modules that read a `.next` near a throwable."""
     exempt = {(root / path).resolve() for path in EXEMPT}
+    compiled = compiled_sources(root)
     chosen = {}
     for path in files:
         if path.resolve() in exempt or not library_source(root, path):
+            continue
+        if any(directory in path.resolve().parents for directory in compiled):
             continue
         text = path.read_text(encoding='utf-8', errors='replace')
         if not READS.search(text) or not THROWABLE.search(text):
