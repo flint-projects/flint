@@ -599,11 +599,11 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
-	analysisTitles["CL49"] = "an interface with default methods gets an adapter class its lambdas and local classes extend"
-	analysisTitles["CL48"] = "a body converting a type variable to Object_ is a stub in instances with no D conversion"
-	analysisTitles["CL47"] = "a class given a snapshot constructor keeps an explicit default constructor"
-	analysisTitles["CL46"] = "a Java enum is a class: values() and valueOf(String) overlays, constants built at build time"
-	analysisTitles["CL43"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"
+	analysisTitles["CL56"] = "an interface with default methods gets an adapter class its lambdas and local classes extend"
+	analysisTitles["CL55"] = "a body converting a type variable to Object_ is a stub in instances with no D conversion"
+	analysisTitles["CL54"] = "a class given a snapshot constructor keeps an explicit default constructor"
+	analysisTitles["CL53"] = "a Java enum is a class: values() and valueOf(String) overlays, constants built at build time"
+	analysisTitles["CL50"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"
 	analysisTitles["CL21"] = "forwarder to the base's implementation of a re-listed interface's function"
 	analysisTitles["CL15a"] = "abstract declaration of an interface function an abstract class leaves unimplemented"
 	analysisTitles["CL18"] = "a simple name the module binds to another symbol is spelled through its module"
@@ -1383,7 +1383,7 @@ func (l *library) delegateStubs(t *ir.Node, call, base string) {
 	}
 }
 
-// rootOverlay is CL43, the compiled root class's reasoned overlay (ADR-038 decision 2, R11 for compiled code):
+// rootOverlay is CL50, the compiled root class's reasoned overlay (ADR-038 decision 2, R11 for compiled code):
 // java.lang.Object is Object_, which every compiled class extends; D's `==`, associative arrays and toString reach
 // Java's equals, hashCode and toString through it once, instead of a JavaObject mixin per class. Its native hashCode
 // is the identity hash (druntime's), and its toString, which Java spells through getClass() (R4), is the D class name
@@ -1406,7 +1406,7 @@ func (l *library) rootOverlay() {
 	add := func(m *ir.Node) {
 		m.K, m.Role, m.Implicit, m.By = "Method", "method", true, "compile-library"
 		n.Members = append(n.Members, m)
-		l.analysis.note("CL43", m.Element)
+		l.analysis.note("CL50", m.Element)
 	}
 	add(&ir.Node{Name: "hashCode", DName: "hashCode", DType: "int", Element: "java.lang.Object#hashCode()",
 		Sym: "M:java.lang.Object.hashCode()I", Body: lines("return cast(int) super.toHash();")})

@@ -144,7 +144,7 @@ type library struct {
 	// snapshots are each module's build-time initialization forms (library_bti.go), bti the census section
 	snapshots map[string]*libSnapshot
 	bti       *BTIReport
-	// adapters are the interfaces whose R3 adapter a lambda or local class extends (library_adapter.go, CL49)
+	// adapters are the interfaces whose R3 adapter a lambda or local class extends (library_adapter.go, CL56)
 	adapters adapterSet
 }
 
