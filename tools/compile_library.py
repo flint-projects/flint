@@ -336,6 +336,26 @@ def build(args):
     merge(args, tree, results, timing)
 
 
+def g2_structure(path, census):
+    """The component structure G2's module edges give (flint-porter analysis --report): what the real calls' graph
+    (links: dispatch targets; names: what reachable code names) would make of the build DAG, beside the printed
+    imports' (graalvm-design.md section 10). Reported, not scheduled: a dispatch link isn't a compile dependency."""
+    a = json.load(open(path, encoding='utf-8'))
+    module = {m['java']: m['module'] for m in census['modules']['list']}
+    out = {}
+    for label, kinds in (('links', {'links'}), ('names', {'names'}), ('links+names', {'links', 'names'})):
+        edges = collections.defaultdict(set)
+        for e in a['moduleEdges']:
+            if e['kind'] in kinds:
+                f, t = module.get(e['from'].replace('$', '.')), module.get(e['to'].replace('$', '.'))
+                if f and t and f != t:
+                    edges[f].add(t)
+        comps = tarjan(list(module.values()), edges)
+        out[label] = {'components': len(comps), 'largest': sorted((len(c) for c in comps), reverse=True)[:5]}
+    out['unreachableMethods'] = len(a.get('unreachable', []))
+    return out
+
+
 def merge(args, tree, results, timing):
     census = tree.census
     sizes = sorted(((len(c), c[0]) for c in tree.comps), reverse=True)
@@ -385,6 +405,8 @@ def merge(args, tree, results, timing):
             'instantiationCauses': [[n, c] for c, n in instantiated.most_common(20)],
             'instantiationFailing': {m: inst_first[m] for m in sorted(inst_first)},
         }
+    if getattr(args, 'analysis', None) and os.path.exists(args.analysis):
+        build['graph']['g2'] = g2_structure(args.analysis, census)
     census['build'] = build
     with open(os.path.join(args.out, 'census.json'), 'w', encoding='utf-8') as f:
         json.dump(census, f, indent=1)
@@ -595,6 +617,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=0)
     ap.add_argument('--no-cache', action='store_true')
     ap.add_argument('--no-build-init', action='store_true', help='skip build-time initialization (buildinit)')
+    ap.add_argument('--analysis', help="G2's analysis.json (flint-porter analysis --report): its module edges' "
+                    'component structure goes in the census')
     ap.add_argument('--split', action='store_true', help='one job per module instead of per strongly connected '
                     'component (D checks a module of a cycle alone)')
     args = ap.parse_args()
