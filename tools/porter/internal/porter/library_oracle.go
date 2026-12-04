@@ -881,7 +881,7 @@ func (l *library) oracleArchives(compiler, bin, dir string, jobs int) (string, s
 	for _, s := range sources {
 		data, _ := os.ReadFile(s)
 		for _, m := range importedModules(string(data)) {
-			if !strings.HasPrefix(m, l.opts.Prefix+".") && !strings.HasPrefix(m, "std.") &&
+			if !strings.HasPrefix(m, l.opts.Prefix+".") && !l.treeModule(m) && !strings.HasPrefix(m, "std.") &&
 				!strings.HasPrefix(m, "core.") {
 				external[m] = true
 			}

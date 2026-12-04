@@ -354,3 +354,24 @@ func TestRuntimeJavaNamesUseTheTreePrefix(t *testing.T) {
 		t.Fatal("boundary: the tree's prefix")
 	}
 }
+
+func TestCutOverTypesTakeTheHandModuleNames(t *testing.T) {
+	// C7: a type policy/compiled-packages.json lists is flint.<package>.<leaf>; the rest keep flint.jdk
+	callable := &ir.Node{K: "Type", Sym: "T:java.util.concurrent.Callable", DKind: "interface", DName: "Callable"}
+	future := &ir.Node{K: "Type", Sym: "T:java.util.concurrent.Future", DKind: "interface", DName: "Future"}
+	l := &library{types: map[string]*libType{}, opts: LibraryOptions{Prefix: "flint.jdk"},
+		cutOver: map[string]bool{"java.util.concurrent.Callable": true}}
+	l.base = &ir.State{Corpus: &ir.Corpus{Units: []*ir.Unit{
+		{Name: "java.util.concurrent.Callable", Package: "java.util.concurrent", Decls: []*ir.Node{callable}},
+		{Name: "java.util.concurrent.Future", Package: "java.util.concurrent", Decls: []*ir.Node{future}}}}}
+	l.index()
+	if m := l.types["java.util.concurrent.Callable"].module; m != "flint.java.util.concurrent.callable" {
+		t.Fatalf("Callable: %s", m)
+	}
+	if m := l.types["java.util.concurrent.Future"].module; m != "flint.jdk.java.util.concurrent.future" {
+		t.Fatalf("Future: %s", m)
+	}
+	if !l.treeModule("flint.java.util.concurrent.callable") || l.treeModule("flint.java.util.concurrent.future") {
+		t.Fatal("treeModule")
+	}
+}

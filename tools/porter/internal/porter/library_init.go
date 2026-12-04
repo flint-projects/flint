@@ -38,6 +38,9 @@ func LibraryInitNames(root, cache string, opts LibraryOptions) (*buildinit.Names
 	if err := l.load(); err != nil {
 		return nil, err
 	}
+	if err := l.loadCutOver(); err != nil { // C7: buildinit names the modules as the compile does
+		return nil, err
+	}
 	l.index()
 	if err := l.declare(); err != nil {
 		return nil, err

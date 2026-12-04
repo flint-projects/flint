@@ -116,6 +116,7 @@ func (lt *libType) top() *libType {
 
 // library is one whole-library compile.
 type library struct {
+	cutOver   map[string]bool   // policy/compiled-packages.json's Java types: their modules take the hand names (C7)
 	fillRoots map[*ir.Node]bool // CL61's throwable classes over druntime's
 	topLevel  map[string]bool   // the D names of the top-level types it declares (declaresTopLevel)
 	root      string
@@ -180,6 +181,9 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 	l := &library{root: root, u: NewUniverse(root, cache), opts: opts, types: map[string]*libType{},
 		facts: map[string]*ir.BaseFacts{}, stubs: map[*ir.Node]string{}}
 	if err := l.load(); err != nil {
+		return nil, err
+	}
+	if err := l.loadCutOver(); err != nil {
 		return nil, err
 	}
 	l.index()
@@ -293,6 +297,9 @@ func (l *library) leafModule(pkg, name string) string {
 	return strings.Join(append(parts, DName(strings.ToLower(name))), ".")
 }
 
+// HandModulePrefix is the hand library's module prefix, which a cut-over type's module takes (C7).
+const HandModulePrefix = "flint"
+
 // index names every type of the corpus (top-level and member types; local and anonymous classes stay in their
 // bodies) and gives each its D symbol.
 func (l *library) index() {
@@ -304,6 +311,11 @@ func (l *library) index() {
 			lang: languageType(libCanonical(binary))}
 		if outer == nil {
 			lt.module = l.leafModule(u.Package, lastPart(lt.id))
+			if l.cutOver[lt.id] {
+				// C7 (ADR-038 rule 6, Q1): a cut-over type takes the hand module's name, flint.<package>.<leaf>, so
+				// its users change no imports; the rest of the tree keeps the parallel prefix
+				lt.module = HandModulePrefix + strings.TrimPrefix(lt.module, l.opts.Prefix)
+			}
 		}
 		l.types[lt.id] = lt
 		l.order = append(l.order, lt.id)
@@ -1135,4 +1147,30 @@ func (l *library) declaresTopLevel(name string) bool {
 		}
 	}
 	return l.topLevel[name]
+}
+
+// loadCutOver reads policy/compiled-packages.json's types (C7): the modules that take the hand names.
+func (l *library) loadCutOver() error {
+	policy, err := LoadCompiledPackages(l.root)
+	if err != nil {
+		return err
+	}
+	l.cutOver = map[string]bool{}
+	for java := range policy.Types {
+		l.cutOver[libCanonical(java)] = true
+	}
+	return nil
+}
+
+// treeModule reports whether the compiled tree declares a module: its prefix's, or a cut-over type's hand name (C7).
+func (l *library) treeModule(module string) bool {
+	if strings.HasPrefix(module, l.opts.Prefix+".") {
+		return true
+	}
+	for id := range l.cutOver {
+		if lt := l.types[id]; lt != nil && lt.module == module {
+			return true
+		}
+	}
+	return false
 }
