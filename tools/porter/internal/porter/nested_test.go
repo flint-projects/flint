@@ -4,6 +4,7 @@
 package porter
 
 import (
+	"strings"
 	"testing"
 
 	"flint/tools/porter/internal/body"
@@ -88,5 +89,36 @@ func TestSupertypesResolveSourceNames(t *testing.T) {
 	}
 	if _, err := env("java.io.Derived").inheritedField("missing"); err == nil {
 		t.Error("an undeclared field resolved")
+	}
+}
+
+// R20: an enum's method is a same-module free function called by UFCS, so its row maps the callee by its own name
+// and imports it; other adapting rules still refuse (R11 here).
+func TestR20EnumMethodsAreCallees(t *testing.T) {
+	types := map[string]*TypeEntry{
+		"java.util.concurrent.TimeUnit": {"jdk", "1", manifestType("java.util.concurrent.TimeUnit", "enum",
+			"java.util.concurrent", nil)},
+	}
+	adapted := func(d, rule string) *Row {
+		r := row(d)
+		r.Status, r.Rules = "adapted", []string{rule}
+		return r
+	}
+	rows := map[string]*Row{
+		"java.util.concurrent.TimeUnit":                row("flint.java.util.concurrent.TimeUnit"),
+		"java.util.concurrent.TimeUnit#toNanos(long)":  adapted("flint.java.util.concurrent.toNanos", "R20"),
+		"java.util.concurrent.TimeUnit#equals(Object)": adapted("flint.java.util.concurrent.equals", "R11"),
+	}
+	u := classifiedUniverse(types, rows)
+	scope := &Scope{U: u, Package: "java.util.concurrent", Used: newUsed(), TypeVariables: map[string]bool{}}
+	env := &typeEnv{u: u, ctx: &context{typeID: "java.util.concurrent.Semaphore", decl: &TypeDecl{}, scope: scope, u: u}}
+	entry := u.Types["java.util.concurrent.TimeUnit"]
+	if d, err := env.mapped(entry, "java.util.concurrent.TimeUnit#toNanos(long)"); err != nil || d != "toNanos" ||
+		scope.Used.M["toNanos"] != "flint.java.util.concurrent.toNanos" {
+		t.Error(d, err, scope.Used.M)
+	}
+	if _, err := env.mapped(entry, "java.util.concurrent.TimeUnit#equals(Object)"); err == nil ||
+		!strings.Contains(err.Error(), "callee adapted by R11") {
+		t.Error(err)
 	}
 }

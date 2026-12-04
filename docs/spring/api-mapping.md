@@ -251,6 +251,10 @@ A Java enum that declares methods but has no instance fields and implements no i
 
 Mapping: the constants are `ported`, and the methods are `adapted` with rule `R20`.
 
+**Translated calls.** The compiler's calls pass maps a call of an R20 method through its row like any member: the
+free function's own name with Java's receiver (`unit.toNanos(d)`), imported by name. Coordinator, 2026-12-04
+(fact-coverage round 2).
+
 ### R21: Type parameters that appear only in the return type
 
 Java infers `<T extends B> T m()` from the assignment context, which D does not have. Coordinator, 2026-11-26, under the owner's standing approval, from sol-jackson's `JsonNode.require()`:

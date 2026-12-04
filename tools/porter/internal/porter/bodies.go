@@ -351,6 +351,9 @@ func (e *typeEnv) mapped(entry *TypeEntry, element string) (string, error) {
 	for _, r := range row.Rules {
 		switch r {
 		case "R1", "R7", "R14", "R19", "R26":
+		case "R20":
+			// an enum's method is a same-module free function with Java's call shape (UFCS, api-mapping.md
+			// R20): spelled by its own name and imported below, as any function outside the type
 		default:
 			return "", body.Refuse("callee adapted by "+r, "%s", element)
 		}
