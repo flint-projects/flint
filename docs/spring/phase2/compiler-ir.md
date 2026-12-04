@@ -987,6 +987,16 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   and replayed by a `port:oracle` unittest appended to a scratch copy of its module, run by a runner per module and
   compiler linked against an archive of every tree module that compiles alone and one of the hand-written packages the
   tree imports. Verified means it passes on DMD and LDC; `oracle.json` has each body's verdict or noOracle reason.
+  Receivers and comparisons follow `api/compiler/oracle.json` "library": an instance body's object is made per case
+  by a compiled constructor of its class with sampleable, reference-free parameters (the same one on Temurin and in
+  D; javac's default constructor when the source declares none), else without a constructor on both sides, D's object
+  zeroed field by field as `allocateInstance` leaves Java's (`body.UnconstructedReceiver`); a constructed run that
+  gives no verdict (a stub, no receiver) falls back to the unconstructed run's. The inputs carry R14's twins. A body
+  whose replay disagrees runs again in record mode, and its verdict names the first differing case with both
+  outcomes; a body whose differences are all R26's on a null field (Temurin's NullPointerException with no null
+  argument, D's empty array or String) is a deviation, counted apart from verified, failing and noOracle; when the
+  rest differ only where D reaches a compiler stub, the body counts as reaching a stub, not as a different result
+  (oracle triage, 2026-12-04).
 
 ### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
 

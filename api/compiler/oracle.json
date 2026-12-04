@@ -258,5 +258,14 @@
    }
   ],
   "reason": "A sample of one of these types is a real object whose construction calls native code (OpenSSL's random generator behind `new SecureRandom()`), present only where the build sets the version. A replay case that builds one is written inside `version (<version>)`, as the hand tests that need OpenSSL are, so a build without the natives skips it rather than failing it. The oracle's D runner links the package's natives itself for such a replay (`tools/local_natives.py flags`), whether or not the run was started under `tools/local_natives.py run --`; when it can't, the run stops with an environment error naming the version, never a body disagreement."
+ },
+ "library": {
+  "constructedReceivers": true,
+  "zeroedFields": true,
+  "skipUnmade": true,
+  "recordDifferences": true,
+  "r26Fields": true,
+  "fallback": true,
+  "reason": "The whole-library compile's oracle (ADR-038, compile-library --oracle). An instance body's object is made per case by a compiled constructor of its class whose parameters are sampled without a reference (no arrays preferred, then the most parameters; javac's default constructor when the source declares none), through the same constructor on Temurin and in D, so both objects hold what Java's constructor gives them. A class without one runs the body on an object made without a constructor on both sides: Temurin's Unsafe.allocateInstance, and in D the class's init image with every field of the class and its bases zeroed, so a field's value is Java's zero default on both sides (D's own defaults, a char's 0xFFFF or a float's NaN, never show). With skipUnmade, a case whose constructor throws on Temurin is left out: it tests the constructor, whose own oracle covers it. With fallback, a body whose receiver is constructed also runs on the object made without a constructor, and that run's verdict stands when the constructed run gives none (its constructor reaches a compiler stub in D, or Temurin makes no receiver from the samples); a constructed run that verifies or differs decides. With r26Fields, a differing case of an instance body where Temurin throws NullPointerException with no null argument (a null field of the object threw) and D gives another outcome without reaching a stub is R26's (D-JDK-20: D reads a null array or String field as empty), and a body whose every difference is such a case counts as a deviation, not a failure; on an object made without a constructor, a String result Temurin spells with \"null\" (its string conversion of a null field) is also met by the same text with each \"null\" removed, D's empty field. With recordDifferences, a body whose replay disagrees is run again in record mode (body.DRecord) and its verdict names the first differing case, Temurin's outcome and D's; a body whose differing cases all reach a compiler stub in D counts as reaching a stub, not as a different result."
  }
 }

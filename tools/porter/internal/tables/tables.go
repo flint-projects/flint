@@ -235,6 +235,29 @@ type Oracle struct {
 	R14 OracleR14 `json:"r14"`
 	// Natives are the sample types whose objects need native code, and the D version that provides it.
 	Natives OracleNatives `json:"natives"`
+	// Library says how the whole-library compile's oracle makes receivers and compares results.
+	Library OracleLibrary `json:"library"`
+}
+
+// OracleLibrary is oracle.json's "library": the whole-library compile's oracle (ADR-038). ConstructedReceivers makes
+// an instance body's object per case through a compiled constructor of its class with sampleable parameters, the
+// same one on Temurin and in D; without one, ZeroedFields makes D's object without a constructor with every field
+// zero, as Temurin's allocateInstance does. SkipUnmade leaves out a case whose receiver the constructor doesn't make
+// on Temurin. RecordDifferences names, for each body whose replay disagrees, the first differing case and what each
+// side gave (D's record mode).
+type OracleLibrary struct {
+	ConstructedReceivers bool `json:"constructedReceivers"`
+	ZeroedFields         bool `json:"zeroedFields"`
+	SkipUnmade           bool `json:"skipUnmade"`
+	RecordDifferences    bool `json:"recordDifferences"`
+	// R26Fields runs, without comparing, a case where Temurin throws NullPointerException on an object made without
+	// a constructor: its null array and String fields are empty in D (R26).
+	R26Fields bool `json:"r26Fields"`
+	// Fallback also runs a body whose receiver is constructed on an object made without a constructor; that run's
+	// verdict stands when the constructed one gives none (the constructor reaches a stub, or makes no receiver on
+	// Temurin).
+	Fallback bool   `json:"fallback"`
+	Reason   string `json:"reason"`
 }
 
 // OracleNatives is oracle.json's "natives": a replay case that builds a sample of one of these types needs the
@@ -946,6 +969,9 @@ func NativeVersion(java string) string {
 
 // R14Rules is how the oracle compares a String input holding a lone surrogate.
 func R14Rules() OracleR14 { return T().Oracle.R14 }
+
+// LibraryOracleRules is oracle.json's "library" row.
+func LibraryOracleRules() OracleLibrary { return T().Oracle.Library }
 
 // ReceiverRules is how the oracle makes an abstract class's object.
 func ReceiverRules() OracleReceivers { return T().Oracle.Receivers }

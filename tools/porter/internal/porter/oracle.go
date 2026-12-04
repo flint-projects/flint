@@ -1088,19 +1088,20 @@ func (p *Porter) javaOnce(calls []body.OracleBody, opens []string, dir string) (
 	if err := os.WriteFile(source, []byte(body.JavaDriver(calls)), 0o644); err != nil {
 		panic(err)
 	}
-	args := []string{"-Xshare:auto", "-XX:TieredStopAtLevel=1"}
-	for _, k := range opens {
-		args = append(args, "--add-opens", k+"=ALL-UNNAMED")
-	}
-	args = append(args, source)
-	cmd := exec.Command(java, args...)
-	// the driver runs in a fresh working directory, removed afterwards: the files the bodies create stay in it
+	// the driver runs in a fresh working directory, removed afterwards: the files the bodies create stay in it, the
+	// temporary ones (File.createTempFile) included, through java.io.tmpdir and TMPDIR
 	work, err := os.MkdirTemp(dir, "cwd-")
 	if err != nil {
 		panic(err)
 	}
 	defer os.RemoveAll(work)
-	cmd.Dir = work
+	args := []string{"-Xshare:auto", "-XX:TieredStopAtLevel=1", "-Djava.io.tmpdir=" + work}
+	for _, k := range opens {
+		args = append(args, "--add-opens", k+"=ALL-UNNAMED")
+	}
+	args = append(args, source)
+	cmd := exec.Command(java, args...)
+	cmd.Dir, cmd.Env = work, append(os.Environ(), "TMPDIR="+work)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err = cmd.Run()

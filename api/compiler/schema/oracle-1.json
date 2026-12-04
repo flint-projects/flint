@@ -342,6 +342,43 @@
     "samples",
     "reason"
    ]
+  },
+  "library": {
+   "type": "object",
+   "properties": {
+    "constructedReceivers": {
+     "type": "boolean"
+    },
+    "zeroedFields": {
+     "type": "boolean"
+    },
+    "skipUnmade": {
+     "type": "boolean"
+    },
+    "recordDifferences": {
+     "type": "boolean"
+    },
+    "r26Fields": {
+     "type": "boolean"
+    },
+    "fallback": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "constructedReceivers",
+    "zeroedFields",
+    "skipUnmade",
+    "recordDifferences",
+    "r26Fields",
+    "fallback",
+    "reason"
+   ]
   }
  },
  "additionalProperties": false,

@@ -176,3 +176,117 @@ func TestLibrarySnapshotSlotsAreIdentifiers(t *testing.T) {
 		t.Fatalf("slots: %+v", mf)
 	}
 }
+
+func TestLibraryReceiverMakerIsACompiledSampleableConstructor(t *testing.T) {
+	// oracle.json "library" constructedReceivers: a compiled constructor without reference parameters, no arrays
+	// first, then the most parameters; a stub or a reference parameter never makes the receiver
+	block := func(kind string) *ir.Node { return &ir.Node{K: "Block", Kind: kind} }
+	param := func(sig string) *ir.Node { return &ir.Node{K: "Param", Type: sig} }
+	ctor := func(el string, body *ir.Node, params ...*ir.Node) *ir.Node {
+		return &ir.Node{K: "Method", Role: "ctor", Element: el, Body: body, Params: params}
+	}
+	l := &library{}
+	t1 := &ir.Node{K: "Type", DKind: "class", Element: "p.C", Members: []*ir.Node{
+		ctor("p.C#<init>()", block("")),
+		ctor("p.C#<init>(int,String)", block(""), param("I"), param("Ljava/lang/String;")),
+		ctor("p.C#<init>(int,int,int)", block("stub"), param("I"), param("I"), param("I")),
+		ctor("p.C#<init>(byte[],int,int)", block(""), param("[B"), param("I"), param("I")),
+		ctor("p.C#<init>(List,int,int)", block(""), param("Ljava/util/List;"), param("I"), param("I")),
+	}}
+	if m := l.receiverMaker(t1); m == nil || m.element != "p.C#<init>(int,String)" || len(m.params) != 2 {
+		t.Fatalf("maker: %+v", m)
+	}
+	t2 := &ir.Node{K: "Type", DKind: "class", Element: "p.D", Members: []*ir.Node{
+		ctor("p.D#<init>(byte[])", block(""), param("[B"))}}
+	if m := l.receiverMaker(t2); m == nil || m.element != "p.D#<init>(byte[])" {
+		t.Fatalf("an array constructor when nothing else: %+v", m)
+	}
+	mandated := ctor("p.E#<init>()", nil)
+	mandated.Origin = "mandated"
+	t3 := &ir.Node{K: "Type", DKind: "class", Element: "p.E", Members: []*ir.Node{mandated}}
+	if m := l.receiverMaker(t3); m == nil || m.element != "p.E#<init>()" || m.params == nil {
+		t.Fatalf("javac's default constructor: %+v", m)
+	}
+	refused := &ir.Node{K: "Type", DKind: "class", Element: "p.G", Members: []*ir.Node{
+		{K: "Refused", Form: "member", Element: "p.G#<init>(int)"}}}
+	if m := l.receiverMaker(refused); m != nil {
+		t.Fatalf("a class whose constructors are refused has no maker (no default constructor either): %+v", m)
+	}
+	enum := &ir.Node{K: "Type", DKind: "class", Element: "p.H", Facts: map[string]string{"compile-library": "enum"},
+		Members: []*ir.Node{mandated}}
+	if m := l.receiverMaker(enum); m != nil {
+		t.Fatalf("an enum's receivers are never constructed: %+v", m)
+	}
+	t4 := &ir.Node{K: "Type", DKind: "class", Element: "p.F", Members: []*ir.Node{
+		ctor("p.F#<init>(int)", block("stub"), param("I"))}}
+	if m := l.receiverMaker(t4); m != nil {
+		t.Fatalf("only a stubbed constructor: %+v", m)
+	}
+}
+
+func TestLibraryRecordVerdictNamesTheFirstRealDifference(t *testing.T) {
+	v := func(s body.Value) *body.Value { return &s }
+	stub := "!flint.jdk.java.lang.unsupportedoperationexception.UnsupportedOperationException:compiler: volatile field [B4]: in"
+	ob := &oracleBody{info: &oracleInfo{params: []body.JType{{Kind: body.Prim, Name: "int"}}},
+		target: body.ReplayTarget{Call: "self.f"}, cases: []body.Case{
+			{Args: []body.Value{"0"}, Throws: "java.lang.NullPointerException"}, // a null field: R26 when D returns
+			{Args: []body.Value{"1"}, Throws: "java.io.IOException"},
+			{Args: []body.Value{"2"}, Result: v("7")},
+			{Args: []body.Value{"3"}, Result: v("8")}}}
+	const verdict = "/s/module.d(12): unittest failure"
+	got := recordVerdict(verdict, ob, map[string]string{"0": "0", "1": stub, "2": "7", "3": "9"})
+	if got != verdict+"; case 3 (3): Temurin 8, D 9" {
+		t.Fatalf("a real difference wins over a stub and a deviation: %q", got)
+	}
+	got = recordVerdict(verdict, ob, map[string]string{"0": "0", "1": stub, "2": "7", "3": "8"})
+	if !strings.HasPrefix(got, "deviation: R26: ") || !strings.Contains(got, "case 0 (0): Temurin "+
+		"!java.lang.NullPointerException, D 0") {
+		t.Fatalf("the rest a deviation and a stub: the deviation: %q", got)
+	}
+	if v := bodyVerdict(&oracleBody{info: &oracleInfo{element: "e"}}, map[string]map[string]string{
+		"dmd": {"e": got}, "ldc2": {"e": got}}); v.kind != "deviation" || v.form != "R26" || !v.definitive() {
+		t.Fatalf("a deviation verdict: %+v", v)
+	}
+	got = recordVerdict(verdict, ob, map[string]string{"0": "!flint.jdk.java.lang.nullpointerexception.NullPointerException:",
+		"1": stub, "2": "7", "3": "8"})
+	if !strings.HasPrefix(got, "/s/module.d(12): compiler: volatile field [B4]: in (case 1 (1), where Temurin gave "+
+		"!java.io.IOException)") || failForm("dmd: "+got) != "dmd: reaches a stub" {
+		t.Fatalf("only stubs differ: the body reaches a stub: %q", got)
+	}
+	if failForm("dmd: "+verdict) != "dmd: a result differs from Temurin's" {
+		t.Fatal("failForm of a replay assertion")
+	}
+	// LDC names the same failed assertion differently
+	got = recordVerdict("/s/module.d(12): Assertion failure", ob, map[string]string{"0": "0", "1": stub, "2": "7",
+		"3": "9"})
+	if got != "/s/module.d(12): Assertion failure; case 3 (3): Temurin 8, D 9" {
+		t.Fatalf("LDC's verdict: %q", got)
+	}
+	if _, ok := replayAssertion("/s/module.d(12): Assertion failure"); !ok {
+		t.Fatal("LDC's assertion")
+	}
+}
+
+func TestLibraryVerdictOfAConstructedReceiverFallsBack(t *testing.T) {
+	// oracle.json "library" fallback: a constructed run that verifies or differs decides; a stub or no receiver
+	// leaves the run on the object made without a constructor to decide (runOracle), when that run verifies or
+	// differs, or, after no receiver, gives any verdict
+	ob := &oracleBody{info: &oracleInfo{element: "p.C#f()"}}
+	alt := &oracleBody{info: &oracleInfo{element: "p.C#f()" + unconstructedSuffix}}
+	verdicts := map[string]map[string]string{"dmd": {"p.C#f()": "/m.d(3): compiler: volatile field [B4]: x",
+		alt.info.element: ""}, "ldc2": {"p.C#f()": "/m.d(3): compiler: volatile field [B4]: x", alt.info.element: ""}}
+	if v := bodyVerdict(ob, verdicts); v.kind != "fail" || v.definitive() {
+		t.Fatalf("a stub is no verdict: %+v", v)
+	}
+	if a := bodyVerdict(alt, verdicts); !a.definitive() || a.kind != "verified" {
+		t.Fatalf("the unconstructed run verifies: %+v", a)
+	}
+	verdicts["dmd"]["p.C#f()"] = "/m.d(3): unittest failure; case 0 (): Temurin 1, D 0"
+	if v := bodyVerdict(ob, verdicts); !v.definitive() {
+		t.Fatalf("a differing result decides: %+v", v)
+	}
+	if v := bodyVerdict(&oracleBody{info: ob.info, reason: "Temurin: no sampled receiver is made on Temurin"},
+		verdicts); v.kind != "noOracle" || v.definitive() {
+		t.Fatalf("no receiver is no verdict: %+v", v)
+	}
+}
