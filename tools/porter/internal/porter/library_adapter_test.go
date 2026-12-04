@@ -346,9 +346,9 @@ func TestFillInStackTraceCallFollowsTheSuperCall(t *testing.T) {
 
 func TestRuntimeJavaNamesUseTheTreePrefix(t *testing.T) {
 	// the runtime modules are <prefix>.internal.*, the compiled classes <prefix>.*: Java names strip the latter
-	if text := namesText("flint.jdk.internal.", "flint.jdk."); !strings.Contains(text, `string prefix = "flint.jdk.";`) ||
-		strings.Contains(text, "import ") {
-		t.Fatal("names: the tree's prefix, and no import (C1)")
+	text := namesText("flint.jdk.internal.", "flint.jdk.", "flint.jdk.java.lang.object", "Object_")
+	if !strings.Contains(text, `string prefix = "flint.jdk.";`) || strings.Contains(text, "\nimport ") {
+		t.Fatal("names: the tree's prefix, and no module-level import (C1)")
 	}
 	l := g9Library()
 	l.u = &Universe{}

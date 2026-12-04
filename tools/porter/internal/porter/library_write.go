@@ -707,7 +707,11 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		return nil, false
 	}
 	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin)
-	out[p+"names"] = head + namesText(p, l.opts.Prefix+".")
+	om, on, ok8 := cls("java.lang.Object")
+	if !ok8 {
+		return nil, false
+	}
+	out[p+"names"] = head + namesText(p, l.opts.Prefix+".", om, on)
 	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText()
 	out[p+"boundary"] = head + l.boundaryText(p, cls)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
@@ -789,7 +793,7 @@ func stringsText(p string) string {
 // from the compiled tree's D name), for R8's Throwable(cause) message.
 func throwablesText(p string) string {
 	return "/// Java's Throwable text for the compiled tree's throwables (R8).\nmodule " + p + "throwables;\n\n" +
-		"import " + p + "names : javaClassName;\n\n@safe:\n\n" +
+		"import " + p + "names : JavaNamed, javaNameOf;\n\n@safe:\n\n" +
 		"/// NullPointerException.getExtendedNPEMessage: HotSpot's helpful message exists only for an NPE the VM\n" +
 		"/// throws; a compiled NPE is created by code, which has none.\n" +
 		"string extendedNPEMessage() pure nothrow @nogc\n{\n    return null;\n}\n\n" +
@@ -798,7 +802,7 @@ func throwablesText(p string) string {
 		"    return cause is null ? null : javaThrowableString(cause);\n}\n\n" +
 		"/// Java's Throwable.toString: the class name, then \": \" and the message when there is one.\n" +
 		"string javaThrowableString(Throwable t) pure nothrow\n{\n" +
-		"    const name = javaClassName(typeid(t).name);\n" +
+		"    const name = javaNameOf(t);\n" +
 		"    return t.msg is null ? name : name ~ \": \" ~ t.msg;\n}\n"
 }
 
@@ -880,7 +884,7 @@ func (l *library) boundaryText(p string, cls func(string) (string, string, bool)
 // collateral chain) and answers its msg.
 func throwableMembersText() string {
 	return "\n/// Java's Throwable members, overridable, on the compiled throwables (C2).\n" +
-		"interface ThrowableMembers\n{\n    string getMessage();\n    string getLocalizedMessage();\n" +
+		"interface ThrowableMembers : JavaNamed\n{\n    string getMessage();\n    string getLocalizedMessage();\n" +
 		"    Throwable getCause();\n    Throwable initCause(Throwable cause);\n    void addSuppressed(Throwable exception);\n" +
 		"    Throwable[] getSuppressed();\n    string toString();\n}\n\n" +
 		"/// Java's `t.getMessage()`.\nstring javaGetMessage(Throwable t)\n{\n" +
@@ -898,20 +902,30 @@ func throwableMembersText() string {
 		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getSuppressed();\n    return null;\n}\n\n" +
 		"/// Java's `t.toString()`: the compiled class's own (Java's form), else the Java name and the message.\n" +
 		"string javaToString(Throwable t)\n{\n    if (auto j = cast(ThrowableMembers) t)\n        return j.toString();\n" +
-		"    const name = javaClassName(typeid(t).name);\n" +
+		"    const name = javaNameOf(t);\n" +
 		"    return t.msg is null ? name : name ~ \": \" ~ t.msg;\n}\n"
 }
 
 // namesText is the runtime names module, which imports nothing (C1: the root class Object_ uses it): Java's class
 // name of a compiled class (getClass().getName()) and Integer.toHexString, for Object.toString.
-func namesText(p, treePrefix string) string {
-	return "/// Java's class names and hexadecimal text, for the root class (C1: no import).\nmodule " + p + "names;\n\n@safe:\n\n" +
+func namesText(p, treePrefix, objectModule, object string) string {
+	return "/// Java's class names and hexadecimal text, for the root class (C1: no module-level import).\nmodule " + p +
+		"names;\n\n@safe:\n\n" +
+		"/// A compiled class that isn't the root class's: a throwable over druntime's (ThrowableMembers).\n" +
+		"interface JavaNamed\n{\n    /// Java's getClass().getName(): the binary name javac gave the class (CL70).\n" +
+		"    string javaClassName_() pure nothrow @nogc;\n}\n\n" +
+		"/// Java's `o.getClass().getName()`: a compiled class's binary name, else one derived from its D name.\n" +
+		"string javaNameOf(Object o) pure nothrow\n{\n    import " + objectModule + " : " + object + ";\n\n" +
+		"    if (auto j = cast(" + object + ") o)\n        return j.javaClassName_();\n" +
+		"    if (auto j = cast(JavaNamed) o)\n        return j.javaClassName_();\n" +
+		"    return javaClassName(typeid(o).name);\n}\n\n" +
 		"/// Java's Integer.toHexString: the unsigned value in lower-case hexadecimal.\n" +
 		"string javaHex(int value) pure nothrow\n{\n    char[8] digits;\n    size_t at = digits.length;\n" +
 		"    uint v = value;\n    do\n    {\n        digits[--at] = \"0123456789abcdef\"[v & 15];\n        v >>= 4;\n    }\n" +
 		"    while (v != 0);\n    return digits[at .. $].idup;\n}\n\n" +
-		"/// A compiled class's Java name from its D name: the prefix and each type's own module segment dropped, a\n" +
-		"/// keyword's `_` stripped (" + treePrefix + "java.io.ioexception.IOException is java.io.IOException).\n" +
+		"/// A class's Java name from its D name, for one the tree doesn't name (a hand-written or druntime class): the\n" +
+		"/// prefix and each type's own module segment dropped, a keyword's `_` stripped (" + treePrefix +
+		"java.io.ioexception.IOException is java.io.IOException).\n" +
 		"string javaClassName(string d) pure nothrow\n{\n" +
 		"    // the tree's parallel prefix, or flint. (a cut-over compiled class, C7, or a hand one)\n" +
 		"    string prefix = \"" + treePrefix + "\";\n" +
@@ -922,8 +936,8 @@ func namesText(p, treePrefix string) string {
 		"        if (i == d.length || d[i] == '.')\n        {\n            parts ~= d[from .. i];\n" +
 		"            from = i + 1;\n        }\n    }\n" +
 		"    string name;\n    foreach (i, part; parts)\n    {\n" +
-		"        if (i + 1 < parts.length && lowerAscii(parts[i + 1]) == trimKeyword(part))\n            continue;\n" +
-		"        name ~= (name.length ? \".\" : \"\") ~ (i + 1 < parts.length ? trimKeyword(part) : part);\n    }\n" +
+		"        if (i + 1 < parts.length && lowerAscii(trimKeyword(parts[i + 1])) == trimKeyword(part))\n            continue;\n" +
+		"        name ~= (name.length ? \".\" : \"\") ~ trimKeyword(part);\n    }\n" +
 		"    return name;\n}\n\n" +
 		"private string trimKeyword(string s) pure nothrow @nogc\n{\n" +
 		"    return s.length && s[$ - 1] == '_' ? s[0 .. $ - 1] : s;\n}\n\n" +

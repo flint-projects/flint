@@ -612,6 +612,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL70"] = "each compiled class answers getClass().getName() with javac's binary name (javaClassName_)"
 	analysisTitles["CL66"] = "a throwable's static or private member spells a non-throwable class in its signature lazily (imported!)"
 	analysisTitles["CL65"] = "a call through the type's name targets a displaced overload head, which D would have skipped (CL64)"
 	analysisTitles["CL64"] = "a mixed-visibility overload set is printed with a most visible member first: C.f(args) skips a less visible head"
@@ -1521,7 +1522,7 @@ func (l *library) rootOverlay() {
 		Sym: "M:java.lang.Object.hashCode()I", Body: lines("return cast(int) super.toHash();")})
 	add(&ir.Node{Name: "toString", DName: "toString", DType: "string", Element: "java.lang.Object#toString()",
 		Sym:  "M:java.lang.Object.toString()Ljava/lang/String;",
-		Body: lines("return javaClassName(typeid(this).name) ~ \"@\" ~ javaHex(hashCode());")})
+		Body: lines("return javaClassName_() ~ \"@\" ~ javaHex(hashCode());")})
 	add(&ir.Node{Name: "opEquals", DName: "opEquals", DType: "bool", Element: "java.lang.Object#opEquals(Object)",
 		Params: []*ir.Node{{K: "Param", Name: "o", DName: "o", DType: "Object", Implicit: true}},
 		Body:   lines("auto other = cast(Object_) o;", "return other is this || other !is null && equals(other);")})
@@ -1529,8 +1530,7 @@ func (l *library) rootOverlay() {
 		Attrs: []string{"nothrow"}, Body: lines("try", "    return cast(size_t) cast(uint) hashCode();",
 			"catch (Exception)", "    return 0;")})
 	// C1: the root class's own imports are the runtime names module only (no std.format, no compiled class)
-	addForcedImport(n, "javaClassName="+l.runtimePrefix()+".names.javaClassName") // Java's getClass().getName()
-	addForcedImport(n, "javaHex="+l.runtimePrefix()+".names.javaHex")             // Integer.toHexString
+	addForcedImport(n, "javaHex="+l.runtimePrefix()+".names.javaHex") // Integer.toHexString
 }
 
 // fillInStackTraceRoots is CL61 (R8): Java's Throwable constructors call the overridable fillInStackTrace()
@@ -1738,7 +1738,7 @@ func (l *library) throwableMembersRoots() {
 			[]string{"return suppressed_.dup;"})
 		// cutover-2 item 5: Java's Throwable.toString, the class's Java name and its localized message
 		add("toString", "string", "()Ljava/lang/String;", "", []string{"override"}, []string{
-			"auto message = getLocalizedMessage();", "auto name = javaClassName(typeid(this).name);",
+			"auto message = getLocalizedMessage();", "auto name = javaClassName_();",
 			"return message is null ? name : name ~ \": \" ~ message;"})
 		// R8: a druntime super(..., cause) put the cause in D's next; the constructor moves it to cause_
 		take := add("takeCause_", "void", "()V", "", []string{"private", "final"}, []string{
@@ -1752,7 +1752,6 @@ func (l *library) throwableMembersRoots() {
 		}
 		t.Bases = append(t.Bases, "ThrowableMembers")
 		addForcedImport(t, "ThrowableMembers="+prefix+"ThrowableMembers")
-		addForcedImport(t, "javaClassName="+l.runtimePrefix()+".names.javaClassName")
 		addForcedImport(t, "javaToString="+prefix+"javaToString")
 		l.analysis.note("CL62", t.Element)
 	})
