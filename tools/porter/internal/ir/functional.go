@@ -281,6 +281,7 @@ func (d *desugar) functional(n *Node) (*Node, *Node) {
 		}
 		if base != "" {
 			t.Bases = []string{base}
+			markAdapter(t, base)
 		} else {
 			if base, imps, r = decls.TypeD(cd.owner, nil, sigObject); r != nil {
 				return d.refuseFunctional(n, r)

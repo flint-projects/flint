@@ -205,6 +205,9 @@ func (d *desugar) localClass(t *Node) (*Node, []*Node, *Refusal) {
 		DName: name, DMods: []string{"static", "final"}, Bases: bases, Line: t.Line, P: t.P, Implicit: true,
 		By: DesugarName}
 	tag(out, "B49")
+	if adapter != "" {
+		markAdapter(out, adapter)
+	}
 	ld := &localClassDecls{Decls: decls, t: out, src: t, enclosingOwner: cd.owner, enclosingMember: cd.member}
 	type field struct{ name, sig, d string }
 	var fields []field

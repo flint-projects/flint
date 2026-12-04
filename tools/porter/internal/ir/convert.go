@@ -410,6 +410,19 @@ func adapterOf(decls Decls, owner *Node, sig string) (string, []string, *Refusal
 	return a.InterfaceAdapter(owner, sig)
 }
 
+// AdapterFact is the fact a lambda's or a local class's declaration carries when its base class is an interface's
+// adapter (its value is that base): the adapter already mixes the interface's Defaults in and forwards the root
+// class's equals, hashCode and toString, so nothing may mix them into the declaration again.
+const AdapterFact = "R3.adapter"
+
+// markAdapter records on a declaration that its base class is the adapter base.
+func markAdapter(t *Node, base string) {
+	if t.Facts == nil {
+		t.Facts = map[string]string{}
+	}
+	t.Facts[AdapterFact] = base
+}
+
 func (l *lambdaDecls) InterfaceAdapter(owner *Node, sig string) (string, []string, *Refusal) {
 	return adapterOf(l.Decls, owner, sig)
 }
