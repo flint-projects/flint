@@ -108,3 +108,30 @@ func TestLocalClassExtendingAnAdapterIsNotMixedAgain(t *testing.T) {
 		t.Fatalf("CL45 without an adapter: %q %v", why, plain.Mixins)
 	}
 }
+
+func TestRootClassMethodsAreMembersNotBindings(t *testing.T) {
+	// CL50: Object's own equals is Object_'s member in the compiled library; the hand engine binding main gives
+	// translated bodies (javaObjectEquals, D's Object only) isn't consulted. A binding of a member Object_ doesn't
+	// declare (monitorenter) still is.
+	eq := &ir.Node{K: "Method", Role: "method", Name: "equals", DName: "equals", DType: "bool",
+		Sym: "M:java.lang.Object.equals(Ljava/lang/Object;)Z", Element: "java.lang.Object#equals(Object)",
+		Params: []*ir.Node{{K: "Param", Type: "Ljava/lang/Object;", DType: "Object_"}}}
+	root := &ir.Node{K: "Type", Sym: "T:java.lang.Object", Name: "java.lang.Object", DKind: "class",
+		DName: "Object_", Element: "java.lang.Object", Members: []*ir.Node{eq}, JavaKind: "class"}
+	l := g9Library(root)
+	broken := &Binding{D: "flint.java.lang.objectmethods.javaObjectEquals", Module: "flint.java.lang.objectmethods"}
+	l.u = &Universe{Bindings: map[string]*Binding{"java.lang.Object#equals(Object)": broken,
+		"java.lang.Object#monitorenter()": broken}}
+	l.calls.texts = map[string]string{}
+	l.calls.elements = map[string]string{eq.Sym: eq.Element,
+		"M:java.lang.Object.monitorenter()V": "java.lang.Object#monitorenter()"}
+	owner := &ir.Node{K: "Type", Sym: "T:a.Q"}
+	f, r := l.calls.Callee(owner, eq.Sym, "Ljava/lang/Object;")
+	if r != nil || f == nil || f.D != "equals" || f.Member != eq.Element {
+		t.Fatalf("Object_'s equals: %+v %+v", f, r)
+	}
+	if _, r := l.calls.Callee(owner, "M:java.lang.Object.monitorenter()V", "Ljava/lang/Object;"); r == nil ||
+		r.Form != "engine binding" {
+		t.Fatalf("monitorenter's binding is still consulted: %+v", r)
+	}
+}

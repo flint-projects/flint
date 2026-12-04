@@ -483,11 +483,23 @@ func params(m *ir.Node) []string {
 	return out
 }
 
+// rootDeclares reports whether sym is a method the compiled root class declares (ADR-038 decision 2, CL50): a call
+// javac resolved to java.lang.Object's own equals, hashCode or toString is a call of Object_'s member, whose overlay
+// carries R11, never the hand library's engine binding (flint.java.lang.objectmethods speaks D's Object, which a
+// String, an array or a type variable's value isn't). Object's other bindings (monitorenter, wait, notify) stay.
+func (c *libCalls) rootDeclares(typeID, sym string) bool {
+	if typeID != "java.lang.Object" {
+		return false
+	}
+	_, _, m := c.member(typeID, sym)
+	return m != nil && m.K == "Method"
+}
+
 func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir.Refusal) {
 	ownerBin, name, desc := splitSym(sym)
 	typeID := libCanonical(ownerBin)
 	el := c.element(sym)
-	if name != "<init>" {
+	if name != "<init>" && !c.rootDeclares(typeID, sym) {
 		if f, r := c.bound(el); f != nil || r != nil {
 			return f, r
 		}
