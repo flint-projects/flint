@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"flint/tools/porter/internal/buildinit"
@@ -706,6 +707,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 	}
 	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin)
 	out[p+"throwables"] = head + throwablesText(p)
+	out[p+"boundary"] = head + l.boundaryText(p, cls)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
 		"/// Throws Java's NullPointerException.\npragma(inline, false) noreturn throwNullPointerException() pure\n" +
@@ -830,4 +832,55 @@ func charAtText(module, name string) string {
 		"            unit += 2;\n        }\n        else\n        {\n            if (unit == index)\n" +
 		"                return cast(wchar) c;\n            unit++;\n        }\n        i += n;\n    }\n" +
 		"    throw new " + name + "(\"Index \" ~ javaString(index) ~ \" out of bounds for length \" ~ javaString(unit));\n}\n"
+}
+
+// boundaryText is the runtime boundary module (M2): an engine call that throws, run so that the engine's exception
+// reaches compiled code as the compiled class of the same Java name (flint:java's hand-written classes, named
+// flint.<java name>), with its message; a compiled exception, or one of no compiled class, passes as it is. The
+// classes are the binding rows' throws that the tree declares.
+func (l *library) boundaryText(p string, cls func(string) (string, string, bool)) string {
+	names := map[string]bool{}
+	for _, b := range l.u.Bindings {
+		for _, raw := range b.Throws {
+			var t struct {
+				Java string `json:"java"`
+			}
+			if json.Unmarshal(raw, &t) == nil && t.Java != "" {
+				names[t.Java] = true
+			}
+		}
+	}
+	var imports, cases []string
+	for _, java := range sortedKeys(names) {
+		module, name, ok := cls(java)
+		if !ok {
+			continue
+		}
+		alias := "X" + strconv.Itoa(len(cases))
+		imports = append(imports, "import "+module+" : "+alias+" = "+name+";")
+		cases = append(cases, "    case \""+java+"\":\n        static if (__traits(compiles, new "+alias+"(e.msg)))\n"+
+			"            return new "+alias+"(e.msg);\n        else\n            return e;")
+	}
+	return "/// The engine-to-compiled exception boundary (M2).\nmodule " + p + "boundary;\n\n" +
+		strings.Join(imports, "\n") + "\n\n@safe:\n\n" +
+		"/// Calls an engine function; its exception reaches the caller as the compiled class of its Java name.\n" +
+		"auto javaBoundary(alias call, Args...)(auto ref Args args)\n{\n" +
+		"    try\n        return call(args);\n    catch (Exception e)\n        throw compiled(e);\n}\n\n" +
+		"private Exception compiled(Exception e) pure nothrow\n{\n" +
+		"    enum compiledPrefix = \"" + p + "\";\n    const d = typeid(e).name;\n" +
+		"    if (d.length > compiledPrefix.length && d[0 .. compiledPrefix.length] == compiledPrefix)\n        return e;\n" +
+		"    switch (handJavaName(d))\n    {\n" + strings.Join(cases, "\n") + "\n    default:\n        return e;\n    }\n}\n\n" +
+		"// flint:java's class flint.java.lang.illegalmonitorstateexception.IllegalMonitorStateException is\n" +
+		"// java.lang.IllegalMonitorStateException: the prefix and the type's module segment dropped.\n" +
+		"private string handJavaName(string d) pure nothrow\n{\n    enum prefix = \"flint.\";\n" +
+		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        return d;\n" +
+		"    string[] parts;\n    size_t from = prefix.length;\n    foreach (i; prefix.length .. d.length + 1)\n" +
+		"    {\n        if (i == d.length || d[i] == '.')\n        {\n            parts ~= d[from .. i];\n" +
+		"            from = i + 1;\n        }\n    }\n    string name;\n    foreach (i, part; parts)\n    {\n" +
+		"        if (i + 1 < parts.length && lower(parts[i + 1]) == trim(part))\n            continue;\n" +
+		"        name ~= (name.length ? \".\" : \"\") ~ (i + 1 < parts.length ? trim(part) : part);\n    }\n" +
+		"    return name;\n}\n\nprivate string trim(string s) pure nothrow @nogc\n{\n" +
+		"    return s.length && s[$ - 1] == '_' ? s[0 .. $ - 1] : s;\n}\n\n" +
+		"private string lower(string s) pure nothrow\n{\n    char[] out_ = s.dup;\n    foreach (ref c; out_)\n" +
+		"        if (c >= 'A' && c <= 'Z')\n            c += 'a' - 'A';\n    return out_.idup;\n}\n"
 }

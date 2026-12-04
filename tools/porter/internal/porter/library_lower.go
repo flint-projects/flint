@@ -448,6 +448,18 @@ func (c *libCalls) bound(el string) (*ir.CalleeFact, *ir.Refusal) {
 	for _, imp := range r.imports {
 		f.Imports = append(f.Imports, imp[0]+"="+imp[1])
 	}
+	if len(b.Throws) > 0 {
+		// M2: an engine that throws (a row's throws) throws flint:java's hand-written classes or its own; compiled
+		// code catches the compiled ones, so the call goes through the tree's boundary, which rethrows the compiled
+		// class of the same Java name with the message (a receiver form, `$0.m()`, keeps the engine's throw)
+		if name, rest, ok := strings.Cut(r.template, "("); ok && !strings.ContainsAny(name, "$ ") {
+			f.Template = "javaBoundary!(" + name + ")(" + rest
+			f.D = f.Template
+			f.Imports = append(f.Imports, "javaBoundary="+c.l.opts.Prefix+".internal.boundary.javaBoundary")
+			f.Attrs = removeWord(f.Attrs, "nothrow")
+			c.l.analysis.note("CL60", el)
+		}
+	}
 	return f, nil
 }
 

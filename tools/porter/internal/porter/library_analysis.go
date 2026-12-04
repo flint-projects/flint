@@ -600,6 +600,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL60"] = "an engine binding that throws is called through the tree's boundary (M2: compiled exceptions)"
 	analysisTitles["CL59"] = "body stubbed: it catches a subclass of java.lang.Error, which D's @safe code can't"
 	analysisTitles["CL58"] = "a Java element library.json lists as an intrinsic calls the compiled tree's runtime"
 	analysisTitles["CL57"] = "instance initializers run in each constructor that doesn't start with this(...), after super(...)"

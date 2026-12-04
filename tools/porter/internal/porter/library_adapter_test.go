@@ -4,6 +4,7 @@
 package porter
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -303,6 +304,21 @@ func TestCharAtIsUTF16(t *testing.T) {
 		`" out of bounds for length "`} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q", want)
+		}
+	}
+}
+
+func TestEngineExceptionsCrossTheBoundary(t *testing.T) {
+	// M2: the boundary rethrows the compiled class of an engine exception's Java name
+	l := g9Library()
+	l.u = &Universe{Bindings: map[string]*Binding{"java.lang.Object#notify()": {Throws: []json.RawMessage{
+		json.RawMessage(`{"java": "java.lang.IllegalMonitorStateException"}`)}}}}
+	cls := func(id string) (string, string, bool) { return "m.imse", "IllegalMonitorStateException", true }
+	text := l.boundaryText("flint.jdk.internal.", cls)
+	for _, want := range []string{"import m.imse : X0 = IllegalMonitorStateException;",
+		`case "java.lang.IllegalMonitorStateException":`, "auto javaBoundary(alias call, Args...)(auto ref Args args)"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("missing %q in\n%s", want, text)
 		}
 	}
 }
