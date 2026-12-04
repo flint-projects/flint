@@ -285,7 +285,10 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 			var names []string
 			for i, tp := range t.TypeParams {
 				names = append(names, fmt.Sprintf("R3_%d", i))
-				aliases += fmt.Sprintf("    alias %s = R3_%d;\n\n", dNameOf(tp), i)
+				// private: D searches a class's inherited members before its own template parameters, so a public
+				// alias reaches every subclass and shadows a parameter of the name (SubjectDomainCombiner's
+				// WeakKeyValueMap<K, V> extends WeakHashMap<K, WeakReference<V>>, whose Map Defaults alias V)
+				aliases += fmt.Sprintf("    private alias %s = R3_%d;\n\n", dNameOf(tp), i)
 			}
 			params = strings.Join(names, ", ")
 		}

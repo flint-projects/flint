@@ -613,6 +613,10 @@ type libraryInputs struct {
 	names map[string]map[string]string // top-level type ID -> the simple names its module binds (CL18)
 }
 
+// compiledRuleName are the rulebook import names the compiled library declares itself (java.util's), which a
+// compiled module never imports from the rulebook.
+var compiledRuleName = map[string]bool{"List": true, "Set": true, "Collection": true, "Map": true, "Optional": true}
+
 // Bind is CL18: each module binds a simple name to one symbol, its own types' names first.
 func (in *libraryInputs) Bind(self, name, symbol string) bool {
 	lt := in.l.types[self]
@@ -636,6 +640,12 @@ func (in *libraryInputs) Bind(self, name, symbol string) bool {
 			}
 		}
 		for _, entry := range tables.RulebookImports() {
+			if compiledRuleName[entry[0]] {
+				// the compiled library's own type, never the rulebook's (moduleText imports no rule entry of these):
+				// reserving the name would spell every use through its module, and DMD's IFTI can't deduce a type
+				// parameter through a package-qualified template (InMemoryCookieStore#addIndex's Map!(T, ...))
+				continue
+			}
 			if _, ok := names[entry[0]]; !ok {
 				names[entry[0]] = entry[1] + "." + entry[0]
 			}

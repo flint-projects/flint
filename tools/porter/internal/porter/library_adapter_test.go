@@ -173,3 +173,22 @@ func TestStaticDNameAvoidsAFunctionOfTheName(t *testing.T) {
 		t.Fatalf("lastAccept: %q", d)
 	}
 }
+
+func TestDefaultsAliasesArePrivate(t *testing.T) {
+	// a generic Defaults' aliases of the interface's type parameters are private: D searches a class's inherited
+	// members before its own template parameters, so a public alias shadowed a subclass's parameter of the name
+	second := &ir.Node{K: "Method", Role: "method", Name: "second", DName: "second", DType: "V",
+		Mods: []string{"default"}, Element: "a.I#second()", Body: &ir.Node{K: "Block", Kind: "lines",
+			Names: []string{"return first();"}}}
+	first := &ir.Node{K: "Method", Role: "method", Name: "first", DName: "first", DType: "V", Element: "a.I#first()"}
+	i := &ir.Node{K: "Type", Sym: "T:a.I", Name: "a.I", DName: "I", DKind: "interface", Element: "a.I",
+		TypeParams: []*ir.Node{{K: "TypeParam", Name: "V", DName: "V"}}, Members: []*ir.Node{first, second}}
+	text, err := (&Printer{DefaultsParams: true}).RegionText(&ir.Unit{Name: "a.I", DModule: "flint.jdk.a.i",
+		Decls: []*ir.Node{i}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(text, "mixin template Defaults(R3_0)") || !strings.Contains(text, "private alias V = R3_0;") {
+		t.Fatalf("Defaults:\n%s", text)
+	}
+}

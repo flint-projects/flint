@@ -75,3 +75,26 @@ func TestStaticFieldReadersSpellTheDeclaredName(t *testing.T) {
 		t.Fatalf("lastAccept: %q", d)
 	}
 }
+
+// ADR-038 decision 2: Comparable<Object>'s compareTo(T) takes Object_, so an interface argument casts to it; a
+// method's own type variable, or a receiver with another argument, leaves D's instance to check it.
+func TestObjectInstanceOfAClassTypeVariable(t *testing.T) {
+	recv := &Node{K: "Local", T: "Ljava/lang/Comparable<Ljava/lang/Object;>;"}
+	call := &Node{K: "Call", Sym: "M:java.lang.Comparable.compareTo(Ljava/lang/Object;)I", Recv: recv}
+	if !objectInstance(call, "TT;") {
+		t.Fatal("Comparable<Object>.compareTo(T)")
+	}
+	call.Inferred = []string{"T=Ljava/lang/Object;"}
+	if objectInstance(call, "TT;") {
+		t.Fatal("a method's own T")
+	}
+	other := &Node{K: "Call", Sym: call.Sym, Recv: &Node{K: "Local", T: "Ljava/lang/Comparable<Ljava/lang/String;>;"}}
+	if objectInstance(other, "TT;") {
+		t.Fatal("Comparable<String>")
+	}
+	inherited := &Node{K: "Call", Sym: "M:java.util.Collection.add(Ljava/lang/Object;)Z",
+		Recv: &Node{K: "Local", T: "Ljava/util/List<Ljava/lang/Object;>;"}}
+	if objectInstance(inherited, "TE;") {
+		t.Fatal("a supertype's method: its type variable isn't the receiver's")
+	}
+}

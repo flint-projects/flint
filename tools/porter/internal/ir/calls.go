@@ -729,6 +729,16 @@ func (c *calls) chained(n *Node) *Node {
 	if f.Static {
 		return callsRefuse(n, keep("unknown method", "%s is static", symName(n.Sym)))
 	}
+	if c.cd.library && symOwner(n.Sym) == "java.lang.Object" && recv.T != sigObject {
+		// ADR-038 decision 2, as referenceCall: Object's members reach an interface or type-variable result through
+		// the root class's dynamic cast (AbstractMap.ViewCollection#toString's view().toString())
+		conv := toObject(c.cd, c.decls, recv, CallsName)
+		if conv.K == "Refused" {
+			return conv
+		}
+		recv = conv
+		n.Recv = conv
+	}
 	args, b34, r := c.arguments(n, f)
 	if r != nil {
 		return r
@@ -925,6 +935,14 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 		case isArray(at) && arrayWidens(at, p) && !(c.cd.library && p == sigObject):
 		case c.cd.library && p == sigObject:
 			// ADR-038 decision 2: an Object parameter takes the root class (an interface or type variable cast)
+			if conv := toObject(c.cd, c.decls, a, CallsName); conv.K == "Refused" {
+				return nil, false, conv
+			} else if conv != a {
+				n.Args[i] = conv
+			}
+		case c.cd.library && strings.HasPrefix(p, "T") && objectInstance(n, p):
+			// ADR-038 decision 2: the receiver binds the class's type variable to Object (Comparable<Object>'s
+			// compareTo(T)), so its D parameter is Object_ and an interface or type variable argument casts to it
 			if conv := toObject(c.cd, c.decls, a, CallsName); conv.K == "Refused" {
 				return nil, false, conv
 			} else if conv != a {
@@ -1337,4 +1355,36 @@ func (c *calls) outerCall(n *Node) *Node {
 		return lowered(n, &Node{K: "Access", Sym: n.Sym, Callee: f.Access, Recv: recv, Args: args}, rules...)
 	}
 	return lowered(n, &Node{K: "DCall", Sym: n.Sym, Callee: lastOf(f.D), Recv: recv, Args: args}, rules...)
+}
+
+// objectInstance reports whether a call's parameter p, a type variable, is Object for this call: the method is
+// declared by the receiver's own generic type, every type argument of the receiver is Object, and p is no type
+// variable of the method's own (javac inferred none of that name, and the call passes no explicit type arguments).
+func objectInstance(n *Node, p string) bool {
+	if n.Recv == nil || len(n.TypeArgs) > 0 || !strings.HasSuffix(p, ";") {
+		return false
+	}
+	name := p[1 : len(p)-1]
+	for _, inf := range n.Inferred {
+		if strings.HasPrefix(inf, name+"=") {
+			return false
+		}
+	}
+	t := unconv(n.Recv).T
+	open := strings.Index(t, "<")
+	if !strings.HasPrefix(t, "L") || open < 0 || !strings.HasSuffix(t, ">;") ||
+		strings.ReplaceAll(t[1:open], "/", ".") != symOwner(n.Sym) {
+		return false
+	}
+	args := t[open+1 : len(t)-2]
+	if args == "" {
+		return false
+	}
+	for args != "" {
+		if !strings.HasPrefix(args, sigObject) {
+			return false
+		}
+		args = args[len(sigObject):]
+	}
+	return true
 }

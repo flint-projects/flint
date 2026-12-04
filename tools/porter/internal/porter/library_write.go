@@ -301,8 +301,7 @@ func (l *library) moduleText(p *Printer, u *ir.Unit) (*LibraryModule, string, er
 		imports["JavaObject"] = "flint.java.lang.javaobject.JavaObject"
 	}
 	for _, entry := range ruleImports() {
-		if named[entry[0]] && imports[entry[0]] == "" && entry[0] != "List" && entry[0] != "Set" &&
-			entry[0] != "Collection" && entry[0] != "Map" && entry[0] != "Optional" {
+		if named[entry[0]] && imports[entry[0]] == "" && !compiledRuleName[entry[0]] {
 			imports[entry[0]] = entry[1] + "." + entry[0]
 		}
 	}
@@ -598,6 +597,18 @@ func (l *library) writeProbes(modules []*LibraryModule, units map[string]*ir.Uni
 					// Java admits; the tree's own instances check the template's text (when it has any)
 					l.analysis.note("CL39", lt.id)
 					return
+				}
+				// ADR-038 decision 2: Java's Object is the compiled root class, the instance compiled code makes (a
+				// druntime Object argument is an instance no program has: Collection!(Object) declares no toString)
+				if root := l.types["java.lang.Object"]; root != nil && l.declaredNode(l.final, root.id) != nil {
+					for i, a := range args {
+						if a == "Object" {
+							args[i] = root.d
+							if !hasWord(imports, root.module) {
+								imports = append(imports, root.module)
+							}
+						}
+					}
 				}
 				imports = append(imports, headPart(symbol))
 				probes = append(probes, LibraryProbe{DUB: m.DUB, Import: headPart(symbol) + " : " + name,
