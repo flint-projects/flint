@@ -33,9 +33,49 @@ func convert(cd code, decls Decls, n *Node) *Node {
 	case "Conv":
 		return conv(cd, n)
 	case "Cast":
+		if cd.library && n.Kind == "downcast" {
+			return downcast(cd, decls, n)
+		}
 		return cast(cd, n)
 	}
 	return n
+}
+
+// LibraryCast is the whole-library compile's checked downcast, in its runtime casts module (LibraryCastModule).
+const (
+	LibraryCast       = "javaCast"
+	LibraryCastModule = "flint.java.internal.casts"
+)
+
+// downcast is B25 in the whole-library compile: Java's `(C) x` to a class or interface type is the runtime's
+// javaCast!(C)(x, "C's Java name"), D's dynamic cast that throws the compiled ClassCastException with HotSpot's
+// message where D's yields null (null itself passes, as in Java). A cast to a type variable (unchecked), from a
+// String, an array, a primitive or a type variable's value, waits.
+func downcast(cd code, decls Decls, n *Node) *Node {
+	x := n.X
+	src := unconv(x).T
+	if !classType(n.Type) || strings.HasPrefix(n.Type, "T") || n.Type == sigString || !classType(src) ||
+		src == sigString || strings.HasPrefix(src, "T") || isAny(cd, decls, unconv(x)) {
+		return refused(n, Defer("B5", "B25", "reference cast", "%s (%s)", n.Kind, n.Type), ConvertName)
+	}
+	dtype, imports, r := decls.TypeD(cd.owner, cd.member, n.Type)
+	if r != nil {
+		return refused(n, r, ConvertName)
+	}
+	for _, imp := range imports {
+		addImportEntry(cd.owner, imp)
+	}
+	addImport(cd.owner, LibraryCast, LibraryCastModule)
+	name := n.Type[1:]
+	if i := strings.IndexAny(name, "<;"); i >= 0 {
+		name = name[:i]
+	}
+	lit := &Node{K: "Lit", T: sigString, C: StringConst(strings.ReplaceAll(name, "/", ".")), Implicit: true}
+	out := &Node{K: "DCall", Callee: LibraryCast + "!(" + dtype + ")", Args: []*Node{x, lit}, T: n.Type, P: n.P,
+		Implicit: n.Implicit, By: ConvertName}
+	out.Rules = append(out.Rules, n.Rules...)
+	tag(out, "B25")
+	return keepParens(n, out)
 }
 
 // keepParens moves a dropped node's Java parentheses onto what replaces it.

@@ -185,3 +185,28 @@ func TestThrowableSynchronizedIsItsBody(t *testing.T) {
 		t.Fatalf("got %s", out.K)
 	}
 }
+
+type castDecls struct{ libraryDecls }
+
+func (castDecls) TypeD(owner, member *Node, sig string) (string, []string, *Refusal) {
+	return "Service", []string{"Service=flint.jdk.java.security.provider.Service"}, nil
+}
+
+// B25 in the whole-library compile: Java's checked `(C) x` is the runtime's javaCast!(C)(x, "C's Java name"), which
+// throws the compiled ClassCastException; a cast to a type variable or to String waits.
+func TestLibraryDowncastIsTheRuntimesCheckedCast(t *testing.T) {
+	owner := &Node{K: "Type", Sym: "T:java.security.Provider"}
+	cd := code{owner: owner, member: &Node{K: "Method"}, library: true}
+	x := &Node{K: "Local", T: "Ljava/lang/Object;", Local: "L1"}
+	out := convert(cd, castDecls{}, &Node{K: "Cast", Kind: "downcast", Type: "Ljava/security/Provider$Service;", X: x})
+	if out.K != "DCall" || out.Callee != LibraryCast+"!(Service)" || len(out.Args) != 2 || out.Args[0] != x ||
+		out.Args[1].C != StringConst("java.security.Provider$Service") {
+		t.Fatalf("downcast: %+v", out)
+	}
+	for _, target := range []string{"TE;", "Ljava/lang/String;"} {
+		x := &Node{K: "Local", T: "Ljava/lang/Object;", Local: "L1"}
+		if out := convert(cd, castDecls{}, &Node{K: "Cast", Kind: "downcast", Type: target, X: x}); out.K == "DCall" {
+			t.Fatalf("a cast to %s is lowered: %+v", target, out)
+		}
+	}
+}

@@ -613,6 +613,7 @@ func init() {
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
 	analysisTitles["CL70"] = "each compiled class answers getClass().getName() with javac's binary name (javaClassName_)"
+	analysisTitles["CL67"] = "an engine binding whose D result isn't an array where Java returns one is refused"
 	analysisTitles["CL66"] = "a throwable's static or private member spells a non-throwable class in its signature lazily (imported!)"
 	analysisTitles["CL65"] = "a call through the type's name targets a displaced overload head, which D would have skipped (CL64)"
 	analysisTitles["CL64"] = "a mixed-visibility overload set is printed with a most visible member first: C.f(args) skips a less visible head"

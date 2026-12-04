@@ -258,6 +258,7 @@ type resolvedBinding struct {
 	template string
 	imports  [][2]string // (name, symbol)
 	returns  body.JType
+	dReturn  string // the engine function's D result type as declared ("" for a literal or none found)
 }
 
 // declaredName finds a declaration of name in a D module's text and returns its result type ("" when none).
@@ -356,7 +357,7 @@ func resolveBinding(key string, b *Binding, source func(string) string, javaType
 	if err != nil {
 		return nil, err
 	}
-	r.returns = javaOfD(ret)
+	r.returns, r.dReturn = javaOfD(ret), ret
 	var items []string
 	if args := strings.TrimSpace(b.Args); args != "" {
 		for _, item := range DParameters(args) {

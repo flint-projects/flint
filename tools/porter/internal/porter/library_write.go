@@ -646,7 +646,7 @@ const defaultOfText = "\n/// A type's default value: the arguments a stub constr
 // compiled code throws everywhere. The exception-free helpers (primitives, integers) stay flint:java's.
 var runtimeModules = map[string]string{"flint.java.internal.division": "division",
 	"flint.java.internal.arrays": "arrays", "flint.java.internal.nullcheck": "nullcheck",
-	ir.LibraryStringModule: "strings"}
+	ir.LibraryStringModule: "strings", ir.LibraryCastModule: "casts"}
 
 // runtimeSymbol maps a helper's symbol onto the compiled tree's runtime support.
 func (l *library) runtimeSymbol(symbol string) string {
@@ -712,6 +712,11 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		return nil, false
 	}
 	out[p+"names"] = head + namesText(p, l.opts.Prefix+".", om, on)
+	cm, cn, ok6 := cls("java.lang.ClassCastException")
+	if !ok6 {
+		return nil, false
+	}
+	out[p+"casts"] = head + castsText(p, cm, cn)
 	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText()
 	out[p+"boundary"] = head + l.boundaryText(p, cls)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
@@ -959,4 +964,18 @@ func namesText(p, treePrefix, objectModule, object string) string {
 		"private string lowerAscii(string s) pure nothrow\n{\n    char[] out_ = s.dup;\n" +
 		"    foreach (ref c; out_)\n        if (c >= 'A' && c <= 'Z')\n            c += 'a' - 'A';\n" +
 		"    return out_.idup;\n}\n"
+}
+
+// castsText is the runtime casts module: Java's checked reference downcast (B25), D's dynamic cast that throws the
+// compiled ClassCastException with HotSpot's message where D's yields null. The value goes through Object first, so
+// a cast between an interface and a class D sees as unrelated is the same dynamic cast.
+func castsText(p, module, name string) string {
+	return "/// Java's reference casts (B25).\nmodule " + p + "casts;\n\nimport " + module + " : " + name + ";\n" +
+		"import " + p + "names : javaNameOf;\n\n@safe:\n\n" +
+		"/// Java's `(T) value`: the value as a T, null for null, ClassCastException for an object of another class.\n" +
+		"T javaCast(T, S)(S value, string target) pure\n{\n    if (value is null)\n        return null;\n" +
+		"    auto object = cast(Object) value;\n    auto result = cast(T) object;\n    if (result is null)\n" +
+		"        throw new " + name + "(\"class \" ~ javaNameOf(object) ~ " +
+		"\" cannot be cast to class \" ~ target ~ \" (\" ~ javaNameOf(object) ~ " +
+		"\" and \" ~ target ~ \" are in module java.base of loader 'bootstrap')\");\n    return result;\n}\n"
 }

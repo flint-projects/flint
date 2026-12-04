@@ -519,6 +519,9 @@ func effect(n *Node) bool {
 		case "idiv", "irem", "ldiv", "lrem", nullHelper, "javaCharAt":
 			return true
 		}
+		if strings.HasPrefix(n.Callee, LibraryCast+"!") {
+			return true // a downcast's ClassCastException
+		}
 	case "Access", "New", "DNew", "Assign", "CompoundAssign", "IncDec", "CheckedIndex", "ArrayGet":
 		return true
 	case "NewArray":

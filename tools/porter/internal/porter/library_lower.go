@@ -403,8 +403,9 @@ func (c *libCalls) spelled(lt *libType) (string, string) {
 	return strings.Join(parts, "."), base.dname + "=" + base.d
 }
 
-// bound is an engine binding's fact, when the element has a binding that resolves against the tree.
-func (c *libCalls) bound(el string) (*ir.CalleeFact, *ir.Refusal) {
+// bound is an engine binding's fact, when the element has a binding that resolves against the tree; desc is the
+// called method's JVM descriptor.
+func (c *libCalls) bound(el, desc string) (*ir.CalleeFact, *ir.Refusal) {
 	b, ok := c.l.u.Bindings[el]
 	if !ok {
 		return nil, nil
@@ -440,6 +441,14 @@ func (c *libCalls) bound(el string) (*ir.CalleeFact, *ir.Refusal) {
 			return nil, &ir.Refusal{Form: "engine binding", Detail: "engine binding " + el + ": " + b.Module + "." +
 				imp[0] + " takes or returns the hand-written " + hand + ", not the compiled type (CL32)", Slice: "engine"}
 		}
+	}
+	if _, ret, ok := strings.Cut(desc, ")"); ok && strings.HasPrefix(ret, "[") && r.dReturn != "" &&
+		!strings.HasSuffix(r.dReturn, "]") {
+		// CL67: Security.getImpl's row answers with the engine's Service where Java returns Object[]; the call
+		// site's array use (objs[0]) can't compile against it
+		c.l.analysis.note("CL67", el)
+		return nil, &ir.Refusal{Form: "engine binding", Detail: "engine binding " + el + ": " + b.Module + " returns " +
+			r.dReturn + " where Java returns an array (CL67)", Slice: "engine"}
 	}
 	f := &ir.CalleeFact{D: r.template, Template: r.template, Static: true, Params: libraryBindingParams(el),
 		Attrs: b.Attrs}
@@ -526,14 +535,14 @@ func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir
 		return f, nil
 	}
 	if name != "<init>" && !c.rootDeclares(typeID, sym) {
-		if f, r := c.bound(el); f != nil || r != nil {
+		if f, r := c.bound(el, desc); f != nil || r != nil {
 			return f, r
 		}
 		if rt := strings.TrimSuffix(strings.TrimPrefix(recv, "L"), ";"); recv != "this" && rt != "" &&
 			!strings.Contains(rt, "<") {
 			if other := libCanonical(strings.ReplaceAll(rt, "/", ".")); other != typeID {
 				_, rest, _ := strings.Cut(el, "#")
-				if f, r := c.bound(other + "#" + rest); f != nil || r != nil {
+				if f, r := c.bound(other+"#"+rest, desc); f != nil || r != nil {
 					return f, r
 				}
 			}

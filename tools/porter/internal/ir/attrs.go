@@ -3,6 +3,8 @@
 
 package ir
 
+import "strings"
+
 // AttrsName is the attrs pass's name.
 const AttrsName = "attrs"
 
@@ -59,6 +61,9 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 				pure, nothrow, nogc = false, false, false
 			case "javaString":
 				nogc = false // the tree's string conversion allocates its result
+			}
+			if strings.HasPrefix(n.Callee, LibraryCast+"!") {
+				nothrow, nogc = false, false // a downcast throws ClassCastException
 			}
 			if n.Sym != "" {
 				callee(n)
