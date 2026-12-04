@@ -196,6 +196,11 @@ func (c *control) stmt(n *Node) *Node {
 		if r := supertypesD(c.cd, c.decls, n.Decl); r != nil {
 			return c.refuse(n, r)
 		}
+		if f := n.Facts; f[DesugarName+".form"] != "" {
+			// B49's refusal, with its own form and slice (a refusal inside a method is that method's first)
+			return c.refuse(n, &Refusal{Form: f[DesugarName+".form"], Detail: f[DesugarName], Rule: f[DesugarName+".rule"],
+				Slice: f[DesugarName+".slice"]})
+		}
 		return c.refuse(n, Defer("B6", "R13", "local class", ""))
 	case "Yield":
 		return c.refuse(n, Defer("B6", "B15", "yield", ""))

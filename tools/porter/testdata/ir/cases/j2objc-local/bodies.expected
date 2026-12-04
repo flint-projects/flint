@@ -1,0 +1,114 @@
+type forms.Base
+  forms.Base#<init>(int) pure nothrow @nogc
+    // port:translated forms.Base#<init>(int): B3 B9
+    this.value = value;
+type forms.Locals
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  forms.Locals#getCount() pure nothrow @nogc
+    // port:translated forms.Locals#getCount(): B1 B3
+    return count;
+  forms.Locals#capture(int) pure nothrow
+    // port:translated forms.Locals#capture(int): B1 B49
+    static final class Anonymous1 : Op
+    {
+        int k;
+
+        this(int k)
+        {
+            this.k = k;
+        }
+
+        int apply(int a, int b)
+        {
+            return (a * k) + b;
+        }
+    }
+
+    return new Anonymous1(k);
+  forms.Locals#invoking() pure nothrow
+    // port:translated forms.Locals#invoking(): B1 B3 B49
+    static final class Anonymous1 : Op
+    {
+        Locals outer_;
+
+        this(Locals outer_)
+        {
+            this.outer_ = outer_;
+        }
+
+        int apply(int a, int b)
+        {
+            return outer_.getCount() + (a * b);
+        }
+    }
+
+    return new Anonymous1(this);
+  forms.Locals#field() pure nothrow
+    // port:translated forms.Locals#field(): B1 B49
+    static final class Anonymous1 : Op
+    {
+        int j = 0;
+
+        int apply(int a, int b)
+        {
+            int i = a;
+            static final class Anonymous2 : Op
+            {
+                int i;
+                Anonymous1 outer_;
+
+                this(int i, Anonymous1 outer_)
+                {
+                    this.i = i;
+                    this.outer_ = outer_;
+                }
+
+                int apply(int x, int y)
+                {
+                    outer_.j = i + 1;
+                    return (outer_.j + x) + y;
+                }
+            }
+
+            Op r2 = new Anonymous2(i, this);
+            if (r2 is null)
+                throwNullPointerException();
+            return r2.apply(b, b) + j;
+        }
+    }
+
+    return new Anonymous1();
+  forms.Locals#counting(int) pure nothrow
+    // port:translated forms.Locals#counting(int): B1 B49
+    static final class Counter : Source
+    {
+        int at = 0;
+        int limit;
+
+        this(int limit)
+        {
+            this.limit = limit;
+        }
+
+        bool more()
+        {
+            return at < limit;
+        }
+
+        int next()
+        {
+            if (!more())
+            {
+                return -1;
+            }
+            int v = at;
+            at = at + 1;
+            return v;
+        }
+    }
+
+    return new Counter(limit);
+  pending forms.Locals#withArguments(int): anonymous class [B6: with constructor arguments] R13
+  pending forms.Locals#asType(int): declaration facts [B3: the D spelling of Lforms/Locals$1Box;]
+type forms.Op
+type forms.Source

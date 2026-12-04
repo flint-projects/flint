@@ -38,8 +38,14 @@ type b6.Refusals
     }
 
     return new Lambda1();
-  pending b6.Refusals#anonymous(): anonymous class [B6: Lb6/Refusals$1;] R13
-  pending b6.Refusals#local(): local class [B6] R13
+  b6.Refusals#anonymous() pure nothrow
+    // port:translated b6.Refusals#anonymous(): B1 B49
+    static final class Anonymous1
+    {
+    }
+
+    return new Anonymous1();
+  pending b6.Refusals#local(): local class [B6: f] R13
   b6.Refusals#switchExpression(int) pure nothrow @nogc
     // port:translated b6.Refusals#switchExpression(int): B1 B2 B3 B8 B9 B10 B15 B41 B51
     int selected;

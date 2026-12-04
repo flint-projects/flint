@@ -61,10 +61,11 @@ const (
 	// B45 is the IR's static initializer (ADR-037 Phase B, transitive emission: internal/ir constants.go); the
 	// translator leaves such a field pending.
 	B45 = "B45"
-	// B48 and B50-B57 are the Java forms J1-J4 (ADR-037 Phase B: tools/porter/internal/ir calls.go, functional.go,
+	// B48-B57 are the Java forms J1-J4 (ADR-037 Phase B: tools/porter/internal/ir calls.go, functional.go,
 	// forms.go, foreach.go; titles in api/compiler/rules.json; J2ObjC's algorithms, re-implemented). Only the FIR
 	// body passes apply them; this translator refuses the forms.
 	B48 = "B48"
+	B49 = "B49"
 	B50 = "B50"
 	B51 = "B51"
 	B52 = "B52"

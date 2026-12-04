@@ -105,7 +105,8 @@ func (c *control) synchronized(n *Node) *Node {
 	}
 	switch {
 	case lock.K == "This" && lock.Depth == 0:
-	case lock.K == "This" && lock.Depth == 1 && c.cd.owner.Nesting == "inner":
+	case lock.K == "This" && lock.Depth == 1 && (c.cd.owner.Nesting == "inner" || c.cd.owner.By == DesugarName):
+		// B48's this.outer, or B49's outer_ in a local or anonymous class
 		// B48: an enclosing instance (`synchronized (Outer.this)`), D's this.outer, evaluated once like a variable
 	case (variable(lock) || (lock.K == "GetField" && contains(lock.Rules, "B26"))) && classType(lock.T) &&
 		!isAny(c.cd, c.decls, lock) && boxes[lock.T] == "":

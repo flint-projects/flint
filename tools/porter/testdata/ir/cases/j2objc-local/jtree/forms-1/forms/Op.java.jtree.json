@@ -1,0 +1,36 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Op.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "forms.Op",
+   "binary": "forms/Op",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [118, 191],
+   "flags": ["public", "abstract"],
+   "members": [
+    {
+     "k": "method",
+     "name": "apply",
+     "line": 8,
+     "p": [165, 189],
+     "flags": ["public", "abstract"],
+     "desc": "(II)I",
+     "sig": "(int,int)int",
+     "params": [
+      {"k": "var", "p": [175, 180], "name": "a", "t": "int"},
+      {"k": "var", "p": [182, 187], "name": "b", "t": "int"}
+     ],
+     "ret": "int"
+    }
+   ]
+  }
+ ]
+}

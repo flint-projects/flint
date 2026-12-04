@@ -3,7 +3,10 @@
 
 package ir
 
-import "strconv"
+import (
+	"strconv"
+	"strings"
+)
 
 // DesugarName is the desugar pass's name.
 const DesugarName = "desugar"
@@ -48,6 +51,14 @@ type desugar struct {
 	classes *int
 	// enclosing are the members a lambda's synthetic method is nested in (B50), innermost first
 	enclosing []*Node
+	// locals are B49's local classes by binary name: their D class and the capture arguments a creation passes
+	locals map[string]*localMade
+}
+
+// localMade is a local class B49 lowered: its D declaration and the capture arguments its creations pass.
+type localMade struct {
+	decl *Node
+	args []*Node
 }
 
 func (d *desugar) local() string {
@@ -195,6 +206,10 @@ func (d *desugar) stmt(n *Node) *Node {
 func (d *desugar) list(stmts []*Node) []*Node {
 	var out []*Node
 	for _, s := range stmts {
+		if s != nil && s.K == "LocalClass" && s.By != DesugarName && s.Decl != nil {
+			out = append(out, d.localStatement(s))
+			continue
+		}
 		for _, x := range append(d.switchValues(s), s) {
 			out = append(out, d.functionals(x)...) // B50's classes, declared before the statement
 			out = append(out, d.stmt(x))
@@ -214,4 +229,25 @@ func (d *desugar) nested(s *Node) *Node {
 		return d.stmt(s)
 	}
 	return d.stmt(d.block(append(pre, s)...))
+}
+
+// localStatement is B49 for a local class declaration: its static class in place, or the statement refused.
+func (d *desugar) localStatement(s *Node) *Node {
+	decl, args, r := d.localClass(s.Decl)
+	if r != nil {
+		// the declaration stays (its members are still named), and control refuses it with this reason
+		if s.Facts == nil {
+			s.Facts = map[string]string{}
+		}
+		s.Facts[DesugarName] = r.Detail
+		s.Facts[DesugarName+".form"], s.Facts[DesugarName+".slice"], s.Facts[DesugarName+".rule"] = r.Form, r.Slice, r.Rule
+		return s
+	}
+	if d.locals == nil {
+		d.locals = map[string]*localMade{}
+	}
+	d.locals[strings.TrimPrefix(s.Decl.Sym, "T:")] = &localMade{decl: decl, args: args}
+	out := &Node{K: "LocalClass", Decl: decl, Line: s.Line, P: s.P, Implicit: s.Implicit, By: DesugarName}
+	tag(out, "B49")
+	return out
 }

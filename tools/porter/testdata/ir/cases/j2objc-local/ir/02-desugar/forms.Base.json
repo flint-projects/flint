@@ -1,0 +1,7 @@
+{"decls":[
+{"by":"load","element":"forms.Base","javaKind":"class","k":"Type","line":6,"members":[
+{"element":"forms.Base#value","k":"Field","line":7,"mods":["protected","final"],"name":"value","p":[173,199],"sym":"F:forms.Base.value:I","type":"I"},
+{"body":{"k":"Block","p":[231,266],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[231,-1],"sym":"M:java.lang.Object.<init>()V"},{"k":"ExprStmt","p":[241,260],"x":{"k":"Assign","lhs":{"k":"GetField","p":[241,251],"recv":{"k":"This","p":[241,245],"t":"Lforms/Base;"},"sym":"F:forms.Base.value:I","t":"I"},"p":[241,259],"rhs":{"k":"Local","local":"L1","p":[254,259],"t":"I"},"t":"I"}}]},"element":"forms.Base#<init>(int)","k":"Method","line":9,"mods":["protected"],"name":"<init>","p":[205,266],"params":[{"k":"Param","local":"L1","name":"value","p":[220,229],"type":"I"}],"role":"ctor","sym":"M:forms.Base.<init>(I)V"},
+{"element":"forms.Base#get()","k":"Method","line":13,"mods":["abstract"],"name":"get","p":[272,291],"returns":"I","role":"method","sym":"M:forms.Base.get()I"}
+],"mods":["public","abstract"],"name":"forms.Base","nesting":"top","p":[140,293],"super":"Ljava/lang/Object;","sym":"T:forms.Base"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Base.java","unit":"forms.Base"}

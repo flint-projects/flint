@@ -1,0 +1,24 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Source.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "interface",
+   "name": "forms.Source",
+   "binary": "forms/Source",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [116, 180],
+   "flags": ["public", "abstract"],
+   "members": [
+    {"k": "method", "name": "more", "line": 7, "p": [146, 161], "flags": ["public", "abstract"], "desc": "()Z", "sig": "()boolean", "ret": "boolean"},
+    {"k": "method", "name": "next", "line": 9, "p": [167, 178], "flags": ["public", "abstract"], "desc": "()I", "sig": "()int", "ret": "int"}
+   ]
+  }
+ ]
+}

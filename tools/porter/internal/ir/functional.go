@@ -77,8 +77,41 @@ func (d *desugar) functionals(s *Node) []*Node {
 	var decls []*Node
 	var visit func(n *Node) *Node
 	visit = func(n *Node) *Node {
-		if n == nil || n.K == "Refused" || n.K == "LocalClass" || (n.K == "New" && n.Decl != nil) {
+		if n == nil || n.K == "Refused" || n.K == "LocalClass" {
 			return n
+		}
+		if n.K == "New" && n.Decl != nil {
+			// B49: an anonymous class, declared before the statement
+			if len(n.Args) > 0 || n.Outer != nil {
+				return refused(n, Defer("B6", "R13", "anonymous class", "with constructor arguments"), DesugarName)
+			}
+			decl, args, r := d.localClass(n.Decl)
+			if r != nil {
+				return refused(n, r, DesugarName)
+			}
+			ld := &Node{K: "LocalClass", Decl: decl, Line: n.Line, Implicit: true, By: DesugarName}
+			tag(ld, "B49")
+			decls = append(decls, ld)
+			out := &Node{K: "DNew", Callee: decl.DName, Args: args, T: n.T, P: n.P, Parens: n.Parens,
+				Implicit: n.Implicit, By: DesugarName}
+			tag(out, "B49")
+			return out
+		}
+		if n.K == "New" && d.locals != nil {
+			if made := d.locals[symOwner(n.Sym)]; made != nil {
+				// B49: a creation of a local class, its captures after its own (no) arguments
+				if len(n.Args) > 0 || n.Outer != nil {
+					return refused(n, Defer("B6", "R13", "local class", "a constructor with arguments"), DesugarName)
+				}
+				var args []*Node
+				for _, a := range made.args {
+					args = append(args, copyNode(a))
+				}
+				out := &Node{K: "DNew", Callee: made.decl.DName, Args: args, T: n.T, P: n.P, Parens: n.Parens,
+					Implicit: n.Implicit, By: DesugarName}
+				tag(out, "B49")
+				return out
+			}
 		}
 		if n.K == "Lambda" || n.K == "MethodRef" {
 			out, decl := d.functional(n)

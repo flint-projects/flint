@@ -1,0 +1,1232 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Locals.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Locals",
+   "binary": "forms/Locals",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [132, 2310],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [145, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [145, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [145, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [145, -1],
+         "implicit": true,
+         "n": 145,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "count",
+     "line": 7,
+     "p": [164, 186],
+     "flags": ["private"],
+     "t": "int",
+     "desc": "I",
+     "init": {"k": "literal", "p": [184, 185], "lit": "int", "t": "int", "const": "2"}
+    },
+    {
+     "k": "method",
+     "name": "getCount",
+     "line": 9,
+     "p": [192, 243],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [214, 243],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [224, 237],
+        "x": {
+         "k": "ident",
+         "p": [231, 236],
+         "name": "count",
+         "n": 231,
+         "sym": {"kind": "field", "owner": "forms.Locals", "name": "count", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "capture",
+     "line": 14,
+     "p": [427, 595],
+     "flags": ["static"],
+     "desc": "(I)Lforms/Op;",
+     "sig": "(int)forms.Op",
+     "params": [
+      {"k": "var", "p": [445, 456], "name": "k", "t": "int", "flags": ["final"]}
+     ],
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [458, 595],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [468, 589],
+        "x": {
+         "k": "new",
+         "p": [475, 588],
+         "n": 479,
+         "class": "forms.Op",
+         "callee": {"owner": "forms.Locals$1", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "body": {
+          "k": "class",
+          "name": "forms.Locals$1",
+          "binary": "forms/Locals$1",
+          "nesting": "anonymous",
+          "line": 15,
+          "p": [484, 588],
+          "super": "java.lang.Object",
+          "interfaces": ["forms.Op"],
+          "captures": [
+           {"name": "k", "t": "int", "decl": 445}
+          ],
+          "capturesThis": true,
+          "members": [
+           {
+            "k": "ctor",
+            "name": "<init>",
+            "line": 15,
+            "p": [484, -1],
+            "implicit": true,
+            "origin": "mandated",
+            "desc": "()V",
+            "sig": "()void",
+            "body": {
+             "k": "block",
+             "p": [484, -1],
+             "implicit": true,
+             "stmts": [
+              {
+               "k": "expr",
+               "p": [484, -1],
+               "implicit": true,
+               "x": {
+                "k": "call",
+                "p": [484, -1],
+                "implicit": true,
+                "n": 484,
+                "ctorCall": "super",
+                "name": "super",
+                "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+                "dispatch": "special",
+                "itype": "()void",
+                "t": "void"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "k": "method",
+            "name": "apply",
+            "line": 16,
+            "p": [498, 578],
+            "flags": ["public"],
+            "desc": "(II)I",
+            "sig": "(int,int)int",
+            "params": [
+             {"k": "var", "p": [515, 520], "name": "a", "t": "int"},
+             {"k": "var", "p": [522, 527], "name": "b", "t": "int"}
+            ],
+            "ret": "int",
+            "body": {
+             "k": "block",
+             "p": [529, 578],
+             "stmts": [
+              {
+               "k": "return",
+               "p": [547, 564],
+               "x": {
+                "k": "binary",
+                "p": [554, 563],
+                "op": "+",
+                "opClass": "numeric",
+                "opType": "int",
+                "l": {
+                 "k": "binary",
+                 "p": [554, 559],
+                 "op": "*",
+                 "opClass": "numeric",
+                 "opType": "int",
+                 "l": {
+                  "k": "ident",
+                  "p": [554, 555],
+                  "name": "a",
+                  "n": 554,
+                  "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 515},
+                  "t": "int"
+                 },
+                 "r": {
+                  "k": "ident",
+                  "p": [558, 559],
+                  "name": "k",
+                  "n": 558,
+                  "sym": {"kind": "parameter", "name": "k", "t": "int", "decl": 445},
+                  "t": "int"
+                 },
+                 "t": "int"
+                },
+                "r": {
+                 "k": "ident",
+                 "p": [562, 563],
+                 "name": "b",
+                 "n": 562,
+                 "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 522},
+                 "t": "int"
+                },
+                "t": "int"
+               }
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "t": "forms.Locals$1"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "invoking",
+     "line": 23,
+     "p": [777, 949],
+     "desc": "()Lforms/Op;",
+     "sig": "()forms.Op",
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [791, 949],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [801, 943],
+        "x": {
+         "k": "new",
+         "p": [808, 942],
+         "n": 812,
+         "class": "forms.Op",
+         "callee": {"owner": "forms.Locals$2", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "body": {
+          "k": "class",
+          "name": "forms.Locals$2",
+          "binary": "forms/Locals$2",
+          "nesting": "anonymous",
+          "line": 24,
+          "p": [817, 942],
+          "super": "java.lang.Object",
+          "interfaces": ["forms.Op"],
+          "capturesThis": true,
+          "members": [
+           {
+            "k": "ctor",
+            "name": "<init>",
+            "line": 24,
+            "p": [817, -1],
+            "implicit": true,
+            "origin": "mandated",
+            "desc": "()V",
+            "sig": "()void",
+            "body": {
+             "k": "block",
+             "p": [817, -1],
+             "implicit": true,
+             "stmts": [
+              {
+               "k": "expr",
+               "p": [817, -1],
+               "implicit": true,
+               "x": {
+                "k": "call",
+                "p": [817, -1],
+                "implicit": true,
+                "n": 817,
+                "ctorCall": "super",
+                "name": "super",
+                "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+                "dispatch": "special",
+                "itype": "()void",
+                "t": "void"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "k": "method",
+            "name": "apply",
+            "line": 25,
+            "p": [831, 932],
+            "flags": ["public"],
+            "desc": "(II)I",
+            "sig": "(int,int)int",
+            "params": [
+             {"k": "var", "p": [848, 853], "name": "a", "t": "int"},
+             {"k": "var", "p": [855, 860], "name": "b", "t": "int"}
+            ],
+            "ret": "int",
+            "body": {
+             "k": "block",
+             "p": [862, 932],
+             "stmts": [
+              {
+               "k": "return",
+               "p": [880, 918],
+               "x": {
+                "k": "binary",
+                "p": [887, 917],
+                "op": "+",
+                "opClass": "numeric",
+                "opType": "int",
+                "l": {
+                 "k": "call",
+                 "p": [887, 909],
+                 "n": 899,
+                 "recv": {
+                  "k": "select",
+                  "p": [887, 898],
+                  "name": "this",
+                  "n": 894,
+                  "x": {
+                   "k": "ident",
+                   "p": [887, 893],
+                   "name": "Locals",
+                   "n": 887,
+                   "sym": {"kind": "class", "name": "forms.Locals"},
+                   "t": "forms.Locals"
+                  },
+                  "sym": {"kind": "field", "owner": "forms.Locals", "name": "this", "t": "forms.Locals", "desc": "Lforms/Locals;", "final": true},
+                  "t": "forms.Locals"
+                 },
+                 "name": "getCount",
+                 "callee": {"owner": "forms.Locals", "name": "getCount", "desc": "()I", "params": []},
+                 "dispatch": "virtual",
+                 "itype": "()int",
+                 "t": "int"
+                },
+                "r": {
+                 "k": "binary",
+                 "p": [912, 917],
+                 "op": "*",
+                 "opClass": "numeric",
+                 "opType": "int",
+                 "l": {
+                  "k": "ident",
+                  "p": [912, 913],
+                  "name": "a",
+                  "n": 912,
+                  "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 848},
+                  "t": "int"
+                 },
+                 "r": {
+                  "k": "ident",
+                  "p": [916, 917],
+                  "name": "b",
+                  "n": 916,
+                  "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 855},
+                  "t": "int"
+                 },
+                 "t": "int"
+                },
+                "t": "int"
+               }
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "t": "forms.Locals$2"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "field",
+     "line": 32,
+     "p": [1115, 1542],
+     "flags": ["static"],
+     "desc": "()Lforms/Op;",
+     "sig": "()forms.Op",
+     "ret": "forms.Op",
+     "body": {
+      "k": "block",
+      "p": [1133, 1542],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1143, 1536],
+        "x": {
+         "k": "new",
+         "p": [1150, 1535],
+         "n": 1154,
+         "class": "forms.Op",
+         "callee": {"owner": "forms.Locals$3", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "body": {
+          "k": "class",
+          "name": "forms.Locals$3",
+          "binary": "forms/Locals$3",
+          "nesting": "anonymous",
+          "line": 33,
+          "p": [1159, 1535],
+          "super": "java.lang.Object",
+          "interfaces": ["forms.Op"],
+          "capturesThis": true,
+          "members": [
+           {
+            "k": "ctor",
+            "name": "<init>",
+            "line": 33,
+            "p": [1159, -1],
+            "implicit": true,
+            "origin": "mandated",
+            "desc": "()V",
+            "sig": "()void",
+            "body": {
+             "k": "block",
+             "p": [1159, -1],
+             "implicit": true,
+             "stmts": [
+              {
+               "k": "expr",
+               "p": [1159, -1],
+               "implicit": true,
+               "x": {
+                "k": "call",
+                "p": [1159, -1],
+                "implicit": true,
+                "n": 1159,
+                "ctorCall": "super",
+                "name": "super",
+                "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+                "dispatch": "special",
+                "itype": "()void",
+                "t": "void"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "k": "field",
+            "name": "j",
+            "line": 34,
+            "p": [1173, 1183],
+            "t": "int",
+            "desc": "I",
+            "init": {"k": "literal", "p": [1181, 1182], "lit": "int", "t": "int", "const": "0"}
+           },
+           {
+            "k": "method",
+            "name": "apply",
+            "line": 36,
+            "p": [1197, 1525],
+            "flags": ["public"],
+            "desc": "(II)I",
+            "sig": "(int,int)int",
+            "params": [
+             {"k": "var", "p": [1214, 1219], "name": "a", "t": "int"},
+             {"k": "var", "p": [1221, 1226], "name": "b", "t": "int"}
+            ],
+            "ret": "int",
+            "body": {
+             "k": "block",
+             "p": [1228, 1525],
+             "stmts": [
+              {
+               "k": "local",
+               "p": [1246, 1262],
+               "name": "i",
+               "t": "int",
+               "flags": ["final"],
+               "init": {
+                "k": "ident",
+                "p": [1260, 1261],
+                "name": "a",
+                "n": 1260,
+                "sym": {"kind": "parameter", "name": "a", "t": "int", "decl": 1214},
+                "t": "int"
+               }
+              },
+              {
+               "k": "local",
+               "p": [1279, 1468],
+               "name": "r2",
+               "t": "forms.Op",
+               "init": {
+                "k": "new",
+                "p": [1287, 1467],
+                "n": 1291,
+                "class": "forms.Op",
+                "callee": {"owner": "forms.Locals$3$1", "name": "<init>", "desc": "()V", "params": []},
+                "dispatch": "special",
+                "body": {
+                 "k": "class",
+                 "name": "forms.Locals$3$1",
+                 "binary": "forms/Locals$3$1",
+                 "nesting": "anonymous",
+                 "line": 38,
+                 "p": [1296, 1467],
+                 "super": "java.lang.Object",
+                 "interfaces": ["forms.Op"],
+                 "captures": [
+                  {"name": "i", "t": "int", "decl": 1246}
+                 ],
+                 "capturesThis": true,
+                 "members": [
+                  {
+                   "k": "ctor",
+                   "name": "<init>",
+                   "line": 38,
+                   "p": [1296, -1],
+                   "implicit": true,
+                   "origin": "mandated",
+                   "desc": "()V",
+                   "sig": "()void",
+                   "body": {
+                    "k": "block",
+                    "p": [1296, -1],
+                    "implicit": true,
+                    "stmts": [
+                     {
+                      "k": "expr",
+                      "p": [1296, -1],
+                      "implicit": true,
+                      "x": {
+                       "k": "call",
+                       "p": [1296, -1],
+                       "implicit": true,
+                       "n": 1296,
+                       "ctorCall": "super",
+                       "name": "super",
+                       "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+                       "dispatch": "special",
+                       "itype": "()void",
+                       "t": "void"
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "k": "method",
+                   "name": "apply",
+                   "line": 39,
+                   "p": [1318, 1449],
+                   "flags": ["public"],
+                   "desc": "(II)I",
+                   "sig": "(int,int)int",
+                   "params": [
+                    {"k": "var", "p": [1335, 1340], "name": "x", "t": "int"},
+                    {"k": "var", "p": [1342, 1347], "name": "y", "t": "int"}
+                   ],
+                   "ret": "int",
+                   "body": {
+                    "k": "block",
+                    "p": [1349, 1449],
+                    "stmts": [
+                     {
+                      "k": "expr",
+                      "p": [1375, 1385],
+                      "x": {
+                       "k": "assign",
+                       "p": [1375, 1384],
+                       "lhs": {
+                        "k": "ident",
+                        "p": [1375, 1376],
+                        "name": "j",
+                        "n": 1375,
+                        "sym": {"kind": "field", "owner": "forms.Locals$3", "name": "j", "t": "int", "desc": "I"},
+                        "via": "outer:forms.Locals$3",
+                        "t": "int"
+                       },
+                       "rhs": {
+                        "k": "binary",
+                        "p": [1379, 1384],
+                        "op": "+",
+                        "opClass": "numeric",
+                        "opType": "int",
+                        "l": {
+                         "k": "ident",
+                         "p": [1379, 1380],
+                         "name": "i",
+                         "n": 1379,
+                         "sym": {"kind": "local_variable", "name": "i", "t": "int", "decl": 1246},
+                         "t": "int"
+                        },
+                        "r": {"k": "literal", "p": [1383, 1384], "lit": "int", "t": "int", "const": "1"},
+                        "t": "int"
+                       },
+                       "t": "int"
+                      }
+                     },
+                     {
+                      "k": "return",
+                      "p": [1410, 1427],
+                      "x": {
+                       "k": "binary",
+                       "p": [1417, 1426],
+                       "op": "+",
+                       "opClass": "numeric",
+                       "opType": "int",
+                       "l": {
+                        "k": "binary",
+                        "p": [1417, 1422],
+                        "op": "+",
+                        "opClass": "numeric",
+                        "opType": "int",
+                        "l": {
+                         "k": "ident",
+                         "p": [1417, 1418],
+                         "name": "j",
+                         "n": 1417,
+                         "sym": {"kind": "field", "owner": "forms.Locals$3", "name": "j", "t": "int", "desc": "I"},
+                         "via": "outer:forms.Locals$3",
+                         "t": "int"
+                        },
+                        "r": {
+                         "k": "ident",
+                         "p": [1421, 1422],
+                         "name": "x",
+                         "n": 1421,
+                         "sym": {"kind": "parameter", "name": "x", "t": "int", "decl": 1335},
+                         "t": "int"
+                        },
+                        "t": "int"
+                       },
+                       "r": {
+                        "k": "ident",
+                        "p": [1425, 1426],
+                        "name": "y",
+                        "n": 1425,
+                        "sym": {"kind": "parameter", "name": "y", "t": "int", "decl": 1342},
+                        "t": "int"
+                       },
+                       "t": "int"
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                },
+                "t": "forms.Locals$3$1"
+               }
+              },
+              {
+               "k": "return",
+               "p": [1485, 1511],
+               "x": {
+                "k": "binary",
+                "p": [1492, 1510],
+                "op": "+",
+                "opClass": "numeric",
+                "opType": "int",
+                "l": {
+                 "k": "call",
+                 "p": [1492, 1506],
+                 "n": 1495,
+                 "recv": {
+                  "k": "ident",
+                  "p": [1492, 1494],
+                  "name": "r2",
+                  "n": 1492,
+                  "sym": {"kind": "local_variable", "name": "r2", "t": "forms.Op", "decl": 1279},
+                  "t": "forms.Op"
+                 },
+                 "name": "apply",
+                 "callee": {"owner": "forms.Op", "name": "apply", "desc": "(II)I", "params": ["int", "int"], "interface": true},
+                 "dispatch": "interface",
+                 "itype": "(int,int)int",
+                 "args": [
+                  {
+                   "k": "ident",
+                   "p": [1501, 1502],
+                   "name": "b",
+                   "n": 1501,
+                   "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 1221},
+                   "t": "int"
+                  },
+                  {
+                   "k": "ident",
+                   "p": [1504, 1505],
+                   "name": "b",
+                   "n": 1504,
+                   "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 1221},
+                   "t": "int"
+                  }
+                 ],
+                 "t": "int"
+                },
+                "r": {
+                 "k": "ident",
+                 "p": [1509, 1510],
+                 "name": "j",
+                 "n": 1509,
+                 "sym": {"kind": "field", "owner": "forms.Locals$3", "name": "j", "t": "int", "desc": "I"},
+                 "via": "this",
+                 "t": "int"
+                },
+                "t": "int"
+               }
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "t": "forms.Locals$3"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "counting",
+     "line": 49,
+     "p": [1548, 1991],
+     "flags": ["static"],
+     "desc": "(I)Lforms/Source;",
+     "sig": "(int)forms.Source",
+     "params": [
+      {"k": "var", "p": [1571, 1580], "name": "limit", "t": "int"}
+     ],
+     "ret": "forms.Source",
+     "body": {
+      "k": "block",
+      "p": [1582, 1991],
+      "stmts": [
+       {
+        "k": "local_class",
+        "p": [1592, 1955],
+        "decl": {
+         "k": "class",
+         "name": "forms.Locals$1Counter",
+         "binary": "forms/Locals$1Counter",
+         "nesting": "local",
+         "line": 50,
+         "p": [1592, 1955],
+         "super": "java.lang.Object",
+         "interfaces": ["forms.Source"],
+         "captures": [
+          {"name": "limit", "t": "int", "decl": 1571}
+         ],
+         "capturesThis": true,
+         "members": [
+          {
+           "k": "ctor",
+           "name": "<init>",
+           "line": 50,
+           "p": [1592, -1],
+           "implicit": true,
+           "origin": "mandated",
+           "desc": "()V",
+           "sig": "()void",
+           "body": {
+            "k": "block",
+            "p": [1592, -1],
+            "implicit": true,
+            "stmts": [
+             {
+              "k": "expr",
+              "p": [1592, -1],
+              "implicit": true,
+              "x": {
+               "k": "call",
+               "p": [1592, -1],
+               "implicit": true,
+               "n": 1592,
+               "ctorCall": "super",
+               "name": "super",
+               "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+               "dispatch": "special",
+               "itype": "()void",
+               "t": "void"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "k": "field",
+           "name": "at",
+           "line": 51,
+           "p": [1638, 1649],
+           "t": "int",
+           "desc": "I",
+           "init": {"k": "literal", "p": [1647, 1648], "lit": "int", "t": "int", "const": "0"}
+          },
+          {
+           "k": "method",
+           "name": "more",
+           "line": 53,
+           "p": [1663, 1735],
+           "flags": ["public"],
+           "desc": "()Z",
+           "sig": "()boolean",
+           "ret": "boolean",
+           "body": {
+            "k": "block",
+            "p": [1685, 1735],
+            "stmts": [
+             {
+              "k": "return",
+              "p": [1703, 1721],
+              "x": {
+               "k": "binary",
+               "p": [1710, 1720],
+               "op": "<",
+               "opClass": "numeric",
+               "opType": "int",
+               "l": {
+                "k": "ident",
+                "p": [1710, 1712],
+                "name": "at",
+                "n": 1710,
+                "sym": {"kind": "field", "owner": "forms.Locals$1Counter", "name": "at", "t": "int", "desc": "I"},
+                "via": "this",
+                "t": "int"
+               },
+               "r": {
+                "k": "ident",
+                "p": [1715, 1720],
+                "name": "limit",
+                "n": 1715,
+                "sym": {"kind": "parameter", "name": "limit", "t": "int", "decl": 1571},
+                "t": "int"
+               },
+               "t": "boolean"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "k": "method",
+           "name": "next",
+           "line": 57,
+           "p": [1749, 1945],
+           "flags": ["public"],
+           "desc": "()I",
+           "sig": "()int",
+           "ret": "int",
+           "body": {
+            "k": "block",
+            "p": [1767, 1945],
+            "stmts": [
+             {
+              "k": "if",
+              "p": [1785, 1848],
+              "c": {
+               "k": "parens",
+               "p": [1788, 1797],
+               "x": {
+                "k": "unary",
+                "p": [1789, 1796],
+                "op": "!",
+                "x": {
+                 "k": "call",
+                 "p": [1790, 1796],
+                 "n": 1790,
+                 "via": "this",
+                 "name": "more",
+                 "callee": {"owner": "forms.Locals$1Counter", "name": "more", "desc": "()Z", "params": []},
+                 "dispatch": "virtual",
+                 "itype": "()boolean",
+                 "t": "boolean"
+                },
+                "t": "boolean"
+               },
+               "t": "boolean"
+              },
+              "then": {
+               "k": "block",
+               "p": [1798, 1848],
+               "stmts": [
+                {
+                 "k": "return",
+                 "p": [1820, 1830],
+                 "x": {"k": "literal", "p": [1827, 1829], "lit": "int", "t": "int", "const": "-1"}
+                }
+               ]
+              }
+             },
+             {
+              "k": "local",
+              "p": [1865, 1876],
+              "name": "v",
+              "t": "int",
+              "init": {
+               "k": "ident",
+               "p": [1873, 1875],
+               "name": "at",
+               "n": 1873,
+               "sym": {"kind": "field", "owner": "forms.Locals$1Counter", "name": "at", "t": "int", "desc": "I"},
+               "via": "this",
+               "t": "int"
+              }
+             },
+             {
+              "k": "expr",
+              "p": [1893, 1905],
+              "x": {
+               "k": "assign",
+               "p": [1893, 1904],
+               "lhs": {
+                "k": "ident",
+                "p": [1893, 1895],
+                "name": "at",
+                "n": 1893,
+                "sym": {"kind": "field", "owner": "forms.Locals$1Counter", "name": "at", "t": "int", "desc": "I"},
+                "via": "this",
+                "t": "int"
+               },
+               "rhs": {
+                "k": "binary",
+                "p": [1898, 1904],
+                "op": "+",
+                "opClass": "numeric",
+                "opType": "int",
+                "l": {
+                 "k": "ident",
+                 "p": [1898, 1900],
+                 "name": "at",
+                 "n": 1898,
+                 "sym": {"kind": "field", "owner": "forms.Locals$1Counter", "name": "at", "t": "int", "desc": "I"},
+                 "via": "this",
+                 "t": "int"
+                },
+                "r": {"k": "literal", "p": [1903, 1904], "lit": "int", "t": "int", "const": "1"},
+                "t": "int"
+               },
+               "t": "int"
+              }
+             },
+             {
+              "k": "return",
+              "p": [1922, 1931],
+              "x": {
+               "k": "ident",
+               "p": [1929, 1930],
+               "name": "v",
+               "n": 1929,
+               "sym": {"kind": "local_variable", "name": "v", "t": "int", "decl": 1865},
+               "t": "int"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [1964, 1985],
+        "x": {
+         "k": "new",
+         "p": [1971, 1984],
+         "n": 1975,
+         "class": "forms.Locals$1Counter",
+         "callee": {"owner": "forms.Locals$1Counter", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "t": "forms.Locals$1Counter"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "withArguments",
+     "line": 69,
+     "p": [1997, 2160],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [2022, 2027], "name": "v", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [2029, 2160],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [2039, 2136],
+        "name": "b",
+        "t": "forms.Base",
+        "init": {
+         "k": "new",
+         "p": [2048, 2135],
+         "n": 2052,
+         "class": "forms.Base",
+         "callee": {"owner": "forms.Base", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+         "dispatch": "special",
+         "args": [
+          {
+           "k": "ident",
+           "p": [2057, 2058],
+           "name": "v",
+           "n": 2057,
+           "sym": {"kind": "parameter", "name": "v", "t": "int", "decl": 2022},
+           "t": "int"
+          }
+         ],
+         "body": {
+          "k": "class",
+          "name": "forms.Locals$4",
+          "binary": "forms/Locals$4",
+          "nesting": "anonymous",
+          "line": 70,
+          "p": [2060, 2135],
+          "super": "forms.Base",
+          "capturesThis": true,
+          "members": [
+           {
+            "k": "ctor",
+            "name": "<init>",
+            "line": 70,
+            "p": [2060, -1],
+            "implicit": true,
+            "origin": "mandated",
+            "desc": "(I)V",
+            "sig": "(int)void",
+            "params": [
+             {"k": "var", "p": [2060, -1], "implicit": true, "name": "value", "t": "int", "inferredType": true}
+            ],
+            "body": {
+             "k": "block",
+             "p": [2060, -1],
+             "implicit": true,
+             "stmts": [
+              {
+               "k": "expr",
+               "p": [2060, -1],
+               "implicit": true,
+               "x": {
+                "k": "call",
+                "p": [2060, -1],
+                "implicit": true,
+                "n": 2060,
+                "ctorCall": "super",
+                "name": "super",
+                "callee": {"owner": "forms.Base", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+                "dispatch": "special",
+                "itype": "(int)void",
+                "args": [
+                 {
+                  "k": "ident",
+                  "p": [2060, -1],
+                  "implicit": true,
+                  "name": "value",
+                  "n": 2060,
+                  "sym": {"kind": "parameter", "name": "value", "t": "int", "decl": 2060},
+                  "t": "int"
+                 }
+                ],
+                "t": "void"
+               }
+              }
+             ]
+            }
+           },
+           {
+            "k": "method",
+            "name": "get",
+            "line": 71,
+            "p": [2074, 2125],
+            "desc": "()I",
+            "sig": "()int",
+            "ret": "int",
+            "body": {
+             "k": "block",
+             "p": [2084, 2125],
+             "stmts": [
+              {
+               "k": "return",
+               "p": [2102, 2111],
+               "x": {"k": "literal", "p": [2109, 2110], "lit": "int", "t": "int", "const": "1"}
+              }
+             ]
+            }
+           }
+          ]
+         },
+         "t": "forms.Locals$4"
+        }
+       },
+       {
+        "k": "return",
+        "p": [2145, 2154],
+        "x": {"k": "literal", "p": [2152, 2153], "lit": "int", "t": "int", "const": "0"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "asType",
+     "line": 78,
+     "p": [2166, 2308],
+     "flags": ["static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [2184, 2193], "name": "limit", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [2195, 2308],
+      "stmts": [
+       {
+        "k": "local_class",
+        "p": [2205, 2253],
+        "decl": {
+         "k": "class",
+         "name": "forms.Locals$1Box",
+         "binary": "forms/Locals$1Box",
+         "nesting": "local",
+         "line": 79,
+         "p": [2205, 2253],
+         "super": "java.lang.Object",
+         "capturesThis": true,
+         "members": [
+          {
+           "k": "ctor",
+           "name": "<init>",
+           "line": 79,
+           "p": [2205, -1],
+           "implicit": true,
+           "origin": "mandated",
+           "desc": "()V",
+           "sig": "()void",
+           "body": {
+            "k": "block",
+            "p": [2205, -1],
+            "implicit": true,
+            "stmts": [
+             {
+              "k": "expr",
+              "p": [2205, -1],
+              "implicit": true,
+              "x": {
+               "k": "call",
+               "p": [2205, -1],
+               "implicit": true,
+               "n": 2205,
+               "ctorCall": "super",
+               "name": "super",
+               "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+               "dispatch": "special",
+               "itype": "()void",
+               "t": "void"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "k": "field",
+           "name": "value",
+           "line": 80,
+           "p": [2229, 2243],
+           "t": "int",
+           "desc": "I",
+           "init": {"k": "literal", "p": [2241, 2242], "lit": "int", "t": "int", "const": "3"}
+          }
+         ]
+        }
+       },
+       {
+        "k": "local",
+        "p": [2262, 2280],
+        "name": "b",
+        "t": "forms.Locals$1Box",
+        "init": {
+         "k": "new",
+         "p": [2270, 2279],
+         "n": 2274,
+         "class": "forms.Locals$1Box",
+         "callee": {"owner": "forms.Locals$1Box", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "t": "forms.Locals$1Box"
+        }
+       },
+       {
+        "k": "return",
+        "p": [2289, 2302],
+        "x": {
+         "k": "ident",
+         "p": [2296, 2301],
+         "name": "limit",
+         "n": 2296,
+         "sym": {"kind": "parameter", "name": "limit", "t": "int", "decl": 2184},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "forms-1/forms/Base.java",
+ "module": "",
+ "package": "forms",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "forms.Base",
+   "binary": "forms/Base",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [140, 293],
+   "flags": ["public", "abstract"],
+   "super": "java.lang.Object",
+   "members": [
+    {"k": "field", "name": "value", "line": 7, "p": [173, 199], "flags": ["protected", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [205, 266],
+     "flags": ["protected"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [220, 229], "name": "value", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [231, 266],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [231, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [231, -1],
+         "implicit": true,
+         "n": 231,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [241, 260],
+        "x": {
+         "k": "assign",
+         "p": [241, 259],
+         "lhs": {
+          "k": "select",
+          "p": [241, 251],
+          "name": "value",
+          "n": 246,
+          "x": {"k": "this", "p": [241, 245], "t": "forms.Base"},
+          "sym": {"kind": "field", "owner": "forms.Base", "name": "value", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [254, 259],
+          "name": "value",
+          "n": 254,
+          "sym": {"kind": "parameter", "name": "value", "t": "int", "decl": 220},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "method", "name": "get", "line": 13, "p": [272, 291], "flags": ["abstract"], "desc": "()I", "sig": "()int", "ret": "int"}
+   ]
+  }
+ ]
+}

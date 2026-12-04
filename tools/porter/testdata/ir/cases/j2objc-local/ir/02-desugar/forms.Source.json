@@ -1,0 +1,6 @@
+{"decls":[
+{"by":"load","element":"forms.Source","javaKind":"interface","k":"Type","line":6,"members":[
+{"element":"forms.Source#more()","k":"Method","line":7,"mods":["public","abstract"],"name":"more","p":[146,161],"returns":"Z","role":"method","sym":"M:forms.Source.more()Z"},
+{"element":"forms.Source#next()","k":"Method","line":9,"mods":["public","abstract"],"name":"next","p":[167,178],"returns":"I","role":"method","sym":"M:forms.Source.next()I"}
+],"mods":["public","abstract"],"name":"forms.Source","nesting":"top","p":[116,180],"sym":"T:forms.Source"}
+],"package":"forms","schema":"flint.fir/1","source":"forms-1/forms/Source.java","unit":"forms.Source"}

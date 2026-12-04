@@ -160,7 +160,7 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		tag(n, "B3")
 		addAdapted(cd, "R26") // a null array's length is 0 in D, NullPointerException in Java
 	case "Call", "New", "InstanceOf":
-		if (n.K == "New" || n.K == "Call") && localClass(n.Sym) {
+		if (n.K == "New" || n.K == "Call") && localClass(n.Sym) && !(cd.owner.By == DesugarName && own(cd.owner, n.Sym)) {
 			// a local class's: control refuses its declaration (B6), so nothing may still name its constructor or
 			// its methods
 			return callsRefuse(n, Defer("B6", "R13", "local class", "%s", symName(n.Sym)))
@@ -1075,6 +1075,15 @@ func without(rules []string, rule string) []string {
 // as `this$0` is D's own. Deeper paths (`this$1.this$0`) and the outer instance of a local or anonymous class (whose
 // D form is a static class with an explicit outer field, B49) are refused for now.
 func outerType(cd code, n *Node) (*Node, *Refusal) {
+	if n.Depth == 1 && (cd.owner.Nesting == "local" || cd.owner.Nesting == "anonymous") {
+		// B49: a local or anonymous class B49 lowers holds its enclosing instance in outer_
+		localOutersMu.Lock()
+		outer := localOuters[cd.owner]
+		localOutersMu.Unlock()
+		if outer != nil && cd.owner.By == DesugarName {
+			return outer, nil
+		}
+	}
 	if n.Depth != 1 || cd.owner.Nesting != "inner" {
 		return nil, Defer("B6", "R13", "outer instance", "this of an enclosing class %d out of a %s class (R13)",
 			n.Depth, cd.owner.Nesting)
