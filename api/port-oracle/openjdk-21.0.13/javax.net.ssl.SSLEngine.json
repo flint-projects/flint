@@ -9,8 +9,15 @@
 "javax.net.ssl.SSLEngine#getHandshakeApplicationProtocol()":{"source":"8c203257afcf840704a41753dd8f867ff906525ca91f992f0e9c382bd6b23905","cases":[
 {"args":[],"throws":"java.lang.UnsupportedOperationException"}
 ]},
+"javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector()":{"source":"8c203257afcf840704a41753dd8f867ff906525ca91f992f0e9c382bd6b23905","cases":[
+{"args":[],"throws":"java.lang.UnsupportedOperationException"}
+]},
 "javax.net.ssl.SSLEngine#getHandshakeSession()":{"source":"8c203257afcf840704a41753dd8f867ff906525ca91f992f0e9c382bd6b23905","cases":[
 {"args":[],"throws":"java.lang.UnsupportedOperationException"}
+]},
+"javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction)":{"source":"8c203257afcf840704a41753dd8f867ff906525ca91f992f0e9c382bd6b23905","cases":[
+{"args":["null"],"throws":"java.lang.UnsupportedOperationException"},
+{"args":["iface:java.util.function.BiFunction<javax.net.ssl.SSLEngine,java.util.List<java.lang.String>,java.lang.String>#(java.util.function.BiFunction<Object, Object, String>) (a, b) -> \"a\""],"throws":"java.lang.UnsupportedOperationException"}
 ]}
 }
 }
