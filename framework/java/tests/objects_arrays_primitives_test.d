@@ -109,3 +109,49 @@ unittest
     assert(Arrays.binarySearch([int.min, -1, 0, int.max], int.max) == 3);
     static assert(!__traits(compiles, Arrays.binarySearch([1.0], 1.0)));
 }
+
+private interface Shape
+{
+}
+
+private final class Point : Shape
+{
+    import flint.java.lang.javaobject : JavaObject;
+
+    int x;
+
+    this(int x) pure nothrow
+    {
+        this.x = x;
+    }
+
+    bool equals(Object other)
+    {
+        auto that = cast(Point) other;
+        return that !is null && that.x == x;
+    }
+
+    int hashCode()
+    {
+        return 31 + x;
+    }
+
+    mixin JavaObject;
+}
+
+@("the Object#equals and Object#hashCode engine bindings dispatch to the class's Java methods")
+unittest
+{
+    import flint.java.lang.nullpointerexception : NullPointerException;
+    import flint.java.lang.objectmethods : javaObjectEquals, javaObjectHashCode;
+
+    Shape a = new Point(1), b = new Point(1), c = new Point(2);
+    assert(javaObjectEquals(a, b) && !javaObjectEquals(a, c) && !javaObjectEquals(a, null));
+    assert(javaObjectHashCode(a) == 32 && javaObjectHashCode(c) == 33);
+    // a class without the mixin keeps identity (R11)
+    Object plain = new Object;
+    assert(javaObjectEquals(plain, plain) && !javaObjectEquals(plain, new Object));
+    Shape none;
+    assert(thrownMessage!NullPointerException(() { javaObjectEquals(none, a); }) is null);
+    assert(thrownMessage!NullPointerException(() { javaObjectHashCode(none); }) is null);
+}

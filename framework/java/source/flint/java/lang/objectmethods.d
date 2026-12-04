@@ -26,6 +26,43 @@ int hashCode(T)(T o) nothrow if (is(T == class) || is(T == interface))
     return cast(int) objectToHash(cast(Object) o);
 }
 
+/++
+Java's `a.equals(b)` where javac resolved `java.lang.Object#equals(Object)`: the engine binding translated bodies
+call (api/port-plan/engine-bindings.json). A null receiver throws `NullPointerException`, as Java's call does; then
+`objectEquals`, so a class's own `equals` (through `mixin JavaObject;`'s `opEquals`) decides. A distinct name, so a
+class that declares `equals` doesn't shadow it.
++/
+bool javaObjectEquals(A, B)(A self, B other)
+        if ((is(A == class) || is(A == interface)) && (is(B == class) || is(B == interface) || is(B == typeof(null))))
+{
+    if (self is null)
+        throwNullReceiver();
+    static if (is(B == typeof(null)))
+        return objectEquals(cast(Object) self, null);
+    else
+        return objectEquals(cast(Object) self, cast(Object) other);
+}
+
+/++
+Java's `o.hashCode()` where javac resolved `java.lang.Object#hashCode()`: the engine binding translated bodies call.
+A null receiver throws `NullPointerException`; otherwise the object's `toHash` (`mixin JavaObject;` maps it to the
+class's `hashCode`), folded to an `int`.
++/
+int javaObjectHashCode(T)(T self) if (is(T == class) || is(T == interface))
+{
+    if (self is null)
+        throwNullReceiver();
+    return cast(int) objectToHash(cast(Object) self);
+}
+
+// The cold half of the two bindings: Java's NullPointerException for a call through null.
+private void throwNullReceiver()()
+{
+    import flint.java.lang.nullpointerexception : NullPointerException;
+
+    throw new NullPointerException();
+}
+
 /// Java's `Objects.equals` semantics for any `T`: `objectEquals` for references, `==` for values.
 bool javaEquals(T)(T a, T b)
 {
