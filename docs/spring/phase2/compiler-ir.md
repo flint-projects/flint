@@ -1027,6 +1027,19 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   - every noOracle reason the census reports is either a declared reason (`noOracleReasons`, counted as
     `noOracleDeclared`) or counted as `noOracleUndeclared`, which ADR-038's gate must bring to zero; `byCompiler`
     gives each compiler's own verdicts.
+- **Replay spelling** (oracle-coverage-3, 2026-12-04):
+  - a call through a class's name (`C.f(...)`) skips an overload set's first member when it is private or protected,
+    on DMD and LDC (a call through an object doesn't): it fails to compile, or resolves to another overload by an
+    implicit conversion. A private or protected static body that shares its name is called through a forwarder the
+    module copy inserts into its class (`privateForwarders`), resolved inside the class as the class's own code is;
+  - an abstract class's object is the oracle's own minimal subclass, declared in the module copy
+    (`body.MinimalSubclassD`, `ownMinimalSubclass`): it forwards every constructor with its default arguments and
+    implements the abstract methods introspection sees. `__traits(getOverloads)` skips a non-public first member too,
+    so an abstract method that heads such a set has a declared reason;
+  - a typed null names its type as the receiver's class instantiates it and imports it; a compiled `Object`'s null
+    is `cast(Object_) null`;
+  - a String result's identity hashes (a qualified class name, `@`, 1 to 8 hex digits) are masked on both sides
+    (`identityHashes`).
 
 ### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
 
