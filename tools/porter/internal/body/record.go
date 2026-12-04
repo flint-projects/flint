@@ -56,11 +56,12 @@ private string oneLine(string s) @safe pure
 
 private void emit(string element, string index, string value) @trusted
 {
-    import core.stdc.stdio : printf;
+    import core.stdc.stdio : fflush, printf, stdout;
 
     value = oneLine(value);
     printf("RECORD\t%.*s\t%.*s\t%.*s\n", cast(int) element.length, element.ptr, cast(int) index.length,
         index.ptr, cast(int) value.length, value.ptr);
+    fflush(stdout); // a later case that crashes the runner keeps the records before it
 }
 
 /// The canonical text of an observed value.
@@ -210,4 +211,87 @@ func ParseRecords(stdout string) map[string]map[string]string {
 		out[parts[1]][parts[2]] = parts[3]
 	}
 	return out
+}
+
+// Replayed reports whether a replay checks a case: it leaves out a null String or array argument (R26), an empty
+// array whose Java outcome differs from its null twin's (R26), and a lone surrogate replayed through its twin (R14).
+func Replayed(c Case, cases []Case, params, ctorParams []JType) bool {
+	return !nullString(c, params, ctorParams) && !r26Empty(c, cases, params, ctorParams) &&
+		!r14Replayed(c, cases, params, ctorParams)
+}
+
+// Outcome is a case's recorded outcome as a record prints it: the result's Value, or "!" and the thrown class.
+func Outcome(c Case) string {
+	if c.Throws != "" {
+		return "!" + c.Throws
+	}
+	if c.Result != nil {
+		return *c.Result
+	}
+	return "obs:" + strings.Join(c.Observed, "|")
+}
+
+// RecordAgrees reports whether D's record of a case agrees with Temurin's outcome as the replay compares them: a
+// thrown class by its simple name (D's is the compiled class), a null array as empty (R26), a result that is the
+// receiver or a value observed through accessors as any object (a record can't tell identity or call accessors).
+func RecordAgrees(c Case, observed string) bool {
+	want := Outcome(c)
+	simple := func(s string) string {
+		if i := strings.LastIndexAny(s, ".$"); i >= 0 {
+			return s[i+1:]
+		}
+		return s
+	}
+	switch {
+	case strings.HasPrefix(want, "!"):
+		if !strings.HasPrefix(observed, "!") {
+			return false
+		}
+		got, _, _ := strings.Cut(observed[1:], ":")
+		return simple(got) == simple(want[1:])
+	case strings.HasPrefix(observed, "!"):
+		return false
+	case want == SelfResult, strings.HasPrefix(want, "val:"), strings.HasPrefix(want, "obs:"):
+		return strings.HasPrefix(observed, "ref:")
+	case want == "null" && observed == "[]", want == "[]" && observed == "null":
+		return true
+	}
+	return want == observed
+}
+
+// UnconstructedReceiver is a replay's setup that makes `self`, an object of the D class made without a constructor,
+// as Temurin's Unsafe.allocateInstance makes the Java one: the class's init image (its vtable and interface
+// pointers), with every field of the class and its bases zeroed when zeroed is set, so each field holds Java's zero
+// default rather than D's own (a char's 0xFFFF, a float's NaN, a field initializer).
+func UnconstructedReceiver(class string, zeroed bool) string {
+	setup := "    auto storage = new void[__traits(classInstanceSize, " + class + ")];\n" +
+		"    storage[] = __traits(initSymbol, " + class + ")[];\n"
+	if zeroed {
+		setup = "    import std.meta : AliasSeq;\n    import std.traits : BaseClassesTuple;\n\n" + setup +
+			"    static foreach (C; AliasSeq!(" + class + ", BaseClassesTuple!(" + class + ")))\n" +
+			"        static foreach (i; 0 .. C.tupleof.length)\n" +
+			"            (cast(ubyte[]) storage)[C.tupleof[i].offsetof .. C.tupleof[i].offsetof\n" +
+			"                + C.tupleof[i].sizeof] = 0;\n"
+	}
+	return setup + "    auto self = cast(" + class + ") storage.ptr; // no constructor, as Temurin's allocateInstance\n"
+}
+
+// R26FieldCase reports whether a differing case is R26's on the body's object (oracle.json "library" r26Fields):
+// Temurin threw NullPointerException in an instance body whose case passes no null argument, so a null field of the
+// object threw, and D gave another outcome without a compiler stub, as D reads a null array or String field as empty.
+func R26FieldCase(c Case, params, ctorParams []JType, observed string) bool {
+	if c.Throws != "java.lang.NullPointerException" || strings.HasSuffix(strings.SplitN(observed, ":", 2)[0],
+		".NullPointerException") || strings.Contains(observed, ":compiler: ") || strings.HasPrefix(observed, "(") {
+		return false
+	}
+	types, in := params, c.Args
+	if len(c.Ctor) > 0 && len(c.Ctor) == len(ctorParams) {
+		types, in = append(append([]JType{}, ctorParams...), params...), append(append([]Value{}, c.Ctor...), c.Args...)
+	}
+	for i, v := range in {
+		if v == "null" && i < len(types) && types[i].Kind != Prim {
+			return false // the null argument may be what threw
+		}
+	}
+	return true
 }

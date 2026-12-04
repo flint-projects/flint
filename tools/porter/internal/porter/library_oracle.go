@@ -17,6 +17,7 @@ import (
 
 	"flint/tools/porter/internal/body"
 	"flint/tools/porter/internal/ir"
+	"flint/tools/porter/internal/tables"
 )
 
 // The whole-library compile's oracle (ADR-038): every compiled body is replayed against the pinned Temurin on DMD
@@ -28,17 +29,24 @@ import (
 
 // LibraryOracle is the census's oracle section.
 type LibraryOracle struct {
-	Candidates int               `json:"candidates"` // compiled bodies
-	Verified   int               `json:"verified"`
-	Failing    int               `json:"failing"`
-	NoOracle   int               `json:"noOracle"`
-	NoOracleBy map[string]int    `json:"noOracleBy"`
-	FailingBy  map[string]int    `json:"failingBy"`
-	Modules    int               `json:"modules"`       // modules whose replays ran
-	Unbuilt    map[string]string `json:"unbuilt"`       // modules whose runner didn't build, with the first error
-	Results    map[string]string `json:"results"`       // element -> "" verified, "fail: ..." or "noOracle: ..."
-	Seconds    map[string]int    `json:"seconds"`       // wall time by step
-	Shards     int               `json:"temurinShards"` // parallel JVM runs
+	Candidates int `json:"candidates"` // compiled bodies
+	Verified   int `json:"verified"`
+	// VerifiedUnconstructed are the verified bodies whose constructed receiver gave no verdict, verified on an
+	// object made without a constructor instead
+	VerifiedUnconstructed int `json:"verifiedUnconstructed"`
+	Failing               int `json:"failing"`
+	NoOracle              int `json:"noOracle"`
+	// Deviations are the bodies whose every difference from Temurin is a listed deviation (R26 on a null field),
+	// counted by deviation
+	Deviations   int               `json:"deviations"`
+	DeviationsBy map[string]int    `json:"deviationsBy"`
+	NoOracleBy   map[string]int    `json:"noOracleBy"`
+	FailingBy    map[string]int    `json:"failingBy"`
+	Modules      int               `json:"modules"`       // modules whose replays ran
+	Unbuilt      map[string]string `json:"unbuilt"`       // modules whose runner didn't build, with the first error
+	Results      map[string]string `json:"results"`       // element -> "" verified, "fail: ...", "deviation: ..." or "noOracle: ..."
+	Seconds      map[string]int    `json:"seconds"`       // wall time by step
+	Shards       int               `json:"temurinShards"` // parallel JVM runs
 }
 
 // oracleBody is one compiled body the oracle replays.
@@ -48,7 +56,13 @@ type oracleBody struct {
 	target body.ReplayTarget
 	cases  []body.Case
 	reason string // noOracle reason
+	// alt is the same instance body on an object made without a constructor, for a body whose receiver is
+	// constructed (oracle.json "library" fallback): its verdict stands when the constructed one is no verdict
+	alt *oracleBody
 }
+
+// unconstructedSuffix marks the element of a body's run on an object made without a constructor.
+const unconstructedSuffix = " (unconstructed)"
 
 // jtypeOf is a FIR signature as the oracle's Java type: primitives, String, arrays and references (canonical IDs).
 func jtypeOf(sig string) body.JType {
@@ -199,15 +213,76 @@ func (l *library) oracleShape(module string, clean bool, t *ir.Node, lt *libType
 	case info.static:
 		ob.target = body.ReplayTarget{Call: spelled + "." + info.dMember, Sandbox: ob.target.Sandbox}
 	default:
-		// an object made without a constructor, as Temurin's driver makes it (Unsafe.allocateInstance): fields hold
-		// their defaults on both sides
+		// an object made without a constructor, as Temurin's driver makes it (Unsafe.allocateInstance): every field
+		// of the class and its bases holds zero bits on both sides (D's init image keeps the vtable and interface
+		// pointers; its field values, a char's 0xFFFF or a float's NaN included, are zeroed as Java's are)
 		ob.target = body.ReplayTarget{Call: "self." + info.dMember, Sandbox: ob.target.Sandbox,
-			Setup: "    auto storage = new void[__traits(classInstanceSize, " + spelled + ")];\n" +
-				"    storage[] = __traits(initSymbol, " + spelled + ")[];\n" +
-				"    auto self = cast(" + spelled + ") storage.ptr; // no constructor, as Temurin's allocateInstance\n"}
+			Setup:      body.UnconstructedReceiver(spelled, libReceivers().ZeroedFields),
+			NullFields: libReceivers().R26Fields}
+		if maker := l.receiverMaker(t); libReceivers().ConstructedReceivers && maker != nil {
+			// the object is made per case by a compiled constructor of the class, the same one on both sides; the
+			// object made without one stays as the fallback
+			alt := *ob
+			altInfo := *info
+			altInfo.element += unconstructedSuffix
+			alt.info = &altInfo
+			alt.target.Names, alt.target.Values = info.names, info.values
+			if libReceivers().Fallback {
+				ob.alt = &alt
+			}
+			info.maker = maker
+			ob.target = body.ReplayTarget{New: spelled, Call: info.dMember, CtorParams: maker.params,
+				Sandbox: ob.target.Sandbox}
+		}
 	}
 	ob.target.Names, ob.target.Values = info.names, info.values
 	return ob
+}
+
+// libReceivers is oracle.json's "library" row.
+func libReceivers() tables.OracleLibrary { return tables.LibraryOracleRules() }
+
+// receiverMaker is the constructor that makes the receiver of a class's instance bodies (oracle.json "library"
+// constructedReceivers): one whose body compiled (or javac's mandated default constructor, which D supplies as the
+// implicit one; a constructor the compiler refused is never chosen), whose parameters the
+// oracle samples without a reference (a typed null would leave most receivers unmade), preferring no arrays, then the
+// most parameters, as the emit path's maker does; nil when the class has none.
+func (l *library) receiverMaker(t *ir.Node) *classMember {
+	if t.Facts["compile-library"] == "enum" {
+		return nil // an enum's objects are its constants: Java refuses to make another (CL30)
+	}
+	var best *classMember
+	bestArrays := true
+	for _, m := range t.Members {
+		if m.K != "Method" || m.Role != "ctor" {
+			continue
+		}
+		compiled := m.Body != nil && m.Body.K == "Block" && m.Body.Kind == ""
+		if !compiled && m.Origin != "mandated" {
+			continue
+		}
+		c := &classMember{element: m.Element, name: "<init>", private: hasWord(m.Mods, "private")}
+		ok, arrays := true, false
+		for _, p := range m.Params {
+			if p.Implicit && (p.Local == "F" || p.Local == "N") {
+				continue
+			}
+			pt := jtypeOf(p.Type)
+			ok = ok && simple(pt)
+			arrays = arrays || pt.Kind == body.Array
+			c.params = append(c.params, pt)
+		}
+		if !ok {
+			continue
+		}
+		if best == nil || bestArrays && !arrays || bestArrays == arrays && len(c.params) > len(best.params) {
+			best, bestArrays = c, arrays
+		}
+	}
+	if best != nil && best.params == nil {
+		best.params = []body.JType{}
+	}
+	return best
 }
 
 // genericOuter reports whether a member type sits inside a generic type (its D type needs template arguments).
@@ -262,7 +337,8 @@ type LibraryOracleOptions struct {
 
 // runOracle records and replays every candidate.
 func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
-	res := &LibraryOracle{NoOracleBy: map[string]int{}, FailingBy: map[string]int{}, Unbuilt: map[string]string{},
+	res := &LibraryOracle{NoOracleBy: map[string]int{}, FailingBy: map[string]int{}, DeviationsBy: map[string]int{},
+		Unbuilt: map[string]string{},
 		Results: map[string]string{}, Seconds: map[string]int{}}
 	clock := newClock()
 	cands := l.oracleCandidates(opts.Clean)
@@ -271,6 +347,9 @@ func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
 	for _, ob := range cands {
 		if ob.reason == "" {
 			live = append(live, ob)
+			if ob.alt != nil {
+				live = append(live, ob.alt)
+			}
 		}
 	}
 	// Temurin, in parallel shards (each JVM its own scratch); a crash ends only its shard's attempt
@@ -399,45 +478,86 @@ func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
 	}
 	modulesRun := map[string]bool{}
 	for _, ob := range cands {
-		el := ob.info.element
-		switch {
-		case ob.reason != "":
-			res.NoOracle++
-			res.NoOracleBy[oracleForm(ob.reason)]++
-			res.Results[el] = "noOracle: " + ob.reason
-			continue
+		if ob.reason == "" {
+			modulesRun[ob.module] = true
 		}
-		modulesRun[ob.module] = true
-		d, dok := verdicts["dmd"][el]
-		c, cok := verdicts["ldc2"][el]
-		switch {
-		case !dok || !cok:
-			res.NoOracle++
-			res.NoOracleBy["the runner reported nothing"]++
-			res.Results[el] = "noOracle: the runner reported nothing"
-		case strings.HasPrefix(d, "runner: ") || strings.HasPrefix(c, "runner: "):
-			why := d
-			if why == "" {
-				why = c
+		v := bodyVerdict(ob, verdicts)
+		if ob.alt != nil && !v.definitive() {
+			// the constructed object gave no verdict (its constructor or the body reaches a stub, or Temurin made
+			// no receiver): the body's run on the object made without a constructor stands when it gives one, or
+			// when the constructed run gave no oracle at all
+			if a := bodyVerdict(ob.alt, verdicts); a.definitive() || v.kind == "noOracle" && a.kind != "noOracle" {
+				v = a
+				v.text += " (on an object made without a constructor)"
+				if v.kind == "verified" {
+					res.VerifiedUnconstructed++
+				}
 			}
+		}
+		el := ob.info.element
+		switch v.kind {
+		case "noOracle":
 			res.NoOracle++
-			res.NoOracleBy["the module's runner doesn't build"]++
-			res.Results[el] = "noOracle: " + why
-		case d == "" && c == "":
+			res.NoOracleBy[v.form]++
+			res.Results[el] = "noOracle: " + v.text
+		case "verified":
 			res.Verified++
 			res.Results[el] = ""
+		case "deviation":
+			res.Deviations++
+			res.DeviationsBy[v.form]++
+			res.Results[el] = v.text
 		default:
-			why := "dmd: " + d
-			if d == "" {
-				why = "ldc2: " + c
-			}
 			res.Failing++
-			res.FailingBy[failForm(why)]++
-			res.Results[el] = "fail: " + why
+			res.FailingBy[v.form]++
+			res.Results[el] = "fail: " + v.text
 		}
 	}
 	res.Modules = len(modulesRun)
 	return res
+}
+
+// verdict is one run's outcome for a body: verified, fail or noOracle, with its form (the census's key) and text.
+type verdict struct{ kind, form, text string }
+
+// definitive reports whether a verdict judges the body: verified, or a result that differs from Temurin's.
+func (v verdict) definitive() bool {
+	return v.kind == "verified" || v.kind == "deviation" ||
+		v.kind == "fail" && strings.HasSuffix(v.form, ": a result differs from Temurin's")
+}
+
+// bodyVerdict is a body's verdict from its noOracle reason or its runners' outcomes on both compilers.
+func bodyVerdict(ob *oracleBody, verdicts map[string]map[string]string) verdict {
+	el := ob.info.element
+	if ob.reason != "" {
+		return verdict{"noOracle", oracleForm(ob.reason), ob.reason}
+	}
+	d, dok := verdicts["dmd"][el]
+	c, cok := verdicts["ldc2"][el]
+	switch {
+	case !dok || !cok:
+		return verdict{"noOracle", "the runner reported nothing", "the runner reported nothing"}
+	case strings.HasPrefix(d, "runner: ") || strings.HasPrefix(c, "runner: "):
+		why := d
+		if why == "" {
+			why = c
+		}
+		return verdict{"noOracle", "the module's runner doesn't build", why}
+	case d == "" && c == "":
+		return verdict{kind: "verified"}
+	case (d == "" || strings.HasPrefix(d, "deviation: ")) && (c == "" || strings.HasPrefix(c, "deviation: ")):
+		why := d
+		if why == "" {
+			why = c
+		}
+		form, _, _ := strings.Cut(strings.TrimPrefix(why, "deviation: "), ":")
+		return verdict{"deviation", form, why}
+	}
+	why := "dmd: " + d
+	if d == "" {
+		why = "ldc2: " + c
+	}
+	return verdict{"fail", failForm(why), why}
 }
 
 // oracleForm is a noOracle reason's form.
@@ -458,7 +578,8 @@ func oracleForm(why string) string {
 func failForm(why string) string {
 	compiler, rest, _ := strings.Cut(why, ": ")
 	switch {
-	case strings.Contains(rest, "core.exception.AssertError"), strings.Contains(rest, "Assertion failure"):
+	case strings.Contains(rest, "core.exception.AssertError"), strings.Contains(rest, "Assertion failure"),
+		strings.Contains(rest, ": unittest failure"):
 		return compiler + ": a result differs from Temurin's"
 	case strings.Contains(rest, "compiler: "):
 		return compiler + ": reaches a stub"
@@ -476,13 +597,19 @@ func failForm(why string) string {
 
 // javaCall is a body's Temurin call.
 func javaCall(info *oracleInfo) body.OracleBody {
+	// the recorded inputs carry R14's twins (oracle.json "r14"), as the emit path's do
 	call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
-		Params: info.params, Returns: info.returns, Inputs: body.InputsOf(info.element, info.params, info.values)}
-	if info.ctor {
+		Params: info.params, Returns: info.returns, Inputs: body.RecordedInputs(info.element, info.params, info.values)}
+	switch {
+	case info.ctor:
 		call.Name, call.Ctor = "<init>", info.params
 		if call.Ctor == nil {
 			call.Ctor = []body.JType{}
 		}
+	case info.maker != nil:
+		call.Ctor, call.SkipUnmade = info.maker.params, libReceivers().SkipUnmade
+		call.Inputs = body.RecordedInputs(info.element, append(append([]body.JType{}, info.maker.params...),
+			info.params...), info.values)
 	}
 	return call
 }
@@ -678,7 +805,8 @@ func (l *library) runModule(bin, dir, module string, imports []string, replays, 
 	}
 	runOnce := func(only ...string) (string, string, error) {
 		run := exec.Command(exe, only...)
-		run.Dir = dir
+		// a body's temporary files go in the runner's own directory, never the system's
+		run.Dir, run.Env = dir, append(os.Environ(), "TMPDIR="+dir)
 		var so, se bytes.Buffer
 		run.Stdout, run.Stderr = &so, &se
 		err := run.Run()
@@ -698,17 +826,135 @@ func (l *library) runModule(bin, dir, module string, imports []string, replays, 
 	stdout, _, err := runOnce()
 	if err == nil {
 		read(stdout)
-		return out, ""
+	} else {
+		for _, ob := range obs {
+			so, se, err := runOnce(ob.info.element)
+			if err != nil {
+				out[ob.info.element] = "the runner failed: " + tail(se, 200)
+				continue
+			}
+			read(so)
+		}
 	}
+	l.explainDifferences(bin, dir, module, string(text)+"\n"+strings.Join(imports, "\n")+"\n", jdkLib, handLib, obs,
+		out)
+	return out, ""
+}
+
+// explainDifferences names, for every body whose replay found a result or exception different from Temurin's, the
+// first case that differs and what each side gave: the bodies' record unittests (body.DRecord, the translation
+// validator's record mode) run in a second runner, and each record is compared with the case's recorded outcome.
+func (l *library) explainDifferences(bin, dir, module, text, jdkLib, handLib string, obs []*oracleBody,
+	out map[string]string) {
+	if !libReceivers().RecordDifferences {
+		return
+	}
+	var differing []*oracleBody
+	var records []string
 	for _, ob := range obs {
-		so, se, err := runOnce(ob.info.element)
-		if err != nil {
-			out[ob.info.element] = "the runner failed: " + tail(se, 200)
+		if _, ok := replayAssertion(out[ob.info.element]); !ok {
 			continue
 		}
-		read(so)
+		rec, err := body.DRecord(ob.info.element, ob.target, ob.info.params, ob.cases)
+		if err != nil {
+			continue
+		}
+		differing = append(differing, ob)
+		records = append(records, rec)
 	}
-	return out, ""
+	if len(differing) == 0 {
+		return
+	}
+	rdir := filepath.Join(dir, "record")
+	os.MkdirAll(rdir, 0o755)
+	copyPath := filepath.Join(rdir, "module.d")
+	os.WriteFile(copyPath, []byte(text+"\n"+strings.Join(records, "\n")+"\n"), 0o644)
+	runner := filepath.Join(rdir, "runner.d")
+	os.WriteFile(runner, []byte(strings.ReplaceAll(strings.ReplaceAll(libraryRunner(module), "port:oracle ",
+		"port:record "), "flint_compile_library_oracle_runner", "flint_compile_library_record_runner")), 0o644)
+	recMod := filepath.Join(rdir, body.RecordModule+".d")
+	os.WriteFile(recMod, []byte(body.RecordModuleText), 0o644)
+	exe := filepath.Join(rdir, "runner")
+	args := append([]string{"-unittest", "-preview=dip1000", "-of=" + exe}, l.importFlags()...)
+	args = append(args, copyPath, runner, recMod, jdkLib, handLib, "-L--unresolved-symbols=ignore-all")
+	cmd := exec.Command(bin, args...)
+	cmd.Dir, cmd.Env = rdir, CompilerEnv()
+	if cmd.Run() != nil {
+		return
+	}
+	for _, ob := range differing {
+		run := exec.Command(exe, ob.info.element)
+		run.Dir, run.Env = rdir, append(os.Environ(), "TMPDIR="+rdir)
+		var so bytes.Buffer
+		run.Stdout = &so
+		run.Run()
+		out[ob.info.element] = recordVerdict(out[ob.info.element], ob,
+			body.ParseRecords(so.String())[ob.info.element])
+	}
+}
+
+// replayAssertion reports whether a runner's verdict is a replay assertion that failed (DMD says "unittest failure",
+// LDC "Assertion failure"), and the file and line it names.
+func replayAssertion(verdict string) (string, bool) {
+	for _, msg := range []string{": unittest failure", ": Assertion failure"} {
+		if file, ok := strings.CutSuffix(verdict, msg); ok {
+			return file, true
+		}
+	}
+	return verdict, false
+}
+
+// recordVerdict is a differing body's verdict with its records: the first case whose record differs from Temurin's
+// outcome; when no case differs but for listed deviations, the deviation (R26 on the object's null fields,
+// body.R26FieldCase, prefixed "deviation: "); when the rest differ only where D reaches a compiler stub, the stub (the
+// body reaches a stub, as one that fails outside an assertion does). A case the replay leaves out is left out here
+// too.
+func recordVerdict(verdict string, ob *oracleBody, got map[string]string) string {
+	differs, stub, r26 := "", "", ""
+	instance := ob.target.Call != "" && (ob.target.New != "" || strings.HasPrefix(ob.target.Call, "self."))
+	for i, c := range ob.cases {
+		if !body.Replayed(c, ob.cases, ob.info.params, ob.target.CtorParams) {
+			continue
+		}
+		d, ok := got[fmt.Sprint(i)]
+		if !ok {
+			d = "(no record: the runner stopped)"
+		} else if body.RecordAgrees(c, d) {
+			continue
+		} else if alt, ok := ob.target.NullText(c, ob.info.returns); ok && d == string(alt) {
+			continue
+		}
+		in := strings.Join(c.Args, ", ")
+		if len(c.Ctor) > 0 {
+			in = "new(" + strings.Join(c.Ctor, ", ") + ")." + in
+		}
+		at := fmt.Sprintf("case %d (%s): Temurin %s, D %s", i, head(in, 120), head(body.Outcome(c), 160), head(d, 200))
+		switch _, msg, isStub := strings.Cut(d, ":compiler: "); {
+		case isStub && strings.HasPrefix(d, "!"):
+			if stub == "" {
+				stub = fmt.Sprintf("compiler: %s (case %d (%s), where Temurin gave %s)", head(msg, 200), i,
+					head(in, 120), head(body.Outcome(c), 160))
+			}
+		case instance && libReceivers().R26Fields && body.R26FieldCase(c, ob.info.params, ob.target.CtorParams, d):
+			if r26 == "" {
+				r26 = at
+			}
+		case differs == "":
+			differs = "; " + at
+		}
+	}
+	file, _ := replayAssertion(verdict)
+	switch {
+	case differs != "":
+		return verdict + differs
+	case r26 != "":
+		return "deviation: R26: a null array or String field of the object is empty in D, where Temurin throws " +
+			"NullPointerException (" + r26 + "; " + file + ")"
+	case stub != "":
+		return file + ": " + stub
+	}
+	// every compared case agrees in record mode: the difference is in what a record can't see (identity, accessors)
+	return verdict + "; no case differs in record mode"
 }
 
 // clock measures the oracle's steps.

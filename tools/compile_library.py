@@ -769,7 +769,8 @@ def oracle(args):
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     sys.stderr.write(proc.stderr[-3000:])
     print('oracle: %.1f s, exit %d' % (time.monotonic() - start, proc.returncode))
-    subprocess.run(['rm', '-rf', scratch])
+    if not args.keep_scratch:
+        subprocess.run(['rm', '-rf', scratch])
     if proc.returncode != 0:
         sys.exit(proc.returncode)
     qcensus = json.load(open(os.path.join(qout, 'census.json'), encoding='utf-8'))
@@ -786,10 +787,13 @@ def oracle(args):
         f.write('\n')
     subprocess.run(['cp', os.path.join(qout, 'oracle.json'), os.path.join(args.out, 'oracle.json')])
     lines = ['', '<!-- oracle -->', '| Oracle (quarantined tree) | Value |', '|---|---:|',
-             '| compiled bodies / verified / failing / noOracle | %d / %d / %d / %d |' % (
-                 o.get('candidates', 0), o.get('verified', 0), o.get('failing', 0), o.get('noOracle', 0))]
+             '| compiled bodies / verified / failing / deviations / noOracle | %d / %d / %d / %d / %d |' % (
+                 o.get('candidates', 0), o.get('verified', 0), o.get('failing', 0), o.get('deviations', 0),
+                 o.get('noOracle', 0))]
     lines += ['', '| noOracle reason | Bodies |', '|---|---:|']
     lines += ['| %s | %d |' % (k, v) for k, v in sorted(o.get('noOracleBy', {}).items(), key=lambda kv: -kv[1])]
+    lines += ['', '| deviation | Bodies |', '|---|---:|']
+    lines += ['| %s | %d |' % (k, v) for k, v in sorted(o.get('deviationsBy', {}).items(), key=lambda kv: -kv[1])]
     lines += ['', '| failing | Bodies |', '|---|---:|']
     lines += ['| %s | %d |' % (k, v) for k, v in sorted(o.get('failingBy', {}).items(), key=lambda kv: -kv[1])]
     path = os.path.join(args.out, 'summary.md')
@@ -813,6 +817,8 @@ def main():
     ap.add_argument('--no-build-init', action='store_true', help='skip build-time initialization (buildinit)')
     ap.add_argument('--analysis', help="G2's analysis.json (flint-porter analysis --report): its module edges' "
                     'component structure goes in the census')
+    ap.add_argument('--keep-scratch', action='store_true', help="keep the oracle's scratch (the Temurin "
+                    "recordings and each module's runner, for triage)")
     ap.add_argument('--split', action='store_true', help='one job per module instead of per strongly connected '
                     'component (D checks a module of a cycle alone)')
     args = ap.parse_args()
