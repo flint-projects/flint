@@ -32,10 +32,11 @@ module flint.javax.net.ssl.extendedsslsession;
 import flint.javax.net.ssl.sniservername : SNIServerName;
 import flint.javax.net.ssl.sslsession : SSLSession;
 import flint.java.util.list : List;
+import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.ExtendedSSLSession sha256:669f55b1a98d535fcf11390925040c5dce497df28b7eff9fe72fce13936f0fbf
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.ExtendedSSLSession sha256:1f776424248c905ca7f65f5122e3f4a536484345e378a109524fbf0c084eff6d
 /// Extends the `SSLSession` interface to support additional session attributes.
 abstract class ExtendedSSLSession : SSLSession
 {
@@ -56,8 +57,57 @@ abstract class ExtendedSSLSession : SSLSession
     /// information about standard algorithm names.
     abstract string[] getPeerSupportedSignatureAlgorithms();
 
-    // port:pending javax.net.ssl.ExtendedSSLSession#getRequestedServerNames(): the body is not written yet (--strip-pending)
+    /// Obtains a `List` containing all `SNIServerName`s of the requested Server Name Indication (SNI) extension. <P> In
+    /// server mode, unless the return `List` is empty, the server should use the requested server names to guide its
+    /// selection of an appropriate authentication certificate, and/or other aspects of security policy. <P> In client
+    /// mode, unless the return `List` is empty, the client should use the requested server names to guide its endpoint
+    /// identification of the peer's identity, and/or other aspects of security policy.
+    List!(SNIServerName) getRequestedServerNames()
+    {
+        // port:translated javax.net.ssl.ExtendedSSLSession#getRequestedServerNames(): B11
+        throw new UnsupportedOperationException();
+    }
 
-    // port:pending javax.net.ssl.ExtendedSSLSession#getStatusResponses(): the body is not written yet (--strip-pending)
+    /// Returns a `List` containing DER-encoded OCSP responses (using the ASN.1 type OCSPResponse defined in RFC 6960)
+    /// for the client to verify status of the server's certificate during handshaking. <P> This method only applies to
+    /// certificate-based server authentication. An `X509ExtendedTrustManager` will use the returned value for server
+    /// certificate validation.
+    List!(byte[]) getStatusResponses()
+    {
+        // port:translated javax.net.ssl.ExtendedSSLSession#getStatusResponses(): B11
+        throw new UnsupportedOperationException();
+    }
+}
+
+@("port:oracle javax.net.ssl.ExtendedSSLSession#getRequestedServerNames()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, ExtendedSSLSession)];
+    storage[] = __traits(initSymbol, ExtendedSSLSession)[];
+    auto self = cast(ExtendedSSLSession) storage.ptr; // no constructor: the body never reads it
+    assert(threw!UnsupportedOperationException(collectException(self.ExtendedSSLSession.getRequestedServerNames())));
+}
+
+@("port:oracle javax.net.ssl.ExtendedSSLSession#getStatusResponses()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, ExtendedSSLSession)];
+    storage[] = __traits(initSymbol, ExtendedSSLSession)[];
+    auto self = cast(ExtendedSSLSession) storage.ptr; // no constructor: the body never reads it
+    assert(threw!UnsupportedOperationException(collectException(self.ExtendedSSLSession.getStatusResponses())));
 }
 // port:end

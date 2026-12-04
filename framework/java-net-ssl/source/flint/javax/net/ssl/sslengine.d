@@ -36,10 +36,11 @@ import flint.engine.aot.any : Any;
 import flint.javax.net.ssl.sslparameters : SSLParameters;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.list : List;
+import flint.java.util.function_ : BiFunction;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:68827f3c1bd57535b427963e44f0a6984a247b96e7b282f6bb0013cba7278d29
+// port:generated port-skeleton/1 openjdk@21.0.13 javax.net.ssl.SSLEngine sha256:67435f308a11fabe56836de0e5692dc18a09bf00f966cd777e7458e7b2129b1a
 /// A class which enables secure communications using protocols such as the Secure Sockets Layer (SSL) or <A
 /// HREF="http://www.ietf.org/rfc/rfc2246.txt"> IETF RFC 2246 "Transport Layer Security" (TLS) </A> protocols, but is
 /// transport independent. <P> The secure communications modes include: <UL> <LI> Integrity Protection. SSL/TLS/DTLS
@@ -376,13 +377,37 @@ abstract class SSLEngine
         throw new UnsupportedOperationException();
     }
 
-    // port:pending javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector(): the body is not written yet (--strip-pending)
+    /// Registers a callback function that selects an application protocol value for a SSL/TLS/DTLS handshake. The
+    /// function overrides any values supplied using `SSLParameters.setApplicationProtocols` and it supports the
+    /// following type parameters: <blockquote> <dl> <dt> `SSLEngine` <dd> The function's first argument allows the
+    /// current `SSLEngine` to be inspected, including the handshake session and configuration settings. <dt>
+    /// `List<String>` <dd> The function's second argument lists the application protocol names advertised by the TLS
+    /// peer. <dt> `String` <dd> The function's result is an application protocol name, or null to indicate that none of
+    /// the advertised names are acceptable. If the return value is an empty `String` then application protocol
+    /// indications will not be used. If the return value is null (no value chosen) or is a value that was not
+    /// advertised by the peer, the underlying protocol will determine what action to take. (For example, ALPN will send
+    /// a "no_application_protocol" alert and terminate the connection.) </dl> </blockquote> For example, the following
+    /// call registers a callback function that examines the TLS handshake parameters and selects an application
+    /// protocol name: `serverEngine.setHandshakeApplicationProtocolSelector( (serverEngine, clientProtocols) -> {
+    /// SSLSession session = serverEngine.getHandshakeSession(); return chooseApplicationProtocol( serverEngine,
+    /// clientProtocols, session.getProtocol(), session.getCipherSuite());`); }
+    void setHandshakeApplicationProtocolSelector(BiFunction!(SSLEngine, List!(string), string) selector)
+    {
+        // port:translated javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction): B11
+        throw new UnsupportedOperationException();
+    }
+
+    /// Retrieves the callback function that selects an application protocol value during a SSL/TLS/DTLS handshake. See
+    /// `setHandshakeApplicationProtocolSelector` for the function's type parameters.
+    BiFunction!(SSLEngine, List!(string), string) getHandshakeApplicationProtocolSelector()
+    {
+        // port:translated javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector(): B11
+        throw new UnsupportedOperationException();
+    }
 
     // port:pending javax.net.ssl.SSLEngine#getHandshakeStatus(): type javax.net.ssl.SSLEngineResult.HandshakeStatus is not mapped to a D symbol
 
     // port:pending javax.net.ssl.SSLEngine#getSSLParameters(): the body is not written yet (--strip-pending)
-
-    // port:pending javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction): the body is not written yet (--strip-pending)
 
     // port:pending javax.net.ssl.SSLEngine#setSSLParameters(SSLParameters): the body is not written yet (--strip-pending)
 
@@ -431,6 +456,25 @@ abstract class SSLEngine
     assert(threw!UnsupportedOperationException(collectException(self.SSLEngine.getHandshakeApplicationProtocol())));
 }
 
+@("port:oracle javax.net.ssl.SSLEngine#getHandshakeApplicationProtocolSelector()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, SSLEngine)];
+    storage[] = __traits(initSymbol, SSLEngine)[];
+    auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
+    {
+        auto thrown = collectException(self.SSLEngine.getHandshakeApplicationProtocolSelector());
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+}
+
 @("port:oracle javax.net.ssl.SSLEngine#getHandshakeSession()")
 @system unittest
 {
@@ -445,5 +489,30 @@ abstract class SSLEngine
     storage[] = __traits(initSymbol, SSLEngine)[];
     auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
     assert(threw!UnsupportedOperationException(collectException(self.SSLEngine.getHandshakeSession())));
+}
+
+@("port:oracle javax.net.ssl.SSLEngine#setHandshakeApplicationProtocolSelector(BiFunction)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, SSLEngine)];
+    storage[] = __traits(initSymbol, SSLEngine)[];
+    auto self = cast(SSLEngine) storage.ptr; // no constructor: the body never reads it
+    {
+        auto thrown = collectException(self.SSLEngine.setHandshakeApplicationProtocolSelector(
+                cast(BiFunction!(SSLEngine, List!(string), string)) null));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto thrown = collectException(self.SSLEngine.setHandshakeApplicationProtocolSelector(BiFunction!(SSLEngine,
+                List!(string), string).of((SSLEngine a, List!(string) b) => "a")));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
 }
 // port:end
