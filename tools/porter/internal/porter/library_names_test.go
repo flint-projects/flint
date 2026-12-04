@@ -103,3 +103,19 @@ func TestJavaNameOfRunsInD(t *testing.T) {
 		}
 	}
 }
+
+// C12: a region the writer edits after printing (CL48's body-scoped imports) carries the gate's digest of its final
+// body.
+func TestRedigestRegionsMatchesTheGate(t *testing.T) {
+	body := "class A\n{\n    void f()\n    {\n        return;\n    }\n}\n"
+	region := Marker + LibraryGenerator + " openjdk@21 a.A sha256:" + Sha256(DigestText(body)) + "\n" + body + End + "\n"
+	edited := strings.Replace(region, "    {\n        return;", "    {\n        import a.b : C;\n        return;", 1)
+	fixed := RedigestRegions(edited)
+	regions, err := Regions(fixed)
+	if err != nil || len(regions) != 1 || Sha256(DigestText(regions[0].Body)) != regions[0].Hex || fixed == edited {
+		t.Fatalf("%v %+v", err, regions)
+	}
+	if RedigestRegions(region) != region {
+		t.Fatal("an unedited region changed")
+	}
+}

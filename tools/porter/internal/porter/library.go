@@ -948,6 +948,9 @@ func writeLibFile(path, text string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
+	if strings.HasSuffix(path, ".d") && strings.Contains(text, strings.TrimSpace(Marker)) {
+		text = RedigestRegions(text) // C12: the region digests the porter gate computes from the final text
+	}
 	return os.WriteFile(path, []byte(text), 0o644)
 }
 

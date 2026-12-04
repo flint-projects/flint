@@ -96,6 +96,25 @@ func Regions(text string) ([]Region, error) {
 	return found, nil
 }
 
+// RedigestRegions is text with each generated region's marker carrying the digest of the region's body as it now
+// stands (C12): the whole-library writer edits a printed region after RegionText digested it (CL48's body-scoped
+// imports), so the digest is taken again from the final text with the gate's own DigestText. A malformed region
+// leaves the text as it is.
+func RedigestRegions(text string) string {
+	regions, err := Regions(text)
+	if err != nil || len(regions) == 0 {
+		return text
+	}
+	lines := py.SplitLines(text, true)
+	for _, r := range regions {
+		want := Sha256(DigestText(r.Body))
+		if want != r.Hex {
+			lines[r.Line-1] = strings.Replace(lines[r.Line-1], "sha256:"+r.Hex, "sha256:"+want, 1)
+		}
+	}
+	return strings.Join(lines, "")
+}
+
 // mustRegions is Regions where Python lets the ValueError end the run.
 func mustRegions(text string) []Region {
 	r, err := Regions(text)
