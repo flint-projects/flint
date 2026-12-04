@@ -1049,13 +1049,18 @@ func (p *Porter) javaRuns(calls []body.OracleBody, keys []string, scratch string
 	for attempt := 0; len(calls) > 0 && attempt < 8; attempt++ {
 		stdout, stderr, err := p.javaOnce(calls, keys, filepath.Join(scratch, fmt.Sprintf("attempt-%d", attempt)))
 		done := parseJava(calls, stdout, out, why, log)
-		if err == nil {
-			for _, c := range calls {
-				if !done[c.Element] && why[c.Element] == "" {
-					why[c.Element] = "Temurin did not run the body"
-				}
-			}
+		complete := true
+		for _, c := range calls {
+			complete = complete && (done[c.Element] || why[c.Element] != "")
+		}
+		if err == nil && complete {
 			break
+		}
+		if err == nil {
+			// the JVM ended early without an error (a body exited it, or closed its standard output): the first
+			// body without its cases ended it, as a crash does
+			err = fmt.Errorf("the JVM stopped early with status 0")
+			log(fmt.Sprintf("oracle: Temurin stopped early with status 0: %s", head(stderr, 600)))
 		}
 		crashed := -1
 		for i, c := range calls {
@@ -1119,7 +1124,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 	bad := map[string]bool{}
 	seen, skipped := map[string]int{}, map[string]int{}
 	scanner := bufio.NewScanner(stdout)
-	scanner.Buffer(make([]byte, 1<<20), 1<<24)
+	scanner.Buffer(make([]byte, 1<<20), 1<<28)
 	for scanner.Scan() {
 		parts := strings.SplitN(scanner.Text(), "\t", 4)
 		if len(parts) != 4 {
@@ -1154,6 +1159,21 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			continue
 		}
 		in := calls[bi].Inputs[ci]
+		// the object's fields after the body returned (oracle.json "library" effects); "!" when one couldn't be read
+		var fields []body.Value
+		if v, f, ok := strings.Cut(parts[3], "\tfields:"); ok {
+			parts[3] = v
+			probes := calls[bi].Fields
+			if strings.HasPrefix(v, "obj:") {
+				probes = calls[bi].ResultFields // an object result's own (oracle.json "library" objectResults)
+			}
+			if f != "!" && len(probes) > 0 {
+				fields = strings.Split(f, "|")
+				if len(fields) != len(probes) {
+					fields = nil
+				}
+			}
+		}
 		if unimplemented := tables.ReceiverRules().Unimplemented; calls[bi].Abstract && unimplemented != "" &&
 			(parts[2] == "E" && parts[3] == unimplemented || strings.Contains(parts[3], "!"+unimplemented)) {
 			// the minimal subclass implements nothing: Java threw where D's empty slot would crash
@@ -1163,7 +1183,8 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			bad[el] = true
 			continue
 		}
-		if parts[2] == "R" && (parts[3] == "ref" || parts[3] == body.SelfResult && !tables.ReceiverRules().SelfResult) {
+		if parts[2] == "R" && (parts[3] == "ref" || parts[3] == body.SelfResult && !tables.ReceiverRules().SelfResult ||
+			strings.HasPrefix(parts[3], "obj:") && fields == nil) {
 			bad[el] = true
 			continue
 		}
@@ -1173,7 +1194,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			switch parts[2] {
 			case "R":
 				v := parts[3]
-				c.Result = &v
+				c.Result, c.Fields = &v, fields
 			case "E":
 				c.Throws = parts[3]
 			default:
@@ -1183,7 +1204,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			cases[el] = append(cases[el], c)
 			continue
 		}
-		c := body.Case{Args: in}
+		c := body.Case{Args: in, Fields: fields}
 		switch parts[2] {
 		case "R":
 			v := parts[3]
@@ -1211,6 +1232,9 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			continue
 		}
 		cases[el] = append(cases[el], c)
+	}
+	if err := scanner.Err(); err != nil {
+		log("oracle: Temurin's output stopped being read: " + err.Error())
 	}
 	done := map[string]bool{}
 	for _, c := range calls {

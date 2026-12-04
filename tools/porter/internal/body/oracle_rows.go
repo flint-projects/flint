@@ -400,7 +400,8 @@ func r26Empty(c Case, cases []Case, params, ctorParams []JType) bool {
 			for j := range in {
 				same = same && (j == i || other[j] == in[j])
 			}
-			if same && outcome(o) != outcome(c) {
+			// the object's fields after the call are part of the outcome (oracle.json "library" effects)
+			if same && (outcome(o) != outcome(c) || strings.Join(o.Fields, "|") != strings.Join(c.Fields, "|")) {
 				return true
 			}
 		}

@@ -385,6 +385,145 @@
     "fallback": {
      "type": "boolean"
     },
+    "erasedInstances": {
+     "type": "boolean"
+    },
+    "concreteReceivers": {
+     "type": "boolean"
+    },
+    "minimalSubclass": {
+     "type": "boolean"
+    },
+    "inheritedLookup": {
+     "type": "boolean"
+    },
+    "isolateReplays": {
+     "type": "boolean"
+    },
+    "effects": {
+     "type": "boolean"
+    },
+    "maxFields": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "objectResults": {
+     "type": "boolean"
+    },
+    "longArrays": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "runnerMemoryBytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "boxes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "java": {
+        "type": "string",
+        "minLength": 1
+       },
+       "accessor": {
+        "type": "string",
+        "minLength": 1
+       },
+       "returns": {
+        "type": "string",
+        "enum": [
+         "boolean",
+         "byte",
+         "short",
+         "char",
+         "int",
+         "long",
+         "float",
+         "double",
+         "java.lang.String"
+        ]
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "java",
+       "accessor",
+       "returns"
+      ]
+     }
+    },
+    "noRun": {
+     "type": "object",
+     "properties": {
+      "transitive": {
+       "type": "boolean"
+      },
+      "types": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "java": {
+          "type": "string",
+          "minLength": 1
+         },
+         "allow": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          }
+         },
+         "why": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false,
+        "required": [
+         "java"
+        ]
+       }
+      },
+      "reason": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "transitive",
+      "types",
+      "reason"
+     ]
+    },
+    "noOracleReasons": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "form": {
+        "type": "string",
+        "minLength": 1
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "reason": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "form",
+       "count",
+       "reason"
+      ]
+     }
+    },
     "reason": {
      "type": "string",
      "minLength": 1
@@ -398,6 +537,19 @@
     "recordDifferences",
     "r26Fields",
     "fallback",
+    "erasedInstances",
+    "concreteReceivers",
+    "minimalSubclass",
+    "inheritedLookup",
+    "isolateReplays",
+    "effects",
+    "maxFields",
+    "objectResults",
+    "longArrays",
+    "runnerMemoryBytes",
+    "boxes",
+    "noRun",
+    "noOracleReasons",
     "reason"
    ]
   }

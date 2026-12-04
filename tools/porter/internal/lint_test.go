@@ -59,7 +59,6 @@ var languageTables = map[string]string{
 	// The whole-library compile (ADR-038): D's own names and its analysis rules' census titles.
 	"ir/decl.go:dAlias":                           "druntime's type aliases a Java identifier may spell (D itself)",
 	"ir/convert.go:boxNames":                      "JLS 5.1.8: each boxed class's unboxing accessor (Java itself)",
-	"porter/library_oracle.go:controlTypes":       "the JDK classes that control processes, threads or the JVM: never run by the oracle",
 	"porter/library.go:boxedClass":                "Java's boxed classes (JLS 5.1.7)",
 	"porter/library_write.go:runtimeModules":      "the body passes' helper modules the compiled tree carries its own of (CL29)",
 	"porter/library_analysis.go:druntimeVirtuals": "druntime Object's virtual functions (D itself)",
