@@ -976,11 +976,11 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   (`flint.compile-library-census/1`) in a fixed order: the same inputs give the same tree and census whatever the job
   count.
 - **Object and the boxes (ADR-038 decision 2, R5 and R23 for compiled code).** `java.lang.Object` is the compiled root
-  class `Object_` every compiled class extends (its overlay, CL26: `opEquals`/`toHash` reach `equals`/`hashCode`, the
+  class `Object_` every compiled class extends (its overlay, CL43: `opEquals`/`toHash` reach `equals`/`hashCode`, the
   native `hashCode` is the identity hash); an interface or type variable converts to it through D's dynamic cast,
   a String, array or druntime Throwable is refused. The boxes are compiled classes: boxing is `valueOf`, unboxing
   `xxxValue()` with the receiver's NullPointerException check. An interface the library doesn't declare leaves the D
-  base list (CL27). The body passes' throwing helpers are the tree's own (CL29, `<prefix>.internal.{division,arrays,
+  base list (CL44). The body passes' throwing helpers are the tree's own (CL45, `<prefix>.internal.{division,arrays,
   nullcheck}`), so a body throws the compiled exception classes.
 - **Oracle** (`compile-library --oracle CENSUS`, `tools/compile_library.py oracle`): every compiled body of the
   modules the build found clean is recorded on Temurin (body.JavaDriver, 16 JVM shards, every corpus package opened)
@@ -1182,6 +1182,11 @@ unmasked a layer of body errors). Where it differs from 1.16, this section is no
 | CL40 | V3 | R8: a Throwable constructor whose (String) would match another's (String, String) takes no file and line |
 | CL41 | V7 | a body whose helper (B31's checkIndex, B20's division) the class's own member shadows is stubbed |
 | CL42 | V11 | a template body that compares a type parameter's value with null or returns null for it, where an instance binds the parameter to a value type, is stubbed |
+| CL43 | V2 | the compiled root class `Object_` carries R11 once (`opEquals`, `toHash`) and its native `hashCode` and `toString` (ADR-038 decision 2) |
+| CL44 | V1 | an interface the compiled library doesn't declare (`java.lang.constant.Constable`, a refused one) leaves the D base list |
+| CL45 | V1 | the body passes' throwing helpers are the tree's own (`<prefix>.internal.{division,arrays,nullcheck}`), throwing the compiled exception classes |
+| CL46 | V13 | a Java enum is a final class extending `Enum!E`: constants are static finals built at build time, `values()`/`valueOf(String)` overlays, the Java constructors stubs |
+| CL47 | V3 | a class given a snapshot constructor keeps an explicit default constructor (D would take the implicit one away from its subclasses) |
 
   The IR's library-mode argument check (`ir/calls.go`, `libMode`) also refuses an array, `null` or a string where
   R23's Any or a class is expected.

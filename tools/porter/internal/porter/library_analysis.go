@@ -183,7 +183,7 @@ func (l *library) analyzeDecls() {
 				}
 				// CL6: a constructor whose Java parameters another constructor's continue with a String would take
 				// that String as R8's file (`new X("a", "b")` matches both): it keeps no file and line
-				if len(m.Params) == 2 && stringFirst || stringExtends(t, m) {
+				if len(m.Params) == 2 && stringFirst {
 					var java []*ir.Node
 					for _, p := range m.Params {
 						if !(p.Implicit && (p.Local == "F" || p.Local == "N")) {
@@ -592,9 +592,9 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
-	analysisTitles["CL31"] = "a class given a snapshot constructor keeps an explicit default constructor"
-	analysisTitles["CL30"] = "a Java enum is a class: values() and valueOf(String) overlays, constants built at build time"
-	analysisTitles["CL26"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"
+	analysisTitles["CL47"] = "a class given a snapshot constructor keeps an explicit default constructor"
+	analysisTitles["CL46"] = "a Java enum is a class: values() and valueOf(String) overlays, constants built at build time"
+	analysisTitles["CL43"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"
 	analysisTitles["CL21"] = "forwarder to the base's implementation of a re-listed interface's function"
 	analysisTitles["CL15a"] = "abstract declaration of an interface function an abstract class leaves unimplemented"
 	analysisTitles["CL18"] = "a simple name the module binds to another symbol is spelled through its module"
@@ -1374,7 +1374,7 @@ func (l *library) delegateStubs(t *ir.Node, call, base string) {
 	}
 }
 
-// rootOverlay is CL26, the compiled root class's reasoned overlay (ADR-038 decision 2, R11 for compiled code):
+// rootOverlay is CL43, the compiled root class's reasoned overlay (ADR-038 decision 2, R11 for compiled code):
 // java.lang.Object is Object_, which every compiled class extends; D's `==`, associative arrays and toString reach
 // Java's equals, hashCode and toString through it once, instead of a JavaObject mixin per class. Its native hashCode
 // is the identity hash (druntime's), and its toString, which Java spells through getClass() (R4), is the D class name
@@ -1397,7 +1397,7 @@ func (l *library) rootOverlay() {
 	add := func(m *ir.Node) {
 		m.K, m.Role, m.Implicit, m.By = "Method", "method", true, "compile-library"
 		n.Members = append(n.Members, m)
-		l.analysis.note("CL26", m.Element)
+		l.analysis.note("CL43", m.Element)
 	}
 	add(&ir.Node{Name: "hashCode", DName: "hashCode", DType: "int", Element: "java.lang.Object#hashCode()",
 		Sym: "M:java.lang.Object.hashCode()I", Body: lines("return cast(int) super.toHash();")})
@@ -1411,35 +1411,4 @@ func (l *library) rootOverlay() {
 		Attrs: []string{"nothrow"}, Body: lines("try", "    return cast(size_t) cast(uint) hashCode();",
 			"catch (Exception)", "    return 0;")})
 	addForcedImport(n, "format=std.format.format")
-}
-
-// stringExtends reports whether another constructor of t takes m's Java parameters followed by a String.
-func stringExtends(t, m *ir.Node) bool {
-	javaOf := func(x *ir.Node) []string {
-		var out []string
-		for _, p := range x.Params {
-			if !(p.Implicit && (p.Local == "F" || p.Local == "N")) {
-				out = append(out, p.Type)
-			}
-		}
-		return out
-	}
-	mine := javaOf(m)
-	for _, o := range t.Members {
-		if o == m || o.K != "Method" || o.Role != "ctor" {
-			continue
-		}
-		other := javaOf(o)
-		if len(other) <= len(mine) || other[len(mine)] != "Ljava/lang/String;" {
-			continue
-		}
-		same := true
-		for i := range mine {
-			same = same && mine[i] == other[i]
-		}
-		if same {
-			return true
-		}
-	}
-	return false
 }
