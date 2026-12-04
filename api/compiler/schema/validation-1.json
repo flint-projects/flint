@@ -1,0 +1,136 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.validation/1",
+ "title": "Pre-emit validation rules",
+ "description": "api/compiler/validation.json: G9's V-rules, the D errors each predicts, its hint and default form; druntime's reserved class names; cascade messages.",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.validation/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^V[0-9]+$"
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "check": {
+      "type": "string",
+      "minLength": 1
+     },
+     "predicts": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "hint": {
+      "type": "string",
+      "minLength": 1
+     },
+     "form": {
+      "enum": [
+       "member",
+       "type",
+       "gate"
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "title",
+     "check",
+     "predicts",
+     "hint",
+     "form"
+    ]
+   }
+  },
+  "reservedClasses": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  },
+  "cascades": {
+   "type": "object",
+   "properties": {
+    "names": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     },
+     "uniqueItems": true
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "names",
+    "reason"
+   ]
+  },
+  "analysisRules": {
+   "type": "object",
+   "properties": {
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rules": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^V[0-9]+$"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "reason",
+    "rules"
+   ]
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "description",
+  "rules",
+  "reservedClasses",
+  "cascades",
+  "analysisRules"
+ ]
+}

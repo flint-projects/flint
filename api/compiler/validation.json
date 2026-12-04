@@ -1,0 +1,338 @@
+{
+ "schema": "flint.compiler.validation/1",
+ "description": "G9's pre-emit validation (graalvm-design.md section 8): the V-rules the validate pass checks on stage L before any D is written, each with the D compile errors it predicts (regular expressions over the compiler's message, after `Error: `), the fix hint a finding carries, and the form a finding refuses by default. The surprises metric classifies every D error of the final compile against these patterns: an error with a finding of its rule on its member (or a type finding on its type) is predicted, every other one is a surprise. Read by tools/porter/internal/tables.",
+ "rules": [
+  {
+   "id": "V1",
+   "title": "closed callees",
+   "check": "every reference a declaration or body makes (a callee, a constructor, a static, a base or interface, an imported name) is in the emit set, a binding row, a helper or a described D symbol, and is not pending",
+   "predicts": [
+    "undefined identifier",
+    "no property `[^`]+` for",
+    "is not a member of",
+    "has no effect",
+    "is used as a type",
+    "template instance `[^`]+` template `[^`]+` is not defined",
+    "is not defined"
+   ],
+   "hint": "emit the callee first (or its binding row), or keep this member pending until it is declared",
+   "form": "member"
+  },
+  {
+   "id": "V2",
+   "title": "overrides",
+   "check": "every function marked override overrides a virtual function of its D base chain or implements one of its interfaces with an identical D parameter list and a covariant result; no function overrides without override; nothing overrides a final function",
+   "predicts": [
+    "does not override any function",
+    "cannot override final function",
+    "cannot implicitly override",
+    "use of `override` is not allowed",
+    "override is not allowed",
+    "does not override",
+    "return type .* is not covariant"
+   ],
+   "hint": "spell the parameters as the base declares them (R23 Any against a template parameter, R27), or drop override",
+   "form": "member"
+  },
+  {
+   "id": "V3",
+   "title": "overload resolution",
+   "check": "D's lookup and overload resolution pick exactly one candidate for every call, constructor call and implicit super(): the name is found in the innermost scope declaring it (overload hiding unless an alias brings the base's back), and the arguments convert",
+   "predicts": [
+    "none of the overloads of `[^`]+` are callable",
+    "matches both",
+    "is not callable using argument types",
+    "no match for implicit `super\\(\\)` call",
+    "cannot implicitly generate a default constructor",
+    "matches more than one",
+    "function `[^`]+` is not callable using",
+    "constructor `[^`]+` is not callable using",
+    "too few arguments",
+    "too many arguments",
+    "expected [0-9]+ argument",
+    "recursive expansion exceeded allowed nesting limit"
+   ],
+   "hint": "alias the base's overloads into the class (D hides them), pass the base constructor's arguments, or keep the call's member pending",
+   "form": "member"
+  },
+  {
+   "id": "V4",
+   "title": "attributes",
+   "check": "a function's pure, nothrow and @nogc are within the meet of its callees' declared attributes (constructors, the implicit super(), bindings and helpers included)",
+   "predicts": [
+    "`pure` (function|constructor) `[^`]+` cannot call impure",
+    "`nothrow` (function|constructor) `[^`]+` may throw",
+    "`@nogc` (function|constructor) `[^`]+` cannot call non-@nogc",
+    "cannot call impure",
+    "is not `nothrow`",
+    "may throw",
+    "cannot call non-@nogc",
+    "cannot access mutable static data",
+    "`pure` .* cannot access"
+   ],
+   "hint": "prove the callee's attributes first (the attrs pass) or drop the attribute here",
+   "form": "member"
+  },
+  {
+   "id": "V5",
+   "title": "member lookup in templates",
+   "check": "every member a reference names resolves in the D type it is spelled through: a static of a generic type is reached through an instance or R17's shared constants, never the bare template",
+   "predicts": [
+    "template `[^`]+` does not have property",
+    "no property `[^`]+` for type `[^`]+!",
+    "template `[^`]+` has no member",
+    "does not have property",
+    "recursive expansion"
+   ],
+   "hint": "spell the constant through R17's shared constants (or an instance of the template)",
+   "form": "member"
+  },
+  {
+   "id": "V6",
+   "title": "implementations",
+   "check": "every concrete D class implements every abstract and interface function of its bases with its D signature; a pending member that one requires is stubbed or its type refused",
+   "predicts": [
+    "interface function `[^`]+` is not implemented",
+    "cannot create instance of abstract class",
+    "is abstract and cannot",
+    "base class is forward referenced",
+    "is not implemented",
+    "mixin `[^`]+` is not defined"
+   ],
+   "hint": "declare the member (or a throwing stub) instead of leaving it pending",
+   "form": "type"
+  },
+  {
+   "id": "V7",
+   "title": "names",
+   "check": "D names are unique and legal after R13 hoisting, R19 and overload aliases: no druntime-reserved class name, no base spelled as the class's own name, no two members with one D signature, no local shadowing a local of an enclosing scope",
+   "predicts": [
+    "only object.d can define this reserved class name",
+    "circular inheritance",
+    "is already defined",
+    "conflicts with",
+    "shadowing declaration",
+    "is a keyword",
+    "matches conflicting symbols",
+    "has no identifier",
+    "ambiguous virtual function",
+    "multiple overrides of same function"
+   ],
+   "hint": "qualify the base (or alias it), rename the member (R19), or merge the duplicate declarations",
+   "form": "type"
+  },
+  {
+   "id": "V8",
+   "title": "DUB reachability",
+   "check": "every import edge is a direct DUB dependency of the importing package that policy/packages.json allows (tier rule), and adds no package dependency cycle",
+   "predicts": [
+    "module `[^`]+` is in file `[^`]+` which cannot be read",
+    "unable to read module",
+    "import `[^`]+` not found",
+    "cannot be read"
+   ],
+   "hint": "add the DUB dependency through policy/packages.json (an integration-owner decision), or keep the member pending",
+   "form": "member"
+  },
+  {
+   "id": "V9",
+   "title": "visibility",
+   "check": "every reference is visible from its D module: private is module-wide, package is package-wide, protected needs a subclass; R28 forwarders exist where Java's access is wider than D's",
+   "predicts": [
+    "is not accessible from module",
+    "not accessible",
+    "is not visible from module",
+    "private member"
+   ],
+   "hint": "call through the R28 forwarder, or keep this member pending",
+   "form": "member"
+  },
+  {
+   "id": "V10",
+   "title": "control flow",
+   "check": "D's flow rules on stage L: a function with a result returns on every path, a case group ends in a jump, no case label skips a declaration",
+   "predicts": [
+    "has no `return` statement",
+    "no return exp",
+    "missing return",
+    "switch case fallthrough",
+    "skips declaration of",
+    "statement is not reachable",
+    "is not reachable"
+   ],
+   "hint": "end the path with a return or throw (B15: goto case), or move the declaration into its own block",
+   "form": "member"
+  },
+  {
+   "id": "V11",
+   "title": "conversions",
+   "check": "the D conversion legality table on every assignment, argument, initializer and return: an interface is no Object without a cast, immutable is not mutable, an atomic (decision 4) field is read and written through get and set",
+   "predicts": [
+    "cannot implicitly convert expression",
+    "cannot be implicitly converted",
+    "incompatible types for",
+    "cannot modify `immutable`",
+    "cannot modify `const`",
+    "cannot modify immutable",
+    "cannot modify const",
+    "is not an lvalue",
+    "cannot be assigned to"
+   ],
+   "hint": "insert the conversion the rulebook spells (a cast to Object, AnyOf, get/set on the atomic field), or keep this member pending",
+   "form": "member"
+  },
+  {
+   "id": "V12",
+   "title": "budgets",
+   "check": "the template instances a member names are predicted per leaf; a member that brings a new instance into a leaf is reported against the leaf's caps (a gate, not a compiler error)",
+   "predicts": [],
+   "hint": "erase the instance under a facade (O4), or land the member with a reviewed cap raise",
+   "form": "gate"
+  },
+  {
+   "id": "V13",
+   "title": "constructs",
+   "check": "the emitter's closed construct list: no __gshared, no pointer types, no address of a local, no @system or @trusted, no inline asm",
+   "predicts": [
+    "`@safe` (function|constructor) `[^`]+` cannot",
+    "cannot take address of",
+    "cannot access `__gshared`",
+    "is not callable in `@safe`",
+    "pointer arithmetic not allowed in @safe",
+    "cannot call `@system`"
+   ],
+   "hint": "the emitter writes only the construct list AGENTS.md allows; a construct outside it is a compiler gap",
+   "form": "member"
+  },
+  {
+   "id": "V14",
+   "title": "CTFE",
+   "check": "every S0 to S2 initializer (a D enum, a static immutable, a compile-time static object) is in the compile-time-evaluable subset: literals, other constants, operators and casts over them",
+   "predicts": [
+    "cannot be evaluated at compile time",
+    "cannot be read at compile time",
+    "is not evaluatable at compile time",
+    "CTFE"
+   ],
+   "hint": "fold the initializer (javac's constant) or keep the field lazy (B45) or pending",
+   "form": "member"
+  },
+  {
+   "id": "V15",
+   "title": "DIP1000",
+   "check": "every scope and return claim on a parameter is re-checked against its uses: a scope parameter is never stored in a field, returned or passed to a non-scope parameter",
+   "predicts": [
+    "scope variable `[^`]+` (may not be|assigned to|is returned)",
+    "reference to local variable",
+    "escapes to",
+    "address of variable .* assigned to"
+   ],
+   "hint": "drop the scope claim (O3) or copy the value",
+   "form": "member"
+  },
+  {
+   "id": "V16",
+   "title": "static-data identity",
+   "check": "each static datum (a B45 lazy slot, a snapshot object) is declared once under one D name, which no other member of its type uses",
+   "predicts": [
+    "is already defined",
+    "conflicts with"
+   ],
+   "hint": "rename the slot or reference the existing static",
+   "form": "member"
+  }
+ ],
+ "reservedClasses": {
+  "names": [
+   "Object",
+   "Throwable",
+   "Exception",
+   "Error",
+   "TypeInfo",
+   "ModuleInfo",
+   "TypeInfo_Class",
+   "TypeInfo_Interface",
+   "TypeInfo_Struct",
+   "TypeInfo_Pointer",
+   "TypeInfo_Array",
+   "TypeInfo_StaticArray",
+   "TypeInfo_AssociativeArray",
+   "TypeInfo_Enum",
+   "TypeInfo_Function",
+   "TypeInfo_Delegate",
+   "TypeInfo_Tuple",
+   "TypeInfo_Const",
+   "TypeInfo_Invariant",
+   "TypeInfo_Shared",
+   "TypeInfo_Inout",
+   "TypeInfo_Vector"
+  ],
+  "reason": "class names only druntime's object.d may define (DMD: \"only object.d can define this reserved class name\")"
+ },
+ "cascades": {
+  "names": [
+   "error instantiating",
+   "instantiated from here",
+   "while evaluating",
+   "called from here",
+   "while looking for match",
+   "template instance `[^`]+` error instantiating",
+   "does not override any function"
+  ],
+  "reason": "follow-up messages of an earlier error: classified with the error they follow"
+ },
+ "analysisRules": {
+  "reason": "the whole-library compile's analysis rules (porter/library_analysis.go, library_instances.go) by the V-rule each implements: a finding of the CL rule is a finding of its V-rule in flint.findings/1 and in the surprises classification",
+  "rules": {
+   "CL1": "V7",
+   "CL2+": "V2",
+   "CL2-": "V2",
+   "CL2c": "V2",
+   "CL3": "V9",
+   "CL4": "V6",
+   "CL5": "V7",
+   "CL6": "V3",
+   "CL7": "V8",
+   "CL8": "V9",
+   "CL9": "V4",
+   "CL10": "V10",
+   "CL11": "V14",
+   "CL12": "V10",
+   "CL13": "V3",
+   "CL14": "V5",
+   "CL14i": "V1",
+   "CL15": "V6",
+   "CL15a": "V6",
+   "CL16": "V11",
+   "CL17": "V4",
+   "CL18": "V7",
+   "CL19": "V5",
+   "CL20": "V3",
+   "CL21": "V6",
+   "CL21a": "V3",
+   "CL21r": "V11",
+   "CL22": "V2",
+   "CL25": "V5",
+   "CL26": "V6",
+   "CL26m": "V6",
+   "CL26p": "V9",
+   "CL27": "V3",
+   "CL28": "V3",
+   "CL29": "V7",
+   "CL29?": "V7",
+   "CL30": "V9",
+   "CL31": "V11",
+   "CL32": "V11",
+   "CL33": "V6",
+   "CL34": "V3",
+   "CL35": "V11",
+   "CL36": "V5",
+   "CL37": "V11",
+   "CL38": "V5",
+   "CL39": "V12",
+   "CL40": "V3",
+   "CL41": "V7",
+   "CL42": "V11"
+  }
+ }
+}
