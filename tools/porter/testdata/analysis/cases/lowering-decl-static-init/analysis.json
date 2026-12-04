@@ -1,0 +1,38 @@
+{"callGraph":[
+{"callees":["M:b7.Blocked.<clinit>()V","M:b7.Blocked.<init>()V"],"caller":"M:b7.Blocked.<clinit>()V"},
+{"callees":["M:b7.Blocked.<clinit>()V","M:b7.Blocked.<instinit>()V","M:java.lang.Object.<init>()V"],"caller":"M:b7.Blocked.<init>()V"},
+{"callees":["M:b7.Blocked.<clinit>()V"],"caller":"M:b7.Blocked.<instinit>()V"},
+{"callees":["M:b7.Blocked.<clinit>()V"],"caller":"M:b7.Blocked.one()Lb7/Blocked;"},
+{"callees":["M:b7.Far.<clinit>()V","M:b7.Far.<init>()V"],"caller":"M:b7.Far.<clinit>()V"},
+{"callees":["M:b7.Far.<clinit>()V","M:b7.Far.<instinit>()V","M:java.lang.Object.<init>()V"],"caller":"M:b7.Far.<init>()V"},
+{"callees":["M:b7.Far.<clinit>()V"],"caller":"M:b7.Far.<instinit>()V"},
+{"callees":["M:b7.Far.<clinit>()V"],"caller":"M:b7.Far.one()Lb7/Far;"},
+{"callees":["M:b7.Point.<clinit>()V","M:b7.Point.<init>(I)V","M:b7.Point.make()Lb7/Point;","M:java.lang.Integer.parseInt(Ljava/lang/String;)I"],"caller":"M:b7.Point.<clinit>()V"},
+{"callees":["M:b7.Point.<clinit>()V","M:b7.Point.<instinit>()V","M:java.lang.Object.<init>()V"],"caller":"M:b7.Point.<init>(I)V"},
+{"callees":["M:b7.Point.<clinit>()V"],"caller":"M:b7.Point.<instinit>()V"},
+{"callees":["M:b7.Point.<clinit>()V"],"caller":"M:b7.Point.isOrigin()Z"},
+{"callees":["M:b7.Point.<clinit>()V"],"caller":"M:b7.Point.made()Lb7/Point;"},
+{"callees":["M:b7.Point.<clinit>()V","M:b7.Point.<init>(I)V"],"caller":"M:b7.Point.make()Lb7/Point;"},
+{"callees":["M:b7.Point.<clinit>()V"],"caller":"M:b7.Point.unit()Lb7/Point;"}
+],
+"census":[
+{"entries":4,"example":"M:b7.Point.make()Lb7/Point;","feature":"refusal: callee facts","layer":"lowering","members":1,"site":"B3: M:b7.Point.<init>(I)V","trace":["M:b7.Point.make()Lb7/Point;"]},
+{"entries":4,"example":"M:b7.Point.<clinit>()V","feature":"unmapped callee outside the library: java.lang.Integer","layer":"analysis","members":1,"site":"M:java.lang.Integer.parseInt(Ljava/lang/String;)I","trace":["M:b7.Point.isOrigin()Z","M:b7.Point.<clinit>()V"]},
+{"entries":3,"example":"M:b7.Blocked.one()Lb7/Blocked;","feature":"refusal: pending field","layer":"lowering","members":3,"site":"facts: ONE: a constant whose initializer is not a literal (B45: the class has a static initializer block (O13's guard))","trace":["M:b7.Blocked.one()Lb7/Blocked;"]}
+],
+"corpus":"f5cf9f476851b01ef7f82e472f6ca51d79593b0af14de66479bede162cf779c8",
+"facts":{"calls":2,"exact":14,"nodes":23,"nonNull":8},
+"k":"20",
+"mode":"library",
+"precision":[
+{"flows":34,"k":"20","nullChecks":1,"nullChecksRemovable":1,"openFlows":5,"reachedMethods":17}
+],
+"reach":{"entries":9,"fieldsRead":5,"fieldsWritten":5,"instantiated":4,"methods":17,"types":6},
+"saturation":[
+{"open":2,"type":"T:b7.Blocked"},
+{"open":2,"type":"T:b7.Far"},
+{"open":1,"type":"T:java.lang.Object"}
+],
+"schema":"flint.fir-analysis/1",
+"solver":{"flows":34,"invokes":10,"observers":1,"open":5,"uses":31},
+"universe":{"bodies":9,"corpusTypes":3,"externalTypes":7,"fields":8,"invokes":10,"methods":17,"templateEdges":5,"templateFlows":24,"types":10}}

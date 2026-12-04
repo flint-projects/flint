@@ -1,0 +1,468 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Box.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b7.Box",
+   "binary": "b7/Box",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [128, 768],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "E", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [135, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [135, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [135, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [135, -1],
+         "implicit": true,
+         "n": 135,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "size", "line": 9, "p": [154, 170], "flags": ["public"], "t": "int", "desc": "I"},
+    {
+     "k": "method",
+     "name": "peek",
+     "line": 10,
+     "p": [175, 219],
+     "flags": ["public"],
+     "desc": "()Ljava/lang/Object;",
+     "sig": "()E",
+     "ret": "E",
+     "body": {
+      "k": "block",
+      "p": [191, 219],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [201, 213],
+        "x": {"k": "literal", "p": [208, 212], "lit": "null", "t": "null"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "offer",
+     "line": 13,
+     "p": [224, 283],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(E)boolean",
+     "params": [
+      {"k": "var", "p": [245, 248], "name": "e", "t": "E"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [250, 283],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [260, 277],
+        "x": {
+         "k": "binary",
+         "p": [267, 276],
+         "op": "!=",
+         "opClass": "reference",
+         "opType": "java.lang.Object",
+         "l": {
+          "k": "ident",
+          "p": [267, 268],
+          "name": "e",
+          "n": 267,
+          "sym": {"kind": "parameter", "name": "e", "t": "E", "decl": 245},
+          "t": "E"
+         },
+         "r": {"k": "literal", "p": [272, 276], "lit": "null", "t": "null"},
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "element",
+     "line": 16,
+     "p": [288, 413],
+     "flags": ["public"],
+     "desc": "()Ljava/lang/Object;",
+     "sig": "()E",
+     "ret": "E",
+     "body": {
+      "k": "block",
+      "p": [307, 413],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [317, 330],
+        "name": "x",
+        "t": "E",
+        "init": {
+         "k": "call",
+         "p": [323, 329],
+         "n": 323,
+         "via": "this",
+         "name": "peek",
+         "callee": {"owner": "b7.Box", "name": "peek", "desc": "()Ljava/lang/Object;", "params": []},
+         "dispatch": "virtual",
+         "itype": "()E",
+         "t": "E"
+        }
+       },
+       {
+        "k": "if",
+        "p": [339, 389],
+        "c": {
+         "k": "parens",
+         "p": [342, 353],
+         "x": {
+          "k": "binary",
+          "p": [343, 352],
+          "op": "==",
+          "opClass": "reference",
+          "opType": "java.lang.Object",
+          "l": {
+           "k": "ident",
+           "p": [343, 344],
+           "name": "x",
+           "n": 343,
+           "sym": {"kind": "local_variable", "name": "x", "t": "E", "decl": 317},
+           "t": "E"
+          },
+          "r": {"k": "literal", "p": [348, 352], "lit": "null", "t": "null"},
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [354, 389],
+         "stmts": [
+          {
+           "k": "expr",
+           "p": [368, 379],
+           "x": {
+            "k": "assign",
+            "p": [368, 378],
+            "lhs": {
+             "k": "ident",
+             "p": [368, 369],
+             "name": "x",
+             "n": 368,
+             "sym": {"kind": "local_variable", "name": "x", "t": "E", "decl": 317},
+             "t": "E"
+            },
+            "rhs": {
+             "k": "call",
+             "p": [372, 378],
+             "n": 372,
+             "via": "this",
+             "name": "peek",
+             "callee": {"owner": "b7.Box", "name": "peek", "desc": "()Ljava/lang/Object;", "params": []},
+             "dispatch": "virtual",
+             "itype": "()E",
+             "t": "E"
+            },
+            "t": "E"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [398, 407],
+        "x": {
+         "k": "ident",
+         "p": [405, 406],
+         "name": "x",
+         "n": 405,
+         "sym": {"kind": "local_variable", "name": "x", "t": "E", "decl": 317},
+         "t": "E"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "add",
+     "line": 23,
+     "p": [418, 474],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(E)boolean",
+     "params": [
+      {"k": "var", "p": [437, 440], "name": "e", "t": "E"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [442, 474],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [452, 468],
+        "x": {
+         "k": "call",
+         "p": [459, 467],
+         "n": 459,
+         "via": "this",
+         "name": "offer",
+         "callee": {"owner": "b7.Box", "name": "offer", "desc": "(Ljava/lang/Object;)Z", "params": ["java.lang.Object"]},
+         "dispatch": "virtual",
+         "itype": "(E)boolean",
+         "args": [
+          {
+           "k": "ident",
+           "p": [465, 466],
+           "name": "e",
+           "n": 465,
+           "sym": {"kind": "parameter", "name": "e", "t": "E", "decl": 437},
+           "t": "E"
+          }
+         ],
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "copy",
+     "line": 26,
+     "p": [479, 546],
+     "flags": ["public"],
+     "desc": "([Ljava/lang/Object;)[Ljava/lang/Object;",
+     "sig": "(E[])E[]",
+     "params": [
+      {"k": "var", "p": [495, 500], "name": "a", "t": "E[]"}
+     ],
+     "ret": "E[]",
+     "body": {
+      "k": "block",
+      "p": [502, 546],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [512, 522],
+        "name": "b",
+        "t": "E[]",
+        "init": {
+         "k": "ident",
+         "p": [520, 521],
+         "name": "a",
+         "n": 520,
+         "sym": {"kind": "parameter", "name": "a", "t": "E[]", "decl": 495},
+         "t": "E[]"
+        }
+       },
+       {
+        "k": "return",
+        "p": [531, 540],
+        "x": {
+         "k": "ident",
+         "p": [538, 539],
+         "name": "b",
+         "n": 538,
+         "sym": {"kind": "local_variable", "name": "b", "t": "E[]", "decl": 512},
+         "t": "E[]"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "pick",
+     "line": 30,
+     "p": [551, 682],
+     "flags": ["public", "static"],
+     "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+     "sig": "<T>(T,T)T",
+     "typeParams": [
+      {"name": "T", "bounds": ["java.lang.Object"]}
+     ],
+     "params": [
+      {"k": "var", "p": [576, 579], "name": "a", "t": "T"},
+      {"k": "var", "p": [581, 584], "name": "b", "t": "T"}
+     ],
+     "ret": "T",
+     "body": {
+      "k": "block",
+      "p": [586, 682],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [596, 604],
+        "name": "c",
+        "t": "T",
+        "init": {
+         "k": "ident",
+         "p": [602, 603],
+         "name": "a",
+         "n": 602,
+         "sym": {"kind": "parameter", "name": "a", "t": "T", "decl": 576},
+         "t": "T"
+        }
+       },
+       {
+        "k": "if",
+        "p": [613, 658],
+        "c": {
+         "k": "parens",
+         "p": [616, 627],
+         "x": {
+          "k": "binary",
+          "p": [617, 626],
+          "op": "==",
+          "opClass": "reference",
+          "opType": "java.lang.Object",
+          "l": {
+           "k": "ident",
+           "p": [617, 618],
+           "name": "c",
+           "n": 617,
+           "sym": {"kind": "local_variable", "name": "c", "t": "T", "decl": 596},
+           "t": "T"
+          },
+          "r": {"k": "literal", "p": [622, 626], "lit": "null", "t": "null"},
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "block",
+         "p": [628, 658],
+         "stmts": [
+          {
+           "k": "expr",
+           "p": [642, 648],
+           "x": {
+            "k": "assign",
+            "p": [642, 647],
+            "lhs": {
+             "k": "ident",
+             "p": [642, 643],
+             "name": "c",
+             "n": 642,
+             "sym": {"kind": "local_variable", "name": "c", "t": "T", "decl": 596},
+             "t": "T"
+            },
+            "rhs": {
+             "k": "ident",
+             "p": [646, 647],
+             "name": "b",
+             "n": 646,
+             "sym": {"kind": "parameter", "name": "b", "t": "T", "decl": 581},
+             "t": "T"
+            },
+            "t": "T"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "k": "return",
+        "p": [667, 676],
+        "x": {
+         "k": "ident",
+         "p": [674, 675],
+         "name": "c",
+         "n": 674,
+         "sym": {"kind": "local_variable", "name": "c", "t": "T", "decl": 596},
+         "t": "T"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "same",
+     "line": 37,
+     "p": [687, 766],
+     "flags": ["public"],
+     "desc": "(Ljava/util/List;)Ljava/util/List;",
+     "sig": "(java.util.List<E>)java.util.List<E>",
+     "params": [
+      {"k": "var", "p": [707, 716], "name": "l", "t": "java.util.List<E>"}
+     ],
+     "ret": "java.util.List<E>",
+     "body": {
+      "k": "block",
+      "p": [718, 766],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [728, 742],
+        "name": "m",
+        "t": "java.util.List<E>",
+        "init": {
+         "k": "ident",
+         "p": [740, 741],
+         "name": "l",
+         "n": 740,
+         "sym": {"kind": "parameter", "name": "l", "t": "java.util.List<E>", "decl": 707},
+         "t": "java.util.List<E>"
+        }
+       },
+       {
+        "k": "return",
+        "p": [751, 760],
+        "x": {
+         "k": "ident",
+         "p": [758, 759],
+         "name": "m",
+         "n": 758,
+         "sym": {"kind": "local_variable", "name": "m", "t": "java.util.List<E>", "decl": 728},
+         "t": "java.util.List<E>"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

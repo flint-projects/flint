@@ -1,0 +1,180 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "g2-1/g2/Kind.java",
+ "module": "",
+ "package": "g2",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "enum",
+   "name": "g2.Kind",
+   "binary": "g2/Kind",
+   "nesting": "top_level",
+   "line": 3,
+   "p": [13, 123],
+   "flags": ["public", "final"],
+   "super": "java.lang.Enum<g2.Kind>",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 3,
+     "p": [20, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["private"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [20, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [20, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [20, -1],
+         "implicit": true,
+         "n": 20,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Enum", "name": "<init>", "desc": "(Ljava/lang/String;I)V", "params": ["java.lang.String", "int"]},
+         "dispatch": "special",
+         "itype": "(java.lang.String,int)void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "enum_constant",
+     "name": "ROUND",
+     "line": 4,
+     "p": [36, 41],
+     "flags": ["public", "static", "final"],
+     "t": "g2.Kind",
+     "desc": "Lg2/Kind;",
+     "init": {
+      "k": "new",
+      "p": [36, -1],
+      "implicit": true,
+      "n": 36,
+      "class": "g2.Kind",
+      "callee": {"owner": "g2.Kind", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "g2.Kind"
+     }
+    },
+    {
+     "k": "enum_constant",
+     "name": "SQUARE",
+     "line": 4,
+     "p": [43, 49],
+     "flags": ["public", "static", "final"],
+     "t": "g2.Kind",
+     "desc": "Lg2/Kind;",
+     "init": {
+      "k": "new",
+      "p": [43, -1],
+      "implicit": true,
+      "n": 43,
+      "class": "g2.Kind",
+      "callee": {"owner": "g2.Kind", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "g2.Kind"
+     }
+    },
+    {
+     "k": "method",
+     "name": "next",
+     "line": 6,
+     "p": [56, 121],
+     "desc": "()Lg2/Kind;",
+     "sig": "()g2.Kind",
+     "ret": "g2.Kind",
+     "body": {
+      "k": "block",
+      "p": [68, 121],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [78, 115],
+        "x": {
+         "k": "index",
+         "p": [85, 114],
+         "a": {
+          "k": "call",
+          "p": [85, 93],
+          "n": 85,
+          "via": "static",
+          "name": "values",
+          "callee": {"owner": "g2.Kind", "name": "values", "desc": "()[Lg2/Kind;", "params": [], "static": true},
+          "dispatch": "static",
+          "itype": "()g2.Kind[]",
+          "t": "g2.Kind[]"
+         },
+         "i": {
+          "k": "binary",
+          "p": [94, 113],
+          "op": "%",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "parens",
+           "p": [94, 109],
+           "x": {
+            "k": "binary",
+            "p": [95, 108],
+            "op": "+",
+            "opClass": "numeric",
+            "opType": "int",
+            "l": {
+             "k": "call",
+             "p": [95, 104],
+             "n": 95,
+             "via": "this",
+             "name": "ordinal",
+             "callee": {"owner": "java.lang.Enum", "name": "ordinal", "desc": "()I", "params": []},
+             "dispatch": "virtual",
+             "itype": "()int",
+             "t": "int"
+            },
+            "r": {"k": "literal", "p": [107, 108], "lit": "int", "t": "int", "const": "1"},
+            "t": "int"
+           },
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [112, 113], "lit": "int", "t": "int", "const": "2"},
+          "t": "int"
+         },
+         "t": "g2.Kind"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "method", "name": "values", "line": 3, "implicit": true, "origin": "mandated", "flags": ["public", "static"], "desc": "()[Lg2/Kind;", "sig": "()g2.Kind[]", "ret": "g2.Kind[]"},
+    {
+     "k": "method",
+     "name": "valueOf",
+     "line": 3,
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public", "static"],
+     "desc": "(Ljava/lang/String;)Lg2/Kind;",
+     "sig": "(java.lang.String)g2.Kind",
+     "params": [
+      {"k": "var", "name": "name", "implicit": true, "t": "java.lang.String"}
+     ],
+     "ret": "g2.Kind"
+    }
+   ]
+  }
+ ]
+}

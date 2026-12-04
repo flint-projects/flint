@@ -27,6 +27,7 @@ import (
 	"path/filepath"
 	"runtime/pprof"
 
+	"flint/tools/porter/internal/analysis"
 	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/porter"
 	"flint/tools/porter/internal/tables"
@@ -68,7 +69,10 @@ func main() {
 	}
 	tables.SetRoot(r) // the rule tables (api/compiler) come from the same checkout
 	if len(os.Args) > 1 && os.Args[1] == "ir" {
-		os.Exit(ir.Main(os.Args[2:], r, os.Stdout, os.Stderr))
+		os.Exit(ir.MainWith(os.Args[2:], r, os.Stdout, os.Stderr, analysis.Registry()))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "analysis" {
+		os.Exit(analysis.Main(os.Args[2:], r, os.Stdout, os.Stderr))
 	}
 	if len(os.Args) > 1 && os.Args[1] == "compile-library" {
 		os.Exit(porter.LibraryMain(os.Args[2:], r, os.Stdout, os.Stderr))

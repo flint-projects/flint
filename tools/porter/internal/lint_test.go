@@ -17,7 +17,7 @@ import (
 )
 
 // tablePackages are the pass packages whose package-level string tables the lint reads.
-var tablePackages = []string{"body", "ir", "jtree", "porter", "tables"}
+var tablePackages = []string{"analysis", "body", "ir", "jtree", "porter", "tables"}
 
 // languageTables are the package-level string tables that stay Go: the rules of Java and D themselves, or the
 // porter's own mechanics, not policy a rule table describes. Each entry is "<package>/<file>:<name>" with its reason.
@@ -51,6 +51,9 @@ var languageTables = map[string]string{
 	"ir/attrs.go:AttrsPass":          "the attrs pass's declaration (its inputs and outputs)",
 	"ir/world.go:WorldPass":          "the world pass's declaration (its inputs and outputs)",
 	"ir/facts.go:analysisFactKeys":   "flint.fir/1: the Node.Facts keys the analysis passes write, which lowering inherits (I12)",
+	"analysis/pass.go:HierarchyPass": "the hierarchy pass's declaration (its inputs and outputs)",
+	"analysis/pass.go:PTAPass":       "the pta pass's declaration (its inputs and outputs)",
+	"analysis/pass.go:CensusPass":    "the census pass's declaration (its inputs and outputs)",
 	"ir/world.go:descPrims":          "the JVM's primitive and void descriptor letters (JVMS 4.3.2)",
 	// The whole-library compile (ADR-038): D's own names and its analysis rules' census titles.
 	"ir/decl.go:dAlias":                           "druntime's type aliases a Java identifier may spell (D itself)",

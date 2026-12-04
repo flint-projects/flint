@@ -1,0 +1,12 @@
+{"decls":[
+{"by":"load","javaKind":"record","k":"Type","line":4,"members":[
+{"body":{"implicit":true,"k":"Block","p":[130,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[130,-1],"sym":"M:java.lang.Record.<init>()V"}]},"implicit":true,"k":"Method","line":4,"mods":["public"],"name":"<init>","origin":"mandated","p":[130,-1],"params":[{"implicit":true,"k":"Param","local":"L1","name":"name","p":[142,-1],"type":"Ljava/lang/String;"},{"implicit":true,"k":"Param","local":"L2","name":"shape","p":[155,-1],"type":"Lg2/Shape;"}],"role":"ctor","sym":"M:g2.Pair.<init>(Ljava/lang/String;Lg2/Shape;)V"},
+{"k":"Field","line":4,"mods":["private","final"],"name":"name","p":[142,153],"sym":"F:g2.Pair.name:Ljava/lang/String;","type":"Ljava/lang/String;"},
+{"k":"Field","line":4,"mods":["private","final"],"name":"shape","p":[155,166],"sym":"F:g2.Pair.shape:Lg2/Shape;","type":"Lg2/Shape;"},
+{"implicit":true,"k":"Method","line":4,"mods":["public","final"],"name":"toString","origin":"mandated","returns":"Ljava/lang/String;","role":"method","sym":"M:g2.Pair.toString()Ljava/lang/String;"},
+{"implicit":true,"k":"Method","line":4,"mods":["public","final"],"name":"hashCode","origin":"mandated","returns":"I","role":"method","sym":"M:g2.Pair.hashCode()I"},
+{"implicit":true,"k":"Method","line":4,"mods":["public","final"],"name":"equals","origin":"mandated","params":[{"implicit":true,"k":"Param","local":"L1","name":"o","type":"Ljava/lang/Object;"}],"returns":"Z","role":"method","sym":"M:g2.Pair.equals(Ljava/lang/Object;)Z"},
+{"implicit":true,"k":"Method","line":4,"mods":["public"],"name":"name","origin":"mandated","returns":"Ljava/lang/String;","role":"method","sym":"M:g2.Pair.name()Ljava/lang/String;"},
+{"implicit":true,"k":"Method","line":4,"mods":["public"],"name":"shape","origin":"mandated","returns":"Lg2/Shape;","role":"method","sym":"M:g2.Pair.shape()Lg2/Shape;"}
+],"mods":["public","final"],"name":"g2.Pair","nesting":"top","p":[123,171],"super":"Ljava/lang/Record;","sym":"T:g2.Pair"}
+],"package":"g2","schema":"flint.fir/1","source":"g2-1/g2/Pair.java","unit":"g2.Pair"}

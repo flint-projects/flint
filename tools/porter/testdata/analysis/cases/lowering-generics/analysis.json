@@ -1,0 +1,51 @@
+{"callGraph":[
+{"callees":["M:b7.Box.<clinit>()V"],"caller":"M:b7.Box.<clinit>()V"},
+{"callees":["M:b7.Box.<clinit>()V","M:b7.Box.<instinit>()V","M:java.lang.Object.<init>()V"],"caller":"M:b7.Box.<init>()V"},
+{"callees":["M:b7.Box.<clinit>()V"],"caller":"M:b7.Box.<instinit>()V"},
+{"callees":["M:b7.Box.<clinit>()V","M:b7.Box.offer(Ljava/lang/Object;)Z"],"caller":"M:b7.Box.add(Ljava/lang/Object;)Z"},
+{"callees":["M:b7.Box.<clinit>()V"],"caller":"M:b7.Box.copy([Ljava/lang/Object;)[Ljava/lang/Object;"},
+{"callees":["M:b7.Box.<clinit>()V","M:b7.Box.peek()Ljava/lang/Object;"],"caller":"M:b7.Box.element()Ljava/lang/Object;"},
+{"callees":["M:b7.Box.<clinit>()V"],"caller":"M:b7.Box.offer(Ljava/lang/Object;)Z"},
+{"callees":["M:b7.Box.<clinit>()V"],"caller":"M:b7.Box.peek()Ljava/lang/Object;"},
+{"callees":["M:b7.Box.<clinit>()V"],"caller":"M:b7.Box.pick(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"},
+{"callees":["M:b7.Box.<clinit>()V"],"caller":"M:b7.Box.same(Ljava/util/List;)Ljava/util/List;"},
+{"callees":["M:b7.Refusals.<clinit>()V"],"caller":"M:b7.Refusals.<clinit>()V"},
+{"callees":["M:b7.Refusals.<clinit>()V","M:b7.Refusals.<instinit>()V","M:java.lang.Object.<init>()V"],"caller":"M:b7.Refusals.<init>()V"},
+{"callees":["M:b7.Refusals.<clinit>()V"],"caller":"M:b7.Refusals.<instinit>()V"},
+{"callees":["M:b7.Refusals.<clinit>()V"],"caller":"M:b7.Refusals.isBox(Ljava/lang/Object;)Z"},
+{"callees":["M:b7.Refusals.<clinit>()V","M:b7.Refusals.size()I"],"caller":"M:b7.Refusals.raw(Ljava/util/List;)I"},
+{"callees":["M:b7.Refusals.<clinit>()V"],"caller":"M:b7.Refusals.size()I"},
+{"callees":["M:b7.Refusals.<clinit>()V"],"caller":"M:b7.Refusals.store(Ljava/lang/Object;)V"},
+{"callees":["M:b7.Box.pick(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;","M:b7.Refusals.<clinit>()V"],"caller":"M:b7.Refusals.typeArguments()I"},
+{"callees":["M:b7.Refusals.<clinit>()V"],"caller":"M:b7.Refusals.unchecked(Ljava/lang/Object;)Ljava/lang/Object;"}
+],
+"census":[
+{"entries":1,"example":"M:b7.Refusals.store(Ljava/lang/Object;)V","feature":"refusal: conversion","layer":"lowering","members":1,"site":"B4: TK; to R23's Any","trace":["M:b7.Refusals.store(Ljava/lang/Object;)V"]},
+{"entries":1,"example":"M:b7.Refusals.typeArguments()I","feature":"refusal: explicit type arguments","layer":"lowering","members":1,"site":"B7: M:b7.Box.pick(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;","trace":["M:b7.Refusals.typeArguments()I"]},
+{"entries":1,"example":"M:b7.Refusals.isBox(Ljava/lang/Object;)Z","feature":"refusal: generic type","layer":"lowering","members":1,"site":"B7: instanceof Lb7/Box<*>;","trace":["M:b7.Refusals.isBox(Ljava/lang/Object;)Z"]},
+{"entries":1,"example":"M:b7.Refusals.raw(Ljava/util/List;)I","feature":"refusal: member","layer":"lowering","members":1,"site":"raw List","trace":["M:b7.Refusals.raw(Ljava/util/List;)I"]},
+{"entries":1,"example":"M:b7.Refusals.unchecked(Ljava/lang/Object;)Ljava/lang/Object;","feature":"refusal: reference cast","layer":"lowering","members":1,"site":"B5: unchecked (TK;)","trace":["M:b7.Refusals.unchecked(Ljava/lang/Object;)Ljava/lang/Object;"]}
+],
+"corpus":"df44fb17df72a304a999f98b7d8653eb665c9a61e6b7ee46b3a4f1711fa54413",
+"facts":{"calls":5,"exact":2,"nodes":44,"nonNull":2,"nullOnly":5,"open":32},
+"k":"20",
+"mode":"library",
+"moduleEdges":[
+{"count":1,"from":"b7.Refusals","kind":"links","to":"b7.Box"},
+{"count":2,"from":"b7.Refusals","kind":"names","to":"b7.Box"}
+],
+"precision":[
+{"casts":1,"flows":62,"instanceOfs":1,"k":"20","nullChecks":6,"openFlows":49,"reachedMethods":20,"unknownSites":4,"virtualSites":4}
+],
+"reach":{"entries":16,"fieldsRead":1,"instantiated":3,"methods":20,"types":4},
+"saturation":[
+{"open":22,"type":"T:java.lang.Object"},
+{"open":8,"type":"T:b7.Box"},
+{"open":8,"type":"T:b7.Refusals"},
+{"open":5,"type":"T:java.lang.Object[]"},
+{"open":5,"type":"T:java.util.List"},
+{"open":1,"type":"T:java.lang.String"}
+],
+"schema":"flint.fir-analysis/1",
+"solver":{"flows":62,"invokes":7,"observers":17,"open":49,"satInvokes":3,"uses":59},
+"universe":{"arrayTypes":1,"bodies":15,"corpusTypes":2,"externalTypes":7,"fields":2,"invokes":7,"methods":20,"templateEdges":18,"templateFlows":53,"types":10}}
