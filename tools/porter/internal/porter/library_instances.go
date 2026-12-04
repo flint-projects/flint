@@ -2164,7 +2164,7 @@ func localizeImports(region string, imports map[string]string, keep map[string]b
 			decl.WriteString(line + "\n")
 		}
 	}
-	moduleNames := codeIdentifiers(decl.String())
+	moduleNames := codeIdentifiers(withoutLazyImports(decl.String()))
 	for name := range keep {
 		moduleNames[name] = true
 	}

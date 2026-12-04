@@ -78,8 +78,9 @@ class CacheKeyTest(unittest.TestCase):
 
     def test_text_imports(self):
         text = ('module a;\nimport b.c : D;\nstatic import e.f;\nvoid g()\n{\n    import h.i : J, K;\n'
-                '    import x = y.z;\n}\nimport p, q.r;\n// the importance of imports\n')
-        self.assertEqual(compile_library.text_imports(text), {'b.c', 'e.f', 'h.i', 'y.z', 'p', 'q.r'})
+                '    import x = y.z;\n}\nimport p, q.r;\n// the importance of imports\n'
+                'static void s()(imported!"l.m".N n) {}\n')
+        self.assertEqual(compile_library.text_imports(text), {'b.c', 'e.f', 'h.i', 'y.z', 'p', 'q.r', 'l.m'})
 
     def test_interface_keeps_the_bodies_d_infers_attributes_from(self):
         text = ('class A\n{\n    int f()\n    {\n        // port:translated a.A#f()\n        return 1;\n    }\n\n'
