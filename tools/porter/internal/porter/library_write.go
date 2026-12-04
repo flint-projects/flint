@@ -50,7 +50,7 @@ func (l *library) write() error {
 	if err := os.RemoveAll(filepath.Join(out, "packages")); err != nil {
 		return err
 	}
-	p := &Printer{Root: l.root, DefaultsParams: true, Verbatim: map[*ir.Node]string{}}
+	p := &Printer{Root: l.root, DefaultsParams: true, Library: true, Verbatim: map[*ir.Node]string{}}
 	var modules []*LibraryModule
 	texts := map[string]string{}
 	units := map[string]*ir.Unit{}

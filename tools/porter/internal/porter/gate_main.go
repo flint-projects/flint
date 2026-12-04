@@ -746,11 +746,19 @@ func (g *Gate) Run(opts GateOptions, scratch string) (*py.Dict, []string) {
 			only[t] = true
 		}
 	}
-	jobs := GateCorpus(g.U, only)
+	// Compiled packages (ADR-038, C4): their regions and types are tools/jdk_cutover.py check's, not emit mode's.
+	compiled, err := LoadCompiledPackages(g.Repo.Root)
+	if err != nil {
+		panic(&EnvironmentProblem{err.Error()})
+	}
+	found, compiledRegions, compiledFailures := compiled.SplitRegions(found)
+	failures = append(failures, compiledFailures...)
+	report.Set("compiledRegions", compiledRegions)
+	jobs := compiled.DropJobs(GateCorpus(g.U, only))
 	if len(jobs) == 0 {
 		panic(&EnvironmentProblem{"the corpus is empty"})
 	}
-	whole := GateCorpus(g.U, nil)
+	whole := compiled.DropJobs(GateCorpus(g.U, nil))
 	// dub describe runs one at a time (DUB shares state on disk); every later step reads its cache.
 	pkgSet := map[string]bool{}
 	index := g.P.Index()
