@@ -766,7 +766,7 @@ func arraycopyText(xn string) string {
 // stringsText is the runtime strings module: JLS 5.1.11's string conversion of each primitive (String.valueOf).
 func stringsText(p string) string {
 	return "/// Java's string conversion of a primitive (JLS 5.1.11, String.valueOf), for string concatenation.\n" +
-		"module " + p + "strings;\n\nimport flint.serde.java_number : javaDoubleString, javaFloatString;\n\n@safe:\n\n" +
+		"module " + p + "strings;\n\n@safe:\n\n" +
 		"/// \"true\" or \"false\".\nstring javaString(bool value) pure nothrow\n{\n" +
 		"    return value ? \"true\" : \"false\";\n}\n\n" +
 		"/// Byte.toString (an exact match: D would take a byte for a char).\nstring javaString(byte value) pure nothrow\n{\n" +
@@ -784,9 +784,12 @@ func stringsText(p string) string {
 		"    if (c < 0x800)\n        return [cast(immutable char)(0xC0 | c >> 6), cast(immutable char)(0x80 | c & 0x3F)];\n" +
 		"    return [cast(immutable char)(0xE0 | c >> 12), cast(immutable char)(0x80 | c >> 6 & 0x3F),\n" +
 		"        cast(immutable char)(0x80 | c & 0x3F)];\n}\n\n" +
-		"/// Float.toString: the shortest decimal that rounds back (flint:serde's, checked against OpenJDK 21).\n" +
-		"string javaString(float value) pure nothrow\n{\n    return javaFloatString(value);\n}\n\n" +
-		"/// Double.toString.\nstring javaString(double value) pure nothrow\n{\n    return javaDoubleString(value);\n}\n"
+		"/// Float.toString: the shortest decimal that rounds back (flint:serde's, checked against OpenJDK 21). A\n" +
+		"/// template importing flint:serde lazily (C13): only a module that converts a float or double reads it, so\n" +
+		"/// the runtime's closure (the compiled throwables') has no flint:serde and none of its native lflags.\n" +
+		"string javaString(F)(F value) pure nothrow\n        if (is(F == float) || is(F == double))\n{\n" +
+		"    static if (is(F == float))\n        return imported!\"flint.serde.java_number\".javaFloatString(value);\n" +
+		"    else\n        return imported!\"flint.serde.java_number\".javaDoubleString(value);\n}\n"
 }
 
 // throwablesText is the runtime throwables module: Java's Throwable.toString of a D throwable (its Java class name
