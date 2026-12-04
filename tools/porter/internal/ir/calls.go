@@ -818,6 +818,17 @@ func (c *calls) superCall(n *Node) *Node {
 	if refusal != nil {
 		return refusal
 	}
+	if c.cd.library && strings.HasPrefix(n.Sym, "M:java.lang.Throwable.") && strings.Contains(f.Template, "$0") &&
+		c.decls.Throwable(c.cd.owner) && n.Recv.T != "Ljava/lang/Throwable;" && n.Recv.T != "Ljava/lang/Exception;" {
+		// CL62: a compiled throwable's base declares Throwable's members (getCause, initCause...), so
+		// super.getCause() is the base's own member, not the receiver intrinsic (UncheckedIOException, C11)
+		args, _, r := c.arguments(n, f)
+		if r != nil {
+			return r
+		}
+		super := &Node{K: "DSym", Callee: "super", T: n.Recv.T, Implicit: true}
+		return lowered(n, &Node{K: "DCall", Sym: n.Sym, Callee: symName(n.Sym), Recv: super, Args: args}, "B12", "B34")
+	}
 	if f.Static || f.Access != "" || f.Template != "" {
 		return callsRefuse(n, keep("call on super", "%s", symName(n.Sym)))
 	}
