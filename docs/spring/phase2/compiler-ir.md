@@ -884,6 +884,58 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   (`flint.compile-library-census/1`) in a fixed order: the same inputs give the same tree and census whatever the job
   count.
 
+### 1.17 Pre-emit validation on instances, and the surprises metric (G9; `porter/library_instances.go`, `library_findings.go`, `api/compiler/validation.json`)
+
+G9 (graalvm-design.md section 8 and 13) finishes the whole-library compile's analysis: the D errors left after CL1–CL25
+were all in generic code, where D checks overrides, interface implementations, covariant results and overload sets
+once per **instance**, with the template arguments substituted, and in function bodies (DMD runs body semantics only
+when the declarations of a whole compile are error-free, so fixing the declarations of the large `core` component
+unmasked a layer of body errors). Where it differs from 1.16, this section is normative.
+
+- **Instances.** `supertypes(spelling)` reads a D spelling such as `PrimitiveIterator!(int, IntConsumer)` to its
+  library type and walks its base lists with the arguments substituted; `instances()` are the instances D compiles:
+  every instance the declared tree names (declarations, bodies, base lists), each template's Object instance (the
+  build's probe), closed over the base lists.
+- **The rules** (each with its V-rule in `validation.json`'s `analysisRules`, a test in `library_g9_test.go`, and the D
+  probe that motivated it in the G9 report):
+
+| Rule | V | Decides |
+|---|---|---|
+| CL2c (amended) | V2 | covariance through instances (`supertypes`) and through a type parameter's Java bound |
+| CL13 (amended) | V3/V1 | a stub constructor's `defaultOf!(T)` takes the base's parameter types substituted, imported as the base binds them; a private base constructor of the same module is callable |
+| CL14 (amended) | V5 | a generic interface's rewritten `I!(args).Defaults!(args)` mixin is checked again in later rounds |
+| CL14i (amended) | V1 | a Defaults body's names are imported inside the mixin template; importing them at the mixing module's level reorders DMD's analysis into a template cycle |
+| CL21a / CL21r | V3 / V11 | no forwarder to a base function declared abstract, hidden behind a same-named member of a mixing class, or whose result doesn't convert (re-checked once CL2c settles) |
+| CL25 (amended) | V5 | a Defaults body names a generic interface's statics through its instance |
+| CL26 | V6 | a class that declares one of an interface's defaults, or whose type parameter the generic Defaults' alias would shadow, takes the other defaults as its own members instead of the mixin (D keeps a mixed-in copy as a second virtual function, and dispatch through the interface reaches it) |
+| CL27 | V3 | a body that calls a member template one of whose parameters no argument determines (or only through a module-qualified instance) is stubbed |
+| CL28 | V3 | R11's JavaObject only where the class (or its D chain) declares equals(Object) and a compareTo that takes the class |
+| CL29 | V7 | a synthesized function that collides with another in an instance is declared under `static if` (with the class's own declared `override` where the forwarder it replaces did) |
+| CL30 | V9 | a protected member another module reaches from a non-subclass, and R24's private storage another module's body uses, are public |
+| CL31 | V11 | a body that uses the value of a call whose result CL2c widened is stubbed |
+| CL32 | V11 | an engine binding whose D function speaks a hand-written type the tree compiles is unusable |
+| CL33 | V6 | a concrete class implements every function its D base chain leaves abstract (a stub) |
+| CL34 | V3 | a `this(...)` that would resolve to the calling constructor once Java's upcast is gone is stubbed |
+| CL35 | V11 | R23's Any is a struct: no `is`, cast, Any[] from another array, or a type parameter's Object value as an Any argument; R14's string is no class |
+| CL36 | V5 | `new` of a template without arguments (a raw type) is stubbed |
+| CL37 | V11 | an instance passed, returned or initialized where another instance of the same template is expected is stubbed |
+| CL38 | V5 | a constant of a generic type is inlined (javac's value, JLS 13.1) or spelled through its Object instance |
+| CL39 | V12 | no Object probe for a template whose type parameter's Java bound Object breaks, when the tree instantiates it |
+| CL40 | V3 | R8: a Throwable constructor whose (String) would match another's (String, String) takes no file and line |
+| CL41 | V7 | a body whose helper (B31's checkIndex, B20's division) the class's own member shadows is stubbed |
+| CL42 | V11 | a template body that compares a type parameter's value with null or returns null for it, where an instance binds the parameter to a value type, is stubbed |
+
+  The IR's library-mode argument check (`ir/calls.go`, `libMode`) also refuses an array, `null` or a string where
+  R23's Any or a class is expected.
+- **Findings** (`findings.json`, `flint.findings/1`): every finding with its CL rule, V-rule, element, type and D
+  module, by rule and by V-rule. `compile-library --validate off` turns the refusing rules off (the corrections stay).
+- **The surprises metric** (`tools/compile_library.py surprises --out TREE [--unvalidated TREE2]`,
+  `flint.surprises/1`): every D error of the validated tree is a surprise; each error of a `--validate off` tree is
+  predicted when a finding names the member it falls in (the body markers), or a finding of its module has a V-rule
+  whose `predicts` patterns match the message, or it is a cascade (an instance failing elsewhere, `cascades`) of a
+  module whose own errors are predicted. The command exits 1 while any surprise remains. `build` writes every error
+  to `build-errors.json` (`flint.compile-library-errors/1`).
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

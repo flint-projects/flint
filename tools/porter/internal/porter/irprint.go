@@ -252,6 +252,7 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 		flush()
 		text, def := p.member(m, t, indent+4, scope)
 		if text != "" {
+			text = p.instanceConditional(m, t, indent+4, scope, text)
 			blocks = append(blocks, text)
 		}
 		if def != "" {
@@ -265,6 +266,9 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 			inner[i] = Indented("    "+b, "    ")
 		}
 		params, aliases := "", ""
+		if p.DefaultsParams {
+			aliases = defaultsImports(t, strings.Join(defaults, "\n"))
+		}
 		if p.DefaultsParams && len(t.TypeParams) > 0 {
 			var names []string
 			for i, tp := range t.TypeParams {

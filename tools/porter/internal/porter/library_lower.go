@@ -100,10 +100,41 @@ func (l *library) lower() {
 				l.stub(t, m, why)
 				continue
 			}
+			if why := l.valueRefusal(t, m); why != "" {
+				l.analysis.note("CL42", m.Element)
+				l.stub(t, m, why)
+				continue
+			}
+			if why := l.helperShadowed(t, m); why != "" {
+				l.analysis.note("CL41", m.Element)
+				l.stub(t, m, why)
+				continue
+			}
+			if why := l.bodyRefusal(t, m); why != "" {
+				l.analysis.note(why[:4], m.Element)
+				l.stub(t, m, why)
+				continue
+			}
+			if why := l.widenedRefusal(m.Body); why != "" {
+				l.analysis.note("CL31", m.Element)
+				l.stub(t, m, why)
+				continue
+			}
+			if why := l.inferenceRefusal(m.Body); why != "" {
+				l.analysis.note("CL27", m.Element)
+				l.stub(t, m, why)
+				continue
+			}
 			if m.Role == "ctor" {
 				fileLineWords(m)
 			}
+			l.instanceStatics(t, m)
 			l.qualifyDefaults(t, m)
+			if why := l.qualifyCopied(t, m); why != "" {
+				l.analysis.note("CL26p", m.Element)
+				l.stub(t, m, why)
+				continue
+			}
 			l.census.compiled(t, m)
 		}
 	}
@@ -164,7 +195,7 @@ func (l *library) inferAttrs(decls ir.Decls) {
 			case m.K == "Type":
 				typeDecl(m)
 			case m.K == "Method" && m.Body != nil && m.Body.K == "Block" && m.Body.Kind == "":
-				if decls.Virtual(t, m) {
+				if decls.Virtual(t, m) || dVirtual(t, m) {
 					m.Attrs = nil
 					continue
 				}
@@ -324,6 +355,13 @@ func (c *libCalls) bound(el string) (*ir.CalleeFact, *ir.Refusal) {
 			c.l.analysis.note("CL8", el)
 			return nil, &ir.Refusal{Form: "engine binding", Detail: "engine binding " + el + ": " + b.Module + "." +
 				imp[0] + " is " + hidden + " (CL8)", Slice: "engine"}
+		}
+	}
+	for _, imp := range r.imports { // CL32: the engine function speaks the compiled tree's types
+		if hand := c.l.handTypesIn(source(b.Module), imp[0]); hand != "" {
+			c.l.analysis.note("CL32", el)
+			return nil, &ir.Refusal{Form: "engine binding", Detail: "engine binding " + el + ": " + b.Module + "." +
+				imp[0] + " takes or returns the hand-written " + hand + ", not the compiled type (CL32)", Slice: "engine"}
 		}
 	}
 	_, sig, _ := strings.Cut(el, "#")
@@ -626,6 +664,10 @@ func (l *library) newAttrs(m *ir.Node, attrs []string) []string {
 		return attrs
 	}
 	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		if n.K == "GetStatic" && l.lazyStatic(n.Sym) {
+			// G9 (V4): B45's getter is `nothrow` only (it allocates and publishes once)
+			attrs = removeWord(removeWord(attrs, "pure"), "@nogc")
+		}
 		if n.K == "DNew" {
 			ca, _ := l.ctorAttrs(n.T, len(n.Args))
 			var out []string
