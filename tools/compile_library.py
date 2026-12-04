@@ -7,6 +7,14 @@ dependency-ordered waves with a content-hash cache per component, and merge the 
     python3 tools/compile_library.py emit  [--out DIR] [--jtree DIR]
     python3 tools/compile_library.py build [--out DIR] [--compilers dmd,ldc2] [--jobs N] [--no-cache]
     python3 tools/compile_library.py all   [...]
+    python3 tools/compile_library.py surprises [--out DIR] [--unvalidated DIR]
+
+`surprises` is G9's gate metric (graalvm-design.md section 8): every D error of the validated tree is a surprise (no
+analysis rule predicted it), target 0. With --unvalidated DIR (a tree emitted with `--validate off` and built), each
+of that tree's errors is classified against the validated tree's findings.json: predicted when a finding names the
+member the error falls in, or a finding of the same module has a V-rule whose `predicts` patterns
+(api/compiler/validation.json) match the message; otherwise it is a surprise too. It writes <out>/surprises.json
+(flint.surprises/1) and exits 1 when any surprise remains.
 
 The emit is `flint-porter compile-library` (whole-library: declaration facts are global, about 20 s). The build reads
 the tree's module import graph, collapses its cycles into strongly connected components (Tarjan), and compiles the
@@ -57,6 +65,8 @@ def repo_import_roots():
 def emit(args):
     porter = os.path.join(ROOT, '.flint', 'bin', 'flint-porter')
     cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', args.out]
+    if getattr(args, 'validate', 'on') == 'off':
+        cmd += ['--validate', 'off']
     start = time.monotonic()
     proc = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, FLINT_ROOT=ROOT))
     sys.stderr.write(proc.stderr)
@@ -334,7 +344,9 @@ def merge(args, tree, results, timing):
                        'largest': [{'modules': n, 'first': first} for n, first in sizes[:10]]},
              'compilers': {}}
     dub_of = {m['module']: m['dub'] for m in census['modules']['list']}
+    every = {}  # every error, by compiler and module: the surprises metric's input (G9)
     for cname, done in results.items():
+        every[cname] = {m: errs for i in sorted(done) for m, errs in done[i]['errors'].items()}
         failed = {}
         causes = collections.Counter()
         first = {}
@@ -377,6 +389,9 @@ def merge(args, tree, results, timing):
     census['build'] = build
     with open(os.path.join(args.out, 'census.json'), 'w', encoding='utf-8') as f:
         json.dump(census, f, indent=1)
+        f.write('\n')
+    with open(os.path.join(args.out, 'build-errors.json'), 'w', encoding='utf-8') as f:
+        json.dump({'schema': 'flint.compile-library-errors/1', 'compilers': every}, f, indent=1, sort_keys=True)
         f.write('\n')
     summary = []
     for cname, b in build['compilers'].items():
@@ -505,9 +520,149 @@ def sizes(args):
         print(level, json.dumps(r['totals']))
 
 
+# ---- surprises (G9) ----
+
+MARKER = re.compile(r'//\s*(?:port:translated|compiler:stub|compiler:forward)\s+(\S+?)(?::|\s|$)')
+
+
+def member_at(lines, n):
+    """The element whose body holds 1-based line n: a marker on the next few lines (an error on a function's head),
+    else the nearest one above."""
+    for i in range(n - 1, min(n + 4, len(lines))):
+        m = MARKER.search(lines[i])
+        if m:
+            return m.group(1)
+    for i in range(min(n - 1, len(lines) - 1), -1, -1):
+        m = MARKER.search(lines[i])
+        if m:
+            return m.group(1)
+        if re.match(r'^\s*(?:final |abstract |static )*(?:class|interface|struct) ', lines[i]):
+            return ''
+    return ''
+
+
+def primary(errs):
+    """An error list's errors as (line, message, cascade): supplemental lines left out; cascade marks the messages
+    validation.json lists as following an earlier error (an instance that failed elsewhere)."""
+    table = json.load(open(os.path.join(ROOT, 'api', 'compiler', 'validation.json'), encoding='utf-8'))
+    cascades = [re.compile(c) for c in table['cascades']['names']]
+    out = []
+    for e in errs:
+        m = re.match(r'^(\d+): (.*)$', e)
+        if not m:
+            continue
+        msg = m.group(2)
+        out.append((int(m.group(1)), msg, any(c.search(msg) for c in cascades)))
+    return out
+
+
+def surprises(args):
+    table = json.load(open(os.path.join(ROOT, 'api', 'compiler', 'validation.json'), encoding='utf-8'))
+    predicts = {r['id']: [re.compile(p) for p in r['predicts']] for r in table['rules']}
+    validated = json.load(open(os.path.join(args.out, 'build-errors.json'), encoding='utf-8'))['compilers']
+    report = {'schema': 'flint.surprises/1', 'tree': os.path.basename(os.path.normpath(args.out)), 'validated': {},
+              'unvalidated': None}
+    total = 0
+    for cname, mods in sorted(validated.items()):
+        errs = [(m, e) for m, es in sorted(mods.items()) for e in es if not e.startswith(' ')]
+        report['validated'][cname] = {'errors': len(errs), 'modules': len(mods), 'examples': errs[:20]}
+        total += len(errs)
+    if args.unvalidated:
+        findings = json.load(open(os.path.join(args.out, 'findings.json'), encoding='utf-8'))['findings']
+        by_element = collections.defaultdict(set)
+        by_module = collections.defaultdict(set)
+        for f in findings:
+            by_element[f['element']].add(f.get('vrule') or f['rule'])
+            if f.get('module'):
+                by_module[f['module']].add(f.get('vrule') or '')
+        tree = Tree(args.unvalidated)
+        errors = json.load(open(os.path.join(args.unvalidated, 'build-errors.json'), encoding='utf-8'))['compilers']
+        un = {}
+        for cname, mods in sorted(errors.items()):
+            counts = collections.Counter()
+            by_rule = collections.Counter()
+            left = []
+            # a cascade (an instance that failed in another module) is predicted when a module it imports,
+            # transitively, has a predicted error of its own
+            caused = set()
+            for module, errs in mods.items():
+                lines = tree.text.get(module, '').split('\n')
+                for line, msg, cascade in primary(errs):
+                    element = member_at(lines, line) if module in tree.text else ''
+                    if not cascade and (by_element.get(element) or any(
+                            any(p.search(msg) for p in predicts.get(v, ())) for v in by_module.get(module, ()))):
+                        caused.add(module)
+
+            def reaches_cause(module):
+                seen, todo = set(), [module]
+                while todo:
+                    m = todo.pop()
+                    for w in tree.edges.get(m, ()):
+                        if w in caused:
+                            return True
+                        if w not in seen:
+                            seen.add(w)
+                            todo.append(w)
+                return False
+
+            for module, errs in sorted(mods.items()):
+                lines = tree.text.get(module, '').split('\n')
+                for line, msg, cascade in primary(errs):
+                    element = member_at(lines, line) if module in tree.text else ''
+                    rules = by_element.get(element, set()) if element else set()
+                    how = ''
+                    if rules:
+                        how = 'member'
+                    else:
+                        for v in by_module.get(module, ()):
+                            if any(p.search(msg) for p in predicts.get(v, ())):
+                                how, rules = 'module', {v}
+                                break
+                    if not how and cascade and (module in caused or reaches_cause(module)):
+                        how = 'cascade'
+                    if not how and cascade and module == 'probe':
+                        # the probe's instance failed in the template's own module
+                        for sym in re.findall(r'`([\w.]+)!', msg):
+                            owner = sym
+                            while owner and owner not in tree.text:
+                                owner = owner.rpartition('.')[0]
+                            if owner and (owner in caused or reaches_cause(owner)):
+                                how = 'cascade'
+                    if how:
+                        counts['predicted (' + how + ')'] += 1
+                        for r in rules:
+                            by_rule[r] += 1
+                    else:
+                        counts['surprise'] += 1
+                        left.append({'module': module, 'line': line, 'element': element, 'message': msg[:300]})
+            un[cname] = {'errors': sum(counts.values()), 'predicted': counts['predicted (member)'] +
+                         counts['predicted (module)'] + counts['predicted (cascade)'],
+                         'predictedByMember': counts['predicted (member)'],
+                         'predictedByModule': counts['predicted (module)'],
+                         'predictedByCascade': counts['predicted (cascade)'], 'surprises': counts['surprise'],
+                         'byRule': dict(sorted(by_rule.items())), 'surpriseList': left[:200]}
+            total += counts['surprise']
+        report['unvalidated'] = un
+    report['surprises'] = total
+    with open(os.path.join(args.out, 'surprises.json'), 'w', encoding='utf-8') as f:
+        json.dump(report, f, indent=1, sort_keys=True)
+        f.write('\n')
+    for cname, v in sorted(report['validated'].items()):
+        print('validated %s: %d errors (surprises) in %d modules' % (cname, v['errors'], v['modules']))
+    for cname, v in sorted((report['unvalidated'] or {}).items()):
+        print('unvalidated %s: %d errors, %d predicted (%d by member, %d by module, %d cascades), %d surprises' % (
+            cname, v['errors'], v['predicted'], v['predictedByMember'], v['predictedByModule'],
+            v['predictedByCascade'], v['surprises']))
+    print('surprises: %d' % total)
+    return 1 if total else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('command', choices=['emit', 'build', 'all', 'sizes'])
+    ap.add_argument('command', choices=['emit', 'build', 'all', 'sizes', 'surprises'])
+    ap.add_argument('--validate', choices=['on', 'off'], default='on',
+                    help="emit with G9's refusing rules (on) or without them (off: the surprises metric's other tree)")
+    ap.add_argument('--unvalidated', help='surprises: a built tree emitted with --validate off, classified')
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--jtree', default=DEFAULT_JTREE)
     ap.add_argument('--compilers', default='dmd,ldc2')
@@ -520,6 +675,8 @@ def main():
         build(args)
     if args.command == 'sizes':
         sizes(args)
+    if args.command == 'surprises':
+        sys.exit(surprises(args))
 
 
 if __name__ == '__main__':
