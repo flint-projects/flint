@@ -114,9 +114,10 @@ Every JDK module must satisfy all eight rules.
    a type variable stored into R23's `Any[]` stay refused. An override of a collection base's element member takes the
    type parameter where Java says `Object` (R27's element signatures). ADR-037 Phase B, B7.
 
-   **Java forms in translated bodies (rulebook B48, B50–B57, api-mapping.md "Body forms").** J2ObjC's algorithms for
+   **Java forms in translated bodies (rulebook B48–B57, api-mapping.md "Body forms").** J2ObjC's algorithms for
    Java's remaining forms, re-implemented on the FIR, keep Java's semantics: an inner class reaches its enclosing
-   instance through D's `this.outer` (B48); a lambda or method reference is a `static final` class implementing the
+   instance through D's `this.outer` (B48); a local or anonymous class is a `static final` class with the same explicit
+   capture fields (B49); a lambda or method reference is a `static final` class implementing the
    interface, which copies each captured value into a field and holds the enclosing instance as `outer_`, so it never
    captures a D frame (B50); a switch expression assigns a variable before its statement, and a pattern switch is an
    if-chain over B25's tests with Java's `NullPointerException` for a null selector (B51, B52); a for-each over an
@@ -124,7 +125,7 @@ Every JDK module must satisfy all eight rules.
    every exit and adds a failing close to the primary exception's suppressed list (B54); `break` out of a labelled
    block is a `goto` past it (B55); a boxed variable's `+=` and `++` unbox, operate and box again with the null check
    (B56); a varargs call packs its trailing arguments into an array the callee may keep (B57). Where D can't express
-   Java's behaviour (a local or anonymous class, a bound method reference's receiver evaluated at creation, Object
+   Java's behaviour (a local class used beyond its creation, a bound method reference's receiver evaluated at creation, Object
    varargs, a pattern switch with constant labels) the body stays refused. ADR-037 Phase B, the Java forms J1–J4.
 
    **Arrays are R26's (coordinator, 2026-12-03).** R26 covers every array: in D `[]` is null, so a body can't

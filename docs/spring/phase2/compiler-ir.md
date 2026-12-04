@@ -897,6 +897,7 @@ every expression inside still goes through `convert`, `operators`, `calls`, `nul
 | Rule | Form | Lowering |
 |---|---|---|
 | B48 | `Outer.this`, an enclosing instance's member (inner member class) | `calls`: D's `this.outer` (R13's nested class), the enclosing class's facts; B27 on `this.outer` |
+| B49 | local and anonymous classes | `desugar`: a `static final` local class with B50's capture fields and `outer_`; its methods lowered by the whole body pipeline with the class's own members as facts (`localClassDecls`); `calls` reads `Outer.this` as `outer_` |
 | B50 | lambda, method reference | `desugar`: a `static final` local class before the statement; its method is lowered by the whole body pipeline with the enclosing member's facts (a synthetic method, its fresh locals above the enclosing member's) |
 | B51 | switch expression evaluated first in its statement | `desugar`: a variable and a statement switch before the statement, `yield` assigns it and breaks (through a label when nested) |
 | B52 | pattern switch, arrow cases | `desugar`: an if-chain over `InstanceOf` with bindings (B25), the selector once, a `NullCheck` unless `case null` |
@@ -929,13 +930,18 @@ member (D's names are per function), their symbols carry the expression's source
 **Schema (`flint.fir/1` minor 7):** `ForEach.conv` (an array element's conversions, from jtree), `Lambda.returns`,
 `MethodRef.returns` and `MethodRef.types` (javac's `mtype`), `ScopeExit.kind` (`success`), and the stage-L kind `Goto`.
 
-**Not built (refused, with their own reasons):** local and anonymous classes (B49 is reserved for the static local
-class with explicit capture fields, J2ObjC's InnerClassExtractor: it needs the local class's own members as facts in
-every body pass); an enclosing instance two steps out; a pattern switch with colon cases, constant labels or record
+**Local and anonymous classes (B49)** reuse B50's class form: the captured locals (javac's `K<n>`) become fields
+named like the locals, `Outer.this` (depth 1) becomes `outer_`, and the class's own members are the facts of its
+methods' lowering. Built for a superclass of Object, declared interfaces, methods and fields with no initializer or
+a constant one, javac's implicit constructor; the enclosing body may only create it (a variable of its type or a call
+of its methods would need its facts in the enclosing passes).
+
+**Not built (refused, with their own reasons):** a local class used beyond its creation, an anonymous class with
+constructor arguments or an explicit constructor; an enclosing instance two steps out; a pattern switch with colon cases, constant labels or record
 patterns; a switch expression after an effect in its statement; Object varargs (R7's `Any[]` facade).
 
 **Goldens:** `j2objc-enhanced-for`, `j2objc-labels`, `j2objc-resources`, `j2objc-switch`, `j2objc-autobox`,
-`j2objc-varargs`, `j2objc-outer` (Java inputs derived from J2ObjC's translator tests, with the attribution line in
+`j2objc-varargs`, `j2objc-outer`, `j2objc-local` (Java inputs derived from J2ObjC's translator tests, with the attribution line in
 each source) and `forms-lambda` (Flint's own), each with `bodies.expected`. Their oracle check (the case's Java on
 Temurin against the expected D on DMD and LDC) is in coordination `notes/engine-reports/java-forms/oracle/`.
 
