@@ -1300,7 +1300,12 @@ func (e *typeEnv) Delegations(self bool) ([]*body.Callee, func([]string) ([]stri
 			out = append(out, c)
 		}
 		if e.ctx.throwable {
-			complete = func(args []string) ([]string, error) { return append(args, "file", "line"), nil }
+			complete = func(args []string) ([]string, error) {
+				if len(args) == 0 {
+					return []string{"line", "file"}, nil // R8's no-argument constructor (r8Default)
+				}
+				return append(args, "file", "line"), nil
+			}
 		}
 		return out, complete, nil
 	}

@@ -20,6 +20,13 @@ class IndexOutOfBoundsException : RuntimeException
         super();
     }
 
+    /// R8: Java's no-argument constructor for a subclass's own, with that caller's file and line; the subclass calls it
+    /// as `super(line, file)` (tools/porter r8Default).
+    protected this(size_t line, string file) pure nothrow
+    {
+        super(line, file);
+    }
+
     /// `message`, with a cause that can still be initialized.
     this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {

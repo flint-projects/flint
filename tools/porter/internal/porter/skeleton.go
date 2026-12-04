@@ -493,6 +493,7 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 		return memberText{}, "", err
 	}
 	suffix := ""
+	r8 := ctx.throwable && overloads != nil && len(params) == 0 // R8's no-argument constructor (r8Default)
 	if ctx.throwable && overloads != nil {
 		params = append(params, "string file = __FILE__", "size_t line = __LINE__")
 		suffix = " pure nothrow"
@@ -503,6 +504,9 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 	}
 	declHead := strings.Join(append(append([]string(nil), parts...), "this("+strings.Join(params, ", ")+")"+suffix),
 		" ")
+	if r8 {
+		declHead = strings.Join(append(append([]string(nil), parts...), r8DefaultHead), " ")
+	}
 	declRow := status(rules)
 	if g, ok := ctx.generated[element]; ok {
 		if a := g.Attrs.AttrText(); a != "" && suffix == "" {
@@ -522,8 +526,16 @@ func deriveConstructor(ctor *Callable, ctx *context, names map[string]string, in
 	}
 	_, written := ctx.filled[element]
 	written = written || ctx.generated[element] != nil
-	return memberText{text: joinLines(ddoc(ctor.Javadoc, 4), []string{strings.Join(parts, " ") + "\n{\n" + region +
-		"}"}), row: status(rules), pending: !written, head: declHead, declRow: declRow}, element, nil
+	text := strings.Join(parts, " ") + "\n{\n" + region + "}"
+	if r8 {
+		prefix := strings.Join(parts[:len(parts)-1], " ")
+		if prefix != "" {
+			prefix += " "
+		}
+		text = r8Default(prefix, region)
+	}
+	return memberText{text: joinLines(ddoc(ctor.Javadoc, 4), []string{text}), row: status(rules), pending: !written,
+		head: declHead, declRow: declRow}, element, nil
 }
 
 type fieldMember struct {

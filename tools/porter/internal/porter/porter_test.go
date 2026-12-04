@@ -922,3 +922,42 @@ func TestConstReturnable(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+// R8's no-argument constructor (coordinator decision, 2026-12-04): a template forwarder for Java's `new X()` and a
+// protected (line, file) constructor holding the body, which a subclass's no-argument constructor calls.
+func TestR8NoArgumentConstructor(t *testing.T) {
+	message := []string{"string message", "string file = __FILE__", "ulong line = cast(ulong)__LINE__"}
+	druntime := []string{"string msg", "string file = __FILE__", "ulong line = cast(ulong)__LINE__",
+		"Throwable nextInChain = null"}
+	if got, err := SuperArguments(nil, [][]string{message, {"ulong line", "string file"}}); err != nil ||
+		strings.Join(got, ",") != "line,file" {
+		t.Error(got, err)
+	}
+	if got, err := SuperArguments([]string{"s"}, [][]string{message, {"ulong line", "string file"}}); err != nil ||
+		strings.Join(got, ",") != "s,file,line" {
+		t.Error("a message constructor keeps its form", got, err)
+	}
+	if _, err := SuperArguments(nil, [][]string{message}); err == nil {
+		t.Error("a base without R8's (line, file) constructor has no no-argument form")
+	}
+	if _, err := SuperArguments(nil, [][]string{druntime}); err == nil {
+		t.Error("druntime's Exception keeps its body region (port:body)")
+	}
+	ctor := &Callable{Name: "X", Modifiers: []string{"public"}, Body: sp("{ super(); }")}
+	decl := &TypeDecl{Name: "X"}
+	scope := &Scope{U: newFakeUniverse(nil, nil, nil), Package: "p", Used: newUsed(), TypeVariables: map[string]bool{}}
+	text, status, rules, sig, err := DeriveConstructor(ctor, decl, scope, map[string]string{},
+		[][]string{message, {"ulong line", "string file"}})
+	want := "this()(string file = __FILE__, size_t line = __LINE__) pure nothrow\n{\n    this(line, file);\n}\n\n" +
+		r8InternalDoc + "\nprotected this(size_t line, string file) pure nothrow\n{\n    super(line, file);\n}"
+	if err != nil || text != want || status != "ported" || len(rules) != 0 || sig != "<init>()" {
+		t.Errorf("%v\n%s", err, text)
+	}
+	// another constructor's this() reaches the protected one
+	other := &Callable{Name: "X", Modifiers: []string{"public"}, Parameters: []Param{{Name: "code", Type: sp("int")}},
+		Body: sp("{ this(); }")}
+	if text, _, _, _, err := DeriveConstructor(other, decl, scope, map[string]string{},
+		[][]string{message, {"ulong line", "string file"}}); err != nil || !strings.Contains(text, "this(line, file);") {
+		t.Errorf("%v\n%s", err, text)
+	}
+}

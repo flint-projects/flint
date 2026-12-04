@@ -23,6 +23,13 @@ class IOException : Exception, CanonicalThrowable
         cause_ = this;
     }
 
+    /// R8: Java's `IOException()` for a subclass's no-argument constructor, with its caller's file and line; it calls
+    /// this as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow
+    {
+        this(cast(string) null, file, line);
+    }
+
     /// Java's `IOException(String, Throwable)`: `message` and an initialized `cause`, even `null`.
     this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
