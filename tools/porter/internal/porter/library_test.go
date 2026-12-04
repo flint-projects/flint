@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"flint/tools/porter/internal/body"
 	"flint/tools/porter/internal/ir"
 )
 
@@ -119,5 +120,32 @@ func TestLibraryInterfaceText(t *testing.T) {
 		if !strings.HasPrefix(strings.TrimSpace(marker), "//") {
 			t.Fatalf("marker %q", marker)
 		}
+	}
+}
+
+func TestLibraryOracleTypes(t *testing.T) {
+	if got := jtypeOf("[I"); got.Kind != body.Array || got.Elem == nil || got.Elem.Name != "int" {
+		t.Fatalf("jtypeOf int[]: %+v", got)
+	}
+	if got := jtypeOf("Ljava/util/HashMap$Node;"); got.Kind != body.Ref || got.Name != "java.util.HashMap.Node" {
+		t.Fatalf("jtypeOf nested: %+v", got)
+	}
+	if !simple(jtypeOf("[Ljava/lang/String;")) || simple(jtypeOf("Ljava/util/List;")) {
+		t.Fatal("simple")
+	}
+	if failForm("dmd: module.d(12): core.exception.AssertError@x: Assertion failure") != "dmd: a result differs from Temurin's" {
+		t.Fatal("failForm")
+	}
+}
+
+func TestLibraryRuntimeHelpersAreTheTreesOwn(t *testing.T) {
+	// CL29: a compiled body's ArithmeticException, ArrayIndexOutOfBoundsException and NullPointerException are the
+	// compiled classes, so the helpers that throw them are the tree's
+	l := &library{opts: LibraryOptions{Prefix: "flint.jdk"}}
+	if got := l.runtimeSymbol("flint.java.internal.division.idiv"); got != "flint.jdk.internal.division.idiv" {
+		t.Fatalf("runtimeSymbol: %q", got)
+	}
+	if got := l.runtimeSymbol("flint.java.internal.primitives.d2i"); got != "flint.java.internal.primitives.d2i" {
+		t.Fatalf("an exception-free helper stays: %q", got)
 	}
 }

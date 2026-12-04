@@ -975,6 +975,18 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   beside today's hand modules. Results stream to `build-progress.jsonl` and merge into `census.json`
   (`flint.compile-library-census/1`) in a fixed order: the same inputs give the same tree and census whatever the job
   count.
+- **Object and the boxes (ADR-038 decision 2, R5 and R23 for compiled code).** `java.lang.Object` is the compiled root
+  class `Object_` every compiled class extends (its overlay, CL26: `opEquals`/`toHash` reach `equals`/`hashCode`, the
+  native `hashCode` is the identity hash); an interface or type variable converts to it through D's dynamic cast,
+  a String, array or druntime Throwable is refused. The boxes are compiled classes: boxing is `valueOf`, unboxing
+  `xxxValue()` with the receiver's NullPointerException check. An interface the library doesn't declare leaves the D
+  base list (CL27). The body passes' throwing helpers are the tree's own (CL29, `<prefix>.internal.{division,arrays,
+  nullcheck}`), so a body throws the compiled exception classes.
+- **Oracle** (`compile-library --oracle CENSUS`, `tools/compile_library.py oracle`): every compiled body of the
+  modules the build found clean is recorded on Temurin (body.JavaDriver, 16 JVM shards, every corpus package opened)
+  and replayed by a `port:oracle` unittest appended to a scratch copy of its module, run by a runner per module and
+  compiler linked against an archive of every tree module that compiles alone and one of the hand-written packages the
+  tree imports. Verified means it passes on DMD and LDC; `oracle.json` has each body's verdict or noOracle reason.
 
 ### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
 
