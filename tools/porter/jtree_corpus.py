@@ -4,6 +4,7 @@
 """Runs the flint.jtree javac plugin (tools/porter/javac-plugin) over the Java sources the porter reads.
 
     python3 tools/porter/jtree_corpus.py --out .flint/jtree [--project openjdk] [--threads 8] [--summary FILE]
+    python3 tools/porter/jtree_corpus.py --cached ~/.flint/cache/compile-lib --full   (the whole-library corpus)
 
 The corpus is every type an --emit package selector offers (`flint-porter --list-sources`). OpenJDK sources are
 compiled one package per javac task, as part of their module (`--patch-module <module>=<dir>`), so every symbol
@@ -309,13 +310,30 @@ def jdk_digest(rows, cache, jdk):
     return h.hexdigest()
 
 
-def cached_jdk(cache_root, cache=CACHE, jdk=JDK, sources=None, porter_path=None, helper=HELPER, threads=8):
+# The whole-library compile's extra packages (compile-library-packages.tsv): with the gate's corpus, the set
+# tools/compile_library.py compiles.
+FULL_PACKAGES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'compile-library-packages.tsv')
+
+
+def full_rows(cache):
+    """compile-library-packages.tsv's rows, their paths made absolute in the cache."""
+    rows = []
+    with open(FULL_PACKAGES, encoding='utf-8') as f:
+        for line in f:
+            if line.strip() and not line.startswith('#'):
+                project, tag, package, typ, rel = line.rstrip('\n').split('\t')
+                rows.append((project, tag, package, typ, os.path.join(cache, rel)))
+    return rows
+
+
+def cached_jdk(cache_root, cache=CACHE, jdk=JDK, sources=None, porter_path=None, helper=HELPER, threads=8,
+               full=False):
     """The OpenJDK corpus's jtree directory under cache_root/<digest>, built once per digest (the porter gate's
     input): the same sources, plugin and JDK always give the same directory and the same bytes. Other digests'
     directories are removed. Returns the directory, or raises RuntimeError."""
     cache = os.path.realpath(cache)
     args = argparse.Namespace(cache=cache, sources=sources, porter=porter_path, helper=helper)
-    rows = list_sources(args)
+    rows = list_sources(args) + (full_rows(cache) if full else [])
     digest = jdk_digest(rows, cache, jdk)
     out = os.path.join(cache_root, digest)
     if os.path.exists(os.path.join(out, '.complete')):
@@ -383,15 +401,18 @@ def main(argv=None):
     ap.add_argument('--summary', help='write the run summary (flint.jtree-run/1) here')
     ap.add_argument('--cached', metavar='ROOT', help='OpenJDK only: reuse or build ROOT/<digest> of the sources, '
                     'plugin and JDK, and print that directory (the porter gate does this)')
+    ap.add_argument('--full', action='store_true', help="the whole-library compile's corpus: the listed sources "
+                    'plus compile-library-packages.tsv (tools/compile_library.py --jtree)')
     args = ap.parse_args(argv)
     if args.cached:
-        print(cached_jdk(args.cached, args.cache, args.jdk, args.sources, args.porter, args.helper, args.threads))
+        print(cached_jdk(args.cached, args.cache, args.jdk, args.sources, args.porter, args.helper, args.threads,
+                         args.full))
         return 0
     if not args.out:
         ap.error('--out is required without --cached')
     cache = os.path.realpath(args.cache)
     args.cache = cache
-    rows = list_sources(args)
+    rows = list_sources(args) + (full_rows(cache) if args.full else [])
     return run(rows, cache, args.jdk, set(args.project or []), args.out, args.threads, args.summary)
 
 

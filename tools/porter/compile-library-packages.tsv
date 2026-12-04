@@ -1,0 +1,12 @@
+# The whole-library compile's packages beyond the porter gate's corpus (ADR-038): one row per package (its job
+# takes every source file of the package), the path relative to the API cache. jtree_corpus.py --full adds them.
+openjdk	21.0.13	java.lang.ref	java.lang.ref.Cleaner	openjdk-21.0.13/src/java.base/share/classes/java/lang/ref/Cleaner.java
+openjdk	21.0.13	java.math	java.math.BigDecimal	openjdk-21.0.13/src/java.base/share/classes/java/math/BigDecimal.java
+openjdk	21.0.13	java.net	java.net.Authenticator	openjdk-21.0.13/src/java.base/share/classes/java/net/Authenticator.java
+openjdk	21.0.13	java.net.spi	java.net.spi.InetAddressResolver	openjdk-21.0.13/src/java.base/share/classes/java/net/spi/InetAddressResolver.java
+openjdk	21.0.13	java.nio	java.nio.Buffer	openjdk-21.0.13/src/java.base/share/classes/java/nio/Buffer.java
+openjdk	21.0.13	java.nio.charset	java.nio.charset.CharacterCodingException	openjdk-21.0.13/src/java.base/share/classes/java/nio/charset/CharacterCodingException.java
+openjdk	21.0.13	java.nio.charset.spi	java.nio.charset.spi.CharsetProvider	openjdk-21.0.13/src/java.base/share/classes/java/nio/charset/spi/CharsetProvider.java
+openjdk	21.0.13	java.time.format	java.time.format.DateTimeFormatter	openjdk-21.0.13/src/java.base/share/classes/java/time/format/DateTimeFormatter.java
+openjdk	21.0.13	java.util.function	java.util.function.BiConsumer	openjdk-21.0.13/src/java.base/share/classes/java/util/function/BiConsumer.java
+openjdk	21.0.13	java.util.regex	java.util.regex.MatchResult	openjdk-21.0.13/src/java.base/share/classes/java/util/regex/MatchResult.java
