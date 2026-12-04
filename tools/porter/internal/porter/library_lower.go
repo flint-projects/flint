@@ -415,6 +415,10 @@ func (c *libCalls) bound(owner *ir.Node, el, desc string) (*ir.CalleeFact, *ir.R
 	if rb != nil {
 		b = rb
 	}
+	store, fb := c.fieldPaths(el, b)
+	if fb != nil {
+		b = fb
+	}
 	source := func(module string) string {
 		if text, ok := c.texts[module]; ok {
 			return text
@@ -479,6 +483,11 @@ func (c *libCalls) bound(owner *ir.Node, el, desc string) (*ir.CalleeFact, *ir.R
 			c.l.analysis.note("CL60", el)
 		}
 	}
+	if store != "" {
+		// the engine's result goes into the receiver's field, as JNI's SetIntField does (open0's descriptor)
+		f.Template = "$0." + store + " = " + f.Template
+		f.D = f.Template
+	}
 	return f, nil
 }
 
@@ -510,6 +519,111 @@ func (c *libCalls) resultCast(owner *ir.Node, b *Binding) (*[2]string, *Binding)
 	copied := *b
 	copied.Waits = ""
 	return &[2]string{d, imp}, &copied
+}
+
+// fieldPaths is the file natives' half of engines-6 (CL71): a row whose arguments read the receiver's fields
+// ({"field": "fd.fd"}, JNI's GetIntField) or whose result rule stores into one ({"field": "fd.fd"}, SetIntField)
+// binds in library mode, each path walked from the native's class through the compiled fields it names. A field on
+// the path that is private to another module prints `package` (Java's natives read it through JNI; the module's
+// Java package is the reader's). It returns the result's store path ("" for none) and the row without its wait
+// (nil, nil when the row has no such form or a path doesn't resolve).
+func (c *libCalls) fieldPaths(el string, b *Binding) (string, *Binding) {
+	if b.Waits == "" || b.On != nil || b.Receiver != "" {
+		return "", nil
+	}
+	var paths []string
+	for _, raw := range b.Items {
+		var item struct {
+			Field string `json:"field"`
+		}
+		if json.Unmarshal(raw, &item) == nil && item.Field != "" {
+			paths = append(paths, item.Field)
+		}
+	}
+	store := ""
+	if len(b.Result) > 0 {
+		var rule map[string]json.RawMessage
+		if json.Unmarshal(b.Result, &rule) != nil {
+			return "", nil
+		}
+		for k := range rule {
+			if k != "field" && k != "note" {
+				return "", nil
+			}
+		}
+		if raw, ok := rule["field"]; !ok || json.Unmarshal(raw, &store) != nil || store == "" {
+			return "", nil
+		}
+		paths = append(paths, store)
+	}
+	if len(paths) == 0 {
+		return "", nil
+	}
+	if b.Waits != bindingResultWaits && !strings.HasPrefix(b.Waits, `its argument {"field": `) {
+		return "", nil
+	}
+	typeID, _, _ := strings.Cut(el, "#")
+	var spelled []string
+	for _, path := range paths {
+		d, ok := c.fieldPath(libCanonical(typeID), path)
+		if !ok {
+			return "", nil
+		}
+		spelled = append(spelled, d)
+	}
+	copied := *b
+	copied.Waits = ""
+	for i, path := range paths {
+		read := "$0." + spelled[i]
+		if head, _, ok := strings.Cut(spelled[i], "."); ok && !strings.Contains(spelled[i][len(head)+1:], ".") {
+			// JNI's GET_FD: a null descriptor object reads as -1, which the engine reports as "Stream Closed"
+			read = "($0." + head + " is null ? -1 : $0." + spelled[i] + ")"
+		}
+		copied.Args = strings.ReplaceAll(copied.Args, "$0."+path, read)
+	}
+	if store != "" {
+		store = spelled[len(spelled)-1]
+	}
+	c.l.analysis.note("CL71", el)
+	return store, &copied
+}
+
+// fieldPath walks a dotted Java field path from a declared class through its fields' compiled types (supertypes
+// included), widening a private field of another module to `package`, and returns the path's D spelling.
+func (c *libCalls) fieldPath(typeID, path string) (string, bool) {
+	start := c.l.types[typeID]
+	if start == nil {
+		return "", false
+	}
+	at := start
+	var out []string
+	for _, name := range strings.Split(path, ".") {
+		var field *ir.Node
+		var owner *libType
+		for t := at; t != nil && field == nil; t = c.l.typeOfSig(t.node.Super) {
+			if n := c.nodes[t.id]; n != nil {
+				for _, m := range n.Members {
+					if m.K == "Field" && m.Name == name && !hasWord(m.Mods, "static") {
+						field, owner = m, t
+						break
+					}
+				}
+			}
+		}
+		if field == nil {
+			return "", false
+		}
+		if owner.top().module != start.top().module && hasWord(field.DMods, "private") {
+			field.DMods = append(removeWord(field.DMods, "private"), "package")
+		}
+		out = append(out, dNameOf(field))
+		if next := c.l.typeOfSig(field.Type); next != nil {
+			at = next
+		} else {
+			at = nil
+		}
+	}
+	return strings.Join(out, "."), true
 }
 
 // member finds a method or constructor node of a declared type by symbol.

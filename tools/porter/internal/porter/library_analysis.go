@@ -613,6 +613,7 @@ func init() {
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
 	analysisTitles["CL73"] = "a throwable's constructor or non-virtual member converting a float or double to a String is a ()-template (C13b)"
+	analysisTitles["CL71"] = "a binding reads or stores the receiver's field path (engines-6's file natives: fd.fd), a private field of another module printed package"
 	analysisTitles["CL70"] = "each compiled class answers getClass().getName() with javac's binary name (javaClassName_)"
 	analysisTitles["CL69"] = "java.lang.Thread registers the engine's thread factory at startup and attaches threads as HotSpot does (M4)"
 	analysisTitles["CL68"] = "an engine binding's result cast to a compiled class (M4: Thread.currentThread)"
