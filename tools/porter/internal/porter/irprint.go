@@ -559,7 +559,15 @@ func (p *Printer) functionBody(m *ir.Node, scope *locals) string {
 			return p.statements(b, scope, indent) // a member of B50's class: no element, no marker of its own
 		}
 		rules := strings.Join(BodyRules(b), " ")
-		return strings.TrimRight(indent+Translated_+m.Element+": "+rules, " ") + "\n" + p.statements(b, scope, indent)
+		head := strings.TrimRight(indent+Translated_+m.Element+": "+rules, " ") + "\n"
+		if cond := m.Facts[objectIfFact]; cond != "" {
+			// CL48: the body in the instances it compiles in, the stub in the others
+			return head + indent + "static if (" + cond + ")\n" + indent + "{\n" + p.statements(b, scope, indent+"    ") +
+				indent + "}\n" + indent + "else\n" + indent + "    throw compilerStub(" + strconv.Quote("CL48: "+
+				"a type argument with no D conversion to Object_ (a String, an array or a druntime Throwable, R23)") +
+				");\n"
+		}
+		return head + p.statements(b, scope, indent)
 	}
 	printFail(b, "a function body is a Block or a body region, not a %s", b.K)
 	return ""

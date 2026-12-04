@@ -655,6 +655,16 @@ func (c *calls) referenceCall(n *Node, typedStatic bool) *Node {
 	if f.Static {
 		return callsRefuse(n, keep("static method through a reference", "%s", name))
 	}
+	if c.cd.library && symOwner(n.Sym) == "java.lang.Object" && recv.T != sigObject {
+		// ADR-038 decision 2: Object's members reach an interface or type-variable receiver through the root
+		// class's dynamic cast (a class receiver extends it already)
+		conv := toObject(c.cd, c.decls, recv, CallsName)
+		if conv.K == "Refused" {
+			return conv
+		}
+		recv = conv
+		n.Recv = conv
+	}
 	args, b34, r := c.arguments(n, f)
 	if r != nil {
 		return r

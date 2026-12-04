@@ -154,15 +154,43 @@ func (d *desugar) localClass(t *Node) (*Node, []*Node, *Refusal) {
 		return nil, nil, Defer("B6", "R13", "local class", "a generic local class")
 	}
 	var bases []string
+	adapter := ""
 	for _, i := range t.Interfaces {
 		b, imports, r := decls.TypeD(cd.owner, cd.member, i)
+		if r != nil {
+			return nil, nil, r
+		}
+		a, aImports, r := adapterOf(decls, cd.owner, i)
+		if r != nil {
+			return nil, nil, r
+		}
+		if a != "" && adapter != "" {
+			return nil, nil, Defer("B6", "R3", "local class", "implements two interfaces with default methods")
+		}
+		if a != "" {
+			// R3 (the whole-library compile): the interface's adapter is the base class, its default methods mixed in
+			adapter, b, imports = a, "", aImports
+		}
+		for _, imp := range imports {
+			addImportEntry(cd.owner, imp)
+		}
+		if b != "" {
+			bases = append(bases, b)
+		}
+	}
+	switch {
+	case adapter != "":
+		bases = append([]string{adapter}, bases...)
+	case libMode(decls):
+		// ADR-038 decision 2: every compiled class extends the root class, a local or anonymous one's too
+		root, imports, r := decls.TypeD(cd.owner, nil, sigObject)
 		if r != nil {
 			return nil, nil, r
 		}
 		for _, imp := range imports {
 			addImportEntry(cd.owner, imp)
 		}
-		bases = append(bases, b)
+		bases = append([]string{root}, bases...)
 	}
 	name := t.Name
 	if i := strings.LastIndexAny(name, ".$"); i >= 0 {
