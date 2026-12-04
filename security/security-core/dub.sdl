@@ -11,6 +11,7 @@ dependency "flint:java" version="*"
 dependency "flint:core" version="*"
 dependency "flint:beans" version="*"
 dependency "flint:context" version="*"
+dependency "flint:java-throwables" version="*"
 dependency "flint:jdbc" version="*"
 dependency "flint:security-crypto" version="*"
 

@@ -317,7 +317,7 @@ private string combined(alias lookup)(int timeStyle, int dateStyle)
     }
     if (dateStyle >= 0)
         return datePattern;
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException("No date or time style specified");
 }
@@ -379,7 +379,7 @@ private immutable string[2] amPmMarkers = ["AM", "PM"];
 // arguments is literal, {0} is the time pattern and {1} the date pattern.
 private string quotedFormat(string pattern, string time, string date)
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     string result;
     size_t from;

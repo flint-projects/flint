@@ -27,6 +27,7 @@ module flint.java.internal.arraysupport;
 
 import flint.engine.aot.floatbits : doubleToRawLongBits, floatToRawIntBits;
 import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+import flint.java.internal.arrays : arrayIndexOutOfBounds;
 import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
@@ -77,7 +78,7 @@ private Exception failure(T)(size_t length, int index, string name) pure
 {
     if (length == 0)
         return new NullPointerException("Cannot load from " ~ javaArray!T ~ " array because \"" ~ name ~ "\" is null");
-    return ArrayIndexOutOfBoundsException.forArrayIndex(index, cast(int) length);
+    return arrayIndexOutOfBounds(index, cast(int) length);
 }
 
 // The JVM's name of an element type in a helpful NullPointerException (baload serves byte and boolean).

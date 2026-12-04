@@ -153,7 +153,7 @@ class ResourceBasedMessageSourceConfigurer
     /// Over `properties`.
     this(MessageSourceProperties properties)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (properties is null)
             throw new IllegalArgumentException("'properties' must not be null");
@@ -163,7 +163,7 @@ class ResourceBasedMessageSourceConfigurer
     /// Configure `messageSource`: basenames, encoding, locale fallback, cache, message format and default message.
     void configure(AbstractResourceBasedMessageSource messageSource)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (messageSource is null)
             throw new IllegalArgumentException("'messageSource' must not be null");

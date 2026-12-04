@@ -47,7 +47,8 @@ module flint.aspectj.lang;
 
 import flint.engine.aot.any : Any;
 import flint.engine.aot.descriptor : Descriptor;
-import flint.java.lang.runtimeexception : RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.throwable : javaToString;
 import std.typecons : Nullable;
 
 @safe:
@@ -165,7 +166,7 @@ class NoAspectBoundException : RuntimeException
         this.inner = inner;
     }
 
-    override inout(Throwable) getCause() inout pure nothrow @nogc
+    override Throwable getCause() pure nothrow @nogc
     {
         return inner;
     }
@@ -200,7 +201,7 @@ class SoftException : RuntimeException
         return inner;
     }
 
-    override inout(Throwable) getCause() inout pure nothrow @nogc
+    override Throwable getCause() pure nothrow @nogc
     {
         return inner;
     }

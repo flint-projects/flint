@@ -591,6 +591,10 @@
       "repo": "framework",
       "version": "monorepo"
     },
+    "flint:java-throwables": {
+      "repo": "framework",
+      "version": "monorepo"
+    },
     "flint:java-time": {
       "repo": "framework",
       "version": "monorepo"

@@ -10,6 +10,7 @@ dependency "flint:engine-reactor" version="*"
 dependency "flint:java" version="*"
 dependency "flint:java-nio-buffers" version="*"
 dependency "flint:java-nio-channels" version="*"
+dependency "flint:java-throwables" version="*"
 dependency "flint:os" version="*"
 
 configuration "library" {

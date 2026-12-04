@@ -21,7 +21,7 @@ module flint.util.stream_utils;
 import flint.java.io.inputstream : InputStream;
 import flint.java.io.ioexception : IOException;
 import flint.java.io.outputstream : OutputStream;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 

@@ -22,7 +22,7 @@ import flint.ai.document : Document, DocumentReader;
 import flint.core.io : DefaultResourceLoader, Resource;
 import flint.engine.aot.any : Any;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.hashmap : HashMap;
 import flint.java.util.list : List;
 import flint.java.util.map : Map;

@@ -407,7 +407,7 @@ string determineDriverClassName(DataSourceProperties properties)
 // Boot's findDriverClassName.
 package string findDriverClassName(DataSourceProperties properties)
 {
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
 
     if (properties.getDriverClassName().length)
     {

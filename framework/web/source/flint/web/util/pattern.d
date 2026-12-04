@@ -16,7 +16,7 @@ rejects them with `PatternParseException`.
 +/
 module flint.web.util.pattern;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 

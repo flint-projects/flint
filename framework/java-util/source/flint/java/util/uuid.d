@@ -24,7 +24,7 @@ final class UUID : Comparable!UUID
     static UUID randomUUID()
     {
         import flint.conc.random : fillSecureRandom;
-        import flint.java.lang.runtimeexception : IllegalStateException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         ubyte[16] entropy;
         const result = fillSecureRandom(entropy[]);
@@ -44,7 +44,7 @@ final class UUID : Comparable!UUID
     +/
     static UUID fromString(string name)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (utf16Length(name) > 36)
             throw new IllegalArgumentException("UUID string too large");
@@ -323,7 +323,7 @@ private string fieldErrorMessage(string field, size_t index) pure nothrow
 // Java's `IllegalArgumentException("Invalid UUID string: " + name)`.
 private noreturn invalidUuidString(string name)
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(invalidUuidMessage(name));
 }

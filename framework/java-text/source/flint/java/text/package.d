@@ -12,7 +12,7 @@ pattern and symbols from the locale provider engine), a string as is, null as `n
 module flint.java.text;
 
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.locale : Locale;
 public import flint.java.text.simpledateformat : DateFormat, ParseException, ParsePosition, SimpleDateFormat;
 

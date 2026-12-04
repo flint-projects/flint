@@ -9,7 +9,7 @@ import flint.data.mapping : MappingException, Parameter, PersistentEntity, Persi
 import flint.engine.aot.any : Any;
 import flint.java.classref : ClassRef, classOf;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import std.meta : AliasSeq;
 import std.typecons : Nullable;
 

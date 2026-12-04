@@ -16,7 +16,8 @@ module flint.dao.support;
 import flint.dao : DataAccessException, EmptyResultDataAccessException,
     IncorrectResultSizeDataAccessException, TypeMismatchDataAccessException;
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.collection : Collection;
 import flint.java.util.iterator : Iterator;
 import flint.java.util.objects : Objects;

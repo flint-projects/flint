@@ -26,7 +26,7 @@ import core.atomic : MemoryOrder, atomicLoad, atomicStore;
 import flint.conc.monitor : Entered, monitorEnter, monitorExit, reserveMonitor;
 import flint.conc.parker : sectionOwner;
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.locale : Locale;
 import flint.java.util.set : Set;
 import flint.thymeleaf.exceptions : TemplateProcessingException;

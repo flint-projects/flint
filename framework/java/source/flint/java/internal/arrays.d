@@ -28,7 +28,20 @@ size_t checkSize(int size) pure
 
 pragma(inline, false) private noreturn indexOutOfBounds(int index, size_t length) pure
 {
-    throw ArrayIndexOutOfBoundsException.forArrayIndex(index, cast(int) length);
+    throw arrayIndexOutOfBounds(index, cast(int) length);
+}
+
+/++
+The JVM's detail for an implicit array access that is out of bounds: `Index N out of bounds for length M`, as
+`Preconditions.outOfBoundsCheckIndex` builds it. Java has no factory for it (the JVM throws it), so the engines and
+the ports that check an array bound explicitly use this where Java's own array access would throw. Before cutover 2
+(ADR-038) it was the hand `ArrayIndexOutOfBoundsException.forArrayIndex`; the compiled class has Java's members only.
++/
+ArrayIndexOutOfBoundsException arrayIndexOutOfBounds(int index, int length, string file = __FILE__,
+        size_t line = __LINE__) pure nothrow
+{
+    return new ArrayIndexOutOfBoundsException(
+            "Index " ~ decimal(index) ~ " out of bounds for length " ~ decimal(length), file, line);
 }
 
 pragma(inline, false) private noreturn negativeSize(int size) pure

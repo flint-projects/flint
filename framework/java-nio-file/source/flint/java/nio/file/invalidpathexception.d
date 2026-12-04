@@ -28,7 +28,7 @@
 module flint.java.nio.file.invalidpathexception;
 
 import flint.java.lang.integer : Integer;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 
@@ -75,9 +75,9 @@ class InvalidPathException : IllegalArgumentException
     }
 
     /// Returns the detail message formatted at construction (D-JDK-3).
-    override string getMessage() const pure nothrow @nogc
+    override string getMessage() pure nothrow @nogc
     {
-        return super.getMessage();
+        return msg;
     }
 
     private static string formatMessage(string input, string reason, int index)

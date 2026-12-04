@@ -40,7 +40,7 @@ class Date : Comparable!Date
     static Date from(imported!"flint.java.time".Instant instant)
     {
         import flint.java.lang.arithmeticexception : ArithmeticException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         enum millisPerSecond = 1_000;
         enum firstSecond = long.min / millisPerSecond - 1;

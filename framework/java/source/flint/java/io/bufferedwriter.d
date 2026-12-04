@@ -35,7 +35,7 @@ class BufferedWriter : Writer
     this(Writer target, int size)
     {
         import flint.java.lang.nullpointerexception : NullPointerException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.java.lang.system : System;
 
         if (target is null)

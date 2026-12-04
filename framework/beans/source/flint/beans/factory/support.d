@@ -60,7 +60,7 @@ import flint.engine.aot.bean : AotBeanDefinition = BeanDefinition, AotBeanFactor
 import flint.engine.aot.descriptor : Descriptor, findAnnotation, MergedAnnotation;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.aot.name : canonicalTypeName, typeNameOf;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : valueOf;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.comparator : stableSort;

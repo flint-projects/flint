@@ -30,7 +30,7 @@
 module flint.java.util.concurrentmodificationexception;
 
 import flint.engine.aot.name : CanonicalName, typeNameOf;
-import flint.java.lang.runtimeexception : CanonicalRuntimeName, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
 
 @safe:
 
@@ -38,7 +38,6 @@ import flint.java.lang.runtimeexception : CanonicalRuntimeName, RuntimeException
 @CanonicalName("flint.java.util.ConcurrentModificationException")
 class ConcurrentModificationException : RuntimeException
 {
-    mixin CanonicalRuntimeName;
 
     /// The detail message, with a cause that can still be initialized.
     this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow

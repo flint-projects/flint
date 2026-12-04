@@ -137,7 +137,7 @@ abstract class AbstractSelectableChannel : SelectableChannel
     /// Register with `sel`, or update the existing key (see `SelectableChannel.register`).
     final override SelectionKey register(Selector sel, int ops, Object att)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.java.nio.channels.closedchannelexception : ClosedChannelException;
         import flint.java.nio.channels.illegalblockingmodeexception : IllegalBlockingModeException;
         import flint.java.nio.channels.spi.abstractselector : AbstractSelector;

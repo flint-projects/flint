@@ -34,7 +34,7 @@ struct Currency
         const found = find(currencyCode);
         if (found < 0)
         {
-            import flint.java.lang.runtimeexception : IllegalArgumentException;
+            import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
             if (currencyCode.length != 3)
                 throw new IllegalArgumentException(
@@ -73,7 +73,7 @@ struct Currency
         const region = regionIndex(country);
         if (region < 0)
         {
-            import flint.java.lang.runtimeexception : IllegalArgumentException;
+            import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
             throw new IllegalArgumentException("The country of the input locale: \"" ~ locale.toString()
                     ~ "\" is not a valid ISO 3166 country code");

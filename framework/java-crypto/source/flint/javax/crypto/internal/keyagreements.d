@@ -5,7 +5,7 @@
 /// the state rules and messages of Temurin's `ECDHKeyAgreement` and `XDHKeyAgreement`.
 module flint.javax.crypto.internal.keyagreements;
 
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.security.ffi.crypto : CryptoStatus, NativeKey, PkeyType;
 import flint.java.security.internal.algorithms : Algorithm, Kind;
 import flint.java.security.internal.keys : loadPrivate, loadPublic;

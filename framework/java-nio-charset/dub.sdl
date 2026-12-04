@@ -9,6 +9,7 @@ dependency "flint:java" version="*"
 dependency "flint:java-nio" version="*"
 dependency "flint:java-nio-buffers" version="*"
 dependency "flint:java-nio-char-buffer" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

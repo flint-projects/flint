@@ -75,7 +75,7 @@ version (FlintNativeOpenssl)
     unittest
     {
         // A cause's message names its class as javaToString does (Flint's module path, Java's simple name).
-        enum ipse = "flint.java.security.spec.invalidparameterspecexception.InvalidParameterSpecException: ";
+        enum ipse = "java.security.spec.InvalidParameterSpecException: ";
         registerCipherParameters(); // opt-in (D-JDK-19)
         auto key = new SecretKeySpec(new byte[16], "AES");
         auto gcm = AlgorithmParameters.getInstance("GCM");
@@ -109,7 +109,7 @@ version (FlintNativeOpenssl)
                 chachaKey, aes)).msg == "Invalid parameter type: AES");
         auto nonce = AlgorithmParameters.getInstance("chacha20-poly1305");
         assert(collectException!InvalidAlgorithmParameterException(poly.init(Cipher.DECRYPT_MODE,
-                chachaKey, nonce)).msg == "flint.java.io.IOException: not initialized");
+                chachaKey, nonce)).msg == "java.io.IOException: not initialized");
         nonce.init(new IvParameterSpec(new byte[12]));
         poly.init(Cipher.DECRYPT_MODE, chachaKey, nonce);
         assert(poly.getIV() == new byte[12]);

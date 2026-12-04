@@ -10,6 +10,7 @@ dependency "flint:conc" version="*"
 dependency "flint:engine-aot" version="*"
 dependency "flint:engine-reactor" version="*"
 dependency "flint:java" version="*"
+dependency "flint:java-throwables" version="*"
 dependency "flint:log" version="*"
 dependency "flint:serde" version="*"
 

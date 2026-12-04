@@ -11,12 +11,12 @@ unittest
 {
     static assert(is(UnknownServiceException : IOException));
 
-    const auto absent = new UnknownServiceException();
+    auto absent = new UnknownServiceException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert((new UnknownServiceException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new UnknownServiceException("");
+    auto empty = new UnknownServiceException("");
     assert(empty.getMessage() !is null);
     assert(empty.getMessage().length == 0);
 

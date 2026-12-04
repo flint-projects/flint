@@ -13,12 +13,12 @@ unittest
     static assert(is(BindException : SocketException));
     static assert(is(BindException : IOException));
 
-    const auto absent = new BindException();
+    auto absent = new BindException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert((new BindException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new BindException("");
+    auto empty = new BindException("");
     assert(empty.getMessage() is null);
 
     const line = __LINE__ + 1;

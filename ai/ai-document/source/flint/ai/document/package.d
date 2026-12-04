@@ -21,7 +21,7 @@ module flint.ai.document;
 import flint.ai.content : copyContentMetadata;
 import flint.engine.aot.any : Any;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.list : List;
 import flint.java.util.map : Map;
 import flint.java.util.function_ : Consumer, Function, Supplier;
@@ -98,7 +98,7 @@ struct DocumentMetadata
     static DocumentMetadata valueOf(string name)
     {
         import flint.java.lang.nullpointerexception : NullPointerException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (name is null)
             throw new NullPointerException("Name is null");

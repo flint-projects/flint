@@ -36,7 +36,7 @@ unittest
     static assert(is(RejectedExecutionException : RuntimeException));
     auto empty = new RejectedExecutionException;
     assert(empty.getMessage() is null && empty.getCause() is null);
-    assert(empty.toString() == typeid(empty).name);
+    assert(empty.toString() == "java.util.concurrent.RejectedExecutionException");
     auto cause = new NamedCause;
     assert(empty.initCause(cause) is empty && empty.getCause() is cause);
     assertThrown!IllegalStateException(empty.initCause(null));
@@ -45,10 +45,10 @@ unittest
     foreach (message; [cast(string) null, "", detail[0 .. 0]])
     {
         auto absent = new RejectedExecutionException(message);
-        assert(absent.getMessage() is null && absent.toString() == typeid(absent).name);
+        assert(absent.getMessage() is null && absent.toString() == "java.util.concurrent.RejectedExecutionException");
     }
     auto full = new RejectedExecutionException(detail);
-    assert(full.getMessage() == detail && full.toString() == typeid(full).name ~ ": " ~ detail);
+    assert(full.getMessage() == detail && full.toString() == "java.util.concurrent.RejectedExecutionException" ~ ": " ~ detail);
 }
 
 @("explicit execution rejection causes remain assigned and retain identity")

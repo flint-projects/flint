@@ -79,7 +79,7 @@ import flint.java.time.period : Period;
         }
         catch (DateTimeParseException exception)
         {
-            const cause = cast(NumberFormatException) exception.getCause();
+            auto cause = cast(NumberFormatException) exception.getCause();
             assert(cause !is null);
             assert(cause.getMessage() == example[1], cause.getMessage());
             assert(exception.getErrorIndex() == 0);

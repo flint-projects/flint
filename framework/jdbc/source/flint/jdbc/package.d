@@ -14,7 +14,7 @@ import flint.dao : DataAccessResourceFailureException, DataRetrievalFailureExcep
     IncorrectUpdateSemanticsDataAccessException,
     InvalidDataAccessResourceUsageException, UncategorizedDataAccessException;
 import flint.java.io.ioexception : IOException;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.sql : SQLException, SQLWarning;
 
 @safe:

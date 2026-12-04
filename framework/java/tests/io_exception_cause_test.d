@@ -35,7 +35,7 @@ unittest
 unittest
 {
     auto cause = new IOException("root");
-    const withCause = new IOException("outer", cause);
+    auto withCause = new IOException("outer", cause);
     assert(withCause.getMessage() == "outer" && withCause.getCause() is cause);
     assert(rejectsCause(new IOException("outer", cause)));
     // A null literal selects the (String, Throwable) constructor, as in Java.

@@ -24,7 +24,9 @@ import flint.beans.factory : InitializingBean;
 import flint.core : causeOf;
 import flint.engine.aot.objects : objectEquals, objectToString;
 import flint.engine.aot.text : decimal;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.sql : Connection, Driver, DriverManager, SQLException,
     SQLFeatureNotSupportedException, Savepoint, Statement;

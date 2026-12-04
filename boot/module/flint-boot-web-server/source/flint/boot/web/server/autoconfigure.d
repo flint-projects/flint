@@ -62,7 +62,7 @@ final class ServerProperties
         {
             if (maxHandlers < 0)
             {
-                import flint.java.lang.runtimeexception : IllegalArgumentException;
+                import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
                 throw new IllegalArgumentException("Max handlers must not be negative");
             }

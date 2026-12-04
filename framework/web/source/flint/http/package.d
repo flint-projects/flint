@@ -15,7 +15,7 @@ are structs (ADR-030 section 5); Java enums with methods follow proposed rule R1
 module flint.http;
 
 import flint.java.lang.numberformatexception : NumberFormatException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.net : URI;
 import flint.engine.aot.any : Any;
@@ -889,7 +889,7 @@ struct MediaType
         try
             return MediaType(type);
         catch (IllegalArgumentException ex)
-            throw new InvalidMediaTypeException(mediaType, ex.getMessage());
+            throw new InvalidMediaTypeException(mediaType, ex.msg);
     }
 
     /// Parses a comma-separated list; `null` or empty gives an empty list.
@@ -906,7 +906,7 @@ struct MediaType
                 try
                     result[i++] = MediaType(mimeType);
                 catch (IllegalArgumentException ex)
-                    throw new InvalidMediaTypeException(mimeType.toString(), ex.getMessage());
+                    throw new InvalidMediaTypeException(mimeType.toString(), ex.msg);
             });
         catch (InvalidMimeTypeException ex)
             throw new InvalidMediaTypeException(ex);
@@ -968,7 +968,7 @@ class InvalidMediaTypeException : IllegalArgumentException
     /// Wraps an `InvalidMimeTypeException`, keeping its message.
     this(InvalidMimeTypeException ex, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
-        super(ex.getMessage(), ex, file, line);
+        super(ex.msg, ex, file, line);
         invalidMediaType = ex.getMimeType();
     }
 

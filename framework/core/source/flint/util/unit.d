@@ -31,7 +31,8 @@ module flint.util.unit;
 
 import flint.engine.aot.text : decimal;
 import flint.java.lang.long_ : Long;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.math : Math;
 import flint.util : StringUtils;
 

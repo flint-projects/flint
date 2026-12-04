@@ -54,7 +54,7 @@ abstract class AbstractErrorController : ErrorController
     /// Over `errorAttributes` and `errorViewResolvers`.
     this(ErrorAttributes errorAttributes, ErrorViewResolver[] errorViewResolvers = null)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (errorAttributes is null)
             throw new IllegalArgumentException("'errorAttributes' must not be null");
@@ -144,7 +144,7 @@ class BasicErrorController : AbstractErrorController
     /// Over `errorAttributes`, `errorProperties` and `errorViewResolvers`.
     this(ErrorAttributes errorAttributes, ErrorProperties errorProperties, ErrorViewResolver[] resolvers = null)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         super(errorAttributes, resolvers);
         if (errorProperties is null)

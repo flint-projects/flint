@@ -6,7 +6,7 @@ import core.atomic : atomicLoad, atomicStore, cas;
 import flint.conc : Deadline;
 import flint.conc.park : park, wakeAll;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.runnable : Runnable;
 import flint.java.util.concurrent : TimeUnit, convert, toNanos;
 import flint.java.util.concurrent.cancellationexception : CancellationException;

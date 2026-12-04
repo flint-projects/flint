@@ -45,7 +45,7 @@ import flint.java.io.ioexception : IOException;
 import flint.java.io.outputstream : OutputStream;
 import flint.java.lang.classcastexception : ClassCastException;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : stringHashCode;
 
 @safe:

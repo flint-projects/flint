@@ -151,7 +151,7 @@ class FileInputStream : InputStream
     /// Up to `len` bytes into a new array, fewer at the end of the file. Throws `IllegalArgumentException` "len < 0".
     override ubyte[] readNBytes(int len)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (len < 0)
             throw new IllegalArgumentException("len < 0");

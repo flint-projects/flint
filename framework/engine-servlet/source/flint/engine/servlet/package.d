@@ -31,7 +31,8 @@ import flint.jakarta.servlet : DispatcherType, Filter, FilterChain, FilterConfig
     FilterRegistration, RequestDispatcher, Servlet, ServletConfig,
     ServletContext, ServletException, ServletRegistration, ServletRequest, ServletRequestWrapper, ServletResponse;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 
@@ -1245,7 +1246,7 @@ private final class EngineFilterConfig : FilterConfig
 // druntime's message for any other D throwable (as boot's DefaultErrorAttributes reads it, dad69381).
 private const(char)[] messageOf(Throwable error)
 {
-    import flint.java.lang.error : AssertionError;
+    import flint.java.lang.assertionerror : AssertionError;
     import flint.java.lang.runtimeexception : RuntimeException;
 
     if (auto runtime = cast(RuntimeException) error)

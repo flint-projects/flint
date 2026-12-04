@@ -46,7 +46,7 @@ flags, their defaults and checks, the open, and the JDK's exception for a failur
 package(flint.java.nio.channels) FileChannel openFileChannel(Path path,
         scope const(StandardOpenOption)[] options, bool noFollowLinks)
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
     import flint.os.filechannel : openChannel;
 
     if (path is null)
@@ -123,7 +123,7 @@ pragma(inline, false) private noreturn throwFileSystem(string file, string reaso
 
 pragma(inline, false) private noreturn throwIllegal(string message)
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     throw new IllegalArgumentException(message);
 }

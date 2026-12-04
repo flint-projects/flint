@@ -36,7 +36,8 @@ class DefaultHealthContributorRegistry : HealthContributorRegistry
     /// Register `contributor` as `name`.
     void registerContributor(string name, HealthContributor contributor)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         if (name.length == 0)
             throw new IllegalArgumentException("'name' must not be empty");

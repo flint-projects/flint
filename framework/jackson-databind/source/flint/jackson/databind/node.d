@@ -379,8 +379,7 @@ abstract class JsonNode
     {
         import flint.java.lang.classcastexception : ClassCastException;
 
-        throw new ClassCastException("class " ~ typeid(node).name ~ " cannot be cast to class " ~ target,
-                null, file, line);
+        throw new ClassCastException("class " ~ typeid(node).name ~ " cannot be cast to class " ~ target, file, line);
     }
 
     /// Like `get(propertyName)`, but throws when the property is absent.

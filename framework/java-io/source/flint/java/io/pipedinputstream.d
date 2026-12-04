@@ -95,7 +95,7 @@ class PipedInputStream : InputStream
 
     private void initPipe(int pipeSize)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (pipeSize <= 0)
             throw new IllegalArgumentException("Pipe Size <= 0");

@@ -167,7 +167,7 @@ class DefaultErrorAttributes : ErrorAttributes, HandlerExceptionResolver, Ordere
     // BindException family), which a subclass may build on demand, and druntime's message for any other D throwable.
     private static const(char)[] messageOf(Throwable error)
     {
-        import flint.java.lang.error : AssertionError;
+        import flint.java.lang.assertionerror : AssertionError;
         import flint.java.lang.runtimeexception : RuntimeException;
         import flint.validation : BindException;
 

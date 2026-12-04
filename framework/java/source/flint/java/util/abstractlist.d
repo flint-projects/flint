@@ -32,7 +32,7 @@ module flint.java.util.abstractlist;
 import flint.engine.aot.name : CanonicalName;
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.objectmethods : javaEquals, javaHashCode;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.string : valueOf;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.nosuchelementexception : NoSuchElementException;

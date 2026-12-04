@@ -144,100 +144,11 @@
         "source": "closure/valueof-array.d"
       }
     },
-    "flint.java.lang.arrayindexoutofboundsexception": {
-      "array-index": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable",
-          "flint.java.lang.string"
-        ],
-        "source": "closure/array-index.d"
-      }
-    },
     "flint.java.lang.character.decimaldigits": {
       "decimal-digits": {
         "data": [],
         "leaves": [],
         "source": "closure/decimal-digits.d"
-      }
-    },
-    "flint.java.lang.error": {
-      "error-leaf": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
-        ],
-        "source": "closure/error_leaf.d"
-      }
-    },
-    "flint.java.lang.illegalmonitorstateexception": {
-      "illegal-monitor-state-leaf": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
-        ],
-        "source": "closure/illegalmonitorstateexception_leaf.d"
-      }
-    },
-    "flint.java.lang.interruptedexception": {
-      "interrupted-leaf": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
-        ],
-        "source": "closure/interruptedexception_leaf.d"
-      }
-    },
-    "flint.java.lang.nullpointerexception": {
-      "null-pointer-leaf": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
-        ],
-        "source": "closure/nullpointerexception_leaf.d"
-      }
-    },
-    "flint.java.lang.runtimeexception": {
-      "runtime-exception-leaf": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
-        ],
-        "source": "closure/runtimeexception_leaf.d"
       }
     },
     "flint.java.lang.throwable": {
@@ -253,22 +164,6 @@
           "flint.java.lang.autocloseable"
         ],
         "source": "closure/throwable-suppression.d"
-      }
-    },
-    "flint.java.lang.virtualmachineerror": {
-      "virtual-machine-error-leaf": {
-        "data": [],
-        "leaves": [
-          "flint.java.lang",
-          "flint.java.lang.error",
-          "flint.java.lang.runtimeexception",
-          "flint.java.lang.nullpointerexception",
-          "flint.java.lang.long_",
-          "flint.java.lang.indexoutofboundsexception",
-          "flint.java.lang.unsupportedoperationexception",
-          "flint.java.lang.autocloseable"
-        ],
-        "source": "closure/virtualmachineerror_leaf.d"
       }
     },
     "flint.java.net": {

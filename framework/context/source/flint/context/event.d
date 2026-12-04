@@ -36,7 +36,7 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.event : EventListenerSpec;
 import flint.engine.aot.expression : EvaluationContext;
 import flint.engine.aot.name : canonicalTypeName;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.comparator : stableSort;
 
 @safe:

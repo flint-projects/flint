@@ -26,35 +26,35 @@ name = "flint:beans"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:conc", "flint:core", "flint:engine-aot", "flint:jakarta-annotation", "flint:java"]
+dependencies = ["flint:conc", "flint:core", "flint:engine-aot", "flint:jakarta-annotation", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:boot-actuate"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:boot-autoconfigure", "flint:boot-core", "flint:context", "flint:engine-aot", "flint:java"]
+dependencies = ["flint:boot-autoconfigure", "flint:boot-core", "flint:context", "flint:engine-aot", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:boot-autoconfigure"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:beans", "flint:boot-core", "flint:context", "flint:engine-aot", "flint:java"]
+dependencies = ["flint:beans", "flint:boot-core", "flint:context", "flint:engine-aot", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:boot-core"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:arena", "flint:beans", "flint:conc", "flint:context", "flint:core", "flint:engine-aot", "flint:java", "flint:os", "flint:slf4j-api", "flint:term"]
+dependencies = ["flint:arena", "flint:beans", "flint:conc", "flint:context", "flint:core", "flint:engine-aot", "flint:java", "flint:java-throwables", "flint:os", "flint:slf4j-api", "flint:term"]
 
 [[package]]
 name = "flint:boot-jackson"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:boot-autoconfigure", "flint:boot-core", "flint:context", "flint:engine-aot", "flint:jackson-annotations", "flint:jackson-core", "flint:jackson-databind", "flint:java", "flint:java-text"]
+dependencies = ["flint:boot-autoconfigure", "flint:boot-core", "flint:context", "flint:engine-aot", "flint:jackson-annotations", "flint:jackson-core", "flint:jackson-databind", "flint:java", "flint:java-text", "flint:java-throwables"]
 
 [[package]]
 name = "flint:boot-starter"
@@ -82,14 +82,14 @@ name = "flint:boot-web-server"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:beans", "flint:boot-autoconfigure", "flint:boot-core", "flint:context", "flint:core", "flint:engine-aot", "flint:engine-servlet", "flint:jakarta-servlet", "flint:java"]
+dependencies = ["flint:beans", "flint:boot-autoconfigure", "flint:boot-core", "flint:context", "flint:core", "flint:engine-aot", "flint:engine-servlet", "flint:jakarta-servlet", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:boot-webmvc"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:beans", "flint:boot-actuate", "flint:boot-autoconfigure", "flint:boot-core", "flint:boot-web-server", "flint:context", "flint:core", "flint:engine-aot", "flint:jackson-databind", "flint:jakarta-servlet", "flint:java", "flint:web", "flint:webmvc"]
+dependencies = ["flint:beans", "flint:boot-actuate", "flint:boot-autoconfigure", "flint:boot-core", "flint:boot-web-server", "flint:context", "flint:core", "flint:engine-aot", "flint:jackson-databind", "flint:jakarta-servlet", "flint:java", "flint:java-throwables", "flint:web", "flint:webmvc"]
 
 [[package]]
 name = "flint:conc"
@@ -103,14 +103,14 @@ name = "flint:context"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:beans", "flint:conc", "flint:core", "flint:engine-aot", "flint:engine-reactor", "flint:jakarta-validation", "flint:java", "flint:java-concurrent", "flint:java-text"]
+dependencies = ["flint:beans", "flint:conc", "flint:core", "flint:engine-aot", "flint:engine-reactor", "flint:jakarta-validation", "flint:java", "flint:java-concurrent", "flint:java-text", "flint:java-throwables"]
 
 [[package]]
 name = "flint:core"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:conc", "flint:engine-aot", "flint:jakarta-annotation", "flint:java"]
+dependencies = ["flint:conc", "flint:engine-aot", "flint:jakarta-annotation", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:engine-aot"
@@ -138,7 +138,7 @@ name = "flint:engine-servlet"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:arena", "flint:conc", "flint:engine-aot", "flint:engine-web", "flint:jakarta-servlet", "flint:java"]
+dependencies = ["flint:arena", "flint:conc", "flint:engine-aot", "flint:engine-web", "flint:jakarta-servlet", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:engine-web"
@@ -166,7 +166,7 @@ name = "flint:jackson-databind"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:engine-aot", "flint:jackson-annotations", "flint:jackson-core", "flint:java", "flint:java-text", "flint:serde"]
+dependencies = ["flint:engine-aot", "flint:jackson-annotations", "flint:jackson-core", "flint:java", "flint:java-text", "flint:java-throwables", "flint:serde"]
 
 [[package]]
 name = "flint:jakarta-annotation"
@@ -180,21 +180,21 @@ name = "flint:jakarta-servlet"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:engine-aot", "flint:java"]
+dependencies = ["flint:engine-aot", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:jakarta-validation"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:conc", "flint:engine-aot", "flint:java"]
+dependencies = ["flint:conc", "flint:engine-aot", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:java"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:engine-aot", "flint:java-sys", "flint:os", "flint:serde"]
+dependencies = ["flint:engine-aot", "flint:java-sys", "flint:java-throwables", "flint:os", "flint:serde"]
 
 [[package]]
 name = "flint:java-concurrent"
@@ -208,7 +208,7 @@ name = "flint:java-locale"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:conc", "flint:engine-aot", "flint:java"]
+dependencies = ["flint:conc", "flint:engine-aot", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:java-sys"
@@ -222,7 +222,14 @@ name = "flint:java-text"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:engine-aot", "flint:java", "flint:java-locale"]
+dependencies = ["flint:engine-aot", "flint:java", "flint:java-locale", "flint:java-throwables"]
+
+[[package]]
+name = "flint:java-throwables"
+kind = "core"
+source = "workspace"
+scope = "build"
+dependencies = []
 
 [[package]]
 name = "flint:log"
@@ -250,7 +257,7 @@ name = "flint:slf4j-api"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:arena", "flint:conc", "flint:engine-aot", "flint:engine-reactor", "flint:java", "flint:log", "flint:serde"]
+dependencies = ["flint:arena", "flint:conc", "flint:engine-aot", "flint:engine-reactor", "flint:java", "flint:java-throwables", "flint:log", "flint:serde"]
 
 [[package]]
 name = "flint:term"
@@ -271,11 +278,11 @@ name = "flint:web"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:beans", "flint:context", "flint:core", "flint:engine-aot", "flint:jackson-core", "flint:jackson-databind", "flint:jakarta-servlet", "flint:java"]
+dependencies = ["flint:beans", "flint:context", "flint:core", "flint:engine-aot", "flint:jackson-core", "flint:jackson-databind", "flint:jakarta-servlet", "flint:java", "flint:java-throwables"]
 
 [[package]]
 name = "flint:webmvc"
 kind = "core"
 source = "workspace"
 scope = "build"
-dependencies = ["flint:context", "flint:core", "flint:engine-aot", "flint:jakarta-servlet", "flint:java", "flint:web"]
+dependencies = ["flint:context", "flint:core", "flint:engine-aot", "flint:jakarta-servlet", "flint:java", "flint:java-throwables", "flint:web"]

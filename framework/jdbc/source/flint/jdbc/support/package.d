@@ -25,7 +25,8 @@ import flint.dao : CannotAcquireLockException, DataAccessException,
     TransientDataAccessResourceException, DataRetrievalFailureException;
 import flint.beans.factory : InitializingBean;
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.list : List;
 import flint.java.util.map : Map;
@@ -523,7 +524,7 @@ abstract class JdbcAccessor : InitializingBean
     }
 }
 
-private alias IllegalStateExceptionShim = imported!"flint.java.lang.runtimeexception".IllegalStateException;
+private alias IllegalStateExceptionShim = imported!"flint.java.lang.illegalstateexception".IllegalStateException;
 
 // ---------------------------------------------------------------------------------------------------------------
 // JdbcUtils

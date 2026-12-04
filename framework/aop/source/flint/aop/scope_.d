@@ -9,7 +9,7 @@ module flint.aop.scope_;
 
 import flint.aop : RawTargetAccess;
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import std.typecons : Nullable;
 
 @safe:

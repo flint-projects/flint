@@ -82,7 +82,7 @@ import flint.java.lang.classcastexception : ClassCastException;
 import flint.java.lang.comparable : Comparable;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.nio.file.invalidpathexception : InvalidPathException;
 
 @safe:

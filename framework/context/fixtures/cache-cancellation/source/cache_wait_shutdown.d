@@ -13,7 +13,7 @@ import flint.engine.web.fiber : FiberResponse, FiberRoute;
 import flint.engine.web.runtime : Server;
 import flint.engine.web.types : Request, RequestContext, ServerOptions, ShutdownMode;
 import flint.java.io.ioexception : IOException;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import std.algorithm.searching : endsWith;
 import std.socket : InternetAddress, Socket, SocketOption, SocketOptionLevel, TcpSocket;
 

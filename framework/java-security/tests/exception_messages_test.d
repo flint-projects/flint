@@ -22,8 +22,8 @@ unittest
                 auto withCause = new SecurityException(message, cause);
                 assert(detailOnly.getMessage() is null);
                 assert(withCause.getMessage() is null);
-                assert(detailOnly.toString() == typeid(detailOnly).name);
-                assert(withCause.toString() == typeid(withCause).name);
+                assert(detailOnly.toString() == "java.security." ~ SecurityException.stringof);
+                assert(withCause.toString() == "java.security." ~ SecurityException.stringof);
             }
         }
     }
@@ -39,7 +39,7 @@ unittest
         {
             auto failure = new SecurityException("detail", cause);
             assert(failure.getMessage() == "detail");
-            assert(failure.toString() == typeid(failure).name ~ ": detail");
+            assert(failure.toString() == "java.security." ~ SecurityException.stringof ~ ": detail");
             static if (is(SecurityException == ProviderException))
                 assert(failure.getCause() is cause);
             else

@@ -166,9 +166,9 @@ import flint.java.time.yearmonth : YearMonth;
                 ~ "},ISO of type java.time.format.Parsed";
             assert(error.getParsedString() == example.input && error.getErrorIndex() == 0);
             assert(error.getMessage() == "Text '" ~ example.input ~ "' could not be parsed: " ~ detail);
-            const resolution = cast(const DateTimeException) error.getCause();
+            auto resolution = cast(DateTimeException) error.getCause();
             assert(resolution !is null && resolution.getMessage() == detail);
-            const field = cast(const DateTimeException) resolution.getCause();
+            auto field = cast(DateTimeException) resolution.getCause();
             assert(field !is null && field.getMessage() == example.fieldError);
         }
     }

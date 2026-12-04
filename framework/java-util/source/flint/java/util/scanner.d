@@ -36,7 +36,7 @@
 module flint.java.util.scanner;
 
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.lang.internal.characterwhitespace : isWhitespace;
 import flint.java.util.iterator : Iterator;

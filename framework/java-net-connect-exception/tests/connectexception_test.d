@@ -13,12 +13,12 @@ unittest
     static assert(is(ConnectException : SocketException));
     static assert(is(ConnectException : IOException));
 
-    const auto absent = new ConnectException();
+    auto absent = new ConnectException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert((new ConnectException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new ConnectException("");
+    auto empty = new ConnectException("");
     assert(empty.getMessage() is null);
 
     const line = __LINE__ + 1;

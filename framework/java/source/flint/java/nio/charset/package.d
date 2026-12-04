@@ -5,7 +5,7 @@ instances is `==` here, and `Charset.init` names no charset.
 +/
 module flint.java.nio.charset;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : stringHashCode;
 
 @safe:

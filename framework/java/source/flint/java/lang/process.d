@@ -119,7 +119,7 @@ abstract class Process
 
     private bool hasExited()
     {
-        import flint.java.lang.runtimeexception : IllegalStateException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         try
         {
@@ -202,7 +202,7 @@ package(flint.java) final class ProcessImpl : Process
 
     override int exitValue()
     {
-        import flint.java.lang.runtimeexception : IllegalStateException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         if (!child_.hasExited())
             throw new IllegalStateException("process hasn't exited");

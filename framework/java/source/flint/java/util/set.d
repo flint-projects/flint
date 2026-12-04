@@ -30,7 +30,7 @@
 module flint.java.util.set;
 
 import flint.engine.aot.name : CanonicalName;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : valueOf;
 import flint.java.util.collection : Collection;
 import flint.java.util.linkedhashset : LinkedHashSet;

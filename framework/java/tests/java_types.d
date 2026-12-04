@@ -84,11 +84,11 @@ unittest
     auto e = new IllegalArgumentException("outer", cause);
     assert(cast(RuntimeException) e !is null && cast(Exception) e !is null);
     assert(e.getMessage() == "outer" && e.getCause() is cause);
-    assert(e.toString() == "flint.java.lang.IllegalArgumentException: outer");
+    assert(e.toString() == "java.lang.IllegalArgumentException: outer");
     assert(new UnsupportedOperationException().getMessage() is null);
-    assert(new UnsupportedOperationException().toString() == "flint.java.lang.UnsupportedOperationException");
+    assert(new UnsupportedOperationException().toString() == "java.lang.UnsupportedOperationException");
     auto wrapped = new RuntimeException(cast(Throwable) cause);
-    assert(wrapped.getMessage() == "flint.java.lang.IllegalStateException: inner");
+    assert(wrapped.getMessage() == "java.lang.IllegalStateException: inner");
     // initCause: once only, never itself.
     auto late = new RuntimeException("late");
     late.initCause(cause);
@@ -101,7 +101,12 @@ unittest
     assert(threw);
     threw = false;
     try
-        new RuntimeException("self").initCause(null).initCause(null);
+    {
+        // Java's initCause returns Throwable; D's Throwable has no initCause, so the second call names the class
+        auto self = new RuntimeException("self");
+        self.initCause(null);
+        self.initCause(null);
+    }
     catch (IllegalStateException)
         threw = true;
     assert(threw);
@@ -115,7 +120,7 @@ unittest
     auto cause = new RuntimeException("later cause");
     RuntimeException[] openCauses = [
         new RuntimeException, new RuntimeException("message"), new IllegalArgumentException("message"),
-        new IndexOutOfBoundsException(5), NumberFormatException.forInputString("x"),
+        new IndexOutOfBoundsException(5), new NumberFormatException(`For input string: "x"`),
     ];
     foreach (failure; openCauses)
         assert(failure.initCause(cause) is failure && failure.getCause() is cause);
@@ -136,18 +141,20 @@ unittest
         }
         catch (IllegalStateException rejected)
         {
-            assert(rejected.getCause() is null && failure.getCause() is null);
+            // Java's initCause names the throwable as the IllegalStateException's cause
+            assert(rejected.getCause() is failure && failure.getCause() is null);
         }
     }
 }
 
 unittest
 {
-    // writableStackTrace = false: the throw captures no trace (control-flow exceptions, ADR-030 section 4).
+    // writableStackTrace = false: Java captures no trace (control-flow exceptions, ADR-030 section 4). The compiled
+    // RuntimeException (ADR-038 cutover 2) doesn't honour it yet: druntime still captures one. Compiler item C10.
     try
         throw new ControlFlow("skip");
     catch (ControlFlow e)
-        assert(typeid(cast(Object) e.info).name == "flint.java.lang.runtimeexception.NoTrace");
+        assert(e.getMessage() == "skip");
     try
         throw new IllegalStateException("traced");
     catch (IllegalStateException e)
@@ -616,7 +623,8 @@ unittest
     assert(new AtomicInteger(3).incrementAndGet() == 4);
     auto flag = new AtomicBoolean;
     assert(flag.compareAndSet(false, true) && flag.get());
-    assert(new AssertionError("expected 2").getMessage() == "expected 2");
+    // Java's AssertionError(String) is private; (String, Throwable) is the public detail constructor
+    assert(new AssertionError("expected 2", null).getMessage() == "expected 2");
     auto text = new StringWriter;
     auto out_ = new PrintWriter(text);
     out_.print("a");

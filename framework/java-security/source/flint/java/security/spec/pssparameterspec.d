@@ -30,7 +30,7 @@
 module flint.java.security.spec.pssparameterspec;
 
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
 @safe:
 

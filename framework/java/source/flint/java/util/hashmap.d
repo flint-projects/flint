@@ -33,7 +33,7 @@ import flint.engine.aot.name : CanonicalName;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.name : typeNameOf;
 import flint.java.lang.objectmethods : javaEquals, javaHashCode;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : valueOf;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.concurrentmodificationexception : ConcurrentModificationException;

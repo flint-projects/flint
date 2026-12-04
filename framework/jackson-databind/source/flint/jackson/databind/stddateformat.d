@@ -26,7 +26,7 @@ import flint.jackson.core : JsonGenerator, JsonParser, JsonToken;
 import flint.jackson.databind.cfg : DateHooks, DateTimeFeature, DeserializationFeature, MapperConfig;
 import flint.jackson.databind.exc : InvalidDefinitionException, InvalidFormatException, MismatchedInputException;
 import flint.jackson.databind.ext.javatime : JavaTimeFormat;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.text : DateFormat, ParseException, ParsePosition, SimpleDateFormat;
 import flint.java.util.calendar : Calendar, GregorianCalendar;
 import flint.java.util.date : Date;

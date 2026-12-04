@@ -11,12 +11,12 @@ unittest
 {
     static assert(is(ProtocolException : IOException));
 
-    const auto absent = new ProtocolException();
+    auto absent = new ProtocolException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert((new ProtocolException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new ProtocolException("");
+    auto empty = new ProtocolException("");
     assert(empty.getMessage() !is null);
     assert(empty.getMessage().length == 0);
 

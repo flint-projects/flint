@@ -35,7 +35,7 @@ import flint.java.security.keystore : KeyStore;
 import flint.javax.net.ssl.managerfactoryparameters : ManagerFactoryParameters;
 import flint.java.security.provider : Provider;
 import flint.java.internal.nullcheck : throwNullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.nosuchalgorithmexception : NoSuchAlgorithmException;
 import flint.java.security.nosuchproviderexception : NoSuchProviderException;
 import flint.java.lang.nullpointerexception : NullPointerException;

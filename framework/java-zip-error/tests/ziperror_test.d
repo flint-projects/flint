@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
 module ziperror_test;
 
-import flint.java.lang.virtualmachineerror : InternalError, VirtualMachineError;
+import flint.java.lang.virtualmachineerror : VirtualMachineError;
+import flint.java.lang.internalerror : InternalError;
 import flint.java.util.zip.ziperror : ZipError;
 
 @safe:
@@ -12,7 +13,7 @@ unittest
     static assert(is(ZipError : InternalError));
     static assert(is(ZipError : VirtualMachineError));
 
-    const nullMessage = new ZipError(null);
+    auto nullMessage = new ZipError(null);
     assert(nullMessage.getMessage() is null);
 
     auto invalid = new ZipError("invalid zip");

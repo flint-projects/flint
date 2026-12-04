@@ -17,7 +17,7 @@ module flint.security.web.access;
 
 import flint.jakarta.servlet : FilterChain;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.throwable : collateralNext;
 import flint.security.access : AccessDeniedException;
 import flint.security.authentication : AuthenticationTrustResolverImpl, InsufficientAuthenticationException;

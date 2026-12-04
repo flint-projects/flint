@@ -145,6 +145,6 @@ unittest
         assert(false, "expected IllegalStateException");
     }
     catch (IllegalStateException ex)
-        assert(ex.getMessage() == "Already holding an application exception: flint.java.lang.RuntimeException: "
+        assert(ex.getMessage() == "Already holding an application exception: java.lang.RuntimeException: "
                 ~ "application failure");
 }

@@ -3,7 +3,7 @@
 module flint.java.text.decimalformat;
 
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.text.decimalformatsymbols : DecimalFormatSymbols;
 import flint.java.text.internal.decimaldigitlist : FixedRoundingMode, FixedRoundingStatus;
 import flint.java.text.internal.decimalexponent : renderExponentLong;

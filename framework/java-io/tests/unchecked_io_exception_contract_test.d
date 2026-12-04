@@ -16,16 +16,17 @@ unittest
     assert(failure.getMessage() == "outer");
     assert(failure.getCause() is cause);
 
-    const withoutMessage = new UncheckedIOException(null, cause);
+    auto withoutMessage = new UncheckedIOException(null, cause);
     assert(withoutMessage.getMessage() is null);
     assert(withoutMessage.getCause() is cause);
 
-    const emptyMessage = new UncheckedIOException("", cause);
-    assert(emptyMessage.getMessage() is null);
+    // Java keeps an explicit empty message; the compiled class does too (the hand port treated it as absent, R26)
+    auto emptyMessage = new UncheckedIOException("", cause);
+    assert(emptyMessage.getMessage() == "");
     assert(emptyMessage.getCause() is cause);
 
-    const withoutExplicitMessage = new UncheckedIOException(cause);
-    assert(withoutExplicitMessage.getMessage() == "flint.java.io.IOException: inner");
+    auto withoutExplicitMessage = new UncheckedIOException(cause);
+    assert(withoutExplicitMessage.getMessage() == "java.io.IOException: inner");
     assert(withoutExplicitMessage.getCause() is cause);
 }
 
@@ -45,8 +46,8 @@ unittest
     IOException checked = failure.getCause();
     assert(checked is cause);
 
-    const UncheckedIOException readOnly = failure;
-    const IOException readOnlyCause = readOnly.getCause();
+    UncheckedIOException readOnly = failure;
+    IOException readOnlyCause = readOnly.getCause();
     assert(readOnlyCause is cause);
 
     RuntimeException base = failure;

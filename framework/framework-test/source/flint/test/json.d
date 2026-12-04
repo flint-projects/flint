@@ -10,8 +10,8 @@ module flint.test.json;
 
 import flint.jackson.databind : JsonMapper;
 import flint.jackson.databind.node : JsonNode;
-import flint.java.lang.error : AssertionError;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.assertionerror : AssertionError;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import std.typecons : Nullable;
 
 @safe:
@@ -84,7 +84,7 @@ interface JsonComparator
             JsonComparator comparator = this;
             auto comparison = comparator.compare(expectedJson, actualJson);
             if (comparison.getResult() == JsonComparison.Result.MISMATCH)
-                throw new AssertionError(comparison.getMessage().get());
+                throw new AssertionError(comparison.getMessage().get(), null);
         }
     }
 

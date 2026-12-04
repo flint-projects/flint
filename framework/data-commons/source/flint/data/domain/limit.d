@@ -6,7 +6,7 @@ module flint.data.domain.limit;
 
 import flint.engine.aot.objects : statelessInstance;
 import flint.java.lang.javaobject : JavaObject;
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 

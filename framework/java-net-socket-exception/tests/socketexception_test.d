@@ -12,12 +12,12 @@ unittest
 {
     static assert(is(SocketException : IOException));
 
-    const auto absent = new SocketException();
+    auto absent = new SocketException();
     assert(absent.getMessage() is null);
     assert(absent.getCause() is null);
     assert((new SocketException(cast(string) null)).getMessage() is null);
 
-    const auto empty = new SocketException("");
+    auto empty = new SocketException("");
     assert(empty.getMessage() is null);
 
     const line = __LINE__ + 1;

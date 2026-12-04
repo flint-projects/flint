@@ -32,7 +32,7 @@ module flint.java.security.algorithmparametergenerator;
 import flint.java.security.algorithmparametergeneratorspi : AlgorithmParameterGeneratorSpi;
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 import flint.java.security.algorithmparameters : AlgorithmParameters;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.security.provider : Provider;
 import flint.java.security.securerandom : SecureRandom;
 import flint.java.internal.nullcheck : throwNullPointerException;

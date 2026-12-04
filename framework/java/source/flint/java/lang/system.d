@@ -103,7 +103,7 @@ struct System
     static string getProperty(string key)
     {
         import flint.engine.aot.host : currentDirectory, environmentVariable;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (key.length == 0)
             throw new IllegalArgumentException("key can't be empty");

@@ -476,7 +476,7 @@ private RootBeanDefinition orderedRunner(string name, int order, Object function
     run.context.refreshFailure = new BeanCreationException("fail", "Bean creation failed",
             new RuntimeException("ExpectedError"));
     assertThrows!BeanCreationException(() { run.start(); });
-    assert(run.output.count("Caused by: flint.java.lang.RuntimeException: ExpectedError") == 1, run.output);
+    assert(run.output.count("Caused by: java.lang.RuntimeException: ExpectedError") == 1, run.output);
 }
 
 @("beanDefinitionOverridingIsDisabledByDefault") unittest

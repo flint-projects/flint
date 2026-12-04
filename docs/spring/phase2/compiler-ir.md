@@ -1416,7 +1416,10 @@ regeneration (Q5). Cutover 1, flint:java-concurrent (`Callable`, `TimeoutExcepti
   keep their keys.
 - **How it is declared.**
   - `policy/compiled-packages.json` (`flint.compiled-packages/1`) lists, per cut-over package, the Java top-level
-    types it holds. That list is the only hand-written input: the files follow from it.
+    types it holds. That list is the only hand-written input: the files follow from it. One package says
+    `"runtime": true` (flint:java-throwables, cutover 2): it also holds every module of the compiler's generated
+    runtime (`flint.java.internal.compiled.*` once the policy lists types; C6/item 6) that a listed type reaches,
+    so every later package depends on it.
   - `policy/framework.json` keeps the package's entry; its `licence` is `GPL-2.0-only WITH Classpath-exception-2.0`
     (OpenJDK code, with LICENSE and NOTICE), and its `dependencies` are what the compiled modules import (the
     structural gate checks them). `policy/packages.json`, the 37 engine packages, is unchanged: a compiled JDK package
@@ -1430,7 +1433,7 @@ regeneration (Q5). Cutover 1, flint:java-concurrent (`Callable`, `TimeoutExcepti
   mode's `port-skeleton/1`. The porter gate (C4, `porter/gate_compiled.go`) leaves every region of a package listed
   in `policy/compiled-packages.json` to `jdk_cutover.py check`, drops the listed types from its hand-reproduction
   corpus, and fails a `port-skeleton` region inside a compiled package or a `compile-library` region outside one. Its
-  digest check still covers every region. Dropping a type from the corpus leaves its rows in
+  digest check still reads every region (the library printer digests the final text, C12). Dropping a type from the corpus leaves its rows in
   `api/porter-baseline.json` (divergences, skeleton divergences) stale, which the gate reports as "fewer than
   listed": the cutover landing removes them with `gates.py --gate porter --write-baseline`.
 - **When a package can cut over.**

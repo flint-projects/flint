@@ -34,7 +34,7 @@ import std.typecons : Nullable;
 
 @("ScopedProxyUtilsTests.getOriginalBeanNameForNullTargetBean") unittest
 {
-    const failure = collectException!IllegalArgumentException(
+    auto failure = collectException!IllegalArgumentException(
             ScopedProxyUtils.getOriginalBeanName(Nullable!string.init));
     assert(failure !is null);
     assert(failure.getMessage() == "bean name 'null' does not refer to the target of a scoped proxy");
@@ -43,7 +43,7 @@ import std.typecons : Nullable;
 
 @("ScopedProxyUtilsTests.getOriginalBeanNameForNonScopedTarget") unittest
 {
-    const failure = collectException!IllegalArgumentException(
+    auto failure = collectException!IllegalArgumentException(
             ScopedProxyUtils.getOriginalBeanName(Nullable!string("myBean")));
     assert(failure !is null);
     assert(failure.getMessage() == "bean name 'myBean' does not refer to the target of a scoped proxy");
@@ -51,7 +51,7 @@ import std.typecons : Nullable;
 
 @("Scoped proxy names preserve empty and non-ASCII bean names") unittest
 {
-    const failure = collectException!IllegalArgumentException(
+    auto failure = collectException!IllegalArgumentException(
             ScopedProxyUtils.getOriginalBeanName(Nullable!string("")));
     assert(failure !is null);
     assert(failure.getMessage() == "bean name '' does not refer to the target of a scoped proxy");

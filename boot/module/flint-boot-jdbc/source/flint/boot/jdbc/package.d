@@ -132,7 +132,7 @@ struct DatabaseDriver
     /// "jdbc".
     static DatabaseDriver fromJdbcUrl(string url) pure
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import std.ascii : toLower;
 
         if (url.length == 0)

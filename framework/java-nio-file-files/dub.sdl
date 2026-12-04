@@ -8,6 +8,7 @@ dflags "-preview=dip1000"
 dependency "flint:java" version="*"
 dependency "flint:java-filetime" version="*"
 dependency "flint:java-nio-file" version="*"
+dependency "flint:java-throwables" version="*"
 dependency "flint:os" version="*"
 
 configuration "library" {

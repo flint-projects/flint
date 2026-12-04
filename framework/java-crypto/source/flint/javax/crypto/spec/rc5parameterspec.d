@@ -31,7 +31,7 @@ module flint.javax.crypto.spec.rc5parameterspec;
 
 import flint.java.security.spec.algorithmparameterspec : AlgorithmParameterSpec;
 import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.internal.arrays : checkIndex;
 import flint.java.internal.arrays : checkSize;
 import flint.java.lang.javaobject : JavaObject;

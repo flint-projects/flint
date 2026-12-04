@@ -12,6 +12,7 @@ dependency "flint:jackson-databind" version="*"
 dependency "flint:jakarta-servlet" version="*"
 dependency "flint:java" version="*"
 dependency "flint:java-io" version="*"
+dependency "flint:java-throwables" version="*"
 dependency "flint:web" version="*"
 dependency "flint:webmvc" version="*"
 

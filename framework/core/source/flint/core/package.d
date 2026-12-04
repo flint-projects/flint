@@ -31,7 +31,8 @@ module flint.core;
 
 import flint.engine.aot.any : Any;
 import flint.java.lang.integer : Integer;
-import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.throwable : collateralNext;
 import flint.java.util.comparator : stableSort;
 import flint.java.util.list : List;
@@ -646,26 +647,26 @@ abstract class NestedRuntimeException : RuntimeException
     }
 
     /// The innermost cause, or null when there is no cause.
-    Throwable getRootCause() pure nothrow @nogc
+    Throwable getRootCause()
     {
         return NestedExceptionUtils.getRootCause(this);
     }
 
     /// The root cause, or this exception when it has none.
-    Throwable getMostSpecificCause() pure nothrow @nogc
+    Throwable getMostSpecificCause()
     {
         auto rootCause = getRootCause();
         return rootCause !is null ? rootCause : this;
     }
 
     /// Whether this exception or a cause is an `E` (Java's `contains(Class)`, R4).
-    bool contains(E : Throwable)() pure nothrow @nogc
+    bool contains(E : Throwable)()
     {
         return contains(typeid(E));
     }
 
     /// Whether this exception or a cause is an instance of `exType`; false for null.
-    bool contains(const TypeInfo_Class exType) pure nothrow @nogc
+    bool contains(const TypeInfo_Class exType)
     {
         if (exType is null)
             return false;
@@ -684,7 +685,7 @@ abstract class NestedRuntimeException : RuntimeException
 struct NestedExceptionUtils
 {
     /// The innermost cause of `original`, or null when it has none.
-    static Throwable getRootCause(Throwable original) pure nothrow @nogc
+    static Throwable getRootCause(Throwable original)
     {
         if (original is null)
             return null;
@@ -695,15 +696,16 @@ struct NestedExceptionUtils
     }
 
     /// The root cause of `original`, or `original` itself when it has none.
-    static Throwable getMostSpecificCause(Throwable original) pure nothrow @nogc
+    static Throwable getMostSpecificCause(Throwable original)
     {
         auto rootCause = getRootCause(original);
         return rootCause !is null ? rootCause : original;
     }
 }
 
-/// Java's `Throwable.getCause()` for any throwable: the Java cause of Flint exceptions, D's `next` otherwise.
-Throwable causeOf(Throwable t) pure nothrow @nogc
+/// Java's `Throwable.getCause()` for any throwable: the Java cause of Flint exceptions, D's `next` otherwise. Java's
+/// `getCause` is overridable, so this carries no attributes (the compiled throwables' members, ADR-038 cutover 2).
+Throwable causeOf(Throwable t)
 {
     import flint.java.io.ioexception : IOException;
 

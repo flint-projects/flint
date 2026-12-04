@@ -42,7 +42,8 @@ import flint.core.convert : TypeDescriptor;
 import flint.core.env : EnumerablePropertySource, MutablePropertySources, StandardEnvironment;
 import flint.engine.aot.any : Any;
 import flint.boot.internal.core_env : CommandLineArgs, parseCommandLine;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.boot.internal.log : Log, LogSettings;
 import flint.boot.logging : LogLevel;
 

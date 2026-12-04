@@ -4,7 +4,8 @@ module flint.java.util.concurrent.forkjoin_test;
 
 import core.atomic : atomicLoad, atomicOp, atomicStore;
 import flint.java.lang.runnable : Runnable;
-import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.lang.thread : Thread;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.concurrent : TimeUnit;
@@ -523,7 +524,7 @@ unittest
 @("ForkJoinPool: argument checks and descriptive accessors")
 unittest
 {
-    import flint.java.lang.runtimeexception : IllegalArgumentException;
+    import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
     assert(throws!IllegalArgumentException(() { new ForkJoinPool(0); }));
     auto pool = new ForkJoinPool(2, ForkJoinPool.defaultForkJoinWorkerThreadFactory, null, true);

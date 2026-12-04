@@ -3,7 +3,7 @@
 /// tools/GenCollationData.java).
 module flint.java.text.collator_test;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.text.collationkey : CollationKey;
 import flint.java.text.collator : CollationElementIterator, Collator, RuleBasedCollator;

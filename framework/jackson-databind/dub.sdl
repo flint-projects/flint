@@ -10,6 +10,7 @@ dependency "flint:jackson-annotations" version="*"
 dependency "flint:jackson-core" version="*"
 dependency "flint:java" version="*"
 dependency "flint:java-text" version="*"
+dependency "flint:java-throwables" version="*"
 dependency "flint:serde" version="*"
 
 configuration "library" {

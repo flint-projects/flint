@@ -128,7 +128,9 @@ unittest
 @("druntime's uncaught-exception printout, which walks next, shows Java-style Suppressed: lines")
 unittest
 {
-    auto primary = new RuntimeException("primary");
+    // only a throwable that isn't compiled keeps its list in a holder on next; a compiled one (RuntimeException
+    // since ADR-038 cutover 2) keeps it in its own field
+    auto primary = new Exception("primary");
     auto first = new IOException("first");
     auto second = new IllegalStateException("second");
     primary.addSuppressed(first);

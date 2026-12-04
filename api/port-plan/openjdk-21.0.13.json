@@ -27,7 +27,7 @@
 },
 "java.io.FileNotFoundException": {
 "kind": "class",
-"module": "flint.java.io",
+"module": "flint.java.io.filenotfoundexception",
 "d": "FileNotFoundException",
 "status": "ported"
 },
@@ -39,7 +39,7 @@
 },
 "java.io.IOException": {
 "kind": "class",
-"module": "flint.java.io",
+"module": "flint.java.io.ioexception",
 "d": "IOException",
 "status": "adapted",
 "rules": [
@@ -75,7 +75,7 @@
 },
 "java.io.UncheckedIOException": {
 "kind": "class",
-"module": "flint.java.io",
+"module": "flint.java.io.uncheckedioexception",
 "d": "UncheckedIOException",
 "status": "ported"
 },
@@ -91,7 +91,7 @@
 },
 "java.lang.ArithmeticException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.arithmeticexception",
 "d": "ArithmeticException",
 "status": "adapted",
 "rules": [
@@ -100,7 +100,7 @@
 },
 "java.lang.AssertionError": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.assertionerror",
 "d": "AssertionError",
 "status": "adapted",
 "rules": [
@@ -116,7 +116,7 @@
 },
 "java.lang.ClassCastException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.classcastexception",
 "d": "ClassCastException",
 "status": "adapted",
 "rules": [
@@ -125,7 +125,7 @@
 },
 "java.lang.IllegalArgumentException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.illegalargumentexception",
 "d": "IllegalArgumentException",
 "status": "adapted",
 "rules": [
@@ -134,7 +134,7 @@
 },
 "java.lang.IllegalStateException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.illegalstateexception",
 "d": "IllegalStateException",
 "status": "adapted",
 "rules": [
@@ -143,7 +143,7 @@
 },
 "java.lang.IndexOutOfBoundsException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.indexoutofboundsexception",
 "d": "IndexOutOfBoundsException",
 "status": "adapted",
 "rules": [
@@ -152,7 +152,7 @@
 },
 "java.lang.NullPointerException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.nullpointerexception",
 "d": "NullPointerException",
 "status": "adapted",
 "rules": [
@@ -167,7 +167,7 @@
 },
 "java.lang.NumberFormatException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.numberformatexception",
 "d": "NumberFormatException",
 "status": "adapted",
 "rules": [
@@ -205,7 +205,7 @@
 },
 "java.lang.RuntimeException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.runtimeexception",
 "d": "RuntimeException",
 "status": "adapted",
 "rules": [
@@ -220,7 +220,7 @@
 },
 "java.lang.UnsupportedOperationException": {
 "kind": "class",
-"module": "flint.java.lang",
+"module": "flint.java.lang.unsupportedoperationexception",
 "d": "UnsupportedOperationException",
 "status": "adapted",
 "rules": [

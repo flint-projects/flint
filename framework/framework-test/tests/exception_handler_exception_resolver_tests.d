@@ -436,7 +436,7 @@ unittest
     auto f = setup();
     loadConfiguration!MyConfig(f);
 
-    auto err = new AssertionError("argh");
+    auto err = new AssertionError("argh", null);
     HandlerMethod handlerMethod = handlerMethodOf(new ResponseBodyController(), "handle");
     ModelAndView mav = f.resolver.resolveException(f.request, f.response, handlerMethod,
             new ServletException("Handler dispatch failed", err));
@@ -452,7 +452,7 @@ unittest
     auto f = setup();
     loadConfiguration!MyConfig(f);
 
-    auto rootCause = new AssertionError("argh");
+    auto rootCause = new AssertionError("argh", null);
     auto cause = new FatalBeanException("wrapped", rootCause);
     Exception ex = exceptionWithCause(cause); // gh-26317
     HandlerMethod handlerMethod = handlerMethodOf(new ResponseBodyController(), "handle");

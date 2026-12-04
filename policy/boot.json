@@ -66,7 +66,8 @@
         "context",
         "conc",
         "os",
-        "arena"
+        "arena",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -79,7 +80,8 @@
         "beans",
         "context",
         "engine-aot",
-        "java"
+        "java",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -92,7 +94,8 @@
         "boot-autoconfigure",
         "engine-aot",
         "context",
-        "java"
+        "java",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -109,7 +112,8 @@
         "engine-servlet",
         "jakarta-servlet",
         "java",
-        "engine-aot"
+        "engine-aot",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -130,7 +134,8 @@
         "java",
         "web",
         "webmvc",
-        "engine-aot"
+        "engine-aot",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -143,7 +148,8 @@
         "boot-autoconfigure",
         "context",
         "java",
-        "engine-aot"
+        "engine-aot",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -159,7 +165,8 @@
         "core",
         "jackson-annotations",
         "java",
-        "engine-aot"
+        "engine-aot",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -211,7 +218,8 @@
         "engine-aot",
         "jackson-annotations",
         "jackson-core",
-        "jackson-databind"
+        "jackson-databind",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -230,7 +238,8 @@
         "tx",
         "boot-transaction",
         "java",
-        "engine-aot"
+        "engine-aot",
+        "java-throwables"
       ],
       "repo": "boot"
     },
@@ -267,7 +276,8 @@
         "context",
         "core",
         "java",
-        "engine-aot"
+        "engine-aot",
+        "java-throwables"
       ],
       "repo": "boot"
     },

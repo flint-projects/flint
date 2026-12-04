@@ -35,7 +35,8 @@ import flint.boot.env : OriginTrackedMapPropertySource, PropertiesPropertySource
     PropertySourceLoader, YamlPropertySourceLoader;
 import flint.boot.internal.core_env : CommandLineArgs;
 import flint.engine.aot.text : stripWhite;
-import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 

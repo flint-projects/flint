@@ -11,6 +11,7 @@ dependency "flint:java" version="*"
 dependency "flint:java-math" version="*"
 dependency "flint:java-nio-buffers" version="*"
 dependency "flint:java-security" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

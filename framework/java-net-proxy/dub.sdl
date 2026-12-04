@@ -8,6 +8,7 @@ dflags "-preview=dip1000"
 dependency "flint:java" version="*"
 dependency "flint:java-net" version="*"
 dependency "flint:java-net-socket-address" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

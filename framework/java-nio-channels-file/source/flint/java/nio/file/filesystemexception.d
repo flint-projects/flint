@@ -76,9 +76,9 @@ class FileSystemException : IOException
     }
 
     /// The detail message, formatted at construction (D-JDK-3).
-    override string getMessage() const pure nothrow @nogc
+    override string getMessage() pure nothrow @nogc
     {
-        return super.getMessage();
+        return msg;
     }
 
     private static string formatMessage(string file, string other, string reason) pure nothrow

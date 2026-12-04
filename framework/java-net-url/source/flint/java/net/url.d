@@ -468,7 +468,7 @@ final class URL
             }
             catch (MalformedURLException e)
             {
-                throwMalformed("invalid url: " ~ specPart ~ " (" ~ e.getMessage() ~ ")");
+                throwMalformed("invalid url: " ~ specPart ~ " (" ~ e.msg ~ ")");
             }
             file = specPart;
         }

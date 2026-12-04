@@ -23,7 +23,8 @@ import flint.engine.aot.any : Any;
 import flint.engine.aot.text : decimal, decodeUtf8, utf8;
 import flint.java.io.closeable : Closeable;
 import flint.java.io.flushable : Flushable;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.internal.formatter_support : Flag, FormatOptions, asciiLower, asciiUpper,
     asciiUppercase, pad, truncate;
 import flint.java.util.internal.formatter_digits : hex;

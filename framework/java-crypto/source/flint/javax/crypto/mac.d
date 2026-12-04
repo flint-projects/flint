@@ -27,7 +27,8 @@
 // Ported from openjdk 21.0.13, src/java.base/share/classes/javax/crypto/Mac.java.
 module flint.javax.crypto.mac;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.nio.bytebuffer : ByteBuffer;
 import flint.java.security.internal.algorithms : ServiceType;
 import flint.java.security.internal.getinstance : getService, Service;

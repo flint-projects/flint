@@ -1,7 +1,8 @@
 module flint.java.error_hierarchy_test;
 
 import flint.java.lang : AssertionError, Error_;
-import flint.java.lang.virtualmachineerror : InternalError, VirtualMachineError;
+import flint.java.lang.virtualmachineerror : VirtualMachineError;
+import flint.java.lang.internalerror : InternalError;
 
 @safe:
 
@@ -17,13 +18,13 @@ unittest
     auto plain = new InternalError;
     assert(plain.getMessage() is null);
     assert(plain.getCause() is null);
-    assert(plain.toString() == "flint.java.lang.virtualmachineerror.InternalError");
+    assert(plain.toString() == "java.lang.InternalError");
 
     auto messaged = new InternalError("boom");
     assert(messaged.getMessage() == "boom");
-    assert(messaged.toString() == "flint.java.lang.virtualmachineerror.InternalError: boom");
+    assert(messaged.toString() == "java.lang.InternalError: boom");
 
-    auto cause = new AssertionError("cause");
+    auto cause = new AssertionError("cause", null);
     auto withCause = new InternalError("boom", cause);
     assert(withCause.getCause() is cause);
 

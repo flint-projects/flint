@@ -55,7 +55,7 @@ throw `UnsupportedOperationException` for a Thai locale then (D-JDK-16).
 +/
 module flint.java.text.breakiterator;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.text.characteriterator : CharacterIterator;
 import flint.java.text.internal.breaks.data.layout : BreakRules;

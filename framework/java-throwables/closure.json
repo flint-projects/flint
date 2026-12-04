@@ -1,0 +1,1159 @@
+{
+  "probes": {
+    "flint.java.io.charconversionexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/charconversionexception_leaf.d"
+      }
+    },
+    "flint.java.io.eofexception": {
+      "eofexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/io-eofexception.d"
+      }
+    },
+    "flint.java.io.filenotfoundexception": {
+      "filenotfoundexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/io-filenotfoundexception.d"
+      }
+    },
+    "flint.java.io.interruptedioexception": {
+      "throw-catch": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/interrupted.d"
+      }
+    },
+    "flint.java.io.invalidclassexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.io.objectstreamexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/invalidclassexception_leaf.d"
+      }
+    },
+    "flint.java.io.invalidobjectexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.io.objectstreamexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/invalidobjectexception_leaf.d"
+      }
+    },
+    "flint.java.io.ioerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/ioerror_leaf.d"
+      }
+    },
+    "flint.java.io.ioexception": {
+      "ioexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/io-ioexception.d"
+      }
+    },
+    "flint.java.io.notactiveexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.io.objectstreamexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/notactiveexception_leaf.d"
+      }
+    },
+    "flint.java.io.notserializableexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.io.objectstreamexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/notserializableexception_leaf.d"
+      }
+    },
+    "flint.java.io.objectstreamexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/objectstreamexception_leaf.d"
+      }
+    },
+    "flint.java.io.optionaldataexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.io.objectstreamexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/optionaldataexception_leaf.d"
+      }
+    },
+    "flint.java.io.streamcorruptedexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.io.objectstreamexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/streamcorruptedexception_leaf.d"
+      }
+    },
+    "flint.java.io.syncfailedexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/sync-failed-exception.d"
+      }
+    },
+    "flint.java.io.uncheckedioexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.casts",
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.nullcheck",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.classcastexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/uncheckedioexception_leaf.d"
+      }
+    },
+    "flint.java.io.unsupportedencodingexception": {
+      "throw-catch": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/unsupported.d"
+      }
+    },
+    "flint.java.io.utfdataformatexception": {
+      "utfdataformatexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/io-utfdataformatexception.d"
+      }
+    },
+    "flint.java.io.writeabortedexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.io.ioexception",
+          "flint.java.io.objectstreamexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/writeabortedexception_leaf.d"
+      }
+    },
+    "flint.java.lang.abstractmethoderror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.incompatibleclasschangeerror",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/abstractmethoderror_leaf.d"
+      }
+    },
+    "flint.java.lang.arithmeticexception": {
+      "arithmeticexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/arithmeticexception.d"
+      }
+    },
+    "flint.java.lang.arrayindexoutofboundsexception": {
+      "array-index": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/array-index.d"
+      }
+    },
+    "flint.java.lang.arraystoreexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/arraystoreexception_leaf.d"
+      }
+    },
+    "flint.java.lang.assertionerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/assertionerror_leaf.d"
+      }
+    },
+    "flint.java.lang.bootstrapmethoderror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/bootstrapmethoderror_leaf.d"
+      }
+    },
+    "flint.java.lang.classcastexception": {
+      "classcastexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/classcastexception.d"
+      }
+    },
+    "flint.java.lang.classcircularityerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/classcircularityerror_leaf.d"
+      }
+    },
+    "flint.java.lang.classformaterror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/classformaterror_leaf.d"
+      }
+    },
+    "flint.java.lang.classnotfoundexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.compilerstub",
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.reflectiveoperationexception",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.unsupportedoperationexception"
+        ],
+        "source": "closure/classnotfoundexception_leaf.d"
+      }
+    },
+    "flint.java.lang.clonenotsupportedexception": {
+      "type": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/flint.java.lang.clonenotsupportedexception.d"
+      }
+    },
+    "flint.java.lang.enumconstantnotpresentexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/enumconstantnotpresentexception_leaf.d"
+      }
+    },
+    "flint.java.lang.error": {
+      "error-leaf": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/error_leaf.d"
+      }
+    },
+    "flint.java.lang.exceptionininitializererror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.compilerstub",
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.unsupportedoperationexception"
+        ],
+        "source": "closure/exceptionininitializererror_leaf.d"
+      }
+    },
+    "flint.java.lang.illegalaccesserror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.incompatibleclasschangeerror",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/illegalaccesserror_leaf.d"
+      }
+    },
+    "flint.java.lang.illegalaccessexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.reflectiveoperationexception",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/illegalaccessexception_leaf.d"
+      }
+    },
+    "flint.java.lang.illegalargumentexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/illegalargumentexception_leaf.d"
+      }
+    },
+    "flint.java.lang.illegalcallerexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/illegalcallerexception_leaf.d"
+      }
+    },
+    "flint.java.lang.illegalmonitorstateexception": {
+      "illegal-monitor-state-leaf": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/illegalmonitorstateexception_leaf.d"
+      }
+    },
+    "flint.java.lang.illegalstateexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/illegalstateexception_leaf.d"
+      }
+    },
+    "flint.java.lang.illegalthreadstateexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/illegalthreadstateexception_leaf.d"
+      }
+    },
+    "flint.java.lang.incompatibleclasschangeerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/incompatibleclasschangeerror_leaf.d"
+      }
+    },
+    "flint.java.lang.indexoutofboundsexception": {
+      "throw-catch": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/indexoutofboundsexception_leaf.d"
+      }
+    },
+    "flint.java.lang.instantiationerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.incompatibleclasschangeerror",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/instantiationerror_leaf.d"
+      }
+    },
+    "flint.java.lang.instantiationexception": {
+      "instantiationexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.reflectiveoperationexception",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/instantiationexception.d"
+      }
+    },
+    "flint.java.lang.internalerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.virtualmachineerror"
+        ],
+        "source": "closure/internalerror_leaf.d"
+      }
+    },
+    "flint.java.lang.interruptedexception": {
+      "interrupted-leaf": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/interruptedexception_leaf.d"
+      }
+    },
+    "flint.java.lang.layerinstantiationexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/layerinstantiationexception_leaf.d"
+      }
+    },
+    "flint.java.lang.linkageerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/linkageerror_leaf.d"
+      }
+    },
+    "flint.java.lang.matchexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/matchexception_leaf.d"
+      }
+    },
+    "flint.java.lang.negativearraysizeexception": {
+      "throw-catch": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/negative-array-size.d"
+      }
+    },
+    "flint.java.lang.noclassdeffounderror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/noclassdeffounderror_leaf.d"
+      }
+    },
+    "flint.java.lang.nosuchfielderror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.incompatibleclasschangeerror",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/nosuchfielderror_leaf.d"
+      }
+    },
+    "flint.java.lang.nosuchfieldexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.reflectiveoperationexception",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/nosuchfieldexception_leaf.d"
+      }
+    },
+    "flint.java.lang.nosuchmethoderror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.incompatibleclasschangeerror",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/nosuchmethoderror_leaf.d"
+      }
+    },
+    "flint.java.lang.nosuchmethodexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.reflectiveoperationexception",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/nosuchmethodexception_leaf.d"
+      }
+    },
+    "flint.java.lang.nullpointerexception": {
+      "null-pointer-leaf": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/nullpointerexception_leaf.d"
+      }
+    },
+    "flint.java.lang.numberformatexception": {
+      "numberformatexception": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/numberformatexception.d"
+      }
+    },
+    "flint.java.lang.object": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names"
+        ],
+        "source": "closure/object_leaf.d"
+      }
+    },
+    "flint.java.lang.outofmemoryerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.virtualmachineerror"
+        ],
+        "source": "closure/outofmemoryerror_leaf.d"
+      }
+    },
+    "flint.java.lang.reflectiveoperationexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/reflectiveoperationexception_leaf.d"
+      }
+    },
+    "flint.java.lang.runtimeexception": {
+      "runtime-exception-leaf": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object"
+        ],
+        "source": "closure/runtimeexception_leaf.d"
+      }
+    },
+    "flint.java.lang.securityexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/securityexception_leaf.d"
+      }
+    },
+    "flint.java.lang.stackoverflowerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.virtualmachineerror"
+        ],
+        "source": "closure/stackoverflowerror_leaf.d"
+      }
+    },
+    "flint.java.lang.stringindexoutofboundsexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/stringindexoutofboundsexception_leaf.d"
+      }
+    },
+    "flint.java.lang.threaddeath": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/threaddeath_leaf.d"
+      }
+    },
+    "flint.java.lang.typenotpresentexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/typenotpresentexception_leaf.d"
+      }
+    },
+    "flint.java.lang.unknownerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception",
+          "flint.java.lang.virtualmachineerror"
+        ],
+        "source": "closure/unknownerror_leaf.d"
+      }
+    },
+    "flint.java.lang.unsatisfiedlinkerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/unsatisfiedlinkerror_leaf.d"
+      }
+    },
+    "flint.java.lang.unsupportedclassversionerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.classformaterror",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/unsupportedclassversionerror_leaf.d"
+      }
+    },
+    "flint.java.lang.unsupportedoperationexception": {
+      "throw-catch": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/unsupportedoperationexception_leaf.d"
+      }
+    },
+    "flint.java.lang.verifyerror": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.linkageerror",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/verifyerror_leaf.d"
+      }
+    },
+    "flint.java.lang.virtualmachineerror": {
+      "virtual-machine-error-leaf": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.error",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/virtualmachineerror_leaf.d"
+      }
+    },
+    "flint.java.lang.wrongthreadexception": {
+      "construct": {
+        "data": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.nullpointerexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
+        "source": "closure/wrongthreadexception_leaf.d"
+      }
+    }
+  },
+  "schema": "flint.jdk-closure/1"
+}

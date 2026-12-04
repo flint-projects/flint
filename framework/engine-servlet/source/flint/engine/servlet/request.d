@@ -16,7 +16,8 @@ import flint.jakarta.servlet : DispatcherType, RequestDispatcher, ServletContext
     ServletInputStream, ServletRequest, ServletResponse;
 import flint.jakarta.servlet.http : Cookie, HeaderFieldSource, HttpServletRequest;
 import flint.java.lang.numberformatexception : NumberFormatException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.locale : Locale;
 
 @safe:

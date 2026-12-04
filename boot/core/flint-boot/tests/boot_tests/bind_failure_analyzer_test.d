@@ -153,7 +153,7 @@ version (FlintBindSetterFailure)
         assert(analysis !is null);
         assert(analysis.getDescription().canFind(failure("test.foo.value", "hello",
                 `"test.foo.value" from property source "test"`,
-                "flint.java.lang.RuntimeException: This is a failure")), analysis.getDescription());
+                "java.lang.RuntimeException: This is a failure")), analysis.getDescription());
     }
 }
 

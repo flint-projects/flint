@@ -36,7 +36,7 @@ import flint.engine.aot.name : typeNameOf;
 import flint.engine.aot.objects : objectEquals, objectToHash, objectToString, statelessInstance;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : stringHashCode;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.linkedhashset : LinkedHashSet;

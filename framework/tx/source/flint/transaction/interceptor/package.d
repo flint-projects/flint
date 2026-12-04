@@ -33,8 +33,10 @@ import flint.engine.aot.proxy : Advisor, Invocation, Proceed;
 import flint.engine.aot.registry : canonicalClassName;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.reactor.local : FiberLocal;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException,
-    RuntimeException, javaToString;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.throwable : javaToString;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.collection : Collection;
 import flint.java.util.collections : Collections;
@@ -280,8 +282,12 @@ class RollbackRuleAttribute
     int getDepth(Throwable exception)
     {
         int depth = 0;
+        enum runtimeRoots = "flint.java.internal.";
         for (TypeInfo_Class type = typeid(exception); type !is null; type = type.base)
         {
+            // the compiled throwables' D-only roots (JavaThrowable, JavaNamed) are no Java superclass
+            if (type.name.length > runtimeRoots.length && type.name[0 .. runtimeRoots.length] == runtimeRoots)
+                continue;
             // Java matches getName(): a moved class (a JDK leaf) by its canonical name too.
             const canonical = canonicalClassName(type);
             bool found;

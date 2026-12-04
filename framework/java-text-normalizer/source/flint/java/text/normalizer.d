@@ -50,7 +50,7 @@ module flint.java.text.normalizer;
 
 import flint.java.lang.charsequence : CharSequence;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.text.internal.normalization : isNormalizedText, normalizeText;
 
 @safe:

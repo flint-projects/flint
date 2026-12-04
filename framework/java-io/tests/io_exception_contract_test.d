@@ -13,24 +13,24 @@ unittest
 {
     static assert(is(IOException : Exception));
 
-    const failure = new IOException;
+    auto failure = new IOException;
     assert(failure.getMessage() is null);
     assert(failure.getCause() is null);
 
-    const emptyMessage = new IOException("");
+    auto emptyMessage = new IOException("");
     assert(emptyMessage.getMessage() !is null && emptyMessage.getMessage().length == 0);
     assert(emptyMessage.getCause() is null);
 
-    const explicitMessage = new IOException("outer");
+    auto explicitMessage = new IOException("outer");
     assert(explicitMessage.getMessage() == "outer");
     assert(explicitMessage.getCause() is null);
 
     auto cause = new IOException("inner");
-    const withCause = new IOException("outer", cause);
+    auto withCause = new IOException("outer", cause);
     assert(withCause.getMessage() == "outer");
     assert(withCause.getCause() is cause);
 
-    const noMessage = new IOException(null, cause);
+    auto noMessage = new IOException(null, cause);
     assert(noMessage.getMessage() is null);
     assert(noMessage.getCause() is cause);
 }
@@ -72,11 +72,11 @@ unittest
 {
     static assert(is(FileNotFoundException : IOException));
 
-    const failure = new FileNotFoundException;
+    auto failure = new FileNotFoundException;
     assert(failure.getMessage() is null);
     assert(failure.getCause() is null);
 
-    const missing = new FileNotFoundException("missing");
+    auto missing = new FileNotFoundException("missing");
     assert(missing.getMessage() == "missing");
     assert(missing.getCause() is null);
 }

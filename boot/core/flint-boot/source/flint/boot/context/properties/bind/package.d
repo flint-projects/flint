@@ -23,7 +23,8 @@ module flint.boot.context.properties.bind;
 
 import flint.boot.context.properties.source : ConfigurationProperty, ConfigurationPropertyName,
     ConfigurationPropertySource, ConfigurationPropertySources;
-import flint.java.lang.runtimeexception : IllegalStateException, RuntimeException;
+import flint.java.lang.runtimeexception : RuntimeException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.nosuchelementexception : NoSuchElementException;
 import flint.java.util.descriptors : buildElements, buildEntries, isListLike, isMapLike;
 import flint.beans.factory.config : ConfigurationPropertiesBinder;

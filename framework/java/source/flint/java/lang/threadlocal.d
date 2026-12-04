@@ -93,7 +93,7 @@ class ThreadLocal(T)
 
     private static auto requiredBindings()
     {
-        import flint.java.lang.runtimeexception : IllegalStateException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         auto bindings = currentBindings(true);
         if (bindings is null)

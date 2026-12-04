@@ -99,7 +99,7 @@ abstract class Reader : Closeable
     /// "skip value is negative".
     long skip(long n)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (n < 0L)
             throw new IllegalArgumentException("skip value is negative");

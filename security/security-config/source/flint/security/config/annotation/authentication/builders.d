@@ -14,7 +14,8 @@
 +/
 module flint.security.config.annotation.authentication.builders;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.javax.sql : DataSource;
 import flint.security.authentication : AuthenticationEventPublisher, AuthenticationManager,
     AuthenticationProvider, ProviderManager;

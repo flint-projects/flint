@@ -162,7 +162,7 @@ final class FileChannelImpl : FileChannel
 
     override FileChannel position(long newPosition)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.os.file : seekFile;
 
         ensureOpen();
@@ -183,7 +183,7 @@ final class FileChannelImpl : FileChannel
 
     override FileChannel truncate(long newSize)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.os.file : fileLength, filePosition, seekFile, setFileLength;
 
         ensureOpen();
@@ -241,7 +241,7 @@ final class FileChannelImpl : FileChannel
     // transferTo's checks, in the JDK's order.
     private void checkTransferTo(WritableByteChannel target, long position, long count)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.java.nio.channels.closedchannelexception : ClosedChannelException;
 
         ensureOpen();
@@ -295,7 +295,7 @@ final class FileChannelImpl : FileChannel
     // transferFrom's checks, in the JDK's order.
     private void checkTransferFrom(ReadableByteChannel src, long position, long count)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.java.nio.channels.closedchannelexception : ClosedChannelException;
 
         ensureOpen();
@@ -314,7 +314,7 @@ final class FileChannelImpl : FileChannel
 
     override int read(ByteBuffer dst, long position)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.os.file : readFileAt;
 
         if (dst is null)
@@ -329,7 +329,7 @@ final class FileChannelImpl : FileChannel
 
     override int write(ByteBuffer src, long position)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.os.file : writeFileAt;
 
         if (src is null)

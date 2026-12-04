@@ -100,7 +100,7 @@ private final class Scheduler
 
         self = asParker(newParker());
         if (startManagedBackground(&loop, thread).code != Status.ok)
-            throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
+            throw new imported!"flint.java.lang.illegalstateexception".IllegalStateException(
                     "unable to create the CompletableFuture delay scheduler thread");
         started.set(1);
     }

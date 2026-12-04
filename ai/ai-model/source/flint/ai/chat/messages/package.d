@@ -78,7 +78,7 @@ struct MessageType
     {
         import flint.ai.chat.messages.response_value : joinRecord;
         import flint.java.lang.nullpointerexception : NullPointerException;
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (name is null)
             throw new NullPointerException("Name is null");
@@ -127,7 +127,7 @@ abstract class AbstractMessage : Message
     /// Takes a read-only snapshot of the parts and a mutable copy of the metadata.
     protected this(MessageType messageType, MessageParts parts, MessageMetadata metadata)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (parts is null)
             throw new IllegalArgumentException("Parts must not be null");

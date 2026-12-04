@@ -202,7 +202,7 @@ private KeyAgreementSpi newSpi(Service service)
 @("KeyAgreement: X25519 and ECDH agree; Java's state messages")
 unittest
 {
-    import flint.java.lang.runtimeexception : IllegalStateException;
+    import flint.java.lang.illegalstateexception : IllegalStateException;
     import flint.java.lang.nullpointerexception : NullPointerException;
     import flint.java.security.keypairgenerator : KeyPairGenerator;
     import std.exception : collectException;

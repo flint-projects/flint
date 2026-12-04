@@ -30,7 +30,8 @@ module flint.java.text.simpledateformat;
 import flint.engine.aot.text : decodeUtf8;
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, javaToString;
+import flint.java.lang.throwable : javaToString;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.internal.locale.patterns : DateNames;
 import flint.java.util.locale : Locale;
 import flint.java.util.calendar : Calendar, GregorianCalendar;
@@ -65,7 +66,7 @@ class ParseException : Exception
     }
 
     /// The dynamic exception class name and its detail, if present.
-    override string toString() const
+    override string toString()
     {
         return javaToString(this);
     }

@@ -29,7 +29,7 @@ import flint.expression : AccessException, EvaluationContext, PropertyAccessor, 
 import flint.expression.spel : SpelEvaluationException, SpelMessage;
 import flint.expression.spel.context : EvaluationContextAccess, descriptorProperty, propertyTargetType;
 import flint.java.lang.nullpointerexception : NullPointerException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.arraylist : ArrayList;
 import flint.java.util.list : List;
 import flint.java.util.function_ : Supplier;

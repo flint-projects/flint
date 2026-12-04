@@ -76,7 +76,7 @@ private string describe(const InetAddress a) pure nothrow
     return result;
 }
 
-private string failure(string kind, string message, Throwable cause) pure nothrow
+private string failure(string kind, string message, Throwable cause)
 {
     string causeText = "-";
     if (auto iae = cast(IllegalArgumentException) cause)

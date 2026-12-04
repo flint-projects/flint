@@ -11,7 +11,7 @@
   "exception-r8": 1,
   "marker-interface-r3": 1,
   "r6-accessor": 416,
-  "skeleton": 1514
+  "skeleton": 1526
  },
  "blocked": {
   ":security-core/dmd": "security-crypto BCrypt needs the pinned crypt-blowfish native provider, which the gate's tree doesn't link (2 modules fail on main without it)."
@@ -1051,73 +1051,13 @@
    "elements": 9,
    "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(): compile: dmd: the spliced :java does not compile: Error: function `@safe void flint.java.io.ByteArrayOutputStream.write(byte[] b, int off, int len)` does not override any function"
   },
-  "java.io.FileNotFoundException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `FileNotFoundException.__ctor public pure nothrow @safe FileNotFoundException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `FileNotFoundExcept"
-  },
-  "java.io.IOException": {
-   "elements": 4,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `IOException.__ctor public pure nothrow @safe IOException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `IOException.__ctor public pure nothrow"
-  },
-  "java.io.InterruptedIOException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `InterruptedIOException.__ctor public pure nothrow @safe InterruptedIOException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `InterruptedIOExc"
-  },
-  "java.io.UncheckedIOException": {
-   "elements": 3,
-   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(IOException): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe IOException flint.java.io.UncheckedIOException.getCause()` does not override any function | hand adapted ['R8', 'R26'], porter ported []"
-  },
-  "java.io.UnsupportedEncodingException": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `UnsupportedEncodingException.__ctor public pure nothrow @safe UnsupportedEncodingException(string message = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Unsu"
-  },
-  "java.lang.ArithmeticException": {
-   "elements": 2,
-   "reason": "triage: java.lang.ArithmeticException#<init>(): api: dmd: hand `ArithmeticException.__ctor public @safe ArithmeticException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ArithmeticException.__ctor public "
-  },
-  "java.lang.AssertionError": {
-   "elements": 2,
-   "reason": "W6 2026-12-02, merged-r8: R8 merged constructor family, recorded per R8 until it splits (coordinator, 2026-11-26): the hand port folds Java's (..., String) and (..., String, Throwable) pair into one constructor with a defaulted cause or message; the porter declares Java's pair and R8's typeof(null) overload. Hand fix pending (owner, apps closure via the merge train): split the family as flint.beans and flint.security.authentication do. First: <init>(): api: dmd: hand `AssertionError.__ctor public pure nothrow @safe AssertionError(string message = null, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / generated `Assertio"
-  },
-  "java.lang.ClassCastException": {
-   "elements": 2,
-   "reason": "triage: java.lang.ClassCastException#<init>(): api: dmd: hand `ClassCastException.__ctor public @safe ClassCastException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `ClassCastException.__ctor public pur"
-  },
-  "java.lang.IllegalArgumentException": {
-   "elements": 4,
-   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `IllegalArgumentException.__ctor public @safe IllegalArgumentException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `IllegalArgumentException.__ctor public pure "
-  },
-  "java.lang.IllegalStateException": {
-   "elements": 4,
-   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `IllegalStateException.__ctor public @safe IllegalStateException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `IllegalStateException.__ctor public pure nothrow @"
-  },
-  "java.lang.IndexOutOfBoundsException": {
-   "elements": 4,
-   "reason": "triage: java.lang.IndexOutOfBoundsException#<init>(): api: dmd: hand `IndexOutOfBoundsException.__ctor public pure nothrow @safe IndexOutOfBoundsException() pure nothrow @safe` / generated `IndexOutOfBoundsException.__ctor public pure nothrow @safe IndexOutOf"
-  },
-  "java.lang.NullPointerException": {
-   "elements": 2,
-   "reason": "triage: java.lang.NullPointerException#<init>(): compile: dmd: the spliced :java does not compile: Error: function `flint.java.lang.NullPointerException.fillInStackTrace` does not override any function"
-  },
   "java.lang.Number": {
    "elements": 1,
    "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.lang.Number#<init>(): attributes: dmd: hand `Number.__ctor public pure nothrow @nogc @safe Number() pure nothrow @nogc @safe` / generated `Number.__ctor public @safe Number() @safe`"
   },
-  "java.lang.NumberFormatException": {
-   "elements": 2,
-   "reason": "triage: java.lang.NumberFormatException#<init>(): api: dmd: hand `NumberFormatException.__ctor public @safe NumberFormatException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `NumberFormatException.__ctor p"
-  },
   "java.lang.Runtime": {
    "elements": 7,
    "reason": "P4 2026-12-03, api: Java deprecates runFinalization (since 18, for removal) and the hand port (E4, 66aadb75b7) declares it without deprecated. Compared since its port plan entry (final class), which the adoption keeping its os.runtime engine code needs. I/O round 4 (dab6e5da12): addShutdownHook, removeShutdownHook and the exec family are hand template functions (`()`) so a program that never calls them links neither Thread nor Process (pay for what you use); the generated skeleton declares them as plain functions."
-  },
-  "java.lang.RuntimeException": {
-   "elements": 5,
-   "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(): compile: dmd: the spliced :java does not compile: Error: function `flint.java.lang.runtimeexception.IllegalStateException.CanonicalRuntimeName!().runtimeName` does not override any function"
-  },
-  "java.lang.UnsupportedOperationException": {
-   "elements": 4,
-   "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(): api: dmd: hand `UnsupportedOperationException.__ctor public @safe UnsupportedOperationException(Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) @safe` / generated `UnsupportedOperationException.__ct"
   },
   "java.math.BigInteger": {
    "elements": 13,
@@ -1136,7 +1076,7 @@
    "reason": "P2 2026-12-03, newly compared elements: element ids keep array dimensions and varargs, so these members now meet their hand rows. First: java.nio.channels.ScatteringByteChannel#read(ByteBuffer[]): mapping: hand adapted ['R26'], porter ported []"
   },
   "java.nio.file.InvalidPathException": {
-   "elements": 6,
+   "elements": 4,
    "reason": "triage: java.nio.file.InvalidPathException#<init>(String,String): compile+mapping: dmd: the spliced :java-nio-file does not compile: Error: function `@safe string flint.java.nio.file.invalidpathexception.InvalidPathException.getMessage()` does not override any function | hand adapte"
   },
   "java.sql.BatchUpdateException": {
@@ -1256,7 +1196,7 @@
    "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: delimiter(): mapping: hand adapted ['R5'], porter ported [] P2 2026-12-03: 25 -> 27 elements, as element ids keep array dimensions and varargs, so more members meet their hand rows."
   },
   "java.util.MissingFormatArgumentException": {
-   "elements": 3,
+   "elements": 2,
    "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe string flint.java.util.formatter.MissingFormatArgumentException.getMessage()` does not override any function | hand adapted ['R26'], porter ported []"
   },
   "java.util.NoSuchElementException": {
@@ -1276,7 +1216,7 @@
    "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.UUID#<init>(long,long): attributes: dmd: hand `UUID.__ctor public pure nothrow @nogc @safe UUID(long mostSigBits, long leastSigBits) pure nothrow @nogc @safe final` / generated `UUID.__ctor public @safe UUID(long mostSigBits, long least"
   },
   "java.util.UnknownFormatConversionException": {
-   "elements": 3,
+   "elements": 2,
    "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile+mapping: dmd: the spliced :java does not compile: Error: function `@safe string flint.java.util.formatter.UnknownFormatConversionException.getMessage()` does not override any function | hand adapted ['R26'], porter ported []"
   },
   "java.util.concurrent.BrokenBarrierException": {
@@ -1328,7 +1268,7 @@
    "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: java.util.regex.Pattern#asMatchPredicate(): mapping: hand adapted ['R3', 'R26'], porter ported []"
   },
   "java.util.regex.PatternSyntaxException": {
-   "elements": 5,
+   "elements": 4,
    "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String,String,int): compile+mapping: dmd: the spliced :java-regex does not compile: Error: function `@safe string flint.java.util.regex.pattern.PatternSyntaxException.getMessage()` does not override any function | hand adapted ['R5'], porter ported []"
   },
   "org.aopalliance.aop.AspectException": {
@@ -1800,8 +1740,8 @@
    "reason": "P2 2026-12-03, newly compared: Serializable and Cloneable no longer refuse the type (rulebook, Exclusions), so its skeleton is offered for the first time. First: org.springframework.core.AttributeAccessorSupport#getAttribute(String): mapping: hand ported [], porter adapted ['R23']"
   },
   "org.springframework.core.NestedRuntimeException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.core.NestedRuntimeException#<init>(String): api+mapping: dmd: hand `NestedRuntimeException.__ctor public pure nothrow @safe NestedRuntimeException(string msg, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / g"
+   "elements": 4,
+   "reason": "cutover 2 (ADR-038): the base RuntimeException is compiled, whose getters are Java's overridable members without attributes, so the hand members around them changed (+2); was: triage: org.springframework.core.NestedRuntimeException#<init>(String): api+mapping: dmd: hand `NestedRuntimeException.__ctor public pure nothrow @safe NestedRuntimeException(string msg, Throwable cause, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure nothrow @safe` / g"
   },
   "org.springframework.core.OrderComparator": {
    "elements": 7,
@@ -1964,7 +1904,7 @@
    "reason": "triage: org.springframework.expression.Expression#getValue(): mapping: hand ported [], porter adapted ['R23']"
   },
   "org.springframework.expression.ExpressionException": {
-   "elements": 11,
+   "elements": 10,
    "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile: dmd: the spliced :expression does not compile: Error: function `@safe string flint.expression.ExpressionException.getMessage()` does not override any function"
   },
   "org.springframework.expression.ParseException": {
@@ -2000,7 +1940,7 @@
    "reason": "W6 2026-12-02, api: The hand API adapts Java's signature where no porter rule applies yet (R5/R10/R23 choices, ubyte[] for byte[]); first below. Justified until the rule exists, or a hand fix (owner). First: getBody(): api+mapping: dmd: hand has 0 lines, generated 1 | hand adapted ['R10'], porter ported []"
   },
   "org.springframework.http.InvalidMediaTypeException": {
-   "elements": 3,
+   "elements": 2,
    "reason": "triage: org.springframework.http.InvalidMediaTypeException#<init>(String,String): compile+mapping: dmd: the spliced :web does not compile: Error: function `@safe string flint.http.InvalidMediaTypeException.getMessage()` does not override any function | hand ported [], porter adapted ['R26']"
   },
   "org.springframework.http.ProblemDetail": {
@@ -2392,8 +2332,8 @@
    "reason": "triage: org.springframework.transaction.TransactionExecutionListener#afterBegin(TransactionExecution,Throwable): api: dmd: hand has 1 lines, generated 0"
   },
   "org.springframework.transaction.TransactionSystemException": {
-   "elements": 2,
-   "reason": "triage: org.springframework.transaction.TransactionSystemException#<init>(String): api: dmd: hand `TransactionSystemException.__ctor public pure nothrow @safe TransactionSystemException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure not"
+   "elements": 3,
+   "reason": "cutover 2 (ADR-038): the base RuntimeException is compiled, whose getters are Java's overridable members without attributes, so the hand members around them changed (+1); was: triage: org.springframework.transaction.TransactionSystemException#<init>(String): api: dmd: hand `TransactionSystemException.__ctor public pure nothrow @safe TransactionSystemException(string msg, Throwable cause = null, string file = __FILE__, ulong line = cast(ulong)__LINE__) pure not"
   },
   "org.springframework.transaction.interceptor.DefaultTransactionAttribute": {
    "elements": 7,
@@ -2540,11 +2480,11 @@
    "reason": "triage: org.springframework.validation.beanvalidation.SpringValidatorAdapter#<init>(jakarta.validation.Validator): compile: dmd: the spliced :context does not compile: Error: undefined identifier `Validator`"
   },
   "org.springframework.web.ErrorResponse": {
-   "elements": 9,
+   "elements": 5,
    "reason": "triage: org.springframework.web.ErrorResponse#getBody(): compile+mapping: dmd: the spliced :web does not compile: Error: class `flint.web.ErrorResponseException` interface function `Any[] getDetailMessageArguments(MessageSource messageSource, Locale locale) @safe` is not im"
   },
   "org.springframework.web.ErrorResponseException": {
-   "elements": 14,
+   "elements": 10,
    "reason": "triage: org.springframework.web.ErrorResponseException#<init>(HttpStatusCode): compile: dmd: the spliced :web does not compile: Error: function `@safe string flint.web.ErrorResponseException.getMessage()` does not override any function P2 2026-12-03: 13 -> 14 elements, as element ids keep array dimensions and varargs, so more members meet their hand rows."
   },
   "org.springframework.web.HttpMediaTypeException": {
@@ -2768,7 +2708,7 @@
    "reason": "W6 2026-12-02, ctor-api: The hand constructors differ from Java's R8 shape: another overload set, or attributes the porter's R8 default doesn't have (an impure constructor that formats its cause). Hand fix or a port-plan \"methods\" entry for the constructor pending (owner). First: <init>(String,String,int,int,Throwable): api+mapping: dmd: hand `TemplateOutputException.__ctor public @safe TemplateOutputException(string message, Nullable!string templateName, int line, int col, Throwable cause) @safe` / generated `TemplateOutputException.__ctor public @"
   },
   "org.thymeleaf.exceptions.TemplateProcessingException": {
-   "elements": 13,
+   "elements": 12,
    "reason": "W6 2026-12-02, override: The spliced skeleton does not compile beside the hand port: a hand member or subclass overrides a D-specific form (Throwable's message and cause members, ubyte[] for byte[]) that the skeleton declares in Java's shape. Justified until the porter carries that adaptation. First: <init>(String): compile+mapping: dmd: the spliced :thymeleaf does not compile: Error: function `@safe string flint.thymeleaf.exceptions.TemplateProcessingException.getMessage()` does not override any function | hand adapted ['R8'], porter ported []"
   },
   "org.thymeleaf.expression.IExpressionObjects": {

@@ -45,7 +45,7 @@ import flint.java.lang.runnable : Runnable;
 import flint.java.util.concurrent.scheduledexecutorservice : ScheduledExecutorService;
 import flint.java.util.concurrent.threadfactory : ThreadFactory;
 import flint.engine.aot.any : Any;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:

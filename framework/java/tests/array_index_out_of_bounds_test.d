@@ -2,6 +2,7 @@ module flint.java.array_index_out_of_bounds_test;
 
 import flint.java.lang : IndexOutOfBoundsException, RuntimeException;
 import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+import flint.java.internal.arrays : arrayIndexOutOfBounds;
 
 @safe:
 
@@ -22,12 +23,12 @@ unittest
     assert(new ArrayIndexOutOfBoundsException(int.max).getMessage() == "Array index out of range: 2147483647");
 }
 
-@("forArrayIndex gives the JVM's implicit array-access detail")
+@("the arrays engine gives the JVM's implicit array-access detail")
 unittest
 {
-    assert(ArrayIndexOutOfBoundsException.forArrayIndex(5, 3).getMessage() == "Index 5 out of bounds for length 3");
-    assert(ArrayIndexOutOfBoundsException.forArrayIndex(0, 0).getMessage() == "Index 0 out of bounds for length 0");
-    assert(ArrayIndexOutOfBoundsException.forArrayIndex(-1, 7).getMessage() == "Index -1 out of bounds for length 7");
+    assert(arrayIndexOutOfBounds(5, 3).getMessage() == "Index 5 out of bounds for length 3");
+    assert(arrayIndexOutOfBounds(0, 0).getMessage() == "Index 0 out of bounds for length 0");
+    assert(arrayIndexOutOfBounds(-1, 7).getMessage() == "Index -1 out of bounds for length 7");
 }
 
 @("The exception can be caught through IndexOutOfBoundsException")
@@ -35,7 +36,7 @@ unittest
 {
     try
     {
-        throw ArrayIndexOutOfBoundsException.forArrayIndex(2, 2);
+        throw arrayIndexOutOfBounds(2, 2);
     }
     catch (IndexOutOfBoundsException caught)
     {

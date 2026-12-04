@@ -5,7 +5,7 @@
 module flint.data.support.pageable_execution_utils;
 
 import flint.data.domain : Page, PageImpl, Pageable;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.util.list : List;
 import flint.java.util.function_.longsupplier : LongSupplier;
 

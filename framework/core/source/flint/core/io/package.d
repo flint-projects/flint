@@ -47,7 +47,8 @@ import flint.java.io.fileinputstream : FileInputStream;
 import flint.java.io.filenotfoundexception : FileNotFoundException;
 import flint.java.io.inputstream : InputStream;
 import flint.java.io.ioexception : IOException;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.util : Assert, StringUtils;
 
 @safe:

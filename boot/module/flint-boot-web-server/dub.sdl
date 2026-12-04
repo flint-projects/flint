@@ -14,6 +14,7 @@ dependency "flint:engine-servlet" version="*"
 dependency "flint:jakarta-servlet" version="*"
 dependency "flint:java" version="*"
 dependency "flint:engine-aot" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

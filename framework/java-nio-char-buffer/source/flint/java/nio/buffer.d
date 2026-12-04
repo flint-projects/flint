@@ -32,7 +32,7 @@ module flint.java.nio.buffer;
 
 import flint.engine.aot.any : Any;
 import flint.java.lang.indexoutofboundsexception : IndexOutOfBoundsException;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.nio.internal.buffercursor : BufferCursor;
 import flint.java.nio.invalidmarkexception : InvalidMarkException;

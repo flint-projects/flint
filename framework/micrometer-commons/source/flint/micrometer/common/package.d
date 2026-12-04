@@ -26,7 +26,7 @@ import flint.java.lang.iterable : Iterable;
 import flint.java.lang.javaobject : JavaObject;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.objectmethods : javaEquals, javaHashCode;
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.string : stringHashCode;
 import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 import flint.java.util.comparator : stableSort;

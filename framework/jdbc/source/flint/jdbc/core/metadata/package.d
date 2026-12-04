@@ -555,7 +555,7 @@ class TableMetaDataContext
     private TableMetaDataProvider obtainMetaDataProvider()
     {
         if (metaDataProvider is null)
-            throw new imported!"flint.java.lang.runtimeexception".IllegalStateException(
+            throw new imported!"flint.java.lang.illegalstateexception".IllegalStateException(
                     "No TableMetaDataProvider - call processMetaData first");
         return metaDataProvider;
     }

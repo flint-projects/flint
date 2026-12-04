@@ -32,7 +32,7 @@
  */
 module flint.java.nio.channels.cancelledkeyexception;
 
-import flint.java.lang.runtimeexception : IllegalStateException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 
 @safe:
 

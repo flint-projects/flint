@@ -50,7 +50,7 @@ class NoOpTemplateRenderer : TemplateRenderer
     /// Returns the original text after validating the template and variable names.
     override string apply(string template_, Variables variables)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
         import flint.util : StringUtils;
 
         if (!StringUtils.hasText(template_))

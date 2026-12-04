@@ -29,7 +29,7 @@
 /// The Java type `javax.net.ssl.SNIServerName`.
 module flint.javax.net.ssl.sniservername;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.javaobject : JavaObject;
 
 @safe:

@@ -529,7 +529,7 @@ final class WebMvcAutoConfiguration
             ViewResolver[] viewResolvers, JsonMapper[] jsonMappers, Validator[] validators,
             WebMvcEndpointHandlerMapping[] endpointMappings)
     {
-        import flint.java.lang.runtimeexception : IllegalStateException;
+        import flint.java.lang.illegalstateexception : IllegalStateException;
 
         auto generic = cast(GenericApplicationContext) context;
         if (generic is null)

@@ -18,7 +18,7 @@ module flint.security.core.userdetails;
 import flint.engine.aot.objects : statelessInstance;
 import std.typecons : Nullable;
 
-import flint.java.lang.runtimeexception : IllegalArgumentException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.security.core : AuthenticationException, authoritiesText, CredentialsContainer,
     GrantedAuthority, SimpleGrantedAuthority;
 

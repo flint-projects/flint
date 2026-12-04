@@ -143,7 +143,7 @@ abstract class Clock
     +/
     static Clock tick(Clock baseClock, Duration tickDuration)
     {
-        import flint.java.lang.runtimeexception : IllegalArgumentException;
+        import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 
         if (baseClock is null)
             throwNull("baseClock");
@@ -278,7 +278,7 @@ private final class SystemClock : Clock
     override Instant instant()
     {
         import flint.engine.aot.clock : currentTimeMillis, nanoTimeAdjustment;
-        import flint.java.lang.virtualmachineerror : InternalError;
+        import flint.java.lang.internalerror : InternalError;
 
         long localOffset = offset_;
         long adjustment = nanoTimeAdjustment(localOffset);

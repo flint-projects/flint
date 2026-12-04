@@ -39,7 +39,8 @@ import flint.dao : DataAccessException, InvalidDataAccessApiUsageException, Type
 import flint.dao.support : DataAccessUtils;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectToString;
-import flint.java.lang.runtimeexception : IllegalArgumentException, IllegalStateException;
+import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.sql : BatchUpdateException, Connection, PreparedStatement, ResultSet,
     ResultSetMetaData, SQLException, SQLWarning, Statement, Types;
 import flint.java.util.arraylist : ArrayList;

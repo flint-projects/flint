@@ -29,6 +29,7 @@ module flint.java.internal.bytearray;
 
 import flint.engine.aot.floatbits : doubleToRawLongBits, floatToRawIntBits, intBitsToFloat, longBitsToDouble;
 import flint.java.lang.arrayindexoutofboundsexception : ArrayIndexOutOfBoundsException;
+import flint.java.internal.arrays : arrayIndexOutOfBounds;
 import flint.java.lang.nullpointerexception : NullPointerException;
 
 @safe:
@@ -172,7 +173,7 @@ pragma(inline, false) private noreturn viewFailure(size_t length, int offset, si
 {
     if (length == 0)
         throw new NullPointerException(`Cannot read the array length because "ba" is null`);
-    throw ArrayIndexOutOfBoundsException.forArrayIndex(offset, cast(int) length - cast(int) size + 1);
+    throw arrayIndexOutOfBounds(offset, cast(int) length - cast(int) size + 1);
 }
 
 // baload/bastore's failure on ByteArray's `array` parameter.
@@ -180,7 +181,7 @@ pragma(inline, false) private noreturn elementFailure(size_t length, int offset,
 {
     if (length == 0)
         throw new NullPointerException("Cannot " ~ access ~ ` byte/boolean array because "array" is null`);
-    throw ArrayIndexOutOfBoundsException.forArrayIndex(offset, cast(int) length);
+    throw arrayIndexOutOfBounds(offset, cast(int) length);
 }
 
 unittest
