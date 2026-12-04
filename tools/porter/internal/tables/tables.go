@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 )
@@ -30,6 +31,7 @@ type Tables struct {
 	Oracle      Oracle
 	CFE         ControlFlowExceptions
 	Rules       RuleTable
+	Validation  Validation
 
 	reserved    map[string]bool
 	annotations map[string]*Annotation
@@ -49,6 +51,7 @@ var Files = map[string]string{
 	"oracle.json":                  "flint.compiler.oracle/1",
 	"control-flow-exceptions.json": "flint.compiler.cfe/1",
 	"rules.json":                   "flint.compiler.rules/1",
+	"validation.json":              "flint.compiler.validation/1",
 }
 
 // Names is a documented list of names.
@@ -338,6 +341,51 @@ type Rule struct {
 	Goldens []string `json:"goldens"`
 }
 
+// VRule is one validation.json rule: a V-rule of G9's pre-emit validation (graalvm-design.md section 8).
+type VRule struct {
+	ID       string   `json:"id"`
+	Title    string   `json:"title"`
+	Check    string   `json:"check"`
+	Predicts []string `json:"predicts"`
+	Hint     string   `json:"hint"`
+	Form     string   `json:"form"`
+}
+
+// Validation is validation.json: the V-rules, druntime's reserved class names and the cascade messages.
+type Validation struct {
+	Schema          string   `json:"schema"`
+	Description     string   `json:"description"`
+	Rules           []*VRule `json:"rules"`
+	ReservedClasses Names    `json:"reservedClasses"`
+	Cascades        Names    `json:"cascades"`
+	AnalysisRules   struct {
+		Reason string            `json:"reason"`
+		Rules  map[string]string `json:"rules"`
+	} `json:"analysisRules"`
+}
+
+// AnalysisVRule is the V-rule a whole-library analysis rule (CL<n>) implements ("" when it maps to none).
+func AnalysisVRule(cl string) string { return T().Validation.AnalysisRules.Rules[cl] }
+
+// VRules are the validation rules in table order.
+func VRules() []*VRule { return T().Validation.Rules }
+
+// VRuleOf is a validation rule by ID, or nil.
+func VRuleOf(id string) *VRule {
+	for _, r := range T().Validation.Rules {
+		if r.ID == id {
+			return r
+		}
+	}
+	return nil
+}
+
+// ReservedClass reports whether druntime's object.d alone may define a class of this name.
+func ReservedClass(name string) bool { return T().sets["reservedClasses"][name] }
+
+// Cascades are the messages that follow an earlier D error (regular expressions).
+func Cascades() []string { return T().Validation.Cascades.Names }
+
 // RuleTable is rules.json.
 type RuleTable struct {
 	Schema      string  `json:"schema"`
@@ -444,6 +492,7 @@ func Load(dir string) (*Tables, error) {
 		"identifiers.json": &t.Identifiers, "annotations.json": &t.Annotations, "type-map.json": &t.TypeMap,
 		"areas.json": &t.Areas, "helpers.json": &t.Helpers, "java-object.json": &t.JavaObject,
 		"oracle.json": &t.Oracle, "control-flow-exceptions.json": &t.CFE, "rules.json": &t.Rules,
+		"validation.json": &t.Validation,
 	} {
 		if err := decode(dir, name, into); err != nil {
 			return nil, err
@@ -493,7 +542,7 @@ func (t *Tables) index() error {
 		"druntime": t.JavaObject.DruntimeClasses.Names, "objectMembers": t.JavaObject.ObjectMembers.Names,
 		"finalMethods": t.JavaObject.FinalMethods.Names, "arraySupertypes": t.JavaObject.ArraySupertypes.Names,
 		"vmLimits": t.Oracle.VMLimits.Throwables, "fileStreams": t.Oracle.Sandbox.FileStreams,
-		"fileOperations": t.Oracle.Sandbox.FileOperations,
+		"fileOperations": t.Oracle.Sandbox.FileOperations, "reservedClasses": t.Validation.ReservedClasses.Names,
 	} {
 		t.sets[name] = map[string]bool{}
 		for _, n := range list {
@@ -503,6 +552,18 @@ func (t *Tables) index() error {
 	for id, h := range t.Helpers.Helpers {
 		if h.Module == "" || h.Function == "" {
 			return fmt.Errorf("tables: helpers.json: %s needs a module and a function", id)
+		}
+	}
+	for _, r := range t.Validation.Rules {
+		for _, p := range r.Predicts {
+			if _, err := regexp.Compile(p); err != nil {
+				return fmt.Errorf("tables: validation.json: %s: %v", r.ID, err)
+			}
+		}
+	}
+	for _, p := range t.Validation.Cascades.Names {
+		if _, err := regexp.Compile(p); err != nil {
+			return fmt.Errorf("tables: validation.json: cascades: %v", err)
 		}
 	}
 	return t.checkOracle()
