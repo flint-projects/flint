@@ -67,10 +67,27 @@ def load_tree(tree):
     return census, modules
 
 
+MODULE = re.compile(r'^module\s+([\w.]+);', re.M)
+
+
+def tree_modules(tree):
+    """The module names of every D file under the tree's packages, the runtime the census doesn't list included."""
+    out = set()
+    for dirpath, _dirs, files in os.walk(os.path.join(tree, 'packages')):
+        for f in files:
+            if f.endswith('.d'):
+                with open(os.path.join(dirpath, f), encoding='utf-8') as handle:
+                    m = MODULE.search(handle.read(8192))
+                if m:
+                    out.add(m.group(1))
+    return out
+
+
 def selection(policy, census, modules, tree):
     """{package: {module: (tree file, path under source/)}} and the problems found selecting it."""
     problems, chosen, owner = [], {}, {}
-    compiled = {m['module'] for m in modules.values()}
+    # every module the tree declares: the Java types' (census) and the generated runtime's (flint.jdk.internal.*)
+    compiled = {m['module'] for m in modules.values()} | tree_modules(tree)
     for package, entry in sorted(policy['packages'].items()):
         chosen[package] = {}
         for java in entry['types']:
@@ -92,7 +109,7 @@ def selection(policy, census, modules, tree):
             problems.append('%s: not a policy/framework.json module' % package)
         for module, (path, _rel) in sorted(mods.items()):
             text = open(path, encoding='utf-8').read()
-            for imported in IMPORT.findall(text):
+            for imported in sorted(set(IMPORT.findall(text))):
                 # every compiled module, under the parallel prefix or a hand name from C7's prefix map
                 if imported not in compiled or imported in mods:
                     continue

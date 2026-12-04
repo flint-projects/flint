@@ -109,6 +109,18 @@ class CutoverTests(unittest.TestCase):
         self.assertEqual(self.run_command('write')[0], 0)
         self.assertEqual(self.run_command('check')[0], 0)
 
+    def test_the_generated_runtime_counts_as_compiled_code(self):
+        # the tree's runtime (flint.jdk.internal.*) is no census type, but a listed module that imports it leaves the
+        # compiled packages all the same
+        rel = 'packages/core/source/flint/jdk/internal/throwables.d'
+        os.makedirs(os.path.dirname(os.path.join(self.tree, rel)))
+        with open(os.path.join(self.tree, rel), 'w', encoding='utf-8') as f:
+            f.write(module_text('flint.jdk.internal.throwables'))
+        self.add('java.util.A', 'flint.jdk.java.util.a', imports=['flint.jdk.internal.throwables'])
+        code, out = self.run_command('check')
+        self.assertEqual(code, 1)
+        self.assertIn('imports flint.jdk.internal.throwables, which no compiled package holds', out)
+
     def test_a_type_the_compiler_refuses_or_two_packages_claim_fails(self):
         self.policy['leaf']['types'].append('java.util.R')
         code, out = self.run_command('check')
