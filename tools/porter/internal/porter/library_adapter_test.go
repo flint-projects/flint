@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"unicode/utf16"
 
 	"flint/tools/porter/internal/ir"
 )
@@ -345,8 +346,9 @@ func TestFillInStackTraceCallFollowsTheSuperCall(t *testing.T) {
 
 func TestRuntimeJavaNamesUseTheTreePrefix(t *testing.T) {
 	// the runtime modules are <prefix>.internal.*, the compiled classes <prefix>.*: Java names strip the latter
-	if text := throwablesText("flint.jdk.internal."); !strings.Contains(text, `enum prefix = "flint.jdk.";`) {
-		t.Fatal("throwables: the tree's prefix")
+	if text := namesText("flint.jdk.internal."); !strings.Contains(text, `enum prefix = "flint.jdk.";`) ||
+		strings.Contains(text, "import ") {
+		t.Fatal("names: the tree's prefix, and no import (C1)")
 	}
 	l := g9Library()
 	l.u = &Universe{}
@@ -416,5 +418,21 @@ func TestR8NoArgumentConstructorInLibraryMode(t *testing.T) {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in\n%s", want, text)
 		}
+	}
+}
+
+func TestJavadocBeforeADeclaration(t *testing.T) {
+	// C5: the /** */ comment right before the declaration (positions in UTF-16 units), never a plain /* one
+	src := "/** Café \U0001F600 docs. */\n    @Override\n    public int f() {}\n/* plain */ int g;\n/** a */ x; int h;"
+	units := utf16.Encode([]rune(src))
+	at := func(s string) int { return len(utf16.Encode([]rune(src[:strings.Index(src, s)]))) }
+	if got := javadocBefore(units, at("@Override")); got != "/** Café \U0001F600 docs. */" {
+		t.Fatalf("f: %q", got)
+	}
+	if got := javadocBefore(units, at("int g")); got != "" {
+		t.Fatalf("plain comment: %q", got)
+	}
+	if got := javadocBefore(units, at("int h")); got != "" {
+		t.Fatalf("not right before: %q", got)
 	}
 }

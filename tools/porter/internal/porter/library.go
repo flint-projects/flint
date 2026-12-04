@@ -14,6 +14,7 @@ import (
 	"runtime/debug"
 	"sort"
 	"strings"
+	"unicode/utf16"
 
 	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/py"
@@ -116,6 +117,8 @@ func (lt *libType) top() *libType {
 
 // library is one whole-library compile.
 type library struct {
+	sources   map[string]string // unit source path -> its Java text (licence, Javadoc)
+	docs      map[string]string // element -> its Javadoc comment (C5)
 	cutOver   map[string]bool   // policy/compiled-packages.json's Java types: their modules take the hand names (C7)
 	fillRoots map[*ir.Node]bool // CL61's throwable classes over druntime's
 	topLevel  map[string]bool   // the D names of the top-level types it declares (declaresTopLevel)
@@ -685,9 +688,19 @@ func (in *libraryInputs) Bind(self, name, symbol string) bool {
 	return true
 }
 
-func (in *libraryInputs) Emit() bool                   { return true }
-func (in *libraryInputs) Source(string) *ir.SourceInfo { return nil }
-func (in *libraryInputs) Hand(string) *ir.HandInfo     { return nil }
+func (in *libraryInputs) Emit() bool { return true }
+
+// Source is the declaration's Javadoc as its doc comment (C5, Q6: the compiler writes the doc comments); nothing else of
+// emit mode's source facts.
+func (in *libraryInputs) Source(element string) *ir.SourceInfo {
+	if doc := in.l.javadoc(element); doc != "" {
+		if text := ddocText(&doc); text != "" {
+			return &ir.SourceInfo{Doc: text}
+		}
+	}
+	return nil
+}
+func (in *libraryInputs) Hand(string) *ir.HandInfo { return nil }
 
 // ThrowableChain reports whether a compiled class between a throwable type and druntime's root declares the Java
 // method sig (R8): druntime's Throwable and Exception declare none of Java's Throwable methods, so a method only
@@ -850,11 +863,80 @@ func methodNameDesc(sym string) string {
 // ---- reading the source licence ----
 
 func (l *library) licence(u *ir.Unit) string {
-	java, err := py.ReadText(filepath.Join(l.u.Cache, u.Source))
-	if err != nil {
+	java := l.sourceText(u)
+	if java == "" {
 		return ""
 	}
 	return LicenceHeader(java)
+}
+
+// sourceText is a unit's Java source: under the API cache, or a generated source jtree_corpus.py extracted from the
+// JDK's src.zip (<release>/src/<module>/gensrc/classes/<path> is .flint/jdk-gensrc/<release>/<module>/<path>).
+func (l *library) sourceText(u *ir.Unit) string {
+	if text, ok := l.sources[u.Source]; ok {
+		return text
+	}
+	path := filepath.Join(l.u.Cache, u.Source)
+	if parts := strings.SplitN(u.Source, "/", 6); len(parts) == 6 && parts[1] == "src" && parts[3] == "gensrc" {
+		path = filepath.Join(l.root, ".flint", "jdk-gensrc", parts[0], parts[2], strings.TrimPrefix(parts[5], "classes/"))
+	}
+	text, err := py.ReadText(path)
+	if err != nil {
+		text = ""
+	}
+	if l.sources == nil {
+		l.sources = map[string]string{}
+	}
+	l.sources[u.Source] = text
+	return text
+}
+
+// javadoc is the Javadoc comment (/** ... */) right before a type, method or field of the corpus, by element.
+func (l *library) javadoc(element string) string {
+	if l.docs == nil {
+		l.docs = map[string]string{}
+		for _, u := range l.base.Corpus.Units {
+			text := l.sourceText(u)
+			if text == "" {
+				continue
+			}
+			units := utf16.Encode([]rune(text)) // javac's positions count UTF-16 units
+			for _, d := range u.Decls {
+				ir.Walk(d, "", func(_ string, n *ir.Node) bool {
+					if (n.K == "Type" || n.K == "Method" || n.K == "Field") && n.Element != "" && len(n.P) == 2 {
+						if doc := javadocBefore(units, n.P[0]); doc != "" {
+							l.docs[n.Element] = doc
+						}
+					}
+					return n.K != "Method" && n.K != "Field" // no local classes' members
+				})
+			}
+		}
+	}
+	return l.docs[element]
+}
+
+// javadocBefore is the /** ... */ comment that ends right before a position (only whitespace between), or "".
+func javadocBefore(units []uint16, at int) string {
+	i := at
+	if i > len(units) {
+		return ""
+	}
+	for i > 0 && (units[i-1] == ' ' || units[i-1] == '\t' || units[i-1] == '\n' || units[i-1] == '\r') {
+		i--
+	}
+	if i < 2 || units[i-1] != '/' || units[i-2] != '*' {
+		return ""
+	}
+	for j := i - 3; j >= 1; j-- {
+		if units[j] == '*' && units[j-1] == '/' {
+			if j+1 < i-2 && units[j+1] == '*' {
+				return string(utf16.Decode(units[j-1 : i]))
+			}
+			return "" // a plain /* comment
+		}
+	}
+	return ""
 }
 
 // writeFile writes a file, creating its directory.
