@@ -11,7 +11,7 @@ platform and virtual thread branches are one call here. Locks and monitors ident
 +/
 module flint.java.util.concurrent.locks.internal.parking;
 
-import flint.conc.parker : asParker, newParker, Parker, taskParker;
+import flint.conc.parker : asParker, logicalParker, newParker, Parker, rememberThreadParker;
 import flint.conc.parklock : Abandon, Waited;
 import flint.engine.aot.any : Any;
 import flint.java.lang.thread : InterruptSink, Thread;
@@ -104,13 +104,16 @@ own parker (`flint.conc.parker.taskParker`), so two fibers on one worker are two
 enter a monitor the first held, as its re-entry). Off a task it is the platform thread's parker, attached to its
 `Thread`. HotSpot keeps the same split: a monitor's ParkEvent is not `LockSupport`'s Parker, which `unpark(Thread)`
 addresses through the `Thread` (`parkCurrent`, `unparkThread` here). Allocates nothing once the slot or thread has
-its parker.
+its parker, and after a platform thread's first call it is one thread-local load (`flint.conc.parker.logicalParker`).
 +/
 package(flint.java) Parker currentParker()
 {
-    if (auto own = taskParker())
-        return own;
-    return parkerOf(Thread.currentThread());
+    if (auto known = logicalParker())
+        return known;
+    // A platform thread's first lock or wait: its Thread's parker, from then on one thread-local load away.
+    auto own = parkerOf(Thread.currentThread());
+    rememberThreadParker(own);
+    return own;
 }
 
 /++

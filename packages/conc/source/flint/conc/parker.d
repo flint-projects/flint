@@ -114,6 +114,31 @@ Parker taskParker() nothrow
     return resolver is null ? null : resolver();
 }
 
+// The calling OS thread's own parker, once its owner (the Java runtime) has said which one it is.
+private Parker threadParker;
+
+/++
+The calling logical thread's parker in one thread-local load when it is known: the running task's (`taskParker`),
+else the parker `rememberThreadParker` recorded for this OS thread, else null (the caller resolves it once, from its
+`Thread`, and records it). A monitor's or lock's uncontended enter pays this instead of a `Thread` lookup.
++/
+pragma(inline, true) Parker logicalParker() nothrow
+{
+    const resolver = currentTaskParker;
+    if (resolver !is null)
+    {
+        if (auto own = resolver())
+            return own;
+    }
+    return threadParker;
+}
+
+/// Record the calling OS thread's own parker for `logicalParker`; it stays this thread's for the thread's life.
+void rememberThreadParker(Parker parker) nothrow @nogc
+{
+    threadParker = parker;
+}
+
 /++
 Java's per-thread park permit. Allocate one per logical thread (Java's `Thread` keeps one); any thread may call
 `unpark`, while only the owning logical thread parks on it.
