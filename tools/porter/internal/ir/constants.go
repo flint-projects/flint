@@ -17,6 +17,7 @@ func (d *declarer) constantsAll() {
 		if dt.refused != "" {
 			continue
 		}
+		handleInits(dt)
 		for _, f := range append([]*Node(nil), dt.node.Members...) {
 			if f.K != "Field" || f.Storage != StorageConstant {
 				continue
@@ -30,6 +31,13 @@ func (d *declarer) constantsAll() {
 
 // constant gives one constant its value: the reason it is pending, or "".
 func (d *declarer) constant(dt *declType, f *Node, facts *DeclFacts) string {
+	if HandleOf(f) != "" {
+		// R29: a VarHandle or Unsafe handle has no declaration and no row (as serialVersionUID); B47 lowers the
+		// calls on it to the flint:conc storage of the field it names
+		f.Storage, f.DMods, f.By = StorageHandle, nil, ConstantsName
+		tag(f, "R29")
+		return ""
+	}
 	src := d.in.Source(f.Element)
 	switch {
 	case src != nil && src.Literal != "":

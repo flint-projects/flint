@@ -1,0 +1,68 @@
+type b47.Gate
+  import Gate=flint.b47.Gate
+  import parkCurrent=flint.java.util.concurrent.locks.internal.parking.parkCurrent
+type b47.Gate.Node
+  b47.Gate.Node#unset(int) nothrow @nogc
+    // port:translated b47.Gate.Node#unset(int): B1 B3 B12 B17 B47
+    return cast(int) status.getAndBitwiseAnd(~bits);
+  b47.Gate.Node#relax(int) nothrow @nogc
+    // port:translated b47.Gate.Node#relax(int): B3 B12 B47
+    status.set(s);
+  b47.Gate#casState(int,int) nothrow @nogc
+    // port:translated b47.Gate#casState(int,int): B1 B3 B12 B47
+    return state.compareAndSet(expect, update);
+  b47.Gate#addState(int) nothrow @nogc
+    // port:translated b47.Gate#addState(int): B1 B3 B12 B47
+    return state.getAndAddInt(delta);
+  b47.Gate#addCount(long) nothrow @nogc
+    // port:translated b47.Gate#addCount(long): B1 B3 B12 B47
+    return count_.getAndAdd(delta);
+  b47.Gate#count() nothrow @nogc
+    // port:translated b47.Gate#count(): B1 B3 B12 B47
+    return count_.get();
+  b47.Gate#casHead(Gate.Node,Gate.Node) nothrow @nogc
+    // port:translated b47.Gate#casHead(Gate.Node,Gate.Node): B1 B3 B12 B47
+    return head.compareAndSet(expect, update);
+  b47.Gate#release() nothrow @nogc
+    // port:translated b47.Gate#release(): B2 B3 B12 B47
+    state.set(0);
+  b47.Gate#clear(int) nothrow @nogc
+    // port:translated b47.Gate#clear(int): B1 B3 B12 B17 B47
+    return cast(int) state.getAndBitwiseAnd(~bits);
+  b47.Gate#pause(long)
+    // port:translated b47.Gate#pause(long): B2 B3 B12
+    parkCurrent(false, nanos);
+  pending b47.Gate#casPlain(int,int): plain field through a handle [B5: b47.Gate.plain is not volatile: its storage is a plain D field, not flint:conc's (decision 4)] B47
+  pending b47.Gate#swapHead(Gate.Node): reference cast [B5: downcast (Lb47/Gate$Node;)] B25
+  pending b47.Gate#offset(): handle as a value [B5: STATE (offset b47.Gate.state)] B47
+  pending b47.Gate#fence(): declaration facts [B3: the D target of M:jdk.internal.misc.Unsafe.loadFence()V]
+type b47.Item
+type b47.Slot
+  import Item=flint.b47.Item
+  import Slot=flint.b47.Slot
+  import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
+  b47.Slot#offer(Item)
+    // port:translated b47.Slot#offer(Item): B1 B2 B3 B12 B47
+    return item.compareAndSet(null, i);
+  b47.Slot#peek()
+    // port:translated b47.Slot#peek(): B1 B3 B12 B47
+    return item.get();
+  b47.Slot#publish(Item)
+    // port:translated b47.Slot#publish(Item): B3 B12 B47
+    item.set(i);
+  b47.Slot#grow()
+    // port:translated b47.Slot#grow(): B1 B2 B3 B12 B14 B47
+    return cast(int) bound.getAndAddInt(1);
+  b47.Slot#finish()
+    // port:translated b47.Slot#finish(): B1 B2 B3 B12 B47
+    return done.compareAndSet(false, true);
+  b47.Slot#isDone()
+    // port:translated b47.Slot#isDone(): B1 B3 B12 B47
+    return done.get() != 0;
+  b47.Slot#claim(Slot,int)
+    // port:translated b47.Slot#claim(Slot,int): B1 B2 B3 B4 B12 B26 B47
+    if (s is null)
+        throwNullPointerException();
+    return s.bound.compareAndSet(b, b + 1);
+  pending b47.Slot#at(int[],int): array element VarHandle [B5: getVolatile of I: the elements would need flint:conc storage, a retyping of the array the rule doesn't make] B47
+  pending b47.Slot#<clinit>: unmapped type [facts: type java.lang.ReflectiveOperationException is not mapped to a D symbol]

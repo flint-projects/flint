@@ -362,6 +362,25 @@ Java's `protected` includes package access; D's doesn't. A D `protected` member 
 
 Mapping: R28 changes no element's shape, so rows don't cite it.
 
+### R29: VarHandle and Unsafe handles
+
+OpenJDK's concurrent classes reach a volatile field through a handle: `jdk.internal.misc.Unsafe`'s `U` with a field
+offset (`U.compareAndSetInt(this, STATE, e, n)`), or a `java.lang.invoke.VarHandle` (`SLOT.compareAndSet(this, null,
+n)`). Coordinator decision 4 gives the volatile field itself flint:conc storage, so the handle has nothing left to
+hold. ADR-037 Phase B, owner-approved; FIR declarations only (`constants`).
+- **The handle has no declaration and no row,** as `serialVersionUID` has none: a `static final` field initialized by
+  `Unsafe.getUnsafe()`, `U.objectFieldOffset(C.class, "f")`, `MethodHandles.lookup().findVarHandle(C.class, "f",
+  T.class)` or `findStaticVarHandle`, or `MethodHandles.arrayElementVarHandle(T[].class)`. A VarHandle the class's
+  static block assigns once from `MethodHandles.lookup()` (Exchanger's `try` block) counts as initialized by it.
+- **What it reaches is recorded** on the IR's field (`storage: handle`, rule R29), and the declaration golden lists
+  it (`handle C#STATE: offset C.state`), so the drop is visible, as `NO_EFFECT` annotations are.
+- **Its calls** are B47's (Body forms): each lowers through its engine binding row to an operation on the field's
+  storage. A handle used any other way is refused (`handle as a value`).
+- **Not yet:** the emitter still writes the handle's `port:pending` line; the drop reaches emitted D when the IR's
+  declarations emit (B11).
+
+Mapping: R29 removes private statics only, so rows don't cite it.
+
 ## Body forms (porter M5)
 
 The porter's body translator (`tools/porter/internal/body`, `flint-porter --translate-bodies`) writes a method or constructor body in D only when every statement and expression form in it has one of the rules below. A body with any other form stays a `port:body` region (stripped under `--strip-pending`), never a guess. A translated body starts with `// port:translated <element>: <rule IDs>`, so a rule change finds every body that cites it. Mapping rows don't cite B rules: a translated body keeps its member's row, plus R26 where the body carries R26's difference. These rules add forms without changing R1–R26, so the rulebook version stays 2. Coordinator workstream W5, 2026-12-02.
@@ -415,6 +434,7 @@ Java's semantics bind every rule. Integer arithmetic wraps in both languages. Th
 | B43 | a local of a type variable (`E x = peek();`) or of a generic type (`List<E> m = l;`) | R27's spelling, as the declarations spell it: the template's own parameter (the type's, or a member template's own), or a mapped generic type's template instance (`List!(E) m = l;`). An enclosing type's type variable, a raw use and a template's wrong arity are refused, and so is an unmapped type argument (a mapping fact). An array element of Java's `Object[]` is R23's `Any`: storing a type variable's value there is refused until R23's `AnyOf`. FIR only (ADR-037 Phase B, B7: `control`, the facts' `TypeD`). |
 | B44 | `new C<T>(...)`, `new C<>(...)` | The constructor javac chose (B12), on the template instance of the type javac inferred: `new HashSet!X500Principal()`. The callee's D type must be the template the instance names; a generic `instanceof` and explicit type arguments stay refused. FIR only (B7: `calls`). |
 | B45 | `static final C NAME = new C(...);` (a non-constant initializer: a static initializer) | A `private static shared ProcessSlot!(C) NAME_;` and a getter `static C NAME() @property nothrow` that publishes the initializer's value once (`setIfAbsent`), so every reader sees one object, as Java's class initialization gives them; readers keep the field's spelling. The value is computed in a nested `pure nothrow` function, so D rejects an initializer with any effect but the new object (or one that reads another lazy static: no initialization cycle). Taken only for `new C(constants)` of a type of the same module, in a class without a static initializer block, in a DUB package that depends on flint:conc. Primitives, Strings, other initializers and static blocks wait for O13's class-initialization guard. FIR declarations only (transitive emission: `constants`); the emitter leaves the field pending until the attrs pass proves the constructor `pure nothrow`. |
+| B47 | a call on an R29 handle: `U.compareAndSetInt(o, OFFSET, e, n)`, `VH.getAcquire(o)`, `U.park(false, t)` | Through its engine binding row (`api/port-plan/engine-bindings.json`). A row with `"on"` is a member of flint:conc's `ProcessWord` or `ProcessSlot` called on the storage of the volatile field the handle names, of the object the call passes (`this` or a local, with B26's null check): `state.compareAndSet(e, n)`, `head.get()`. Every row is at least as strong as Java's access mode (a weak compare-and-set is the strong one, which never fails spuriously; plain, opaque, acquire and release accesses are sequentially consistent on `ProcessWord`, acquire/release on `ProcessSlot`). An `int` field's fetch-and-add wraps at 32 bits (`getAndAddInt`). The result takes the field's Java type back as decision 4's reads do (B46, coordinator/ir-bodies-land) (`cast(int) status.getAndBitwiseAnd(~bits)`, `done.get() != 0`). A VarHandle is signature-polymorphic: its arguments keep their own types (JLS 15.12.3; the load pass boxes nothing). `Unsafe.park` and `unpark` stay B12's calls, with `U` dropped (`"receiver": "ignore"`, which keeps javac's instance dispatch). Refused: a field that isn't volatile (its storage is a plain D field), an array element VarHandle (its elements would need flint:conc storage), a static field's handle, fences, and a result used as another type. FIR body passes only (`calls`). |
 
 **Attributes (jdk-port.md rule 6).** A translated body that is static, private, package, `final`, a constructor, or in a `final` class gets the attributes its forms allow:
 - `pure` unless it reads or writes mutable static state or calls an impure callee;

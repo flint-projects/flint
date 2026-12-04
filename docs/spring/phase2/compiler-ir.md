@@ -843,6 +843,45 @@ from 1.7, 1.11 and R13 (2.2), this section is normative.
 **Golden:** `testdata/ir/cases/decl-static-init` (Point: two lazy statics and their readers; one pending field per
 refused form, including a `noSlot` type). Whole-JDK result: `coordination/notes/engine-reports/transitive-emit.md`.
 
+### 1.16 VarHandle and Unsafe accessors on flint:conc storage, R29 and B47 (`ir/handles.go`, `constants.go`, `calls.go`, `load_body.go`; `porter/bindings.go`, `irbodies.go`)
+
+Section 1.15 is coordinator/ir-bodies-land's (decision 4's reads and writes, B46). Coordinator decision 4 gives a
+volatile field flint:conc storage; OpenJDK's concurrent classes reach those fields through handles, and this is the
+rule for them (O8's first rows).
+
+- **R29 (`constants`).** A static final field whose initializer makes a handle has storage `handle`: no declaration,
+  no row, rule R29 on the field, its spec from `HandleOf`: `unsafe` (`Unsafe.getUnsafe()`), `offset C.f`
+  (`U.objectFieldOffset(C.class, "f")`), `field C.f` / `static C.f` (`findVarHandle` / `findStaticVarHandle` on
+  `MethodHandles.lookup()`), `array T` (`arrayElementVarHandle(T[].class)`). A VarHandle a static block assigns once
+  from `MethodHandles.lookup()` takes that value as its initializer (`handleInits`; the block's local becomes the
+  `lookup()` call). The body passes don't lower a handle's initializer; the printer and the superset check skip it;
+  the declaration golden lists it (`handle C#F: spec`). The static block itself still lowers as a body (and refuses
+  at its `lookup()`).
+- **B47 (`calls`).** `handleScan` marks a member's handle reads and those a call on a handle takes (its receiver and
+  its handle arguments); any other read of a handle is refused (`handle as a value`). A call on a handle asks the facts
+  for its callee as any call does; the porter's bridge reads the engine binding row:
+  - a row with `"on"` (`AtomicFact`: the ProcessWord member, the `int` field's when it differs, the ProcessSlot member,
+    which argument is the handle and which the object, and the value arguments) becomes `DCall` on a `GetField` of
+    the named field's storage: `state.compareAndSet(e, n)`. The field must be the batch's, volatile, with decision 4's
+    storage (`DeclFacts.AtomicField`); the object `this` of the field's class or a local of it (B26's null check). A
+    ProcessWord result that is a long becomes the field's Java type as decision 4's reads do (`Conv narrow`; `!= 0`
+    for a boolean). Attributes: `nothrow @nogc`, not `pure` (shared storage).
+  - any other Unsafe row (`park`, `unpark`) stays B12's binding with `U` dropped, as the translator writes it; its row says `"receiver": "ignore"`,
+    so the translator's callee keeps javac's instance dispatch too (the jtree cross-check's two "static"
+    disagreements in AbstractQueuedSynchronizer and AbstractQueuedLongSynchronizer).
+- **Signature-polymorphic calls (`load`).** A VarHandle access mode (or `MethodHandle.invoke`/`invokeExact`) is
+  invoked with its arguments' own types (JLS 15.12.3): the load pass drops the box conversions the plugin records
+  against `Object...`, and the call isn't varargs.
+- **Refused, with the reason:** a field that isn't volatile (plain storage), an array element VarHandle (its elements
+  would need flint:conc storage: a retyping of the array, and `:java`, which holds the atomic arrays, has no DUB
+  dependency on flint:conc), a static field's handle, fences (`loadFence`, `storeStoreFence`), `compareAndExchange` on
+  a word, `getAndAdd` of a byte, short, char or boolean, a result used as another type (`(Node) U.getAndSetReference`).
+- **The translator** refuses every `"on"` row (`Waits`): only the IR lowers them, as B46's accesses.
+
+**Golden:** `testdata/ir/cases/decl-handles` (Gate: Unsafe offsets on int, long and reference fields, a nested class
+through its outer class's U, park; Slot: VarHandles from a static block, a boolean, a local object; one refusal per
+form). Whole-JDK result: `coordination/notes/engine-reports/unsafe-varhandle.md`.
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order
@@ -925,6 +964,7 @@ annotations.
 | R26 null arrays and strings | `basesig.go`: `describedSignatures`, `baseSignature`; `skeleton.go` `deriveMethod`; `beans.go` `DeriveConstructor`; body: `nullGuard`, `requireNonNull`, `stringCall`, `equality`, `arrayElement`; `bodies.go` `adaptedByOracle` | type map (slices) + `members` (base-signature conformance) + `nulls` (dropped checks recorded on the row) | `types`, `members`, `nulls` | — |
 | R27 generics | `generics.go` (all of it: `genericReference`, `wildcardBound`, `resolveIn`, `rawGeneric`, `GenericBaseName`, `templatedStorage`, `genericMethod`, `instantiationProbe`, `probeCulprits`); `Derive`; `Plan.erased`; `emit.go` `baseFacts` | `types` (references, wildcards, raw types) + `members` (templates, member templates, erased storage); generic bodies get a Phase B slice (B7); O4 later | `types`, `members` | **Retired:** `wildcardBound`/`resolveIn` bound lookup and raw-use detection; javac gives declared bounds and flags raw types |
 | R28 protected in package | `access.go`: `protectedAccess`, `accessText`; `bodies.go` `record` | `calls` (`Access`) + `settle` (forwarder class) | after `calls` | — |
+| R29 VarHandle and Unsafe handles | not in Go (section 1.16) | `constants` (storage `handle`) | after `members` | javac's constant initializers and static blocks |
 
 ### 2.3 Body rules B1–B33
 

@@ -973,6 +973,7 @@
     "jdk.internal.misc.Unsafe#getReferenceOpaque(Object,long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.blockerOf",
       "module": "flint.java.util.concurrent.locks.internal.parking",
+      "receiver": "ignore",
       "args": [
         {
           "cast": "Thread",
@@ -984,6 +985,7 @@
     "jdk.internal.misc.Unsafe#park(boolean,long)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.parkCurrent",
       "module": "flint.java.util.concurrent.locks.internal.parking",
+      "receiver": "ignore",
       "args": [
         "$1",
         "$2"
@@ -993,6 +995,7 @@
     "jdk.internal.misc.Unsafe#putReferenceOpaque(Object,long,Object)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.setBlockerOf",
       "module": "flint.java.util.concurrent.locks.internal.parking",
+      "receiver": "ignore",
       "args": [
         {
           "cast": "Thread",
@@ -1005,6 +1008,7 @@
     "jdk.internal.misc.Unsafe#unpark(Object)": {
       "d": "flint.java.util.concurrent.locks.internal.parking.unparkThread",
       "module": "flint.java.util.concurrent.locks.internal.parking",
+      "receiver": "ignore",
       "args": [
         {
           "cast": "Thread",
@@ -1733,6 +1737,981 @@
         }
       ],
       "note": "Documentation row."
+    },
+    "jdk.internal.misc.Unsafe#compareAndSetInt(Object,long,int,int)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.compareAndSetInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent compare-and-set, as Java's."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetInt(Object,long,int,int)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the volatile one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetIntPlain(Object,long,int,int)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetIntPlain(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the plain one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetIntAcquire(Object,long,int,int)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetIntAcquire(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the acquire one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetIntRelease(Object,long,int,int)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetIntRelease(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the release one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getAndAddInt(Object,long,int)": {
+      "d": "ProcessWord.getAndAddInt",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndAddInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent fetch-and-add that wraps at 32 bits, as Java's int does (the word keeps a sign-extended int); the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getAndSetInt(Object,long,int)": {
+      "d": "ProcessWord.getAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndSetInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent exchange; the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getAndBitwiseAndInt(Object,long,int)": {
+      "d": "ProcessWord.getAndBitwiseAnd",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndBitwiseAndInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent fetch-and-and; the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getAndBitwiseOrInt(Object,long,int)": {
+      "d": "ProcessWord.getAndBitwiseOr",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndBitwiseOrInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent fetch-and-or; the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getInt(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the plain order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getIntVolatile(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getIntVolatile(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the volatile order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getIntAcquire(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getIntAcquire(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the acquire order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getIntOpaque(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getIntOpaque(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the opaque order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putInt(Object,long,int)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putInt(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the plain order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putIntVolatile(Object,long,int)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putIntVolatile(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the volatile order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putIntRelease(Object,long,int)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putIntRelease(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the release order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putIntOpaque(Object,long,int)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putIntOpaque(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the opaque order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#compareAndSetLong(Object,long,long,long)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.compareAndSetLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent compare-and-set, as Java's."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetLong(Object,long,long,long)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the volatile one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetLongPlain(Object,long,long,long)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetLongPlain(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the plain one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetLongAcquire(Object,long,long,long)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetLongAcquire(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the acquire one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetLongRelease(Object,long,long,long)": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetLongRelease(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the release one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getAndAddLong(Object,long,long)": {
+      "d": "ProcessWord.getAndAdd",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndAddLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent fetch-and-add; the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getAndSetLong(Object,long,long)": {
+      "d": "ProcessWord.getAndSet",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndSetLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent exchange; the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getAndBitwiseAndLong(Object,long,long)": {
+      "d": "ProcessWord.getAndBitwiseAnd",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndBitwiseAndLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent fetch-and-and; the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getAndBitwiseOrLong(Object,long,long)": {
+      "d": "ProcessWord.getAndBitwiseOr",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndBitwiseOrLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent fetch-and-or; the previous value."
+    },
+    "jdk.internal.misc.Unsafe#getLong(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the plain order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getLongVolatile(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getLongVolatile(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the volatile order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getLongAcquire(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getLongAcquire(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the acquire order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getLongOpaque(Object,long)": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getLongOpaque(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent load: at least the opaque order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putLong(Object,long,long)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putLong(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the plain order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putLongVolatile(Object,long,long)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putLongVolatile(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the volatile order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putLongRelease(Object,long,long)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putLongRelease(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the release order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putLongOpaque(Object,long,long)": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putLongOpaque(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessWord (decision 4). A sequentially consistent store: at least the opaque order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#compareAndSetReference(Object,long,Object,Object)": {
+      "d": "ProcessSlot.compareAndSet",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.compareAndSetReference(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). A sequentially consistent compare-and-set of the reference identity, as Java's."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetReference(Object,long,Object,Object)": {
+      "d": "ProcessSlot.compareAndSet",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetReference(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the volatile one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetReferencePlain(Object,long,Object,Object)": {
+      "d": "ProcessSlot.compareAndSet",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetReferencePlain(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the plain one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetReferenceAcquire(Object,long,Object,Object)": {
+      "d": "ProcessSlot.compareAndSet",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetReferenceAcquire(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the acquire one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#weakCompareAndSetReferenceRelease(Object,long,Object,Object)": {
+      "d": "ProcessSlot.compareAndSet",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3",
+        "$4"
+      ],
+      "note": "B47: U.weakCompareAndSetReferenceRelease(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the release one Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getAndSetReference(Object,long,Object)": {
+      "d": "ProcessSlot.getAndSet",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.getAndSetReference(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). A sequentially consistent exchange; the previous reference."
+    },
+    "jdk.internal.misc.Unsafe#getReference(Object,long)": {
+      "d": "ProcessSlot.get",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getReference(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). An acquire load: at least the plain order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#getReferenceAcquire(Object,long)": {
+      "d": "ProcessSlot.get",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getReferenceAcquire(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). An acquire load, as Java's."
+    },
+    "jdk.internal.misc.Unsafe#getReferenceVolatile(Object,long)": {
+      "d": "ProcessSlot.getVolatile",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [],
+      "note": "B47: U.getReferenceVolatile(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). A sequentially consistent load, as Java's."
+    },
+    "jdk.internal.misc.Unsafe#putReference(Object,long,Object)": {
+      "d": "ProcessSlot.set",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putReference(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). A release store: at least the plain order Java asks for."
+    },
+    "jdk.internal.misc.Unsafe#putReferenceRelease(Object,long,Object)": {
+      "d": "ProcessSlot.set",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putReferenceRelease(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). A release store, as Java's."
+    },
+    "jdk.internal.misc.Unsafe#putReferenceVolatile(Object,long,Object)": {
+      "d": "ProcessSlot.setVolatile",
+      "module": "flint.conc.slot",
+      "receiver": "ignore",
+      "on": {
+        "storage": "$2",
+        "of": "$1"
+      },
+      "args": [
+        "$3"
+      ],
+      "note": "B47: U.putReferenceVolatile(o, OFFSET, ...) is an operation on the flint:conc storage of the field OFFSET names (U.objectFieldOffset(C.class, \"f\")), of object o; that volatile field is shared ProcessSlot!(T) (decision 4). A sequentially consistent store, as Java's."
+    },
+    "java.lang.invoke.VarHandle#get(Object[])": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.get",
+        "module": "flint.conc.slot"
+      },
+      "args": [],
+      "note": "B47: VH.get(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent load (ProcessWord) or an acquire load (ProcessSlot): at least the plain order Java asks for."
+    },
+    "java.lang.invoke.VarHandle#getOpaque(Object[])": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.get",
+        "module": "flint.conc.slot"
+      },
+      "args": [],
+      "note": "B47: VH.getOpaque(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. At least the opaque order Java asks for."
+    },
+    "java.lang.invoke.VarHandle#getAcquire(Object[])": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.get",
+        "module": "flint.conc.slot"
+      },
+      "args": [],
+      "note": "B47: VH.getAcquire(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. At least the acquire order Java asks for."
+    },
+    "java.lang.invoke.VarHandle#getVolatile(Object[])": {
+      "d": "ProcessWord.get",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.getVolatile",
+        "module": "flint.conc.slot"
+      },
+      "args": [],
+      "note": "B47: VH.getVolatile(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent load, as Java's."
+    },
+    "java.lang.invoke.VarHandle#set(Object[])": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.set",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.set(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent store (ProcessWord) or a release store (ProcessSlot): at least the plain order Java asks for."
+    },
+    "java.lang.invoke.VarHandle#setOpaque(Object[])": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.set",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.setOpaque(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. At least the opaque order Java asks for."
+    },
+    "java.lang.invoke.VarHandle#setRelease(Object[])": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.set",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.setRelease(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. At least the release order Java asks for."
+    },
+    "java.lang.invoke.VarHandle#setVolatile(Object[])": {
+      "d": "ProcessWord.set",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.setVolatile",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.setVolatile(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent store, as Java's."
+    },
+    "java.lang.invoke.VarHandle#compareAndSet(Object[])": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.compareAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.compareAndSet(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent compare-and-set (of the identity, for a reference), as Java's."
+    },
+    "java.lang.invoke.VarHandle#weakCompareAndSet(Object[])": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.compareAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.weakCompareAndSet(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the volatile one Java asks for."
+    },
+    "java.lang.invoke.VarHandle#weakCompareAndSetPlain(Object[])": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.compareAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.weakCompareAndSetPlain(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the plain one Java asks for."
+    },
+    "java.lang.invoke.VarHandle#weakCompareAndSetAcquire(Object[])": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.compareAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.weakCompareAndSetAcquire(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the acquire one Java asks for."
+    },
+    "java.lang.invoke.VarHandle#weakCompareAndSetRelease(Object[])": {
+      "d": "ProcessWord.compareAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.compareAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.weakCompareAndSetRelease(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. The strong sequentially consistent compare-and-set: it never fails spuriously, which a weak one may, and its order is at least the release one Java asks for."
+    },
+    "java.lang.invoke.VarHandle#compareAndExchange(Object[])": {
+      "d": "ProcessSlot.compareAndExchange",
+      "module": "flint.conc.slot",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.compareAndExchange(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent compare-and-exchange of a reference; the witness. ProcessWord has none, so a primitive field's call is refused."
+    },
+    "java.lang.invoke.VarHandle#getAndSet(Object[])": {
+      "d": "ProcessWord.getAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.getAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndSet(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent exchange; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndAdd(Object[])": {
+      "d": "ProcessWord.getAndAdd",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "int": {
+        "d": "ProcessWord.getAndAddInt",
+        "module": "flint.conc.word"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndAdd(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-add of a long field; an int field takes \"int\" (getAndAddInt, which wraps at 32 bits as Java's int does); the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndBitwiseAnd(Object[])": {
+      "d": "ProcessWord.getAndBitwiseAnd",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndBitwiseAnd(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-and of a primitive field; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndBitwiseOr(Object[])": {
+      "d": "ProcessWord.getAndBitwiseOr",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndBitwiseOr(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-or of a primitive field; the previous value."
+    },
+    "java.lang.invoke.VarHandle#compareAndExchangeAcquire(Object[])": {
+      "d": "ProcessSlot.compareAndExchange",
+      "module": "flint.conc.slot",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.compareAndExchangeAcquire(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. The sequentially consistent compare-and-exchange of a reference: at least the acquire order Java asks for; the witness. ProcessWord has none, so a primitive field's call is refused."
+    },
+    "java.lang.invoke.VarHandle#getAndSetAcquire(Object[])": {
+      "d": "ProcessWord.getAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.getAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndSetAcquire(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent exchange: at least the acquire order Java asks for; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndAddAcquire(Object[])": {
+      "d": "ProcessWord.getAndAdd",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "int": {
+        "d": "ProcessWord.getAndAddInt",
+        "module": "flint.conc.word"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndAddAcquire(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-add of a long field (an int field takes \"int\", getAndAddInt, which wraps at 32 bits): at least the acquire order Java asks for; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndBitwiseAndAcquire(Object[])": {
+      "d": "ProcessWord.getAndBitwiseAnd",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndBitwiseAndAcquire(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-and of a primitive field: at least the acquire order Java asks for; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndBitwiseOrAcquire(Object[])": {
+      "d": "ProcessWord.getAndBitwiseOr",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndBitwiseOrAcquire(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-or of a primitive field: at least the acquire order Java asks for; the previous value."
+    },
+    "java.lang.invoke.VarHandle#compareAndExchangeRelease(Object[])": {
+      "d": "ProcessSlot.compareAndExchange",
+      "module": "flint.conc.slot",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "note": "B47: VH.compareAndExchangeRelease(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. The sequentially consistent compare-and-exchange of a reference: at least the release order Java asks for; the witness. ProcessWord has none, so a primitive field's call is refused."
+    },
+    "java.lang.invoke.VarHandle#getAndSetRelease(Object[])": {
+      "d": "ProcessWord.getAndSet",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "reference": {
+        "d": "ProcessSlot.getAndSet",
+        "module": "flint.conc.slot"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndSetRelease(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent exchange: at least the release order Java asks for; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndAddRelease(Object[])": {
+      "d": "ProcessWord.getAndAdd",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "int": {
+        "d": "ProcessWord.getAndAddInt",
+        "module": "flint.conc.word"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndAddRelease(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-add of a long field (an int field takes \"int\", getAndAddInt, which wraps at 32 bits): at least the release order Java asks for; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndBitwiseAndRelease(Object[])": {
+      "d": "ProcessWord.getAndBitwiseAnd",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndBitwiseAndRelease(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-and of a primitive field: at least the release order Java asks for; the previous value."
+    },
+    "java.lang.invoke.VarHandle#getAndBitwiseOrRelease(Object[])": {
+      "d": "ProcessWord.getAndBitwiseOr",
+      "module": "flint.conc.word",
+      "on": {
+        "storage": "$0"
+      },
+      "args": [
+        "$1"
+      ],
+      "note": "B47: VH.getAndBitwiseOrRelease(coordinates, ...) on the VarHandle static VH that MethodHandles.lookup().findVarHandle(C.class, \"f\", T.class) made: an operation on the flint:conc storage of the volatile field f of the coordinate object (decision 4: ProcessWord for a primitive, ProcessSlot!(T) for a reference). VarHandle is signature-polymorphic: $N counts the value arguments after the coordinates. A sequentially consistent fetch-and-or of a primitive field: at least the release order Java asks for; the previous value."
     }
   }
 }

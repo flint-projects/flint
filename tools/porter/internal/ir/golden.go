@@ -154,8 +154,14 @@ func runCase(dir string, r *Registry, update bool) (GoldenResult, error) {
 		}
 	}
 	if _, err := os.Stat(filepath.Join(dir, "decls.json")); err == nil {
-		if st.Decls, err = ReadDecls(filepath.Join(dir, "decls.json")); err != nil {
+		decls, err := ReadDecls(filepath.Join(dir, "decls.json"))
+		if err != nil {
 			return res, err
+		}
+		if st.Inputs != nil {
+			st.Calls = decls.(Calls) // the declaration passes give the rest of the facts
+		} else {
+			st.Decls = decls
 		}
 	}
 	if _, err := r.Run(st, Options{Passes: c.Passes, Initial: []string{"jtree"}, Dump: []string{DumpAll},

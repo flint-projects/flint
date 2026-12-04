@@ -1,0 +1,842 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b47-1/b47/Slot.java",
+ "module": "",
+ "package": "b47",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"java.lang.invoke.MethodHandles.Lookup": "java/lang/invoke/MethodHandles$Lookup"},
+ "types": [
+  {
+   "k": "class",
+   "name": "b47.Slot",
+   "binary": "b47/Slot",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [164, 1618],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [171, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [171, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [171, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [171, -1],
+         "implicit": true,
+         "n": 171,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "item", "line": 9, "p": [188, 215], "flags": ["private", "volatile"], "t": "b47.Item", "desc": "Lb47/Item;"},
+    {"k": "field", "name": "bound", "line": 10, "p": [220, 247], "flags": ["private", "volatile"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "done", "line": 11, "p": [252, 282], "flags": ["private", "volatile"], "t": "boolean", "desc": "Z"},
+    {
+     "k": "method",
+     "name": "offer",
+     "line": 13,
+     "p": [288, 374],
+     "flags": ["public"],
+     "desc": "(Lb47/Item;)Z",
+     "sig": "(b47.Item)boolean",
+     "params": [
+      {"k": "var", "p": [309, 315], "name": "i", "t": "b47.Item"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [317, 374],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [327, 368],
+        "x": {
+         "k": "call",
+         "p": [334, 367],
+         "n": 339,
+         "recv": {
+          "k": "ident",
+          "p": [334, 338],
+          "name": "ITEM",
+          "n": 334,
+          "sym": {"kind": "field", "owner": "b47.Slot", "name": "ITEM", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+          "via": "static",
+          "t": "java.lang.invoke.VarHandle"
+         },
+         "name": "compareAndSet",
+         "callee": {"owner": "java.lang.invoke.VarHandle", "name": "compareAndSet", "desc": "([Ljava/lang/Object;)Z", "params": ["java.lang.Object[]"], "varargs": true},
+         "dispatch": "virtual",
+         "varargs": true,
+         "itype": "(b47.Slot,java.lang.Void,b47.Item)boolean",
+         "args": [
+          {"k": "this", "p": [353, 357], "t": "b47.Slot"},
+          {"k": "literal", "p": [359, 363], "lit": "null", "t": "null"},
+          {
+           "k": "ident",
+           "p": [365, 366],
+           "name": "i",
+           "n": 365,
+           "sym": {"kind": "parameter", "name": "i", "t": "b47.Item", "decl": 309},
+           "t": "b47.Item"
+          }
+         ],
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "peek",
+     "line": 17,
+     "p": [380, 451],
+     "flags": ["public"],
+     "desc": "()Lb47/Item;",
+     "sig": "()b47.Item",
+     "ret": "b47.Item",
+     "body": {
+      "k": "block",
+      "p": [399, 451],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [409, 445],
+        "x": {
+         "k": "cast",
+         "p": [416, 444],
+         "n": 417,
+         "type": "b47.Item",
+         "cast": "identity",
+         "x": {
+          "k": "call",
+          "p": [423, 444],
+          "n": 428,
+          "recv": {
+           "k": "ident",
+           "p": [423, 427],
+           "name": "ITEM",
+           "n": 423,
+           "sym": {"kind": "field", "owner": "b47.Slot", "name": "ITEM", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+           "via": "static",
+           "t": "java.lang.invoke.VarHandle"
+          },
+          "name": "getAcquire",
+          "callee": {"owner": "java.lang.invoke.VarHandle", "name": "getAcquire", "desc": "([Ljava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object[]"], "varargs": true},
+          "dispatch": "virtual",
+          "itype": "(b47.Slot)b47.Item",
+          "args": [
+           {"k": "this", "p": [439, 443], "t": "b47.Slot"}
+          ],
+          "t": "b47.Item"
+         },
+         "t": "b47.Item"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "publish",
+     "line": 21,
+     "p": [457, 526],
+     "flags": ["public"],
+     "desc": "(Lb47/Item;)V",
+     "sig": "(b47.Item)void",
+     "params": [
+      {"k": "var", "p": [477, 483], "name": "i", "t": "b47.Item"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [485, 526],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [495, 520],
+        "x": {
+         "k": "call",
+         "p": [495, 519],
+         "n": 500,
+         "recv": {
+          "k": "ident",
+          "p": [495, 499],
+          "name": "ITEM",
+          "n": 495,
+          "sym": {"kind": "field", "owner": "b47.Slot", "name": "ITEM", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+          "via": "static",
+          "t": "java.lang.invoke.VarHandle"
+         },
+         "name": "setRelease",
+         "callee": {"owner": "java.lang.invoke.VarHandle", "name": "setRelease", "desc": "([Ljava/lang/Object;)V", "params": ["java.lang.Object[]"], "varargs": true},
+         "dispatch": "virtual",
+         "varargs": true,
+         "itype": "(b47.Slot,b47.Item)void",
+         "args": [
+          {"k": "this", "p": [511, 515], "t": "b47.Slot"},
+          {
+           "k": "ident",
+           "p": [517, 518],
+           "name": "i",
+           "n": 517,
+           "sym": {"kind": "parameter", "name": "i", "t": "b47.Item", "decl": 477},
+           "t": "b47.Item"
+          }
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "grow",
+     "line": 25,
+     "p": [532, 604],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [550, 604],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [560, 598],
+        "x": {
+         "k": "cast",
+         "p": [567, 597],
+         "n": 568,
+         "type": "int",
+         "cast": "identity",
+         "x": {
+          "k": "call",
+          "p": [573, 597],
+          "n": 579,
+          "recv": {
+           "k": "ident",
+           "p": [573, 578],
+           "name": "BOUND",
+           "n": 573,
+           "sym": {"kind": "field", "owner": "b47.Slot", "name": "BOUND", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+           "via": "static",
+           "t": "java.lang.invoke.VarHandle"
+          },
+          "name": "getAndAdd",
+          "callee": {"owner": "java.lang.invoke.VarHandle", "name": "getAndAdd", "desc": "([Ljava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object[]"], "varargs": true},
+          "dispatch": "virtual",
+          "varargs": true,
+          "itype": "(b47.Slot,int)int",
+          "args": [
+           {"k": "this", "p": [589, 593], "t": "b47.Slot"},
+           {"k": "literal", "p": [595, 596], "lit": "int", "t": "int", "const": "1", "conv": ["box:java.lang.Integer"]}
+          ],
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "finish",
+     "line": 29,
+     "p": [610, 695],
+     "flags": ["public"],
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [634, 695],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [644, 689],
+        "x": {
+         "k": "call",
+         "p": [651, 688],
+         "n": 656,
+         "recv": {
+          "k": "ident",
+          "p": [651, 655],
+          "name": "DONE",
+          "n": 651,
+          "sym": {"kind": "field", "owner": "b47.Slot", "name": "DONE", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+          "via": "static",
+          "t": "java.lang.invoke.VarHandle"
+         },
+         "name": "compareAndSet",
+         "callee": {"owner": "java.lang.invoke.VarHandle", "name": "compareAndSet", "desc": "([Ljava/lang/Object;)Z", "params": ["java.lang.Object[]"], "varargs": true},
+         "dispatch": "virtual",
+         "varargs": true,
+         "itype": "(b47.Slot,boolean,boolean)boolean",
+         "args": [
+          {"k": "this", "p": [670, 674], "t": "b47.Slot"},
+          {"k": "literal", "p": [676, 681], "lit": "boolean", "t": "boolean", "const": "false", "conv": ["box:java.lang.Boolean"]},
+          {"k": "literal", "p": [683, 687], "lit": "boolean", "t": "boolean", "const": "true", "conv": ["box:java.lang.Boolean"]}
+         ],
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "isDone",
+     "line": 33,
+     "p": [701, 781],
+     "flags": ["public"],
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [725, 781],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [735, 775],
+        "x": {
+         "k": "cast",
+         "p": [742, 774],
+         "n": 743,
+         "type": "boolean",
+         "cast": "identity",
+         "x": {
+          "k": "call",
+          "p": [752, 774],
+          "n": 757,
+          "recv": {
+           "k": "ident",
+           "p": [752, 756],
+           "name": "DONE",
+           "n": 752,
+           "sym": {"kind": "field", "owner": "b47.Slot", "name": "DONE", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+           "via": "static",
+           "t": "java.lang.invoke.VarHandle"
+          },
+          "name": "getVolatile",
+          "callee": {"owner": "java.lang.invoke.VarHandle", "name": "getVolatile", "desc": "([Ljava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object[]"], "varargs": true},
+          "dispatch": "virtual",
+          "itype": "(b47.Slot)boolean",
+          "args": [
+           {"k": "this", "p": [769, 773], "t": "b47.Slot"}
+          ],
+          "t": "boolean"
+         },
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "claim",
+     "line": 37,
+     "p": [787, 890],
+     "flags": ["public", "static"],
+     "desc": "(Lb47/Slot;I)Z",
+     "sig": "(b47.Slot,int)boolean",
+     "params": [
+      {"k": "var", "p": [815, 821], "name": "s", "t": "b47.Slot"},
+      {"k": "var", "p": [823, 828], "name": "b", "t": "int"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [830, 890],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [840, 884],
+        "x": {
+         "k": "call",
+         "p": [847, 883],
+         "n": 853,
+         "recv": {
+          "k": "ident",
+          "p": [847, 852],
+          "name": "BOUND",
+          "n": 847,
+          "sym": {"kind": "field", "owner": "b47.Slot", "name": "BOUND", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+          "via": "static",
+          "t": "java.lang.invoke.VarHandle"
+         },
+         "name": "weakCompareAndSet",
+         "callee": {"owner": "java.lang.invoke.VarHandle", "name": "weakCompareAndSet", "desc": "([Ljava/lang/Object;)Z", "params": ["java.lang.Object[]"], "varargs": true},
+         "dispatch": "virtual",
+         "varargs": true,
+         "itype": "(b47.Slot,int,int)boolean",
+         "args": [
+          {
+           "k": "ident",
+           "p": [871, 872],
+           "name": "s",
+           "n": 871,
+           "sym": {"kind": "parameter", "name": "s", "t": "b47.Slot", "decl": 815},
+           "t": "b47.Slot"
+          },
+          {
+           "k": "ident",
+           "p": [874, 875],
+           "name": "b",
+           "n": 874,
+           "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 823},
+           "t": "int",
+           "conv": ["box:java.lang.Integer"]
+          },
+          {
+           "k": "binary",
+           "p": [877, 882],
+           "op": "+",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [877, 878],
+            "name": "b",
+            "n": 877,
+            "sym": {"kind": "parameter", "name": "b", "t": "int", "decl": 823},
+            "t": "int"
+           },
+           "r": {"k": "literal", "p": [881, 882], "lit": "int", "t": "int", "const": "1"},
+           "t": "int",
+           "conv": ["box:java.lang.Integer"]
+          }
+         ],
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "at",
+     "line": 41,
+     "p": [896, 983],
+     "flags": ["public", "static"],
+     "desc": "([II)I",
+     "sig": "(int[],int)int",
+     "params": [
+      {"k": "var", "p": [917, 924], "name": "a", "t": "int[]"},
+      {"k": "var", "p": [926, 931], "name": "i", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [933, 983],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [943, 977],
+        "x": {
+         "k": "cast",
+         "p": [950, 976],
+         "n": 951,
+         "type": "int",
+         "cast": "identity",
+         "x": {
+          "k": "call",
+          "p": [956, 976],
+          "n": 959,
+          "recv": {
+           "k": "ident",
+           "p": [956, 958],
+           "name": "AA",
+           "n": 956,
+           "sym": {"kind": "field", "owner": "b47.Slot", "name": "AA", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+           "via": "static",
+           "t": "java.lang.invoke.VarHandle"
+          },
+          "name": "getVolatile",
+          "callee": {"owner": "java.lang.invoke.VarHandle", "name": "getVolatile", "desc": "([Ljava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object[]"], "varargs": true},
+          "dispatch": "virtual",
+          "varargs": true,
+          "itype": "(int[],int)int",
+          "args": [
+           {
+            "k": "ident",
+            "p": [971, 972],
+            "name": "a",
+            "n": 971,
+            "sym": {"kind": "parameter", "name": "a", "t": "int[]", "decl": 917},
+            "t": "int[]"
+           },
+           {
+            "k": "ident",
+            "p": [974, 975],
+            "name": "i",
+            "n": 974,
+            "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 926},
+            "t": "int",
+            "conv": ["box:java.lang.Integer"]
+           }
+          ],
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "ITEM", "line": 45, "p": [989, 1025], "flags": ["private", "static", "final"], "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;"},
+    {"k": "field", "name": "BOUND", "line": 46, "p": [1030, 1067], "flags": ["private", "static", "final"], "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;"},
+    {"k": "field", "name": "DONE", "line": 47, "p": [1072, 1108], "flags": ["private", "static", "final"], "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;"},
+    {
+     "k": "field",
+     "name": "AA",
+     "line": 48,
+     "p": [1113, 1198],
+     "flags": ["private", "static", "final"],
+     "t": "java.lang.invoke.VarHandle",
+     "desc": "Ljava/lang/invoke/VarHandle;",
+     "init": {
+      "k": "call",
+      "p": [1149, 1197],
+      "n": 1163,
+      "recv": {
+       "k": "ident",
+       "p": [1149, 1162],
+       "name": "MethodHandles",
+       "n": 1149,
+       "sym": {"kind": "class", "name": "java.lang.invoke.MethodHandles"},
+       "t": "java.lang.invoke.MethodHandles"
+      },
+      "name": "arrayElementVarHandle",
+      "callee": {"owner": "java.lang.invoke.MethodHandles", "name": "arrayElementVarHandle", "desc": "(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;", "params": ["java.lang.Class"], "static": true},
+      "dispatch": "static",
+      "itype": "(java.lang.Class<?>)java.lang.invoke.VarHandle",
+      "args": [
+       {
+        "k": "select",
+        "p": [1185, 1196],
+        "name": "class",
+        "n": 1191,
+        "x": {"k": "type", "p": [1185, 1190], "t": "int[]"},
+        "sym": {"kind": "field", "owner": "Array", "name": "class", "t": "java.lang.Class<int[]>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+        "t": "java.lang.Class<int[]>"
+       }
+      ],
+      "t": "java.lang.invoke.VarHandle"
+     }
+    },
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 50,
+     "p": [1204, 1616],
+     "body": {
+      "k": "block",
+      "p": [1204, 1616],
+      "stmts": [
+       {
+        "k": "try",
+        "p": [1221, 1610],
+        "body": {
+         "k": "block",
+         "p": [1225, 1505],
+         "stmts": [
+          {
+           "k": "local",
+           "p": [1239, 1287],
+           "name": "l",
+           "t": "java.lang.invoke.MethodHandles.Lookup",
+           "init": {
+            "k": "call",
+            "p": [1264, 1286],
+            "n": 1278,
+            "recv": {
+             "k": "ident",
+             "p": [1264, 1277],
+             "name": "MethodHandles",
+             "n": 1264,
+             "sym": {"kind": "class", "name": "java.lang.invoke.MethodHandles"},
+             "t": "java.lang.invoke.MethodHandles"
+            },
+            "name": "lookup",
+            "callee": {"owner": "java.lang.invoke.MethodHandles", "name": "lookup", "desc": "()Ljava/lang/invoke/MethodHandles$Lookup;", "params": [], "static": true},
+            "dispatch": "static",
+            "itype": "()java.lang.invoke.MethodHandles.Lookup",
+            "t": "java.lang.invoke.MethodHandles.Lookup"
+           }
+          },
+          {
+           "k": "expr",
+           "p": [1300, 1355],
+           "x": {
+            "k": "assign",
+            "p": [1300, 1354],
+            "lhs": {
+             "k": "ident",
+             "p": [1300, 1304],
+             "name": "ITEM",
+             "n": 1300,
+             "sym": {"kind": "field", "owner": "b47.Slot", "name": "ITEM", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+             "via": "static",
+             "t": "java.lang.invoke.VarHandle"
+            },
+            "rhs": {
+             "k": "call",
+             "p": [1307, 1354],
+             "n": 1309,
+             "recv": {
+              "k": "ident",
+              "p": [1307, 1308],
+              "name": "l",
+              "n": 1307,
+              "sym": {"kind": "local_variable", "name": "l", "t": "java.lang.invoke.MethodHandles.Lookup", "decl": 1239},
+              "t": "java.lang.invoke.MethodHandles.Lookup"
+             },
+             "name": "findVarHandle",
+             "callee": {"owner": "java.lang.invoke.MethodHandles.Lookup", "name": "findVarHandle", "desc": "(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;", "params": ["java.lang.Class", "java.lang.String", "java.lang.Class"]},
+             "dispatch": "virtual",
+             "itype": "(java.lang.Class<?>,java.lang.String,java.lang.Class<?>)java.lang.invoke.VarHandle",
+             "args": [
+              {
+               "k": "select",
+               "p": [1323, 1333],
+               "name": "class",
+               "n": 1328,
+               "x": {
+                "k": "ident",
+                "p": [1323, 1327],
+                "name": "Slot",
+                "n": 1323,
+                "sym": {"kind": "class", "name": "b47.Slot"},
+                "t": "b47.Slot"
+               },
+               "sym": {"kind": "field", "owner": "b47.Slot", "name": "class", "t": "java.lang.Class<b47.Slot>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+               "t": "java.lang.Class<b47.Slot>"
+              },
+              {"k": "literal", "p": [1335, 1341], "lit": "string", "t": "java.lang.String", "const": "item"},
+              {
+               "k": "select",
+               "p": [1343, 1353],
+               "name": "class",
+               "n": 1348,
+               "x": {
+                "k": "ident",
+                "p": [1343, 1347],
+                "name": "Item",
+                "n": 1343,
+                "sym": {"kind": "class", "name": "b47.Item"},
+                "t": "b47.Item"
+               },
+               "sym": {"kind": "field", "owner": "b47.Item", "name": "class", "t": "java.lang.Class<b47.Item>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+               "t": "java.lang.Class<b47.Item>"
+              }
+             ],
+             "t": "java.lang.invoke.VarHandle"
+            },
+            "t": "java.lang.invoke.VarHandle"
+           }
+          },
+          {
+           "k": "expr",
+           "p": [1368, 1424],
+           "x": {
+            "k": "assign",
+            "p": [1368, 1423],
+            "lhs": {
+             "k": "ident",
+             "p": [1368, 1373],
+             "name": "BOUND",
+             "n": 1368,
+             "sym": {"kind": "field", "owner": "b47.Slot", "name": "BOUND", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+             "via": "static",
+             "t": "java.lang.invoke.VarHandle"
+            },
+            "rhs": {
+             "k": "call",
+             "p": [1376, 1423],
+             "n": 1378,
+             "recv": {
+              "k": "ident",
+              "p": [1376, 1377],
+              "name": "l",
+              "n": 1376,
+              "sym": {"kind": "local_variable", "name": "l", "t": "java.lang.invoke.MethodHandles.Lookup", "decl": 1239},
+              "t": "java.lang.invoke.MethodHandles.Lookup"
+             },
+             "name": "findVarHandle",
+             "callee": {"owner": "java.lang.invoke.MethodHandles.Lookup", "name": "findVarHandle", "desc": "(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;", "params": ["java.lang.Class", "java.lang.String", "java.lang.Class"]},
+             "dispatch": "virtual",
+             "itype": "(java.lang.Class<?>,java.lang.String,java.lang.Class<?>)java.lang.invoke.VarHandle",
+             "args": [
+              {
+               "k": "select",
+               "p": [1392, 1402],
+               "name": "class",
+               "n": 1397,
+               "x": {
+                "k": "ident",
+                "p": [1392, 1396],
+                "name": "Slot",
+                "n": 1392,
+                "sym": {"kind": "class", "name": "b47.Slot"},
+                "t": "b47.Slot"
+               },
+               "sym": {"kind": "field", "owner": "b47.Slot", "name": "class", "t": "java.lang.Class<b47.Slot>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+               "t": "java.lang.Class<b47.Slot>"
+              },
+              {"k": "literal", "p": [1404, 1411], "lit": "string", "t": "java.lang.String", "const": "bound"},
+              {
+               "k": "select",
+               "p": [1413, 1422],
+               "name": "class",
+               "n": 1417,
+               "x": {"k": "type", "p": [1413, 1416], "t": "int"},
+               "sym": {"kind": "field", "owner": "int", "name": "class", "t": "java.lang.Class<java.lang.Integer>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+               "t": "java.lang.Class<java.lang.Integer>"
+              }
+             ],
+             "t": "java.lang.invoke.VarHandle"
+            },
+            "t": "java.lang.invoke.VarHandle"
+           }
+          },
+          {
+           "k": "expr",
+           "p": [1437, 1495],
+           "x": {
+            "k": "assign",
+            "p": [1437, 1494],
+            "lhs": {
+             "k": "ident",
+             "p": [1437, 1441],
+             "name": "DONE",
+             "n": 1437,
+             "sym": {"kind": "field", "owner": "b47.Slot", "name": "DONE", "t": "java.lang.invoke.VarHandle", "desc": "Ljava/lang/invoke/VarHandle;", "static": true, "final": true},
+             "via": "static",
+             "t": "java.lang.invoke.VarHandle"
+            },
+            "rhs": {
+             "k": "call",
+             "p": [1444, 1494],
+             "n": 1446,
+             "recv": {
+              "k": "ident",
+              "p": [1444, 1445],
+              "name": "l",
+              "n": 1444,
+              "sym": {"kind": "local_variable", "name": "l", "t": "java.lang.invoke.MethodHandles.Lookup", "decl": 1239},
+              "t": "java.lang.invoke.MethodHandles.Lookup"
+             },
+             "name": "findVarHandle",
+             "callee": {"owner": "java.lang.invoke.MethodHandles.Lookup", "name": "findVarHandle", "desc": "(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;", "params": ["java.lang.Class", "java.lang.String", "java.lang.Class"]},
+             "dispatch": "virtual",
+             "itype": "(java.lang.Class<?>,java.lang.String,java.lang.Class<?>)java.lang.invoke.VarHandle",
+             "args": [
+              {
+               "k": "select",
+               "p": [1460, 1470],
+               "name": "class",
+               "n": 1465,
+               "x": {
+                "k": "ident",
+                "p": [1460, 1464],
+                "name": "Slot",
+                "n": 1460,
+                "sym": {"kind": "class", "name": "b47.Slot"},
+                "t": "b47.Slot"
+               },
+               "sym": {"kind": "field", "owner": "b47.Slot", "name": "class", "t": "java.lang.Class<b47.Slot>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+               "t": "java.lang.Class<b47.Slot>"
+              },
+              {"k": "literal", "p": [1472, 1478], "lit": "string", "t": "java.lang.String", "const": "done"},
+              {
+               "k": "select",
+               "p": [1480, 1493],
+               "name": "class",
+               "n": 1488,
+               "x": {"k": "type", "p": [1480, 1487], "t": "boolean"},
+               "sym": {"kind": "field", "owner": "boolean", "name": "class", "t": "java.lang.Class<java.lang.Boolean>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+               "t": "java.lang.Class<java.lang.Boolean>"
+              }
+             ],
+             "t": "java.lang.invoke.VarHandle"
+            },
+            "t": "java.lang.invoke.VarHandle"
+           }
+          }
+         ]
+        },
+        "catches": [
+         {
+          "k": "catch",
+          "p": [1506, 1610],
+          "param": {"k": "var", "p": [1513, 1543], "name": "e", "t": "java.lang.ReflectiveOperationException"},
+          "body": {
+           "k": "block",
+           "p": [1545, 1610],
+           "stmts": [
+            {
+             "k": "throw",
+             "p": [1559, 1600],
+             "x": {
+              "k": "new",
+              "p": [1565, 1599],
+              "n": 1569,
+              "class": "java.lang.ExceptionInInitializerError",
+              "callee": {"owner": "java.lang.ExceptionInInitializerError", "name": "<init>", "desc": "(Ljava/lang/Throwable;)V", "params": ["java.lang.Throwable"]},
+              "dispatch": "special",
+              "args": [
+               {
+                "k": "ident",
+                "p": [1597, 1598],
+                "name": "e",
+                "n": 1597,
+                "sym": {"kind": "exception_parameter", "name": "e", "t": "java.lang.ReflectiveOperationException", "decl": 1513},
+                "t": "java.lang.ReflectiveOperationException"
+               }
+              ],
+              "t": "java.lang.ExceptionInInitializerError"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

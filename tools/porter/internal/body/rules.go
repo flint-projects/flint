@@ -61,4 +61,8 @@ const (
 	// B45 is the IR's static initializer (ADR-037 Phase B, transitive emission: internal/ir constants.go); the
 	// translator leaves such a field pending.
 	B45 = "B45"
+	// B47 is the IR's VarHandle and Unsafe accessors on flint:conc storage (internal/ir handles.go). B46 is
+	// coordinator/ir-bodies-land's volatile reads and writes. The translator refuses both: their engine binding rows
+	// ("on") wait for the IR's calls pass.
+	B47 = "B47"
 )

@@ -23,7 +23,7 @@ import (
 //
 // Schema flint.engine-bindings/2 (docs/spring/phase2/compiler-ir.md section 3, schema
 // api/compiler/schema/engine-bindings-2.json): {"bindings": {"<internal Java method id>": {"d", "module", "args",
-// "result", "throws", "receiver", "status", "prose", "note"}}}.
+// "result", "throws", "receiver", "on", "reference", "status", "prose", "note"}}}.
 //   - "module" is one D module of the tree; "d" is a function it declares, by its name or fully qualified
 //     (`flint.os.file.closeFile`), or a member of a type it declares (`WeakHandle.refersTo`), or a literal the call
 //     becomes (`true`, `null`).
@@ -35,6 +35,15 @@ import (
 //     through $0 (`java.lang.Object#wait()` -> `monitorWait($0)`).
 //   - "throws" lists what the engine function throws ({"when", "java", "message", "before", "text"}); a binding
 //     that throws makes the body not nothrow. "result" says how the engine's value becomes Java's.
+//   - "receiver": "ignore" says the Java method is an instance method whose receiver the D call drops (Unsafe's U):
+//     the call keeps Java's dispatch (an instance call, as javac resolves it), and the receiver is not evaluated.
+//     A row that names $0 is an instance method too; any other row binds a static method.
+//   - "on" (B47, VarHandle and Unsafe accessors) makes "d" a member function of flint:conc's ProcessWord or
+//     ProcessSlot, called on the storage of the field a handle names: {"storage": "$0"} for a VarHandle (the
+//     receiver, whose coordinates follow it; "args" then count the value arguments after the coordinates), or
+//     {"storage": "$N", "of": "$M"} for an Unsafe field offset $N of object $M. "reference" names the ProcessSlot
+//     member when "d" is ProcessWord's (a VarHandle is signature-polymorphic), and "int" the ProcessWord member for a
+//     Java int field when it differs (getAndAddInt wraps at 32 bits). Only the IR's calls pass lowers them.
 //   - "status": "doc" marks a row v2 can't express: it documents the engine call ("prose" keeps v1's words), and
 //     nothing translates through it.
 // The porter translates through the forms v1's templates had ($N, literals, casts, names and calls); a row with a
@@ -49,14 +58,48 @@ type Binding struct {
 	Result   json.RawMessage   `json:"result"`
 	Throws   []json.RawMessage `json:"throws"`
 	Receiver string            `json:"receiver"`
-	Status   string            `json:"status"`
-	Prose    string            `json:"prose"`
-	V1Args   string            `json:"v1Args"`
-	Note     string            `json:"note"`
+	On       *BindingStorage   `json:"on"`
+	// Reference is the ProcessSlot member of a row whose "d" is ProcessWord's, and Int the ProcessWord member for a
+	// Java int field when it differs from "d" (32-bit arithmetic) (B47).
+	Reference *BindingTarget `json:"reference"`
+	Int       *BindingTarget `json:"int"`
+	Status    string         `json:"status"`
+	Prose     string         `json:"prose"`
+	V1Args    string         `json:"v1Args"`
+	Note      string         `json:"note"`
 	// Args is the row's argument list as D text over $N ("" passes nothing), and Waits why the porter doesn't
 	// translate through the row yet ("" when it does); LoadBindings sets both.
 	Args  string `json:"-"`
 	Waits string `json:"-"`
+}
+
+// BindingStorage is a B47 row's "on": the handle argument that names a field, and the object argument it is a field
+// of ("" for a VarHandle, whose coordinates say).
+type BindingStorage struct {
+	Storage string `json:"storage"`
+	Of      string `json:"of"`
+}
+
+// BindingTarget is another D target of a row: a member function and the module that declares its type.
+type BindingTarget struct {
+	D      string `json:"d"`
+	Module string `json:"module"`
+}
+
+// Instance reports whether a row binds a Java instance method: its receiver is dropped ("receiver": "ignore") or
+// named ($0), or the call is on a field's storage ("on"). The translator's callee keeps javac's dispatch.
+func (b *Binding) Instance() bool {
+	if b.Receiver == "ignore" || b.On != nil {
+		return true
+	}
+	for _, raw := range b.Items {
+		for _, m := range placeholderAnyRe.FindAllStringSubmatch(string(raw), -1) {
+			if m[1] == "0" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // LoadBindings reads the binding table; a missing file is an empty table.
@@ -98,8 +141,21 @@ func (b *Binding) compile() error {
 	if len(b.Result) > 0 {
 		b.Waits = "its result rule waits for the calls pass (B5)"
 	}
-	if b.Receiver != "" {
-		b.Waits = "its receiver rule waits for the calls pass (B5)"
+	switch b.Receiver {
+	case "", "ignore":
+	default:
+		return fmt.Errorf("receiver %q is not ignore", b.Receiver)
+	}
+	if b.On != nil {
+		if !bindingPlaceholderRe.MatchString(b.On.Storage) || (b.On.Of != "" && !bindingPlaceholderRe.MatchString(b.On.Of)) {
+			return fmt.Errorf("on %+v: storage and of are $N", *b.On)
+		}
+		if !strings.Contains(b.D, ".") {
+			return fmt.Errorf("on: d %q is not a member of a type (ProcessWord.get)", b.D)
+		}
+		b.Waits = "it is an accessor over a field's flint:conc storage, which the IR's calls pass lowers (B47)"
+	} else if b.Reference != nil || b.Int != nil {
+		return fmt.Errorf("reference or int without on")
 	}
 	items := make([]string, len(b.Items))
 	for i, raw := range b.Items {
@@ -443,7 +499,7 @@ func (e *typeEnv) boundOwner(owner, name string) ([]*body.Callee, error) {
 		}
 		// the engine function's attributes aren't known here: the body carries none it would owe to them
 		c := &body.Callee{D: r.template, Template: r.template, Params: e.bindingParams(key[len(owner)+1:]),
-			Returns: r.returns, Static: true, Element: key}
+			Returns: r.returns, Static: !b.Instance(), Element: key}
 		for _, m := range placeholderAnyRe.FindAllStringSubmatch(r.template, -1) {
 			if n, _ := strconv.Atoi(m[1]); n > len(c.Params) {
 				return nil, body.Refuse("engine binding", "%s: args name $%d of %d Java arguments", key, n,

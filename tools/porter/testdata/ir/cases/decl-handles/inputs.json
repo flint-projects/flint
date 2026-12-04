@@ -1,0 +1,33 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b47.Gate": {
+   "d": "flint.b47.Gate",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b47.Gate.Node": {
+   "d": "flint.b47.Gate.Node",
+   "plan": {
+    "kind": "final class"
+   },
+   "predicted": true
+  },
+  "b47.Item": {
+   "d": "flint.b47.Item",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b47.Slot": {
+   "d": "flint.b47.Slot",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}
