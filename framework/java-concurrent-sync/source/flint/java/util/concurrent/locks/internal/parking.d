@@ -6,11 +6,12 @@ and the `Thread.parkBlocker` field accesses do, on Flint's park permit (`flint.c
 Each logical thread (a reactor task fiber or a native thread) gets one `Parker` the first time it parks, is
 unparked or has a blocker set, attached to its `Thread`; the parker also records the blocker. A park installs the thread's interrupt wake around the wait,
 so `Thread.interrupt` unparks it. A task fiber's park suspends only the fiber (the reactor's park hook), so Java's
-platform and virtual thread branches are one call here.
+platform and virtual thread branches are one call here. Locks and monitors identify a logical thread by
+`currentParker`, which on a task fiber is the task's own parker, not its `Thread`'s.
 +/
 module flint.java.util.concurrent.locks.internal.parking;
 
-import flint.conc.parker : asParker, newParker, Parker;
+import flint.conc.parker : asParker, newParker, Parker, taskParker;
 import flint.conc.parklock : Abandon, Waited;
 import flint.engine.aot.any : Any;
 import flint.java.lang.thread : InterruptSink, Thread;
@@ -95,9 +96,20 @@ void setBlockerOf(Thread thread, Any blocker) nothrow
     parkerOf(thread).attach(value, value is null ? null : blocker.typeName());
 }
 
-/// The calling logical thread's park permit, which also identifies it to `flint.conc.parklock`.
+/++
+The calling logical thread's lock identity and wait permit for `flint.conc.parklock` and `flint.conc.monitor`: the
+monitors (B27), `ReentrantLock`, the fork-join and delay-scheduler locks. On a reactor task fiber it is the task's
+own parker (`flint.conc.parker.taskParker`), so two fibers on one worker are two owners whether or not they share a
+`Thread` object (without `flint:java-fiber`'s identity provider they do, and a shared parker let a second fiber
+enter a monitor the first held, as its re-entry). Off a task it is the platform thread's parker, attached to its
+`Thread`. HotSpot keeps the same split: a monitor's ParkEvent is not `LockSupport`'s Parker, which `unpark(Thread)`
+addresses through the `Thread` (`parkCurrent`, `unparkThread` here). Allocates nothing once the slot or thread has
+its parker.
++/
 package(flint.java) Parker currentParker()
 {
+    if (auto own = taskParker())
+        return own;
     return parkerOf(Thread.currentThread());
 }
 
@@ -109,11 +121,11 @@ the wait's outcome; `Waited.abandoned` means the thread was interrupted (the fla
 package(flint.java) Waited waitInterruptibly(bool interruptible, scope Waited delegate(Parker self,
         scope Abandon abandon) @safe nothrow @nogc wait)
 {
-    auto thread = Thread.currentThread();
-    auto self = parkerOf(thread);
-    auto state = thread.state();
+    auto self = currentParker();
     if (!interruptible)
         return wait(self, null);
+    auto thread = Thread.currentThread();
+    auto state = thread.state();
     const token = state.install(InterruptSink(&self.unpark));
     scope (exit)
         state.retire(token);
