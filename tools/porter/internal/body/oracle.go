@@ -1024,6 +1024,10 @@ type ReplayTarget struct {
 	// Abstract makes New's objects as std.typecons.BlackHole!(New), a minimal concrete subclass with New's
 	// constructors, for an abstract class's body that reads its object (oracle.json "receivers").
 	Abstract bool
+	// NullFields marks a receiver made without a constructor, every field null (the whole-library oracle's,
+	// oracle.json "library" r26Fields): a String result Temurin spells with "null" is also met by D's text for an
+	// empty field (NullText).
+	NullFields bool
 }
 
 // statement is an expression written as a statement: a minimal subclass's object made only for its constructor's
@@ -1052,6 +1056,24 @@ func (t ReplayTarget) prologue() string {
 		return "    import std.typecons : BlackHole;\n\n"
 	}
 	return ""
+}
+
+// NullText is, for a String result Temurin spelled with "null" on a receiver whose fields are all null, the same
+// text with each "null" removed: D's string conversion of a null String or array field is empty (R26), so either is
+// D's outcome.
+func (t ReplayTarget) NullText(c Case, returns JType) (Value, bool) {
+	if !t.NullFields || returns.Kind != Str || c.Result == nil || !strings.HasPrefix(*c.Result, "s:") {
+		return "", false
+	}
+	const null = "6e 75 6c 6c"
+	units := " " + strings.TrimPrefix(*c.Result, "s:") + " "
+	if !strings.Contains(units, " "+null+" ") {
+		return "", false
+	}
+	for strings.Contains(units, " "+null+" ") {
+		units = strings.Replace(units, " "+null+" ", " ", 1)
+	}
+	return Value("s:" + strings.TrimSpace(units)), true
 }
 
 // NullStrings counts the cases that pass a null String or array (as a receiver constructor's or the body's argument):
@@ -1351,6 +1373,15 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			invoke = receiver + "." + target.Call + "(" + strings.Join(args, ", ") + ")"
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
+		}
+		if alt, ok := target.NullText(c, returns); ok {
+			// R26 on the object made without a constructor: Java's string conversion spells its null String or
+			// array fields "null", D's are empty
+			want, _ := DValue(*c.Result, returns)
+			other, _ := DValue(alt, returns)
+			fmt.Fprintf(w, "    {\n        %s\n        %s\n    }\n", fitted("        ", "auto got = "+invoke+";"),
+				fitted("        ", "assert(got == "+want+" || got == "+other+"); // R26: a null field is empty in D"))
+			continue
 		}
 		if c.Result != nil && *c.Result == SelfResult {
 			// the body returns its own object (a fluent setter): compared by identity with the receiver
