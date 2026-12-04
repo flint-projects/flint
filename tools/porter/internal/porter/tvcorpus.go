@@ -272,8 +272,8 @@ func (p *Porter) tvRecord(result *EmitResult, el, goldenRoot string) (string, *o
 	return record, info, golden, ""
 }
 
-// TVEmit is --tv after --oracle: translation validation of the emit's replayed bodies, --opt=none against itself
-// (the emitter has no FIR to optimize).
+// TVEmit is --tv after --oracle: translation validation of the emit's replayed bodies, with the hand-written
+// façades' O4 façade rule off (base) and on (opt, the checkout). The emitter's own text has no FIR to optimize.
 func (p *Porter) TVEmit(result *EmitResult, scratch, goldenRoot string, log func(string)) (*TVReport, []string, error) {
 	var problems []string
 	tree := TVTree{}
@@ -321,12 +321,24 @@ func (p *Porter) TVEmit(result *EmitResult, scratch, goldenRoot string, log func
 	if len(bodies) == 0 {
 		return nil, problems, fmt.Errorf("no replayed body to validate")
 	}
+	// O4 on the hand-written façades: the base tree has their F1 undone, the opt tree is the checkout's
+	o4Off, err := O4OffFacades(importPaths)
+	if err != nil {
+		return nil, problems, err
+	}
 	report, err := RunTV(bodies, func(passes []string) (TVTree, error) {
 		if len(passes) > 0 {
-			return nil, fmt.Errorf("the emitter's output has no FIR to run optimizer passes on")
+			return tree, nil
 		}
-		return tree, nil
-	}, TVOptions{Scratch: scratch, ImportPaths: importPaths, Log: log})
+		base := TVTree{}
+		for k, v := range tree {
+			base[k] = v
+		}
+		for k, v := range o4Off {
+			base[k] = v
+		}
+		return base, nil
+	}, TVOptions{Passes: []string{ir.O4Name}, Scratch: scratch, ImportPaths: importPaths, Log: log})
 	return report, problems, err
 }
 

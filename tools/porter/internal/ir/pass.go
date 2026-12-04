@@ -33,6 +33,9 @@ type State struct {
 	// Analysis is the analysis passes' session (tools/porter/internal/analysis, which depends on this package): its
 	// options, its universe and its result, kept from one analysis pass to the next.
 	Analysis any
+	// Instances are the generic types' instantiation sets O4 reads (nil: CorpusInstances' over-approximation, until
+	// the points-to analysis supplies them; graalvm-design.md G2, G7).
+	Instances InstanceSets
 }
 
 func (s *State) decls() Decls {
