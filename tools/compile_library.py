@@ -68,7 +68,7 @@ def emit(args):
            'false' if args.no_build_init else 'true']
     if getattr(args, 'validate', 'on') == 'off':
         cmd += ['--validate', 'off']
-    if getattr(args, 'o4', None):
+    if getattr(args, 'o4', 'off') != 'off':
         cmd += ['--o4', args.o4]
     start = time.monotonic()
     env = dict(os.environ, FLINT_ROOT=ROOT)
@@ -749,7 +749,7 @@ def oracle(args):
     for rounds in range(1, 5):
         proc = subprocess.run([porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine',
                                ','.join(quarantine), '--build-init', 'false' if args.no_build_init else 'true']
-                              + (['--o4', args.o4] if getattr(args, 'o4', None) else []),
+                              + (['--o4', args.o4] if getattr(args, 'o4', 'off') != 'off' else []),
                               capture_output=True, text=True, env=env)
         if proc.returncode != 0:
             sys.stderr.write(proc.stderr[-3000:])
@@ -769,7 +769,7 @@ def oracle(args):
         quarantine.append(path)
     cmd = [porter, 'compile-library', '--jtree', args.jtree, '--out', qout, '--quarantine', ','.join(quarantine),
            '--build-init', 'false' if args.no_build_init else 'true', '--oracle', os.path.join(qout, 'census.json'), '--oracle-scratch', scratch, '--jobs', jobs]
-    if getattr(args, 'o4', None):
+    if getattr(args, 'o4', 'off') != 'off':
         cmd += ['--o4', args.o4]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
     sys.stderr.write(proc.stderr[-3000:])
@@ -820,8 +820,9 @@ def main():
     ap.add_argument('--jobs', type=int, default=0)
     ap.add_argument('--no-cache', action='store_true')
     ap.add_argument('--no-build-init', action='store_true', help='skip build-time initialization (buildinit)')
-    ap.add_argument('--o4', help="run O4 on the lowered tree: 'corpus' (CorpusInstances) or a G2 analysis report "
-                    "(analysis.json: its unreachable methods give O4's instantiation sets)")
+    ap.add_argument('--o4', default='corpus',
+                    help="O4 on the lowered tree (default 'corpus': CorpusInstances; a G2 analysis report, analysis.json, "
+                    "whose unreachable methods give O4's instantiation sets; 'off' to compare without it)")
     ap.add_argument('--analysis', help="G2's analysis.json (flint-porter analysis --report): its module edges' "
                     'component structure goes in the census')
     ap.add_argument('--keep-scratch', action='store_true', help="keep the oracle's scratch (the Temurin "

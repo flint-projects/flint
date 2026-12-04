@@ -1891,6 +1891,11 @@ Three rules make O4 legal there:
   interface's implementation from the declaring class only) and one calling an interface function through `this`
   (ChronoLocalDateImpl#daysUntil's `toEpochDay()`), which the engine can't see.
 
+O4 is on by default in `tools/compile_library.py` (`--o4 corpus`; `--o4 off` compares without it), by coordinator
+decision of 2026-12-04 under ADR-038 rule 7. Census v5 showed 0 surprises on DMD and LDC with O4, no verified body
+lost (18 gained), and on the LDC leaf objects of 1,332 modules 55 % fewer template instances and 39 % fewer bytes.
+G2's sets give a byte-identical tree today.
+
 **Java hazards.** Generics are erased in Java, so moving T-free code changes no behaviour for any instance. Two
 differences favour Java: a static field moved to the engine is one per type, as Java's (a template has one per
 instance), and `X!T` now converts to `ErasedX`. A façade member made a template infers its attributes, and its mangled
