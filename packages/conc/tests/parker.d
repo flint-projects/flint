@@ -122,35 +122,42 @@ private Parker fakeTaskParker() @safe nothrow
     return installedTaskParker;
 }
 
-@("logicalParker and sectionOwner: the task's parker, else the remembered thread parker, else a fresh one")
+@("logicalParker and sectionOwner: the task's parker, else the thread's; a section owner is stable per thread")
 @system unittest
 {
     import flint.conc.parker : logicalParker, rememberThreadParker, replaceTaskParker, sectionOwner, taskParker;
 
-    // A thread with no task resolver and no remembered parker: sectionOwner makes a fresh one each time, and
-    // remembers none.
+    // A plain thread: no task, no remembered parker. Its section owner is made once and stays (a section may
+    // re-enter), and it is not the parker the thread's Java Thread is remembered with.
+    Parker first, second, remembered, afterRemember;
+    bool logicalNull;
     auto plain = new Thread({
-        assert(taskParker() is null && logicalParker() is null);
-        auto first = sectionOwner();
-        auto second = sectionOwner();
-        assert(first !is null && second !is null && first !is second);
-        assert(logicalParker() is null);
-        auto own = new Parker;
-        rememberThreadParker(own);
-        assert(logicalParker() is own && sectionOwner() is own);
+        logicalNull = taskParker() is null && logicalParker() is null;
+        first = sectionOwner();
+        second = sectionOwner();
+        remembered = new Parker;
+        rememberThreadParker(remembered);
+        afterRemember = sectionOwner();
+        assert(logicalParker() is remembered);
     });
     plain.start();
     plain.join();
+    assert(logicalNull && first !is null && first is second && afterRemember is first && first !is remembered);
+    Parker other;
+    auto another = new Thread({ other = sectionOwner(); });
+    another.start();
+    another.join();
+    assert(other !is null && other !is first, "each thread has its own section owner");
 
-    // With a resolver (what a reactor worker installs), its task's parker wins over the thread's.
+    // With a resolver (what a reactor worker installs), the task's parker wins over the thread's.
     auto thread = new Parker;
     auto task = new Parker;
     rememberThreadParker(thread);
     installedTaskParker = task;
     const previous = replaceTaskParker(&fakeTaskParker);
     assert(taskParker() is task && logicalParker() is task && sectionOwner() is task);
-    installedTaskParker = null; // the resolver answers "no task": the thread's own parker
-    assert(logicalParker() is thread);
+    installedTaskParker = null; // the resolver answers "no task": the thread's own parkers
+    assert(logicalParker() is thread && sectionOwner() !is thread);
     replaceTaskParker(previous);
     assert(logicalParker() is thread);
     rememberThreadParker(null);
