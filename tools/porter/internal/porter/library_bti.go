@@ -1,0 +1,433 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"flint/tools/porter/internal/body"
+	"flint/tools/porter/internal/buildinit"
+	"flint/tools/porter/internal/ir"
+)
+
+// Build-time class initialization in the whole-library compile (graalvm-design.md section 7, build-time-init.md):
+// buildinit classifies every class and evaluates the build-time ones (the Go simulator, then Temurin); each static it
+// proves becomes static data in the tree (S1 constants and immutable arrays, S2 objects in a per-module holder struct
+// read through a getter, with the snapshot constructors they need). The decision runs after the declaration rounds,
+// so a static that was pending (a non-literal initializer, B45's lazy getter) is declared before any body is lowered:
+// its readers compile against it. CL11 (no D static constructor) stays: what a static block computes is either proven
+// here or left to run time.
+
+// BTIReport is the census's build-time initialization section.
+type BTIReport struct {
+	Classes  map[string]int    `json:"classes"`  // build, runtime, ... by init kind
+	Fields   map[string]int    `json:"fields"`   // S0..S4, R29, O4, mutable, pending by form
+	Emitted  int               `json:"emitted"`  // S1 and S2 statics declared as static data
+	Demoted  map[string]int    `json:"demoted"`  // S1/S2 the D forms couldn't hold, by reason
+	Modules  int               `json:"modules"`  // modules with snapshot declarations
+	Readers  int               `json:"readers"`  // bodies that read a snapshot static and now compile
+	Examples map[string]string `json:"examples"` // a few emitted statics and their form
+}
+
+// libSnapshot is one module's snapshot forms.
+type libSnapshot struct {
+	forms  *buildinit.ModuleForms
+	fields map[string]bool // F: symbols declared as static data
+}
+
+// buildInit runs the classification and evaluation and declares every S1/S2 static.
+func (l *library) buildInit() error {
+	pol, err := buildinit.ReadPolicy(filepath.Join(l.root, "api", "compiler", "init-policy.json"))
+	if err != nil {
+		return err
+	}
+	corpus, _, err := buildinit.LoadCorpus(l.opts.JTree, filepath.Join(l.root, "api"))
+	if err != nil {
+		return err
+	}
+	r, err := buildinit.Run(corpus, pol, buildinit.Options{Temurin: true, Java: filepath.Join(l.u.Cache, OracleJava),
+		Scratch: filepath.Join(filepath.Dir(l.opts.Out), "bti"), Log: func(s string) { l.log("bti: %s", s) }})
+	if err != nil {
+		return err
+	}
+	names := l.initNames()
+	names.Plain = buildinit.JavaNames{X: r.Index}
+	l.pendingNames(names)
+	forms := r.Emit(names)
+	for _, mf := range forms {
+		fixSlots(mf)
+	}
+	rep := &BTIReport{Classes: map[string]int{}, Fields: map[string]int{}, Demoted: map[string]int{},
+		Examples: map[string]string{}}
+	l.snapshots = map[string]*libSnapshot{}
+	for module, mf := range forms {
+		l.snapshots[module] = &libSnapshot{forms: mf, fields: map[string]bool{}}
+	}
+	for _, cp := range r.Plan.Classes {
+		rep.Classes[cp.Init]++
+		for _, fp := range cp.Fields {
+			rep.Fields[fp.Form]++
+			if why, ok := strings.CutPrefix(fp.Reason, "D form: "); ok {
+				if i := strings.Index(why, " F:"); i > 0 {
+					why = why[:i]
+				}
+				rep.Demoted[oracleForm(why)]++
+			}
+			if cp.Init != buildinit.InitBuild || (fp.Form != buildinit.FormS1 && fp.Form != buildinit.FormS2) {
+				continue
+			}
+			if l.declareSnapshot(cp.Class, fp.Field) {
+				rep.Emitted++
+				if len(rep.Examples) < 8 {
+					rep.Examples[fp.Field] = fp.Form
+				}
+			}
+		}
+	}
+	for _, s := range l.snapshots {
+		if len(s.fields) > 0 {
+			rep.Modules++
+		}
+	}
+	l.bti = rep
+	return nil
+}
+
+// pendingNames gives the names table a D name and type for each static final the declaration passes left pending
+// (its initializer isn't a literal): the evaluation proves its value, so the tree declares it.
+func (l *library) pendingNames(n *buildinit.NamesFile) {
+	facts := l.final.Facts()
+	for _, id := range l.order {
+		lt := l.types[id]
+		decl := l.declaredNode(l.final, id)
+		if decl == nil || n.Types["T:"+lt.binary] == "" {
+			continue
+		}
+		for _, m := range decl.Members {
+			if m.K != "Refused" || !strings.HasPrefix(m.Sym, "F:") {
+				continue
+			}
+			if _, ok := n.Fields[m.Sym]; ok {
+				continue
+			}
+			f := javaField(lt.node, m.Sym)
+			if f == nil || !hasWord(f.Mods, "static") || !hasWord(f.Mods, "final") {
+				continue
+			}
+			dtype, _, r := facts.TypeD(decl, nil, f.Type)
+			if r != nil {
+				continue
+			}
+			n.Fields[m.Sym] = [2]string{body.DName(f.Name), dtype}
+		}
+		// a field the tree doesn't declare has no spelling: never Java's (a snapshot of it is refused, not leaked)
+		for _, f := range lt.node.Members {
+			if f.K == "Field" {
+				if _, ok := n.Fields[f.Sym]; !ok {
+					n.Fields[f.Sym] = [2]string{"", ""}
+				}
+			}
+		}
+	}
+}
+
+// javaField is a type's Java field node by symbol.
+func javaField(t *ir.Node, sym string) *ir.Node {
+	for _, m := range t.Members {
+		if m.K == "Field" && m.Sym == sym {
+			return m
+		}
+	}
+	return nil
+}
+
+// declareSnapshot declares one S1/S2 static in its type's stage-L declarations: a static final the readers' facts
+// see, printed as its snapshot form.
+func (l *library) declareSnapshot(class, field string) bool {
+	id := libCanonical(strings.TrimPrefix(class, "T:"))
+	lt := l.types[id]
+	decl := l.declaredNode(l.final, id)
+	if lt == nil || decl == nil {
+		return false
+	}
+	top := lt.top()
+	s := l.snapshots[top.module]
+	if s == nil {
+		return false
+	}
+	f := javaField(lt.node, field)
+	if f == nil {
+		return false
+	}
+	for i, m := range decl.Members {
+		if (m.K != "Field" && m.K != "Refused") || m.Sym != field {
+			continue
+		}
+		dtype := m.DType
+		if dtype == "" {
+			r := (*ir.Refusal)(nil)
+			if dtype, _, r = l.final.Facts().TypeD(decl, nil, f.Type); r != nil {
+				return false
+			}
+		}
+		decl.Members[i] = &ir.Node{K: "Field", Sym: field, Name: f.Name, DName: body.DName(f.Name), DType: dtype,
+			Type: f.Type, Mods: f.Mods, Storage: "snapshot", Element: m.Element, By: "compile-library",
+			Implicit: true}
+		s.fields[field] = true
+		return true
+	}
+	return false
+}
+
+// placeSnapshots puts a unit's snapshot forms into its printed declarations: the class members (getters, S1
+// constants, snapshot constructors) replace the static data's declarations, the holder goes at module level, and the
+// imports the forms need go on the top-level type.
+func (l *library) placeSnapshots(p *Printer, u *ir.Unit) {
+	s := l.snapshots[u.DModule]
+	if s == nil || len(s.forms.Members) == 0 && s.forms.Holder == "" {
+		return // (a module may carry only snapshot constructors other modules' static data calls)
+	}
+	var visit func(t *ir.Node)
+	visit = func(t *ir.Node) {
+		var kept []*ir.Node
+		for _, m := range t.Members {
+			if m.K == "Field" && m.Storage == "snapshot" {
+				continue
+			}
+			if m.K == "Type" {
+				visit(m)
+			}
+			kept = append(kept, m)
+		}
+		t.Members = kept
+		if text := s.forms.Members[t.Sym]; text != "" {
+			if strings.Contains(text, "this()(") && !declaresCtor(t) {
+				// a snapshot constructor would take D's implicit default constructor away from the class's
+				// subclasses: it is written out (CL31)
+				text = "this() pure nothrow @nogc\n{\n}\n\n" + text
+				l.analysis.note("CL31", t.Element)
+			}
+			n := &ir.Node{K: "Alias", Name: "snapshot", By: "compile-library", Implicit: true}
+			p.Verbatim[n] = strings.TrimRight(text, "\n")
+			t.Members = append(t.Members, n)
+			l.importWords(t, text)
+		}
+	}
+	for _, d := range u.Decls {
+		if d.K == "Type" {
+			visit(d)
+		}
+	}
+	if s.forms.Holder != "" {
+		l.importWords(u.Decls[0], s.forms.Holder)
+		n := &ir.Node{K: "Alias", Name: "snapshot holder", By: "compile-library", Implicit: true}
+		p.Verbatim[n] = "\n\n" + strings.TrimRight(s.forms.Holder, "\n")
+		u.Decls = append(u.Decls, n)
+	}
+	imports := append([]string(nil), s.forms.Imports...)
+	sort.Strings(imports)
+	for _, imp := range imports {
+		module, name, ok := strings.Cut(imp, " : ")
+		if ok {
+			addForcedImport(u.Decls[0], strings.TrimSpace(name)+"="+strings.TrimSpace(module)+"."+strings.TrimSpace(name))
+		}
+	}
+}
+
+// snapshotRead reports whether a body reads static data a getter serves (an S2 snapshot or B45's lazy static): such
+// a reader can't be `pure` (V4), and B45's getter allocates (not @nogc).
+func (l *library) snapshotRead(m *ir.Node) (snapshot, lazy bool) {
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		if n.K != "GetStatic" || !strings.HasPrefix(n.Sym, "F:") {
+			return true
+		}
+		if f := l.fieldDecl(n.Sym); f != nil {
+			switch f.Storage {
+			case "snapshot":
+				snapshot = true
+			case ir.StorageLazy:
+				lazy = true
+			}
+		}
+		return true
+	})
+	return snapshot, lazy
+}
+
+// fieldDecl is a field's declaration in the final corpus by symbol.
+func (l *library) fieldDecl(sym string) *ir.Node {
+	rest := strings.TrimPrefix(sym, "F:")
+	rest, _, _ = strings.Cut(rest, ":")
+	dot := strings.LastIndex(rest, ".")
+	if dot < 0 || l.calls == nil {
+		return nil
+	}
+	t := l.calls.nodes[libCanonical(rest[:dot])]
+	if t == nil {
+		return nil
+	}
+	for _, m := range t.Members {
+		if m.K == "Field" && m.Sym == sym {
+			return m
+		}
+	}
+	return nil
+}
+
+// ---- R15/R18 for compiled code: Java enums as classes ----
+
+// enumsAsClasses rewrites every Java enum of the loaded corpus into the class javac compiles it to (JLS 8.9): a
+// final class extending java.lang.Enum<E> whose constants are public static final fields initialized by its
+// constructor. The mandated values() and valueOf(String) come back as overlays once the constants are declared
+// (enumOverlays); a constant's object is built at build time (S2, buildinit) or stays pending.
+func (l *library) enumsAsClasses(c *ir.Corpus) int {
+	n := 0
+	var visit func(t *ir.Node)
+	visit = func(t *ir.Node) {
+		if t.JavaKind == "enum" {
+			n++
+			t.JavaKind = "class"
+			if t.Facts == nil {
+				t.Facts = map[string]string{}
+			}
+			t.Facts["compile-library"] = "enum"
+			sig := "L" + strings.ReplaceAll(strings.TrimPrefix(t.Sym, "T:"), ".", "/") + ";"
+			for i, m := range t.Members {
+				if m.K != "EnumConstant" {
+					continue
+				}
+				t.Members[i] = &ir.Node{K: "Field", Sym: m.Sym, Name: m.Name, Line: m.Line, P: m.P, Type: sig,
+					Mods: []string{"public", "static", "final"}, Init: m.Init, Element: m.Element,
+					Facts: map[string]string{"compile-library": "enum constant"}}
+			}
+		}
+		for _, m := range t.Members {
+			if m.K == "Type" {
+				visit(m)
+			}
+		}
+	}
+	for _, u := range c.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				visit(d)
+			}
+		}
+	}
+	return n
+}
+
+// enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL30), and makes its Java
+// constructors stubs: a constant's object is built by the build-time snapshot (or stays pending), never at run time
+// through the constructor, which would need javac's synthetic name and ordinal parameters.
+func (l *library) enumOverlays() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		if t.Facts["compile-library"] != "enum" {
+			return
+		}
+		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		if lt == nil {
+			return
+		}
+		var names []string
+		complete := true
+		for _, m := range lt.node.Members {
+			if m.K != "Field" || m.Facts["compile-library"] != "enum constant" {
+				continue
+			}
+			names = append(names, body.DName(m.Name))
+			declared := false
+			for _, d := range t.Members {
+				if d.K == "Field" && d.Sym == m.Sym && (d.Storage == "snapshot" || d.Storage == ir.StorageLazy) {
+					declared = true
+				}
+			}
+			complete = complete && declared
+		}
+		self := lt.dname
+		lines := func(ls ...string) *ir.Node { return &ir.Node{K: "Block", Kind: "lines", Names: ls, Implicit: true} }
+		values := &ir.Node{K: "Method", Role: "method", Name: "values", DName: "values", DType: self + "[]",
+			Mods: []string{"public", "static"}, DMods: []string{"static"}, Element: lt.id + "#values()",
+			Implicit: true, By: "compile-library"}
+		valueOf := &ir.Node{K: "Method", Role: "method", Name: "valueOf", DName: "valueOf", DType: self,
+			Mods: []string{"public", "static"}, DMods: []string{"static"}, Element: lt.id + "#valueOf(String)",
+			Params:   []*ir.Node{{K: "Param", Name: "name", DName: "name", DType: "string", Implicit: true}},
+			Implicit: true, By: "compile-library"}
+		if complete {
+			values.Body = lines("return [" + strings.Join(names, ", ") + "].dup;")
+			iae := l.types["java.lang.IllegalArgumentException"]
+			if iae != nil && l.declaredNode(l.final, iae.id) != nil {
+				valueOf.Body = lines("foreach (constant; ["+strings.Join(names, ", ")+"])",
+					"    if (constant.name() == name)", "        return constant;",
+					"throw new IllegalArgumentException(\"No enum constant "+lt.id+".\" ~ name);")
+				addForcedImport(t, "IllegalArgumentException="+iae.d)
+			} else {
+				valueOf.Body = stubBody("CL30: IllegalArgumentException isn't compiled")
+			}
+		} else {
+			why := "CL30: an enum constant of " + lt.id + " isn't declared (no build-time value)"
+			values.Body, valueOf.Body = stubBody(why), stubBody(why)
+		}
+		if values.Body.Kind == "stub" || valueOf.Body.Kind == "stub" {
+			addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+		}
+		var kept []*ir.Node
+		for _, m := range t.Members {
+			if m.K == "Method" && m.Role == "method" && (m.Name == "values" || m.Name == "valueOf") &&
+				m.Origin == "mandated" {
+				continue
+			}
+			if m.K == "Refused" && (strings.HasSuffix(m.Element, "#values()") ||
+				strings.HasSuffix(m.Element, "#valueOf(String)")) {
+				continue
+			}
+			kept = append(kept, m)
+		}
+		t.Members = append(kept, values, valueOf)
+		for _, m := range t.Members {
+			if m.K == "Method" && m.Role == "ctor" && m.Body != nil && m.Origin != "mandated" {
+				m.Body = stubBody("R15: an enum constant is built at build time; its Java constructor needs javac's " +
+					"synthetic name and ordinal")
+				m.Attrs = nil
+				addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+			}
+		}
+		l.analysis.note("CL30", lt.id)
+	})
+}
+
+var slotRe = regexp.MustCompile(`snapshot_\.([A-Za-z_][\w.]*)`)
+
+// fixSlots gives a member type's holder slots identifiers: buildinit names a slot <type spelling>_<field>, and a
+// member type's spelling is dotted (FdLibm.RemPio2), which no D identifier holds (reported to build-time-init).
+func fixSlots(mf *buildinit.ModuleForms) {
+	slots := map[string]bool{}
+	for _, text := range mf.Members {
+		for _, m := range slotRe.FindAllStringSubmatch(text, -1) {
+			if strings.Contains(m[1], ".") {
+				slots[m[1]] = true
+			}
+		}
+	}
+	for slot := range slots {
+		flat := strings.ReplaceAll(slot, ".", "_")
+		for k, text := range mf.Members {
+			mf.Members[k] = strings.ReplaceAll(text, "snapshot_."+slot, "snapshot_."+flat)
+		}
+		mf.Holder = strings.ReplaceAll(mf.Holder, " "+slot+";", " "+flat+";")
+	}
+}
+
+// declaresCtor reports whether a class prints a constructor of its own (not D's implicit default one).
+func declaresCtor(t *ir.Node) bool {
+	for _, m := range t.Members {
+		if m.K == "Method" && m.Role == "ctor" && m.Origin != "implicit" && m.Origin != "mandated" {
+			return true
+		}
+	}
+	return false
+}
