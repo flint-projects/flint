@@ -1138,6 +1138,12 @@ func (p *Printer) bareExpr(n *ir.Node, scope *locals) dexpr {
 			if n.DType != "" {
 				return dexpr{"cast(" + n.DType + ") " + parenOf(x(n.X)), false} // made explicit (B6's branches)
 			}
+			if f := floatOf(n.T); f != "" && p.Library && n.Kind == "widen" && integralConstant(n.X) {
+				// CL80: D converts an integral constant to float or double implicitly only when the value is exact,
+				// and otherwise picks another overload (Math.min(float, int) became min(double, double)); Java's
+				// widening rounds it
+				return dexpr{"cast(" + f + ") " + parenOf(x(n.X)), false}
+			}
 			return x(n.X) // D widens implicitly; an unchecked conversion has no run-time form
 		case "narrow":
 			return dexpr{"cast(" + dTypeOf(n) + ") " + parenOf(x(n.X)), false}
@@ -1294,4 +1300,35 @@ func endsInLabeledEndlessLoop(b *ir.Node) bool {
 		return false
 	}
 	return loop.Cond == nil || loop.Cond.K == "Lit" && loop.Cond.C == "true"
+}
+
+// floatOf is the D type of a float or double signature ("" for any other).
+func floatOf(sig string) string {
+	switch sig {
+	case "F":
+		return "float"
+	case "D":
+		return "double"
+	}
+	return ""
+}
+
+// integralConstant reports an int, long, short, byte or char expression made only of literals and operators: D's
+// value range propagation sees its value (CL80).
+func integralConstant(n *ir.Node) bool {
+	switch n.T {
+	case "I", "J", "S", "B", "C":
+	default:
+		return false
+	}
+	ok := true
+	ir.Walk(n, "", func(_ string, c *ir.Node) bool {
+		switch c.K {
+		case "Lit", "Binary", "Unary", "Conv", "DSym":
+		default:
+			ok = false
+		}
+		return ok
+	})
+	return ok
 }

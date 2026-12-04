@@ -173,3 +173,22 @@ func TestClassInitRunsInD(t *testing.T) {
 		}
 	}
 }
+
+// CL80: an integral constant widened to float or double is cast in library mode: D converts one implicitly only when
+// its value is exact, and otherwise resolves the call to another overload (Hashtable's Math.min(initialCapacity *
+// loadFactor, MAX_ARRAY_SIZE + 1) took min(double, double), so the threshold was 2147483640, not Java's 2147483647).
+func TestIntegralConstantWidenedToFloatIsCast(t *testing.T) {
+	sum := &ir.Node{K: "Binary", Op: "+", T: "I", L: &ir.Node{K: "Lit", T: "I", C: "2147483639"},
+		R: &ir.Node{K: "Lit", T: "I", C: "1"}}
+	conv := &ir.Node{K: "Conv", Kind: "widen", T: "F", X: sum}
+	if got := (&Printer{Library: true}).expr(conv, nil).text; !strings.HasPrefix(got, "cast(float) (") {
+		t.Fatalf("library: %q", got)
+	}
+	if got := (&Printer{}).expr(conv, nil).text; strings.Contains(got, "cast") {
+		t.Fatalf("emit mode changed: %q", got)
+	}
+	local := &ir.Node{K: "Conv", Kind: "widen", T: "D", X: &ir.Node{K: "Local", Local: "L1", T: "I"}}
+	if integralConstant(local.X) {
+		t.Fatal("a local is no constant")
+	}
+}

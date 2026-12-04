@@ -618,6 +618,7 @@ func init() {
 	analysisTitles["CL77"] = "M6: a static final the library's call facts fold to compile-time-evaluated bindings is a manifest constant"
 	analysisTitles["CL78"] = "an enum's own constants are build-time snapshot objects (Enum's name and ordinal set by its snapshot constructor)"
 	analysisTitles["CL79"] = "new float, double or char arrays are zeroed as Java's (the tree's runtime zeroed)"
+	analysisTitles["CL80"] = "an integral constant Java widens to float or double is cast (D's implicit conversion needs an exact value)"
 	analysisTitles["CL74"] = "an enum constructor takes javac's synthetic name and ordinal and passes them to Enum's; each constant's new passes its own"
 	analysisTitles["CL72"] = "a B45 lazy static whose pure constructor may throw has a getter that isn't nothrow (round 8)"
 	analysisTitles["CL71"] = "a binding reads or stores the receiver's field path (engines-6's file natives: fd.fd), a private field of another module printed package"
