@@ -1184,14 +1184,6 @@ unmasked a layer of body errors). Where it differs from 1.16, this section is no
 | CL40 | V3 | R8: a Throwable constructor whose (String) would match another's (String, String) takes no file and line |
 | CL41 | V7 | a body whose helper (B31's checkIndex, B20's division) the class's own member shadows is stubbed |
 | CL42 | V11 | a template body that compares a type parameter's value with null or returns null for it, where an instance binds the parameter to a value type, is stubbed |
-| CL50 | V2 | the compiled root class `Object_` carries R11 once (`opEquals`, `toHash`) and its native `hashCode` and `toString` (ADR-038 decision 2) |
-| CL51 | V1 | an interface the compiled library doesn't declare (`java.lang.constant.Constable`, a refused one) leaves the D base list |
-| CL52 | V1 | the body passes' throwing helpers are the tree's own (`<prefix>.internal.{division,arrays,nullcheck}`), throwing the compiled exception classes |
-| CL53 | V13 | a Java enum is a final class extending `Enum!E`: constants are static finals built at build time, `values()`/`valueOf(String)` overlays, the Java constructors stubs |
-| CL54 | V3 | a class given a snapshot constructor keeps an explicit default constructor (D would take the implicit one away from its subclasses) |
-| CL55 | V11 | a body converting a type variable's value to `Object_` is printed under `static if (is(T : Object_) \|\| is(T == interface))`: an instance whose argument is a String, an array or a druntime Throwable (no D conversion, R23) gets the stub |
-| CL56 | V6 | an interface with default methods, or one redeclaring `equals`/`hashCode`/`toString`, gets `abstract class <Name>_Adapter : Object_, I` beside it, mixing `Defaults` in once and forwarding the root class's methods; a lambda's class (B50) or a local class (B49) extends it (a lambda inside the interface's own default method would otherwise mix `Defaults` in recursively). Refused (R3): a local class implementing two such interfaces, an interface inheriting a default it doesn't redeclare |
-
 | CL43 | V1 | a body that names its outer instance from a type R13 declares at module level is stubbed |
 | CL44 | V13 | a local class's functions (B49, B50's lambda classes) say `@safe`: D infers no attribute for them |
 | CL45 | V6 | a local class implements its interfaces: their Defaults mixins (not inside an interface's own default body, where the mixin would recurse or miss imports: stubs there), Object's equals and hashCode with identity semantics, other functions by stubs; a default body records the imports its local classes' mixins need |
@@ -1199,6 +1191,13 @@ unmasked a layer of body errors). Where it differs from 1.16, this section is no
 | CL47 | V6 | a body whose local class would implement one function with two incompatible results is stubbed |
 | CL48 | V8 | an import only function bodies need is declared in those bodies (a Defaults body's in the default method): module-level import edges decide the order DMD analyses an import cycle in, and through them a class deriving from a template instance was analysed while the instance's module was still importing |
 | CL49 | V11 | the IR's library-mode conversion refusals are findings on the member |
+| CL50 | V2 | the compiled root class `Object_` carries R11 once (`opEquals`, `toHash`) and its native `hashCode` and `toString` (ADR-038 decision 2) |
+| CL51 | V1 | an interface the compiled library doesn't declare (`java.lang.constant.Constable`, a refused one) leaves the D base list |
+| CL52 | V1 | the body passes' throwing helpers are the tree's own (`<prefix>.internal.{division,arrays,nullcheck}`), throwing the compiled exception classes |
+| CL53 | V13 | a Java enum is a final class extending `Enum!E`: constants are static finals built at build time, `values()`/`valueOf(String)` overlays, the Java constructors stubs |
+| CL54 | V3 | a class given a snapshot constructor keeps an explicit default constructor (D would take the implicit one away from its subclasses) |
+| CL55 | V11 | a body converting a type variable's value to `Object_` is printed under `static if (is(T : Object_) \|\| is(T == interface))`: an instance whose argument is a String, an array or a druntime Throwable (no D conversion, R23) gets the stub |
+| CL56 | V6 | an interface with default methods, or one redeclaring `equals`/`hashCode`/`toString`, gets `abstract class <Name>_Adapter : Object_, I` beside it, mixing `Defaults` in once and forwarding the root class's methods; a lambda's class (B50) or a local class (B49) extends it (a lambda inside the interface's own default method would otherwise mix `Defaults` in recursively). Refused (R3): a local class implementing two such interfaces, an interface inheriting a default it doesn't redeclare. CL45 leaves a class extending an adapter alone (its declaration carries the `R3.adapter` fact): nothing is mixed in or stubbed a second time |
 
   The IR's library-mode argument check (`ir/calls.go`, `libMode`) also refuses an array, `null` or a string where
   R23's Any or a class is expected.
