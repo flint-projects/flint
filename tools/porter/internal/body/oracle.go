@@ -51,6 +51,13 @@ type Case struct {
 	// Fields are the object's fields after the body returned, one per FieldProbe of the body (the whole-library
 	// oracle's effects, oracle.json "library" effects); nil when none were recorded.
 	Fields []Value `json:"fields,omitempty"`
+	// ArgsAfter are the arguments' contents after the body returned, one per argument: an array's canonical value,
+	// or "-" for an argument the oracle doesn't read back (oracle.json "library" argumentEffects); nil when none.
+	ArgsAfter []Value `json:"argsAfter,omitempty"`
+	// StaticsBefore and Statics are the static fields the body writes (OracleBody.Statics), before the call and
+	// after it returned (oracle.json "library" staticEffects); nil when none were recorded.
+	StaticsBefore []Value `json:"staticsBefore,omitempty"`
+	Statics       []Value `json:"statics,omitempty"`
 }
 
 // FieldProbe is one field of a body's object that the oracle reads after the body returns (oracle.json "library"
@@ -66,6 +73,29 @@ type FieldProbe struct {
 	Depth int
 	Type  JType
 	Kind  string
+	// DClass, for a static field, is its class's D spelling: the field reads as DClass.DName.
+	DClass string
+}
+
+// ThrowableState is a FieldProbe's Owner for a throwable's Java state (oracle.json "library" throwableState): Name
+// "message" (getMessage(), a String), "cause" (getCause(), by null-ness) or "class" (getClass().getName(), a
+// String), read in D through the compiled tree's runtime (DName is its prefix, <prefix>.throwables and
+// <prefix>.names: javaGetMessage, javaGetCause, javaClassName).
+const ThrowableState = "#throwable"
+
+// probeExpr is the D expression a probe reads from obj.
+func probeExpr(p FieldProbe, obj string) string {
+	switch {
+	case p.DClass != "":
+		return p.DClass + "." + p.DName
+	case p.Owner == ThrowableState && p.Name == "message":
+		return fmt.Sprintf("imported!%q.javaGetMessage(%s)", p.DName+".throwables", obj)
+	case p.Owner == ThrowableState && p.Name == "cause":
+		return fmt.Sprintf("imported!%q.javaGetCause(%s)", p.DName+".throwables", obj)
+	case p.Owner == ThrowableState && p.Name == "class":
+		return fmt.Sprintf("imported!%q.javaClassName(typeid(%s).name)", p.DName+".names", obj)
+	}
+	return fmt.Sprintf("oracleField!(%d, %q)(%s)", p.Depth, p.DName, obj)
 }
 
 // Golden is one body's recorded behaviour.
@@ -563,6 +593,12 @@ type OracleBody struct {
 	// ResultFields are read from a non-null object result of the declared result class (oracle.json "library"
 	// objectResults): the case records "obj:" and the result's class, then "\tfields:" and their values.
 	ResultFields []FieldProbe
+	// Statics are the static fields a static body writes, read before and after each call (oracle.json "library"
+	// staticEffects): the case's line carries "\tstatics:" before ">" after.
+	Statics []FieldProbe
+	// ArgEffects reads the arrays passed in back after each call (oracle.json "library" argumentEffects): the line
+	// carries "\targs:" and one value per argument.
+	ArgEffects bool
 }
 
 // JavaDriver is a single-file Java program (run with `java --add-opens ... Driver.java`) printing one line per case:
@@ -714,7 +750,50 @@ public class Driver {
     }
     // The fields a case reads from the object after the body returns (the whole-library oracle's effects): each
     // declaring class and name; null when the body has none.
-    static String[][] FS = null, RFS = null;
+    static String[][] FS = null, RFS = null, SS = null;
+    static boolean AS = false;
+    // a throwable's Java state (ThrowableState): getMessage(), getCause() by null-ness, getClass().getName()
+    static String throwable(Object o, String what) {
+        Throwable t = (Throwable) o;
+        switch (what) {
+            case "message": return snap(t.getMessage(), String.class);
+            case "cause": return t.getCause() == null ? "null" : "ref";
+            default: return canon(o.getClass().getName(), String.class);
+        }
+    }
+    // the static fields a static body writes (oracle.json "library" staticEffects), read before and after a call
+    static String statics(String[][] spec) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < spec.length; i++) {
+            if (i > 0) b.append('|');
+            try {
+                Field f = load(spec[i][0]).getDeclaredField(spec[i][1]);
+                f.setAccessible(true);
+                b.append(snap(f.get(null), f.getType()));
+            } catch (Throwable e) {
+                return "!";
+            }
+        }
+        return b.toString();
+    }
+    // the arrays passed in, read back after a call (oracle.json "library" argumentEffects); "-" for any other argument
+    static String argsAfter(boolean on, Object[] args) {
+        if (!on) return "";
+        StringBuilder b = new StringBuilder("\targs:");
+        boolean any = false;
+        for (int i = 0; i < args.length; i++) {
+            if (i > 0) b.append('|');
+            Object a = args[i];
+            if (a != null && a.getClass().isArray() && (a.getClass().getComponentType().isPrimitive()
+                    || a.getClass().getComponentType() == String.class)) {
+                b.append(canon(a, a.getClass()));
+                any = true;
+            } else {
+                b.append('-');
+            }
+        }
+        return any ? b.toString() : "";
+    }
     // a non-null object result, compared by its class and its fields (the whole-library oracle's objectResults)
     static String object(Object r, String canon, String[][] spec) {
         if (spec == null || r == null || !canon.equals("ref")) return canon;
@@ -727,6 +806,10 @@ public class Driver {
         for (int i = 0; i < spec.length; i++) {
             if (i > 0) b.append('|');
             try {
+                if (spec[i][0].equals("#throwable")) {
+                    b.append(throwable(o, spec[i][1]));
+                    continue;
+                }
                 Field f = load(spec[i][0]).getDeclaredField(spec[i][1]);
                 f.setAccessible(true);
                 b.append(snap(f.get(o), f.getType()));
@@ -831,14 +914,17 @@ public class Driver {
         System.out.println(body + "\t" + index + "\t" + out);
     }
     static void run(int body, int index, Method m, Object self, Object... args) {
-        String[][] fs = FS, rfs = RFS;
+        String[][] fs = FS, rfs = RFS, ss = SS;
+        boolean as = AS;
         timed(body, index, () -> {
         if (unbuilt(args)) return "S\tunbuilt";
         String out;
         try {
+            String before = ss == null ? null : statics(ss);
             Object r = m.invoke(self, args);
             out = "R\t" + (self != null && r == self ? "self" : object(r, canon(r, m.getReturnType()), rfs))
-                + fields(self, fs);
+                + fields(self, fs) + argsAfter(as, args)
+                + (ss == null ? "" : "\tstatics:" + before + ">" + statics(ss));
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
         } catch (Throwable e) {
@@ -853,6 +939,7 @@ public class Driver {
     // skip: a case whose receiver isn't made (its constructor throws) is left out (oracle.json "receivers")
     static void make(int body, int index, Constructor<?> k, Object[] cargs, boolean skip, Method m, Object... args) {
         String[][] fs = FS, rfs = RFS;
+        boolean as = AS;
         timed(body, index, () -> {
         if (unbuilt(cargs) || unbuilt(args)) return "S\tunbuilt";
         String out;
@@ -866,7 +953,7 @@ public class Driver {
             }
             Object r = m.invoke(self, args);
             out = "R\t" + (self != null && r == self ? "self" : object(r, canon(r, m.getReturnType()), rfs))
-                + fields(self, fs);
+                + fields(self, fs) + argsAfter(as, args);
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
         } catch (Throwable e) {
@@ -922,7 +1009,7 @@ public class Driver {
 		for _, set := range []struct {
 			name   string
 			probes []FieldProbe
-		}{{"FS", body.Fields}, {"RFS", body.ResultFields}} {
+		}{{"FS", body.Fields}, {"RFS", body.ResultFields}, {"SS", body.Statics}} {
 			if len(set.probes) == 0 {
 				fmt.Fprintf(&b, "        %s = null;\n", set.name)
 				continue
@@ -933,6 +1020,7 @@ public class Driver {
 			}
 			fmt.Fprintf(&b, "        %s = new String[][] {%s};\n", set.name, strings.Join(specs, ", "))
 		}
+		fmt.Fprintf(&b, "        AS = %t;\n", body.ArgEffects)
 		fmt.Fprintf(&b, "        Class<?> c = load(%q);\n", body.Type)
 		if body.Ctor != nil {
 			kc := make([]string, len(body.Ctor))
@@ -1148,6 +1236,11 @@ type ReplayTarget struct {
 	// LongArrays, when set, compares an array result of more elements than it by its length and a digest of its
 	// elements instead of a literal (the whole-library oracle's: a 2^25-element literal exhausts the compiler).
 	LongArrays int
+	// ArgEffects compares the arrays passed in after a case returns (Case.ArgsAfter), and Statics the static fields
+	// the body writes, set to Temurin's values before the call and compared after it (Case.StaticsBefore and
+	// Statics; oracle.json "library" argumentEffects and staticEffects).
+	ArgEffects bool
+	Statics    []FieldProbe
 	// OwnMinimal makes an abstract class's objects as MinimalSubclass, declared in the module copy, instead of
 	// std.typecons.BlackHole (oracle.json "library" ownMinimalSubclass).
 	OwnMinimal bool
@@ -1220,7 +1313,7 @@ func objectResult(b *strings.Builder, indent, invoke string, target ReplayTarget
 func fieldChecks(b *strings.Builder, indent, obj string, probes []FieldProbe, values []Value,
 	exception func(string) (string, error)) error {
 	for i, p := range probes {
-		expr := fmt.Sprintf("oracleField!(%d, %q)(%s)", p.Depth, p.DName, obj)
+		expr := probeExpr(p, obj)
 		v := values[i]
 		var cond string
 		switch {
@@ -1259,9 +1352,10 @@ func fieldChecks(b *strings.Builder, indent, obj string, probes []FieldProbe, va
 			cond = strings.TrimSuffix(strings.TrimPrefix(line, "assert("), ");")
 		}
 		msg := stringD("oracle: field " + p.Owner + "." + p.Name + " differs from Temurin's " + head(v, 60))
-		// a field the compiled class doesn't declare (a pending field the compile left out) reads as void: it has
-		// nothing to compare
-		fmt.Fprintf(b, "%sstatic if (!is(typeof(%s) == void))\n%s    assert(%s, %s);\n", indent, expr, indent, cond, msg)
+		// a field the compiled class doesn't declare (a pending field the compile left out) reads as void or doesn't
+		// compile: it has nothing to compare
+		fmt.Fprintf(b, "%sstatic if (__traits(compiles, %s) && !is(typeof(%s) == void))\n%s    assert(%s, %s);\n",
+			indent, expr, expr, indent, cond, msg)
 	}
 	return nil
 }
@@ -1612,8 +1706,12 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	label := stringD("port:oracle " + element)
 	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", strings.TrimSuffix(fitted("@(", label+")"), ")"), attr)
 	needsFloat := floatingIn(returns) || target.Unbox != nil && target.Unbox.Type.Floating()
-	for _, f := range append(append([]FieldProbe{}, target.Fields...), target.ResultFields...) {
-		needsFloat = needsFloat || f.Type.Floating()
+	for _, f := range append(append(append([]FieldProbe{}, target.Fields...), target.ResultFields...), target.Statics...) {
+		needsFloat = needsFloat || f.Type.Floating() || f.Type.Elem != nil && f.Type.Elem.Floating()
+	}
+	for _, p := range params {
+		// an array passed in is compared after the call (ArgEffects), element by element
+		needsFloat = needsFloat || target.ArgEffects && p.Kind == Array && p.Elem != nil && p.Elem.Floating()
 	}
 	thrown := false
 	for _, t := range target.ObserverTypes {
@@ -1674,7 +1772,18 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		}
 	}
 	gated, versions := map[string]*strings.Builder{}, []string(nil)
+	// a case whose arrays passed in or statics are compared opens a block for their locals and settings; its
+	// assertions and the block's end are written when the case is (pending, at the next case or the loop's end)
+	var pending string
+	var pendingW *strings.Builder
+	flush := func() {
+		if pendingW != nil {
+			pendingW.WriteString(pending)
+			pending, pendingW = "", nil
+		}
+	}
 	for _, c := range cases {
+		flush()
 		if nullString(c, params, target.CtorParams) || r26Empty(c, cases, params, target.CtorParams) ||
 			r14Replayed(c, cases, params, target.CtorParams) {
 			continue
@@ -1691,6 +1800,10 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		args, err := dArgs(c.Args, params, target.Names, target.Values)
 		if err != nil {
 			return "", err
+		}
+		if open, close, bound, ok := caseState(c, params, args, target, exception); ok {
+			w.WriteString(open)
+			args, pending, pendingW = bound, close, w
 		}
 		var invoke, receiver string
 		switch {
@@ -1838,6 +1951,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		}
 		w.WriteString("    }\n")
 	}
+	flush()
 	for _, version := range versions {
 		fmt.Fprintf(&b, "    // these cases build a real object that needs native code (oracle.json \"natives\"): without %s\n"+
 			"    // they are skipped, as the hand tests that need it are\n    version (%s)\n    {\n", version, version)
@@ -2282,4 +2396,180 @@ func maskedIdentity(v Value) (Value, bool) {
 		return "", false
 	}
 	return StringValue(out), true
+}
+
+// caseState is, for a case whose arrays passed in or static fields are compared (ReplayTarget.ArgEffects, Statics),
+// the block that opens it (each compared array bound to a local, each static set to Temurin's value before the call),
+// the assertions and the block's end that close it, and the arguments with the locals in place. ok is false when the
+// case compares neither.
+func caseState(c Case, params []JType, args []string, target ReplayTarget,
+	exception func(string) (string, error)) (open, close string, bound []string, ok bool) {
+	if c.Throws != "" || c.Result == nil {
+		return "", "", nil, false
+	}
+	var o, cl strings.Builder
+	bound = append([]string{}, args...)
+	for i, line := range argChecks(c, params, target) {
+		local := fmt.Sprintf("oracleArg%d", i)
+		if line == "" {
+			continue
+		}
+		fmt.Fprintf(&o, "        auto %s = %s;\n", local, args[i])
+		bound[i] = local
+		fmt.Fprintf(&cl, "        %s\n", line)
+		ok = true
+	}
+	if sets, settable := staticSets(c, target); settable {
+		o.WriteString(sets)
+		if err := fieldChecks(&cl, "        ", "", target.Statics, c.Statics, exception); err == nil {
+			ok = true
+		}
+	}
+	if !ok {
+		return "", "", nil, false
+	}
+	return "    {\n" + o.String(), cl.String() + "    }\n", bound, true
+}
+
+// argChecks are, per argument, the assertion that the array passed in holds Temurin's contents after the call
+// (comparing the local oracleArg<i>), or "" for an argument that isn't compared.
+func argChecks(c Case, params []JType, target ReplayTarget) []string {
+	out := make([]string, len(c.Args))
+	if !target.ArgEffects || len(c.ArgsAfter) != len(c.Args) {
+		return out
+	}
+	for i, v := range c.ArgsAfter {
+		if v == "-" || i >= len(params) || params[i].Kind != Array || c.Args[i] == "null" {
+			continue
+		}
+		local := fmt.Sprintf("oracleArg%d", i)
+		elems, okArray := ParseArray(v)
+		if !okArray {
+			continue
+		}
+		if target.LongArrays > 0 && len(elems) > target.LongArrays {
+			if line, ok := digestExpectation(local, elems, params[i]); ok {
+				out[i] = line
+			}
+			continue
+		}
+		if line, err := arrayExpectation(local, v, params[i]); err == nil {
+			out[i] = line
+		}
+	}
+	return out
+}
+
+// staticSets are the statements that set each static the body writes to Temurin's value before the call; settable is
+// false when one of them can't be set (a reference, a long array or text), and the case compares no static.
+func staticSets(c Case, target ReplayTarget) (string, bool) {
+	if len(target.Statics) == 0 || len(c.StaticsBefore) != len(target.Statics) || len(c.Statics) != len(target.Statics) {
+		return "", false
+	}
+	var b strings.Builder
+	for i, p := range target.Statics {
+		v, expr := c.StaticsBefore[i], probeExpr(p, "")
+		var value string
+		switch {
+		case v == "long" || strings.HasPrefix(v, "len:") || p.Kind == "ref" || p.Kind == "length":
+			return "", false
+		case p.Kind == "word":
+			n, err := strconv.ParseInt(v, 10, 64)
+			switch v {
+			case "true":
+				n, err = 1, nil
+			case "false":
+				n, err = 0, nil
+			}
+			if err != nil {
+				return "", false
+			}
+			fmt.Fprintf(&b, "        static if (__traits(compiles, %s.set(0)))\n            %s.set(%s);\n", expr, expr,
+				intD(n, true))
+			continue
+		case v == "null":
+			value = "null"
+		case p.Kind == "array":
+			d, err := arrayD(v, p.Type, nil)
+			if err != nil {
+				return "", false
+			}
+			value = d
+		default:
+			d, err := DValue(v, p.Type)
+			if err != nil {
+				return "", false
+			}
+			value = "cast(typeof(" + expr + ")) (" + d + ")"
+		}
+		fmt.Fprintf(&b, "        static if (__traits(compiles, %s = %s))\n            %s = %s;\n", expr, expr, expr, value)
+	}
+	return b.String(), true
+}
+
+// Evidence is how strong a verified body's verdict is, from the cases its replay compares: "result" (a returned value
+// was compared), "effects" (the object's fields, a constructed object's state, the arrays passed in or the statics
+// written were compared), "construction" (a constructor body whose object's state nothing compared) or "exception"
+// (only what each case threw, or that it threw nothing). why names the cause of a weak verdict (oracle.json
+// "library" evidenceBuckets).
+func Evidence(target ReplayTarget, params []JType, returns JType, cases []Case) (kind, why string) {
+	ctor := target.New != "" && target.Call == ""
+	var result, effects, quiet bool
+	for _, c := range cases {
+		if nullString(c, params, target.CtorParams) || r26Empty(c, cases, params, target.CtorParams) ||
+			r14Replayed(c, cases, params, target.CtorParams) || c.Throws != "" {
+			continue
+		}
+		quiet = true
+		if !ctor && returns.Kind != Void && c.Result != nil {
+			result = true
+		}
+		if len(c.Observed) > 0 || target.hasFields(c) && someCompared(fieldsOf(target, c), c.Fields) {
+			effects = true
+		}
+		for _, line := range argChecks(c, params, target) {
+			effects = effects || line != ""
+		}
+		if _, settable := staticSets(c, target); settable && someCompared(target.Statics, c.Statics) {
+			effects = true
+		}
+	}
+	switch {
+	case result:
+		return "result", ""
+	case effects:
+		return "effects", ""
+	case !quiet:
+		return "exception", "every replayed case throws: only the exception is compared"
+	case ctor:
+		return "construction", "a constructor whose object has no state the oracle reads"
+	case target.Setup != "":
+		return "exception", "a void body on an object made without a constructor: its fields aren't compared (R26)"
+	case target.New != "":
+		return "exception", "a void body whose object has no field the oracle reads"
+	}
+	return "exception", "a static void body that writes no static field or array argument the oracle reads"
+}
+
+// fieldsOf are the probes a case's Fields answer: an object result's, or the object's.
+func fieldsOf(target ReplayTarget, c Case) []FieldProbe {
+	if c.Result != nil && strings.HasPrefix(*c.Result, "obj:") {
+		return target.ResultFields
+	}
+	return target.Fields
+}
+
+// someCompared reports whether fieldChecks compares at least one of the values.
+func someCompared(probes []FieldProbe, values []Value) bool {
+	for i, p := range probes {
+		if i >= len(values) {
+			break
+		}
+		v := values[i]
+		if v == "long" || v == "!" || p.Kind == "ref" && v != "null" && v != "ref" {
+			continue
+		}
+		return true
+	}
+	return false
 }

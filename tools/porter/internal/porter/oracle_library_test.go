@@ -303,3 +303,31 @@ class Socket
 		t.Fatalf("%s", out)
 	}
 }
+
+// TestStaticWritesFollowTheClassesOwnCalls: oracle.json "library" staticEffects reads back the static fields a
+// static body writes, directly or through a method of its class it calls, and leaves a final or unwritten one out.
+func TestStaticWritesFollowTheClassesOwnCalls(t *testing.T) {
+	count := &ir.Node{K: "Field", Name: "count", Sym: "F:p.S.count:I", Type: "I", DType: "int", Mods: []string{"static"}}
+	total := &ir.Node{K: "Field", Name: "total", Sym: "F:p.S.total:J", Type: "J", DType: "long", Mods: []string{"static"}}
+	fixed := &ir.Node{K: "Field", Name: "FIXED", Sym: "F:p.S.FIXED:I", Type: "I", DType: "int",
+		Mods: []string{"static", "final"}}
+	other := &ir.Node{K: "Field", Name: "other", Sym: "F:p.S.other:I", Type: "I", DType: "int", Mods: []string{"static"}}
+	helper := &ir.Node{K: "Method", Name: "add", Sym: "M:p.S.add()V", Mods: []string{"static"},
+		Body: &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "Expr", X: &ir.Node{K: "CompoundAssign", Op: "+=",
+			Lhs: &ir.Node{K: "GetStatic", Sym: total.Sym}, Rhs: &ir.Node{K: "Lit", C: "1"}}}}}}
+	bump := &ir.Node{K: "Method", Name: "bump", Sym: "M:p.S.bump()V", Mods: []string{"static"},
+		Body: &ir.Node{K: "Block", Stmts: []*ir.Node{
+			{K: "Expr", X: &ir.Node{K: "Unary", Op: "x++", X: &ir.Node{K: "GetStatic", Sym: count.Sym}}},
+			{K: "Expr", X: &ir.Node{K: "Call", Sym: helper.Sym}},
+			{K: "Expr", X: &ir.Node{K: "Call", Sym: "M:p.S.read()I"}}}}}
+	s := &ir.Node{K: "Type", Sym: "T:p.S", DKind: "class", Members: []*ir.Node{count, total, fixed, other, helper, bump}}
+	l := oracleTestLibrary(s)
+	probes := l.staticWrites(s, l.types["p.S"], bump)
+	var got []string
+	for _, p := range probes {
+		got = append(got, p.Name+":"+p.Kind+":"+p.DClass)
+	}
+	if strings.Join(got, " ") != "count:value:S total:value:S" {
+		t.Fatalf("the statics bump writes, its own and add's: %v", got)
+	}
+}

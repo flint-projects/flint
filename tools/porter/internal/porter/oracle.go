@@ -1160,17 +1160,41 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 		}
 		in := calls[bi].Inputs[ci]
 		// the object's fields after the body returned (oracle.json "library" effects); "!" when one couldn't be read
-		var fields []body.Value
-		if v, f, ok := strings.Cut(parts[3], "\tfields:"); ok {
-			parts[3] = v
-			probes := calls[bi].Fields
-			if strings.HasPrefix(v, "obj:") {
-				probes = calls[bi].ResultFields // an object result's own (oracle.json "library" objectResults)
-			}
-			if f != "!" && len(probes) > 0 {
-				fields = strings.Split(f, "|")
-				if len(fields) != len(probes) {
-					fields = nil
+		// the value, then the object's fields, the arrays passed in and the statics written (each optional)
+		var fields, argsAfter, staticsBefore, statics []body.Value
+		segments := strings.Split(parts[3], "\t")
+		parts[3] = segments[0]
+		for _, seg := range segments[1:] {
+			switch {
+			case strings.HasPrefix(seg, "fields:"):
+				f := strings.TrimPrefix(seg, "fields:")
+				probes := calls[bi].Fields
+				if strings.HasPrefix(parts[3], "obj:") {
+					probes = calls[bi].ResultFields // an object result's own (oracle.json "library" objectResults)
+				}
+				if f != "!" && len(probes) > 0 {
+					fields = strings.Split(f, "|")
+					if len(fields) != len(probes) {
+						fields = nil
+					}
+				}
+			case strings.HasPrefix(seg, "args:"):
+				argsAfter = strings.Split(strings.TrimPrefix(seg, "args:"), "|")
+				want := len(in) // the method's arguments, after the receiver's constructor's
+				if calls[bi].Name != "<init>" && calls[bi].Ctor != nil {
+					want -= len(calls[bi].Ctor)
+				}
+				if len(argsAfter) != want {
+					argsAfter = nil
+				}
+			case strings.HasPrefix(seg, "statics:"):
+				before, after, ok := strings.Cut(strings.TrimPrefix(seg, "statics:"), ">")
+				n := len(calls[bi].Statics)
+				if ok && before != "!" && after != "!" && n > 0 {
+					staticsBefore, statics = strings.Split(before, "|"), strings.Split(after, "|")
+					if len(staticsBefore) != n || len(statics) != n {
+						staticsBefore, statics = nil, nil
+					}
 				}
 			}
 		}
@@ -1195,6 +1219,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			case "R":
 				v := parts[3]
 				c.Result, c.Fields = &v, fields
+				c.ArgsAfter = argsAfter
 			case "E":
 				c.Throws = parts[3]
 			default:
@@ -1204,7 +1229,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			cases[el] = append(cases[el], c)
 			continue
 		}
-		c := body.Case{Args: in, Fields: fields}
+		c := body.Case{Args: in, Fields: fields, ArgsAfter: argsAfter, StaticsBefore: staticsBefore, Statics: statics}
 		switch parts[2] {
 		case "R":
 			v := parts[3]

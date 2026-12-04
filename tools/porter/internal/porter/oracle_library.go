@@ -636,25 +636,7 @@ func (l *library) fieldProbes(t *ir.Node) []body.FieldProbe {
 				continue // the compiler's own state (CL62's cause_ and suppressed_), which Temurin's object hasn't
 			}
 			jt := jtypeOf(erasedSig(f.Type, scope))
-			d := strings.TrimSpace(f.DType)
-			kind := ""
-			switch {
-			case d == "shared ProcessWord" && jt.Kind == body.Prim && !jt.Floating():
-				kind = "word" // a volatile integral or boolean field (B46): its atomic word's value
-			case hasWord(f.Mods, "volatile"):
-			case strings.Contains(d, "shared") || strings.Contains(d, "Process") || d == "":
-			case jt.Kind == body.Prim && fieldPrimitive(d):
-				kind = "value"
-			case jt.Kind == body.Str && d == "string":
-				kind = "string"
-			case jt.Kind == body.Array && strings.HasSuffix(d, "[]") && jt.Elem != nil && jt.Elem.Kind == body.Prim &&
-				!jt.Elem.Floating() && fieldPrimitive(strings.TrimSuffix(d, "[]")):
-				kind = "array"
-			case jt.Kind == body.Array && strings.HasSuffix(d, "[]"):
-				kind = "length"
-			case jt.Kind == body.Ref && !strings.HasSuffix(d, "[]"):
-				kind = "ref"
-			}
+			kind := fieldKind(f, jt)
 			if kind == "" {
 				continue
 			}
@@ -880,5 +862,81 @@ func newImports(text string, imports []string) []string {
 			out = append(out, k)
 		}
 	}
+	return out
+}
+
+// fieldKind is how the oracle compares a field (body.FieldProbe's Kind), "" when it doesn't.
+func fieldKind(f *ir.Node, jt body.JType) string {
+	d := strings.TrimSpace(f.DType)
+	switch {
+	case d == "shared ProcessWord" && jt.Kind == body.Prim && !jt.Floating():
+		return "word" // a volatile integral or boolean field (B46): its atomic word's value
+	case hasWord(f.Mods, "volatile"):
+	case strings.Contains(d, "shared") || strings.Contains(d, "Process") || d == "":
+	case jt.Kind == body.Prim && fieldPrimitive(d):
+		return "value"
+	case jt.Kind == body.Str && d == "string":
+		return "string"
+	case jt.Kind == body.Array && strings.HasSuffix(d, "[]") && jt.Elem != nil && jt.Elem.Kind == body.Prim &&
+		!jt.Elem.Floating() && fieldPrimitive(strings.TrimSuffix(d, "[]")):
+		return "array"
+	case jt.Kind == body.Array && strings.HasSuffix(d, "[]"):
+		return "length"
+	case jt.Kind == body.Ref && !strings.HasSuffix(d, "[]"):
+		return "ref"
+	}
+	return ""
+}
+
+// staticWrites are the static fields of the body's own class that it writes, directly or through the methods of its
+// class it calls (oracle.json "library" staticEffects): an assignment, a compound assignment or an increment whose
+// target is the field. Read in D through the class's name, as the class's own code reads them.
+func (l *library) staticWrites(t *ir.Node, lt *libType, m *ir.Node) []body.FieldProbe {
+	written := map[string]bool{}
+	methods := map[string]*ir.Node{}
+	for _, o := range t.Members {
+		if o.K == "Method" && o.Sym != "" {
+			methods[o.Sym] = o
+		}
+	}
+	visited := map[*ir.Node]bool{}
+	var walk func(m *ir.Node)
+	walk = func(m *ir.Node) {
+		if m == nil || m.Body == nil || visited[m] {
+			return
+		}
+		visited[m] = true
+		ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+			target := n.Lhs
+			if n.K == "Unary" && (strings.Contains(n.Op, "++") || strings.Contains(n.Op, "--")) {
+				target = n.X
+			}
+			if target != nil && target.K == "GetStatic" && strings.HasPrefix(target.Sym, "F:") {
+				written[target.Sym] = true
+			}
+			if callee := methods[n.Sym]; callee != nil && strings.HasPrefix(n.Sym, "M:") {
+				walk(callee)
+			}
+			return true
+		})
+	}
+	walk(m)
+	if len(written) == 0 {
+		return nil
+	}
+	spelled, _ := l.calls.spelled(lt)
+	scope := l.scopeOf(lt, nil)
+	var out []body.FieldProbe
+	for _, f := range t.Members {
+		if f.K != "Field" || !hasWord(f.Mods, "static") || hasWord(f.Mods, "final") || !written[f.Sym] {
+			continue
+		}
+		jt := jtypeOf(erasedSig(f.Type, scope))
+		if kind := fieldKind(f, jt); kind != "" {
+			out = append(out, body.FieldProbe{Owner: lt.id, Name: f.Name, DName: dNameOf(f), Type: jt, Kind: kind,
+				DClass: spelled})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
 }

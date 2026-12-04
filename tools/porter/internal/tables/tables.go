@@ -359,6 +359,16 @@ type OracleLibrary struct {
 	// the module copy when the method shares its name with another member: a call through the class's name skips an
 	// overload set's first member when it is private or protected.
 	PrivateForwarders bool `json:"privateForwarders"`
+	// ThrowableState compares a constructed throwable's getMessage(), getCause() (by null-ness) and, for a class
+	// made as itself, getClass().getName(), read in D through the compiled tree's runtime.
+	ThrowableState bool `json:"throwableState"`
+	// ArgumentEffects compares the arrays passed to a body after each case; StaticEffects the static fields a static
+	// body (or a method of its class it calls) writes, set to Temurin's values before each call.
+	ArgumentEffects bool `json:"argumentEffects"`
+	StaticEffects   bool `json:"staticEffects"`
+	// EvidenceBuckets counts a body verified only on what its cases threw (or on its constructor not throwing) as
+	// "verified (exception only)", with its cause, apart from the verified bodies whose results or state compared.
+	EvidenceBuckets bool `json:"evidenceBuckets"`
 	// Boxes are the box result types compared through their accessor.
 	Boxes []*OracleBox `json:"boxes"`
 	// NoRun are the bodies the oracle never runs on Temurin.

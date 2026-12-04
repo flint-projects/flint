@@ -427,6 +427,18 @@
     "privateForwarders": {
      "type": "boolean"
     },
+    "throwableState": {
+     "type": "boolean"
+    },
+    "argumentEffects": {
+     "type": "boolean"
+    },
+    "staticEffects": {
+     "type": "boolean"
+    },
+    "evidenceBuckets": {
+     "type": "boolean"
+    },
     "boxes": {
      "type": "array",
      "items": {
@@ -559,6 +571,10 @@
     "ownMinimalSubclass",
     "identityHashes",
     "privateForwarders",
+    "throwableState",
+    "argumentEffects",
+    "staticEffects",
+    "evidenceBuckets",
     "boxes",
     "noRun",
     "noOracleReasons",

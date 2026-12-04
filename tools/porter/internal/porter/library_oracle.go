@@ -37,8 +37,14 @@ type LibraryOracle struct {
 	// VerifiedVoidUncompared are the verified void bodies whose effects no field comparison covers (a static body, an
 	// object made without a constructor, or an object with no compared field): only their exceptions were compared
 	VerifiedVoidUncompared int `json:"verifiedVoidUncompared"`
-	Failing                int `json:"failing"`
-	NoOracle               int `json:"noOracle"`
+	// Evidence counts the verified bodies (both buckets) by what their replays compared: result, effects, exception
+	// or construction (body.Evidence). VerifiedExceptionOnly are the ones verified only on what they threw, or on
+	// their constructor not throwing (oracle.json "library" evidenceBuckets): not counted in Verified, by cause
+	Evidence                map[string]int `json:"evidence"`
+	VerifiedExceptionOnly   int            `json:"verifiedExceptionOnly"`
+	VerifiedExceptionOnlyBy map[string]int `json:"verifiedExceptionOnlyBy"`
+	Failing                 int            `json:"failing"`
+	NoOracle                int            `json:"noOracle"`
 	// Deviations are the bodies whose every difference from Temurin is a listed deviation (R26 on a null field),
 	// counted by deviation
 	Deviations   int            `json:"deviations"`
@@ -87,6 +93,8 @@ type oracleBody struct {
 	// forward is the D member a private static body is called through (oracle.json "library" privateForwarders):
 	// forwarded inserts it into the module copy's class
 	forward string
+	// statics are the static fields a static body writes (oracle.json "library" staticEffects)
+	statics []body.FieldProbe
 }
 
 // unconstructedSuffix marks the element of a body's run on an object made without a constructor.
@@ -370,7 +378,31 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 			static = l.calls.nodes[lt.id]
 		}
 		ob.fields = l.fieldProbes(static)
+		if ctor && rules.ThrowableState && l.throwable(lt) {
+			// a throwable's Java state: its message, cause and class, through the compiled tree's runtime
+			for _, what := range []string{"message", "cause", "class"} {
+				if what == "class" && ob.abstract {
+					continue // the minimal subclass is a class of its own on each side
+				}
+				kind := map[string]string{"message": "string", "cause": "ref", "class": "string"}[what]
+				jt := body.TString
+				if what == "cause" {
+					jt = body.JType{Kind: body.Ref, Name: "java.lang.Throwable"}
+				}
+				ob.fields = append(ob.fields, body.FieldProbe{Owner: body.ThrowableState, Name: what,
+					DName: l.opts.Prefix + ".internal", Type: jt, Kind: kind})
+			}
+		}
 		ob.target.Fields = ob.fields
+	}
+	if rules.StaticEffects && info.static && !ctor && !generic {
+		ob.statics = l.staticWrites(t, lt, m)
+		ob.target.Statics = ob.statics
+	}
+	if rules.ArgumentEffects && !ctor {
+		for _, p := range info.params {
+			ob.target.ArgEffects = ob.target.ArgEffects || p.Kind == body.Array
+		}
 	}
 	// a non-null object result of a compiled class, by its class and fields (oracle.json "library" objectResults)
 	if rules.ObjectResults && !ctor && info.returns.Kind == body.Ref && unboxing(info.returns) == nil &&
@@ -499,7 +531,8 @@ type LibraryOracleOptions struct {
 // runOracle records and replays every candidate.
 func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
 	res := &LibraryOracle{NoOracleBy: map[string]int{}, FailingBy: map[string]int{}, DeviationsBy: map[string]int{},
-		NoOracleDeclaredBy: map[string]int{}, NoOracleUndeclaredBy: map[string]int{}, Unbuilt: map[string]string{},
+		NoOracleDeclaredBy: map[string]int{}, Evidence: map[string]int{}, VerifiedExceptionOnlyBy: map[string]int{},
+		NoOracleUndeclaredBy: map[string]int{}, Unbuilt: map[string]string{},
 		Results: map[string]string{}, Seconds: map[string]int{}}
 	clock := newClock()
 	ix := l.newOracleIndex(opts.Clean)
@@ -657,10 +690,30 @@ func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
 			(unconstructed || len(ob.fields) == 0) {
 			res.VerifiedVoidUncompared++ // only what it throws is compared: a static or shared object's effects aren't
 		}
+		// how strong a verified verdict is: what its replay compared (oracle.json "library" evidenceBuckets)
+		evidence := func(alt bool) (string, string) {
+			run := ob
+			if alt && ob.alt != nil {
+				run = ob.alt
+			}
+			return body.Evidence(run.target, run.info.params, run.info.returns, run.cases)
+		}
+		weak := func(kind string) bool { return kind == "exception" || kind == "construction" }
 		for _, compiler := range []string{"dmd", "ldc2"} {
 			one := map[string]map[string]string{"dmd": verdicts[compiler], "ldc2": verdicts[compiler]}
-			cv, _ := finalVerdict(ob, one)
-			res.ByCompiler[compiler][cv.bucket()]++
+			cv, alt := finalVerdict(ob, one)
+			bucket := cv.bucket()
+			if kind, _ := evidence(alt); bucket == "verified" && weak(kind) && libReceivers().EvidenceBuckets {
+				bucket = "verifiedExceptionOnly"
+			}
+			res.ByCompiler[compiler][bucket]++
+		}
+		if v.kind == "verified" {
+			kind, why := evidence(unconstructed)
+			res.Evidence[kind]++
+			if weak(kind) && libReceivers().EvidenceBuckets {
+				v = verdict{"verifiedExceptionOnly", oracleForm(why), why}
+			}
 		}
 		el := ob.info.element
 		switch v.kind {
@@ -678,6 +731,10 @@ func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
 		case "verified":
 			res.Verified++
 			res.Results[el] = ""
+		case "verifiedExceptionOnly":
+			res.VerifiedExceptionOnly++
+			res.VerifiedExceptionOnlyBy[v.form]++
+			res.Results[el] = "verifiedExceptionOnly: " + v.text
 		case "deviation":
 			res.Deviations++
 			res.DeviationsBy[v.form]++
@@ -822,7 +879,7 @@ func javaCall(ob *oracleBody) body.OracleBody {
 	call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
 		Params: info.params, Returns: info.returns, Inputs: body.RecordedInputs(info.element, info.params, info.values),
 		Abstract: ob.abstract, Concrete: ob.concrete, Inherited: ob.inherited, Fields: ob.fields,
-		ResultFields: ob.resultFields}
+		ResultFields: ob.resultFields, Statics: ob.statics, ArgEffects: ob.target.ArgEffects}
 	switch {
 	case info.ctor:
 		call.Name, call.Ctor = "<init>", info.params
