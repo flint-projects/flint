@@ -20,9 +20,7 @@ type b47.Gate.Node
   b47.Gate#count() nothrow @nogc
     // port:translated b47.Gate#count(): B1 B3 B12 B47
     return count_.get();
-  b47.Gate#casHead(Gate.Node,Gate.Node) nothrow @nogc
-    // port:translated b47.Gate#casHead(Gate.Node,Gate.Node): B1 B3 B12 B47
-    return head.compareAndSet(expect, update);
+  pending b47.Gate#casHead(Gate.Node,Gate.Node): volatile field [B5: b47.Gate.head is shared ProcessSlot!(Gate.Node): a reference's ProcessSlot waits for the cap decision (AtomicSlots)] B47
   b47.Gate#release() nothrow @nogc
     // port:translated b47.Gate#release(): B2 B3 B12 B47
     state.set(0);
@@ -41,15 +39,9 @@ type b47.Slot
   import Item=flint.b47.Item
   import Slot=flint.b47.Slot
   import throwNullPointerException=flint.java.internal.nullcheck.throwNullPointerException
-  b47.Slot#offer(Item)
-    // port:translated b47.Slot#offer(Item): B1 B2 B3 B12 B47
-    return item.compareAndSet(null, i);
-  b47.Slot#peek()
-    // port:translated b47.Slot#peek(): B1 B3 B12 B47
-    return item.get();
-  b47.Slot#publish(Item)
-    // port:translated b47.Slot#publish(Item): B3 B12 B47
-    item.set(i);
+  pending b47.Slot#offer(Item): volatile field [B5: b47.Slot.item is shared ProcessSlot!(Item): a reference's ProcessSlot waits for the cap decision (AtomicSlots)] B47
+  pending b47.Slot#peek(): volatile field [B5: b47.Slot.item is shared ProcessSlot!(Item): a reference's ProcessSlot waits for the cap decision (AtomicSlots)] B47
+  pending b47.Slot#publish(Item): volatile field [B5: b47.Slot.item is shared ProcessSlot!(Item): a reference's ProcessSlot waits for the cap decision (AtomicSlots)] B47
   b47.Slot#grow()
     // port:translated b47.Slot#grow(): B1 B2 B3 B12 B14 B47
     return cast(int) bound.getAndAddInt(1);
