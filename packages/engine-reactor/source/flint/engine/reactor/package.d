@@ -8,7 +8,7 @@ import core.thread.fiber : Fiber;
 import core.thread.osthread : Thread;
 import flint.arena : Error, Result, Status;
 import flint.conc : Context, Deadline;
-import flint.conc.parker : Attach, Parked, Parker, replaceParkHook, WakeTarget;
+import flint.conc.parker : Attach, Parked, Parker, replaceParkHook, replaceTaskParker, WakeTarget;
 import flint.conc.wait : replaceWaitHook;
 import flint.engine.reactor.internal.operations : OperationId, OperationTable;
 import flint.engine.reactor.sys.chunks : Chunked;
@@ -110,6 +110,26 @@ private Parked parkOnTask(Parker parker, long deadline) nothrow @nogc
         parker.detach();
     const outcome = deadline == long.max ? owner.yieldForRemoteWake() : owner.yieldUntil(Deadline(deadline));
     return outcome.code == Status.ok ? Parked.resumed : Parked.cancelled;
+}
+
+// The running task's own park permit (`flint.conc.parker.taskParker`): one per fiber slot, made the first time a task
+// in the slot locks a monitor or a ParkLock, and reused by the slot's later tasks. A monitor or lock keys its owner by
+// this parker, so two fibers on one worker are two owners even when they share a Java `Thread` object. A slot's task
+// holds no lock when it ends (Java's monitors and locks are released on every exit path), so reuse is safe; a permit
+// left by an unpark after the last wait shows as a spurious return in the next task, which park allows. Null off a
+// task (a loop callback parks as its worker thread).
+private Parker slotParker() nothrow
+{
+    auto runtime = currentRuntime;
+    if (runtime is null)
+        return null;
+    auto worker = &runtime.workers[currentWorkerIndex];
+    if (worker.activeFiber == noSlot)
+        return null;
+    auto task = &worker.fibers[worker.activeFiber];
+    if (task.parker is null)
+        task.parker = new Parker;
+    return task.parker;
 }
 
 // `Parker.unpark` on any thread: end the parked task's armed wait. A wait that already ended ignores the signal.
@@ -1055,6 +1075,8 @@ private struct IoWork
 private struct FiberTask
 {
     PoolFiber fiber;
+    /// The slot's park permit for its tasks' monitors and locks (`slotParker`), made on first use.
+    Parker parker;
     TaskFn task;
     TaskDelegate boundTask;
     TaskContext context;
@@ -1555,8 +1577,10 @@ private struct Worker
         taskCellResolver = &taskCell;
         const previousWait = replaceWaitHook(&waitOnOwner);
         const previousPark = replaceParkHook(&parkOnTask);
+        const previousParker = replaceTaskParker(&slotParker);
         scope (exit)
         {
+            replaceTaskParker(previousParker);
             replaceParkHook(previousPark);
             replaceWaitHook(previousWait);
             taskCellResolver = null;

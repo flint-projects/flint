@@ -85,6 +85,36 @@ ParkHook replaceParkHook(ParkHook hook) nothrow @nogc
 }
 
 /++
+A scheduler's park permit for the task its worker thread is running, made once per task slot and reused by the
+slot's later tasks: what a task fiber's own `Parker` is. Returns null when the calling thread runs no task (a loop
+callback, or a thread with no scheduler). It may allocate the slot's parker the first time; it must not block.
++/
+alias TaskParker = Parker function() @safe nothrow;
+
+private TaskParker currentTaskParker;
+
+/// Install the calling thread's task-parker resolver and return the previous one. The reactor installs it on each
+/// worker, beside its `ParkHook`.
+TaskParker replaceTaskParker(TaskParker resolver) nothrow @nogc
+{
+    const previous = currentTaskParker;
+    currentTaskParker = resolver;
+    return previous;
+}
+
+/++
+The running task's own `Parker`, or null off a task. A logical thread is a task fiber on a reactor worker, so a lock
+or monitor that keys its owner by `Parker` (`flint.conc.parklock`, `flint.conc.monitor`) takes this one on a task
+fiber: two fibers on one worker are two owners, whatever `Thread` object they share. Off a task the caller uses the
+platform thread's own parker.
++/
+Parker taskParker() nothrow
+{
+    const resolver = currentTaskParker;
+    return resolver is null ? null : resolver();
+}
+
+/++
 Java's per-thread park permit. Allocate one per logical thread (Java's `Thread` keeps one); any thread may call
 `unpark`, while only the owning logical thread parks on it.
 +/
