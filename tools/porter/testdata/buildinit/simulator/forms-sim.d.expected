@@ -1,0 +1,58 @@
+// module flint.jdk.binit.arith
+
+// members of T:binit.Arith
+enum int WRAP = int.min;
+enum long LWRAP = 9223372036854775807L;
+enum int DIV = -4;
+enum wchar NEXT = cast(wchar) 99;
+enum double D = 0x1.5555555555555p-02;
+enum float F = 0x1p+00f;
+enum int FROM_NAN = 0;
+enum string TEXT = "n=1,truec9223372036854775807";
+enum int SUM = 236;
+enum int KIND = 10;
+
+// module flint.jdk.binit.pair
+import flint.jdk.internal.snapshot : SnapshotTag;
+
+// members of T:binit.Pair
+package(flint) this()(SnapshotTag, int[] both, string label, int left, int right) pure nothrow @nogc
+{
+    this.both = both;
+    this.label = label;
+    this.left = left;
+    this.right = right;
+}
+
+// module flint.jdk.binit.uses
+import flint.jdk.internal.snapshot : SnapshotTag;
+
+// members of T:binit.Uses
+static Pair PAIR() @property nothrow @nogc
+{
+    return snapshot_.Uses_PAIR;
+}
+static Pair TWIN() @property nothrow @nogc
+{
+    return snapshot_.Uses_TWIN;
+}
+static int[][] GRID() @property nothrow @nogc
+{
+    return snapshot_.Uses_GRID;
+}
+static string[] WORDS() @property nothrow @nogc
+{
+    return snapshot_.Uses_WORDS;
+}
+
+// Build-time class initialization (S2): this module's static objects, built at compile time.
+private struct Snapshot_
+{
+    Pair Uses_PAIR;
+    Pair Uses_TWIN;
+    int[][] Uses_GRID;
+    string[] Uses_WORDS;
+}
+
+private Snapshot_ snapshot_ = Snapshot_(new Pair(SnapshotTag.init, [236, 10], "pair", 236, 10), new Pair(SnapshotTag.init, [3, 3], "twin", 3, 3), [[0, 1, 2], [10, 11, 12]], ["a", "b", "n=1,truec9223372036854775807"]);
+

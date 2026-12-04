@@ -1,0 +1,145 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/CycleB.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.CycleB",
+   "binary": "binit/CycleB",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 234],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "Y",
+     "line": 6,
+     "p": [123, 160],
+     "flags": ["public", "static", "final"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [153, 159],
+      "elems": [
+       {"k": "literal", "p": [154, 155], "lit": "int", "t": "int", "const": "1"},
+       {"k": "literal", "p": [157, 158], "lit": "int", "t": "int", "const": "2"}
+      ],
+      "t": "int[]"
+     }
+    },
+    {
+     "k": "field",
+     "name": "Z",
+     "line": 7,
+     "p": [165, 232],
+     "flags": ["public", "static", "final"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [195, 231],
+      "elems": [
+       {
+        "k": "cond",
+        "p": [196, 230],
+        "c": {
+         "k": "binary",
+         "p": [196, 212],
+         "op": "==",
+         "opClass": "reference",
+         "opType": "java.lang.Object",
+         "l": {
+          "k": "select",
+          "p": [196, 204],
+          "name": "X",
+          "n": 203,
+          "x": {
+           "k": "ident",
+           "p": [196, 202],
+           "name": "CycleA",
+           "n": 196,
+           "sym": {"kind": "class", "name": "binit.CycleA"},
+           "t": "binit.CycleA"
+          },
+          "sym": {"kind": "field", "owner": "binit.CycleA", "name": "X", "t": "int[]", "desc": "[I", "static": true, "final": true},
+          "t": "int[]"
+         },
+         "r": {"k": "literal", "p": [208, 212], "lit": "null", "t": "null"},
+         "t": "boolean"
+        },
+        "a": {"k": "literal", "p": [215, 216], "lit": "int", "t": "int", "const": "0"},
+        "b": {
+         "k": "index",
+         "p": [219, 230],
+         "a": {
+          "k": "select",
+          "p": [219, 227],
+          "name": "X",
+          "n": 226,
+          "x": {
+           "k": "ident",
+           "p": [219, 225],
+           "name": "CycleA",
+           "n": 219,
+           "sym": {"kind": "class", "name": "binit.CycleA"},
+           "t": "binit.CycleA"
+          },
+          "sym": {"kind": "field", "owner": "binit.CycleA", "name": "X", "t": "int[]", "desc": "[I", "static": true, "final": true},
+          "t": "int[]"
+         },
+         "i": {"k": "literal", "p": [228, 229], "lit": "int", "t": "int", "const": "0"},
+         "t": "int"
+        },
+        "t": "int"
+       }
+      ],
+      "t": "int[]"
+     }
+    }
+   ]
+  }
+ ]
+}

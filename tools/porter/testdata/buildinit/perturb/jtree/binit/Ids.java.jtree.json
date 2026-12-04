@@ -1,0 +1,123 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Ids.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Ids",
+   "binary": "binit/Ids",
+   "nesting": "top_level",
+   "line": 7,
+   "p": [118, 270],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 7,
+     "p": [131, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [131, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [131, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [131, -1],
+         "implicit": true,
+         "n": 131,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "IDS",
+     "line": 8,
+     "p": [147, 213],
+     "flags": ["public", "static", "final"],
+     "t": "java.util.HashMap<java.lang.Object,java.lang.String>",
+     "desc": "Ljava/util/HashMap;",
+     "init": {
+      "k": "new",
+      "p": [197, 212],
+      "n": 201,
+      "class": "java.util.HashMap<java.lang.Object,java.lang.String>",
+      "callee": {"owner": "java.util.HashMap", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "java.util.HashMap<java.lang.Object,java.lang.String>"
+     }
+    },
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 9,
+     "p": [218, 268],
+     "body": {
+      "k": "block",
+      "p": [218, 268],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [235, 262],
+        "x": {
+         "k": "call",
+         "p": [235, 261],
+         "n": 239,
+         "recv": {
+          "k": "ident",
+          "p": [235, 238],
+          "name": "IDS",
+          "n": 235,
+          "sym": {"kind": "field", "owner": "binit.Ids", "name": "IDS", "t": "java.util.HashMap<java.lang.Object,java.lang.String>", "desc": "Ljava/util/HashMap;", "static": true, "final": true},
+          "via": "static",
+          "t": "java.util.HashMap<java.lang.Object,java.lang.String>"
+         },
+         "name": "put",
+         "callee": {"owner": "java.util.HashMap", "name": "put", "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object", "java.lang.Object"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,java.lang.String)java.lang.String",
+         "args": [
+          {
+           "k": "new",
+           "p": [243, 255],
+           "n": 247,
+           "class": "java.lang.Object",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "t": "java.lang.Object"
+          },
+          {"k": "literal", "p": [257, 260], "lit": "string", "t": "java.lang.String", "const": "x"}
+         ],
+         "t": "java.lang.String"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

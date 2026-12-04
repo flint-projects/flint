@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_struct;
+@safe:
+
+struct SnapshotTag {}
+
+final class OptionalInt
+{
+    private bool isPresent;
+    private int value;
+    Object extra; // a mutable field, to check the GC scans static objects
+
+    this(int value) nothrow { this.isPresent = true; this.value = value; }
+
+    private this()(SnapshotTag, bool isPresent, int value) pure nothrow @nogc
+    {
+        this.isPresent = isPresent;
+        this.value = value;
+    }
+
+    static OptionalInt EMPTY() @property nothrow @nogc { return snapshot_.EMPTY; }
+
+    private static struct Snapshot { OptionalInt EMPTY; }
+    private static Snapshot snapshot_ = Snapshot(new OptionalInt(SnapshotTag.init, false, 0));
+
+    bool present() const nothrow @nogc { return isPresent; }
+}
+
+class Payload { int[] data; this() { data = new int[](1000); data[999] = 42; } }
+
+void fill() @safe { OptionalInt.EMPTY.extra = new Payload; }
+
+void main() @system
+{
+    import core.thread : Thread;
+    import core.memory : GC;
+    import core.stdc.stdio : printf;
+    auto a = OptionalInt.EMPTY;
+    assert(a !is null && !a.present);
+    OptionalInt b;
+    auto t = new Thread({ b = OptionalInt.EMPTY; });
+    t.start(); t.join();
+    assert(a is b, "identity across threads");
+    assert(GC.addrOf(cast(void*) a) is null, "snapshot object is in the GC heap");
+    fill();
+    foreach (i; 0 .. 200) { auto junk = new int[](10_000); junk[0] = i; }
+    GC.collect(); GC.minimize();
+    foreach (i; 0 .. 200) { auto junk = new int[](10_000); junk[1] = i; }
+    auto p = cast(Payload) OptionalInt.EMPTY.extra;
+    assert(p !is null && GC.addrOf(cast(void*) p) !is null && p.data[999] == 42, "GC freed an object a static object holds");
+    printf("s2_struct ok\n");
+}

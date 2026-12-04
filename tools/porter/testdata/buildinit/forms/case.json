@@ -1,0 +1,4 @@
+{
+ "doc": "G8 D forms: S1 constants (a String, a long, a double, a primitive array read only by element), and S2 objects: two roots, an alias of one root (one object), and a cycle (a CTFE builder with a patch)",
+ "schema": "flint.init-case/1"
+}

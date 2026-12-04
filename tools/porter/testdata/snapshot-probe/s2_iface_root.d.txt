@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_iface_root;
+@safe:
+struct SnapshotTag {}
+interface I { int f() nothrow @nogc; }
+final class C : I { int x; this()(SnapshotTag, int x) pure nothrow @nogc { this.x = x; } int f() nothrow @nogc { return x; } }
+private struct Snapshot { I ROOT; Object OBJ; }
+private static Snapshot snapshot_ = Snapshot(new C(SnapshotTag.init, 4), new C(SnapshotTag.init, 5));
+void main() @system
+{
+    import core.stdc.stdio : printf;
+    assert(snapshot_.ROOT.f == 4 && (cast(C) snapshot_.OBJ).x == 5);
+    printf("s2_iface_root ok\n");
+}

@@ -884,6 +884,93 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   (`flint.compile-library-census/1`) in a fixed order: the same inputs give the same tree and census whatever the job
   count.
 
+### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
+
+GraalVM's build-time initialization adapted to D (design: coordination `notes/engine-reports/graalvm-design.md` §7).
+A static initializer runs at build time only where the analysis proves it safe; its values become D source. Where it
+differs from the design, this section is normative. Nothing in `Porter.Emit` or the whole-library compile calls it
+yet: it writes artifacts the compile reads (§10's interface).
+
+**Command.** `flint-porter init-plan --jtree DIR [--out DIR] [--no-temurin] [--readers FILE] [--emit-d DIR]
+[--names FILE] [--policy FILE] [--java DIR]` loads the corpus (`load`, `world`), classifies, evaluates and writes
+`init-plan.json` (`flint.init-plan/1`) and `snapshot.json` (`flint.snapshot/1`); `--emit-d` writes each D module's
+declarations (`forms.json`, and text for review). The whole JDK takes about 7 s with Temurin and 3 GB.
+
+**Policy as data:** `api/compiler/init-policy.json` (`flint.compiler.init-policy/1`): the forbidden classes (S5:
+never allocated by a build-time initializer), the stateful classes (allocated, never snapshotted: Throwable), the
+unsafe call prefixes (S3: System, Runtime, Class, reflection, Object.hashCode/getClass, ServiceLoader, the default
+locale and time zone), the pure calls outside the corpus, the B47 accessors (field accesses on the object they name),
+the R29 handle types and handle-making calls (VarHandle, MethodHandle, Unsafe, `objectFieldOffset`: such a static is
+form `handle`, its initializer is not run), the budgets, and the perturbation environment.
+
+**Classification (G4).**
+- **Effects** are A3-lite summaries over the class-hierarchy graph (no PTA): per method, and per exact receiver type
+  for calls on `this` (`new HashMap<>().put(..)` dispatches HashMap's hooks exactly). A receiver is exact when it is
+  a local only ever assigned `new C(..)`, a final (or effectively final) static initialized by `new C(..)` or by a
+  static factory whose every return is `new C(..)`. Each method has one local summary (its own effects and callees);
+  an initializer's effects are its local summary closed over the callees it reaches, breadth first.
+- **The world is closed for initializers.** The extension policy's open types (§4.1 of the design) don't apply: an
+  initializer has no parameters, and every object it reaches was allocated by corpus code at build time (reflection,
+  `Class.forName` and `ServiceLoader`, the ways to bring in another class, are unsafe calls). So a virtual call takes
+  the corpus cone's implementations.
+- **Rules:** S1 relevant supertypes; S2 effect-safe (no write of another class's static; a mutation of an object the
+  initializer didn't allocate is unsafe when it also reads another class's mutable reference static, and a mutation
+  of an object another class's static holds always is); S3 unknown is unsafe (natives, calls outside the corpus,
+  refused bodies, the policy's prefixes, javac's generated record `equals`/`hashCode`/`toString`, an enum's
+  `valueOf`); S5 forbidden allocations; S10 effectively final statics (private or package-private, never assigned
+  outside the initializer: otherwise form `mutable`, shared storage, not data, and not snapshotted); a class is
+  build only if every class its initializer triggers is (or has nothing to initialize), re-checked after evaluation.
+  S8 cycles of the trigger graph among build classes are recorded per class (`order`).
+- **Forms before evaluation:** `S0` (javac constant), `handle`, `mutable`, `S4` (run-time class), `pending`.
+
+**Evaluation (G4 tier 1, G5 tier 2).**
+- **Simulator:** an interpreter of the static initializer over stage J (Java arithmetic with JLS 5.1.3 conversions,
+  shifts and division, string concatenation of integral, char, boolean and String operands, 1-D and n-D arrays,
+  loops, labelled jumps, int, char and String switches, `new` with field initializers and `this(..)` chains, javac's
+  record constructors and accessors, enum constants, box caches, String's value methods, calls dispatched on the
+  receiver's exact class, other build classes initialized first). Anything else aborts the class to tier 2.
+- **Temurin:** a generated `InitDriver.java` in source-launch mode on the pinned `temurin-jdk-21.0.13+9`, with
+  `--add-opens` for every corpus package: `Class.forName(c, true, ..)` in trigger order, then a reflective walk of
+  each static into the canonical form (S5 and S6 refusals, objects outside the corpus, lambdas). A second walk over
+  every initialized corpus class's statics finds objects a build class shares with another class (V16): a root
+  another build class's static holds becomes an alias (`r:`), an interior object refuses that static.
+- **Checks:** a second JVM in the perturbed environment (`user.*`, `TZ`, `LANG`, line separator, encoding, another
+  working directory, `-Xshare:off`, `-XX:hashCode=2`) and another valid trigger order must give the same canonical
+  bytes (else `envdep`, S4); an S8 cycle (at most 4 classes) runs once per first trigger (else `order`); tier 1 and
+  tier 2 must agree byte for byte (else `disagree`). An initializer that throws is S9 (`error`). Temurin only
+  demotes; a demoted class's values aren't kept (they may be the build machine's).
+- **Snapshot format:** per class, its statics in source order and its objects numbered in depth-first pre-order;
+  values in the oracle's `body.Value` text (`s:` UTF-16 hex, `f:`/`d:` raw bits), `@id`, `e:` enum constant, `r:`
+  alias; object fields from the top superclass down, each class's sorted by symbol.
+
+**D forms (G8),** as the probe settled them on DMD 2.114 and LDC 1.43 (`testdata/snapshot-probe`,
+`TestSnapshotFormsProbe`):
+- **S1:** `enum T NAME = v;` for a primitive, String or null (floats as exact hex literals, `nan` only canonical);
+  `static immutable T[] NAME = [..];` for a primitive array only read by element and length.
+- **S2:** the design's `private static C NAME_ = new C(..);` is rejected by both compilers ("is a thread-local class
+  and cannot have a static initializer"). The form is one private thread-local **holder struct** per D module,
+  initialized by one compile-time expression (a CTFE builder function when objects are shared or cyclic), and a
+  getter of the field's name, `static C NAME() @property nothrow @nogc { return snapshot_.C_NAME; }`. The objects
+  land in `.data` (not the GC heap), every thread's holder points at the same objects, the GC scans them, cycles and
+  interface-typed roots work, and a monitor works on them. Each class a graph instantiates gets
+  `package(flint) this()(SnapshotTag, fields..) pure nothrow @nogc`, which emits no symbol unless used; LDC's
+  `--gc-sections` drops the instance and the holder's generated `__xopEquals`/`__xtoHash` (DMD keeps them).
+  `SnapshotTag` lives in `flint.jdk.internal.snapshot`.
+- **Refused to S3 by the emitter:** an array two references share (D duplicates array literals in static data), an
+  object of another module's graph (CTFE can't read another module's static), a class the tree doesn't spell, a
+  cycle through a private field of another module, a non-canonical NaN (CTFE quiets signalling NaNs).
+- **Readers of an S2 static aren't `pure`** (a pure function can't read mutable static data): V4 and the attrs pass
+  must treat a snapshot getter as impure, as they treat B45's.
+- **Names:** the emitter spells through `Names` (a class's D spelling, a field's D name and type, a module); the
+  whole-library compile implements it from its stage L, or passes a `flint.init-names/1` table (`--names`).
+
+**Golden data:** `tools/porter/testdata/buildinit/<case>/` (`java/`, `jtree/`, `case.json` with policy additions;
+`plan-sim.expected`, `snapshot-sim.expected`, `forms-sim.d.expected` without a JVM, `plan.expected` and
+`snapshot.expected` with Temurin; `FLINT_INIT_UPDATE=1` rewrites them). Cases: `simulator` (arithmetic, arrays,
+nested `new`, cross-unit), `forms` (S1, S2, an alias, a cycle; `TestEmittedFormsCompile` compiles and runs the
+emitted D on both compilers), `demote` (one class per rule, S9 included), `perturb` (a seeded `System.getProperty`,
+an identity-hash-keyed map and a two-class order cycle, each caught by tier 2).
+
 ## 2. Rule inventory
 
 ### 2.1 The passes, in order

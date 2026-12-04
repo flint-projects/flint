@@ -1,0 +1,139 @@
+{
+ "schema": "flint.compiler.init-policy/1",
+ "description": "Build-time class initialization (graalvm-design.md section 7; tools/porter/internal/buildinit): the classes whose objects never become static data (S5), the calls an initializer may not make at build time (S3), the handle types R29 removes, the budgets, and the perturbation run's environment. GraalVM's lists as data; the policy is run time unless proven safe.",
+ "forbidden": {
+  "rule": "S5",
+  "reason": "objects whose state belongs to the running process (threads, descriptors, seeds, loaders, reflection, references, handles): never snapshotted; a class whose initializer allocates one stays at run time",
+  "types": [
+   "java.io.Console",
+   "java.io.FileDescriptor",
+   "java.io.InputStream",
+   "java.io.OutputStream",
+   "java.io.Reader",
+   "java.io.Writer",
+   "java.lang.Class",
+   "java.lang.ClassLoader",
+   "java.lang.Module",
+   "java.lang.Process",
+   "java.lang.Runtime",
+   "java.lang.Thread",
+   "java.lang.ThreadGroup",
+   "java.lang.ThreadLocal",
+   "java.lang.invoke.MethodHandle",
+   "java.lang.invoke.MethodHandles$Lookup",
+   "java.lang.invoke.MethodType",
+   "java.lang.invoke.VarHandle",
+   "java.lang.ref.Cleaner",
+   "java.lang.ref.Reference",
+   "java.lang.ref.ReferenceQueue",
+   "java.lang.reflect.AccessibleObject",
+   "java.lang.reflect.Proxy",
+   "java.nio.channels.Channel",
+   "java.security.SecureRandom",
+   "java.util.Random",
+   "java.util.SplittableRandom",
+   "java.util.Timer",
+   "java.util.concurrent.ExecutorService",
+   "jdk.internal.misc.Unsafe",
+   "sun.misc.Unsafe"
+  ]
+ },
+ "stateful": {
+  "rule": "S5",
+  "reason": "objects whose state records the build itself (a Throwable's stack trace and backtrace): an initializer may allocate one, but its value is never static data",
+  "types": [
+   "java.lang.StackTraceElement",
+   "java.lang.Throwable"
+  ]
+ },
+ "unsafe": {
+  "rule": "S3",
+  "reason": "the environment, the clock, identity, reflection, service loading and the security manager: a value computed from them at build time would differ at run time",
+  "methods": [
+   "M:java.lang.Class.",
+   "M:java.lang.ClassLoader.",
+   "M:java.lang.Object.getClass(",
+   "M:java.lang.Object.hashCode(",
+   "M:java.lang.Runtime.",
+   "M:java.lang.SecurityManager.",
+   "M:java.lang.System.",
+   "M:java.lang.Thread.",
+   "M:java.lang.reflect.",
+   "M:java.security.AccessController.",
+   "M:java.util.Locale.getDefault(",
+   "M:java.util.ServiceLoader.",
+   "M:java.util.TimeZone.getDefault(",
+   "M:java.util.TimeZone.setDefault("
+  ]
+ },
+ "pure": {
+  "rule": "S3",
+  "reason": "calls outside the corpus whose only effect is their result or a Java exception (an engine binding without an effects key is unknown until bindings v2 declares it)",
+  "methods": [
+   "M:jdk.internal.util.Preconditions."
+  ]
+ },
+ "access": {
+  "rule": "B47",
+  "reason": "VarHandle and Unsafe accessors: B47 binds each to a flint:conc storage operation on the object it names, a field read or write; they may change that object",
+  "methods": [
+   "M:java.lang.invoke.VarHandle.",
+   "M:jdk.internal.misc.Unsafe.compareAndExchange",
+   "M:jdk.internal.misc.Unsafe.compareAndSet",
+   "M:jdk.internal.misc.Unsafe.fullFence(",
+   "M:jdk.internal.misc.Unsafe.get",
+   "M:jdk.internal.misc.Unsafe.loadFence(",
+   "M:jdk.internal.misc.Unsafe.put",
+   "M:jdk.internal.misc.Unsafe.storeFence(",
+   "M:jdk.internal.misc.Unsafe.weakCompareAndSet"
+  ]
+ },
+ "handles": {
+  "rule": "R29",
+  "reason": "a VarHandle, MethodHandle or Unsafe static (and an Unsafe field offset) disappears under R29 (unsafe-varhandle): its accesses become flint:conc storage, so its initializer is neither run nor snapshotted, and the calls that make one have no effect",
+  "types": [
+   "java.lang.invoke.MethodHandle",
+   "java.lang.invoke.VarHandle",
+   "jdk.internal.misc.Unsafe",
+   "sun.misc.Unsafe"
+  ],
+  "methods": [
+   "M:java.lang.invoke.MethodHandles$Lookup.findStaticVarHandle(",
+   "M:java.lang.invoke.MethodHandles$Lookup.findVarHandle(",
+   "M:java.lang.invoke.MethodHandles.arrayElementVarHandle(",
+   "M:java.lang.invoke.MethodHandles.lookup(",
+   "M:jdk.internal.misc.Unsafe.getUnsafe(",
+   "M:jdk.internal.misc.Unsafe.objectFieldOffset("
+  ]
+ },
+ "budgets": {
+  "snapshotBytes": 4096,
+  "simulatorSteps": 1000000,
+  "orderMembers": 4,
+  "reason": "a graph above snapshotBytes (estimated D static data) prefers S3; the simulator aborts after simulatorSteps; S8 tries at most orderMembers first triggers"
+ },
+ "perturbation": {
+  "reason": "a second JVM in a different environment: any byte of difference in a class's canonical snapshot makes it environment-dependent (S4)",
+  "env": {
+   "HOME": "/nonexistent/flint-init-home",
+   "LANG": "tr_TR.ISO-8859-9",
+   "LC_ALL": "tr_TR.ISO-8859-9",
+   "TZ": "Pacific/Chatham",
+   "USER": "flint-init-perturbed"
+  },
+  "properties": {
+   "file.encoding": "ISO-8859-9",
+   "line.separator": "\r\n",
+   "user.country": "TR",
+   "user.home": "/nonexistent/flint-init-home",
+   "user.language": "tr",
+   "user.name": "flint-init-perturbed",
+   "user.timezone": "Pacific/Chatham"
+  },
+  "vm": [
+   "-Xshare:off",
+   "-XX:+UnlockExperimentalVMOptions",
+   "-XX:hashCode=2"
+  ]
+ }
+}

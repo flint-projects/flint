@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module flint.jdk.collections;
+@safe:
+import flint.jdk.list : EmptyList;
+import flint.jdk.snapshot : SnapshotTag;
+final class Collections
+{
+    static EmptyList EMPTY_LIST() @property nothrow @nogc { return snapshot_.EMPTY_LIST; }
+}
+private struct Snapshot { EmptyList EMPTY_LIST; }
+private Snapshot snapshot_ = Snapshot(new EmptyList(SnapshotTag.init, 0, []));

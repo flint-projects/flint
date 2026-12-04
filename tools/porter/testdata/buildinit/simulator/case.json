@@ -1,0 +1,4 @@
+{
+ "doc": "Tier 1 goldens: Java arithmetic (overflow, shifts, division, char and long promotion, float and double), string concatenation, arrays (1-D and 2-D, initializers), loops and a switch, nested `new` with field initializers and this(...) chains, and cross-unit reads (Uses reads Arith and allocates Pair)",
+ "schema": "flint.init-case/1"
+}

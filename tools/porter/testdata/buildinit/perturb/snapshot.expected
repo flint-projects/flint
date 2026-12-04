@@ -1,0 +1,45 @@
+{
+ "schema": "flint.snapshot/1",
+ "java": "temurin-jdk-21.0.13+9",
+ "classes": [
+  {
+   "class": "T:binit.CycleA",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.CycleA.X:[I",
+     "value": "@1"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "array": "[I",
+     "values": [
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "class": "T:binit.CycleB",
+   "status": "order",
+   "reason": "S8: the snapshot depends on which class of its cycle initializes first (binit.CycleB)"
+  },
+  {
+   "class": "T:binit.Home",
+   "status": "envdep",
+   "reason": "the perturbation run differs: at F:binit.Home.HOME:Ljava/lang/String;"
+  },
+  {
+   "class": "T:binit.Ids",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Ids.IDS:Ljava/util/HashMap;",
+     "refused": "a hash table keyed by identity hash codes (S6: java.lang.Object)"
+    }
+   ]
+  }
+ ]
+}

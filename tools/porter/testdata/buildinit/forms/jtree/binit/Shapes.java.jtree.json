@@ -1,0 +1,617 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Shapes.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"binit.Shapes.Node": "binit/Shapes$Node", "binit.Shapes.Point": "binit/Shapes$Point"},
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Shapes",
+   "binary": "binit/Shapes",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 1068],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "class",
+     "name": "binit.Shapes.Point",
+     "binary": "binit/Shapes$Point",
+     "nesting": "member",
+     "line": 6,
+     "p": [123, 285],
+     "flags": ["static", "final"],
+     "super": "java.lang.Object",
+     "members": [
+      {"k": "field", "name": "x", "line": 7, "p": [158, 170], "flags": ["final"], "t": "int", "desc": "I"},
+      {"k": "field", "name": "y", "line": 8, "p": [179, 191], "flags": ["final"], "t": "int", "desc": "I"},
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 9,
+       "p": [200, 279],
+       "desc": "(II)V",
+       "sig": "(int,int)void",
+       "params": [
+        {"k": "var", "p": [206, 211], "name": "x", "t": "int"},
+        {"k": "var", "p": [213, 218], "name": "y", "t": "int"}
+       ],
+       "body": {
+        "k": "block",
+        "p": [220, 279],
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [220, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [220, -1],
+           "implicit": true,
+           "n": 220,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         },
+         {
+          "k": "expr",
+          "p": [234, 245],
+          "x": {
+           "k": "assign",
+           "p": [234, 244],
+           "lhs": {
+            "k": "select",
+            "p": [234, 240],
+            "name": "x",
+            "n": 239,
+            "x": {"k": "this", "p": [234, 238], "t": "binit.Shapes.Point"},
+            "sym": {"kind": "field", "owner": "binit.Shapes.Point", "name": "x", "t": "int", "desc": "I", "final": true},
+            "t": "int"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [243, 244],
+            "name": "x",
+            "n": 243,
+            "sym": {"kind": "parameter", "name": "x", "t": "int", "decl": 206},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         },
+         {
+          "k": "expr",
+          "p": [258, 269],
+          "x": {
+           "k": "assign",
+           "p": [258, 268],
+           "lhs": {
+            "k": "select",
+            "p": [258, 264],
+            "name": "y",
+            "n": 263,
+            "x": {"k": "this", "p": [258, 262], "t": "binit.Shapes.Point"},
+            "sym": {"kind": "field", "owner": "binit.Shapes.Point", "name": "y", "t": "int", "desc": "I", "final": true},
+            "t": "int"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [267, 268],
+            "name": "y",
+            "n": 267,
+            "sym": {"kind": "parameter", "name": "y", "t": "int", "decl": 213},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "k": "class",
+     "name": "binit.Shapes.Node",
+     "binary": "binit/Shapes$Node",
+     "nesting": "member",
+     "line": 14,
+     "p": [290, 435],
+     "flags": ["static", "final"],
+     "super": "java.lang.Object",
+     "members": [
+      {"k": "field", "name": "next", "line": 15, "p": [324, 334], "t": "binit.Shapes.Node", "desc": "Lbinit/Shapes$Node;"},
+      {"k": "field", "name": "name", "line": 16, "p": [343, 361], "flags": ["final"], "t": "java.lang.String", "desc": "Ljava/lang/String;"},
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 17,
+       "p": [370, 429],
+       "desc": "(Ljava/lang/String;)V",
+       "sig": "(java.lang.String)void",
+       "params": [
+        {"k": "var", "p": [375, 386], "name": "name", "t": "java.lang.String"}
+       ],
+       "body": {
+        "k": "block",
+        "p": [388, 429],
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [388, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [388, -1],
+           "implicit": true,
+           "n": 388,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         },
+         {
+          "k": "expr",
+          "p": [402, 419],
+          "x": {
+           "k": "assign",
+           "p": [402, 418],
+           "lhs": {
+            "k": "select",
+            "p": [402, 411],
+            "name": "name",
+            "n": 407,
+            "x": {"k": "this", "p": [402, 406], "t": "binit.Shapes.Node"},
+            "sym": {"kind": "field", "owner": "binit.Shapes.Node", "name": "name", "t": "java.lang.String", "desc": "Ljava/lang/String;", "final": true},
+            "t": "java.lang.String"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [414, 418],
+            "name": "name",
+            "n": 414,
+            "sym": {"kind": "parameter", "name": "name", "t": "java.lang.String", "decl": 375},
+            "t": "java.lang.String"
+           },
+           "t": "java.lang.String"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "name": "ORIGIN",
+     "line": 21,
+     "p": [440, 491],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Shapes.Point",
+     "desc": "Lbinit/Shapes$Point;",
+     "init": {
+      "k": "new",
+      "p": [475, 490],
+      "n": 479,
+      "class": "binit.Shapes.Point",
+      "callee": {"owner": "binit.Shapes.Point", "name": "<init>", "desc": "(II)V", "params": ["int", "int"]},
+      "dispatch": "special",
+      "args": [
+       {"k": "literal", "p": [485, 486], "lit": "int", "t": "int", "const": "0"},
+       {"k": "literal", "p": [488, 489], "lit": "int", "t": "int", "const": "0"}
+      ],
+      "t": "binit.Shapes.Point"
+     }
+    },
+    {
+     "k": "field",
+     "name": "UNIT",
+     "line": 22,
+     "p": [496, 545],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Shapes.Point",
+     "desc": "Lbinit/Shapes$Point;",
+     "init": {
+      "k": "new",
+      "p": [529, 544],
+      "n": 533,
+      "class": "binit.Shapes.Point",
+      "callee": {"owner": "binit.Shapes.Point", "name": "<init>", "desc": "(II)V", "params": ["int", "int"]},
+      "dispatch": "special",
+      "args": [
+       {"k": "literal", "p": [539, 540], "lit": "int", "t": "int", "const": "1"},
+       {"k": "literal", "p": [542, 543], "lit": "int", "t": "int", "const": "1"}
+      ],
+      "t": "binit.Shapes.Point"
+     }
+    },
+    {
+     "k": "field",
+     "name": "SAME",
+     "line": 23,
+     "p": [550, 590],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Shapes.Point",
+     "desc": "Lbinit/Shapes$Point;",
+     "init": {
+      "k": "ident",
+      "p": [583, 589],
+      "name": "ORIGIN",
+      "n": 583,
+      "sym": {"kind": "field", "owner": "binit.Shapes", "name": "ORIGIN", "t": "binit.Shapes.Point", "desc": "Lbinit/Shapes$Point;", "static": true, "final": true},
+      "via": "static",
+      "t": "binit.Shapes.Point"
+     }
+    },
+    {
+     "k": "field",
+     "name": "TABLE",
+     "line": 24,
+     "p": [595, 640],
+     "flags": ["private", "static", "final"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [630, 639],
+      "elems": [
+       {"k": "literal", "p": [631, 632], "lit": "int", "t": "int", "const": "1"},
+       {"k": "literal", "p": [634, 635], "lit": "int", "t": "int", "const": "2"},
+       {"k": "literal", "p": [637, 638], "lit": "int", "t": "int", "const": "3"}
+      ],
+      "t": "int[]"
+     }
+    },
+    {
+     "k": "field",
+     "name": "NAME",
+     "line": 25,
+     "p": [645, 703],
+     "flags": ["public", "static", "final"],
+     "t": "java.lang.String",
+     "desc": "Ljava/lang/String;",
+     "init": {
+      "k": "binary",
+      "p": [679, 702],
+      "op": "+",
+      "opClass": "string",
+      "opType": "java.lang.String",
+      "l": {"k": "literal", "p": [679, 687], "lit": "string", "t": "java.lang.String", "const": "shapes"},
+      "r": {
+       "k": "select",
+       "p": [690, 702],
+       "name": "length",
+       "n": 696,
+       "x": {
+        "k": "ident",
+        "p": [690, 695],
+        "name": "TABLE",
+        "n": 690,
+        "sym": {"kind": "field", "owner": "binit.Shapes", "name": "TABLE", "t": "int[]", "desc": "[I", "static": true, "final": true},
+        "via": "static",
+        "t": "int[]"
+       },
+       "sym": {"kind": "field", "owner": "Array", "name": "length", "t": "int", "desc": "I", "final": true},
+       "t": "int",
+       "conv": ["string"]
+      },
+      "t": "java.lang.String"
+     }
+    },
+    {
+     "k": "field",
+     "name": "BIG",
+     "line": 26,
+     "p": [708, 768],
+     "flags": ["public", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "const": "8589934588",
+     "init": {
+      "k": "binary",
+      "p": [739, 767],
+      "op": "*",
+      "opClass": "numeric",
+      "opType": "long",
+      "l": {
+       "k": "cast",
+       "p": [739, 763],
+       "n": 740,
+       "type": "long",
+       "cast": "widen",
+       "x": {
+        "k": "select",
+        "p": [746, 763],
+        "name": "MAX_VALUE",
+        "n": 754,
+        "x": {
+         "k": "ident",
+         "p": [746, 753],
+         "name": "Integer",
+         "n": 746,
+         "sym": {"kind": "class", "name": "java.lang.Integer"},
+         "t": "java.lang.Integer"
+        },
+        "sym": {"kind": "field", "owner": "java.lang.Integer", "name": "MAX_VALUE", "t": "int", "desc": "I", "static": true, "final": true},
+        "t": "int",
+        "const": "2147483647"
+       },
+       "t": "long",
+       "const": "2147483647"
+      },
+      "r": {"k": "literal", "p": [766, 767], "lit": "int", "t": "int", "const": "4", "conv": ["widen:long"]},
+      "t": "long",
+      "const": "8589934588"
+     }
+    },
+    {
+     "k": "field",
+     "name": "HALF",
+     "line": 27,
+     "p": [773, 822],
+     "flags": ["public", "static", "final"],
+     "t": "double",
+     "desc": "D",
+     "init": {
+      "k": "binary",
+      "p": [807, 821],
+      "op": "/",
+      "opClass": "numeric",
+      "opType": "double",
+      "l": {"k": "literal", "p": [807, 810], "lit": "double", "t": "double", "const": "1.0"},
+      "r": {
+       "k": "index",
+       "p": [813, 821],
+       "a": {
+        "k": "ident",
+        "p": [813, 818],
+        "name": "TABLE",
+        "n": 813,
+        "sym": {"kind": "field", "owner": "binit.Shapes", "name": "TABLE", "t": "int[]", "desc": "[I", "static": true, "final": true},
+        "via": "static",
+        "t": "int[]"
+       },
+       "i": {"k": "literal", "p": [819, 820], "lit": "int", "t": "int", "const": "1"},
+       "t": "int",
+       "conv": ["widen:double"]
+      },
+      "t": "double"
+     }
+    },
+    {"k": "field", "name": "RING", "line": 28, "p": [827, 857], "flags": ["public", "static", "final"], "t": "binit.Shapes.Node", "desc": "Lbinit/Shapes$Node;"},
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 29,
+     "p": [862, 998],
+     "body": {
+      "k": "block",
+      "p": [862, 998],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [879, 902],
+        "name": "a",
+        "t": "binit.Shapes.Node",
+        "init": {
+         "k": "new",
+         "p": [888, 901],
+         "n": 892,
+         "class": "binit.Shapes.Node",
+         "callee": {"owner": "binit.Shapes.Node", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+         "dispatch": "special",
+         "args": [
+          {"k": "literal", "p": [897, 900], "lit": "string", "t": "java.lang.String", "const": "a"}
+         ],
+         "t": "binit.Shapes.Node"
+        }
+       },
+       {
+        "k": "local",
+        "p": [911, 934],
+        "name": "b",
+        "t": "binit.Shapes.Node",
+        "init": {
+         "k": "new",
+         "p": [920, 933],
+         "n": 924,
+         "class": "binit.Shapes.Node",
+         "callee": {"owner": "binit.Shapes.Node", "name": "<init>", "desc": "(Ljava/lang/String;)V", "params": ["java.lang.String"]},
+         "dispatch": "special",
+         "args": [
+          {"k": "literal", "p": [929, 932], "lit": "string", "t": "java.lang.String", "const": "b"}
+         ],
+         "t": "binit.Shapes.Node"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [943, 954],
+        "x": {
+         "k": "assign",
+         "p": [943, 953],
+         "lhs": {
+          "k": "select",
+          "p": [943, 949],
+          "name": "next",
+          "n": 945,
+          "x": {
+           "k": "ident",
+           "p": [943, 944],
+           "name": "a",
+           "n": 943,
+           "sym": {"kind": "local_variable", "name": "a", "t": "binit.Shapes.Node", "decl": 879},
+           "t": "binit.Shapes.Node"
+          },
+          "sym": {"kind": "field", "owner": "binit.Shapes.Node", "name": "next", "t": "binit.Shapes.Node", "desc": "Lbinit/Shapes$Node;"},
+          "t": "binit.Shapes.Node"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [952, 953],
+          "name": "b",
+          "n": 952,
+          "sym": {"kind": "local_variable", "name": "b", "t": "binit.Shapes.Node", "decl": 911},
+          "t": "binit.Shapes.Node"
+         },
+         "t": "binit.Shapes.Node"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [963, 974],
+        "x": {
+         "k": "assign",
+         "p": [963, 973],
+         "lhs": {
+          "k": "select",
+          "p": [963, 969],
+          "name": "next",
+          "n": 965,
+          "x": {
+           "k": "ident",
+           "p": [963, 964],
+           "name": "b",
+           "n": 963,
+           "sym": {"kind": "local_variable", "name": "b", "t": "binit.Shapes.Node", "decl": 911},
+           "t": "binit.Shapes.Node"
+          },
+          "sym": {"kind": "field", "owner": "binit.Shapes.Node", "name": "next", "t": "binit.Shapes.Node", "desc": "Lbinit/Shapes$Node;"},
+          "t": "binit.Shapes.Node"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [972, 973],
+          "name": "a",
+          "n": 972,
+          "sym": {"kind": "local_variable", "name": "a", "t": "binit.Shapes.Node", "decl": 879},
+          "t": "binit.Shapes.Node"
+         },
+         "t": "binit.Shapes.Node"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [983, 992],
+        "x": {
+         "k": "assign",
+         "p": [983, 991],
+         "lhs": {
+          "k": "ident",
+          "p": [983, 987],
+          "name": "RING",
+          "n": 983,
+          "sym": {"kind": "field", "owner": "binit.Shapes", "name": "RING", "t": "binit.Shapes.Node", "desc": "Lbinit/Shapes$Node;", "static": true, "final": true},
+          "via": "static",
+          "t": "binit.Shapes.Node"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [990, 991],
+          "name": "a",
+          "n": 990,
+          "sym": {"kind": "local_variable", "name": "a", "t": "binit.Shapes.Node", "decl": 879},
+          "t": "binit.Shapes.Node"
+         },
+         "t": "binit.Shapes.Node"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "table",
+     "line": 36,
+     "p": [1003, 1066],
+     "flags": ["public", "static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [1027, 1032], "name": "i", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1034, 1066],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1044, 1060],
+        "x": {
+         "k": "index",
+         "p": [1051, 1059],
+         "a": {
+          "k": "ident",
+          "p": [1051, 1056],
+          "name": "TABLE",
+          "n": 1051,
+          "sym": {"kind": "field", "owner": "binit.Shapes", "name": "TABLE", "t": "int[]", "desc": "[I", "static": true, "final": true},
+          "via": "static",
+          "t": "int[]"
+         },
+         "i": {
+          "k": "ident",
+          "p": [1057, 1058],
+          "name": "i",
+          "n": 1057,
+          "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 1027},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

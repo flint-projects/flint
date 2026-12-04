@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_direct_class;
+@safe:
+// the design's original form: a thread-local class-typed static with a compile-time `new` (expected: rejected)
+final class C { int x; this(int x) pure nothrow @nogc { this.x = x; } }
+private static C ROOT_ = new C(1);
+void main() {}

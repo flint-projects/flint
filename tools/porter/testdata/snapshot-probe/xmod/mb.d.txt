@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module mb;
+@safe:
+import ma : A, SnapshotTag;
+final class W
+{
+    A inner;
+    this()(SnapshotTag, A inner) pure nothrow @nogc { this.inner = inner; }
+    private static struct Snapshot { W WRAP; }
+    // an interior reference to another module's snapshot object (expected: rejected, CTFE cannot read it)
+    private static Snapshot snapshot_ = Snapshot(new W(SnapshotTag.init, A.EMPTY));
+}
+void main() {}

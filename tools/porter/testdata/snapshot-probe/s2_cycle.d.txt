@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_cycle;
+@safe:
+struct SnapshotTag {}
+final class Node
+{
+    Node next; int v;
+    this()(SnapshotTag, int v) pure nothrow @nogc { this.v = v; }
+}
+private struct Snapshot { Node RING; Node SELF; }
+private Snapshot build() pure nothrow
+{
+    auto a = new Node(SnapshotTag.init, 1), b = new Node(SnapshotTag.init, 2);
+    a.next = b; b.next = a;
+    auto s = new Node(SnapshotTag.init, 3); s.next = s;
+    return Snapshot(a, s);
+}
+private static Snapshot snapshot_ = build();
+void main() @system
+{
+    import core.stdc.stdio : printf;
+    assert(snapshot_.RING.next.next is snapshot_.RING);
+    assert(snapshot_.SELF.next is snapshot_.SELF);
+    printf("s2_cycle ok\n");
+}

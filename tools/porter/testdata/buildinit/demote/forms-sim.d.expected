@@ -1,0 +1,5 @@
+// module flint.jdk.binit.counter
+
+// members of T:binit.Counter
+static immutable int[] START = [0];
+

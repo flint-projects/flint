@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_graph;
+@safe:
+
+struct SnapshotTag {}
+
+interface Shape { int area() const nothrow @nogc; }
+
+class Base
+{
+    protected int id;
+    this(int id) nothrow { this.id = id; } // Java constructor
+    protected this()(SnapshotTag, int id) pure nothrow @nogc { this.id = id; }
+}
+
+final class Square : Base, Shape
+{
+    private int side;
+    private string name;
+    private Shape next;          // interface-typed field
+    private Object[] items;      // reference array
+    private int[] table;         // primitive array
+    private wchar c;
+    private double d;
+    this(int side) nothrow { super(side); this.side = side; }
+    this()(SnapshotTag, int id, int side, string name, Shape next, Object[] items, int[] table, wchar c, double d) pure nothrow @nogc
+    {
+        super(SnapshotTag.init, id);
+        this.side = side; this.name = name; this.next = next; this.items = items; this.table = table;
+        this.c = c; this.d = d;
+    }
+    int area() const nothrow @nogc { return side * side; }
+}
+
+// one aggregate per D module: every root of the module, built by one CTFE call so shared objects stay one object
+private struct Snapshot { Square A; Square B; Shape C; Object[] D; }
+
+private Snapshot build() pure nothrow
+{
+    auto shared3 = new Square(SnapshotTag.init, 3, 3, "three", null, null, [1, 2, 3], 'x', -0.0);
+    Object[] items = [shared3, null, shared3];
+    auto a = new Square(SnapshotTag.init, 1, 1, "oneé", shared3, items, null, '￿', double.nan);
+    auto b = new Square(SnapshotTag.init, 2, 2, "two", shared3, items, new int[](4), 'y', 1.5);
+    return Snapshot(a, b, shared3, items);
+}
+
+private static Snapshot snapshot_ = build();
+
+Square A() @property nothrow @nogc { return snapshot_.A; }
+Square B() @property nothrow @nogc { return snapshot_.B; }
+Shape C() @property nothrow @nogc { return snapshot_.C; }
+
+void main() @system
+{
+    import core.memory : GC;
+    import core.stdc.stdio : printf;
+    import std.math : isNaN;
+    assert(A.next is B.next, "shared object is two objects");
+    assert(cast(Object) C is cast(Object) A.next, "interface root identity");
+    // G8 finding: an array two objects share becomes two arrays in static data (objects keep one identity)
+    assert(A.items !is B.items, "D now keeps one array: S2 may take shared arrays");
+    assert(A.items[0] is A.items[2], "object identity inside an array");
+    assert(A.items[0] is cast(Object) A.next);
+    assert(A.name == "oneé" && A.c == '￿' && isNaN(A.d));
+    assert(C.area == 9 && A.id == 1 && B.table.length == 4);
+    B.table[2] = 7; // mutable static data
+    assert(B.table[2] == 7);
+    A.items[1] = new Square(5); // a GC object stored into a static array
+    assert(GC.addrOf(cast(void*) A) is null);
+    printf("s2_graph ok\n");
+}

@@ -1,0 +1,75 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.CycleA",
+   "init": "runtime",
+   "reasons": [
+    "after evaluation: it needs binit.CycleB, which initializes at run time"
+   ],
+   "triggers": [
+    "T:binit.CycleB"
+   ],
+   "order": [
+    "T:binit.CycleB"
+   ],
+   "tier": "simulator+temurin",
+   "fields": [
+    {
+     "field": "F:binit.CycleA.X:[I",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.CycleB",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: order: S8: the snapshot depends on which class of its cycle initializes first (binit.CycleB)"
+   ],
+   "triggers": [
+    "T:binit.CycleA"
+   ],
+   "order": [
+    "T:binit.CycleA"
+   ],
+   "tier": "temurin",
+   "fields": [
+    {
+     "field": "F:binit.CycleB.Y:[I",
+     "form": "S4"
+    },
+    {
+     "field": "F:binit.CycleB.Z:[I",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Home",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: envdep: the perturbation run differs: at F:binit.Home.HOME:Ljava/lang/String;"
+   ],
+   "tier": "temurin",
+   "fields": [
+    {
+     "field": "F:binit.Home.HOME:Ljava/lang/String;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Ids",
+   "init": "build",
+   "tier": "temurin",
+   "fields": [
+    {
+     "field": "F:binit.Ids.IDS:Ljava/util/HashMap;",
+     "form": "S3",
+     "reason": "a hash table keyed by identity hash codes (S6: java.lang.Object)"
+    }
+   ]
+  }
+ ]
+}

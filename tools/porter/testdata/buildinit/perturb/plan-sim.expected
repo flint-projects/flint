@@ -1,0 +1,74 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.CycleA",
+   "init": "build",
+   "triggers": [
+    "T:binit.CycleB"
+   ],
+   "order": [
+    "T:binit.CycleB"
+   ],
+   "tier": "simulator",
+   "fields": [
+    {
+     "field": "F:binit.CycleA.X:[I",
+     "form": "S2",
+     "bytes": 28
+    }
+   ]
+  },
+  {
+   "class": "T:binit.CycleB",
+   "init": "build",
+   "triggers": [
+    "T:binit.CycleA"
+   ],
+   "order": [
+    "T:binit.CycleA"
+   ],
+   "tier": "simulator",
+   "fields": [
+    {
+     "field": "F:binit.CycleB.Y:[I",
+     "form": "S1",
+     "reason": "a primitive array only read by element and length (static immutable)",
+     "bytes": 32
+    },
+    {
+     "field": "F:binit.CycleB.Z:[I",
+     "form": "S1",
+     "reason": "a primitive array only read by element and length (static immutable)",
+     "bytes": 28
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Home",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: missing: no Temurin run, and the simulator: initializes java.lang.System, outside the corpus"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Home.HOME:Ljava/lang/String;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Ids",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: missing: no Temurin run, and the simulator: allocates java.util.HashMap, outside the corpus"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Ids.IDS:Ljava/util/HashMap;",
+     "form": "S4"
+    }
+   ]
+  }
+ ]
+}

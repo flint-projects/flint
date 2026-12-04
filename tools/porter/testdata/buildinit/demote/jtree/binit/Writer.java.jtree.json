@@ -1,0 +1,113 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Writer.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Writer",
+   "binary": "binit/Writer",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 207],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "BOX",
+     "line": 6,
+     "p": [123, 159],
+     "flags": ["public", "static", "final"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [155, 158],
+      "elems": [
+       {"k": "literal", "p": [156, 157], "lit": "int", "t": "int", "const": "0"}
+      ],
+      "t": "int[]"
+     }
+    },
+    {
+     "k": "initializer",
+     "static": true,
+     "line": 7,
+     "p": [164, 205],
+     "body": {
+      "k": "block",
+      "p": [164, 205],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [181, 199],
+        "x": {
+         "k": "assign",
+         "p": [181, 198],
+         "lhs": {
+          "k": "select",
+          "p": [181, 194],
+          "name": "count",
+          "n": 189,
+          "x": {
+           "k": "ident",
+           "p": [181, 188],
+           "name": "Counter",
+           "n": 181,
+           "sym": {"kind": "class", "name": "binit.Counter"},
+           "t": "binit.Counter"
+          },
+          "sym": {"kind": "field", "owner": "binit.Counter", "name": "count", "t": "int", "desc": "I", "static": true},
+          "t": "int"
+         },
+         "rhs": {"k": "literal", "p": [197, 198], "lit": "int", "t": "int", "const": "1"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

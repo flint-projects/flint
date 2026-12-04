@@ -27,6 +27,7 @@ import (
 	"path/filepath"
 	"runtime/pprof"
 
+	"flint/tools/porter/internal/buildinit"
 	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/porter"
 	"flint/tools/porter/internal/tables"
@@ -72,6 +73,9 @@ func main() {
 	}
 	if len(os.Args) > 1 && os.Args[1] == "compile-library" {
 		os.Exit(porter.LibraryMain(os.Args[2:], r, os.Stdout, os.Stderr))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "init-plan" {
+		os.Exit(buildinit.Main(os.Args[2:], r, os.Stdout, os.Stderr))
 	}
 	if path := os.Getenv("FLINT_PORTER_CPUPROFILE"); path != "" {
 		f, err := os.Create(path)

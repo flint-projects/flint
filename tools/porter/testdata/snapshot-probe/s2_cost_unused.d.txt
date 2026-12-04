@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+// G8 probe (graalvm-design.md 7.4): see tools/porter/internal/buildinit/probe_test.go for the expectation.
+module s2_cost_unused;
+@safe:
+struct SnapshotTag {}
+final class P
+{
+    int x;
+    this(int x) nothrow { this.x = x; }
+    private this()(SnapshotTag, int x) pure nothrow @nogc { this.x = x; }
+}
+int use(P p) nothrow @nogc { return p.x; }
