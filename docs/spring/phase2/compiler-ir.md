@@ -1767,10 +1767,14 @@ A parameter typed by a type variable (or an array of one) takes a literal for a 
 so such a member is a template for non-scalar instances only: the printer writes both under
 `static if (__traits(isScalar, E))` (fact `lazy unless scalar: E`). The hand-written façades follow the same rule by
 hand; `api/compiler/facades.json` (`flint.compiler.facades/1`) lists each one's `lazy` members, the members that stay
-functions with the reason, its engine and the cap on its naming cost (List 49, Set 9, Map 85, Deque 12, Iterator and the
-function interfaces 1, which include a one-time 27 from a druntime import).
+functions with the reason, its engine and the cap on its naming cost (List 60, Set 9, Map 85, Deque 12, Iterator and the
+function interfaces 1, which include a one-time 27 from a druntime import). Comparator's `nullsFirst`/`nullsLast` stay
+functions for a link reason, not a D one: their `compareNulls!T` is where `Objects.isNull!T` resolves in probes that name
+`Comparator`; as templates, hashmap.o's `isNull!string` pulled `flint.java.util.objects.o` into the stream probe (+24 B
+O3 over a cap with no slack). A façade change is checked on link-closure as well as on templates.
 
-**E1, the engine split** (a class whose plan says `"optimize": {"O4": true}`). The members that name none of the
+**E1, the engine split** (a class whose plan says `"optimize": {"O4": true}`, or by evidence: a closed type
+instantiated with two or more distinct arguments; graalvm-design.md 6.3, slice G7). The members that name none of the
 type's type variables (in their signature, bounds or any body node, `this` as a member access's receiver aside) and
 reference no member that stays move to `abstract class Erased<Name>`, printed right after the façade in the same
 region; the façade extends it. They are compiled once for every instance. Refused, with the reason in the type's
@@ -1778,6 +1782,15 @@ fact O4: an interface (its members are signatures, cheap to instantiate), a supe
 parameters, a constructor passing arguments to its superclass (the engine would need that constructor), a
 `port:hand` block or static initializer (not analysed), no member free of the type parameters. Constructors stay in
 the façade; D's module-level `private` lets the façade's constructors and members reach the engine's fields.
+
+**Instantiation sets** (`ir.InstanceSets`, `State.Instances`). The seam for the points-to analysis (G2), whose
+per-type sets replace the over-approximation `CorpusInstances` uses until then: every parameterized use of the type
+in the corpus, and *open* (unbounded) for a public or protected type (library mode: applications instantiate it) or
+one used through a type variable or a wildcard. An open type splits only by plan; a closed one with at least two
+distinct instances splits without a plan choice; a single-instance internal generic keeps F1 only. The type's fact
+records the count. G7 adds the value-type hazard and A7's template-count prediction over these sets: E1 moves no
+storage over a type variable yet (those fields stay in the façade), so the `Object`-versus-`Any` choice for erased
+storage waits for G2's evidence that no D value type reaches it.
 
 **Java hazards.** Generics are erased in Java, so moving T-free code changes no behaviour for any instance. Two
 differences favour Java: a static field moved to the engine is one per type, as Java's (a template has one per
@@ -1800,8 +1813,9 @@ emitter's output still has no FIR.
   `TestO4PrintedGolden`); refusals and legality in `ir/o4_test.go`.
 - **TV on FIR:** `tv/o4-erase` (three OpenJDK static bodies in a generic fixture type that opts in;
   `TestTVO4EngineSplitKeepsTheOracleResults`): `--opt=O4` green, 3 replays and 96 records per tree and compiler.
-- **TV of the emitter's output:** `flint-porter tv --opt=O4` puts the hand façades with F1 undone (`O4OffFacades`,
-  from facades.json's `lazy`) in the base tree and the checkout's in the opt tree.
+- **TV of the emitter's output:** `flint-porter tv --opt=O4`, and every `--emit/--pipeline … --oracle --tv`, put the
+  hand façades with F1 undone (`O4OffFacades`, from facades.json's `lazy`) in the base tree and the checkout's in the
+  opt tree.
 
 ## 5. Translation validation and golden data
 
