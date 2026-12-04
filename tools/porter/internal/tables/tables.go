@@ -284,8 +284,99 @@ type OracleLibrary struct {
 	// Fallback also runs a body whose receiver is constructed on an object made without a constructor; that run's
 	// verdict stands when the constructed one gives none (the constructor reaches a stub, or makes no receiver on
 	// Temurin).
-	Fallback bool   `json:"fallback"`
-	Reason   string `json:"reason"`
+	Fallback bool `json:"fallback"`
+	// ErasedInstances runs a generic class's members on its erased D instance: each template parameter bound to its
+	// erasure's compiled class (Object_ without a bound).
+	ErasedInstances bool `json:"erasedInstances"`
+	// ConcreteReceivers runs an abstract class's or an interface's instance body on a compiled concrete subclass or
+	// implementation that G2 marks instantiated and that reaches the body by Java's dispatch.
+	ConcreteReceivers bool `json:"concreteReceivers"`
+	// MinimalSubclass makes an abstract class's object, for its constructor bodies and for an instance body no
+	// concrete receiver reaches, as the emit path's minimal subclass ("receivers").
+	MinimalSubclass bool `json:"minimalSubclass"`
+	// InheritedLookup finds a body on Temurin through the class's supertypes when the class doesn't declare it (a
+	// default method the compile copies into an implementing class, CL26).
+	InheritedLookup bool `json:"inheritedLookup"`
+	// IsolateReplays drops the replays a module runner's compile errors name, and builds the runner with the rest.
+	IsolateReplays bool `json:"isolateReplays"`
+	// Effects compares, after a void body returns on an object made per case, and after a constructor body, the
+	// object's fields (at most MaxFields, its class's first, then its superclasses').
+	Effects   bool `json:"effects"`
+	MaxFields int  `json:"maxFields"`
+	// ObjectResults compares a non-null result of a compiled class by its class and its fields (the declared result
+	// class's, as Effects picks them).
+	ObjectResults bool `json:"objectResults"`
+	// LongArrays is the length past which an array result is compared by its length and a digest of its elements.
+	LongArrays int `json:"longArrays"`
+	// RunnerMemoryBytes limits each runner compile's address space (0: no limit).
+	RunnerMemoryBytes int64 `json:"runnerMemoryBytes"`
+	// Boxes are the box result types compared through their accessor.
+	Boxes []*OracleBox `json:"boxes"`
+	// NoRun are the bodies the oracle never runs on Temurin.
+	NoRun OracleNoRun `json:"noRun"`
+	// NoOracleReasons are the declared reasons a compiled body has no oracle verdict (ADR-038's listed reasons).
+	NoOracleReasons []*OracleNoOracleReason `json:"noOracleReasons"`
+	Reason          string                  `json:"reason"`
+}
+
+// OracleBox is one "library" boxes row: a box type, its accessor and the primitive the accessor returns.
+type OracleBox struct {
+	Java     string `json:"java"`
+	Accessor string `json:"accessor"`
+	Returns  string `json:"returns"`
+}
+
+// OracleNoRun is the "library" noRun row: the types whose members, and whose calls (followed through the compiled
+// bodies when Transitive), the oracle never runs on Temurin, apart from each type's listed reads.
+type OracleNoRun struct {
+	Transitive bool               `json:"transitive"`
+	Types      []*OracleNoRunType `json:"types"`
+	Reason     string             `json:"reason"`
+}
+
+// OracleNoRunType is one no-run type and the members of it a body may still call (reads with no effect).
+type OracleNoRunType struct {
+	Java  string   `json:"java"`
+	Allow []string `json:"allow,omitempty"`
+	Why   string   `json:"why,omitempty"`
+}
+
+// TypeOf is the no-run row of a type or of a type nested in it, or nil.
+func (n *OracleNoRun) TypeOf(id string) *OracleNoRunType {
+	for _, t := range n.Types {
+		if id == t.Java || strings.HasPrefix(id, t.Java+".") {
+			return t
+		}
+	}
+	return nil
+}
+
+// Allows reports whether a member of the type is a listed read.
+func (t *OracleNoRunType) Allows(name string) bool {
+	for _, a := range t.Allow {
+		if a == name {
+			return true
+		}
+	}
+	return false
+}
+
+// OracleNoOracleReason is one declared reason a compiled body has no oracle verdict: the census form it covers, the
+// bodies it held in the last census, and why the oracle can't judge them.
+type OracleNoOracleReason struct {
+	Form   string `json:"form"`
+	Count  int    `json:"count"`
+	Reason string `json:"reason"`
+}
+
+// DeclaredNoOracle is the declared reason covering a noOracle form, or nil.
+func DeclaredNoOracle(form string) *OracleNoOracleReason {
+	for _, r := range T().Oracle.Library.NoOracleReasons {
+		if form == r.Form || strings.HasPrefix(form, r.Form) {
+			return r
+		}
+	}
+	return nil
 }
 
 // OracleNatives is oracle.json's "natives": a replay case that builds a sample of one of these types needs the
@@ -749,6 +840,30 @@ func (t *Tables) checkOracle() error {
 				}
 			}
 		}
+	}
+	lib := &o.Library
+	boxes := map[string]bool{}
+	for _, b := range lib.Boxes {
+		if boxes[b.Java] || b.Accessor == "" || b.Returns != "java.lang.String" && (t.types[b.Returns] == nil ||
+			!t.types[b.Returns].Primitive) {
+			return fmt.Errorf("tables: oracle.json: library box %s repeats, or its accessor doesn't return a primitive",
+				b.Java)
+		}
+		boxes[b.Java] = true
+	}
+	noRun := map[string]bool{}
+	for _, r := range lib.NoRun.Types {
+		if r.Java == "" || noRun[r.Java] {
+			return fmt.Errorf("tables: oracle.json: library noRun type %q repeats or is empty", r.Java)
+		}
+		noRun[r.Java] = true
+	}
+	forms := map[string]bool{}
+	for _, r := range lib.NoOracleReasons {
+		if r.Form == "" || forms[r.Form] || r.Reason == "" || r.Count < 0 {
+			return fmt.Errorf("tables: oracle.json: library noOracleReasons %q repeats, or lacks a reason", r.Form)
+		}
+		forms[r.Form] = true
 	}
 	return nil
 }

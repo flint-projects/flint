@@ -181,6 +181,9 @@ func DRecord(element string, target ReplayTarget, params []JType, cases []Case) 
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
 		}
+		if target.Unbox != nil && target.Call != "" {
+			invoke = "(" + invoke + ")." + target.Unbox.Accessor + "()" // a box result by its value, as Temurin records it
+		}
 		index := strconv.Itoa(i)
 		if target.New != "" && target.Call == "" && len(target.Observers) > 0 {
 			fmt.Fprintf(&b, "    record!(() => %s)(%s, %q);\n", invoke, label, index)
@@ -251,7 +254,8 @@ func RecordAgrees(c Case, observed string) bool {
 		return simple(got) == simple(want[1:])
 	case strings.HasPrefix(observed, "!"):
 		return false
-	case want == SelfResult, strings.HasPrefix(want, "val:"), strings.HasPrefix(want, "obs:"):
+	case want == SelfResult, strings.HasPrefix(want, "val:"), strings.HasPrefix(want, "obs:"),
+		strings.HasPrefix(want, "obj:"):
 		return strings.HasPrefix(observed, "ref:")
 	case want == "null" && observed == "[]", want == "[]" && observed == "null":
 		return true

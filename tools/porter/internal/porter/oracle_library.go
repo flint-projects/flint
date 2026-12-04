@@ -1,0 +1,741 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
+package porter
+
+import (
+	"fmt"
+	"os/exec"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+
+	g2 "flint/tools/porter/internal/analysis"
+	"flint/tools/porter/internal/body"
+	"flint/tools/porter/internal/ir"
+	"flint/tools/porter/internal/tables"
+)
+
+// The whole-library oracle's reach beyond a class's own constructed object (oracle.json "library", ADR-038): the
+// erased instance of a generic class, a compiled concrete subclass or implementation that G2 says is instantiated for
+// an abstract class's or an interface's body, a minimal subclass for an abstract class's constructor, the no-run list
+// followed through the compiled calls, and replays isolated from each other when one doesn't compile.
+
+// oracleIndex is what the shapes of the oracle's bodies read about the compiled hierarchy.
+type oracleIndex struct {
+	l     *library
+	rules tables.OracleLibrary
+	clean map[string]bool
+	// instantiated are the types G2's points-to analysis marks instantiated (nil when it didn't run)
+	instantiated map[string]bool
+	g2           string // why G2's facts are missing ("" when they're there)
+	// subtypes are each type's direct compiled subtypes (classes and interfaces), by type ID
+	subtypes map[string][]string
+	// methods are the compiled corpus's methods by symbol, and noRun the memo of their no-run reasons
+	methods map[string]*ir.Node
+	noRun   map[string]string
+	// concrete memoizes each declaring type's concrete receivers
+	concrete map[string][]*concreteReceiver
+}
+
+// concreteReceiver is a compiled class whose object stands in for an abstract class's or an interface's: its D
+// spelling (the erased instance of a generic class), the constructor that makes it, and the imports both need.
+type concreteReceiver struct {
+	lt      *libType
+	spelled string
+	maker   *classMember
+	imports []string
+	hops    int
+}
+
+// newOracleIndex indexes the compiled tree for the oracle's shapes; G2 runs on the loaded corpus when concrete
+// receivers are on (after the tree is written, so its facts never reach the compile).
+func (l *library) newOracleIndex(clean map[string]bool) *oracleIndex {
+	ix := &oracleIndex{l: l, rules: libReceivers(), clean: clean, subtypes: map[string][]string{},
+		methods: map[string]*ir.Node{}, noRun: map[string]string{}, concrete: map[string][]*concreteReceiver{}}
+	for id, n := range l.calls.nodes {
+		lt := l.types[id]
+		if lt == nil || n.DKind == "" {
+			continue
+		}
+		for _, sig := range append([]string{n.Super}, n.Interfaces...) {
+			if sup := l.typeOfSig(erasedSig(sig, nil)); sup != nil && sup.id != id {
+				ix.subtypes[sup.id] = append(ix.subtypes[sup.id], id)
+			}
+		}
+		for _, m := range n.Members {
+			if m.K == "Method" && strings.HasPrefix(m.Sym, "M:") {
+				ix.methods[m.Sym] = m
+			}
+		}
+	}
+	for id := range ix.subtypes {
+		sort.Strings(ix.subtypes[id])
+	}
+	if ix.rules.ConcreteReceivers {
+		ix.instantiated, ix.g2 = l.g2Instantiated()
+		if ix.g2 != "" {
+			l.log("oracle: G2's instantiated types are missing (%s): no concrete receivers", ix.g2)
+		} else {
+			l.log("oracle: G2 marks %d types instantiated", len(ix.instantiated))
+		}
+	}
+	return ix
+}
+
+// g2Instantiated runs G2 (the hierarchy and points-to passes, library mode) over the loaded corpus and returns the
+// types it marks instantiated, by type ID.
+func (l *library) g2Instantiated() (map[string]bool, string) {
+	st := l.base
+	if st == nil || st.Corpus == nil {
+		return nil, "no loaded corpus"
+	}
+	if _, err := g2.Registry().Run(st, ir.Options{Passes: []string{g2.HierarchyName, g2.PTAName},
+		Initial: []string{"jtree", "fir", "world"}}); err != nil {
+		return nil, err.Error()
+	}
+	out := map[string]bool{}
+	var visit func(t *ir.Node)
+	visit = func(t *ir.Node) {
+		if hasWord(strings.Fields(t.Facts["pta"]), "instantiated") {
+			out[libCanonical(strings.TrimPrefix(t.Sym, "T:"))] = true
+		}
+		for _, m := range t.Members {
+			if m.K == "Type" {
+				visit(m)
+			}
+		}
+	}
+	for _, u := range st.Corpus.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" {
+				visit(d)
+			}
+		}
+	}
+	return out, ""
+}
+
+// ---- erasure and the erased instance ----
+
+// typeVarScope are the type parameters a signature's type variables name: the method's, then its class's and the
+// enclosing classes'.
+type typeVarScope []*ir.Node
+
+func (s typeVarScope) bound(name string) (string, bool) {
+	for _, tp := range s {
+		if tp.Name == name || dNameOf(tp) == name {
+			if len(tp.Bounds) > 0 {
+				return tp.Bounds[0], true
+			}
+			return "Ljava/lang/Object;", true
+		}
+	}
+	return "", false
+}
+
+// erasedSig is a JVM type signature's erasure (JLS 4.6): a type variable is its first bound's erasure (Object
+// without one), a parameterized type its class, an array its element's erasure.
+func erasedSig(sig string, scope typeVarScope) string {
+	for depth := 0; depth < 16; depth++ {
+		switch {
+		case strings.HasPrefix(sig, "["):
+			return "[" + erasedSig(sig[1:], scope)
+		case strings.HasPrefix(sig, "T") && strings.HasSuffix(sig, ";"):
+			b, ok := scope.bound(sig[1 : len(sig)-1])
+			if !ok {
+				return "Ljava/lang/Object;"
+			}
+			sig = b
+			continue
+		case strings.HasPrefix(sig, "L") && strings.Contains(sig, "<"):
+			var b strings.Builder
+			depth := 0
+			for _, c := range sig {
+				switch {
+				case c == '<':
+					depth++
+				case c == '>':
+					depth--
+				case depth == 0:
+					b.WriteRune(c)
+				}
+			}
+			return b.String()
+		}
+		return sig
+	}
+	return "Ljava/lang/Object;"
+}
+
+// scopeOf is a member's type-variable scope: its own type parameters, then its class's and the enclosing classes'.
+func (l *library) scopeOf(lt *libType, m *ir.Node) typeVarScope {
+	var s typeVarScope
+	if m != nil {
+		s = append(s, m.TypeParams...)
+	}
+	for t := lt; t != nil; t = t.outer {
+		if n := l.calls.nodes[t.id]; n != nil {
+			s = append(s, n.TypeParams...)
+		}
+	}
+	return s
+}
+
+// objectClass is the compiled root class's D name and its import.
+func (l *library) objectClass() (string, string) {
+	return "Object_", "import " + l.opts.Prefix + ".java.lang.object : Object_;"
+}
+
+// erasedInstance is a generic class's D instance the oracle runs its members on (oracle.json "library"
+// erasedInstances): each D template parameter bound to its erasure's compiled class (the first bound's class,
+// instantiated over Object_ when it is generic itself, else the root class Object_), the instance that runs what
+// Java's erased bytecode runs. It returns the spelling, the substitution of the template parameters, and the imports
+// they need; why says when the class has no such instance.
+func (l *library) erasedInstance(t *ir.Node, lt *libType) (string, map[string]string, []string, string) {
+	spelled, _ := l.calls.spelled(lt)
+	if len(t.TypeParams) == 0 {
+		if l.genericOuter(lt) && !lt.hoisted {
+			return "", nil, nil, "a member type of a generic class that D declares inside it (no instance to name)"
+		}
+		return spelled, nil, nil, ""
+	}
+	object, objectImport := l.objectClass()
+	scope := l.scopeOf(lt, nil)
+	subst := map[string]string{}
+	imports := []string{objectImport}
+	var args []string
+	for _, tp := range t.TypeParams {
+		arg := object
+		if len(tp.Bounds) > 0 {
+			if b := l.typeOfSig(erasedSig(tp.Bounds[0], scope)); b != nil && b.refused == "" && b.lang == "" &&
+				b.id != "java.lang.Object" {
+				bs, imp := l.calls.spelled(b)
+				name, symbol, _ := strings.Cut(imp, "=")
+				imports = append(imports, "import "+headPart(symbol)+" : "+name+";")
+				arg = bs
+				if bn := l.calls.nodes[b.id]; bn != nil && len(bn.TypeParams) > 0 {
+					objects := make([]string, len(bn.TypeParams))
+					for i := range objects {
+						objects[i] = object
+					}
+					arg = bs + "!(" + strings.Join(objects, ", ") + ")"
+				}
+			}
+		}
+		subst[dNameOf(tp)] = arg
+		args = append(args, arg)
+	}
+	return spelled + "!(" + strings.Join(args, ", ") + ")", subst, imports, ""
+}
+
+// typeVarRe finds a D type's words, to tell whether a substituted type still names a template parameter.
+var typeVarRe = regexp.MustCompile(`\b[A-Za-z_]\w*\b`)
+
+// stillGeneric reports whether a D type names one of a template's parameters (none was substituted).
+func stillGeneric(d string, params []*ir.Node) bool {
+	for _, w := range typeVarRe.FindAllString(d, -1) {
+		for _, tp := range params {
+			if dNameOf(tp) == w {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// ---- concrete receivers ----
+
+// concreteFor is the compiled concrete class whose object runs an abstract class's or an interface's instance body
+// (oracle.json "library" concreteReceivers): a class G2 marks instantiated, in a module that type-checks clean, made by
+// a compiled constructor the oracle samples (receiverMaker), that reaches the body by Java's dispatch: no class
+// between it and the declaring type, and for an interface no other supertype, declares a method of the body's name
+// (D's overloads by name hide a base's). The closest such class wins, then the fewest constructor parameters, then the
+// type ID. cast is the declaring type as the receiver's class instantiates it (the object's static type in D).
+func (ix *oracleIndex) concreteFor(decl *libType, m *ir.Node) (*concreteReceiver, string, string) {
+	if ix.instantiated == nil {
+		return nil, "", "G2's instantiated types are missing (" + ix.g2 + ")"
+	}
+	cands, ok := ix.concrete[decl.id]
+	if !ok {
+		cands = ix.concreteReceivers(decl)
+		ix.concrete[decl.id] = cands
+	}
+	if len(cands) == 0 {
+		return nil, "", "no compiled concrete subclass or implementation that G2 marks instantiated is made by a " +
+			"constructor the oracle samples"
+	}
+	for _, c := range cands {
+		if ix.overrides(c.lt, decl, m.Name) {
+			continue
+		}
+		cast := ix.castOf(c, decl)
+		if cast == "" {
+			continue
+		}
+		return c, cast, ""
+	}
+	return nil, "", "every concrete receiver overrides it (" + m.Name + ")"
+}
+
+// concreteReceivers are decl's candidate receivers, closest first.
+func (ix *oracleIndex) concreteReceivers(decl *libType) []*concreteReceiver {
+	l := ix.l
+	var out []*concreteReceiver
+	seen := map[string]bool{decl.id: true}
+	type step struct {
+		id   string
+		hops int
+	}
+	queue := []step{{decl.id, 0}}
+	for len(queue) > 0 {
+		s := queue[0]
+		queue = queue[1:]
+		for _, sub := range ix.subtypes[s.id] {
+			if seen[sub] {
+				continue
+			}
+			seen[sub] = true
+			queue = append(queue, step{sub, s.hops + 1})
+			lt, n := l.types[sub], l.calls.nodes[sub]
+			if lt == nil || n == nil || n.DKind != "class" || hasWord(n.DMods, "abstract") || lt.refused != "" ||
+				lt.lang != "" || !ix.instantiated[sub] || !ix.clean[l.moduleOf(lt)] || hasWord(n.DMods, "private") ||
+				lt.outer != nil && !lt.hoisted && n.Nesting == "inner" || n.Facts["compile-library"] == "enum" {
+				continue
+			}
+			maker := l.receiverMaker(n)
+			if maker == nil || !l.reachable(n, lt, decl) || !l.reachable(l.ctorNode(n, maker), lt, decl) {
+				continue
+			}
+			spelled, _, imports, why := l.erasedInstance(n, lt)
+			if why != "" {
+				continue
+			}
+			_, imp := l.calls.spelled(lt)
+			name, symbol, _ := strings.Cut(imp, "=")
+			imports = append(imports, "import "+headPart(symbol)+" : "+name+";")
+			out = append(out, &concreteReceiver{lt: lt, spelled: spelled, maker: maker, imports: imports,
+				hops: s.hops + 1})
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.hops != b.hops {
+			return a.hops < b.hops
+		}
+		if len(a.maker.params) != len(b.maker.params) {
+			return len(a.maker.params) < len(b.maker.params)
+		}
+		return a.lt.id < b.lt.id
+	})
+	return out
+}
+
+// moduleOf is a type's D module (its top-level type's unit).
+func (l *library) moduleOf(lt *libType) string {
+	for lt.outer != nil {
+		lt = lt.outer
+	}
+	return lt.module
+}
+
+// supertypeIDs are a type's proper compiled supertypes, by type ID, with the classes (its superclass chain) first.
+func (ix *oracleIndex) supertypeIDs(id string) (classes, ifaces []string) {
+	l := ix.l
+	seen := map[string]bool{id: true}
+	var walk func(id string, class bool)
+	walk = func(id string, class bool) {
+		n := l.calls.nodes[id]
+		if n == nil {
+			return
+		}
+		for i, sig := range append([]string{n.Super}, n.Interfaces...) {
+			sup := l.typeOfSig(erasedSig(sig, nil))
+			if sup == nil || seen[sup.id] {
+				continue
+			}
+			seen[sup.id] = true
+			if i == 0 && class {
+				classes = append(classes, sup.id)
+				walk(sup.id, true)
+			} else {
+				ifaces = append(ifaces, sup.id)
+				walk(sup.id, false)
+			}
+		}
+	}
+	walk(id, true)
+	return classes, ifaces
+}
+
+// overrides reports whether something between a concrete class and the declaring type could take the call by name:
+// the class itself or a superclass below decl (for an interface's body, any superclass), or another interface.
+func (ix *oracleIndex) overrides(c, decl *libType, name string) bool {
+	declares := func(id string) bool {
+		n := ix.l.calls.nodes[id]
+		if n == nil {
+			return true // unknown: assume it does
+		}
+		for _, m := range n.Members {
+			if (m.K == "Method" || m.K == "Refused") && m.Name == name && m.Role != "ctor" {
+				return true
+			}
+		}
+		return false
+	}
+	if declares(c.id) {
+		return true
+	}
+	classes, ifaces := ix.supertypeIDs(c.id)
+	for _, id := range classes {
+		if id == decl.id {
+			return false
+		}
+		if declares(id) {
+			return true
+		}
+	}
+	for _, id := range ifaces {
+		if id != decl.id && declares(id) {
+			return true
+		}
+	}
+	return false
+}
+
+// castOf is the declaring type as the concrete receiver's D class instantiates it: its own spelling when it isn't
+// generic, else the supertype of the receiver's instance that names it ("" when none does).
+func (ix *oracleIndex) castOf(c *concreteReceiver, decl *libType) string {
+	l := ix.l
+	spelled, _ := l.calls.spelled(decl)
+	n := l.calls.nodes[decl.id]
+	if n == nil {
+		return ""
+	}
+	if len(n.TypeParams) == 0 && !l.genericOuter(decl) {
+		return spelled
+	}
+	for s := range l.supertypes(c.spelled) {
+		name, _ := templateArgsOf(s)
+		if lastPart(name) == decl.dname && strings.Contains(s, "!") {
+			return s
+		}
+	}
+	return ""
+}
+
+// ---- the no-run list (oracle.json "library" noRun) ----
+
+// noRunWhy is why a body never runs on Temurin because it controls processes, threads, the JVM or the file system
+// outside the sandbox: a member of a listed type, or a call to one (other than the type's listed reads), directly or
+// through the compiled bodies it calls ("" if none).
+func (ix *oracleIndex) noRunWhy(typeID string, m *ir.Node) string {
+	row := ix.rules.NoRun
+	if t := row.TypeOf(typeID); t != nil && !t.Allows(m.Name) {
+		return "it controls processes, threads or the JVM (" + t.Java + ")"
+	}
+	if why := ix.callsNoRun(m, map[string]bool{}); why != "" {
+		return "it controls processes, threads or the JVM (" + why + ")"
+	}
+	return ""
+}
+
+// callsNoRun is the first listed call a body makes, directly or through the compiled bodies it calls.
+func (ix *oracleIndex) callsNoRun(m *ir.Node, visiting map[string]bool) string {
+	if m == nil || m.Body == nil {
+		return ""
+	}
+	if why, ok := ix.noRun[m.Sym]; ok && m.Sym != "" {
+		return why
+	}
+	if m.Sym != "" {
+		if visiting[m.Sym] {
+			return ""
+		}
+		visiting[m.Sym] = true
+	}
+	row := ix.rules.NoRun
+	why := ""
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		if why != "" || !strings.HasPrefix(n.Sym, "M:") {
+			return why == ""
+		}
+		owner, name := symOwnerName(n.Sym)
+		if t := row.TypeOf(owner); t != nil {
+			if !t.Allows(name) {
+				why = "calls " + owner + "." + name
+			}
+			return why == ""
+		}
+		if row.Transitive {
+			if callee := ix.methods[n.Sym]; callee != nil && callee != m {
+				if w := ix.callsNoRun(callee, visiting); w != "" {
+					why = w
+					if !strings.Contains(w, " through ") {
+						why += " through " + callee.Element
+					}
+				}
+			}
+		}
+		return why == ""
+	})
+	if m.Sym != "" {
+		ix.noRun[m.Sym] = why
+	}
+	return why
+}
+
+// symOwnerName splits a method symbol (M:owner.name(descriptor)) into its canonical owner and its name.
+func symOwnerName(sym string) (string, string) {
+	s := strings.TrimPrefix(sym, "M:")
+	if i := strings.Index(s, "("); i >= 0 {
+		s = s[:i]
+	}
+	dot := strings.LastIndex(s, ".")
+	if dot < 0 {
+		return "", s
+	}
+	return libCanonical(s[:dot]), s[dot+1:]
+}
+
+// ---- replays isolated from each other ----
+
+// replayError is one compiler error of a runner, with every line of the module copy it names (the error's own and
+// its instantiation trace's).
+type replayError struct {
+	text  string
+	lines []int
+}
+
+var compilerLineRe = regexp.MustCompile(`^(.+?)\((\d+)(?:,\d+)?\): (.*)$`)
+
+// runnerErrors are a failed runner build's errors, each with the lines of path its messages name.
+func runnerErrors(stderr, path string) []replayError {
+	var out []replayError
+	cur := -1
+	for _, line := range strings.Split(stderr, "\n") {
+		trimmed := strings.TrimSpace(line)
+		m := compilerLineRe.FindStringSubmatch(trimmed)
+		if m == nil {
+			continue
+		}
+		msg := m[3]
+		switch {
+		case strings.HasPrefix(msg, "Error: "):
+			out = append(out, replayError{text: strings.TrimPrefix(msg, "Error: ")})
+			cur = len(out) - 1
+		case strings.HasPrefix(msg, "Deprecation: "), strings.HasPrefix(msg, "Warning: "):
+			cur = -1
+			continue
+		}
+		if cur < 0 {
+			continue
+		}
+		if m[1] == path {
+			var n int
+			fmt.Sscan(m[2], &n)
+			out[cur].lines = append(out[cur].lines, n)
+		}
+	}
+	return out
+}
+
+// replaySpan is the lines of the module copy one body's replay takes.
+type replaySpan struct {
+	ob         *oracleBody
+	start, end int
+}
+
+// culprits are the replays a runner's errors name: an error belongs to the first replay one of its lines falls in.
+// ok is false when no error names a replay (the runner fails for another reason).
+func culprits(errs []replayError, spans []replaySpan) (map[*oracleBody]string, bool) {
+	out := map[*oracleBody]string{}
+	for _, e := range errs {
+		// an error naming no replay (one inside a template a replay instantiates, reported without the replay's
+		// line) is left for the next build: when only such errors remain, the runner is unbuilt
+	lines:
+		for _, n := range e.lines {
+			for _, s := range spans {
+				if n >= s.start && n <= s.end {
+					if _, ok := out[s.ob]; !ok {
+						out[s.ob] = e.text
+					}
+					break lines
+				}
+			}
+		}
+	}
+	return out, len(out) > 0
+}
+
+// moduleCopy is a module's scratch copy with its replays appended, and the lines each replay takes.
+func moduleCopy(text string, imports []string, obs []*oracleBody) (string, []replaySpan) {
+	var b strings.Builder
+	b.WriteString(text + "\n" + strings.Join(imports, "\n") + "\n")
+	var spans []replaySpan
+	for _, ob := range obs {
+		b.WriteString("\n")
+		start := strings.Count(b.String(), "\n") + 1
+		b.WriteString(ob.replay)
+		spans = append(spans, replaySpan{ob: ob, start: start, end: start + strings.Count(ob.replay, "\n")})
+	}
+	return b.String(), spans
+}
+
+// unboxing is a box type's accessor (oracle.json "library" boxes), or nil.
+func unboxing(t body.JType) *body.Unboxing {
+	if t.Kind != body.Ref {
+		return nil
+	}
+	sigs := map[string]string{"boolean": "Z", "byte": "B", "short": "S", "char": "C", "int": "I", "long": "J",
+		"float": "F", "double": "D", "java.lang.String": "Ljava/lang/String;"}
+	for _, b := range libReceivers().Boxes {
+		if b.Java == t.Name && sigs[b.Returns] != "" {
+			return &body.Unboxing{Accessor: b.Accessor, Type: jtypeOf(sigs[b.Returns])}
+		}
+	}
+	return nil
+}
+
+// ---- effects (oracle.json "library" effects) ----
+
+// fieldPrimitive reports whether a compiled field's D type is one of Java's primitives as D spells it (R5's type map).
+func fieldPrimitive(d string) bool {
+	for _, java := range []string{"boolean", "byte", "short", "char", "int", "long", "float", "double"} {
+		if tables.PrimD(java) == d {
+			return true
+		}
+	}
+	return false
+}
+
+// fieldProbes are the fields of an object of the class t that the oracle compares after a body returns: its
+// instance fields whose D type holds Java's value plainly, or a volatile integral field's atomic word, the class's own
+// first and then each superclass's, at most MaxFields. Depth is each declaring class's distance in the chain.
+func (l *library) fieldProbes(t *ir.Node) []body.FieldProbe {
+	limit := libReceivers().MaxFields
+	var out []body.FieldProbe
+	n := t
+	for depth := 0; n != nil && depth < 32 && len(out) < limit; depth++ {
+		lt := l.types[libCanonical(strings.TrimPrefix(n.Sym, "T:"))]
+		if lt == nil || lt.id == "java.lang.Object" || n.DKind != "class" {
+			break
+		}
+		scope := l.scopeOf(lt, nil)
+		for _, f := range n.Members {
+			if f.K != "Field" || hasWord(f.Mods, "static") || len(out) >= limit {
+				continue
+			}
+			jt := jtypeOf(erasedSig(f.Type, scope))
+			d := strings.TrimSpace(f.DType)
+			kind := ""
+			switch {
+			case d == "shared ProcessWord" && jt.Kind == body.Prim && !jt.Floating():
+				kind = "word" // a volatile integral or boolean field (B46): its atomic word's value
+			case hasWord(f.Mods, "volatile"):
+			case strings.Contains(d, "shared") || strings.Contains(d, "Process") || d == "":
+			case jt.Kind == body.Prim && fieldPrimitive(d):
+				kind = "value"
+			case jt.Kind == body.Str && d == "string":
+				kind = "string"
+			case jt.Kind == body.Array && strings.HasSuffix(d, "[]") && jt.Elem != nil && jt.Elem.Kind == body.Prim &&
+				!jt.Elem.Floating() && fieldPrimitive(strings.TrimSuffix(d, "[]")):
+				kind = "array"
+			case jt.Kind == body.Array && strings.HasSuffix(d, "[]"):
+				kind = "length"
+			case jt.Kind == body.Ref && !strings.HasSuffix(d, "[]"):
+				kind = "ref"
+			}
+			if kind == "" {
+				continue
+			}
+			out = append(out, body.FieldProbe{Owner: lt.id, Name: f.Name, DName: dNameOf(f), Depth: depth, Type: jt,
+				Kind: kind})
+		}
+		sup := l.typeOfSig(erasedSig(n.Super, nil))
+		if sup == nil {
+			break
+		}
+		n = l.calls.nodes[sup.id]
+	}
+	return out
+}
+
+// resultClass is the name D's typeid gives the compiled class of a Java class Temurin's result has: its module and D
+// spelling, ending with "!(" for a template instance; "" when the class isn't compiled (a lambda's or an anonymous
+// class's included).
+func (l *library) resultClass(java string) string {
+	lt := l.types[libCanonical(java)]
+	if lt == nil || lt.refused != "" || lt.lang != "" {
+		return ""
+	}
+	n := l.calls.nodes[lt.id]
+	if n == nil || n.DKind != "class" {
+		return ""
+	}
+	spelled, _ := l.calls.spelled(lt)
+	name := l.moduleOf(lt) + "." + spelled
+	if len(n.TypeParams) > 0 {
+		name += "!("
+	}
+	return name
+}
+
+// reachable reports whether a declaration of lt (the class itself, or one of its members) is visible from decl's
+// module, where the replay runs: public, or private or protected within the same module, or package-private within
+// the same Java package (D's package protection).
+func (l *library) reachable(n *ir.Node, lt, decl *libType) bool {
+	switch {
+	case n == nil:
+		return false
+	case hasWord(n.Mods, "public"):
+		return true
+	case hasWord(n.Mods, "private"), hasWord(n.Mods, "protected"):
+		// D's protected is the subclasses' and the module's, not the package's
+		return l.moduleOf(lt) == l.moduleOf(decl)
+	}
+	return lt.unit != nil && decl.unit != nil && lt.unit.Package == decl.unit.Package
+}
+
+// ctorNode is a class's constructor member a receiver maker names (javac's default constructor has the class's
+// access, JLS 8.8.9).
+func (l *library) ctorNode(n *ir.Node, maker *classMember) *ir.Node {
+	for _, m := range n.Members {
+		if m.K == "Method" && m.Role == "ctor" && m.Element == maker.element {
+			if m.Origin == "mandated" {
+				return &ir.Node{Mods: n.Mods}
+			}
+			return m
+		}
+	}
+	return nil
+}
+
+// minimalMaker is the constructor that makes an abstract class's minimal subclass (std.typecons.BlackHole in D,
+// declared in another module, and a generated subclass on Temurin, which a sealed class refuses): a public one.
+func (l *library) minimalMaker(t *ir.Node) *classMember {
+	if hasWord(t.Mods, "sealed") {
+		return nil
+	}
+	maker := l.receiverMaker(t)
+	if maker == nil {
+		return nil
+	}
+	if c := l.ctorNode(t, maker); c == nil || !hasWord(c.Mods, "public") {
+		return nil
+	}
+	return maker
+}
+
+// limitedCommand is a runner compile limited to oracle.json "library" runnerMemoryBytes of address space (through
+// util-linux's prlimit, when it is installed): a compile that runs away fails alone, as an unbuilt runner.
+func limitedCommand(bin string, args ...string) *exec.Cmd {
+	limit := libReceivers().RunnerMemoryBytes
+	if limit > 0 {
+		if prlimit, err := exec.LookPath("prlimit"); err == nil {
+			return exec.Command(prlimit, append([]string{"--as=" + strconv.FormatInt(limit, 10), "--", bin}, args...)...)
+		}
+	}
+	return exec.Command(bin, args...)
+}

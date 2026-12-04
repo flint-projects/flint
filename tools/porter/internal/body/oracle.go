@@ -48,6 +48,24 @@ type Case struct {
 	// Observed are a constructor body's observer results, one per Golden.Observers entry: a value, or "!" and the
 	// thrown exception's Java class.
 	Observed []Value `json:"observed,omitempty"`
+	// Fields are the object's fields after the body returned, one per FieldProbe of the body (the whole-library
+	// oracle's effects, oracle.json "library" effects); nil when none were recorded.
+	Fields []Value `json:"fields,omitempty"`
+}
+
+// FieldProbe is one field of a body's object that the oracle reads after the body returns (oracle.json "library"
+// effects): a void body's receiver, or the object a constructor body made. Kind says how it is compared: "value" (a
+// primitive), "word" (a volatile integral or boolean field's atomic word, B46), "string", "array" (of a non-floating
+// primitive, element by element), "length" (an array of
+// references or Strings, by length, a null one as empty) or "ref" (a reference, by null-ness). Depth is its declaring
+// class's distance from the object's static class in D's base-class chain, which mirrors Java's superclass chain.
+type FieldProbe struct {
+	Owner string // the declaring class (Java)
+	Name  string // the field's Java name
+	DName string // its D name
+	Depth int
+	Type  JType
+	Kind  string
 }
 
 // Golden is one body's recorded behaviour.
@@ -532,6 +550,19 @@ type OracleBody struct {
 	Abstract bool
 	// SkipUnmade leaves out a case whose receiver's constructor throws (oracle.json "receivers").
 	SkipUnmade bool
+	// Concrete is the class whose constructor (typed by Ctor) makes the receiver, when it is not Type itself: a
+	// compiled concrete subclass or implementation that inherits the body (oracle.json "library" concreteReceivers).
+	// The body is still looked up on Type and runs by Java's dispatch, which reaches it since nothing overrides it.
+	Concrete string
+	// Inherited looks the method up on Type's superclasses and interfaces when Type doesn't declare it: a default
+	// method the whole-library compile copies into an implementing class (CL26).
+	Inherited bool
+	// Fields are read from the object after a case returns (oracle.json "library" effects): each case's line then
+	// carries "\tfields:" and their values.
+	Fields []FieldProbe
+	// ResultFields are read from a non-null object result of the declared result class (oracle.json "library"
+	// objectResults): the case records "obj:" and the result's class, then "\tfields:" and their values.
+	ResultFields []FieldProbe
 }
 
 // JavaDriver is a single-file Java program (run with `java --add-opens ... Driver.java`) printing one line per case:
@@ -660,6 +691,59 @@ public class Driver {
             .defineClass(bytes.toByteArray());
         return sub.getDeclaredConstructor(params);
     }
+    // The method a body is, declared by c or, for one the compiled library copies into c, inherited by it.
+    static Method find(Class<?> c, boolean inherited, String name, Class<?>... params) throws Exception {
+        try {
+            return c.getDeclaredMethod(name, params);
+        } catch (NoSuchMethodException e) {
+            if (!inherited) throw e;
+            java.util.ArrayDeque<Class<?>> todo = new java.util.ArrayDeque<>();
+            if (c.getSuperclass() != null) todo.add(c.getSuperclass());
+            todo.addAll(java.util.Arrays.asList(c.getInterfaces()));
+            while (!todo.isEmpty()) {
+                Class<?> s = todo.poll();
+                try {
+                    return s.getDeclaredMethod(name, params);
+                } catch (NoSuchMethodException next) {
+                    if (s.getSuperclass() != null) todo.add(s.getSuperclass());
+                    todo.addAll(java.util.Arrays.asList(s.getInterfaces()));
+                }
+            }
+            throw e;
+        }
+    }
+    // The fields a case reads from the object after the body returns (the whole-library oracle's effects): each
+    // declaring class and name; null when the body has none.
+    static String[][] FS = null, RFS = null;
+    // a non-null object result, compared by its class and its fields (the whole-library oracle's objectResults)
+    static String object(Object r, String canon, String[][] spec) {
+        if (spec == null || r == null || !canon.equals("ref")) return canon;
+        String f = fields(r, spec);
+        return f.equals("\tfields:!") ? canon : "obj:" + r.getClass().getName() + f;
+    }
+    static String fields(Object o, String[][] spec) {
+        if (spec == null || o == null) return "";
+        StringBuilder b = new StringBuilder("\tfields:");
+        for (int i = 0; i < spec.length; i++) {
+            if (i > 0) b.append('|');
+            try {
+                Field f = load(spec[i][0]).getDeclaredField(spec[i][1]);
+                f.setAccessible(true);
+                b.append(snap(f.get(o), f.getType()));
+            } catch (Throwable e) {
+                return "\tfields:!";
+            }
+        }
+        return b.toString();
+    }
+    static String snap(Object v, Class<?> t) {
+        // an array of references, or a long one (a buffer), by its length
+        if (t.isArray() && (!t.getComponentType().isPrimitive() || v != null && Array.getLength(v) > 64))
+            return "len:" + (v == null ? 0 : Array.getLength(v));
+        if (v instanceof String s && s.length() > 256) return "long"; // a long text isn't compared
+        if (t.isPrimitive() || t == String.class || t.isArray()) return canon(v, t);
+        return v == null ? "null" : "ref";
+    }
     static Object receiver(Class<?> c) throws Exception {
         c = concrete(c);
         Field f = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe");
@@ -747,12 +831,14 @@ public class Driver {
         System.out.println(body + "\t" + index + "\t" + out);
     }
     static void run(int body, int index, Method m, Object self, Object... args) {
+        String[][] fs = FS, rfs = RFS;
         timed(body, index, () -> {
         if (unbuilt(args)) return "S\tunbuilt";
         String out;
         try {
             Object r = m.invoke(self, args);
-            out = "R\t" + (self != null && r == self ? "self" : canon(r, m.getReturnType()));
+            out = "R\t" + (self != null && r == self ? "self" : object(r, canon(r, m.getReturnType()), rfs))
+                + fields(self, fs);
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
         } catch (Throwable e) {
@@ -766,6 +852,7 @@ public class Driver {
     }
     // skip: a case whose receiver isn't made (its constructor throws) is left out (oracle.json "receivers")
     static void make(int body, int index, Constructor<?> k, Object[] cargs, boolean skip, Method m, Object... args) {
+        String[][] fs = FS, rfs = RFS;
         timed(body, index, () -> {
         if (unbuilt(cargs) || unbuilt(args)) return "S\tunbuilt";
         String out;
@@ -778,7 +865,8 @@ public class Driver {
                 throw e;
             }
             Object r = m.invoke(self, args);
-            out = "R\t" + (self != null && r == self ? "self" : canon(r, m.getReturnType()));
+            out = "R\t" + (self != null && r == self ? "self" : object(r, canon(r, m.getReturnType()), rfs))
+                + fields(self, fs);
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
         } catch (Throwable e) {
@@ -788,6 +876,7 @@ public class Driver {
         });
     }
     static void observe(int body, int index, Constructor<?> k, Method[] observers, Object... cargs) {
+        String[][] fs = FS;
         timed(body, index, () -> {
         if (unbuilt(cargs)) return "S\tunbuilt";
         String out;
@@ -802,7 +891,7 @@ public class Driver {
                     b.append('!').append(e.getCause().getClass().getName());
                 }
             }
-            out = b.toString();
+            out = b.toString() + fields(self, fs);
         } catch (InvocationTargetException e) {
             out = "E\t" + e.getCause().getClass().getName();
         } catch (Throwable e) {
@@ -830,15 +919,33 @@ public class Driver {
 			classes[j] = JavaClassLiteral(p)
 		}
 		fmt.Fprintf(&b, "    static void body%d() throws Exception {\n", i)
+		for _, set := range []struct {
+			name   string
+			probes []FieldProbe
+		}{{"FS", body.Fields}, {"RFS", body.ResultFields}} {
+			if len(set.probes) == 0 {
+				fmt.Fprintf(&b, "        %s = null;\n", set.name)
+				continue
+			}
+			specs := make([]string, len(set.probes))
+			for j, f := range set.probes {
+				specs[j] = fmt.Sprintf("{%q, %q}", f.Owner, f.Name)
+			}
+			fmt.Fprintf(&b, "        %s = new String[][] {%s};\n", set.name, strings.Join(specs, ", "))
+		}
 		fmt.Fprintf(&b, "        Class<?> c = load(%q);\n", body.Type)
 		if body.Ctor != nil {
 			kc := make([]string, len(body.Ctor))
 			for j, p := range body.Ctor {
 				kc[j] = JavaClassLiteral(p)
 			}
-			if body.Abstract {
+			switch {
+			case body.Abstract:
 				fmt.Fprintf(&b, "        Constructor<?> k = concreteWith(c%s);\n", prefixed(kc))
-			} else {
+			case body.Concrete != "":
+				fmt.Fprintf(&b, "        Constructor<?> k = load(%q).getDeclaredConstructor(%s);\n", body.Concrete,
+					strings.Join(kc, ", "))
+			default:
 				fmt.Fprintf(&b, "        Constructor<?> k = c.getDeclaredConstructor(%s);\n", strings.Join(kc, ", "))
 			}
 			b.WriteString("        k.setAccessible(true);\n")
@@ -858,7 +965,7 @@ public class Driver {
 			b.WriteString("    }\n")
 			continue
 		}
-		fmt.Fprintf(&b, "        Method m = c.getDeclaredMethod(%q%s);\n", body.Name, prefixed(classes))
+		fmt.Fprintf(&b, "        Method m = find(c, %t, %q%s);\n", body.Inherited, body.Name, prefixed(classes))
 		b.WriteString("        m.setAccessible(true);\n")
 		if body.Ctor != nil {
 			n := len(body.Ctor)
@@ -1028,6 +1135,131 @@ type ReplayTarget struct {
 	// oracle.json "library" r26Fields): a String result Temurin spells with "null" is also met by D's text for an
 	// empty field (NullText).
 	NullFields bool
+	// Via is the concrete class whose constructor makes New's object (the whole-library oracle's, oracle.json
+	// "library" concreteReceivers): a compiled subclass or implementation that inherits the body, its object typed as
+	// New (the declaring type, as the subclass instance sees it) so the call reaches the body under test.
+	Via string
+	// Unbox compares a non-null result of a box type through its accessor (the whole-library oracle's, oracle.json
+	// "library" boxes): Temurin records a box by its value, D's result is the compiled box class.
+	Unbox *Unboxing
+	// Fields are the object's fields a case that recorded them compares after the body returns (the whole-library
+	// oracle's effects, oracle.json "library" effects): New's object made per case, or a constructor body's.
+	Fields []FieldProbe
+	// LongArrays, when set, compares an array result of more elements than it by its length and a digest of its
+	// elements instead of a literal (the whole-library oracle's: a 2^25-element literal exhausts the compiler).
+	LongArrays int
+	// ResultFields are an object result's fields, compared with a case's "obj:" result (oracle.json "library"
+	// objectResults); ResultClass maps the class Temurin's result has to the D class name typeid gives (a template
+	// instance's name ends with "!(": its arguments are compared by the fields) or "" when it isn't compiled.
+	ResultFields []FieldProbe
+	ResultClass  func(java string) string
+}
+
+// fieldReader is the replay's local template that reads a field of an object by its declaring class's depth in the
+// D base-class chain and its D name; tupleof reaches a private field of a base class declared in another module.
+const fieldReader = `    static auto ref oracleField(size_t depth, string name, T)(T o) @trusted
+    {
+        import std.meta : AliasSeq;
+        import std.traits : BaseClassesTuple;
+
+        alias C = AliasSeq!(T, BaseClassesTuple!T)[depth];
+        auto c = cast(C) o;
+        static foreach (i; 0 .. C.tupleof.length)
+            static if (__traits(identifier, C.tupleof[i]) == name)
+                return c.tupleof[i];
+    }
+
+`
+
+// hasFields reports whether a case compares the object's fields after the body returns.
+func (t ReplayTarget) hasFields(c Case) bool {
+	if c.Result != nil && strings.HasPrefix(*c.Result, "obj:") {
+		return len(c.Fields) == len(t.ResultFields)
+	}
+	return len(t.Fields) > 0 && len(c.Fields) == len(t.Fields) && c.Throws == ""
+}
+
+// objectResult writes the checks of a case's object result: not null, of the class Temurin's result has, and holding
+// its recorded fields.
+func objectResult(b *strings.Builder, indent, invoke string, target ReplayTarget, c Case,
+	exception func(string) (string, error)) error {
+	java := strings.TrimPrefix(*c.Result, "obj:")
+	class := ""
+	if target.ResultClass != nil {
+		class = target.ResultClass(java)
+	}
+	if class == "" {
+		return fmt.Errorf("an object result of %s, which isn't compiled", java)
+	}
+	fmt.Fprintf(b, "%s{\n%s    auto got = %s;\n", indent, indent, invoke)
+	msg := stringD("oracle: the result differs from Temurin's " + java)
+	fmt.Fprintf(b, "%s    assert(got !is null, %s);\n", indent, msg)
+	if prefix, ok := strings.CutSuffix(class, "!("); ok {
+		fmt.Fprintf(b, "%s    assert(typeid(got).name.length > %d && typeid(got).name[0 .. %d] == %s, %s);\n", indent,
+			len(class), len(class), stringD(prefix+"!("), msg)
+	} else {
+		fmt.Fprintf(b, "%s    assert(typeid(got).name == %s, %s);\n", indent, stringD(class), msg)
+	}
+	if err := fieldChecks(b, indent+"    ", "got", target.ResultFields, c.Fields, exception); err != nil {
+		return err
+	}
+	fmt.Fprintf(b, "%s}\n", indent)
+	return nil
+}
+
+// fieldChecks writes, for each field of obj a case recorded, the assertion that D's field holds Temurin's value;
+// each assertion names the field, so a failure says which one differs.
+func fieldChecks(b *strings.Builder, indent, obj string, probes []FieldProbe, values []Value,
+	exception func(string) (string, error)) error {
+	for i, p := range probes {
+		expr := fmt.Sprintf("oracleField!(%d, %q)(%s)", p.Depth, p.DName, obj)
+		v := values[i]
+		var cond string
+		switch {
+		case p.Kind == "ref" && v == "null":
+			cond = expr + " is null"
+		case p.Kind == "ref" && v == "ref":
+			cond = expr + " !is null"
+		case p.Kind == "ref", v == "long":
+			continue
+		case p.Kind == "word":
+			// a volatile field's atomic word (B46): Java's boolean or integral value as the word holds it
+			n, err := strconv.ParseInt(v, 10, 64)
+			switch v {
+			case "true":
+				n, err = 1, nil
+			case "false":
+				n, err = 0, nil
+			}
+			if err != nil {
+				continue
+			}
+			cond = fmt.Sprintf("%s.get() == %dL", expr, n)
+		case p.Kind == "length" || p.Kind == "array" && strings.HasPrefix(v, "len:"):
+			n, err := strconv.Atoi(strings.TrimPrefix(v, "len:"))
+			if err != nil || !strings.HasPrefix(v, "len:") {
+				continue
+			}
+			cond = fmt.Sprintf("%s.length == %d", expr, n)
+		case (p.Kind == "string" || p.Kind == "array") && v == "null":
+			cond = expr + ".length == 0" // R26: a null String or array field is empty in D
+		default:
+			line, _, err := expectation(expr, v, p.Type, exception)
+			if err != nil || !strings.HasPrefix(line, "assert(") || !strings.HasSuffix(line, ");") {
+				continue
+			}
+			cond = strings.TrimSuffix(strings.TrimPrefix(line, "assert("), ");")
+		}
+		msg := stringD("oracle: field " + p.Owner + "." + p.Name + " differs from Temurin's " + head(v, 60))
+		fmt.Fprintf(b, "%sassert(%s, %s);\n", indent, cond, msg)
+	}
+	return nil
+}
+
+// Unboxing is how a box result is compared: its accessor and the primitive it returns.
+type Unboxing struct {
+	Accessor string
+	Type     JType
 }
 
 // statement is an expression written as a statement: a minimal subclass's object made only for its constructor's
@@ -1046,6 +1278,9 @@ func statement(expression string) string {
 func (t ReplayTarget) construct(args string) string {
 	if t.Abstract {
 		return "(cast(" + t.New + ") new BlackHole!(" + t.New + ")(" + args + "))"
+	}
+	if t.Via != "" {
+		return "(cast(" + t.New + ") new " + t.Via + "(" + args + "))"
 	}
 	return "new " + t.New + "(" + args + ")"
 }
@@ -1294,7 +1529,10 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 	}
 	label := stringD("port:oracle " + element)
 	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n", strings.TrimSuffix(fitted("@(", label+")"), ")"), attr)
-	needsFloat := floatingIn(returns)
+	needsFloat := floatingIn(returns) || target.Unbox != nil && target.Unbox.Type.Floating()
+	for _, f := range target.Fields {
+		needsFloat = needsFloat || f.Type.Floating()
+	}
 	thrown := false
 	for _, t := range target.ObserverTypes {
 		needsFloat = needsFloat || t.Floating()
@@ -1321,6 +1559,12 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			"    static bool threw(E)(Exception e)\n    {\n        return e !is null && typeid(e) is typeid(E);\n    }\n\n")
 	}
 	b.WriteString(target.prologue())
+	for _, c := range cases {
+		if target.hasFields(c) {
+			b.WriteString(fieldReader)
+			break
+		}
+	}
 	b.WriteString(sampleImports(cases))
 	if target.Sandbox {
 		b.WriteString("    import flint.java.internal.oraclesandbox : OracleSandbox;\n\n" +
@@ -1390,7 +1634,51 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			}
 			continue
 		}
-		if target.Spread {
+		// a box result Temurin recorded by its value is compared through its accessor (oracle.json "library" boxes)
+		caseReturns, unbox := returns, func(call string) string { return call }
+		if target.Unbox != nil && returns.Kind == Ref && c.Throws == "" && c.Result != nil && *c.Result != "null" &&
+			!strings.HasPrefix(*c.Result, "val:") {
+			caseReturns = target.Unbox.Type
+			unbox = func(call string) string { return "(" + call + ")." + target.Unbox.Accessor + "()" }
+			invoke = unbox(invoke)
+			if caseReturns.Kind == Str && !strings.HasPrefix(*c.Result, "s:") {
+				// Temurin records a java.lang.Number by its toString text: the String D's accessor returns
+				units := []uint16{}
+				for _, r := range *c.Result {
+					units = append(units, utf16.Encode([]rune{r})...)
+				}
+				text := StringValue(units)
+				c.Result = &text
+			}
+		}
+		if elems, ok := ParseArray(derefOr(c.Result)); ok && target.LongArrays > 0 && returns.Kind == Array &&
+			len(elems) > target.LongArrays && c.Throws == "" {
+			if line, ok := digestExpectation(invoke, elems, returns); ok {
+				fmt.Fprintf(w, "    %s\n", line)
+				continue
+			}
+		}
+		if c.Result != nil && strings.HasPrefix(*c.Result, "obj:") {
+			// an object result, by its class and fields (oracle.json "library" objectResults)
+			if err := objectResult(w, "    ", invoke, target, c, exception); err != nil {
+				return "", err
+			}
+			continue
+		}
+		if target.hasFields(c) && receiver != "" && c.Result != nil && *c.Result != SelfResult {
+			// the object's fields after the body returns (oracle.json "library" effects)
+			fmt.Fprintf(w, "    {\n        auto receiver = %s;\n", receiver)
+			if err := expect(w, "        ", unbox("receiver."+target.Call+"("+strings.Join(args, ", ")+")"),
+				*c.Result, caseReturns, exception); err != nil {
+				return "", err
+			}
+			if err := fieldChecks(w, "        ", "receiver", target.Fields, c.Fields, exception); err != nil {
+				return "", err
+			}
+			w.WriteString("    }\n")
+			continue
+		}
+		if target.Spread && caseReturns == returns {
 			cargs, err := dArgs(c.Ctor, target.CtorParams, target.Names, target.Values)
 			if err != nil {
 				return "", err
@@ -1407,7 +1695,7 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			if len(c.Observed) != len(target.Observers) {
 				return "", fmt.Errorf("observations do not match the observers")
 			}
-			if len(c.Observed) == 0 {
+			if len(c.Observed) == 0 && !target.hasFields(c) {
 				fmt.Fprintf(w, "    %s\n", fitted("    ", statement(invoke)+";"))
 				continue
 			}
@@ -1415,6 +1703,11 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			for i, o := range c.Observed {
 				if err := expect(w, "        ", "made."+target.Observers[i]+"()", o, target.ObserverTypes[i],
 					exception); err != nil {
+					return "", err
+				}
+			}
+			if target.hasFields(c) {
+				if err := fieldChecks(w, "        ", "made", target.Fields, c.Fields, exception); err != nil {
 					return "", err
 				}
 			}
@@ -1430,21 +1723,21 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 		default:
 			r = *c.Result
 		}
-		line, _, err := expectation(invoke, r, returns, exception)
+		line, _, err := expectation(invoke, r, caseReturns, exception)
 		if err != nil {
 			return "", err
 		}
 		// a receiver made outside the assertion must not throw: only a case that returns hoists it
 		if receiver == "" || fitsLine("    ", line) || strings.HasPrefix(r, "!") {
-			if err := expect(w, "    ", invoke, r, returns, exception); err != nil {
+			if err := expect(w, "    ", invoke, r, caseReturns, exception); err != nil {
 				return "", err
 			}
 			continue
 		}
 		// a call on a receiver made per case: the receiver first, then the call on it, each laid out to fit
 		fmt.Fprintf(w, "    {\n        %s\n", fitted("        ", "auto receiver = "+receiver+";"))
-		call := "receiver." + target.Call + "(" + strings.Join(args, ", ") + ")"
-		if err := expect(w, "        ", call, r, returns, exception); err != nil {
+		call := unbox("receiver." + target.Call + "(" + strings.Join(args, ", ") + ")")
+		if err := expect(w, "        ", call, r, caseReturns, exception); err != nil {
 			return "", err
 		}
 		w.WriteString("    }\n")
@@ -1736,4 +2029,63 @@ func Blocking(ast *Node) string {
 		return why == ""
 	})
 	return why
+}
+
+func derefOr(v *Value) Value {
+	if v == nil {
+		return ""
+	}
+	return *v
+}
+
+// digestExpectation is the assertion that a long array result of a primitive type has Temurin's length and elements:
+// a 64-bit FNV-style digest of each element's value (a float's or double's bits, NaN canonical as Java's), computed
+// here from the recorded values and in D from the result.
+func digestExpectation(invoke string, elems []Value, returns JType) (string, bool) {
+	if returns.Elem != nil && returns.Elem.Kind == Ref {
+		// an array of references compares only when every element is null: by its length and a loop
+		for _, e := range elems {
+			if e != "null" {
+				return "", false
+			}
+		}
+		return fmt.Sprintf("{ auto elements = %s; assert(elements.length == %d); foreach (e; elements) "+
+			"assert(e is null); }", invoke, len(elems)), true
+	}
+	if returns.Elem == nil || returns.Elem.Kind != Prim {
+		return "", false
+	}
+	const offset, prime = uint64(14695981039346656037), uint64(1099511628211)
+	h := offset
+	for _, e := range elems {
+		var v int64
+		var err error
+		switch {
+		case e == "true":
+			v = 1
+		case e == "false":
+			v = 0
+		case strings.HasPrefix(e, "f:"), strings.HasPrefix(e, "d:"):
+			v, err = strconv.ParseInt(e[2:], 10, 64)
+		default:
+			v, err = strconv.ParseInt(e, 10, 64)
+		}
+		if err != nil {
+			return "", false
+		}
+		h = (h ^ uint64(v)) * prime
+	}
+	value := "cast(long) e"
+	switch returns.Elem.Name {
+	case "float":
+		value = "(e != e ? 2_143_289_344L : cast(long) *cast(int*) &e)"
+	case "double":
+		value = "(e != e ? 9_221_120_237_041_090_560L : *cast(long*) &e)"
+	}
+	step := fmt.Sprintf("digest = (digest ^ cast(ulong) %s) * %dUL;", value, prime)
+	if returns.Elem.Floating() {
+		step = "() @trusted { " + step + " }();" // a float's bits
+	}
+	return fmt.Sprintf("{ auto elements = %s; assert(elements.length == %d); ulong digest = %dUL; "+
+		"foreach (e; elements) %s assert(digest == %dUL); }", invoke, len(elems), offset, step, h), true
 }
