@@ -176,8 +176,8 @@ func (d *declarer) members(dt *declType) {
 			continue
 		}
 		sig := signatureOf(m)
-		if _, ok := tables.R11Head(sig); ok {
-			javaObject = true
+		if _, ok := tables.R11Head(sig); ok && !Library(d.in) {
+			javaObject = true // the compiled root class carries R11's mapping once (ADR-038 decision 2)
 		}
 		var params []string
 		for _, p := range m.Params {
@@ -303,7 +303,9 @@ func (d *declarer) bases(dt *declType, rules map[string]bool) ([]string, []strin
 		symbols = append(symbols, d.describedSymbol(sig))
 		return ""
 	}
-	if t.Super != "" && t.Super != sigObject && !dt.javaIfc {
+	// the whole-library compile: every class extends the compiled root class (ADR-038 decision 2)
+	rootSuper := Library(d.in) && t.Super == sigObject && dt.id != "java.lang.Object"
+	if t.Super != "" && (t.Super != sigObject || rootSuper) && !dt.javaIfc {
 		if err := add(t.Super); err != "" {
 			return nil, nil, err
 		}
@@ -770,7 +772,7 @@ func (d *declarer) method(dt *declType, m *Node) string {
 	if contains(m.Mods, "final") && !dt.final && !static {
 		mods = append(mods, "final")
 	}
-	if head, ok := tables.R11Head(sig); ok {
+	if head, ok := tables.R11Head(sig); ok && !Library(d.in) {
 		// R11: `bool equals(Object other)`, `int hashCode()`
 		open := strings.Index(head, "(")
 		words := strings.Fields(head[:open])

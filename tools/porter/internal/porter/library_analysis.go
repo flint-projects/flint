@@ -49,7 +49,7 @@ var analysisTitles = map[string]string{
 	"CL3":  "package-private instance method public in D (D package functions are not virtual)",
 	"CL4":  "R11 JavaObject mixin dropped from an interface",
 	"CL5":  "R8 Java parameter named file or line renamed",
-	"CL6":  "R8 no-argument Throwable constructor without file and line",
+	"CL6":  "R8 Throwable constructor without file and line (another one's String would bind to file)",
 	"CL7":  "decision 4 ProcessWord/ProcessSlot import",
 	"CL8":  "engine binding to a function that isn't public",
 	"CL9":  "constructor meets its base's implicit super() attributes",
@@ -179,9 +179,16 @@ func (l *library) analyzeDecls() {
 				if !r8 {
 					continue
 				}
-				// CL6
-				if len(m.Params) == 2 && stringFirst {
-					m.Params = nil
+				// CL6: a constructor whose Java parameters another constructor's continue with a String would take
+				// that String as R8's file (`new X("a", "b")` matches both): it keeps no file and line
+				if len(m.Params) == 2 && stringFirst || stringExtends(t, m) {
+					var java []*ir.Node
+					for _, p := range m.Params {
+						if !(p.Implicit && (p.Local == "F" || p.Local == "N")) {
+							java = append(java, p)
+						}
+					}
+					m.Params = java
 					a.note("CL6", m.Element)
 					continue
 				}
@@ -195,6 +202,7 @@ func (l *library) analyzeDecls() {
 			}
 		}
 	})
+	l.rootOverlay()
 	l.checkAtomics()
 	l.checkScopes()
 	l.checkMixins()
@@ -304,8 +312,8 @@ func (l *library) baseFunctions(t *ir.Node) map[string][]dfunc {
 	cur := t
 	subst := map[string]string{}
 	for depth := 0; depth < 32; depth++ {
-		if cur.DKind != "class" || len(cur.Bases) == 0 || cur.Super == "" || cur.Super == "Ljava/lang/Object;" {
-			return out
+		if cur.DKind != "class" || len(cur.Bases) == 0 || cur.Super == "" {
+			return out // ADR-038 decision 2: a class's chain runs through the compiled root class Object_
 		}
 		sup := l.typeOfSig(cur.Super)
 		if sup == nil {
@@ -548,6 +556,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL26"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"
 	analysisTitles["CL21"] = "forwarder to the base's implementation of a re-listed interface's function"
 	analysisTitles["CL15a"] = "abstract declaration of an interface function an abstract class leaves unimplemented"
 	analysisTitles["CL18"] = "a simple name the module binds to another symbol is spelled through its module"
@@ -948,7 +957,9 @@ func (l *library) ctorDelegation() {
 			if callable || m.Origin == "implicit" {
 				noArg = true
 			}
-			if choice == nil && !hasWord(m.DMods, "private") {
+			// a private base constructor is D-visible in its own module, where a nested subclass sits (R13)
+			if choice == nil && (!hasWord(m.DMods, "private") || sup.top() == l.types[libCanonical(strings.TrimPrefix(
+				t.Sym, "T:"))].top()) {
 				choice = m
 			}
 		}
@@ -1306,4 +1317,74 @@ func (l *library) delegateStubs(t *ir.Node, call, base string) {
 	if stubbed {
 		addImportEntry(t, "defaultOf="+l.stubHelper()+".defaultOf")
 	}
+}
+
+// rootOverlay is CL26, the compiled root class's reasoned overlay (ADR-038 decision 2, R11 for compiled code):
+// java.lang.Object is Object_, which every compiled class extends; D's `==`, associative arrays and toString reach
+// Java's equals, hashCode and toString through it once, instead of a JavaObject mixin per class. Its native hashCode
+// is the identity hash (druntime's), and its toString, which Java spells through getClass() (R4), is the D class name
+// with the same `@<hex hash>` suffix.
+func (l *library) rootOverlay() {
+	n := l.calls.nodes["java.lang.Object"]
+	if n == nil || n.DKind == "" {
+		return
+	}
+	lines := func(ls ...string) *ir.Node { return &ir.Node{K: "Block", Kind: "lines", Names: ls, Implicit: true} }
+	keep := n.Members[:0]
+	for _, m := range n.Members {
+		if (m.K == "Refused" || m.K == "Method") && (m.Element == "java.lang.Object#hashCode()" ||
+			m.Element == "java.lang.Object#toString()") {
+			continue
+		}
+		keep = append(keep, m)
+	}
+	n.Members = keep
+	add := func(m *ir.Node) {
+		m.K, m.Role, m.Implicit, m.By = "Method", "method", true, "compile-library"
+		n.Members = append(n.Members, m)
+		l.analysis.note("CL26", m.Element)
+	}
+	add(&ir.Node{Name: "hashCode", DName: "hashCode", DType: "int", Element: "java.lang.Object#hashCode()",
+		Sym: "M:java.lang.Object.hashCode()I", Body: lines("return cast(int) super.toHash();")})
+	add(&ir.Node{Name: "toString", DName: "toString", DType: "string", Element: "java.lang.Object#toString()",
+		Sym:  "M:java.lang.Object.toString()Ljava/lang/String;",
+		Body: lines("return format(\"%s@%x\", typeid(this).name, hashCode());")})
+	add(&ir.Node{Name: "opEquals", DName: "opEquals", DType: "bool", Element: "java.lang.Object#opEquals(Object)",
+		Params: []*ir.Node{{K: "Param", Name: "o", DName: "o", DType: "Object", Implicit: true}},
+		Body:   lines("auto other = cast(Object_) o;", "return other is this || other !is null && equals(other);")})
+	add(&ir.Node{Name: "toHash", DName: "toHash", DType: "size_t", Element: "java.lang.Object#toHash()",
+		Attrs: []string{"nothrow"}, Body: lines("try", "    return cast(size_t) cast(uint) hashCode();",
+			"catch (Exception)", "    return 0;")})
+	addForcedImport(n, "format=std.format.format")
+}
+
+// stringExtends reports whether another constructor of t takes m's Java parameters followed by a String.
+func stringExtends(t, m *ir.Node) bool {
+	javaOf := func(x *ir.Node) []string {
+		var out []string
+		for _, p := range x.Params {
+			if !(p.Implicit && (p.Local == "F" || p.Local == "N")) {
+				out = append(out, p.Type)
+			}
+		}
+		return out
+	}
+	mine := javaOf(m)
+	for _, o := range t.Members {
+		if o == m || o.K != "Method" || o.Role != "ctor" {
+			continue
+		}
+		other := javaOf(o)
+		if len(other) <= len(mine) || other[len(mine)] != "Ljava/lang/String;" {
+			continue
+		}
+		same := true
+		for i := range mine {
+			same = same && mine[i] == other[i]
+		}
+		if same {
+			return true
+		}
+	}
+	return false
 }
