@@ -1067,9 +1067,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 964,
+    "incremental_linked_bytes": 881,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 498
+    "template_instances": 38
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2165,9 +2165,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 11780,
+    "incremental_linked_bytes": 13161,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2236,9 +2236,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12036,
+    "incremental_linked_bytes": 13284,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2315,7 +2315,7 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 26348,
+    "incremental_linked_bytes": 26428,
     "compiler_peak_rss_bytes": 536870912,
     "template_instances": 692
    },
@@ -2381,9 +2381,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12204,
+    "incremental_linked_bytes": 13830,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2414,9 +2414,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12220,
+    "incremental_linked_bytes": 13847,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2485,9 +2485,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12220,
+    "incremental_linked_bytes": 13847,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2518,9 +2518,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12236,
+    "incremental_linked_bytes": 13883,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2596,7 +2596,7 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 64576,
+    "incremental_linked_bytes": 64656,
     "compiler_peak_rss_bytes": 536870912,
     "template_instances": 565
    },
@@ -2630,9 +2630,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 11692,
+    "incremental_linked_bytes": 13055,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2665,9 +2665,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12452,
+    "incremental_linked_bytes": 13900,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2747,7 +2747,7 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 41492,
+    "incremental_linked_bytes": 41692,
     "compiler_peak_rss_bytes": 536870912,
     "template_instances": 699
    },
@@ -2783,9 +2783,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 11692,
+    "incremental_linked_bytes": 13073,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2819,9 +2819,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 11692,
+    "incremental_linked_bytes": 13073,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -2855,9 +2855,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 11692,
+    "incremental_linked_bytes": 13091,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -3640,9 +3640,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 11804,
+    "incremental_linked_bytes": 13073,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",
@@ -3675,7 +3675,7 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 13028,
+    "incremental_linked_bytes": 14428,
     "compiler_peak_rss_bytes": 536870912,
     "template_instances": 35
    },
@@ -3710,9 +3710,9 @@
     "dmd_incremental_seconds": 0.6,
     "ldc_cold_seconds": 5.4,
     "ldc_incremental_seconds": 2.7,
-    "incremental_linked_bytes": 12396,
+    "incremental_linked_bytes": 13847,
     "compiler_peak_rss_bytes": 536870912,
-    "template_instances": 492
+    "template_instances": 35
    },
    "provisional": [
     "dmd_cold_seconds",

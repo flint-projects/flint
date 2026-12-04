@@ -1,7 +1,7 @@
 {
   "flint.java.util.concurrent.rejectedexecutionexception": {
-    "incremental_linked_bytes": 1008,
-    "template_instances": 252,
+    "incremental_linked_bytes": 881,
+    "template_instances": 38,
     "control": "framework/java-concurrent-rejection/closure/rejectedexecutionexception_provider.d"
   }
 }

@@ -1,5 +1,18 @@
 {
   "source": "closure/rejectedexecutionexception.d",
-  "leaves": ["flint.java.lang", "flint.java.lang.nullpointerexception", "flint.java.lang.runtimeexception", "flint.java.lang.long_", "flint.java.lang.indexoutofboundsexception", "flint.java.lang.unsupportedoperationexception", "flint.java.lang.autocloseable"],
+  "leaves": [
+    "flint.java.lang",
+    "flint.java.lang.nullpointerexception",
+    "flint.java.lang.runtimeexception",
+    "flint.java.lang.long_",
+    "flint.java.lang.indexoutofboundsexception",
+    "flint.java.lang.unsupportedoperationexception",
+    "flint.java.lang.autocloseable",
+    "flint.java.internal.compiled.names",
+    "flint.java.internal.compiled.throwables",
+    "flint.java.lang.illegalargumentexception",
+    "flint.java.lang.illegalstateexception",
+    "flint.java.lang.object"
+  ],
   "data": []
 }
