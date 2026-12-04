@@ -200,7 +200,19 @@ type LibraryTable struct {
 	Intrinsics      map[string]*LibraryIntrinsic   `json:"intrinsics"`
 	CallerClassNull map[string]string              `json:"callerClassNull"`
 	Constants       map[string]*LibraryConstantRow `json:"constants"`
+	EngineTypes     map[string]*LibraryEngineType  `json:"engineTypes"`
 }
+
+// LibraryEngineType is M3: a JDK-internal type the compiled tree spells as a type of its runtime support.
+type LibraryEngineType struct {
+	Module string `json:"module"`
+	D      string `json:"d"`
+	Rule   string `json:"rule"`
+	Reason string `json:"reason"`
+}
+
+// EngineType is library.json's runtime type for a JDK-internal type (nil: none).
+func EngineType(java string) *LibraryEngineType { return T().Library.EngineTypes[java] }
 
 // LibraryConstantRow is a static the compiled tree reads as a value: FIR's constant text and the reason.
 type LibraryConstantRow struct {

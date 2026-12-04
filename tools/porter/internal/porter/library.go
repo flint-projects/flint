@@ -747,6 +747,11 @@ func (in *libraryInputs) Type(java string) *ir.TypeInfo {
 func (in *libraryInputs) typeInfo(java string) *ir.TypeInfo {
 	l := in.l
 	lt := l.types[java]
+	if row := tables.EngineType(java); row != nil && lt == nil {
+		// M3: a JDK-internal type as the tree runtime's type (InternalLock under useMonitors)
+		return &ir.TypeInfo{D: l.runtimePrefix() + "." + row.Module + "." + row.D, Kind: "final class", JDK: true,
+			Arity: []int{0, 0}}
+	}
 	if lt == nil || lt.lang != "" {
 		return nil
 	}

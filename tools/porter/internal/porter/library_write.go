@@ -717,6 +717,9 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		return nil, false
 	}
 	out[p+"casts"] = head + castsText(p, cm, cn)
+	if om, on, ok := cls("java.lang.Object"); ok {
+		out[p+"locks"] = head + locksText(p, om, on)
+	}
 	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText()
 	out[p+"boundary"] = head + l.boundaryText(p, cls)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
@@ -978,4 +981,24 @@ func castsText(p, module, name string) string {
 		"        throw new " + name + "(\"class \" ~ javaNameOf(object) ~ " +
 		"\" cannot be cast to class \" ~ target ~ \" (\" ~ javaNameOf(object) ~ " +
 		"\" and \" ~ target ~ \" are in module java.base of loader 'bootstrap')\");\n    return result;\n}\n"
+}
+
+// locksText is M3's runtime locks module: jdk.internal.misc.InternalLock as the JDK runs it with
+// -Djdk.io.useMonitors=true (stub-engines decision 3). No lock is ever made: newLockOrNull() is null and
+// newLockOr(o) is o, so the streams and readers take synchronized on the monitor engine (B27), and an InternalLock
+// member reached through the null field throws Java's NullPointerException.
+func locksText(p, objectModule, object string) string {
+	npe := "{\n    import " + p + "nullcheck : throwNullPointerException;\n\n    return throwNullPointerException();\n}\n"
+	return "/// jdk.internal.misc.InternalLock under -Djdk.io.useMonitors=true (M3).\nmodule " + p + "locks;\n\n" +
+		"import " + objectModule + " : " + object + ";\n\n@safe:\n\n" +
+		"/// Never made: a lock field holds null, and an `instanceof InternalLock` test is false.\n" +
+		"final class InternalLock : " + object + "\n{\n    private this() pure nothrow @nogc\n    {\n    }\n}\n\n" +
+		"/// `InternalLock.newLockOrNull()`: no lock, so the caller synchronizes on its monitor.\n" +
+		"InternalLock newLockOrNull() pure nothrow @nogc\n{\n    return null;\n}\n\n" +
+		"/// `InternalLock.newLockOr(obj)`: obj itself, which the caller locks with synchronized.\n" +
+		"T newLockOr(T)(T obj) pure nothrow @nogc\n{\n    return obj;\n}\n\n" +
+		"/// `lock.lock()` on the null field.\nvoid internalLockLock(InternalLock) pure\n" + npe + "\n" +
+		"/// `lock.unlock()` on the null field.\nvoid internalLockUnlock(InternalLock) pure\n" + npe + "\n" +
+		"/// `lock.tryLock()` on the null field.\nbool internalLockTryLock(InternalLock) pure\n" + npe + "\n" +
+		"/// `lock.isHeldByCurrentThread()` on the null field.\nbool internalLockHeld(InternalLock) pure\n" + npe
 }
