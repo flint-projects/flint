@@ -116,13 +116,14 @@ func (lt *libType) top() *libType {
 
 // library is one whole-library compile.
 type library struct {
-	topLevel map[string]bool // the D names of the top-level types it declares (declaresTopLevel)
-	root     string
-	u        *Universe
-	opts     LibraryOptions
-	base     *ir.State // load and world, never lowered
-	types    map[string]*libType
-	order    []string // type IDs, units in name order, outer types first
+	fillRoots map[*ir.Node]bool // CL61's throwable classes over druntime's
+	topLevel  map[string]bool   // the D names of the top-level types it declares (declaresTopLevel)
+	root      string
+	u         *Universe
+	opts      LibraryOptions
+	base      *ir.State // load and world, never lowered
+	types     map[string]*libType
+	order     []string // type IDs, units in name order, outer types first
 	// facts are the previous round's base facts of each declared type, by type ID
 	facts map[string]*ir.BaseFacts
 	// unclean are the corpus units javac didn't attribute cleanly (not loaded)
@@ -672,10 +673,30 @@ func (in *libraryInputs) Bind(self, name, symbol string) bool {
 	return true
 }
 
-func (in *libraryInputs) Emit() bool                                 { return true }
-func (in *libraryInputs) Source(string) *ir.SourceInfo               { return nil }
-func (in *libraryInputs) Hand(string) *ir.HandInfo                   { return nil }
-func (in *libraryInputs) ThrowableChain(string, string) (bool, bool) { return false, false }
+func (in *libraryInputs) Emit() bool                   { return true }
+func (in *libraryInputs) Source(string) *ir.SourceInfo { return nil }
+func (in *libraryInputs) Hand(string) *ir.HandInfo     { return nil }
+
+// ThrowableChain reports whether a compiled class between a throwable type and druntime's root declares the Java
+// method sig (R8): druntime's Throwable and Exception declare none of Java's Throwable methods, so a method only
+// Java's Throwable declares (fillInStackTrace, getMessage) overrides nothing in D.
+func (in *libraryInputs) ThrowableChain(id, sig string) (bool, bool) {
+	lt := in.l.types[id]
+	if lt == nil || !in.l.throwable(lt) {
+		return false, false
+	}
+	for t, n := in.l.typeOfSig(lt.node.Super), 0; t != nil && n < 32; t, n = in.l.typeOfSig(t.node.Super), n+1 {
+		if t.lang != "" {
+			return false, true
+		}
+		for _, m := range t.node.Members {
+			if m.K == "Method" && strings.HasSuffix(m.Element, "#"+sig) {
+				return true, true
+			}
+		}
+	}
+	return false, false
+}
 
 // Library marks the inputs of the whole-library compile: the type map's library types (List, Set, Collection, Map,
 // Optional) yield to the compiler's own declarations.

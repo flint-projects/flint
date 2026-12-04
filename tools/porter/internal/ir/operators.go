@@ -114,7 +114,7 @@ func ownTargets(cd code) map[*Node]bool {
 // stmtNodeKinds are FIR's statement kinds.
 var stmtNodeKinds = map[string]bool{"Block": true, "Var": true, "ExprStmt": true, "If": true, "While": true,
 	"DoWhile": true, "For": true, "ForEach": true, "Labeled": true, "Break": true, "Continue": true, "Return": true,
-	"Throw": true, "Yield": true, "Switch": true, "Sync": true, "Try": true, "Assert": true, "LocalClass": true,
+	"Throw": true, "Yield": true, "Switch": true, "Synchronized": true, "Try": true, "Assert": true, "LocalClass": true,
 	"Empty": true}
 
 func (o *operators) refuse(n *Node, r *Refusal) *Node { return refused(n, r, OperatorsName) }

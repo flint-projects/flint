@@ -123,6 +123,7 @@ func removeWord(list []string, w string) []string {
 func (l *library) analyzeDecls() {
 	a := l.analysis
 	st := l.final
+	l.fillInStackTraceRoots()
 	eachType(st, func(u *ir.Unit, t *ir.Node) {
 		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
 		// CL4
@@ -600,6 +601,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL61"] = "the topmost class declaring fillInStackTrace calls it in its constructors, as Java's Throwable does (R8)"
 	analysisTitles["CL60"] = "an engine binding that throws is called through the tree's boundary (M2: compiled exceptions)"
 	analysisTitles["CL59"] = "body stubbed: it catches a subclass of java.lang.Error, which D's @safe code can't"
 	analysisTitles["CL58"] = "a Java element library.json lists as an intrinsic calls the compiled tree's runtime"
@@ -1511,4 +1513,121 @@ func (l *library) rootOverlay() {
 		Attrs: []string{"nothrow"}, Body: lines("try", "    return cast(size_t) cast(uint) hashCode();",
 			"catch (Exception)", "    return 0;")})
 	addForcedImport(n, "format=std.format.format")
+}
+
+// fillInStackTraceRoots is CL61 (R8): Java's Throwable constructors call the overridable fillInStackTrace()
+// (NullPointerException's override sets extendedMessageState), and druntime's don't. The topmost compiled class that
+// declares fillInStackTrace() calls it in its constructors after the super call (lower: fillInStackTraceCall), so it
+// runs once, dispatched, before the class's own constructor body, as in Java. Only that class's constructors lose
+// their attributes (NullPointerException's override is synchronized).
+func (l *library) fillInStackTraceRoots() {
+	l.fillRoots = map[*ir.Node]bool{}
+	declares := func(n *ir.Node) bool {
+		for _, m := range n.Members {
+			if m.K == "Method" && m.Name == "fillInStackTrace" && len(m.Params) == 0 && !hasWord(m.Mods, "static") {
+				return true
+			}
+		}
+		return false
+	}
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		if t.DKind != "class" || lt == nil || !l.throwable(lt) || !declares(t) {
+			return
+		}
+		for s, n := l.typeOfSig(t.Super), 0; s != nil && s.lang == "" && n < 32; s, n = l.typeOfSig(s.node.Super), n+1 {
+			if declares(s.node) {
+				return
+			}
+		}
+		l.fillRoots[t] = true
+		l.analysis.note("CL61", t.Element)
+	})
+}
+
+// fillInStackTraceCalls puts CL61's call in the constructors of each class whose fillInStackTrace compiled (a stub
+// would throw from every constructor: it waits).
+func (l *library) fillInStackTraceCalls() {
+	for t := range l.fillRoots {
+		var fill *ir.Node
+		for _, m := range t.Members {
+			if m.K == "Method" && m.Name == "fillInStackTrace" && len(m.Params) == 0 && m.Body != nil &&
+				m.Body.Kind == "" {
+				fill = m
+			}
+		}
+		if fill == nil {
+			continue
+		}
+		callee := "fillInStackTrace"
+		if unlocked := l.unlockedFill(t, fill); unlocked != nil {
+			t.Members = append(t.Members, unlocked)
+			callee = unlocked.DName
+		}
+		for _, m := range t.Members {
+			if m.K == "Method" && m.Role == "ctor" && m.Body != nil && m.Body.Kind == "" {
+				l.fillInStackTraceCall(t, m, callee)
+			}
+		}
+	}
+}
+
+// unlockedFill is a synchronized fillInStackTrace's body without its monitor, for the constructors: Java calls it
+// while the object is being constructed, before anything else can see it, so the monitor can't be contended, and
+// the monitor engine's calls would take the constructor's attributes (NullPointerException's, which the tree's
+// pure runtime helpers construct). Only when no class of the corpus overrides it below (the constructor's call
+// dispatches in Java).
+func (l *library) unlockedFill(t, fill *ir.Node) *ir.Node {
+	if !hasWord(fill.Mods, "synchronized") || len(fill.Body.Stmts) < 2 {
+		return nil
+	}
+	for _, other := range l.types {
+		if other.node == t || !l.throwable(other) {
+			continue
+		}
+		for s, n := l.typeOfSig(other.node.Super), 0; s != nil && n < 32; s, n = l.typeOfSig(s.node.Super), n+1 {
+			if s.node == t {
+				for _, m := range other.node.Members {
+					if m.K == "Method" && m.Name == "fillInStackTrace" && len(m.Params) == 0 {
+						return nil
+					}
+				}
+			}
+		}
+	}
+	// B27's first two statements are the monitor's enter and its scope (exit)
+	if !hasWord(fill.Body.Stmts[0].Rules, "B27") && (fill.Body.Stmts[0].X == nil ||
+		!hasWord(fill.Body.Stmts[0].X.Rules, "B27")) {
+		return nil
+	}
+	body := &ir.Node{K: "Block", Implicit: true}
+	for _, st := range fill.Body.Stmts[2:] {
+		body.Stmts = append(body.Stmts, ir.CopyNode(st))
+	}
+	owner := strings.TrimPrefix(t.Sym, "T:")
+	return &ir.Node{K: "Method", Role: "method", Name: "fillInStackTraceUnlocked", DName: "fillInStackTraceUnlocked",
+		DType: fill.DType, Returns: fill.Returns, DMods: []string{"private", "final"}, Implicit: true,
+		By: "compile-library", Sym: "M:" + owner + ".fillInStackTraceUnlocked()Ljava/lang/Throwable;",
+		Element: fill.Element + "@unlocked", Body: body}
+}
+
+// fillInStackTraceCall puts CL61's fillInStackTrace() call in a lowered constructor of a root throwable class: after
+// its super(...), first when D calls super() implicitly; a this(...) constructor leaves it to the one it calls.
+func (l *library) fillInStackTraceCall(t, m *ir.Node, callee string) {
+	if !l.fillRoots[t] || m.Role != "ctor" || m.Body == nil || m.Body.K != "Block" {
+		return
+	}
+	at := 0
+	if len(m.Body.Stmts) > 0 && m.Body.Stmts[0].K == "CtorCall" {
+		if m.Body.Stmts[0].Kind != "super" {
+			return
+		}
+		at = 1
+	}
+	call := &ir.Node{K: "ExprStmt", Implicit: true, X: &ir.Node{K: "DCall", Callee: callee,
+		T: "Ljava/lang/Throwable;", Implicit: true}}
+	if callee != "fillInStackTrace" {
+		call.X.Sym = "M:" + strings.TrimPrefix(t.Sym, "T:") + "." + callee + "()Ljava/lang/Throwable;" // attrs: its own
+	}
+	m.Body.Stmts = append(m.Body.Stmts[:at], append([]*ir.Node{call}, m.Body.Stmts[at:]...)...)
 }

@@ -199,6 +199,18 @@
    ],
    "rule": "B19",
    "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.NullPointerException#getExtendedNPEMessage()": {
+   "module": "throwables",
+   "function": "extendedNPEMessage",
+   "params": [],
+   "attrs": [
+    "pure",
+    "nothrow",
+    "@nogc"
+   ],
+   "rule": "R8",
+   "reason": "HotSpot computes a helpful message from the bytecode only for a NullPointerException the VM throws; one that code creates has none (null), and every compiled NullPointerException is created by code"
   }
  },
  "callerClassNull": {

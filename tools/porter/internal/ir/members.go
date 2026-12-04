@@ -800,7 +800,9 @@ func (d *declarer) method(dt *declType, m *Node) string {
 	}
 	javaOverride := src != nil && containsName(src.Annotations, "Override")
 	overrides := !static && !dt.iface && sig != "toString()" && d.in.Overrides(dt.id, sig)
-	if overrides && dt.throwable && !facts.HasMembers {
+	if overrides && dt.throwable && (!facts.HasMembers || Library(d.in)) {
+		// the whole-library compile knows the chain down to druntime's root, which declares none of Java's Throwable
+		// methods: a method only Java's Throwable declares (fillInStackTrace) overrides nothing in D (R8)
 		if declared, known := d.in.ThrowableChain(dt.id, sig); known && !declared {
 			overrides = false
 		}

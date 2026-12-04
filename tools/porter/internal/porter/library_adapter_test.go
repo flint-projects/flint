@@ -322,3 +322,23 @@ func TestEngineExceptionsCrossTheBoundary(t *testing.T) {
 		}
 	}
 }
+
+func TestFillInStackTraceCallFollowsTheSuperCall(t *testing.T) {
+	// CL61: after super(...), first when D calls super() implicitly, none in a this(...) constructor
+	l := g9Library()
+	npe := &ir.Node{K: "Type", Sym: "T:java.lang.NullPointerException"}
+	l.fillRoots = map[*ir.Node]bool{npe: true}
+	withSuper := &ir.Node{K: "Method", Role: "ctor", Body: &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "CtorCall", Kind: "super"}}}}
+	implicit := &ir.Node{K: "Method", Role: "ctor", Body: &ir.Node{K: "Block"}}
+	delegating := &ir.Node{K: "Method", Role: "ctor", Body: &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "CtorCall", Kind: "this"}}}}
+	for _, m := range []*ir.Node{withSuper, implicit, delegating} {
+		l.fillInStackTraceCall(npe, m, "fillInStackTraceUnlocked")
+	}
+	if len(withSuper.Body.Stmts) != 2 || withSuper.Body.Stmts[1].X.Callee != "fillInStackTraceUnlocked" ||
+		withSuper.Body.Stmts[1].X.Sym != "M:java.lang.NullPointerException.fillInStackTraceUnlocked()Ljava/lang/Throwable;" {
+		t.Fatalf("after super: %+v", withSuper.Body.Stmts)
+	}
+	if len(implicit.Body.Stmts) != 1 || len(delegating.Body.Stmts) != 1 {
+		t.Fatalf("implicit %d, this(...) %d", len(implicit.Body.Stmts), len(delegating.Body.Stmts))
+	}
+}

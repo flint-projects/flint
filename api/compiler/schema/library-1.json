@@ -21,7 +21,8 @@
        "arrays",
        "division",
        "nullcheck",
-       "strings"
+       "strings",
+       "throwables"
       ]
      },
      "function": {

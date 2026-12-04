@@ -160,6 +160,7 @@ func (l *library) lower() {
 			}
 		}
 	}
+	l.fillInStackTraceCalls()
 	l.objectInstances()
 	l.inferAttrs(decls)
 	l.checkLazy(decls)

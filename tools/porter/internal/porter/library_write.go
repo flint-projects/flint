@@ -787,6 +787,9 @@ func stringsText(p string) string {
 // from the compiled tree's D name), for R8's Throwable(cause) message.
 func throwablesText(p string) string {
 	return "/// Java's Throwable text for the compiled tree's throwables (R8).\nmodule " + p + "throwables;\n\n@safe:\n\n" +
+		"/// NullPointerException.getExtendedNPEMessage: HotSpot's helpful message exists only for an NPE the VM\n" +
+		"/// throws; a compiled NPE is created by code, which has none.\n" +
+		"string extendedNPEMessage() pure nothrow @nogc\n{\n    return null;\n}\n\n" +
 		"/// Java's Throwable(cause) message: the cause's toString, or null for none.\n" +
 		"string causeMessage(Throwable cause) pure nothrow\n{\n" +
 		"    return cause is null ? null : javaThrowableString(cause);\n}\n\n" +

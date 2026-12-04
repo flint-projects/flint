@@ -786,6 +786,19 @@ func (c *calls) chained(n *Node) *Node {
 // `super.m(args)`. A default method of an interface (`I.super.m()`), a static method, an R28 forwarder or a binding
 // is refused.
 func (c *calls) superCall(n *Node) *Node {
+	if c.cd.library && n.Sym == "M:java.lang.Throwable.fillInStackTrace()Ljava/lang/Throwable;" && n.Recv != nil &&
+		n.Recv.K == "This" {
+		// R8: Java's Throwable.fillInStackTrace records the stack and returns this; druntime has no such step
+		this := &Node{K: "This", T: typeSig(c.cd.owner), Implicit: true}
+		tag(this, "B3")
+		return lowered(n, this, "B34")
+	}
+	if c.cd.library && n.Sym == "M:java.lang.Throwable.getMessage()Ljava/lang/String;" && n.Recv != nil &&
+		n.Recv.K == "This" {
+		// R8: Java's Throwable.getMessage is the detail message, druntime's msg
+		this := &Node{K: "This", T: typeSig(c.cd.owner), Implicit: true}
+		return lowered(n, &Node{K: "DMember", X: this, DName: "msg", T: sigString}, "B34")
+	}
 	if n.Recv == nil || n.Recv.K != "This" || n.Recv.T != c.cd.owner.Super {
 		return callsRefuse(n, keep("call on super", "%s", symName(n.Sym)))
 	}
