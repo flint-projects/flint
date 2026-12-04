@@ -64,3 +64,14 @@ func TestLibraryIdentityOfUnrelatedInstances(t *testing.T) {
 		t.Fatalf("non-generic: %+v", out)
 	}
 }
+
+// A static field's reader spells the declaration's name: Pattern.accept is accept_ beside Pattern#accept(int, String).
+func TestStaticFieldReadersSpellTheDeclaredName(t *testing.T) {
+	dt := &declType{names: map[string]string{"accept": "accept_"}}
+	if d := dt.dname("accept"); d != "accept_" {
+		t.Fatalf("accept: %q", d)
+	}
+	if d := dt.dname("lastAccept"); d != "lastAccept" {
+		t.Fatalf("lastAccept: %q", d)
+	}
+}

@@ -91,11 +91,20 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 			fact.Atomic = "word"
 		}
 	case static:
-		fact.DName, fact.Final, fact.Static = body.DName(name), true, true
+		fact.DName, fact.Final, fact.Static = dt.dname(name), true, true
 	default:
 		fact.DName, fact.Final = dt.names[name], contains(m.Mods, "final")
 	}
 	return fact, nil
+}
+
+// dname is a field's D name as its declaration spells it: the declaration pass's (a `_` when the type declares a
+// function of the name, Pattern.accept beside Pattern#accept(int, String)), else the Java name's.
+func (dt *declType) dname(name string) string {
+	if d := dt.names[name]; d != "" {
+		return d
+	}
+	return body.DName(name)
 }
 
 // otherStatic is a static field of another type of the batch, spelled through that type.
@@ -113,11 +122,11 @@ func (f *DeclFacts) otherStatic(dt *declType, m *Node, name, self string) (*Fiel
 		// D gives each instance of a template its own statics: Java's one static is named only inside the type
 		return nil, &Refusal{Form: "static of a generic type outside it", Detail: m.Element, Slice: "B7", Rule: "R27"}
 	}
-	fact := &FieldFact{Callee: f.spellMember(dt.id, dt.info.D+"."+body.DName(name)), Final: true, Static: true}
+	fact := &FieldFact{Callee: f.spellMember(dt.id, dt.info.D+"."+dt.dname(name)), Final: true, Static: true}
 	if Library(f.d.in) { // the whole-library compile imports the type the static is spelled through
 		sp := &spelling{in: f.d.in, self: self, imports: map[string]string{}}
 		spelled, n, symbol := sp.nestedRef(dt.id, dt.info.D)
-		fact.Callee = sp.bind(spelled, n, symbol) + "." + body.DName(name)
+		fact.Callee = sp.bind(spelled, n, symbol) + "." + dt.dname(name)
 		for k, v := range sp.imports {
 			fact.Imports = append(fact.Imports, k+"="+v)
 		}
