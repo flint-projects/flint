@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -725,6 +726,9 @@ class Apps(unittest.TestCase):
             return path
         dod.app_cache, dod.merge_app_cache = cache, lambda private, root=ROOT: None
         self.addCleanup(lambda: setattr(dod, 'app_cache', original[0]) or setattr(dod, 'merge_app_cache', original[1]))
+        prune = dod.prune_platform
+        dod.prune_platform = lambda cache, kept=dod.PLATFORM_KEPT: None  # never the checkout's real cache
+        self.addCleanup(lambda: setattr(dod, 'prune_platform', prune))
 
     def test_without_flint_budget_its_part_is_skipped_not_passed(self):
         run = FakeRunner((['budget', '--help'], (1, '', 'unknown command budget')))
@@ -850,6 +854,10 @@ class ParallelApps(unittest.TestCase):
         dod.merge_app_cache = lambda private, root=ROOT: self.merged.append(private)
         self.addCleanup(lambda: (setattr(dod, 'app_cache', saved[0]), setattr(dod, 'merge_app_cache', saved[1]),
                                  setattr(dod, 'app_database', saved[2])))
+        self.pruned = []
+        prune = dod.prune_platform
+        dod.prune_platform = lambda cache, kept=dod.PLATFORM_KEPT: self.pruned.append(Path(cache))
+        self.addCleanup(lambda: setattr(dod, 'prune_platform', prune))
 
     def runner(self, delays=None):
         """A thread-safe fake whose answers depend on the app: gs-rest-service's static trim fails, petclinic's golden
@@ -947,6 +955,38 @@ class ParallelApps(unittest.TestCase):
         self.assertEqual(dod.app_offsets(['a', 'b', 'c', 'e'], 3, set()), [0, 1, 2, 0])
         self.assertEqual(dod.app_offsets(['p', 'q'], 3, {'p', 'q'}), [0, 0])
 
+    def test_copies_come_before_the_stage_builds_and_merges_after(self):
+        import threading
+        events, lock = [], threading.Lock()
+        saved = dod.app_cache, dod.merge_app_cache, dod.AppChecks.check
+
+        def cache(app, root=ROOT):
+            path = Path(tempfile.mkdtemp(prefix=f'cache-{app}-')) / 'cache'
+            path.mkdir()
+            with lock:
+                events.append(('copy', app))
+            return path
+
+        def merge(private, root=ROOT):
+            with lock:
+                events.append(('merge', Path(private).parent.name.split('-')[1]))
+
+        def check(checks, kind, env=None):
+            import time as clock
+            clock.sleep(0.05 if checks.app == 'petclinic-rest' else 0.0)
+            with lock:
+                events.append(('check', checks.app))
+            return saved[2](checks, kind, env)
+        dod.app_cache, dod.merge_app_cache, dod.AppChecks.check = cache, merge, check
+        try:
+            dod.applications(module(), self.runner(), self.APPS, self.flint, jobs=3)
+        finally:
+            dod.app_cache, dod.merge_app_cache, dod.AppChecks.check = saved
+        kinds = [kind for kind, _ in events]
+        self.assertEqual(kinds, (['copy'] * 3 + ['check'] * 3 + ['merge'] * 3) * 3)
+        # The shared cache is pruned before anything builds and after each stage's merges.
+        self.assertEqual(len(self.pruned), 1 + 3)
+
     def test_serial_mode_uses_the_shared_cache(self):
         run = self.runner()
         dod.applications(module(), run, self.APPS, self.flint, jobs=1)
@@ -1033,6 +1073,85 @@ class AppCache(unittest.TestCase):
             self.assertIn('shared', (shared / 'kept' / 'module.json').read_text())
             self.assertEqual((shared / 'descriptions' / 'stamp.txt').read_text(), 'described')
             self.assertFalse(private.parent.exists())
+
+    @staticmethod
+    def entry(platform, key, module, age):
+        """A platform-cache entry as flint stores it, `age` seconds old."""
+        directory = platform / key
+        directory.mkdir(parents=True)
+        (directory / f'lib{key}.a').write_text('archive')
+        record = directory / 'module.json'
+        record.write_text(json.dumps({'module': module, 'key': key, 'sha256': key}))
+        stamp = 2_000_000_000 - age
+        os.utime(record, (stamp, stamp))
+
+    @staticmethod
+    def flint_build(cache, planned, stored, kept=4):
+        """A model of one flint build against a cache (platformcache.d): plan each module's archive (prime it when
+        missing), store the new ones, then prune each module to its `kept` newest records, as storeArchive's
+        callers do. Returns the planned archives missing at link time."""
+        platform = Path(cache) / 'platform'
+        archives = []
+        for module, key in planned.items():
+            if not (platform / key / 'module.json').is_file():
+                AppCache.entry(platform, key, module, age=0)
+            archives.append(platform / key / f'lib{key}.a')
+        for module, key in stored.items():
+            AppCache.entry(platform, key, module, age=0)
+        by_module = {}
+        for record in platform.glob('*/module.json'):
+            by_module.setdefault(json.loads(record.read_text())['module'], []).append(record)
+        for records in by_module.values():
+            for record in sorted(records, key=lambda r: r.stat().st_mtime, reverse=True)[kept:]:
+                shutil.rmtree(record.parent)
+        return [archive for archive in archives if not archive.is_file()]
+
+    def test_a_private_copy_keeps_what_its_build_planned(self):
+        """The 2026-12-04 failure: merges had left 7 entries of flint:os; a build planned the oldest, primed another
+        module, and its prune deleted the os archive it was about to link. A private copy now starts within flint's
+        limit, so the build's prune only touches modules it stored."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            platform = root / '.flint' / 'cache' / 'platform'
+            for index in range(7):
+                self.entry(platform, f'os{index}', 'flint:os', age=100 - index)  # os0 is the oldest
+            for index in range(3):
+                self.entry(platform, f'term{index}', 'flint:term', age=50 - index)
+            planned = {'flint:os': 'os0', 'flint:term': 'term0', 'flint:java': 'java-new'}
+            stored = {'flint-aot-library': 'aot-new'}
+            # Unpruned (the landed copy): the build deletes the os archive it planned.
+            unpruned = Path(temporary) / 'unpruned'
+            shutil.copytree(root / '.flint' / 'cache', unpruned)
+            self.assertEqual([a.name for a in self.flint_build(unpruned, planned, stored)], ['libos0.a'])
+            private = dod.app_cache('petclinic-rest', root)
+            try:
+                counts = {}
+                for record in (private / 'platform').glob('*/module.json'):
+                    module = json.loads(record.read_text())['module']
+                    counts[module] = counts.get(module, 0) + 1
+                self.assertEqual(counts, {'flint:os': 4, 'flint:term': 3})
+                self.assertEqual(sorted(p.name for p in (private / 'platform').glob('os*')), ['os3', 'os4', 'os5', 'os6'])
+                self.assertEqual(self.flint_build(private, planned, stored), [])
+                self.assertEqual(len(list(platform.glob('os*'))), 7)  # the shared cache is not touched by a copy
+            finally:
+                shutil.rmtree(private.parent)
+
+    def test_the_shared_cache_is_pruned_to_flints_limit_after_a_merge(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            platform = root / '.flint' / 'cache' / 'platform'
+            for index in range(4):
+                self.entry(platform, f'web{index}', 'flint:web', age=100 - index)
+            private = dod.app_cache('gs-rest-service', root)
+            for index in range(2):
+                self.entry(private / 'platform', f'webnew{index}', 'flint:web', age=10 - index)
+            dod.merge_app_cache(private, root)
+            dod.prune_platform(root / '.flint' / 'cache')
+            self.assertEqual(sorted(p.name for p in platform.iterdir()), ['web2', 'web3', 'webnew0', 'webnew1'])
+            self.assertFalse(private.parent.exists())
+            # A build in the shared cache afterwards keeps what it planned, as a serial run does.
+            self.assertEqual(self.flint_build(root / '.flint' / 'cache', {'flint:web': 'web2'},
+                                              {'flint:java': 'java-new'}), [])
 
     def test_ports_come_from_the_block_and_never_twice(self):
         import socket
