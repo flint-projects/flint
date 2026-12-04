@@ -189,6 +189,7 @@
     "engine-sql",
     "java"
    ],
+   "test_dependencies": ["engine-reactor"],
    "bench": {
     "fixture": "framework/engine-jdbc/bench",
     "baseline": "framework/engine-jdbc/bench/baseline",
