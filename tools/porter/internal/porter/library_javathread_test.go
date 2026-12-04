@@ -121,3 +121,47 @@ func TestInternalLockIsTheRuntimesNeverMadeLock(t *testing.T) {
 		}
 	}
 }
+
+// CL71 (engines-6): a file native's row reads the receiver's fd.fd (JNI's GET_FD: a null descriptor object is -1)
+// and open0's stores into it; FileDescriptor.fd, private to its module, prints package for FileInputStream's.
+func TestFileNativeFieldPaths(t *testing.T) {
+	fdField := &ir.Node{K: "Field", Name: "fd", DName: "fd", DType: "int", Type: "I", DMods: []string{"private"}}
+	descriptor := g9Type("FileDescriptor", "class", nil, nil, fdField)
+	descriptor.Sym = "T:java.io.FileDescriptor"
+	streamFD := &ir.Node{K: "Field", Name: "fd", DName: "fd", DType: "FileDescriptor", Type: "Ljava/io/FileDescriptor;",
+		DMods: []string{"private"}}
+	stream := g9Type("FileInputStream", "class", nil, nil, streamFD)
+	stream.Sym = "T:java.io.FileInputStream"
+	l := g9Library(descriptor, stream)
+	text := "int javaFileRead(int fd)\n{\n}\nint javaFileOpen(string path, FileOpenMode mode)\n{\n}\n" +
+		"import flint.os.file : closeFile, FileOpenMode;\n"
+	l.calls.texts = map[string]string{"flint.java.internal.filenatives": text}
+	l.calls.st = l.final
+	row := func(js string) *Binding {
+		var b Binding
+		if err := json.Unmarshal([]byte(js), &b); err != nil {
+			t.Fatal(err)
+		}
+		if err := b.compile(); err != nil {
+			t.Fatal(err)
+		}
+		return &b
+	}
+	l.u = &Universe{Bindings: map[string]*Binding{
+		"java.io.FileInputStream#read0()": row(`{"d": "javaFileRead", "module": "flint.java.internal.filenatives",
+			"args": [{"field": "fd.fd"}], "note": "n"}`),
+		"java.io.FileInputStream#open0(String)": row(`{"d": "javaFileOpen", "module": "flint.java.internal.filenatives",
+			"args": ["$1", {"name": "FileOpenMode.read"}], "result": {"field": "fd.fd", "note": "n"}, "note": "n"}`)}}
+	f, r := l.calls.bound(stream, "java.io.FileInputStream#read0()", "()I")
+	if r != nil || f == nil || f.Template != "javaFileRead(($0.fd is null ? -1 : $0.fd.fd))" {
+		t.Fatalf("read0: %+v %+v", f, r)
+	}
+	if !hasWord(fdField.DMods, "package") || hasWord(fdField.DMods, "private") || !hasWord(streamFD.DMods, "private") {
+		t.Fatalf("visibility: descriptor's %v, the stream's own %v", fdField.DMods, streamFD.DMods)
+	}
+	f, r = l.calls.bound(stream, "java.io.FileInputStream#open0(String)", "(Ljava/lang/String;)V")
+	if r != nil || f == nil || f.Template != "$0.fd.fd = javaFileOpen($1, FileOpenMode.read)" ||
+		!hasWord(f.Imports, "FileOpenMode=flint.os.file.FileOpenMode") || g9Noted(l, "CL71") != 2 {
+		t.Fatalf("open0: %+v %+v", f, r)
+	}
+}

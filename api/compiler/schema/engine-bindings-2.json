@@ -141,6 +141,11 @@
        "note": {
         "type": "string",
         "minLength": 1
+       },
+       "field": {
+        "type": "string",
+        "pattern": "^[a-z_]\\w*(\\.[a-z_]\\w*)*$",
+        "description": "library mode (CL71): the result is stored into the receiver's field path, as JNI's SetIntField does (open0's descriptor into fd.fd)"
        }
       },
       "additionalProperties": false

@@ -52,6 +52,11 @@ import (
 // field argument or a "result" waits for the calls pass (Phase B, B5). A row whose module or function the tree lacks
 // is refused with that reason, so a body never calls a function that doesn't exist.
 
+// bindingFieldWaits is why a row with a field argument doesn't translate in emit mode (library mode lowers it).
+func bindingFieldWaits(field string) string {
+	return "its argument {\"field\": \"" + field + "\"} reads the receiver's field, which the calls pass (B5) translates"
+}
+
 // bindingResultWaits is why a row with a result rule doesn't translate yet (library mode binds a cast rule, M4).
 const bindingResultWaits = "its result rule waits for the calls pass (B5)"
 
@@ -240,8 +245,8 @@ func bindingItem(raw json.RawMessage) (text, waits string, err error) {
 		case item.Name != "":
 			return item.Name, "", nil
 		case item.Field != "":
-			return item.Field, "its argument {\"field\": \"" + item.Field + "\"} reads the receiver's field, which " +
-				"the calls pass (B5) translates", nil
+			// the receiver's field path, as JNI's GetIntField reads it: library mode lowers it (fieldPaths)
+			return "$0." + item.Field, bindingFieldWaits(item.Field), nil
 		}
 	}
 	return "", "", fmt.Errorf("argument %s is not an argument item", raw)
@@ -252,6 +257,7 @@ var (
 	bindingLiteral       = regexp.MustCompile(`^(true|false|null|-?[0-9][0-9_]*[lL]?|"(?:[^"\\]|\\.)*")$`)
 	bindingName          = regexp.MustCompile(`^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$`)
 	bindingPlaceholderRe = regexp.MustCompile(`^\$([0-9]+)$`)
+	bindingFieldPathRe   = regexp.MustCompile(`^(\$0(\.[A-Za-z_]\w*)+|\(\$0\.\w+ is null \? -1 : \$0\.\w+\.\w+\))$`)
 	castRe               = regexp.MustCompile(`^cast\(\s*([A-Za-z_][\w.]*)\s*\)\s*(.+)$`)
 	placeholderAnyRe     = regexp.MustCompile(`\$([0-9]+)`)
 )
@@ -320,6 +326,12 @@ func resolveBinding(key string, b *Binding, source func(string) string, javaType
 		head, _, _ := strings.Cut(name, ".")
 		ret, ok := declaredName(text, head)
 		if !ok {
+			// a name the module imports selectively (filenatives' FileOpenMode, from flint.os.file): the call
+			// site imports it from that module, the engine's own signature type
+			if from := selectiveImportOf(text, head); from != "" && head != name {
+				r.imports = append(r.imports, [2]string{head, from + "." + head})
+				return "", nil
+			}
 			return "", fmt.Errorf("engine binding %s: %s declares no %s", key, b.Module, head)
 		}
 		if head != name {
@@ -380,7 +392,8 @@ func (r *resolvedBinding) argument(key, item string, declared func(string) (stri
 	javaType func(string) (string, error)) (string, error) {
 	item = strings.TrimSpace(item)
 	switch {
-	case bindingPlaceholderRe.MatchString(item), bindingLiteral.MatchString(item):
+	case bindingPlaceholderRe.MatchString(item), bindingLiteral.MatchString(item), bindingFieldPathRe.MatchString(item):
+		// a placeholder, a literal, or the receiver's field path library mode resolved (CL71: $0.fd.fd)
 		return item, nil
 	case castRe.MatchString(item):
 		m := castRe.FindStringSubmatch(item)
@@ -551,4 +564,16 @@ func goRe(pattern string) *regexp.Regexp {
 	re := regexp.MustCompile(pattern)
 	goReCache.Store(pattern, re)
 	return re
+}
+
+// selectiveImportOf is the module a D text imports name from selectively (`import a.b : X, name;`), "" for none.
+func selectiveImportOf(text, name string) string {
+	for _, m := range goRe(`(?s)\bimport\s+([\w.]+)\s*:([^;]*);`).FindAllStringSubmatch(text, -1) {
+		for _, part := range strings.Split(m[2], ",") {
+			if strings.TrimSpace(part) == name {
+				return m[1]
+			}
+		}
+	}
+	return ""
 }
