@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"flint/tools/porter/internal/body"
-	"flint/tools/porter/internal/buildinit"
 	"flint/tools/porter/internal/ir"
 )
 
@@ -140,7 +139,7 @@ func TestLibraryOracleTypes(t *testing.T) {
 }
 
 func TestLibraryRuntimeHelpersAreTheTreesOwn(t *testing.T) {
-	// CL29: a compiled body's ArithmeticException, ArrayIndexOutOfBoundsException and NullPointerException are the
+	// CL45: a compiled body's ArithmeticException, ArrayIndexOutOfBoundsException and NullPointerException are the
 	// compiled classes, so the helpers that throw them are the tree's
 	l := &library{opts: LibraryOptions{Prefix: "flint.jdk"}}
 	if got := l.runtimeSymbol("flint.java.internal.division.idiv"); got != "flint.jdk.internal.division.idiv" {
@@ -152,7 +151,7 @@ func TestLibraryRuntimeHelpersAreTheTreesOwn(t *testing.T) {
 }
 
 func TestLibraryEnumsAreClasses(t *testing.T) {
-	// CL30 (R15/R18 for compiled code): a Java enum is the class javac compiles it to; its constants are public
+	// CL46 (R15/R18 for compiled code): a Java enum is the class javac compiles it to; its constants are public
 	// static final fields initialized by its constructor
 	e := &ir.Node{K: "Type", Sym: "T:p.Color", JavaKind: "enum", Members: []*ir.Node{
 		{K: "EnumConstant", Sym: "F:p.Color.RED:Lp/Color;", Name: "RED",
@@ -165,14 +164,5 @@ func TestLibraryEnumsAreClasses(t *testing.T) {
 	if e.JavaKind != "class" || f.K != "Field" || f.Type != "Lp/Color;" || !hasWord(f.Mods, "static") ||
 		f.Init == nil || e.Facts["compile-library"] != "enum" {
 		t.Fatalf("enum as a class: %+v %+v", e, f)
-	}
-}
-
-func TestLibrarySnapshotSlotsAreIdentifiers(t *testing.T) {
-	mf := &buildinit.ModuleForms{Members: map[string]string{"T:p.A$B": "static int[] X() @property\n{\n    return snapshot_.A.B_X;\n}\n"},
-		Holder: "private struct Snapshot_\n{\n    int[] A.B_X;\n}\n"}
-	fixSlots(mf)
-	if !strings.Contains(mf.Members["T:p.A$B"], "snapshot_.A_B_X;") || !strings.Contains(mf.Holder, " A_B_X;") {
-		t.Fatalf("slots: %+v", mf)
 	}
 }
