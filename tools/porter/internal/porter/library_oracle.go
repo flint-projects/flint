@@ -1162,12 +1162,11 @@ func (l *library) runModule(compiler, bin, dir, module string, imports []string,
 			os.Remove(f)
 		}
 	}()
-	args := append([]string{"-unittest", "-preview=dip1000", "-of=" + exe}, l.importFlags()...)
-	if compiler == "dmd" {
-		// as the archive's objects are (oracleArchives): without its own template instances the runner pulls the
-		// module's archive object in for one, and that object defines the module's symbols a second time
-		args = append([]string{"-allinst"}, args...)
-	}
+	// as the archive's objects are (oracleArchives): without its own template instances the runner pulls the module's
+	// archive object in for one, and that object defines the module's symbols a second time. LDC too: its archive
+	// object of a module carries an instance (AbstractCollection!(Runnable), Executors' after CL75) the runner's copy
+	// of that module doesn't emit
+	args := append([]string{"-allinst", "-unittest", "-preview=dip1000", "-of=" + exe}, l.importFlags()...)
 	args = append(args, copyPath, runner, jdkLib, handLib, "-L--unresolved-symbols=ignore-all")
 	for round := 0; ; round++ {
 		copyText, spans := moduleCopy(string(text), imports, obs)
@@ -1284,9 +1283,7 @@ func (l *library) explainDifferences(compiler, bin, dir, module, text, jdkLib, h
 	os.WriteFile(recMod, []byte(body.RecordModuleText), 0o644)
 	exe := filepath.Join(rdir, "runner")
 	args := append([]string{"-unittest", "-preview=dip1000", "-of=" + exe}, l.importFlags()...)
-	if compiler == "dmd" {
-		args = append([]string{"-allinst"}, args...) // as the replay runner (runModule)
-	}
+	args = append([]string{"-allinst"}, args...) // as the replay runner (runModule)
 	args = append(args, copyPath, runner, recMod, jdkLib, handLib, "-L--unresolved-symbols=ignore-all")
 	cmd := limitedCommand(bin, args...)
 	cmd.Dir, cmd.Env = rdir, CompilerEnv()
