@@ -271,6 +271,31 @@
    "receiver": true,
    "rule": "R8",
    "reason": "C2 and cutover-2 item 3: Java's Throwable member on any throwable; a compiled class keeps its suppressed list apart from D's next (druntime's collateral chain), a druntime throwable has none"
+  },
+  "java.util.Objects#requireNonNull(T)": {
+   "module": "nullcheck",
+   "function": "javaRequireNonNull",
+   "params": [
+    "?"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "rule": "R8",
+   "reason": "C11: the tree's runtime nullcheck module, so a caller doesn't import java.util.Objects (about 500 modules: Arrays, Comparator): Java's NullPointerException for null, else the object (UncheckedIOException's constructors)"
+  },
+  "java.util.Objects#requireNonNull(T,String)": {
+   "module": "nullcheck",
+   "function": "javaRequireNonNull",
+   "params": [
+    "?",
+    "?"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "rule": "R8",
+   "reason": "C11: the tree's runtime nullcheck module, so a caller doesn't import java.util.Objects (about 500 modules: Arrays, Comparator): Java's NullPointerException for null, else the object; the message is the exception's"
   }
  },
  "callerClassNull": {

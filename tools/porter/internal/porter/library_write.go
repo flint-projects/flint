@@ -717,7 +717,12 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
 		"/// Throws Java's NullPointerException.\npragma(inline, false) noreturn throwNullPointerException() pure\n" +
-		"{\n    throw new " + nn + "();\n}\n"
+		"{\n    throw new " + nn + "();\n}\n\n" +
+		"/// Java's `Objects.requireNonNull(obj)` (library.json's intrinsic, C11): obj, or NullPointerException.\n" +
+		"T javaRequireNonNull(T)(T obj) pure\n{\n    if (obj is null)\n        throwNullPointerException();\n" +
+		"    return obj;\n}\n\n" +
+		"/// Java's `Objects.requireNonNull(obj, message)`.\nT javaRequireNonNull(T)(T obj, string message) pure\n{\n" +
+		"    if (obj is null)\n        throw new " + nn + "(message);\n    return obj;\n}\n"
 	return out, true
 }
 
@@ -890,6 +895,13 @@ func throwableMembersText() string {
 		"interface ThrowableMembers : JavaNamed\n{\n    string getMessage();\n    string getLocalizedMessage();\n" +
 		"    Throwable getCause();\n    Throwable initCause(Throwable cause);\n    void addSuppressed(Throwable exception);\n" +
 		"    Throwable[] getSuppressed();\n    string toString();\n}\n\n" +
+		"/// A trace that records nothing (C10): set before a throw, druntime captures no stack trace.\n" +
+		"private final class NoTrace : Throwable.TraceInfo\n{\n" +
+		"    override int opApply(scope int delegate(ref const(char[])) dg) const\n    {\n        return 0;\n    }\n\n" +
+		"    override int opApply(scope int delegate(ref size_t, ref const(char[])) dg) const\n    {\n" +
+		"        return 0;\n    }\n\n    override string toString() const\n    {\n        return \"\";\n    }\n}\n\n" +
+		"/// Java's writableStackTrace = false: the marker a constructor sets as its throwable's info.\n" +
+		"Throwable.TraceInfo javaNoTrace() pure nothrow\n{\n    return new NoTrace;\n}\n\n" +
 		"/// Java's `t.getMessage()`.\nstring javaGetMessage(Throwable t)\n{\n" +
 		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getMessage();\n    return t.msg;\n}\n\n" +
 		"/// Java's `t.getLocalizedMessage()`.\nstring javaGetLocalizedMessage(Throwable t)\n{\n" +

@@ -1400,6 +1400,13 @@ func (l *library) covariant(derived, base string) bool {
 	if b == "Any" || d == "Any" {
 		return false // R23's Any is a struct: nothing converts to it covariantly
 	}
+	if b == "Throwable" || b == "Exception" {
+		// R8: every compiled throwable extends druntime's Exception (cutover-2 item 2), so UncheckedIOException's
+		// IOException getCause() overrides the Throwable one (C11)
+		if lt := l.libTypeNamed(d); lt != nil && l.throwable(lt) {
+			return true
+		}
+	}
 	for s := range l.supertypes(d) {
 		if sameSpelling(s, b) {
 			return true
@@ -1743,13 +1750,19 @@ func (l *library) throwableMembersRoots() {
 		// R8: a druntime super(..., cause) put the cause in D's next; the constructor moves it to cause_
 		take := add("takeCause_", "void", "()V", "", []string{"private", "final"}, []string{
 			"cause_ = (cast(Throwable) this).next;", "causeSet_ = true;", "(cast(Throwable) this).next = null;"})
-		suppression := add("setSuppression_", "void", "(Z)V", "boolean", []string{"private", "final"},
-			[]string{"suppressionDisabled_ = !enableSuppression;"}, param("enableSuppression", "bool", "Z"))
-		for _, m := range []*ir.Node{take, suppression} {
-			if m != nil {
-				m.Attrs = []string{"pure", "nothrow", "@nogc"} // the constructors call them: only this object's fields
-			}
+		// C10: writableStackTrace false captures no trace (ADR-030's control-flow exceptions): druntime captures one
+		// only while info is null (rt.deh._d_createTrace)
+		suppression := add("setSuppression_", "void", "(ZZ)V", "boolean,boolean", []string{"private", "final"},
+			[]string{"suppressionDisabled_ = !enableSuppression;", "if (!writableStackTrace)",
+				"    (cast(Throwable) this).info = javaNoTrace();"},
+			param("enableSuppression", "bool", "Z"), param("writableStackTrace", "bool", "Z"))
+		if take != nil {
+			take.Attrs = []string{"pure", "nothrow", "@nogc"} // the constructors call it: only this object's fields
 		}
+		if suppression != nil {
+			suppression.Attrs = []string{"pure", "nothrow"} // the no-trace marker is allocated
+		}
+		addForcedImport(t, "javaNoTrace="+prefix+"javaNoTrace")
 		t.Bases = append(t.Bases, "ThrowableMembers")
 		addForcedImport(t, "ThrowableMembers="+prefix+"ThrowableMembers")
 		addForcedImport(t, "javaToString="+prefix+"javaToString")

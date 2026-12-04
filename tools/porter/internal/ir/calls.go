@@ -523,7 +523,8 @@ func (c *calls) call(n *Node) *Node {
 	if len(n.TypeArgs) > 0 {
 		return callsRefuse(n, Defer("B7", "R27", "explicit type arguments", "%s", n.Sym))
 	}
-	if strings.HasPrefix(n.Sym, "M:java.util.Objects.requireNonNull(") && n.Recv == nil && !unqualified(n) {
+	if strings.HasPrefix(n.Sym, "M:java.util.Objects.requireNonNull(") && n.Recv == nil && !unqualified(n) &&
+		!c.cd.library { // the whole-library compile calls library.json's intrinsic (C11)
 		return callsRefuse(n, keep("Objects.requireNonNull as an expression", ""))
 	}
 	if n.Dispatch == "super" {

@@ -994,7 +994,7 @@ func (l *library) rootThrowableCtors() {
 					T: "V", Implicit: true}})
 			}
 			if strings.HasSuffix(call.Sym, "(Ljava/lang/String;Ljava/lang/Throwable;ZZ)V") {
-				var flag *ir.Node
+				var flag, writable *ir.Node
 				java := 0
 				for _, p := range m.Params {
 					if p.Implicit && (p.Local == "F" || p.Local == "N") {
@@ -1003,14 +1003,19 @@ func (l *library) rootThrowableCtors() {
 					if java == 2 && p.Type == "Z" {
 						flag = &ir.Node{K: "Local", Local: p.Local, DName: dNameOf(p), T: "Z", Implicit: true}
 					}
+					if java == 3 && p.Type == "Z" {
+						writable = &ir.Node{K: "Local", Local: p.Local, DName: dNameOf(p), T: "Z", Implicit: true}
+					}
 					java++
 				}
-				if flag == nil {
+				if flag == nil || writable == nil {
 					l.stub(t, m, "R8: Throwable's four-argument constructor called with other than its own parameters")
 					continue
 				}
 				after = append(after, &ir.Node{K: "ExprStmt", Implicit: true, X: &ir.Node{K: "DCall",
-					Callee: "setSuppression_", Args: []*ir.Node{flag}, T: "V", Implicit: true}})
+					Callee: "setSuppression_", Args: []*ir.Node{flag, writable}, T: "V", Implicit: true,
+					// its symbol, so the attrs pass sees the allocating callee (C10's trace marker)
+					Sym: "M:" + strings.TrimPrefix(t.Sym, "T:") + ".setSuppression_(ZZ)V"}})
 			}
 			m.Body.Stmts = append(m.Body.Stmts[:1], append(after, m.Body.Stmts[1:]...)...)
 		}
