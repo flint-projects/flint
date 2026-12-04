@@ -3920,6 +3920,17 @@
           "text": "ArrayIndexOutOfBoundsException \"Index N out of bounds for length M\", M the array's length less the value's size plus one, as the view VarHandle checks"
         }
       ]
+    },
+    "java.lang.Thread#currentThread()": {
+      "d": "currentJavaThread",
+      "module": "flint.engine.reactor.javathread",
+      "args": [],
+      "result": {
+        "cast": "java.lang.Thread",
+        "note": "the engine keeps the tree's Thread as D's Object; the call site casts it back (M4, compile round 5)"
+      },
+      "attrs": [],
+      "note": "The calling logical thread's Thread: one per reactor task fiber, one per platform thread off any task (FiberLocal), made lazily by the factory the compiled tree registers at startup (registerJavaThreadFactory); the factory's constructor may adoptCurrentJavaThread(this) first, as HotSpot attaches a thread's object before its constructor runs. Waits for the result rule (M4)."
     }
   }
 }
