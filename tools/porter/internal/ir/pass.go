@@ -29,6 +29,10 @@ type State struct {
 	// Declared is what the declaration passes decided beyond the corpus (the refused types).
 	Declared  *DeclReport
 	declState *declarer
+
+	// Instances are the generic types' instantiation sets O4 reads (nil: CorpusInstances' over-approximation, until
+	// the points-to analysis supplies them; graalvm-design.md G2, G7).
+	Instances InstanceSets
 }
 
 func (s *State) decls() Decls {

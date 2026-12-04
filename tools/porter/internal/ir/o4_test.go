@@ -4,6 +4,7 @@
 package ir
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -204,5 +205,54 @@ func TestO4FacadeRuleLegality(t *testing.T) {
 	runO4(t, c)
 	if IsLazy(member(box, "twice")) {
 		t.Error("twice became a ()-template though a method reference takes its address")
+	}
+}
+
+// fixedSets is an InstanceSets the points-to analysis would supply (graalvm-design.md G2).
+type fixedSets struct {
+	args [][]string
+	open bool
+}
+
+func (f fixedSets) Instances(string) ([][]string, bool) { return f.args, f.open }
+
+// E1 by evidence: without a plan choice, a closed type instantiated with two distinct arguments splits, one with one
+// keeps F1 only; the corpus scan over-approximates (a use through the type's own variable opens it), and a supplied
+// InstanceSets replaces it.
+func TestO4SplitsByInstantiationEvidence(t *testing.T) {
+	use := func(args ...string) *Unit {
+		var ms []*Node
+		for i, a := range args {
+			ms = append(ms, &Node{K: "Field", Sym: fmt.Sprintf("F:p.User.f%d:Lp/Box;", i), Type: "Lp/Box<" + a + ">;"})
+		}
+		return &Unit{Name: "p.User", Decls: []*Node{{K: "Type", Sym: "T:p.User", Members: ms}}}
+	}
+	closed := func(t *Node) { // no `this` of Box<E> in a value position, so the corpus scan sees only the uses
+		t.Members = t.Members[:2]
+	}
+	for _, tc := range []struct {
+		args  []string
+		split bool
+	}{{[]string{"Ljava/lang/String;", "Ljava/lang/Integer;"}, true}, {[]string{"Ljava/lang/String;"}, false}} {
+		c, box := o4Fixture("", closed)
+		c.Units = append(c.Units, use(tc.args...))
+		runO4(t, c)
+		if got := len(c.Units[0].Decls) == 2; got != tc.split {
+			t.Errorf("%v: split %v, decision %q", tc.args, got, box.Facts[O4Name])
+		}
+	}
+	c, box := o4Fixture("", closed)
+	if _, err := Default().Run(&State{Corpus: c, Instances: fixedSets{args: [][]string{{"I"}, {"J"}}}},
+		Options{Passes: []string{O4Name}, Initial: []string{"fir"}}); err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Units[0].Decls) != 2 || !strings.Contains(box.Facts[O4Name], "instances: 2") {
+		t.Errorf("supplied sets: decision %q", box.Facts[O4Name])
+	}
+	c, box = o4Fixture("", func(t *Node) { closed(t); t.Mods = []string{"public"} })
+	c.Units = append(c.Units, use("Ljava/lang/String;", "Ljava/lang/Integer;"))
+	runO4(t, c)
+	if len(c.Units[0].Decls) != 1 || !strings.Contains(box.Facts[O4Name], "open") {
+		t.Errorf("a public type splits only by plan: decision %q", box.Facts[O4Name])
 	}
 }

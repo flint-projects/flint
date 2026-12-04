@@ -929,7 +929,7 @@ func Main(args []string, root string, stdout, stderr io.Writer) (status int) {
 			}
 			u.Bodies.IR = cmp
 			status := p.EmitMain(EmitOptions{Selectors: emit, Output: output, InPlace: inPlace, StripPending: strip,
-				Oracle: oracle}, stdout, stderr)
+				Oracle: oracle, TV: tv}, stdout, stderr)
 			var emitted map[string]*IRBodyResult
 			if output != "" {
 				if emitted, err = Emitted(output); err != nil {

@@ -30,11 +30,15 @@ var O4Pass = &Pass{Name: O4Name, Version: 1, Stage: StageO, Needs: []string{firA
 	Gives: []string{firArtifact, O4Name},
 	After: []string{AttrsName}, Run: func(s *State) error {
 		refs := addressTaken(s.Corpus)
+		sets := s.Instances
+		if sets == nil {
+			sets = CorpusInstances(s.Corpus)
+		}
 		for _, u := range s.Corpus.Units {
 			if len(u.Decls) == 0 || u.Decls[0].K != "Type" {
 				continue
 			}
-			if engine := o4Type(u.Decls[0], refs); engine != nil {
+			if engine := o4Type(u.Decls[0], refs, sets); engine != nil {
 				u.Decls = append([]*Node{u.Decls[0], engine}, u.Decls[1:]...)
 			}
 		}
@@ -73,7 +77,7 @@ func LazyUnlessScalar(m *Node) []string {
 const O4EnginePrefix = "Erased"
 
 // o4Type applies F1 and E1 to one top-level type; it returns the engine E1 made, or nil.
-func o4Type(t *Node, addressed map[string]bool) *Node {
+func o4Type(t *Node, addressed map[string]bool, sets InstanceSets) *Node {
 	if len(t.TypeParams) == 0 || t.DKind == "" {
 		return nil
 	}
@@ -87,11 +91,18 @@ func o4Type(t *Node, addressed map[string]bool) *Node {
 		vars[tp.Name] = true
 	}
 	var engine *Node
-	decision := "F1 only: the plan doesn't opt in to the engine split"
-	if plan == O4PlanOn {
+	args, open := sets.Instances(t.Sym)
+	evidence := fmt.Sprintf("instances: %d", len(args))
+	if open {
+		evidence += " (open: code outside the corpus may instantiate it)"
+	}
+	decision := "F1 only: neither the plan nor the instances call for the engine split; " + evidence
+	// E1 by plan, or by evidence (graalvm-design.md 6.3): a type instantiated with two or more distinct arguments
+	// inside a closed set is a candidate; an open type splits only when its plan opts in
+	if plan == O4PlanOn || !open && len(args) >= 2 {
 		var why string
 		engine, why = o4Split(t, vars)
-		decision = why
+		decision = why + "; " + evidence
 	}
 	lazy := o4Lazy(t, vars, addressed)
 	if lazy > 0 {
@@ -106,6 +117,95 @@ func setFact(n *Node, key, value string) {
 		n.Facts = map[string]string{}
 	}
 	n.Facts[key] = value
+}
+
+// ---- instantiation sets ----
+
+// InstanceSets gives each generic type's instantiations: the distinct type-argument lists (JVM signatures) and whether
+// the set is open (code outside the corpus may add more). It is the seam for the points-to analysis (graalvm-design.md
+// G2), whose sets replace CorpusInstances' over-approximation.
+type InstanceSets interface {
+	Instances(typeSym string) (args [][]string, open bool)
+}
+
+// corpusInstances is the over-approximation until G2: every parameterized use of the type anywhere in the corpus
+// (declared types, signatures and expression types), and open for a public or protected type (library mode: an
+// application may instantiate it) or one the corpus names raw or through its own type variables.
+type corpusInstances struct {
+	args map[string][][]string
+	open map[string]bool
+}
+
+func (c *corpusInstances) Instances(sym string) ([][]string, bool) { return c.args[sym], c.open[sym] }
+
+// CorpusInstances scans a corpus for its generic types' instantiations.
+func CorpusInstances(c *Corpus) InstanceSets {
+	out := &corpusInstances{args: map[string][][]string{}, open: map[string]bool{}}
+	generic := map[string]*Node{} // binary name with slashes -> Type
+	for _, u := range c.Units {
+		for _, d := range u.Decls {
+			if d.K == "Type" && len(d.TypeParams) > 0 {
+				generic[strings.ReplaceAll(strings.TrimPrefix(d.Sym, "T:"), ".", "/")] = d
+				out.open[d.Sym] = contains(d.Mods, "public") || contains(d.Mods, "protected")
+			}
+		}
+	}
+	seen := map[string]bool{}
+	note := func(sig string) {
+		for name, t := range generic {
+			for i := strings.Index(sig, "L"+name+"<"); i >= 0; {
+				start := i + len(name) + 2
+				end, depth := start, 1
+				for end < len(sig) && depth > 0 {
+					switch sig[end] {
+					case '<':
+						depth++
+					case '>':
+						depth--
+					}
+					end++
+				}
+				args := sig[start : end-1]
+				self := ""
+				for _, tp := range t.TypeParams {
+					self += "T" + tp.Name + ";"
+				}
+				own := false
+				for _, tp := range t.TypeParams {
+					own = own || strings.Contains(args, "T"+tp.Name+";")
+				}
+				if args == self {
+					// the type itself (its `this`, its own members' signatures): no instantiation
+				} else if own || strings.ContainsAny(args, "*+-") {
+					out.open[t.Sym] = true // through a type variable or a wildcard: any argument may arrive
+				} else if key := t.Sym + "<" + args; !seen[key] {
+					seen[key] = true
+					out.args[t.Sym] = append(out.args[t.Sym], []string{args})
+				}
+				next := strings.Index(sig[end:], "L"+name+"<")
+				if next < 0 {
+					break
+				}
+				i = end + next
+			}
+		}
+	}
+	for _, u := range c.Units {
+		for _, d := range u.Decls {
+			Walk(d, "", func(_ string, n *Node) bool {
+				for _, s := range []string{n.T, n.Type, n.Returns, n.Super} {
+					if strings.Contains(s, "<") {
+						note(s)
+					}
+				}
+				for _, s := range n.Interfaces {
+					note(s)
+				}
+				return true
+			})
+		}
+	}
+	return out
 }
 
 // ---- analysis ----
@@ -337,6 +437,9 @@ func o4Lazy(t *Node, vars map[string]bool, addressed map[string]bool) int {
 		}
 		if !all {
 			continue
+		}
+		if t.DKind == "interface" { // a template in an interface is never virtual: D-Scanner calls final useless
+			m.DMods = without(m.DMods, "final")
 		}
 		if scalar := scalarArgs(m, vars); len(scalar) > 0 {
 			setFact(m, O4Name, O4LazyUnlessScalar+strings.Join(scalar, ","))
