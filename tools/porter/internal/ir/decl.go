@@ -63,6 +63,8 @@ const (
 	StorageAccessor = "accessor" // R24: a private `name_` behind a final accessor
 	StorageConstant = "constant" // B33: a manifest constant (D enum)
 	StorageAtomic   = "atomic"   // decision 4: a volatile field on flint:conc's ProcessWord or ProcessSlot
+	// StorageLazy is B45's static final with a non-constant initializer: a ProcessSlot published once by a getter
+	StorageLazy = "lazy"
 )
 
 // DeclReport is what the declaration passes decided beyond the corpus: the refused types, by type ID, with the

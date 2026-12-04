@@ -64,6 +64,11 @@ func (in *porterInputs) Type(java string) *ir.TypeInfo {
 		return nil
 	}
 	info := &ir.TypeInfo{Excluded: u.Exclusion(java), JDK: IsJDK(u, java)}
+	if item != nil && item.Scope != nil && item.Scope.Unreachable != nil {
+		if pkg := item.Scope.Unreachable("flint.conc.slot"); pkg != "" || len(in.p.Index()["flint.conc.slot"]) == 0 {
+			info.NoSlot = ":" + item.Package + " has no DUB dependency on flint:conc (ProcessSlot)"
+		}
+	}
 	if row != nil {
 		info.D, info.Predicted = row.DName(), row.Predicted
 	}
@@ -428,6 +433,9 @@ func irFieldHead(p *Printer, f *ir.Node) (head string) {
 	}()
 	g := *f
 	g.Doc, g.Annotations = "", nil
+	if f.Storage == ir.StorageLazy { // B45: the getter and its slot
+		return p.lazyStatic(&g, nil)
+	}
 	lines := p.field(&g, nil)
 	line := lines[len(lines)-1]
 	if f.Storage == ir.StorageAccessor {

@@ -1,0 +1,27 @@
+{
+ "schema": "flint.fir-decl-inputs/1",
+ "types": {
+  "b7.Blocked": {
+   "d": "flint.b7.Blocked",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b7.Far": {
+   "d": "flint.b7.Far",
+   "noSlot": ":far has no DUB dependency on flint:conc (ProcessSlot)",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  },
+  "b7.Point": {
+   "d": "flint.b7.Point",
+   "plan": {
+    "kind": "class"
+   },
+   "predicted": true
+  }
+ }
+}

@@ -58,4 +58,7 @@ const (
 	// the forms.
 	B43 = "B43"
 	B44 = "B44"
+	// B45 is the IR's static initializer (ADR-037 Phase B, transitive emission: internal/ir constants.go); the
+	// translator leaves such a field pending.
+	B45 = "B45"
 )

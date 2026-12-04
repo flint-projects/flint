@@ -190,7 +190,9 @@ func (d *declarer) members(dt *declType) {
 	if src != nil {
 		mods = append(mods, src.Deprecated...)
 	}
-	if dt.outer != nil && !dt.iface && (contains(t.Mods, "static") || t.JavaKind != "class" ||
+	// a nested type hoisted beside a generic outer type (R13) is a module-level class: no static
+	hoisted := dt.outer != nil && len(dt.outer.node.TypeParams) > 0
+	if dt.outer != nil && !hoisted && !dt.iface && (contains(t.Mods, "static") || t.JavaKind != "class" ||
 		dt.outer.node.JavaKind == "interface") {
 		mods = append(mods, "static")
 	}

@@ -276,6 +276,9 @@ func eachCode(c *Corpus, visit func(code)) {
 				if m.Origin == "mandated" {
 					continue // javac declared it (an implicit constructor, values, valueOf): no source to lower
 				}
+				if m.K == "Field" && m.Storage == StorageLazy {
+					continue // B45: constants lowered its initializer with the batch's own constructors
+				}
 				visit(code{owner: t, member: m})
 			}
 		}

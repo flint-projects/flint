@@ -1,0 +1,9 @@
+{"dModule":"flint.b7","decls":[
+{"by":"select","dKind":"class","dName":"Blocked","element":"b7.Blocked","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[119,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[119,-1],"sym":"M:java.lang.Object.<init>()V"}]},"element":"b7.Blocked#<init>()","implicit":true,"k":"Method","line":6,"mods":["public"],"name":"<init>","origin":"mandated","p":[119,-1],"role":"ctor","sym":"M:b7.Blocked.<init>()V"},
+{"dName":"ONE","element":"b7.Blocked#ONE","init":{"k":"New","p":[173,186],"sym":"M:b7.Blocked.<init>()V","t":"Lb7/Blocked;"},"k":"Field","line":7,"mods":["public","static","final"],"name":"ONE","p":[139,187],"sym":"F:b7.Blocked.ONE:Lb7/Blocked;","type":"Lb7/Blocked;"},
+{"dName":"COUNT","element":"b7.Blocked#COUNT","k":"Field","line":8,"mods":["public","static","final"],"name":"COUNT","p":[192,222],"sym":"F:b7.Blocked.COUNT:I","type":"I"},
+{"body":{"k":"Block","p":[227,260],"stmts":[{"k":"ExprStmt","p":[244,254],"x":{"k":"Assign","lhs":{"k":"GetStatic","p":[244,249],"sym":"F:b7.Blocked.COUNT:I","t":"I"},"p":[244,253],"rhs":{"c":"1","k":"Lit","p":[252,253],"t":"I"},"t":"I"}}]},"k":"Init","line":9,"p":[227,260],"static":true},
+{"body":{"k":"Block","p":[293,320],"stmts":[{"k":"Return","p":[303,314],"x":{"k":"GetStatic","p":[310,313],"sym":"F:b7.Blocked.ONE:Lb7/Blocked;","t":"Lb7/Blocked;"}}]},"dName":"one","element":"b7.Blocked#one()","k":"Method","line":12,"mods":["public","static"],"name":"one","p":[265,320],"returns":"Lb7/Blocked;","role":"method","sym":"M:b7.Blocked.one()Lb7/Blocked;"}
+],"mods":["public"],"name":"b7.Blocked","nesting":"top","p":[112,322],"super":"Ljava/lang/Object;","sym":"T:b7.Blocked"}
+],"package":"b7","schema":"flint.fir/1","source":"b7-1/b7/Blocked.java","unit":"b7.Blocked"}

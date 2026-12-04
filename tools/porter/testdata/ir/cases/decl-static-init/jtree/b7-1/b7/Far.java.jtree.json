@@ -1,0 +1,105 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b7-1/b7/Far.java",
+ "module": "",
+ "package": "b7",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b7.Far",
+   "binary": "b7/Far",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 209],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [95, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [95, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [95, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [95, -1],
+         "implicit": true,
+         "n": 95,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "ONE",
+     "line": 6,
+     "p": [111, 151],
+     "flags": ["public", "static", "final"],
+     "t": "b7.Far",
+     "desc": "Lb7/Far;",
+     "init": {
+      "k": "new",
+      "p": [141, 150],
+      "n": 145,
+      "class": "b7.Far",
+      "callee": {"owner": "b7.Far", "name": "<init>", "desc": "()V", "params": []},
+      "dispatch": "special",
+      "t": "b7.Far"
+     }
+    },
+    {
+     "k": "method",
+     "name": "one",
+     "line": 7,
+     "p": [156, 207],
+     "flags": ["public", "static"],
+     "desc": "()Lb7/Far;",
+     "sig": "()b7.Far",
+     "ret": "b7.Far",
+     "body": {
+      "k": "block",
+      "p": [180, 207],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [190, 201],
+        "x": {
+         "k": "ident",
+         "p": [197, 200],
+         "name": "ONE",
+         "n": 197,
+         "sym": {"kind": "field", "owner": "b7.Far", "name": "ONE", "t": "b7.Far", "desc": "Lb7/Far;", "static": true, "final": true},
+         "via": "static",
+         "t": "b7.Far"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

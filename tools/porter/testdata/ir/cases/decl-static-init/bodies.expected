@@ -1,0 +1,26 @@
+type b7.Blocked
+  import Blocked=flint.b7.Blocked
+  pending b7.Blocked#ONE: member [a constant whose initializer is not a literal (B45: the class has a static initializer block (O13's guard))]
+  pending b7.Blocked#COUNT: member [a constant whose initializer is not a literal (B45: no initializer)]
+  pending b7.Blocked#<clinit>: pending field [facts: COUNT: a constant whose initializer is not a literal (B45: no initializer)]
+  pending b7.Blocked#one(): pending field [facts: ONE: a constant whose initializer is not a literal (B45: the class has a static initializer block (O13's guard))]
+type b7.Far
+  import Far=flint.b7.Far
+  pending b7.Far#ONE: member [a constant whose initializer is not a literal (B45: :far has no DUB dependency on flint:conc (ProcessSlot))]
+  pending b7.Far#one(): pending field [facts: ONE: a constant whose initializer is not a literal (B45: :far has no DUB dependency on flint:conc (ProcessSlot))]
+type b7.Point
+  import Point=flint.b7.Point
+  import ProcessSlot=flint.conc.slot.ProcessSlot
+  pending b7.Point#MADE: member [a constant whose initializer is not a literal (B45: an initializer other than new C(constants) (O13's guard))]
+  pending b7.Point#SIZE: member [a constant whose initializer is not a literal (B45: a primitive or String (O13's guard))]
+  b7.Point#<init>(int) pure nothrow @nogc
+    // port:translated b7.Point#<init>(int): B3 B9
+    this.x = x;
+  pending b7.Point#make(): callee facts [B3: M:b7.Point.<init>(I)V]
+  b7.Point#isOrigin()
+    // port:translated b7.Point#isOrigin(): B1 B3 B5
+    return this is ORIGIN;
+  b7.Point#unit() pure nothrow @nogc
+    // port:translated b7.Point#unit(): B1 B3
+    return UNIT;
+  pending b7.Point#made(): pending field [facts: MADE: a constant whose initializer is not a literal (B45: an initializer other than new C(constants) (O13's guard))]

@@ -9,7 +9,8 @@ import (
 )
 
 // cloneOwnFields are the exported Universe fields a clone does not share: each run sets its own.
-var cloneOwnFields = map[string]bool{"Predict": true, "Batch": true, "Project": true, "Sources": true, "Bodies": true}
+var cloneOwnFields = map[string]bool{"Predict": true, "Batch": true, "Project": true, "Sources": true, "Bodies": true,
+	"Pulled": true}
 
 // TestCloneSharesEveryLoadedField: a clone carries every field NewUniverse loads, so the porter gate's shared
 // universe derives what a fresh one does. B2's plan defaults were once dropped here, which lost the JDK getters'
