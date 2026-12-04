@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,669 | 1,871 | 1,133 | 2,000 | 9,881 |
+| framework | openjdk@21.0.13 | 4,710 | 1,882 | 1,133 | 2,000 | 9,829 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -286,6 +286,7 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.io.SequenceInputStream#<init>(InputStream,InputStream)` | `flint.java.io.sequenceinputstream.SequenceInputStream.this` | A null first stream is rejected during construction and a null second stream when it is reached, as Java's nextStream does. |
 | framework | `java.io.StringWriter#close()` | `flint.java.io.stringwriter.StringWriter.close` | Inherits the no-op close. Existing text and the ability to write survive repeated calls. |
 | framework | `java.io.StringWriter#flush()` | `flint.java.io.stringwriter.StringWriter.flush` | Inherits the no-op flush, preserving the stored text. |
+| framework | `java.lang.Error#<init>(Throwable)` | `flint.java.lang.error.Error_.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.IllegalArgumentException#<init>(Throwable)` | `flint.java.lang.runtimeexception.IllegalArgumentException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.IllegalStateException#<init>(Throwable)` | `flint.java.lang.runtimeexception.IllegalStateException.this` | A cause-specific toString override is not invoked. Flint derives the detail from the cause class name and message while retaining the original cause. |
 | framework | `java.lang.Process#destroy()` | `flint.java.lang.process.Process.destroy` | SIGTERM through the pidfd unless the child was reaped, then the three streams close, as Java's ProcessImpl. |
@@ -339,8 +340,10 @@ These elements keep Spring's signature, but their behaviour is not complete yet;
 | framework | `java.util.ArrayList#sort(Comparator)` | `flint.java.util.arraylist.ArrayList.sort` | When a comparison throws, the list still holds every element and equal elements keep their order. Java leaves the order unspecified; Temurin 21 keeps every element below 32 elements and can lose elements from larger lists (TimSort merges). |
 | framework | `java.util.Collections#sort(List)` | `flint.java.util.collections.Collections.sort` | When a comparison throws, the list still holds every element and equal elements keep their order. Java leaves the order unspecified; Temurin 21 keeps every element below 32 elements and can lose elements from larger lists (TimSort merges). |
 | framework | `java.util.Collections#sort(List,Comparator)` | `flint.java.util.collections.Collections.sort` | When a comparison throws, the list still holds every element and equal elements keep their order. Java leaves the order unspecified; Temurin 21 keeps every element below 32 elements and can lose elements from larger lists (TimSort merges). |
+| framework | `java.util.Deque#peek()` | `flint.java.util.deque.Deque.peek` | An empty queue yields T.init, as Map.get does for a missing key. |
 | framework | `java.util.Deque#peekFirst()` | `flint.java.util.deque.Deque.peekFirst` | An empty deque yields T.init. |
 | framework | `java.util.Deque#peekLast()` | `flint.java.util.deque.Deque.peekLast` | An empty deque yields T.init. |
+| framework | `java.util.Deque#poll()` | `flint.java.util.deque.Deque.poll` | An empty queue yields T.init, as Map.get does for a missing key. |
 | framework | `java.util.Deque#pollFirst()` | `flint.java.util.deque.Deque.pollFirst` | An empty deque yields T.init. |
 | framework | `java.util.Deque#pollLast()` | `flint.java.util.deque.Deque.pollLast` | An empty deque yields T.init. |
 | framework | `java.util.DuplicateFormatFlagsException#getMessage()` | `flint.java.util.formatter.DuplicateFormatFlagsException.getMessage` | Inherits RuntimeException.getMessage; the duplicate flag is recorded in the constructor. |
@@ -2481,7 +2484,7 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.io.FileOutputStream#write(byte[])` | `flint.java.io.FileOutputStream.write` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.FileOutputStream#write(byte[],int,int)` | `flint.java.io.FileOutputStream.write` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.FilterInputStream` | `flint.java.io.filterinputstream.FilterInputStream` | [R26](api-mapping.md#r26-null-arrays) | Byte arrays are D ubyte slices (R26). The protected wrapped stream is not volatile because a Flint stream is confined to one fiber. |
-| `java.io.FilterInputStream#in` | `flint.java.io.filterinputstream.FilterInputStream.in_` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Java's field is named in; D reserves in, so the protected field is in_. Java's volatile qualifier is dropped because a Flint stream is confined to one fiber. |
+| `java.io.FilterInputStream#in` | `flint.java.io.filterinputstream.FilterInputStream.in_` | [R1](api-mapping.md#r1-packages-and-names), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | Java's field is named in; D reserves in, so the protected field is in_ (R19). Java's volatile qualifier is dropped because a Flint stream is confined to one fiber. |
 | `java.io.FilterInputStream#read(byte[])` | `flint.java.io.filterinputstream.FilterInputStream.read` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; a null slice counts as empty under R26. |
 | `java.io.FilterInputStream#read(byte[],int,int)` | `flint.java.io.filterinputstream.FilterInputStream.read` | [R26](api-mapping.md#r26-null-arrays) | A D ubyte slice; the wrapped stream's ranged read is called directly as in Java. |
 | `java.io.FilterOutputStream` | `flint.java.io.filteroutputstream.FilterOutputStream` | [R26](api-mapping.md#r26-null-arrays) | Byte arrays are D ubyte slices (R26). close() flushes then closes once; a close failure after a flush failure cannot be attached as a suppressed exception because Flint's Throwable has no suppressed-exception API. |
@@ -2643,6 +2646,8 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.Double#valueOf(String)` | `flint.java.lang.double_.Double.valueOf` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns the double itself (R5). |
 | `java.lang.Double#valueOf(double)` | `flint.java.lang.double_.Double.valueOf` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Returns the double itself (R5). |
 | `java.lang.Error` | `flint.java.lang.error.Error_` | [R8](api-mapping.md#r8-exceptions), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | D reserves the class name Error for object.d, so the port is Error_ (R19); it maps to the catchable D Exception base (R8). |
+| `java.lang.Error#<init>(String)` | `flint.java.lang.error.Error_.this` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. The Error_ family has no initCause (see the type row). |
+| `java.lang.Error#<init>(String,Throwable)` | `flint.java.lang.error.Error_.this` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
 | `java.lang.Float` | `flint.java.lang.float_.Float` | [R1](api-mapping.md#r1-packages-and-names) | Declared in flint.java.lang.float_; flint.java.lang re-exports it. A boxed Float is a D float (R5). |
 | `java.lang.Float#<init>(String)` | `flint.java.lang.float_.Float.parseFloat` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Deprecated for removal since Java 9. A boxed Float is the D float, so Float.parseFloat(s) gives the value. |
 | `java.lang.Float#<init>(double)` | `flint.java.lang.float_.Float.valueOf` | [R5](api-mapping.md#r5-optional-and-nullable-values) | A boxed Float is a D float: new Float(double) narrows to float, as Float.valueOf((float) value) returns it. |
@@ -2698,6 +2703,7 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.lang.InternalError#<init>(String)` | `flint.java.lang.virtualmachineerror.InternalError.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.lang.InternalError#<init>(String,Throwable)` | `flint.java.lang.virtualmachineerror.InternalError.this` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.lang.InterruptedException` | `flint.java.lang.interruptedexception.InterruptedException` | [R8](api-mapping.md#r8-exceptions) | Uses the D checked-exception hierarchy (deviation D-8): throws clauses are dropped. The merged constructor represents omitted and explicit null causes identically under R8; the checked family lacks initCause. |
+| `java.lang.InterruptedException#<init>(String)` | `flint.java.lang.interruptedexception.InterruptedException.this` | [R26](api-mapping.md#r26-null-arrays) | A runtime-empty D detail can be indistinguishable from a null slice and report no detail. Java preserves an explicitly empty String. |
 | `java.lang.Iterable#forEach(Consumer)` | `flint.java.lang.iterable.Iterable.forEach` | [R3](api-mapping.md#r3-interfaces-abstract-classes-and-static-members), [R5](api-mapping.md#r5-optional-and-nullable-values), [R9](api-mapping.md#r9-functional-interfaces) | Implementors opt into the default with Iterable!T.Defaults (R3); bare null is ambiguous with the R9 delegate overload and rejected at compile time (R5), while a typed null Consumer!T throws NullPointerException (R8). |
 | `java.lang.Long` | `flint.java.lang.long_.Long` | [R1](api-mapping.md#r1-packages-and-names), [R19](api-mapping.md#r19-java-names-that-are-d-keywords) | Declared in flint.java.lang.long_ (long is a D keyword, R19); flint.java.lang re-exports it. A boxed Long is a D long (R5): valueOf and decode return the primitive, and each instance member maps to its primitive equivalent. Parsing uses Character.digit, so Unicode decimal digits and fullwidth Latin letters count. |
 | `java.lang.Long#<init>(String)` | `flint.java.lang.long_.Long.parseLong` | [R5](api-mapping.md#r5-optional-and-nullable-values) | Deprecated for removal since Java 9. A boxed Long is the D long, so Long.parseLong(s) gives the value. |
@@ -3707,6 +3713,8 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.Currency#getSymbol(Locale)` | `flint.java.util.currency.Currency.getSymbol` | [D-JDK-12](api-mapping.md#deviations) | Java's symbol in every CLDR locale once the complete locale set is registered; before that, java.base's root and English symbols (D-JDK-12). |
 | `java.util.Date#clone()` | `flint.java.util.Date.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Deque` | `flint.java.util.deque.Deque` | [R1](api-mapping.md#r1-packages-and-names), [R10](api-mapping.md#r10-streams-and-collections) | Import from flint.java.util.deque while the java.util aggregate is being split. Java 21 SequencedCollection is deferred, so Deque extends Queue only and declares reversed(). |
+| `java.util.Deque#contains(Object)` | `flint.java.util.deque.Deque.contains` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.Deque#remove(Object)` | `flint.java.util.deque.Deque.remove` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Deque#removeFirstOccurrence(Object)` | `flint.java.util.deque.Deque.removeFirstOccurrence` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Deque#removeLastOccurrence(Object)` | `flint.java.util.deque.Deque.removeLastOccurrence` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Deque#reversed()` | `flint.java.util.deque.Deque.reversed` | [R10](api-mapping.md#r10-streams-and-collections) | Returns a live Deque view; SequencedCollection is deferred. |
@@ -3771,9 +3779,12 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.IllegalFormatWidthException` | `flint.java.util.formatter.IllegalFormatWidthException` | [R1](api-mapping.md#r1-packages-and-names) | Import from flint.java.util.formatter; flint.java.util does not re-export it until the JDK aggregate exists. |
 | `java.util.InputMismatchException` | `flint.java.util.inputmismatchexception.InputMismatchException` | [R1](api-mapping.md#r1-packages-and-names), [R26](api-mapping.md#r26-null-arrays) | An empty detail string is treated as absent. Java preserves an explicitly empty detail (R26). Import from flint.java.util.inputmismatchexception while the canonical NoSuchElementException is declared in the util aggregate (R1). |
 | `java.util.InputMismatchException#<init>(String)` | `flint.java.util.inputmismatchexception.InputMismatchException.this` | [R26](api-mapping.md#r26-null-arrays) |  |
+| `java.util.List#contains(Object)` | `flint.java.util.list.List.contains` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.List#indexOf(Object)` | `flint.java.util.list.List.indexOf` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.List#lastIndexOf(Object)` | `flint.java.util.list.List.lastIndexOf` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.List#of(E...)` | `flint.java.util.list.List.of` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.util.List#remove(Object)` | `flint.java.util.list.List.remove` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.List#toArray()` | `flint.java.util.list.List.toArray` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Locale` | `flint.java.util.locale.Locale` | [R11](api-mapping.md#r11-object-identity-and-equality) | Immutable D value for language, country, variant, script and extensions. Legacy ISO spellings canonicalize to modern codes. The Java startup property java.locale.useOldISOCodes is deferred. |
 | `java.util.Locale#<init>(String)` | `flint.java.util.locale.Locale` | [R11](api-mapping.md#r11-object-identity-and-equality), [R26](api-mapping.md#r26-null-arrays) | A value constructor. Canonicalizes to the modern ISO language codes and appends the Japanese and Thai compatibility extensions. A null String is the empty slice under R26. The java.locale.useOldISOCodes startup property is deferred. |
 | `java.util.Locale#<init>(String,String)` | `flint.java.util.locale.Locale` | [R11](api-mapping.md#r11-object-identity-and-equality), [R26](api-mapping.md#r26-null-arrays) | A value constructor. Canonicalizes to the modern ISO language and country codes and appends the Japanese and Thai compatibility extensions. A null String is the empty slice under R26. The java.locale.useOldISOCodes startup property is deferred. |
@@ -3872,7 +3883,10 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 | `java.util.Random#nextBytes(byte[])` | `flint.java.util.random.random.Random.nextBytes` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.Scanner` | `flint.java.util.scanner.Scanner` | [R1](api-mapping.md#r1-packages-and-names), [R14](api-mapping.md#r14-strings-and-text) | Import the leaf flint.java.util.scanner. The scoped port covers Scanner(String), the default Character.isWhitespace token delimiter, hasNext/next, hasNextLine/nextLine, close and ioException; delimiter patterns, Readable sources and the numeric next* methods are not yet ported. A null source throws NullPointerException as in Java. |
 | `java.util.Scanner#ioException()` | `flint.java.util.scanner.Scanner.ioException` | [R8](api-mapping.md#r8-exceptions) | Returns D's Throwable; it is always null for a String source, where Java declares IOException. |
+| `java.util.Set#contains(Object)` | `flint.java.util.set.Set.contains` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.Set#of(E...)` | `flint.java.util.set.Set.of` | [R7](api-mapping.md#r7-overloads) |  |
+| `java.util.Set#remove(Object)` | `flint.java.util.set.Set.remove` | [R23](api-mapping.md#r23-object-typed-values) |  |
+| `java.util.Set#toArray()` | `flint.java.util.set.Set.toArray` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.SimpleTimeZone#clone()` | `flint.java.util.SimpleTimeZone.clone` | [R23](api-mapping.md#r23-object-typed-values) |  |
 | `java.util.SplittableRandom#nextBytes(byte[])` | `flint.java.util.splittablerandom.SplittableRandom.nextBytes` | [R26](api-mapping.md#r26-null-arrays) |  |
 | `java.util.StringJoiner` | `flint.java.util.stringjoiner.StringJoiner` | [R1](api-mapping.md#r1-packages-and-names) | Import the leaf flint.java.util.stringjoiner. Null separator, framing and empty-value slices count as empty under R26. |
@@ -12652,7 +12666,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | jakarta.validation.spi | 16 | 0 |
 | jakarta.validation.valueextraction | 23 | 0 |
 | java.io | 305 | 0 |
-| java.lang | 1,363 | 0 |
+| java.lang | 1,357 | 0 |
 | java.lang.annotation | 13 | 0 |
 | java.lang.ref | 2 | 0 |
 | java.math | 91 | 0 |
@@ -12677,7 +12691,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.time.format | 58 | 0 |
 | java.time.temporal | 113 | 0 |
 | java.time.zone | 14 | 0 |
-| java.util | 1,611 | 0 |
+| java.util | 1,565 | 0 |
 | java.util.concurrent | 757 | 0 |
 | java.util.concurrent.atomic | 188 | 0 |
 | java.util.concurrent.locks | 169 | 0 |
@@ -13575,7 +13589,6 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.lang.CharSequence#chars()` | 2 | Requires the canonical IntStream and a dependency direction compatible with flint:java. |
 | framework | `java.lang.CharSequence#codePoints()` | 2 | Requires the canonical IntStream and a dependency direction compatible with flint:java. |
 | framework | `java.lang.CharSequence#compare(CharSequence,CharSequence)` | 2 | Requires same-runtime-class dispatch to the Java Comparable implementation. |
-| framework | `java.lang.Error#<init>(String)` | 2 | Requires the canonical catchable Error with Java detail and a cause that can be initialized later. ReentrantLock uses this constructor for lock-count overflow. Empty and null D detail follow R26. |
 | framework | `java.lang.InstantiationException` | 2 | Flint extends RuntimeException. Java extends checked ReflectiveOperationException and bypasses RuntimeException catches (R8). |
 | framework | `java.lang.InstantiationException#<init>()` | 2 | The no-argument constructor must produce the checked InstantiationException type (R8). |
 | framework | `java.lang.InstantiationException#<init>(String)` | 2 | The String constructor must produce the checked InstantiationException type (R8). |
