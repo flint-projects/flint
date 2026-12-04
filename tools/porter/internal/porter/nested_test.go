@@ -50,3 +50,43 @@ func TestNestedEnumConstantsResolveThroughTheOuterType(t *testing.T) {
 		t.Error(d, err)
 	}
 }
+
+// The manifest spells a supertype as the source does (`Reader`, `Collection<E>`); the walk resolves it from the
+// declaring type, so a protected field of a hand-written base is found (CharArrayReader's `lock`), and a field a
+// batch supertype declares maps through its batch row.
+func TestSupertypesResolveSourceNames(t *testing.T) {
+	types := map[string]*TypeEntry{
+		"java.io.Reader": {"jdk", "1", manifestType("java.io.Reader", "class", "java.io", nil,
+			Member{Kind: "field", Name: "lock", Signature: sp("lock"), Visibility: sp("protected"), Type: sp("Object")})},
+		"java.io.CharArrayReader": {"jdk", "1", manifestType("java.io.CharArrayReader", "class", "java.io",
+			[]string{"Reader"})},
+		"java.io.Base": {"jdk", "1", manifestType("java.io.Base", "class", "java.io", nil,
+			Member{Kind: "field", Name: "count", Signature: sp("count"), Visibility: sp("protected"), Type: sp("int")})},
+		"java.io.Derived": {"jdk", "1", manifestType("java.io.Derived", "class", "java.io", []string{"Base<T>"})},
+	}
+	rows := map[string]*Row{
+		"java.io.Reader":      row("flint.java.io.reader.Reader"),
+		"java.io.Reader#lock": row("flint.java.io.reader.Reader.lock"),
+	}
+	u := classifiedUniverse(types, rows)
+	u.Bodies = &BodyTranslator{batch: map[string]*Row{"java.io.Base#count": row("flint.java.io.base.Base.count")}}
+	env := func(typeID string) *typeEnv {
+		scope := &Scope{U: u, Package: "java.io", Used: newUsed(), TypeVariables: map[string]bool{}}
+		return &typeEnv{u: u, ctx: &context{typeID: typeID, decl: &TypeDecl{}, scope: scope, u: u}}
+	}
+	if got := env("java.io.CharArrayReader").supertypes("java.io.CharArrayReader", false); len(got) != 2 ||
+		got[1] != "java.io.Reader" {
+		t.Fatal(got)
+	}
+	v, err := env("java.io.CharArrayReader").inheritedField("lock")
+	if err != nil || v.D != "lock" || v.Owner != "java.io.Reader" || !v.Inherited {
+		t.Fatal(v, err)
+	}
+	v, err = env("java.io.Derived").inheritedField("count")
+	if err != nil || v.D != "count" || v.Owner != "java.io.Base" {
+		t.Fatal(v, err)
+	}
+	if _, err := env("java.io.Derived").inheritedField("missing"); err == nil {
+		t.Error("an undeclared field resolved")
+	}
+}

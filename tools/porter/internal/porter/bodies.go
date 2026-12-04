@@ -559,8 +559,11 @@ func (e *typeEnv) supertypes(typeID string, static bool) []string {
 	seen := map[string]bool{typeID: true}
 	for i := 0; i < len(out); i++ {
 		for _, ext := range e.u.Types[out[i]].T.Extends {
+			// the manifest spells a supertype as its source does (`Reader`, `Collection<E>`): resolve it from the
+			// declaring type, as javac did
 			id, _, _ := strings.Cut(ext, "<")
-			if _, ok := e.u.Types[id]; ok && !seen[id] {
+			id, ok := e.manifestType(strings.TrimSpace(id), out[i])
+			if _, pinned := e.u.Types[id]; ok && pinned && !seen[id] {
 				seen[id] = true
 				out = append(out, id)
 			}
@@ -1399,6 +1402,13 @@ func (e *typeEnv) inheritedField(name string) (*body.Var, error) {
 			static := has(m.Modifiers, "static")
 			final := has(m.Modifiers, "final")
 			row := e.u.Row(entry.Project, entry.Tag, element)
+			if row == nil || (row.Status != "ported" && row.Status != "adapted") || row.DName() == "" {
+				// a field another batch type declares (a supertype derived in an earlier pass) maps as it will land,
+				// as a member does in mapped
+				if batch := e.u.Bodies.batchRow(element); batch != nil {
+					row = batch
+				}
+			}
 			if err != nil || row == nil || (row.Status != "ported" && row.Status != "adapted") || row.DName() == "" {
 				if e.assume {
 					return &body.Var{D: DName(name), Type: jt, Static: static, Final: true, Missing: element,
