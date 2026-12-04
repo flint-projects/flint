@@ -552,6 +552,37 @@
       ],
       "note": "Not a Java method: the JVM's monitorexit, which B27 writes in a scope (exit) after monitorenter, so every exit of the block leaves the monitor once."
     },
+    "java.lang.Object#equals(Object)": {
+      "d": "flint.java.lang.objectmethods.javaObjectEquals",
+      "module": "flint.java.lang.objectmethods",
+      "args": [
+        "$0",
+        "$1"
+      ],
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException for a null receiver, as Java's call through null"
+        }
+      ],
+      "note": "Where javac resolved Object's own equals (the receiver's static type is Object, an interface, or a class that doesn't override it). The receiver's opEquals decides, which mixin JavaObject maps to the class's Java equals (R11); a class without the mixin keeps identity, as R11 records. objectEquals also asks other.equals(this) across classes, which differs from Java only for an asymmetric equals."
+    },
+    "java.lang.Object#hashCode()": {
+      "d": "flint.java.lang.objectmethods.javaObjectHashCode",
+      "module": "flint.java.lang.objectmethods",
+      "args": [
+        "$0"
+      ],
+      "throws": [
+        {
+          "when": "null",
+          "java": "java.lang.NullPointerException",
+          "text": "NullPointerException for a null receiver, as Java's call through null"
+        }
+      ],
+      "note": "Where javac resolved Object's own hashCode. The receiver's toHash, which mixin JavaObject maps to the class's Java hashCode; toHash is nothrow, so an exception from hashCode yields 0 (R11). A class without the mixin hashes its address, as Java's identity hash does."
+    },
     "java.lang.Object#notify()": {
       "d": "flint.java.util.concurrent.locks.internal.monitor.objectNotify",
       "module": "flint.java.util.concurrent.locks.internal.monitor",
