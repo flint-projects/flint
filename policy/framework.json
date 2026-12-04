@@ -1569,7 +1569,6 @@
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "dependencies": [
-    "conc",
     "engine-aot",
     "java",
     "java-nio-buffers",

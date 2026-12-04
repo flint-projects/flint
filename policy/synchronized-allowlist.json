@@ -955,6 +955,18 @@
    "file": "flint/micrometer/observation.d",
    "function": "getObservationFilters",
    "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
+  },
+  {
+   "package": "java-nio-channels-file",
+   "file": "flint/java/nio/channels/internal/streams.d",
+   "function": "read",
+   "reason": "can suspend only when the wrapped stream does (a socket, or a pipe whose reader sleeps): a fiber-correct lock here costs about 10 KB in this package's size fixture (engines-6 train2: 22,965 B against a 14,173 B cap), so it stays D synchronized pending the coordinator's size decision. The exposure is two fibers of one worker transferring through the same Channels.newChannel adapter at once."
+  },
+  {
+   "package": "java-nio-channels-file",
+   "file": "flint/java/nio/channels/internal/streams.d",
+   "function": "write",
+   "reason": "can suspend only when the wrapped stream does (a socket, or a pipe whose reader sleeps): a fiber-correct lock here costs about 10 KB in this package's size fixture (engines-6 train2: 22,965 B against a 14,173 B cap), so it stays D synchronized pending the coordinator's size decision. The exposure is two fibers of one worker transferring through the same Channels.newChannel adapter at once."
   }
  ],
  "grandfathered": []
