@@ -346,7 +346,16 @@ def merge(args, tree, results, timing):
     dub_of = {m['module']: m['dub'] for m in census['modules']['list']}
     every = {}  # every error, by compiler and module: the surprises metric's input (G9)
     for cname, done in results.items():
-        every[cname] = {m: errs for i in sorted(done) for m, errs in done[i]['errors'].items()}
+        every[cname] = collections.defaultdict(list)
+        for i in sorted(done):
+            for m, errs in done[i]['errors'].items():
+                every[cname][m].extend(errs)
+            # an instance a component makes that fails in another module's text is a surprise too
+            for m, errs in done[i].get('instantiated', {}).items():
+                for e in errs:
+                    if e not in every[cname][m]:
+                        every[cname][m].append(e)
+        every[cname] = dict(every[cname])
         failed = {}
         causes = collections.Counter()
         first = {}
@@ -536,8 +545,9 @@ def member_at(lines, n):
         m = MARKER.search(lines[i])
         if m:
             return m.group(1)
-        if re.match(r'^\s*(?:final |abstract |static )*(?:class|interface|struct) ', lines[i]):
-            return ''
+        head = re.match(r'^(\s*)(?:final |abstract |static )*(?:class|interface|struct) ', lines[i])
+        if head and len(head.group(1)) < 8:
+            return ''  # a member type's head; a deeper one is a local class inside a body: keep looking up
     return ''
 
 
@@ -571,10 +581,23 @@ def surprises(args):
         findings = json.load(open(os.path.join(args.out, 'findings.json'), encoding='utf-8'))['findings']
         by_element = collections.defaultdict(set)
         by_module = collections.defaultdict(set)
+        by_name = collections.defaultdict(set)  # a finding's member and type simple names: the symbols D's messages print
+        vrule_of = table.get('analysisRules', {}).get('rules', {})
         for f in findings:
+            f['vrule'] = f.get('vrule') or vrule_of.get(f['rule'], '')
             by_element[f['element']].add(f.get('vrule') or f['rule'])
             if f.get('module'):
                 by_module[f['module']].add(f.get('vrule') or '')
+            element = f['element'].split('@')[0]
+            owner, _, member = element.partition('#')
+            member = member.split('(')[0]
+            if member and member != '<init>':
+                by_name[member].add(f.get('vrule') or '')
+            if owner:
+                by_name[owner.rsplit('.', 1)[-1]].add(f.get('vrule') or '')
+            if '@' in f['element']:  # a synthesized member names the class it is declared in after the @
+                cls = f['element'].rsplit('@', 1)[1].split('#')[0]
+                by_name[re.split(r'[.$]', cls)[-1]].add(f.get('vrule') or '')
         tree = Tree(args.unvalidated)
         errors = json.load(open(os.path.join(args.unvalidated, 'build-errors.json'), encoding='utf-8'))['compilers']
         un = {}
@@ -618,8 +641,25 @@ def surprises(args):
                             if any(p.search(msg) for p in predicts.get(v, ())):
                                 how, rules = 'module', {v}
                                 break
+                    if not how:
+                        # a finding on a symbol the message names (CL30 widened the callee in its own module; CL45
+                        # implemented the local class of the method its path names)
+                        words = set(re.findall(r'\w+', ' '.join(re.findall(r'`([^`]*)`', msg))))
+                        words |= {w.rstrip('_') for w in words}  # R19/R24's underscores
+                        for w in sorted(words):
+                            for v in by_name.get(w, ()):
+                                if any(p.search(msg) for p in predicts.get(v, ())):
+                                    how, rules = 'symbol', {v}
+                                    break
+                            if how:
+                                break
                     if not how and cascade and (module in caused or reaches_cause(module)):
                         how = 'cascade'
+                    if not how and cascade:
+                        # an instance of a type the analysis decided on failed (its error is in another file)
+                        words = set(re.findall(r'\w+', ' '.join(re.findall(r'`([^`]*)`', msg))))
+                        if any(w in by_name for w in words):
+                            how = 'cascade'
                     if not how and cascade and module == 'probe':
                         # the probe's instance failed in the template's own module
                         for sym in re.findall(r'`([\w.]+)!', msg):
@@ -636,7 +676,8 @@ def surprises(args):
                         counts['surprise'] += 1
                         left.append({'module': module, 'line': line, 'element': element, 'message': msg[:300]})
             un[cname] = {'errors': sum(counts.values()), 'predicted': counts['predicted (member)'] +
-                         counts['predicted (module)'] + counts['predicted (cascade)'],
+                         counts['predicted (module)'] + counts['predicted (cascade)'] + counts['predicted (symbol)'],
+                         'predictedBySymbol': counts['predicted (symbol)'],
                          'predictedByMember': counts['predicted (member)'],
                          'predictedByModule': counts['predicted (module)'],
                          'predictedByCascade': counts['predicted (cascade)'], 'surprises': counts['surprise'],
@@ -650,9 +691,9 @@ def surprises(args):
     for cname, v in sorted(report['validated'].items()):
         print('validated %s: %d errors (surprises) in %d modules' % (cname, v['errors'], v['modules']))
     for cname, v in sorted((report['unvalidated'] or {}).items()):
-        print('unvalidated %s: %d errors, %d predicted (%d by member, %d by module, %d cascades), %d surprises' % (
-            cname, v['errors'], v['predicted'], v['predictedByMember'], v['predictedByModule'],
-            v['predictedByCascade'], v['surprises']))
+        print('unvalidated %s: %d errors, %d predicted (%d by member, %d by module, %d by symbol, %d cascades), '
+              '%d surprises' % (cname, v['errors'], v['predicted'], v['predictedByMember'], v['predictedByModule'],
+                                v['predictedBySymbol'], v['predictedByCascade'], v['surprises']))
     print('surprises: %d' % total)
     return 1 if total else 0
 
