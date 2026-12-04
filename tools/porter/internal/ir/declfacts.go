@@ -81,8 +81,11 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 		return nil, &Refusal{Form: "serialVersionUID", Slice: "facts"}
 	case m.Storage == StorageHandle:
 		return &FieldFact{Handle: HandleOf(m), Final: true, Static: true}, nil // R29: no declaration
-	case m.Storage == StorageAtomic && !isPrim(m.Type) && !AtomicSlots:
-		// coordinator decision 4: a reference's ProcessSlot waits for the cap decision (AtomicSlots)
+	case m.Storage == StorageAtomic && !isPrim(m.Type) && !AtomicSlots &&
+		!(Library(f.d.in) && !contains(m.Mods, "public") && !contains(m.Mods, "protected")):
+		// coordinator decision 4: a reference's ProcessSlot waits for the cap decision (AtomicSlots); the
+		// whole-library compile's sizes are information only, so a private one lands there (a protected one waits:
+		// a subclass's reads would need B46 on the inherited path)
 		return nil, Defer("B4", "", "volatile field", "%s is %s (decision 4)", name, m.DType)
 	case m.Storage == StorageAtomic:
 		// coordinator decision 4: calls lowers its reads and writes to ProcessWord/ProcessSlot operations (B46)
