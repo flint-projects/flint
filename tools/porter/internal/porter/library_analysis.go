@@ -1534,7 +1534,7 @@ func (l *library) rootOverlay() {
 		Sym: "M:java.lang.Object.hashCode()I", Body: lines("return cast(int) super.toHash();")})
 	add(&ir.Node{Name: "toString", DName: "toString", DType: "string", Element: "java.lang.Object#toString()",
 		Sym:  "M:java.lang.Object.toString()Ljava/lang/String;",
-		Body: lines("return javaClassName_() ~ \"@\" ~ javaHex(hashCode());")})
+		Body: lines("return javaNameOf(this) ~ \"@\" ~ javaHex(hashCode());")}) // C14: the dynamic class's name
 	add(&ir.Node{Name: "opEquals", DName: "opEquals", DType: "bool", Element: "java.lang.Object#opEquals(Object)",
 		Params: []*ir.Node{{K: "Param", Name: "o", DName: "o", DType: "Object", Implicit: true}},
 		Body:   lines("auto other = cast(Object_) o;", "return other is this || other !is null && equals(other);")})
@@ -1543,6 +1543,7 @@ func (l *library) rootOverlay() {
 			"catch (Exception)", "    return 0;")})
 	// C1: the root class's own imports are the runtime names module only (no std.format, no compiled class)
 	addForcedImport(n, "javaHex="+l.runtimePrefix()+".names.javaHex") // Integer.toHexString
+	addForcedImport(n, "javaNameOf="+l.runtimePrefix()+".names.javaNameOf")
 }
 
 // fillInStackTraceRoots is CL61 (R8): Java's Throwable constructors call the overridable fillInStackTrace()
@@ -1748,9 +1749,11 @@ func (l *library) throwableMembersRoots() {
 			param("exception", "Throwable", "Ljava/lang/Throwable;"))
 		add("getSuppressed", "Throwable[]", "()[Ljava/lang/Throwable;", "", []string{"final"},
 			[]string{"return suppressed_.dup;"})
-		// cutover-2 item 5: Java's Throwable.toString, the class's Java name and its localized message
+		// cutover-2 item 5: Java's Throwable.toString, the class's Java name and its localized message: the dynamic
+		// class's (C14), so a hand subclass that doesn't override javaClassName_ prints its own
+		addForcedImport(t, "javaNameOf="+l.runtimePrefix()+".names.javaNameOf")
 		add("toString", "string", "()Ljava/lang/String;", "", []string{"override"}, []string{
-			"auto message = getLocalizedMessage();", "auto name = javaClassName_();",
+			"auto message = getLocalizedMessage();", "auto name = javaNameOf(this);",
 			"return message is null ? name : name ~ \": \" ~ message;"})
 		// R8: a druntime super(..., cause) put the cause in D's next; the constructor moves it to cause_
 		take := add("takeCause_", "void", "()V", "", []string{"private", "final"}, []string{

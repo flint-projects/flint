@@ -12,7 +12,9 @@ import (
 // as Java's, which no derivation from the D module and type name gives (oracle round 4: `new Error("m").toString()`
 // printed java.lang.error.Error_). The root class Object_ declares it, a throwable over druntime's implements
 // ThrowableMembers' (the runtime's JavaNamed), every other class overrides its base's. The runtime's javaNameOf reads
-// it; a class the tree doesn't compile keeps the derivation. It returns the classes named.
+// it; a class the tree doesn't compile keeps the derivation. C14: the literal is the declaring class's only, so a
+// subclass that doesn't override the member (a hand-written D class over a compiled one) answers null, and javaNameOf
+// derives its name from its own D type. It returns the classes named.
 func (l *library) javaClassNames() int {
 	n := 0
 	name := func(t *ir.Node) {
@@ -45,7 +47,7 @@ func (l *library) javaClassNames() int {
 			DName: "javaClassName_", DType: "string", DMods: mods, Attrs: []string{"pure", "nothrow", "@nogc"},
 			Implicit: true, By: "compile-library", Element: binary + "#getClass()@name",
 			Body: &ir.Node{K: "Block", Kind: "lines", Implicit: true,
-				Names: []string{"return \"" + binary + "\"; // Java's getClass().getName()"}}})
+				Names: javaClassNameLines(binary)}})
 		l.analysis.note("CL70", binary)
 		n++
 	}
@@ -74,4 +76,13 @@ func (l *library) declaresJavaNamed(t *ir.Node) bool {
 		}
 	}
 	return false
+}
+
+// javaClassNameLines is CL70's javaClassName_ body for a class of the binary name: the literal for an object of exactly
+// that class, null for one of a subclass that doesn't override it (C14).
+func javaClassNameLines(binary string) []string {
+	return []string{
+		"if (typeid(this) !is typeid(typeof(this)))",
+		"    return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)",
+		"return \"" + binary + "\"; // Java's getClass().getName()"}
 }

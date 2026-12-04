@@ -941,12 +941,16 @@ func namesText(p, treePrefix, objectModule, object string) string {
 	return "/// Java's class names and hexadecimal text, for the root class (C1: no module-level import).\nmodule " + p +
 		"names;\n\n@safe:\n\n" +
 		"/// A compiled class that isn't the root class's: a throwable over druntime's (ThrowableMembers).\n" +
-		"interface JavaNamed\n{\n    /// Java's getClass().getName(): the binary name javac gave the class (CL70).\n" +
+		"interface JavaNamed\n{\n    /// Java's getClass().getName(): the binary name javac gave the class (CL70), null for an object\n" +
+		"    /// of a subclass that doesn't declare its own (C14).\n" +
 		"    string javaClassName_() pure nothrow @nogc;\n}\n\n" +
 		"/// Java's `o.getClass().getName()`: a compiled class's binary name, else one derived from its D name.\n" +
 		"string javaNameOf(Object o) pure nothrow\n{\n    import " + objectModule + " : " + object + ";\n\n" +
-		"    if (auto j = cast(" + object + ") o)\n        return j.javaClassName_();\n" +
-		"    if (auto j = cast(JavaNamed) o)\n        return j.javaClassName_();\n" +
+		"    string name;\n" +
+		"    if (auto j = cast(" + object + ") o)\n        name = j.javaClassName_();\n" +
+		"    else if (auto j = cast(JavaNamed) o)\n        name = j.javaClassName_();\n" +
+		"    if (name !is null)\n        return name;\n" +
+		"    // null: a class that doesn't declare its own (C14), such as a hand-written subclass of a compiled one\n" +
 		"    return javaClassName(typeid(o).name);\n}\n\n" +
 		"/// Java's Integer.toHexString: the unsigned value in lower-case hexadecimal.\n" +
 		"string javaHex(int value) pure nothrow\n{\n    char[8] digits;\n    size_t at = digits.length;\n" +

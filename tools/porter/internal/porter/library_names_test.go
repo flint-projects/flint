@@ -47,7 +47,8 @@ func TestJavaClassNamesAreJavacsBinaryNames(t *testing.T) {
 	}
 	for t0, w := range want {
 		m := t0.Members[len(t0.Members)-1]
-		if m.Name != "javaClassName_" || !strings.HasPrefix(m.Body.Names[0], `return "`+w[0]+`";`) ||
+		if m.Name != "javaClassName_" || len(m.Body.Names) != 3 || !strings.HasPrefix(m.Body.Names[2], `return "`+w[0]+`";`) ||
+			m.Body.Names[0] != "if (typeid(this) !is typeid(typeof(this)))" ||
 			strings.Join(m.DMods, " ") != w[1] {
 			t.Errorf("%s: %v %v", t0.Sym, m.Body.Names, m.DMods)
 		}
@@ -58,7 +59,8 @@ func TestJavaClassNamesAreJavacsBinaryNames(t *testing.T) {
 }
 
 // The runtime's javaNameOf reads a compiled class's binary name, a compiled throwable's through JavaNamed, and
-// derives one for any other class, a keyword's _ stripped.
+// derives one for any other class, a keyword's _ stripped. C14: a hand-written subclass of a compiled class (a
+// throwable, a nested throwable, the root class) that doesn't override javaClassName_ gets its own name, not its base's.
 func TestJavaNameOfRunsInD(t *testing.T) {
 	var compilers []string
 	for _, c := range []string{"dmd", "ldc2"} {
@@ -70,22 +72,51 @@ func TestJavaNameOfRunsInD(t *testing.T) {
 		t.Skip("neither dmd nor ldc2 is on PATH")
 	}
 	dir := t.TempDir()
+	member := func(override, binary string) string {
+		text := "    " + override + "string javaClassName_() pure nothrow @nogc\n    {\n"
+		for _, line := range javaClassNameLines(binary) {
+			text += "        " + line + "\n"
+		}
+		return text + "    }\n"
+	}
 	files := map[string]string{
 		"t/internal/names.d": namesText("t.internal.", "t.", "t.java.lang.object", "Object_"),
 		"t/java/lang/object.d": "module t.java.lang.object;\n@safe:\nclass Object_\n{\n" +
-			"    string javaClassName_() pure nothrow @nogc\n    {\n        return \"java.lang.Object\";\n    }\n}\n",
+			member("", "java.lang.Object") + "}\n",
 		"t/java/lang/error.d": "module t.java.lang.error;\nimport t.internal.names : JavaNamed;\n@safe:\n" +
 			"class Error_ : Exception, JavaNamed\n{\n    this() pure nothrow @nogc\n    {\n        super(\"m\");\n    }\n" +
-			"    string javaClassName_() pure nothrow @nogc\n    {\n        return \"java.lang.Error\";\n    }\n}\n" +
-			"class Parsing : Error_\n{\n    override string javaClassName_() pure nothrow @nogc\n    {\n" +
-			"        return \"javax.crypto.CryptoPolicyParser$ParsingException\";\n    }\n}\n",
+			member("", "java.lang.Error") + "}\n" +
+			"class Parsing : Error_\n{\n" + member("override ", "javax.crypto.CryptoPolicyParser$ParsingException") +
+			"}\n",
 		"t/java/lang/long_.d": "module t.java.lang.long_;\n@safe:\nclass Long_\n{\n}\n",
+		// C14: hand-written D classes over compiled ones, which don't override javaClassName_: a subclass of a compiled
+		// throwable, of a compiled nested throwable, and a hand nested class; and a hand subclass of the root class
+		"flint/java/util/nosuchelementexception.d": "module flint.java.util.nosuchelementexception;\n" +
+			"import t.java.lang.error : Error_;\n@safe:\nclass NoSuchElementException : Error_\n{\n}\n",
+		"flint/java/util/outer.d": "module flint.java.util.outer;\nimport t.java.lang.error : Parsing;\n@safe:\n" +
+			"class Outer\n{\n    static class Broken : Parsing\n    {\n    }\n}\n",
+		"flint/java/util/concurrent/cancellationexception.d": "module flint.java.util.concurrent.cancellationexception;\n" +
+			"import t.java.lang.error : Parsing;\n@safe:\nclass CancellationException : Parsing\n{\n}\n",
+		"flint/java/util/optional.d": "module flint.java.util.optional;\nimport t.java.lang.object : Object_;\n@safe:\n" +
+			"class Optional : Object_\n{\n}\n",
 		"t/use.d": "module t.use;\nimport t.internal.names : javaNameOf;\nimport t.java.lang.error : Error_, Parsing;\n" +
-			"import t.java.lang.long_ : Long_;\nimport t.java.lang.object : Object_;\n@safe unittest\n{\n" +
+			"import t.java.lang.long_ : Long_;\nimport t.java.lang.object : Object_;\n" +
+			"import flint.java.util.nosuchelementexception : NoSuchElementException;\n" +
+			"import flint.java.util.outer : Outer;\n" +
+			"import flint.java.util.concurrent.cancellationexception : CancellationException;\n" +
+			"import flint.java.util.optional : Optional;\n@safe unittest\n{\n" +
 			"    assert(javaNameOf(new Error_) == \"java.lang.Error\");\n" +
 			"    assert(javaNameOf(new Parsing) == \"javax.crypto.CryptoPolicyParser$ParsingException\");\n" +
 			"    assert(javaNameOf(new Object_) == \"java.lang.Object\");\n" +
-			"    assert(javaNameOf(new Long_) == \"java.lang.Long\");\n}\n",
+			"    assert(javaNameOf(new Long_) == \"java.lang.Long\");\n" +
+			"    assert(javaNameOf(new NoSuchElementException) == \"java.util.NoSuchElementException\");\n" +
+			"    assert(javaNameOf(new CancellationException) == \"java.util.concurrent.CancellationException\");\n" +
+			"    // a hand nested class: the derivation's spelling (its own name, never its compiled base's)\n" +
+			"    assert(javaNameOf(new Outer.Broken) == \"java.util.Outer.Broken\");\n" +
+			"    assert(javaNameOf(new Optional) == \"java.util.Optional\");\n" +
+			"    // the compiled member answers only for its own class\n" +
+			"    assert((new NoSuchElementException).javaClassName_() is null);\n" +
+			"    assert((new Error_).javaClassName_() == \"java.lang.Error\");\n}\n",
 	}
 	for path, text := range files {
 		if err := os.MkdirAll(filepath.Join(dir, filepath.Dir(path)), 0o755); err != nil {
