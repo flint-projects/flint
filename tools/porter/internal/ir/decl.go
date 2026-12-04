@@ -250,7 +250,7 @@ func (d *declarer) javaInterfaces(dt *declType) []string {
 			continue // the whole-library compile declares Serializable and Cloneable, and keeps them as bases
 		}
 		if Library(d.in) && tables.Type(canonicalOf(t.name)) == nil {
-			// CL44: an interface the compiled library doesn't declare (java.lang.constant.Constable, a refused one)
+			// CL51: an interface the compiled library doesn't declare (java.lang.constant.Constable, a refused one)
 			// leaves the D base list; the class keeps every other supertype
 			if info := d.in.Type(canonicalOf(t.name)); info == nil || info.D == "" {
 				continue

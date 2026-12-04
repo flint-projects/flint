@@ -211,9 +211,9 @@ func (l *library) placeSnapshots(p *Printer, u *ir.Unit) {
 		if text := s.forms.Members[t.Sym]; text != "" {
 			if strings.Contains(text, "this()(") && !declaresCtor(t) {
 				// a snapshot constructor would take D's implicit default constructor away from the class's
-				// subclasses: it is written out (CL47)
+				// subclasses: it is written out (CL54)
 				text = "this() pure nothrow @nogc\n{\n}\n\n" + text
-				l.analysis.note("CL47", t.Element)
+				l.analysis.note("CL54", t.Element)
 			}
 			n := &ir.Node{K: "Alias", Name: "snapshot", By: "compile-library", Implicit: true}
 			p.Verbatim[n] = strings.TrimRight(text, "\n")
@@ -325,7 +325,7 @@ func (l *library) enumsAsClasses(c *ir.Corpus) int {
 	return n
 }
 
-// enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL46), and makes its Java
+// enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL53), and makes its Java
 // constructors stubs: a constant's object is built by the build-time snapshot (or stays pending), never at run time
 // through the constructor, which would need javac's synthetic name and ordinal parameters.
 func (l *library) enumOverlays() {
@@ -370,10 +370,10 @@ func (l *library) enumOverlays() {
 					"throw new IllegalArgumentException(\"No enum constant "+lt.id+".\" ~ name);")
 				addForcedImport(t, "IllegalArgumentException="+iae.d)
 			} else {
-				valueOf.Body = stubBody("CL46: IllegalArgumentException isn't compiled")
+				valueOf.Body = stubBody("CL53: IllegalArgumentException isn't compiled")
 			}
 		} else {
-			why := "CL46: an enum constant of " + lt.id + " isn't declared (no build-time value)"
+			why := "CL53: an enum constant of " + lt.id + " isn't declared (no build-time value)"
 			values.Body, valueOf.Body = stubBody(why), stubBody(why)
 		}
 		if values.Body.Kind == "stub" || valueOf.Body.Kind == "stub" {
@@ -400,7 +400,7 @@ func (l *library) enumOverlays() {
 				addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
 			}
 		}
-		l.analysis.note("CL46", lt.id)
+		l.analysis.note("CL53", lt.id)
 	})
 }
 

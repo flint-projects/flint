@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The Flint authors
+
 package porter
 
 import (
@@ -158,7 +161,7 @@ func (l *library) placeAdapters(p *Printer, u *ir.Unit) {
 		p.Verbatim[n] = "\n\n" + text
 		u.Decls = append(u.Decls, n)
 		addForcedImport(u.Decls[0], root.dname+"="+root.d)
-		l.analysis.note("CL49", lt.id)
+		l.analysis.note("CL56", lt.id)
 	}
 	for _, d := range u.Decls {
 		if d.K == "Type" {
