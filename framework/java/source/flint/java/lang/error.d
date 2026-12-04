@@ -28,6 +28,13 @@ class Error_ : Exception
         super(null);
     }
 
+    /// R8: Java's no-argument constructor for a subclass's own, with that caller's file and line; the subclass calls it
+    /// as `super(line, file)` (tools/porter r8Default).
+    protected this(size_t line, string file) pure nothrow
+    {
+        super(null, file, line);
+    }
+
     /// `message`, with no cause.
     this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow
     {
