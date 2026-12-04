@@ -58,9 +58,39 @@ def list_sources(args):
     return rows
 
 
+# The JDK's build-generated sources the corpus adds to their package (ADR-038 M7: Character's lookup tables, which the
+# OpenJDK tree holds only as .template files), taken from the pinned Temurin's src.zip and recorded under a gensrc
+# platform root.
+GENERATED_SOURCES = {
+    ('java.base', 'java/lang'): ('CharacterData00.java', 'CharacterData01.java', 'CharacterData02.java',
+                                 'CharacterData03.java', 'CharacterData0E.java', 'CharacterDataLatin1.java'),
+}
+
+
+def generated_sources(release, module, pkg_path, jdk=JDK):
+    """The listed generated sources of a package, extracted once from the JDK's src.zip into
+    .flint/jdk-gensrc/<release>/<module>/<package>: [(file, recorded path)]."""
+    names = GENERATED_SOURCES.get((module, pkg_path), ())
+    if not names:
+        return []
+    import zipfile
+    out_dir = os.path.join(ROOT, '.flint', 'jdk-gensrc', release, module, pkg_path)
+    files = []
+    with zipfile.ZipFile(os.path.join(jdk, 'lib', 'src.zip')) as z:
+        for name in names:
+            dest = os.path.join(out_dir, name)
+            data = z.read(f'{module}/{pkg_path}/{name}')
+            if not os.path.exists(dest) or open(dest, 'rb').read() != data:
+                os.makedirs(out_dir, exist_ok=True)
+                with open(dest, 'wb') as f:
+                    f.write(data)
+            files.append((dest, f'{release}/src/{module}/gensrc/classes/{pkg_path}/{name}'))
+    return files
+
+
 def jdk_packages(rows, cache):
-    """The (module, package) groups of the listed OpenJDK sources, each with every source file of the package:
-    (release, module, package path) -> [(file, recorded path)]."""
+    """The (module, package) groups of the listed OpenJDK sources, each with every source file of the package and its
+    listed generated sources (GENERATED_SOURCES): (release, module, package path) -> [(file, recorded path)]."""
     packages = collections.OrderedDict()
     for project, _tag, _package, _type, path in rows:
         if project != 'openjdk':
@@ -80,6 +110,7 @@ def jdk_packages(rows, cache):
             for name in sorted(os.listdir(d)):
                 if name.endswith('.java') and name not in ('package-info.java', 'module-info.java'):
                     files.append((os.path.join(d, name), f'{release}/src/{module}/{platform}/classes/{pkg_path}/{name}'))
+        files += generated_sources(release, module, pkg_path)
         out[(release, module, pkg_path)] = files
     return out
 

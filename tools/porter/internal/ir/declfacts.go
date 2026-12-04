@@ -308,6 +308,10 @@ func (f *DeclFacts) Callee(owner *Node, sym, recv string) (*CalleeFact, *Refusal
 	switch {
 	case m == nil:
 		return bridged, why
+	case m.K == "Refused" && bridged != nil && why == nil && Library(f.d.in) && contains(m.Mods, "static"):
+		// M5: the class's own pending static member (a native: Double#doubleToRawLongBits) has an engine binding, which
+		// the whole-library compile's callee facts answered with
+		return bridged, nil
 	case m.K == "Refused":
 		return nil, &Refusal{Form: "calls a pending member", Detail: m.Element, Slice: "facts"}
 	case bridged != nil:
