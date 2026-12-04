@@ -80,7 +80,7 @@ private MockHttpServletRequest errorRequest(int status, string uri)
     assert(errorAttributes.getError(webRequest) is exception);
     auto attributes = errorAttributes.getErrorAttributes(webRequest,
             ErrorAttributeOptions.of(Include.EXCEPTION, Include.MESSAGE));
-    assert(attributes.get("exception").get!string == "object.Exception");
+    assert(attributes.get("exception").get!string == "java.lang.Exception"); // getClass().getName() (Q14)
     assert(attributes.get("message").get!string == "Test");
 }
 
@@ -134,7 +134,8 @@ unittest
             ErrorAttributeOptions.of(Include.STACK_TRACE));
     const trace = attributes.get("trace").get!string;
     assert(exception.getMessage().length);
-    assert(trace.startsWith("flint.validation.BindException: " ~ exception.getMessage() ~ "\n\tat "), trace);
+    assert(trace.startsWith("org.springframework.validation.BindException: " ~ exception.getMessage() ~ "\n\tat "),
+            trace); // Java's getClass().getName() (Q14)
 }
 
 @("FlintErrorMessageEmpty: an empty getMessage() is no message") unittest

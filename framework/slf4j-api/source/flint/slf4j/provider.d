@@ -308,10 +308,10 @@ struct FlintLogAppender
     }
 
     /// Write `event` through the process's `flint.log` logger: the formatted message, the logger name, the
-    /// event's key-value pairs (MDC entries arrive as `mdc.<key>`) and the throwable as Java prints it.
+    /// event's key-value pairs (MDC entries arrive as `mdc.<key>`) and the throwable's first line as Logback prints it.
     static void append(LoggingEvent event)
     {
-        import flint.java.lang.throwable : javaToString;
+        import flint.java.lang.throwable : javaThrowableLine;
         import flint.log : Field;
         import flint.slf4j.event : toInt;
 
@@ -322,7 +322,7 @@ struct FlintLogAppender
         foreach (kvp; event.getKeyValuePairs())
             fields ~= Field(kvp.key, MessageFormatter.render(kvp.value));
         if (auto t = event.getThrowable())
-            fields ~= Field("exception", javaToString(t));
+            fields ~= Field("exception", javaThrowableLine(t)); // as Logback prints it (Q14)
         const message = MessageFormatter.basicArrayFormat(event.getMessage(), event.getArgumentArray());
         target.write(event.getLevel(), message is null ? "null" : message, fields);
     }

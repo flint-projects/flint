@@ -61,8 +61,8 @@ private ErrorMvcAutoConfiguration configuration()
     assert(responseString.canFind(
             "<p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p>"));
     assert(responseString.canFind("<div>Exception message</div>"));
-    assert(responseString.canFind("<div style='white-space:pre-wrap;'>" ~ typeid(IllegalStateException)
-            .name), responseString);
+    assert(responseString.canFind("<div style='white-space:pre-wrap;'>java.lang.IllegalStateException"),
+            responseString);
 }
 
 @("ErrorMvcAutoConfigurationTests.renderCanUseJavaTimeTypeAsTimestamp") unittest

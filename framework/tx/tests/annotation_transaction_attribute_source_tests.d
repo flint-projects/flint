@@ -9,7 +9,7 @@ and `DescriptorTransactionAttributeSource`, which replaces `AnnotationTransactio
 `@Transactional` of a `MethodDescriptor`. So each upstream test bean is the descriptor Flint AOT emits for it, and
 a `Method` is the descriptor's method; a comment on each bean names the merging rule that applies. A
 `Class`-valued attribute is a `ClassRef`; Java's `Exception` and `IOException` are `object.Exception` and
-`flint.java.io.IOException`.
+`flint.java.io.ioexception.IOException`, and the rules it makes match Java's names (Q14).
 +/
 module flint.transaction.annotation_transaction_attribute_source_tests;
 
@@ -471,14 +471,14 @@ unittest
     const method = getMethod(bean3, "getAge");
 
     auto actual = getTransactionAttribute(attributeSource, bean3, method);
-    assertRollbackRules(actual, new RollbackRuleAttribute("object.Exception"),
+    assertRollbackRules(actual, new RollbackRuleAttribute("java.lang.Exception"),
             new NoRollbackRuleAttribute(typeid(IOException)));
     assert(actual.rollbackOn(new Exception("")));
     assert(!actual.rollbackOn(new IOException()));
 
     // The declaring class is TestBean3 itself.
     auto actual2 = getTransactionAttribute(attributeSource, bean3, method);
-    assertRollbackRules(actual2, new RollbackRuleAttribute("object.Exception"),
+    assertRollbackRules(actual2, new RollbackRuleAttribute("java.lang.Exception"),
             new NoRollbackRuleAttribute(typeid(IOException)));
     assert(actual2.rollbackOn(new Exception("")));
     assert(!actual2.rollbackOn(new IOException()));

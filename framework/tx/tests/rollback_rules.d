@@ -7,7 +7,7 @@ module flint.transaction.rollback_rules_test;
 
 import flint.core : NestedRuntimeException;
 import flint.java.io : IOException;
-import flint.java.lang : IllegalArgumentException, RuntimeException;
+import flint.java.lang : IllegalArgumentException, RuntimeException, javaClassNameOf;
 import flint.java.util : ArrayList, Collections, List;
 import flint.transaction : TransactionDefinition;
 import flint.transaction.interceptor;
@@ -76,14 +76,14 @@ unittest
 @("RollbackRuleAttributeTests.ExceptionPatternTests.notFound")
 unittest
 {
-    auto rr = new RollbackRuleAttribute(typeid(IOException).name);
+    auto rr = new RollbackRuleAttribute(javaClassNameOf(typeid(IOException)));
     assert(rr.getDepth(new MyRuntimeException) == -1);
 }
 
 @("RollbackRuleAttributeTests.ExceptionPatternTests.foundImmediatelyWhenDirectMatch")
 unittest
 {
-    auto rr = new RollbackRuleAttribute(typeid(Exception).name);
+    auto rr = new RollbackRuleAttribute(javaClassNameOf(typeid(Exception)));
     assert(rr.getDepth(new Exception("x")) == 0);
 }
 
@@ -91,7 +91,7 @@ unittest
         ~ "foundImmediatelyWhenExceptionThrownIsNestedTypeOfRegisteredException")
 unittest
 {
-    auto rr = new RollbackRuleAttribute(typeid(EnclosingException).name);
+    auto rr = new RollbackRuleAttribute(javaClassNameOf(typeid(EnclosingException)));
     assert(rr.getDepth(new EnclosingException.NestedException) == 0);
 }
 
@@ -101,14 +101,14 @@ unittest
 {
     // Precondition for this use case.
     assert(!typeid(MyException).isBaseOf(typeid(MyException2)));
-    auto rr = new RollbackRuleAttribute(typeid(MyException).name);
+    auto rr = new RollbackRuleAttribute(javaClassNameOf(typeid(MyException)));
     assert(rr.getDepth(new MyException2) == 0);
 }
 
 @("RollbackRuleAttributeTests.ExceptionPatternTests.foundInSuperclassHierarchy")
 unittest
 {
-    auto rr = new RollbackRuleAttribute(typeid(Exception).name);
+    auto rr = new RollbackRuleAttribute(javaClassNameOf(typeid(Exception)));
     // Exception -> RuntimeException -> NestedRuntimeException -> MyRuntimeException
     assert(rr.getDepth(new MyRuntimeException) == 3);
 }
@@ -116,7 +116,7 @@ unittest
 @("RollbackRuleAttributeTests.ExceptionPatternTests.alwaysFoundForThrowable")
 unittest
 {
-    auto rr = new RollbackRuleAttribute(typeid(Throwable).name);
+    auto rr = new RollbackRuleAttribute(javaClassNameOf(typeid(Throwable)));
     assert(rr.getDepth(new MyRuntimeException) > 0);
     assert(rr.getDepth(new IOException) > 0);
     assert(rr.getDepth(new FatalFailure) > 0);
@@ -204,7 +204,7 @@ unittest
 unittest
 {
     auto rta = new RuleBasedTransactionAttribute(TransactionDefinition.PROPAGATION_REQUIRED,
-            rules(new RollbackRuleAttribute(typeid(IOException).name)));
+            rules(new RollbackRuleAttribute(javaClassNameOf(typeid(IOException)))));
     assert(rta.rollbackOn(new RuntimeException));
     assert(rta.rollbackOn(new MyRuntimeException));
     assert(!rta.rollbackOn(new Exception("x")));
@@ -216,8 +216,8 @@ unittest
 unittest
 {
     auto rta = new RuleBasedTransactionAttribute(TransactionDefinition.PROPAGATION_REQUIRED,
-            rules(new NoRollbackRuleAttribute(typeid(MyRuntimeException)
-                .name), new RollbackRuleAttribute(typeid(IOException).name)));
+            rules(new NoRollbackRuleAttribute(javaClassNameOf(typeid(MyRuntimeException))),
+                new RollbackRuleAttribute(javaClassNameOf(typeid(IOException)))));
     assert(rta.rollbackOn(new RuntimeException));
     // Check default behavior is overridden
     assert(!rta.rollbackOn(new MyRuntimeException));
@@ -238,7 +238,7 @@ private void doTestRuleForSelectiveRollbackOnChecked(RuleBasedTransactionAttribu
 @("RuleBasedTransactionAttributeTests.ruleForSelectiveRollbackOnCheckedWithString")
 unittest
 {
-    auto list = rules(new RollbackRuleAttribute(typeid(RemoteException).name));
+    auto list = rules(new RollbackRuleAttribute(javaClassNameOf(typeid(RemoteException))));
     doTestRuleForSelectiveRollbackOnChecked(
             new RuleBasedTransactionAttribute(TransactionDefinition.PROPAGATION_REQUIRED, list));
 }
@@ -255,9 +255,9 @@ unittest
 unittest
 {
     // Note that it's important to ensure that we have this as a fully-qualified class name: otherwise it will
-    // match everything! D's Exception is object.Exception.
+    // match everything! Rules match Java's names (Q14): D's Exception is java.lang.Exception.
     auto rta = new RuleBasedTransactionAttribute(TransactionDefinition.PROPAGATION_REQUIRED,
-            rules(new RollbackRuleAttribute("object.Exception"), new NoRollbackRuleAttribute("IOException")));
+            rules(new RollbackRuleAttribute("java.lang.Exception"), new NoRollbackRuleAttribute("IOException")));
     assert(rta.rollbackOn(new RuntimeException));
     assert(rta.rollbackOn(new Exception("x")));
     // Check that default behavior is overridden
@@ -304,15 +304,15 @@ unittest
 unittest
 {
     auto rta = new RuleBasedTransactionAttribute(TransactionDefinition.PROPAGATION_REQUIRED,
-            rules(new NoRollbackRuleAttribute("Throwable"), new RollbackRuleAttribute("flint.java.io.IOException")));
+            rules(new NoRollbackRuleAttribute("Throwable"), new RollbackRuleAttribute("java.io.IOException")));
     rta.setQualifier("orders");
-    assert(rta.toString() == "PROPAGATION_REQUIRED,ISOLATION_DEFAULT; 'orders',+Throwable,-flint.java.io.IOException");
+    assert(rta.toString() == "PROPAGATION_REQUIRED,ISOLATION_DEFAULT; 'orders',+Throwable,-java.io.IOException");
     auto copy = new RuleBasedTransactionAttribute(rta);
     assert(copy.getRollbackRules().size() == 2 && copy.getRollbackRules() !is rta.getRollbackRules());
     assert(new RollbackRuleAttribute("A") == new NoRollbackRuleAttribute("A"));
     assert(new NoRollbackRuleAttribute("A").toString() == "NoRollbackRuleAttribute with pattern [A]");
     assert(RollbackRuleAttribute.ROLLBACK_ON_RUNTIME_EXCEPTIONS()
-            .getExceptionName() == "flint.java.lang.runtimeexception.RuntimeException");
+            .getExceptionName() == "java.lang.RuntimeException");
 }
 
 @("DefaultTransactionAttribute resolves its timeout, qualifier and labels")
@@ -331,4 +331,24 @@ unittest
 
     attribute.setTimeoutString("soon");
     throwsIllegalArgument(() { attribute.resolveAttributeStrings(null); });
+}
+
+@("Q14: a rule's pattern matches Java's class names, as getClass().getName() gives them")
+unittest
+{
+    import flint.java.lang : IllegalStateException;
+    import flint.java.util : NoSuchElementException;
+
+    // a compiled throwable by its binary name, and its Java superclasses
+    assert(new RollbackRuleAttribute("java.lang.IllegalStateException").getDepth(new IllegalStateException) == 0);
+    assert(new RollbackRuleAttribute("java.lang.RuntimeException").getDepth(new IllegalStateException) == 1);
+    // D's module path for a leaf isn't a Java name, so it doesn't match
+    assert(new RollbackRuleAttribute("illegalstateexception").getDepth(new IllegalStateException) == -1);
+    // a hand class over a compiled one, by its derived name (java.util.NoSuchElementException)
+    assert(new RollbackRuleAttribute("java.util.NoSuchElementException").getDepth(new NoSuchElementException) == 0);
+    // a Spring class by org.springframework's name
+    assert(new RollbackRuleAttribute("org.springframework.core.NestedRuntimeException")
+            .getDepth(new MyRuntimeException) == 1);
+    // the class-based forms name the rule by Java's name too
+    assert(new RollbackRuleAttribute(typeid(IOException)).getExceptionName() == "java.io.IOException");
 }

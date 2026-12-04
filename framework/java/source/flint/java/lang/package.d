@@ -46,7 +46,8 @@ public import flint.java.lang.string : String, decimal, doubleToString, floatToS
 public import flint.java.lang.stringbuffer : StringBuffer;
 public import flint.java.lang.system : System;
 public import flint.java.lang.thread : Thread;
-public import flint.java.lang.throwable : addSuppressed, collateralNext, getSuppressed, javaToString;
+public import flint.java.lang.throwable : addSuppressed, collateralNext, getSuppressed, javaClassNameFor,
+    javaClassNameOf, javaThrowableLine, javaToString;
 public import flint.java.lang.unsupportedoperationexception : UnsupportedOperationException;
 public import flint.java.lang.inheritablethreadlocal : InheritableThreadLocal;
 public import flint.java.lang.threadlocal : ThreadLocal;

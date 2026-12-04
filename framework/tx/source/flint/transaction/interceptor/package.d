@@ -34,7 +34,7 @@ import flint.engine.aot.registry : canonicalClassName;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.reactor.local : FiberLocal;
 import flint.java.lang.runtimeexception : RuntimeException;
-import flint.java.lang.throwable : javaToString;
+import flint.java.lang.throwable : javaClassNameFor, javaClassNameOf, javaToString;
 import flint.java.lang.illegalargumentexception : IllegalArgumentException;
 import flint.java.lang.illegalstateexception : IllegalStateException;
 import flint.java.util.arraylist : ArrayList;
@@ -209,13 +209,8 @@ class RollbackRuleAttribute
     /// The rollback rule for `RuntimeException`, as for EJB.
     static RollbackRuleAttribute ROLLBACK_ON_RUNTIME_EXCEPTIONS()
     {
-        import flint.engine.aot.name : typeNameOf;
-
-        auto rule = new RollbackRuleAttribute(typeid(RuntimeException));
-        // Java's `RuntimeException.class.getName()`: the canonical name, not the leaf module's `typeid` name, even
-        // before an application's registry is installed.
-        rule.exceptionPattern = typeNameOf!RuntimeException;
-        return rule;
+        // its pattern is Java's `RuntimeException.class.getName()`, java.lang.RuntimeException (Q14)
+        return new RollbackRuleAttribute(typeid(RuntimeException));
     }
 
     /// The rollback rule for all exceptions, checked or unchecked.
@@ -240,7 +235,7 @@ class RollbackRuleAttribute
         if (exceptionType !is typeid(Throwable) && !typeid(Throwable).isBaseOf(exceptionType))
             throw new IllegalArgumentException(
                     "Cannot construct rollback rule from [" ~ exceptionType.name ~ "]: it's not a Throwable");
-        exceptionPattern = canonicalClassName(exceptionType); // Java's getName(): a moved class's canonical name
+        exceptionPattern = javaClassNameOf(exceptionType); // Java's getName() (Q14)
         this.exceptionType = exceptionType;
     }
 
@@ -254,14 +249,16 @@ class RollbackRuleAttribute
     {
         if (!hasText(exceptionType.name))
             throw new IllegalArgumentException("'exceptionType' cannot be null");
-        exceptionPattern = exceptionType.name;
+        exceptionPattern = javaClassNameFor(exceptionType.name); // Java's getName() (Q14)
         exactTypeName = exceptionType.name;
         this.exceptionType = null;
     }
 
     /++
     Create a new instance of the `RollbackRuleAttribute` class for the given exception pattern. A class matches when
-    its fully qualified D name contains the pattern, so give a fully qualified name to avoid unintended matches.
+    its Java name (`getClass().getName()`, `flint.java.lang.javaClassNameOf`: `java.lang.IllegalStateException`,
+    `org.springframework.dao.DataAccessException`) contains the pattern, as in Spring (Q14), so give a fully
+    qualified name to avoid unintended matches.
     Throws `IllegalArgumentException` for a null or empty pattern.
     +/
     this(string exceptionPattern)
@@ -288,15 +285,13 @@ class RollbackRuleAttribute
             // the compiled throwables' D-only roots (JavaThrowable, JavaNamed) are no Java superclass
             if (type.name.length > runtimeRoots.length && type.name[0 .. runtimeRoots.length] == runtimeRoots)
                 continue;
-            // Java matches getName(): a moved class (a JDK leaf) by its canonical name too.
-            const canonical = canonicalClassName(type);
             bool found;
             if (exceptionType !is null)
                 found = type is exceptionType;
-            else if (exactTypeName !is null)
-                found = type.name == exactTypeName || canonical == exactTypeName;
-            else
-                found = contains(type.name, exceptionPattern) || contains(canonical, exceptionPattern);
+            else if (exactTypeName !is null) // a Class-valued attribute: the class itself, by its D name
+                found = type.name == exactTypeName || canonicalClassName(type) == exactTypeName;
+            else // Java matches the pattern against getName() (Q14)
+                found = contains(javaClassNameOf(type), exceptionPattern);
             if (found)
                 return depth; // Found it!
             // If we've gone as far as we can go and haven't found it...

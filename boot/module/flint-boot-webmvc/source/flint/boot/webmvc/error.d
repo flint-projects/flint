@@ -14,7 +14,7 @@ import flint.core : Ordered;
 import flint.engine.aot.any : Any;
 import flint.jakarta.servlet : RequestDispatcher, ServletException;
 import flint.jakarta.servlet.http : HttpServletRequest, HttpServletResponse;
-import flint.java.lang.throwable : collateralNext;
+import flint.java.lang.throwable : collateralNext, javaClassNameOf;
 import flint.java.util.date : Date;
 import flint.java.util.linkedhashmap : LinkedHashMap;
 import flint.web.context.request : RequestAttributes, WebRequest;
@@ -118,7 +118,7 @@ class DefaultErrorAttributes : ErrorAttributes, HandlerExceptionResolver, Ordere
             // D's collateral chain, past Flint's suppressed-list holders (D-JDK-2).
             while (cast(ServletException) error && collateralNext(error) !is null)
                 error = collateralNext(error);
-            errorAttributes.put("exception", Any.of(typeid(error).name));
+            errorAttributes.put("exception", Any.of(javaClassNameOf(error))); // Java's getClass().getName() (Q14)
             if (includeStackTrace)
                 errorAttributes.put("trace", Any.of(stackTraceOf(error)));
         }
@@ -160,7 +160,7 @@ class DefaultErrorAttributes : ErrorAttributes, HandlerExceptionResolver, Ordere
 
     private static string stackTraceOf(Throwable error)
     {
-        return typeid(error).name ~ ": " ~ messageOf(error).idup ~ "\n\tat " ~ error.file ~ ":" ~ lineOf(error);
+        return javaClassNameOf(error) ~ ": " ~ messageOf(error).idup ~ "\n\tat " ~ error.file ~ ":" ~ lineOf(error);
     }
 
     // Java's `Throwable.getMessage()`: a Flint exception's `getMessage` (RuntimeException, AssertionError and the

@@ -114,17 +114,12 @@ interface ErrorResponse
     }
 }
 
-/// Spring's class name for a D class: framework classes map `flint.` back to `org.springframework.` (R1).
+/// Spring's class name for a D class, Java's `getClass().getName()`, derived from its D name (R1, Q14).
 package(flint) string javaClassName(const TypeInfo_Class type) pure nothrow
 {
-    const name = type.name;
-    static immutable string[3] thirdParty = ["flint.jakarta.", "flint.jackson.", "flint.java."];
-    foreach (prefix; thirdParty)
-        if (name.length > prefix.length && name[0 .. prefix.length] == prefix)
-            return name[6 .. $];
-    if (name.length > 6 && name[0 .. 6] == "flint.")
-        return "org.springframework." ~ name[6 .. $];
-    return name;
+    import flint.java.lang.throwable : javaClassNameFor;
+
+    return javaClassNameFor(type.name);
 }
 
 /// A trace that records nothing, so framework control-flow exceptions skip backtrace capture (ADR-030 s4).

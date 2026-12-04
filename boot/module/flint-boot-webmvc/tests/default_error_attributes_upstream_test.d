@@ -235,7 +235,7 @@ version (FlintMethodValidationResult)
     setException(f.request, new RuntimeException("Test"));
     auto attributes = errorAttributes.getErrorAttributes(f.webRequest,
             ErrorAttributeOptions.of(Include.EXCEPTION, Include.MESSAGE));
-    assert(attributes.get("exception").get!string == typeid(RuntimeException).name);
+    assert(attributes.get("exception").get!string == "java.lang.RuntimeException"); // getClass().getName() (Q14)
     assert(attributes.get("message").get!string == "Test");
 }
 
@@ -246,7 +246,7 @@ version (FlintMethodValidationResult)
     auto attributes = f.errorAttributes.getErrorAttributes(f.webRequest, ErrorAttributeOptions.of(Include.STACK_TRACE));
     auto trace = attributes.get("trace");
     assert(!trace.isNull());
-    assert(trace.get!string.startsWith("flint.java.lang"), trace.get!string);
+    assert(trace.get!string.startsWith("java.lang"), trace.get!string);
 }
 
 @("DefaultErrorAttributesTests.withoutStackTraceAttribute") unittest

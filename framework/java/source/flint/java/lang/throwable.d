@@ -8,7 +8,9 @@ suppressed list and prints Java's `toString`, so these functions forward to thos
 D-specific and has no Java counterpart:
 - a throwable that isn't compiled (druntime's, or a hand class over D's `Exception`) has no suppressed slot, so its
   list rides on D's `next` chain as a hidden holder, as before the cutover;
-- `collateralNext` walks D's collateral `next` chain past those holders.
+- `collateralNext` walks D's collateral `next` chain past those holders;
+- `javaClassNameOf` gives a class's Java name, `getClass().getName()`, for the contexts Spring fills with it (the
+  error body's "exception" attribute, rollback-rule matching, a logged throwable's first line). Q14, 2026-12-04.
 
 Ports `java.lang.Throwable.addSuppressed` and `java.lang.Throwable.getSuppressed` from OpenJDK 21.0.13 (R8).
 Modified by the Flint authors.
@@ -20,6 +22,7 @@ public import flint.java.internal.compiled.throwables : javaToString;
 import flint.java.internal.compiled.throwables : ThrowableMembers;
 import flint.java.lang.nullpointerexception : NullPointerException;
 import flint.java.lang.illegalargumentexception : IllegalArgumentException;
+import flint.java.internal.compiled.names : JavaNamed;
 
 @safe:
 
@@ -115,4 +118,177 @@ Throwable collateralNext(Throwable t) pure nothrow @nogc
     while (next !is null && cast(SuppressedHolder) next !is null)
         next = next.next;
     return next;
+}
+
+/++
+Java's `o.getClass().getName()` (Q14): the name Spring's error attributes, rollback rules and log output show. A
+compiled class answers the binary name javac gave it (`java.lang.IllegalStateException`); any other class the name
+`javaClassNameOf(typeid(o))` derives from its D name. Null for null.
++/
+string javaClassNameOf(Object o) nothrow
+{
+    if (o is null)
+        return null;
+    if (auto named = cast(JavaNamed) o)
+    {
+        const name = named.javaClassName_();
+        if (name !is null)
+            return name;
+    }
+    return javaClassNameOf(typeid(o));
+}
+
+/++
+A logged throwable's first line as Logback prints it (Q14): its `getClass().getName()`, then ": " and its
+`getMessage()` when that isn't null. Null for null.
++/
+string javaThrowableLine(Throwable t) nothrow
+{
+    import flint.java.internal.compiled.throwables : javaGetMessage;
+
+    if (t is null)
+        return null;
+    const name = javaClassNameOf(t);
+    const message = javaGetMessage(t);
+    return message is null ? name : name ~ ": " ~ message;
+}
+
+/++
+The Java name of a D class (Q14), for a class Flint ports or one an application declares:
+- D's roots are Java's: `Throwable`, `Exception` and `Error` are `java.lang.Throwable`, `java.lang.Exception` and
+  `java.lang.Error`, and D's `Object` is `java.lang.Object`;
+- a class's canonical name (`flint.engine.aot.registry.canonicalClassName`) maps back by R1: the module that holds
+  one type (`flint.java.lang.illegalstateexception`) is dropped, a nested class follows its outer class after `$`, a
+  keyword's trailing `_` goes, and the root becomes the upstream's (`flint.web` is `org.springframework.web`,
+  `flint.jackson` is `com.fasterxml.jackson`, `flint.java` is `java`);
+- Flint's own runtime (`flint.engine`, `flint.os`, ...) and an application's classes keep their D names.
+`type` must not be null.
++/
+string javaClassNameOf(const TypeInfo_Class type) nothrow
+{
+    import flint.engine.aot.registry : canonicalClassName;
+
+    if (type is typeid(Throwable))
+        return "java.lang.Throwable";
+    if (type is typeid(Exception))
+        return "java.lang.Exception";
+    if (type is typeid(Error))
+        return "java.lang.Error";
+    if (type is typeid(Object))
+        return "java.lang.Object";
+    return javaClassNameFor(canonicalClassName(type));
+}
+
+/++
+The Java name for a class's fully qualified D name, by the rules of `javaClassNameOf(TypeInfo_Class)`: for a name
+that only exists as text, such as a `Class`-valued annotation attribute's (`ClassRef`).
++/
+string javaClassNameFor(string d) pure nothrow
+{
+    switch (d)
+    {
+    case "object.Throwable":
+        return "java.lang.Throwable";
+    case "object.Exception":
+        return "java.lang.Exception";
+    case "object.Error":
+        return "java.lang.Error";
+    case "object.Object":
+        return "java.lang.Object";
+    default:
+        break;
+    }
+    enum prefix = "flint.";
+    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)
+        return d;
+    string[] parts;
+    size_t from = prefix.length;
+    foreach (i; prefix.length .. d.length + 1)
+        if (i == d.length || d[i] == '.')
+        {
+            parts ~= d[from .. i];
+            from = i + 1;
+        }
+    const root = upstreamRoot(parts[0]);
+    if (root is null)
+        return d;
+    string name = root;
+    bool inClass;
+    foreach (i, part; parts[1 .. $])
+    {
+        const index = i + 1;
+        if (!inClass && index + 1 < parts.length && isLower(part)
+                && lowerAscii(trimKeyword(parts[index + 1])) == trimKeyword(part))
+            continue; // the module that holds one type: Java has no such package
+        const segment = trimKeyword(part);
+        const classPart = segment.length && segment[0] >= 'A' && segment[0] <= 'Z';
+        name ~= (inClass ? "$" : ".") ~ segment;
+        inClass = inClass || classPart;
+    }
+    return name;
+}
+
+// The Java package root for a D root under `flint.` (R1), or null for Flint's own runtime.
+private string upstreamRoot(string root) pure nothrow
+{
+    switch (root)
+    {
+    case "java":
+    case "javax":
+    case "jakarta":
+    case "reactor":
+        return root;
+    case "jackson":
+        return "com.fasterxml.jackson";
+    case "slf4j":
+        return "org.slf4j";
+    case "micrometer":
+        return "io.micrometer";
+    case "hibernate":
+        return "org.hibernate";
+    case "thymeleaf":
+        return "org.thymeleaf";
+    case "aspectj":
+        return "org.aspectj";
+    case "postgresql":
+        return "org.postgresql";
+    case "sqlite":
+        return "org.sqlite";
+    // Flint's own packages (policy/packages.json): no Java counterpart
+    case "engine":
+    case "arena":
+    case "conc":
+    case "config":
+    case "serde":
+    case "validate":
+    case "log":
+    case "cli":
+    case "term":
+    case "os":
+        return null;
+    default:
+        return "org.springframework." ~ root;
+    }
+}
+
+private string trimKeyword(string s) pure nothrow @nogc
+{
+    return s.length && s[$ - 1] == '_' ? s[0 .. $ - 1] : s;
+}
+
+private bool isLower(string s) pure nothrow @nogc
+{
+    foreach (c; s)
+        if (c >= 'A' && c <= 'Z')
+            return false;
+    return true;
+}
+
+private string lowerAscii(string s) pure nothrow
+{
+    auto copy = s.dup;
+    foreach (ref c; copy)
+        if (c >= 'A' && c <= 'Z')
+            c += 'a' - 'A';
+    return copy.idup;
 }

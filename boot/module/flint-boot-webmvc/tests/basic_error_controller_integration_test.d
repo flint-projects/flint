@@ -4,7 +4,7 @@
 // Modified by the Flint authors: `SpringApplication.run` with `--server.port=0` and a `RestTestClient` become
 // webmvc_test_support's `MvcFixture`, the auto-configured DispatcherServlet with the servlet container's error
 // dispatch replayed on the same request, so the responses are the JSON the error controller writes; `--spring.web.*`
-// arguments are `flint.web.*` entries; `exception.getName()` is the D class name (`typeid(...).name`); `@Valid
+// arguments are `flint.web.*` entries; `exception.getName()` is Java's class name (`javaClassNameOf`, Q14); `@Valid
 // @RequestBody DummyBody` is validated by a spring-context `Validator` that rejects a missing `content`, as
 // Hibernate Validator's `@NotNull` would (boot-validation is not in this package's dependencies). The `message` and
 // `errors` attributes of a `BindingResult` wait behind FlintErrorAttributesBindingErrors.
@@ -16,7 +16,7 @@ import flint.engine.aot.any : Any;
 import flint.http : HttpStatus;
 import flint.jackson.databind.node : JsonNode;
 import flint.jakarta.servlet.http : HttpServletRequest;
-import flint.java.lang : IllegalStateException, RuntimeException;
+import flint.java.lang : IllegalStateException, RuntimeException, javaClassNameOf;
 import flint.java.util : HashMap, Map;
 import flint.jakarta.validation : Valid;
 import flint.validation : Errors, MapBindingResult, Validator;
@@ -187,6 +187,12 @@ private JsonNode getResponseMap(MvcFixture fixture, string url)
     return fixture.performForJson("GET", path.length ? path : "/", question < 0 ? null : url[question + 1 .. $]);
 }
 
+// Java's `T.class.getName()` (Q14)
+private string nameOf(T)()
+{
+    return javaClassNameOf(typeid(T));
+}
+
 private void assertErrorAttributes(JsonNode content, string status, string error, string exception,
         string message, string path)
 {
@@ -216,15 +222,14 @@ private string[2][] includeAll()
 private void exceptionWithStackTraceAndMessage(MvcFixture fixture, string path)
 {
     auto response = getResponseMap(fixture, path);
-    assertErrorAttributes(response, "500", "Internal Server Error", typeid(IllegalStateException)
-            .name, "Expected!", "/");
+    assertErrorAttributes(response, "500", "Internal Server Error", nameOf!IllegalStateException, "Expected!", "/");
     assert(response.has("trace"));
 }
 
 private void exceptionWithoutStackTraceAndMessage(MvcFixture fixture, string path)
 {
     auto response = getResponseMap(fixture, path);
-    assertErrorAttributes(response, "500", "Internal Server Error", typeid(IllegalStateException).name, null, "/");
+    assertErrorAttributes(response, "500", "Internal Server Error", nameOf!IllegalStateException, null, "/");
     assert(!response.has("trace"));
 }
 
@@ -274,14 +279,14 @@ private void exceptionWithoutStackTraceAndMessage(MvcFixture fixture, string pat
         ["flint.web.error.include-exception", "true"], ["flint.web.error.include-message", "always"]
     ]);
     auto response = getResponseMap(fixture, "/noMessage");
-    assertErrorAttributes(response, "500", "Internal Server Error", typeid(IllegalStateException)
-            .name, "No message available", "/noMessage");
+    assertErrorAttributes(response, "500", "Internal Server Error", nameOf!IllegalStateException,
+            "No message available", "/noMessage");
 }
 
 @("BasicErrorControllerIntegrationTests.testErrorForAnnotatedExceptionWithoutMessage") unittest
 {
     auto response = getResponseMap(load([["flint.web.error.include-exception", "true"]]), "/annotated");
-    assertErrorAttributes(response, "400", "Bad Request", typeid(ExpectedException).name, null, "/annotated");
+    assertErrorAttributes(response, "400", "Bad Request", nameOf!ExpectedException, null, "/annotated");
 }
 
 @("BasicErrorControllerIntegrationTests.testErrorForAnnotatedExceptionWithMessage") unittest
@@ -290,14 +295,14 @@ private void exceptionWithoutStackTraceAndMessage(MvcFixture fixture, string pat
             ["flint.web.error.include-exception", "true"],
             ["flint.web.error.include-message", "always"]
     ]), "/annotated");
-    assertErrorAttributes(response, "400", "Bad Request", typeid(ExpectedException).name, "Expected!", "/annotated");
+    assertErrorAttributes(response, "400", "Bad Request", nameOf!ExpectedException, "Expected!", "/annotated");
 }
 
 @("BasicErrorControllerIntegrationTests.testErrorForAnnotatedNoReasonExceptionWithoutMessage") unittest
 {
     auto response = getResponseMap(load([["flint.web.error.include-exception", "true"]]), "/annotatedNoReason");
-    assertErrorAttributes(response, "406", "Not Acceptable", typeid(NoReasonExpectedException)
-            .name, null, "/annotatedNoReason");
+    assertErrorAttributes(response, "406", "Not Acceptable", nameOf!NoReasonExpectedException,
+            null, "/annotatedNoReason");
 }
 
 @("BasicErrorControllerIntegrationTests.testErrorForAnnotatedNoReasonExceptionWithMessage") unittest
@@ -306,8 +311,8 @@ private void exceptionWithoutStackTraceAndMessage(MvcFixture fixture, string pat
             ["flint.web.error.include-exception", "true"],
             ["flint.web.error.include-message", "always"]
     ]), "/annotatedNoReason");
-    assertErrorAttributes(response, "406", "Not Acceptable", typeid(NoReasonExpectedException)
-            .name, "Expected message", "/annotatedNoReason");
+    assertErrorAttributes(response, "406", "Not Acceptable", nameOf!NoReasonExpectedException,
+            "Expected message", "/annotatedNoReason");
 }
 
 @("BasicErrorControllerIntegrationTests.testErrorForAnnotatedNoMessageExceptionWithMessage") unittest
@@ -316,8 +321,8 @@ private void exceptionWithoutStackTraceAndMessage(MvcFixture fixture, string pat
             ["flint.web.error.include-exception", "true"],
             ["flint.web.error.include-message", "always"]
     ]), "/annotatedNoMessage");
-    assertErrorAttributes(response, "406", "Not Acceptable", typeid(NoReasonExpectedException)
-            .name, "No message available", "/annotatedNoMessage");
+    assertErrorAttributes(response, "406", "Not Acceptable", nameOf!NoReasonExpectedException,
+            "No message available", "/annotatedNoMessage");
 }
 
 private string[2][] withBindingErrors(string include)
@@ -338,14 +343,14 @@ private string[2][] withMessage(string include)
 private void bindingExceptionWithoutErrors(MvcFixture fixture, string param)
 {
     auto response = getResponseMap(fixture, "/bind" ~ param);
-    assertErrorAttributes(response, "400", "Bad Request", typeid(MethodArgumentNotValidException).name, null, "/bind");
+    assertErrorAttributes(response, "400", "Bad Request", nameOf!MethodArgumentNotValidException, null, "/bind");
     assert(!response.has("errors"));
 }
 
 private void bindingExceptionWithoutMessage(MvcFixture fixture, string param)
 {
     auto response = getResponseMap(fixture, "/bind" ~ param);
-    assertErrorAttributes(response, "400", "Bad Request", typeid(MethodArgumentNotValidException).name, null, "/bind");
+    assertErrorAttributes(response, "400", "Bad Request", nameOf!MethodArgumentNotValidException, null, "/bind");
     assert(!response.has("errors"));
 }
 
@@ -353,15 +358,15 @@ private void bindingExceptionWithoutMessage(MvcFixture fixture, string param)
 private void bindingExceptionWithErrors(MvcFixture fixture, string param)
 {
     auto response = getResponseMap(fixture, "/bind" ~ param);
-    assertErrorAttributes(response, "400", "Bad Request", typeid(MethodArgumentNotValidException).name, null, "/bind");
+    assertErrorAttributes(response, "400", "Bad Request", nameOf!MethodArgumentNotValidException, null, "/bind");
     assert(response.has("errors"));
 }
 
 private void bindingExceptionWithMessage(MvcFixture fixture, string param)
 {
     auto response = getResponseMap(fixture, "/bind" ~ param);
-    assertErrorAttributes(response, "400", "Bad Request", typeid(MethodArgumentNotValidException)
-            .name, "Validation failed for object='test'. Error count: 1", "/bind");
+    assertErrorAttributes(response, "400", "Bad Request", nameOf!MethodArgumentNotValidException,
+            "Validation failed for object='test'. Error count: 1", "/bind");
     assert(!response.has("errors"));
 }
 
@@ -419,8 +424,8 @@ private void bindingExceptionWithMessage(MvcFixture fixture, string param)
 {
     auto response = load([["flint.web.error.include-exception", "true"]]).performForJson("POST",
             "/bodyValidation", null, "application/json", "application/json", "{}");
-    assertErrorAttributes(response, "400", "Bad Request", typeid(MethodArgumentNotValidException)
-            .name, null, "/bodyValidation");
+    assertErrorAttributes(response, "400", "Bad Request", nameOf!MethodArgumentNotValidException,
+            null, "/bodyValidation");
     assert(!response.has("errors"));
 }
 

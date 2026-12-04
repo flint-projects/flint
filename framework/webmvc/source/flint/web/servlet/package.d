@@ -20,6 +20,7 @@ import flint.http : HttpHeaders, HttpMethod, HttpStatus, HttpStatusCode, MediaTy
 import flint.jakarta.servlet : RequestDispatcher, ServletException, ServletRequest, ServletResponse;
 import flint.jakarta.servlet.http : HttpServlet, HttpServletRequest, HttpServletResponse;
 import flint.java.lang.illegalstateexception : IllegalStateException;
+import flint.java.lang.throwable : javaClassNameOf;
 import flint.java.util.linkedhashmap : LinkedHashMap;
 import flint.java.util.locale : Locale;
 import flint.web : ErrorResponse, skipBacktrace;
@@ -915,7 +916,7 @@ class DispatcherServlet : HttpServlet, FastDispatch
     {
         if (request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE).isNull())
             request.setAttribute(RequestDispatcher.ERROR_STATUS_CODE, Any.of(200));
-        request.setAttribute(RequestDispatcher.ERROR_EXCEPTION_TYPE, Any.of(typeid(ex).name));
+        request.setAttribute(RequestDispatcher.ERROR_EXCEPTION_TYPE, Any.of(javaClassNameOf(ex))); // getClass().getName()
         request.setAttribute(RequestDispatcher.ERROR_MESSAGE, Any.of(messageOf(ex).idup));
         request.setAttribute(RequestDispatcher.ERROR_EXCEPTION, Any.of(cast(Object) ex));
         request.setAttribute(RequestDispatcher.ERROR_REQUEST_URI, Any.of(request.getRequestURI()));
