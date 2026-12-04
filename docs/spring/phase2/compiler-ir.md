@@ -960,6 +960,14 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   (`throw compilerStub("<form> [<slice> <rule>]: <detail>")`, Java's UnsupportedOperationException from the generated
   `<prefix>.internal.compilerstub`); a refused field initializer makes the field pending; a refused instance
   initializer stubs the constructors. Attributes are inferred to their greatest fixpoint over the whole library.
+  **CL32** (`ir.FoldInstanceInitializers`, pass `initfold`, run on the loaded corpus before the declaration passes;
+  golden `initfold`): a class's instance variable initializers and instance initializer blocks run, in source
+  order, in every constructor that doesn't start with `this(...)`, right after its `super(...)` call, as Java runs
+  them (JLS 12.5); the field is declared with Java's zero default, an initializer that is that default is dropped,
+  javac's mandated default constructor that receives statements is printed, and a block's locals are renumbered past
+  the constructor's. Before CL32 the declaration pass, which keeps only initializers it can copy as literals (none in
+  library mode), dropped every one: `ZipEntry`'s `size = -1`, `Adler32`'s `adler = 1`, `IntSummaryStatistics`'s
+  `min = Integer.MAX_VALUE` (oracle triage, 2026-12-04).
 - **Pre-emit analysis** (`library_analysis.go`, rules CL1–CL25, graalvm-design.md section 8's V-rules): each class of
   D compile error the first builds hit is a rule that corrects a declaration to the rulebook's D form or refuses the
   construct before any D is written, counted in the census. A D error the analysis passed is a surprise: it is closed

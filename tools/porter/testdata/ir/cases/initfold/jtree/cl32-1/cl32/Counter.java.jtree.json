@@ -1,0 +1,364 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "cl32-1/cl32/Counter.java",
+ "module": "",
+ "package": "cl32",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "cl32.Counter",
+   "binary": "cl32/Counter",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [202, 745],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "field",
+     "name": "start",
+     "line": 7,
+     "p": [229, 252],
+     "flags": ["private"],
+     "t": "int",
+     "desc": "I",
+     "init": {"k": "literal", "p": [249, 251], "lit": "int", "t": "int", "const": "-1"}
+    },
+    {"k": "field", "name": "count", "line": 8, "p": [257, 275], "flags": ["private"], "t": "int", "desc": "I"},
+    {
+     "k": "field",
+     "name": "on",
+     "line": 9,
+     "p": [280, 307],
+     "flags": ["private"],
+     "t": "boolean",
+     "desc": "Z",
+     "init": {"k": "literal", "p": [301, 306], "lit": "boolean", "t": "boolean", "const": "false"}
+    },
+    {
+     "k": "field",
+     "name": "low",
+     "line": 10,
+     "p": [312, 358],
+     "flags": ["private"],
+     "t": "double",
+     "desc": "D",
+     "init": {
+      "k": "select",
+      "p": [333, 357],
+      "name": "POSITIVE_INFINITY",
+      "n": 340,
+      "x": {
+       "k": "ident",
+       "p": [333, 339],
+       "name": "Double",
+       "n": 333,
+       "sym": {"kind": "class", "name": "java.lang.Double"},
+       "t": "java.lang.Double"
+      },
+      "sym": {"kind": "field", "owner": "java.lang.Double", "name": "POSITIVE_INFINITY", "t": "double", "desc": "D", "static": true, "final": true},
+      "t": "double",
+      "const": "Infinity"
+     }
+    },
+    {
+     "k": "field",
+     "name": "seen",
+     "line": 11,
+     "p": [363, 395],
+     "flags": ["private"],
+     "t": "int[]",
+     "desc": "[I",
+     "init": {
+      "k": "new_array",
+      "p": [384, 394],
+      "dims": [
+       {"k": "literal", "p": [392, 393], "lit": "int", "t": "int", "const": "2"}
+      ],
+      "t": "int[]"
+     }
+    },
+    {
+     "k": "initializer",
+     "line": 13,
+     "p": [401, 454],
+     "body": {
+      "k": "block",
+      "p": [401, 454],
+      "stmts": [
+       {
+        "k": "local",
+        "p": [411, 425],
+        "name": "k",
+        "t": "int",
+        "init": {
+         "k": "ident",
+         "p": [419, 424],
+         "name": "start",
+         "n": 419,
+         "sym": {"kind": "field", "owner": "cl32.Counter", "name": "start", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [434, 448],
+        "x": {
+         "k": "assign",
+         "p": [434, 447],
+         "lhs": {
+          "k": "ident",
+          "p": [434, 439],
+          "name": "count",
+          "n": 434,
+          "sym": {"kind": "field", "owner": "cl32.Counter", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "binary",
+          "p": [442, 447],
+          "op": "+",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [442, 443],
+           "name": "k",
+           "n": 442,
+           "sym": {"kind": "local_variable", "name": "k", "t": "int", "decl": 411},
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [446, 447], "lit": "int", "t": "int", "const": "2"},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "base", "line": 18, "p": [460, 483], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 20,
+     "p": [489, 531],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [506, 531],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [506, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [506, -1],
+         "implicit": true,
+         "n": 506,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [516, 525],
+        "x": {
+         "k": "assign",
+         "p": [516, 524],
+         "lhs": {
+          "k": "ident",
+          "p": [516, 520],
+          "name": "base",
+          "n": 516,
+          "sym": {"kind": "field", "owner": "cl32.Counter", "name": "base", "t": "int", "desc": "I", "final": true},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {"k": "literal", "p": [523, 524], "lit": "int", "t": "int", "const": "7"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 24,
+     "p": [537, 612],
+     "flags": ["public"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [552, 560], "name": "base", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [562, 612],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [572, 580],
+        "x": {
+         "k": "call",
+         "p": [572, 579],
+         "n": 572,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [589, 606],
+        "x": {
+         "k": "assign",
+         "p": [589, 605],
+         "lhs": {
+          "k": "select",
+          "p": [589, 598],
+          "name": "base",
+          "n": 594,
+          "x": {"k": "this", "p": [589, 593], "t": "cl32.Counter"},
+          "sym": {"kind": "field", "owner": "cl32.Counter", "name": "base", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [601, 605],
+          "name": "base",
+          "n": 601,
+          "sym": {"kind": "parameter", "name": "base", "t": "int", "decl": 552},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 29,
+     "p": [618, 689],
+     "flags": ["public"],
+     "desc": "(II)V",
+     "sig": "(int,int)void",
+     "params": [
+      {"k": "var", "p": [633, 641], "name": "base", "t": "int"},
+      {"k": "var", "p": [643, 652], "name": "extra", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [654, 689],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [664, 683],
+        "x": {
+         "k": "call",
+         "p": [664, 682],
+         "n": 664,
+         "ctorCall": "this",
+         "name": "this",
+         "callee": {"owner": "cl32.Counter", "name": "<init>", "desc": "(I)V", "params": ["int"]},
+         "dispatch": "special",
+         "itype": "(int)void",
+         "args": [
+          {
+           "k": "binary",
+           "p": [669, 681],
+           "op": "+",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [669, 673],
+            "name": "base",
+            "n": 669,
+            "sym": {"kind": "parameter", "name": "base", "t": "int", "decl": 633},
+            "t": "int"
+           },
+           "r": {
+            "k": "ident",
+            "p": [676, 681],
+            "name": "extra",
+            "n": 676,
+            "sym": {"kind": "parameter", "name": "extra", "t": "int", "decl": 643},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "count",
+     "line": 33,
+     "p": [695, 743],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [707, 743],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [717, 737],
+        "x": {
+         "k": "binary",
+         "p": [724, 736],
+         "op": "+",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [724, 729],
+          "name": "count",
+          "n": 724,
+          "sym": {"kind": "field", "owner": "cl32.Counter", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [732, 736],
+          "name": "base",
+          "n": 732,
+          "sym": {"kind": "field", "owner": "cl32.Counter", "name": "base", "t": "int", "desc": "I", "final": true},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

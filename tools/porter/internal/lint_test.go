@@ -44,6 +44,7 @@ var languageTables = map[string]string{
 	"ir/lower.go:jprims":             "the JVM's primitive descriptor letters and their Java keywords (JVMS 4.3.2)",
 	"ir/lower.go:boxes":              "JLS 5.1.7's boxing conversions, by descriptor",
 	"ir/convert.go:ConvertPass":      "the convert pass's declaration (its inputs and outputs)",
+	"ir/initfold.go:InitFoldPass":    "the initfold pass's declaration (its inputs and outputs)",
 	"ir/operators.go:OperatorsPass":  "the operators pass's declaration (its inputs and outputs)",
 	"ir/calls.go:CallsPass":          "the calls pass's declaration (its inputs and outputs)",
 	"ir/control.go:ControlPass":      "the control pass's declaration (its inputs and outputs)",

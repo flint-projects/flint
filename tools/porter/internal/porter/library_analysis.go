@@ -557,6 +557,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL32"] = "instance initializers run in each constructor that doesn't start with this(...), after super(...)"
 	analysisTitles["CL31"] = "a class given a snapshot constructor keeps an explicit default constructor"
 	analysisTitles["CL30"] = "a Java enum is a class: values() and valueOf(String) overlays, constants built at build time"
 	analysisTitles["CL26"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"

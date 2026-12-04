@@ -126,6 +126,8 @@ type library struct {
 	calls    *libCalls
 	census   *LibraryCensus
 	analysis *analysis
+	// folded are the classes whose instance initializers CL32 moved into their constructors
+	folded []string
 	// stubLater are bodies the analysis refused before lowering (CL2c)
 	stubLater [][2]*ir.Node
 	// snapshots are each module's build-time initialization forms (library_bti.go), bti the census section
@@ -172,6 +174,9 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 		return nil, err
 	}
 	l.analysis = &analysis{l: l, findings: map[string]*AnalysisFinding{}}
+	for _, sym := range l.folded {
+		l.analysis.note("CL32", sym)
+	}
 	if opts.BuildInit {
 		if err := l.buildInit(); err != nil {
 			return nil, err
@@ -238,6 +243,7 @@ func (l *library) load() error {
 		return err
 	}
 	l.log("%d Java enums declared as classes (R15/R18 for compiled code)", l.enumsAsClasses(st.Corpus))
+	l.log("%d classes run their instance initializers in their constructors (CL32)", l.foldInitializers(st.Corpus))
 	for _, s := range st.Corpus.World.Symbols {
 		if s.Status == ir.StatusMapped {
 			s.Status, s.D = ir.StatusUnmapped, ""

@@ -321,6 +321,14 @@ func (l *library) enumsAsClasses(c *ir.Corpus) int {
 	return n
 }
 
+// foldInitializers is CL32 over the loaded corpus: every class's instance initializers run in its constructors
+// (ir.FoldCorpus), member types included; local and anonymous classes keep their own forms (J1). It reports the
+// classes changed.
+func (l *library) foldInitializers(c *ir.Corpus) int {
+	l.folded = ir.FoldCorpus(c)
+	return len(l.folded)
+}
+
 // enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL30), and makes its Java
 // constructors stubs: a constant's object is built by the build-time snapshot (or stays pending), never at run time
 // through the constructor, which would need javac's synthetic name and ordinal parameters.
