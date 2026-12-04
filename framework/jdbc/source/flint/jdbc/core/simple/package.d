@@ -20,6 +20,8 @@ case. Callbacks also accept delegates (R9). `rowSet()` and `stream()` are deferr
 +/
 module flint.jdbc.core.simple;
 
+import flint.conc.parker : sectionOwner;
+import flint.conc.parklock : newParkLock, ParkLock;
 import flint.dao : InvalidDataAccessApiUsageException;
 import flint.dao.support : DataAccessUtils;
 import flint.engine.aot.any : Any;
@@ -853,6 +855,10 @@ abstract class AbstractJdbcInsert
     private string[] declaredColumns;
     private string[] generatedKeyNames;
     private bool compiled;
+    /// Compiles once: Flint's park lock, not D's `synchronized`. Compiling reads the table's metadata through the
+    /// data source, which may suspend the fiber (a lease wait, a query); druntime's monitor is recursive per OS thread
+    /// and would let another fiber of the same worker compile beside it (engines-4).
+    private ParkLock compileLock;
     private string insertString = "";
     private int[] insertTypes;
 
@@ -870,6 +876,7 @@ abstract class AbstractJdbcInsert
         if (jdbcTemplate is null)
             throw new IllegalArgumentException("JdbcTemplate must not be null");
         this.jdbcTemplate = jdbcTemplate;
+        compileLock = newParkLock();
         tableMetaDataContext = new TableMetaDataContext;
         logger = LoggerFactory.getLogger(typeid(this).name);
     }
@@ -995,24 +1002,25 @@ abstract class AbstractJdbcInsert
     /// configuration for this object and subsequent attempts to compile are ignored.
     final void compile()
     {
-        synchronized (this)
-        {
-            if (isCompiled())
-                return;
-            if (getTableName() is null)
-                throw new InvalidDataAccessApiUsageException("Table name is required");
-            if (isQuoteIdentifiers() && declaredColumns.length == 0)
-                throw new InvalidDataAccessApiUsageException(
-                        "Explicit column names must be provided when using quoted identifiers");
-            try
-                jdbcTemplate.afterPropertiesSet();
-            catch (IllegalArgumentException ex)
-                throw new InvalidDataAccessApiUsageException(ex.msg);
-            compileInternal();
-            compiled = true;
-            if (logger.isDebugEnabled())
-                logger.debug_("JdbcInsert for table [" ~ getTableName() ~ "] compiled");
-        }
+        auto self = sectionOwner();
+        compileLock.lock(self, long.max, null);
+        scope (exit)
+            compileLock.unlock(self);
+        if (isCompiled())
+            return;
+        if (getTableName() is null)
+            throw new InvalidDataAccessApiUsageException("Table name is required");
+        if (isQuoteIdentifiers() && declaredColumns.length == 0)
+            throw new InvalidDataAccessApiUsageException(
+                    "Explicit column names must be provided when using quoted identifiers");
+        try
+            jdbcTemplate.afterPropertiesSet();
+        catch (IllegalArgumentException ex)
+            throw new InvalidDataAccessApiUsageException(ex.msg);
+        compileInternal();
+        compiled = true;
+        if (logger.isDebugEnabled())
+            logger.debug_("JdbcInsert for table [" ~ getTableName() ~ "] compiled");
     }
 
     /// Delegate method to perform the actual compilation. Subclasses can override this template method to perform

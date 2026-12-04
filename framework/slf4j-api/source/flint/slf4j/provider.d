@@ -6,6 +6,8 @@
 /// replaces only the output, with `setAppender`, to print its own console format.
 module flint.slf4j.provider;
 
+import flint.conc.parker : sectionOwner;
+import flint.conc.parklock : newParkLock, ParkLock;
 import flint.conc.slot : ProcessSlot;
 import flint.engine.aot.any : Any;
 import flint.engine.reactor.local : FiberLocal;
@@ -334,9 +336,13 @@ private final class EngineLogger
 
     private FlintLog logger;
     private bool open;
+    /// Guards close, which drains the logger (`flush` and `close` wait for its consumer, and on a reactor fiber the
+    /// wait suspends): Flint's park lock, not D's `synchronized`, recursive per OS thread (engines-4).
+    private ParkLock lifecycle;
 
     this()
     {
+        lifecycle = newParkLock();
         LogOptions options;
         options.level = LogLevel.trace;
         options.format = Format.console;
@@ -353,14 +359,15 @@ private final class EngineLogger
 
     void close()
     {
-        synchronized (this)
-        {
-            if (!open)
-                return;
-            open = false;
-            logger.flush();
-            logger.close();
-        }
+        auto self = sectionOwner();
+        lifecycle.lock(self, long.max, null);
+        scope (exit)
+            lifecycle.unlock(self);
+        if (!open)
+            return;
+        open = false;
+        logger.flush();
+        logger.close();
     }
 
     void write(Level level, string message, scope const(Field)[] fields)
