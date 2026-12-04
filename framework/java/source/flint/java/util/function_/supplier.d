@@ -14,7 +14,7 @@ interface Supplier(T)
     T get();
 
     /// The `get` method as a delegate.
-    final T delegate() @safe asDelegate()()
+    T delegate() @safe asDelegate()()
     {
         return &get;
     }
