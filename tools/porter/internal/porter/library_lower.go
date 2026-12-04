@@ -415,7 +415,7 @@ func (c *libCalls) bound(owner *ir.Node, el, desc string) (*ir.CalleeFact, *ir.R
 	if rb != nil {
 		b = rb
 	}
-	store, fb := c.fieldPaths(el, b)
+	wb, fb := c.fieldPaths(el, b)
 	if fb != nil {
 		b = fb
 	}
@@ -483,9 +483,23 @@ func (c *libCalls) bound(owner *ir.Node, el, desc string) (*ir.CalleeFact, *ir.R
 			c.l.analysis.note("CL60", el)
 		}
 	}
-	if store != "" {
-		// the engine's result goes into the receiver's field, as JNI's SetIntField does (open0's descriptor)
-		f.Template = "$0." + store + " = " + f.Template
+	if wb != nil {
+		if wb.before >= 0 {
+			// close0: the field is -1 before the native closes the old number (fileDescriptorClose), so a closed
+			// stream never reaches a recycled descriptor, even when the close throws
+			f.Template = strings.Replace(f.Template, "$0."+wb.beforeField,
+				"javaExchange($0."+wb.beforeField+", "+wb.beforeValue+")", 1)
+			f.Imports = append(f.Imports, "javaExchange="+c.l.runtimePrefix()+".nullcheck.javaExchange")
+		}
+		if wb.store != "" {
+			// the engine's result goes into the receiver's field, as JNI's SetIntField does (open0's descriptor)
+			f.Template = "$0." + wb.store + " = " + f.Template
+		}
+		for i, field := range wb.alsoFields {
+			// a second write-back after the call (open0's fd.append from the append flag), skipped when it throws
+			f.Template = "javaAlso($0." + field + ", " + wb.alsoValues[i] + ", " + f.Template + ")"
+			f.Imports = append(f.Imports, "javaAlso="+c.l.runtimePrefix()+".nullcheck.javaAlso")
+		}
 		f.D = f.Template
 	}
 	return f, nil
@@ -527,9 +541,9 @@ func (c *libCalls) resultCast(owner *ir.Node, b *Binding) (*[2]string, *Binding)
 // the path that is private to another module prints `package` (Java's natives read it through JNI; the module's
 // Java package is the reader's). It returns the result's store path ("" for none) and the row without its wait
 // (nil, nil when the row has no such form or a path doesn't resolve).
-func (c *libCalls) fieldPaths(el string, b *Binding) (string, *Binding) {
+func (c *libCalls) fieldPaths(el string, b *Binding) (*writeBacks, *Binding) {
 	if b.Waits == "" || b.On != nil || b.Receiver != "" {
-		return "", nil
+		return nil, nil
 	}
 	var paths []string
 	for _, raw := range b.Items {
@@ -540,52 +554,127 @@ func (c *libCalls) fieldPaths(el string, b *Binding) (string, *Binding) {
 			paths = append(paths, item.Field)
 		}
 	}
-	store := ""
+	wb := &writeBacks{}
+	var rule struct {
+		Field  string          `json:"field"`
+		Value  json.RawMessage `json:"value"`
+		Before bool            `json:"before"`
+		Also   []struct {
+			Field string          `json:"field"`
+			Value json.RawMessage `json:"value"`
+		} `json:"also"`
+		Note string `json:"note"`
+	}
+	stored := -1 // the path index the result goes into
 	if len(b.Result) > 0 {
-		var rule map[string]json.RawMessage
-		if json.Unmarshal(b.Result, &rule) != nil {
-			return "", nil
+		dec := json.NewDecoder(strings.NewReader(string(b.Result)))
+		dec.DisallowUnknownFields()
+		if dec.Decode(&rule) != nil || rule.Field == "" {
+			return nil, nil
 		}
-		for k := range rule {
-			if k != "field" && k != "note" {
-				return "", nil
+		value := ""
+		if len(rule.Value) > 0 {
+			var ok bool
+			if value, ok = writeBackValue(rule.Value); !ok {
+				return nil, nil
 			}
 		}
-		if raw, ok := rule["field"]; !ok || json.Unmarshal(raw, &store) != nil || store == "" {
-			return "", nil
+		switch {
+		case rule.Before && value != "":
+			// close0: the field takes value before the call, which reads its old content (fileDescriptorClose)
+			wb.before = len(paths)
+			wb.beforeValue = value
+		case !rule.Before && value == "":
+			stored = len(paths)
+		default:
+			return nil, nil
 		}
-		paths = append(paths, store)
+		paths = append(paths, rule.Field)
+		for _, also := range rule.Also {
+			v, ok := writeBackValue(also.Value)
+			if also.Field == "" || !ok {
+				return nil, nil
+			}
+			wb.alsoValues = append(wb.alsoValues, v)
+			paths = append(paths, also.Field)
+		}
 	}
 	if len(paths) == 0 {
-		return "", nil
+		return nil, nil
 	}
 	if b.Waits != bindingResultWaits && !strings.HasPrefix(b.Waits, `its argument {"field": `) {
-		return "", nil
+		return nil, nil
 	}
 	typeID, _, _ := strings.Cut(el, "#")
 	var spelled []string
 	for _, path := range paths {
 		d, ok := c.fieldPath(libCanonical(typeID), path)
 		if !ok {
-			return "", nil
+			return nil, nil
 		}
 		spelled = append(spelled, d)
 	}
 	copied := *b
 	copied.Waits = ""
-	for i, path := range paths {
+	reads := len(paths) - len(wb.alsoValues)
+	if len(b.Result) > 0 {
+		reads-- // the rule's own path
+	}
+	for i := 0; i < reads; i++ {
 		read := "$0." + spelled[i]
 		if head, _, ok := strings.Cut(spelled[i], "."); ok && !strings.Contains(spelled[i][len(head)+1:], ".") {
 			// JNI's GET_FD: a null descriptor object reads as -1, which the engine reports as "Stream Closed"
 			read = "($0." + head + " is null ? -1 : $0." + spelled[i] + ")"
 		}
-		copied.Args = strings.ReplaceAll(copied.Args, "$0."+path, read)
+		copied.Args = strings.ReplaceAll(copied.Args, "$0."+paths[i], read)
 	}
-	if store != "" {
-		store = spelled[len(spelled)-1]
+	if wb.before >= 0 && len(b.Result) > 0 && rule.Before {
+		wb.beforeField = spelled[wb.before]
+		if !strings.Contains(copied.Args, "$0."+spelled[wb.before]) {
+			return nil, nil // the field written before the call is the one the call reads
+		}
+	} else {
+		wb.before = -1
+	}
+	if stored >= 0 {
+		wb.store = spelled[stored]
+	}
+	for i := range wb.alsoValues {
+		wb.alsoFields = append(wb.alsoFields, spelled[len(spelled)-len(wb.alsoValues)+i])
 	}
 	c.l.analysis.note("CL71", el)
-	return store, &copied
+	return wb, &copied
+}
+
+// writeBacks are a binding's stores into the receiver's fields (CL71): the result into store, a value into
+// beforeField before the call (which reads its old content), and each also-field's value after the call.
+type writeBacks struct {
+	store                    string
+	before                   int
+	beforeField, beforeValue string
+	alsoFields, alsoValues   []string
+}
+
+// writeBackValue is a write-back's value as D text: an integer or boolean literal, or a $N placeholder.
+func writeBackValue(raw json.RawMessage) (string, bool) {
+	var v any
+	if json.Unmarshal(raw, &v) != nil {
+		return "", false
+	}
+	switch x := v.(type) {
+	case float64:
+		if x != float64(int64(x)) {
+			return "", false
+		}
+		return strconv.FormatInt(int64(x), 10), true
+	case bool:
+		return strconv.FormatBool(x), true
+	case string:
+		if bindingPlaceholderRe.MatchString(x) {
+			return x, true
+		}
+	}
+	return "", false
 }
 
 // fieldPath walks a dotted Java field path from a declared class through its fields' compiled types (supertypes
