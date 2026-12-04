@@ -118,6 +118,25 @@ def tarjan(nodes, edges):
 BODY_MARK = re.compile(r'^\s*// (port:translated|compiler:stub) ')
 
 
+# A declaration whose body D reads for its attributes (inferred pure, nothrow, @safe, @nogc): a function template
+# (`name(T)(...)`, O4's `name()(...)`) or an `auto` function. Its body stays in the interface text.
+INFERRED = re.compile(r'\w\s*\([^()]*\)\s*\(|^\s*(?:[a-z@]+\s+)*auto\s+\w+\s*\(')
+
+IMPORT = re.compile(r'(?<![\w.])import\s+([\w.\s,=]+?)\s*[:;]')
+
+
+def text_imports(text):
+    """The modules a D text imports anywhere: module-level, static and selective imports and those inside function
+    bodies (`import a.b : C;`, `static import a.b;`, `import x = a.b;`, `import a.b, c.d;`)."""
+    out = set()
+    for match in IMPORT.finditer(text):
+        for part in match.group(1).split(','):
+            name = part.split('=')[-1].strip()
+            if re.fullmatch(r'[A-Za-z_]\w*(\.[A-Za-z_]\w*)*', name):
+                out.add(name)
+    return out
+
+
 def interface_text(text):
     """A module's text without its function bodies (the lines from a body's opening brace, whose next line is the
     body marker, to the closing brace at the same indent): what a dependent's type check reads of it."""
@@ -126,7 +145,8 @@ def interface_text(text):
     i = 0
     while i < len(lines):
         line = lines[i]
-        if line.strip() == '{' and i + 1 < len(lines) and BODY_MARK.match(lines[i + 1]):
+        if line.strip() == '{' and i + 1 < len(lines) and BODY_MARK.match(lines[i + 1]) and \
+                not (out and INFERRED.search(out[-1])):
             indent = line[:len(line) - len(line.lstrip())]
             j = i + 1
             while j < len(lines) and lines[j] != indent + '}':
@@ -164,6 +184,11 @@ class Tree:
                         self.modules[mm.group(1)] = p
                         self.imports[mm.group(1)] = []
         self.text = {m: open(p, encoding='utf-8').read() for m, p in self.modules.items()}
+        # the cache key's dependencies are every module the text imports too: a runtime module the census doesn't
+        # list, and an import a function body declares (G9's CL48), change what the module's check reads; the
+        # components (the build's schedule) stay on the printed imports
+        self.key_edges = {m: sorted((set(self.imports[m]) | text_imports(t)) & set(self.modules))
+                          for m, t in self.text.items()}
         self.probes = collections.defaultdict(list)
         probes = json.load(open(os.path.join(out, 'probes.json'), encoding='utf-8'))
         for pr in probes:
@@ -199,12 +224,13 @@ class Tree:
             self.iface[m] = t if TEMPLATE.search(t) else interface_text(t)
 
     def reach(self, comp):
-        """Every module a component's modules import, transitively, outside the component."""
+        """Every module a component's modules import, transitively, outside the component (the cache key's: printed
+        imports, imports inside bodies, and a runtime module's own)."""
         seen, todo = set(), list(self.comps[comp])
         own = set(self.comps[comp])
         while todo:
             m = todo.pop()
-            for w in self.edges[m]:
+            for w in self.key_edges[m]:
                 if w not in seen and w not in own:
                     seen.add(w)
                     todo.append(w)
@@ -223,6 +249,19 @@ class Tree:
         if not lines:
             return ''
         return 'module flint_compile_library_probe_%d;\n\n%s\n' % (comp, '\n'.join(lines))
+
+
+def cache_key(tree, comp, head):
+    """A component's build-cache key: the compiler, flags and tables (head), its modules' texts and probes, and the
+    interface text of every module it reaches (attributes, constructors and the bodies D infers attributes from)."""
+    h = hashlib.sha256()
+    h.update(head)
+    for m in tree.comps[comp]:
+        h.update(m.encode() + b'\0' + tree.text[m].encode())
+    h.update(tree.probe_text(comp).encode())
+    for m in tree.reach(comp):
+        h.update(m.encode() + b'\0' + tree.iface[m].encode())
+    return h.hexdigest()
 
 
 def compiler_id(path):
@@ -264,16 +303,10 @@ def build(args):
         done = {}
         hits = [0]
 
+        head = (cid + '\0' + ' '.join(FLAGS) + '\0').encode() + tables.digest()
+
         def key(comp):
-            h = hashlib.sha256()
-            h.update((cid + '\0' + ' '.join(FLAGS) + '\0').encode())
-            h.update(tables.digest())
-            for m in tree.comps[comp]:
-                h.update(m.encode() + b'\0' + tree.text[m].encode())
-            h.update(tree.probe_text(comp).encode())
-            for m in tree.reach(comp):
-                h.update(m.encode() + b'\0' + tree.iface[m].encode())
-            return h.hexdigest()
+            return cache_key(tree, comp, head)
 
         def run(comp):
             k = key(comp)
