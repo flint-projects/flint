@@ -1011,6 +1011,22 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   argument, D's empty array or String) is a deviation, counted apart from verified, failing and noOracle; when the
   rest differ only where D reaches a compiler stub, the body counts as reaching a stub, not as a different result
   (oracle triage, 2026-12-04).
+- **Oracle coverage** (oracle-coverage-2, 2026-12-04; `porter/oracle_library.go`, the same "library" row):
+  - a member of a generic class runs on the class's erased D instance (each template parameter bound to its
+    erasure's compiled class, else `Object_`), its parameters and result typed by their erasures (`erasedSig`);
+  - an abstract class's or an interface's instance body runs on a compiled concrete subclass or implementation that
+    G2 marks instantiated and that reaches it by Java's dispatch (`concreteFor`); G2's hierarchy and pta passes run on
+    the loaded corpus after the tree is written, so their facts never reach the compile. An abstract class's
+    constructor, and a body no concrete class reaches, run on the minimal subclass;
+  - a constructor body's object, and a void body's object made per case, are compared field by field after the call
+    (`body.FieldProbe`, read through `tupleof` by base-class depth); a non-null result of a compiled class by its
+    `typeid` and fields; a box result through its accessor;
+  - the no-run list is data (`noRun`), followed through the compiled calls; a runner the compiler rejects drops the
+    replays its errors name and builds again (DMD with `-allinst`); each module's runner binaries are deleted after it
+    runs;
+  - every noOracle reason the census reports is either a declared reason (`noOracleReasons`, counted as
+    `noOracleDeclared`) or counted as `noOracleUndeclared`, which ADR-038's gate must bring to zero; `byCompiler`
+    gives each compiler's own verdicts.
 
 ### 1.17 Build-time class initialization, as built in G4, G5 and G8 (`tools/porter/internal/buildinit`)
 
