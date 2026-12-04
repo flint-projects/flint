@@ -186,7 +186,15 @@ func (l *library) analyzeDecls() {
 				}
 				// CL6: a constructor whose Java parameters another constructor's continue with a String would take
 				// that String as R8's file (`new X("a", "b")` matches both): it keeps no file and line
-				if len(m.Params) == 2 && stringFirst {
+				javaParams := 0
+				for _, p := range m.Params {
+					if !(p.Implicit && (p.Local == "F" || p.Local == "N")) {
+						javaParams++
+					}
+				}
+				// C3: the no-argument constructor keeps them, printed as R8's two declarations (a template, which
+				// `new X("a")` never prefers over the (String) constructor, and protected this(size_t line, string file))
+				if len(m.Params) == 2 && stringFirst && javaParams > 0 {
 					var java []*ir.Node
 					for _, p := range m.Params {
 						if !(p.Implicit && (p.Local == "F" || p.Local == "N")) {

@@ -637,6 +637,10 @@ func (c *libCalls) Delegation(owner *ir.Node, sym string, self bool, n int) (*ir
 	f := &ir.CalleeFact{Params: params(m), Varargs: m.Varargs, Attrs: m.Attrs}
 	if throwable && len(f.Params) != len(m.Params) {
 		f.Complete = append(holes(), "file", "line")
+		if len(f.Params) == 0 {
+			// C3, R8's no-argument constructor: the protected (line, file) one, which the template forwards to
+			f.Complete = []string{"line", "file"}
+		}
 	}
 	_ = self
 	return f, nil

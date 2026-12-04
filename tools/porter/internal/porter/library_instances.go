@@ -1587,7 +1587,9 @@ func (l *library) throwableAmbiguity() {
 			return false
 		}
 		for _, a := range ctors {
-			if !hasFileLine(a) {
+			if !hasFileLine(a) || len(javaParams(a)) == 0 {
+				// C3: the no-argument constructor keeps its file and line, printed as R8's template and protected
+				// (line, file) constructor, which no (String) constructor makes ambiguous
 				continue
 			}
 			widened := append(javaParams(a), "string")

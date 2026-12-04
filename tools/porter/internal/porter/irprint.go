@@ -523,7 +523,11 @@ func (p *Printer) method(m *ir.Node, owner *ir.Node, scope *locals) (string, str
 		if prefix != "" {
 			prefix += " "
 		}
-		full = r8Default(prefix, p.functionBody(m, inner))
+		if p.Library {
+			full = r8DefaultLibrary(prefix, p.functionBody(m, inner), m.Attrs)
+		} else {
+			full = r8Default(prefix, p.functionBody(m, inner))
+		}
 	}
 	if owner != nil && owner.DKind == "interface" && hasMod(m.Mods, "default") {
 		// R3: the interface declares it, and `mixin template Defaults` carries the body for implementors

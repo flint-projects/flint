@@ -403,3 +403,18 @@ func TestThrowableMembersOnCompiledClasses(t *testing.T) {
 		t.Fatalf("members %v, bases %v", names, root.Bases)
 	}
 }
+
+func TestR8NoArgumentConstructorInLibraryMode(t *testing.T) {
+	// C3: the template forwards to the protected (line, file) constructor, which carries the inferred attributes
+	ctor := &ir.Node{K: "Method", Role: "ctor", Name: "<init>", Element: "a.E#<init>()", Attrs: []string{"pure", "nothrow", "@nogc"},
+		Params: []*ir.Node{{K: "Param", Local: "F", DName: "file", DType: "string", Implicit: true},
+			{K: "Param", Local: "N", DName: "line", DType: "size_t", Implicit: true}},
+		Body: &ir.Node{K: "Block"}}
+	text, _ := (&Printer{Library: true}).method(ctor, nil, nil)
+	for _, want := range []string{"this()(string file = __FILE__, size_t line = __LINE__)\n{\n    this(line, file);\n}",
+		"protected this(size_t line, string file) pure nothrow @nogc"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("missing %q in\n%s", want, text)
+		}
+	}
+}

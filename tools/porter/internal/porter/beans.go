@@ -475,3 +475,15 @@ func DocText(javadoc *string) string {
 	text = docTagRe.ReplaceAllString(text, "")
 	return py.Strip(docSpaceRe.ReplaceAllString(text, " "))
 }
+
+// r8DefaultLibrary is r8Default for the whole-library compile (C3): the template infers its attributes from the
+// constructor it forwards to, which carries the attributes the compile inferred for the body (attrs; none for a
+// stub), not emit mode's fixed pure nothrow.
+func r8DefaultLibrary(prefix, body string, attrs []string) string {
+	internal := "protected this(size_t line, string file)"
+	if len(attrs) > 0 {
+		internal += " " + strings.Join(attrs, " ")
+	}
+	return prefix + "this()(string file = __FILE__, size_t line = __LINE__)\n{\n    this(line, file);\n}\n\n" +
+		r8InternalDoc + "\n" + internal + "\n{\n" + body + "}"
+}
