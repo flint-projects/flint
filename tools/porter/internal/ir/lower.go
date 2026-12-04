@@ -36,6 +36,9 @@ type FieldFact struct {
 	// Handle is R29's: a static final VarHandle or Unsafe handle, which has no declaration (HandleOf's spec: "unsafe",
 	// "offset C.f", "field C.f", "static C.f" or "array T"); B47 lowers the calls on it.
 	Handle string `json:"handle,omitempty"`
+	// Runtime is CL75's: a static of a class initialized at run time, through its `ref` accessor (its class
+	// initializer may write it even when it is final)
+	Runtime bool `json:"runtime,omitempty"`
 	// Imports are the NAME=symbol imports its spelling needs.
 	Imports []string `json:"imports,omitempty"`
 }

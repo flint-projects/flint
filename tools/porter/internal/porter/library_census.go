@@ -34,6 +34,8 @@ type LibraryCensus struct {
 	Modules  CensusModules `json:"modules"`
 	// BuildInit is build-time class initialization's section (library_bti.go), when it ran.
 	BuildInit *BTIReport `json:"buildInit,omitempty"`
+	// ClassInit is run-time class initialization's section (CL75, library_clinit.go).
+	ClassInit *ClassInitReport `json:"classInit,omitempty"`
 	// Analysis are the pre-emit analysis's findings by rule (library_analysis.go).
 	Analysis []*AnalysisFinding `json:"analysis"`
 	// EngineQueue are the JDK internals compiled bodies call with no binding row, by bodies blocked (any refusal in
@@ -213,6 +215,27 @@ func (c *LibraryCensus) stubbed(t, m *ir.Node, why string) {
 		}
 		return false
 	})
+}
+
+// unstubbed takes back a stub that isn't a body of its own: CL75's class initializer, which the census counts apart.
+func (c *LibraryCensus) unstubbed(t, m *ir.Node, why string) {
+	c.Bodies.Total--
+	c.Bodies.Stubbed--
+	c.perType[topOf(t)][1]--
+	c.Bodies.StubbedBy[formKey(why)]--
+	if c.Bodies.StubbedBy[formKey(why)] == 0 {
+		delete(c.Bodies.StubbedBy, formKey(why))
+	}
+	c.Bodies.StubbedBySlice[sliceOf(why)]--
+	if c.Bodies.StubbedBySlice[sliceOf(why)] == 0 {
+		delete(c.Bodies.StubbedBySlice, sliceOf(why))
+	}
+	for i, e := range c.stubList {
+		if e.Element == m.Element {
+			c.stubList = append(c.stubList[:i], c.stubList[i+1:]...)
+			break
+		}
+	}
 }
 
 func add(m map[string]map[string]bool, key, body string) {

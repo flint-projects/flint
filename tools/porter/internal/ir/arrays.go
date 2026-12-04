@@ -71,7 +71,8 @@ func newArray(cd code, decls Decls, n *Node) *Node {
 		if len(n.Dims) != 1 || isArray(elem) {
 			return arraysRefuse(n, keep6("multidimensional array creation", "%s", n.T))
 		}
-		if elem == "F" || elem == "D" || elem == "C" {
+		zero := elem == "F" || elem == "D" || elem == "C"
+		if zero && !libMode(decls) {
 			return arraysRefuse(n, keep6("array creation", "of %s (D's default element differs from Java's)",
 				jprims[elem]))
 		}
@@ -87,6 +88,13 @@ func newArray(cd code, decls Decls, n *Node) *Node {
 		n.Dims[0] = &Node{K: "DCall", Callee: "checkSize", Args: []*Node{n.Dims[0]}, T: "I", Implicit: true,
 			By: ArraysName}
 		tag(n, "B31")
+		if zero {
+			// CL79: D's float, double and wchar start as NaN and U+FFFF, Java's as zero; the whole-library compile's
+			// runtime zeroes the new array
+			addImport(cd.owner, "zeroed", arraysHelpers)
+			return &Node{K: "DCall", Callee: "zeroed", Args: []*Node{n}, T: n.T, P: n.P, Parens: n.Parens,
+				Implicit: true, By: ArraysName, Rules: []string{"B31"}}
+		}
 		return n
 	}
 	if isArray(elem) {

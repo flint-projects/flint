@@ -68,7 +68,15 @@ const (
 	// StorageHandle is R29's static final VarHandle or Unsafe handle: no declaration and no row (B47 lowers the calls
 	// on it to its field's flint:conc storage)
 	StorageHandle = "handle"
+	// StorageRuntime is CL75's static of a class initialized at run time (JLS 12.4): a field of the class's one
+	// statics object, read and written through a `ref` accessor of the field's name that runs the class's initializer
+	// once, at its first use
+	StorageRuntime = "runtime"
 )
+
+// ClassInitFact marks the whole-library compile's class initializer (CL75): the class's static field initializers and
+// static blocks, in source order, as one static method; it may write the class's final statics.
+const ClassInitFact = "compile-library.clinit"
 
 // DeclReport is what the declaration passes decided beyond the corpus: the refused types, by type ID, with the
 // porter's reason.

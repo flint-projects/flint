@@ -69,7 +69,9 @@ func (l *library) write() error {
 		u.DModule, u.Upstream, u.LicenceLine, u.Leaf = lt.module, upstream, licenceLine, true
 		u.Licence = l.licence(u)
 		l.placeSnapshots(p, u)
+		l.placeRuntime(p, u)
 		l.placeAdapters(p, u)
+		l.runtimeImports(u)
 		l.settlePrint(p, u)
 		mod, text, err := l.moduleText(p, u)
 		if err != nil {
@@ -648,6 +650,32 @@ var runtimeModules = map[string]string{"flint.java.internal.division": "division
 	"flint.java.internal.arrays": "arrays", "flint.java.internal.nullcheck": "nullcheck",
 	ir.LibraryStringModule: "strings", ir.LibraryCastModule: "casts"}
 
+// runtimeImports maps every type's helper imports onto the tree's runtime (CL52) before printing: a default method's
+// body imports its own names (withBodyImports, CL14i), from these entries, so `checkSize` in an interface's default
+// method threw flint:java's exception, and CL79's `zeroed`, which only the tree's runtime has, didn't resolve.
+func (l *library) runtimeImports(u *ir.Unit) {
+	for _, d := range u.Decls {
+		ir.Visit(d, func(n *ir.Node) bool {
+			if n.K == "Type" {
+				for i, imp := range n.Imports {
+					forced := strings.HasPrefix(imp, "!")
+					name, symbol, ok := strings.Cut(strings.TrimPrefix(imp, "!"), "=")
+					if !ok {
+						continue
+					}
+					if mapped := l.runtimeSymbol(symbol); mapped != symbol {
+						n.Imports[i] = name + "=" + mapped
+						if forced {
+							n.Imports[i] = "!" + n.Imports[i]
+						}
+					}
+				}
+			}
+			return true
+		})
+	}
+}
+
 // runtimeSymbol maps a helper's symbol onto the compiled tree's runtime support.
 func (l *library) runtimeSymbol(symbol string) string {
 	if leaf, ok := runtimeModules[headPart(symbol)]; ok {
@@ -695,6 +723,8 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"        throw new " + xn + "(\"Index \" ~ decimal(index) ~ \" out of bounds for length \" ~ " +
 		"decimal(cast(int) length));\n    return index;\n}\n\n" +
 		arraycopyText(xn) +
+		"/// A new float, double or char array zeroed, as Java's starts (D's starts as NaN or U+FFFF; CL79).\n" +
+		"T[] zeroed(T)(T[] array) pure nothrow @nogc\n{\n    array[] = 0;\n    return array;\n}\n\n" +
 		"/// `size` when it isn't negative, else NegativeArraySizeException.\n" +
 		"size_t checkSize(int size) pure\n{\n    if (size < 0)\n        throw new " + sn + "(decimal(size));\n" +
 		"    return size;\n}\n\n" +
@@ -721,6 +751,14 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		out[p+"locks"] = head + locksText(p, om, on)
 	}
 	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText()
+	if em, en, ok := cls("java.lang.Error"); ok {
+		xm, xn, ok1 := cls("java.lang.ExceptionInInitializerError")
+		dm, dn, ok2 := cls("java.lang.NoClassDefFoundError")
+		um, un, ok3 := cls("java.lang.UnsupportedOperationException")
+		if ok1 && ok2 && ok3 {
+			out[p+"classinit"] = head + classInitText(p, em, en, xm, xn, dm, dn, um, un)
+		}
+	}
 	out[p+"boundary"] = head + l.boundaryText(p, cls)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +

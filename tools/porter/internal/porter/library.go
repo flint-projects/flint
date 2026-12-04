@@ -149,7 +149,10 @@ type library struct {
 	// widened are the methods (by symbol) whose D result CL2c changed from Java's (CL31)
 	widened map[string]bool
 	// lazy are the B45 lazy statics, by field symbol
-	lazy map[string]bool
+	lazy       map[string]bool
+	lazyThrows map[string]bool // CL72: B45 lazy statics whose getter may throw
+	// runtime are the classes initialized at run time (CL75), by canonical type ID
+	runtime map[string]*runtimeClass
 	// valueArgs are each template's type parameters an instance binds to a value type (CL42)
 	valueArgs map[*libType]map[string]bool
 	// bounds are the Java bounds of the class checkOverrides is on, by type parameter (CL2c's covariance)
@@ -212,6 +215,8 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 		}
 	}
 	l.calls = newLibCalls(l, l.final)
+	l.log("%d statics folded to constants with the library's call facts (M6, CL77)", l.libraryConstants())
+	l.runtimeInit()
 	l.census = newCensus(l)
 	l.analyzeDecls()
 	l.lower()

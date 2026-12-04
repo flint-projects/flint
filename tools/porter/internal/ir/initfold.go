@@ -192,3 +192,10 @@ func renumberLocals(n *Node, offset int) *Node {
 	})
 	return n
 }
+
+// RenumberLocals is renumberLocals for the whole-library compile's class initializer (CL75), which joins a class's
+// static blocks into one method: each block's locals start past the previous ones.
+func RenumberLocals(n *Node, offset int) *Node { return renumberLocals(n, offset) }
+
+// MaxLocal is maxLocal for a statement or block (-1 when it names no local).
+func MaxLocal(n *Node) int { return maxLocal(&Node{K: "Method", Body: n}) }

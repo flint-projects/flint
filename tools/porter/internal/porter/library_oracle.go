@@ -175,7 +175,9 @@ func (l *library) oracleCandidates(ix *oracleIndex) []*oracleBody {
 				if m.K == "Type" {
 					visit(m)
 				}
-				if m.K != "Method" || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" || lt == nil {
+				if m.K != "Method" || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" || lt == nil ||
+					m.Facts[ir.ClassInitFact] != "" { // CL75's initializer: no Java method to call
+
 					continue
 				}
 				out = append(out, l.oracleShape(ix, module, clean[module], t, lt, m))

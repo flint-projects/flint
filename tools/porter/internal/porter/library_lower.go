@@ -161,7 +161,16 @@ func (l *library) lower() {
 	l.nullCauseCtors()
 	l.objectInstances()
 	l.inferAttrs(decls)
-	l.checkLazy(decls)
+	// CL75's refused initializers and CL17's impure lazy statics each stub readers, which may be the other's: repeat
+	for round := 0; round < 8; round++ {
+		before := len(l.stubs)
+		changed := l.checkRuntime(decls)
+		l.checkLazy(decls)
+		if !changed && len(l.stubs) == before {
+			break
+		}
+	}
+	l.runtimeCensus()
 }
 
 // objectIfFact is the fact key under which a method carries CL55's D condition: the instances in which its body
@@ -286,6 +295,14 @@ func (l *library) inferAttrs(decls ir.Decls) {
 		changed := false
 		for _, b := range bodies {
 			attrs := l.newAttrs(b[1], l.implicitSuper(b[0], b[1], ir.BodyAttrs(b[0], b[1], decls)))
+			if any, throws := l.runtimeRead(b[1]); any {
+				// CL75: the accessor reads shared state and allocates the statics object at the class's first use;
+				// it throws what the class's initializer may
+				attrs = removeWord(removeWord(attrs, "pure"), "@nogc")
+				if throws {
+					attrs = removeWord(attrs, "nothrow")
+				}
+			}
 			if snapshot, lazy := l.snapshotRead(b[1]); snapshot || lazy {
 				// V4: a static served by a getter (S2's holder, B45's ProcessSlot) is no pure read; B45's allocates
 				attrs = removeWord(attrs, "pure")
@@ -1094,6 +1111,9 @@ func (l *library) newAttrs(m *ir.Node, attrs []string) []string {
 		if n.K == "GetStatic" && l.lazyStatic(n.Sym) {
 			// G9 (V4): B45's getter is `nothrow` only (it allocates and publishes once)
 			attrs = removeWord(removeWord(attrs, "pure"), "@nogc")
+			if l.lazyThrows[n.Sym] {
+				attrs = removeWord(attrs, "nothrow") // CL72: its constructor may throw
+			}
 		}
 		if n.K == "DNew" {
 			ca, _ := l.ctorAttrs(n.T, len(n.Args))
@@ -1110,6 +1130,9 @@ func (l *library) newAttrs(m *ir.Node, attrs []string) []string {
 	return attrs
 }
 
+// lazyThrowsFact marks a B45 lazy static whose pure constructor may throw (CL72): its getter isn't nothrow.
+const lazyThrowsFact = "compile-library.lazyThrows"
+
 // checkLazy is CL17 (transitive-emit's finding 1): B45's getter computes the initializer in a nested `pure nothrow`
 // function, so a lazy static whose constructor isn't inferred pure and nothrow is pending, and every body that reads
 // it is a stub. It repeats with the attributes until nothing changes.
@@ -1117,6 +1140,7 @@ func (l *library) checkLazy(decls ir.Decls) {
 	for round := 0; round < 16; round++ {
 		gone := map[string]string{}
 		pendingEnum := map[*ir.Node]bool{}
+		marked := false
 		eachType(l.final, func(u *ir.Unit, t *ir.Node) {
 			for i, m := range t.Members {
 				if m.K != "Field" || m.Storage != ir.StorageLazy || m.Init == nil {
@@ -1132,7 +1156,22 @@ func (l *library) checkLazy(decls ir.Decls) {
 				ok := false
 				if ctor != nil {
 					ca, found := l.ctorAttrs(ctor.T, len(ctor.Args))
-					ok = found && hasWord(ca, "pure") && hasWord(ca, "nothrow")
+					ok = found && hasWord(ca, "pure")
+					if ok && !hasWord(ca, "nothrow") && !l.lazyThrows[m.Sym] {
+						// round 8: a pure constructor that may throw (TimeUnit's division, Locale.Category's
+						// checks) still has no effect but its object; the getter throws where Java's class
+						// initialization would, at the first read instead of the class's first use
+						if m.Facts == nil {
+							m.Facts = map[string]string{}
+						}
+						m.Facts[lazyThrowsFact] = "1"
+						if l.lazyThrows == nil {
+							l.lazyThrows = map[string]bool{}
+						}
+						l.lazyThrows[m.Sym] = true
+						marked = true
+						l.analysis.note("CL72", m.Element)
+					}
 				}
 				if ok {
 					continue
@@ -1145,6 +1184,13 @@ func (l *library) checkLazy(decls ir.Decls) {
 				l.analysis.note("CL17", m.Element)
 			}
 		})
+		if marked {
+			// the throwing getters' readers lose nothrow: infer again, then check the lazy statics again
+			l.inferAttrs(decls)
+			if len(gone) == 0 {
+				continue
+			}
+		}
 		if len(gone) == 0 {
 			return
 		}

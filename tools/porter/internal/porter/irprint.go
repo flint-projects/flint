@@ -369,10 +369,14 @@ func (p *Printer) lazyStatic(f *ir.Node, scope *locals) string {
 	name, slot := dNameOf(f), dNameOf(f)+"_"
 	init := p.expr(f.Init, scope.method(f)).text
 	lines := append(ddocLines(f.Doc, 4), udas(f)...)
-	lines = append(lines, strings.Join(append(append([]string(nil), f.DMods...), f.DType+" "+name+"() @property nothrow"),
+	nothrow := " nothrow"
+	if f.Facts["compile-library.lazyThrows"] != "" {
+		nothrow = "" // CL72: its pure constructor may throw, at the first read
+	}
+	lines = append(lines, strings.Join(append(append([]string(nil), f.DMods...), f.DType+" "+name+"() @property"+nothrow),
 		" "),
 		"{",
-		"    static "+f.DType+" initial() pure nothrow",
+		"    static "+f.DType+" initial() pure"+nothrow,
 		"    {",
 		"        return "+init+";",
 		"    }",

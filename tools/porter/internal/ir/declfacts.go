@@ -93,12 +93,25 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 		if isPrim(m.Type) {
 			fact.Atomic = "word"
 		}
+	case m.Storage == StorageRuntime:
+		// CL75: the accessor's name; a non-final one is assignable anywhere in Java, a final one in the initializer
+		fact.DName, fact.Static, fact.Runtime = dt.dname(name), true, true
+		fact.Final = contains(m.Mods, "final")
 	case static:
 		fact.DName, fact.Final, fact.Static = dt.dname(name), true, true
 	default:
 		fact.DName, fact.Final = dt.names[name], contains(m.Mods, "final")
 	}
 	return fact, nil
+}
+
+// FieldDName is a field's D name as its readers spell it (dname), for the whole-library compile's own declarations
+// of a field the declaration pass left pending (CL75's run-time statics).
+func (f *DeclFacts) FieldDName(owner *Node, name string) string {
+	if dt := f.d.byID[typeID(owner)]; dt != nil {
+		return dt.dname(name)
+	}
+	return body.DName(name)
 }
 
 // dname is a field's D name as its declaration spells it: the declaration pass's (a `_` when the type declares a
@@ -115,7 +128,8 @@ func (f *DeclFacts) otherStatic(dt *declType, m *Node, name, self string) (*Fiel
 	if m.K == "Refused" {
 		return nil, &Refusal{Form: "unmapped callee", Detail: m.Element, Slice: "facts"}
 	}
-	if !dt.javaIfc && !contains(m.Mods, "final") {
+	runtime := m.Storage == StorageRuntime
+	if !dt.javaIfc && !contains(m.Mods, "final") && !runtime {
 		return nil, &Refusal{Form: "mutable static of another type", Detail: dt.id + "." + name, Slice: "facts"}
 	}
 	if dt.info == nil || dt.info.D == "" {
@@ -126,6 +140,9 @@ func (f *DeclFacts) otherStatic(dt *declType, m *Node, name, self string) (*Fiel
 		return nil, &Refusal{Form: "static of a generic type outside it", Detail: m.Element, Slice: "B7", Rule: "R27"}
 	}
 	fact := &FieldFact{Callee: f.spellMember(dt.id, dt.info.D+"."+dt.dname(name)), Final: true, Static: true}
+	if runtime { // CL75: through the other class's accessor, which initializes it
+		fact.Runtime, fact.Final = true, contains(m.Mods, "final")
+	}
 	if Library(f.d.in) { // the whole-library compile imports the type the static is spelled through
 		sp := &spelling{in: f.d.in, self: self, imports: map[string]string{}}
 		spelled, n, symbol := sp.nestedRef(dt.id, dt.info.D)

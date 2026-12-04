@@ -486,6 +486,8 @@ func static(cd code, decls Decls, n *Node, target bool) *Node {
 	}
 	if target {
 		switch {
+		case f.Runtime && f.Final && own(cd.owner, n.Sym) && cd.member.Facts[ClassInitFact] != "":
+			// CL75: the class initializer assigns its class's final statics, as Java's <clinit> does
 		case f.Final && f.Static && cd.member.K == "Method" && cd.member.Role == "ctor":
 			return callsRefuse(n, Refuse("static final write", "%s", f.DName))
 		case f.Final:

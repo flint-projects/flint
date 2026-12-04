@@ -6,6 +6,7 @@ package porter
 import (
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"flint/tools/porter/internal/body"
@@ -78,6 +79,9 @@ func (l *library) buildInit() error {
 				continue
 			}
 			if l.declareSnapshot(cp.Class, fp.Field) {
+				if l.enumConstant(fp.Field) {
+					l.analysis.note("CL78", fp.Field)
+				}
 				rep.Emitted++
 				if len(rep.Examples) < 8 {
 					rep.Examples[fp.Field] = fp.Form
@@ -115,20 +119,23 @@ func (l *library) pendingNames(n *buildinit.NamesFile) {
 			if f == nil || !hasWord(f.Mods, "static") || !hasWord(f.Mods, "final") {
 				continue
 			}
-			if f.Facts["compile-library"] == "enum constant" {
-				continue // its object isn't in the snapshot (buildinit names an enum object by its field): no spelling
-			}
 			dtype, _, r := facts.TypeD(decl, nil, f.Type)
 			if r != nil {
 				continue
 			}
 			n.Fields[m.Sym] = [2]string{staticDName(decl, f.Name), dtype}
 		}
-		// a field the tree doesn't declare has no spelling: never Java's (a snapshot of it is refused, not leaked);
-		// nor an enum constant, a B45 getter CTFE can't read (a snapshot naming one is refused)
+		// a field the tree doesn't declare has no spelling: never Java's (a snapshot of it is refused, not leaked).
+		// An enum constant is its class's snapshot object (CL78), spelled as declared
 		for _, f := range lt.node.Members {
 			if f.K == "Field" && f.Facts["compile-library"] == "enum constant" {
-				n.Fields[f.Sym] = [2]string{"", ""}
+				if _, ok := n.Fields[f.Sym]; !ok {
+					if dtype, _, r := facts.TypeD(decl, nil, f.Type); r == nil {
+						n.Fields[f.Sym] = [2]string{staticDName(decl, f.Name), dtype}
+						continue
+					}
+					n.Fields[f.Sym] = [2]string{"", ""}
+				}
 				continue
 			}
 			if f.K == "Field" {
@@ -329,13 +336,21 @@ func (l *library) enumsAsClasses(c *ir.Corpus) int {
 			}
 			t.Facts["compile-library"] = "enum"
 			sig := "L" + strings.ReplaceAll(strings.TrimPrefix(t.Sym, "T:"), ".", "/") + ";"
+			ordinal := 0
 			for i, m := range t.Members {
 				if m.K != "EnumConstant" {
 					continue
 				}
+				enumConstantArgs(m.Init, m.Name, ordinal)
+				ordinal++
 				t.Members[i] = &ir.Node{K: "Field", Sym: m.Sym, Name: m.Name, Line: m.Line, P: m.P, Type: sig,
 					Mods: []string{"public", "static", "final"}, Init: m.Init, Element: m.Element,
 					Facts: map[string]string{"compile-library": "enum constant"}}
+			}
+			for _, m := range t.Members {
+				if m.K == "Method" && m.Role == "ctor" && m.Body != nil {
+					enumConstructor(m)
+				}
 			}
 		}
 		for _, m := range t.Members {
@@ -354,6 +369,71 @@ func (l *library) enumsAsClasses(c *ir.Corpus) int {
 	return n
 }
 
+// The synthetic parameters javac gives every enum constructor (JLS 8.9.2: an enum constructor takes the constant's
+// name and ordinal first, which it passes to java.lang.Enum's constructor): CL74.
+const (
+	enumNameParam    = "enumName_"
+	enumOrdinalParam = "enumOrdinal_"
+)
+
+// enumConstantArgs is CL74 at a constant: its `new E(args)` passes the constant's name and ordinal first, as javac's
+// Lower does. A constant with a class body (`new E(..) { .. }`, javac's anonymous E$1) is left as written: its
+// anonymous class's constructor would need the parameters too, and the tree refuses anonymous classes here.
+func enumConstantArgs(init *ir.Node, name string, ordinal int) {
+	if init == nil || init.K != "New" || init.Decl != nil {
+		return
+	}
+	init.Args = append([]*ir.Node{
+		{K: "Lit", T: "Ljava/lang/String;", C: ir.StringConst(name), Implicit: true},
+		{K: "Lit", T: "I", C: strconv.Itoa(ordinal), Implicit: true},
+	}, init.Args...)
+}
+
+// enumConstructor is CL74 at a constructor: it takes the constant's name and ordinal first and passes them on, to
+// java.lang.Enum's (String, int) constructor through its (implicit) super call, or to the constructor its this(..)
+// call delegates to. javac's mandated default constructor of an enum becomes an ordinary one: D's implicit default
+// constructor can't pass the two values.
+func enumConstructor(m *ir.Node) {
+	for _, p := range m.Params {
+		if p.Name == enumNameParam || p.Name == enumOrdinalParam {
+			return // done
+		}
+	}
+	top := 0
+	ir.Walk(m, "", func(_ string, n *ir.Node) bool {
+		if strings.HasPrefix(n.Local, "L") {
+			if v, err := strconv.Atoi(n.Local[1:]); err == nil && v > top {
+				top = v
+			}
+		}
+		return true
+	})
+	nameL, ordinalL := "L"+strconv.Itoa(top+1), "L"+strconv.Itoa(top+2)
+	m.Params = append([]*ir.Node{
+		{K: "Param", Local: nameL, Name: enumNameParam, Type: "Ljava/lang/String;", Implicit: true},
+		{K: "Param", Local: ordinalL, Name: enumOrdinalParam, Type: "I", Implicit: true},
+	}, m.Params...)
+	pass := []*ir.Node{
+		{K: "Local", Local: nameL, Name: enumNameParam, T: "Ljava/lang/String;", Implicit: true},
+		{K: "Local", Local: ordinalL, Name: enumOrdinalParam, T: "I", Implicit: true},
+	}
+	if m.Origin == "mandated" {
+		m.Origin = ""
+	}
+	if m.Body == nil || m.Body.K != "Block" {
+		return
+	}
+	for _, s := range m.Body.Stmts {
+		if s.K == "CtorCall" {
+			s.Args = append(append([]*ir.Node(nil), pass...), s.Args...)
+			s.Implicit = false
+			return
+		}
+	}
+	m.Body.Stmts = append([]*ir.Node{{K: "CtorCall", Kind: "super",
+		Sym: "M:java.lang.Enum.<init>(Ljava/lang/String;I)V", Args: pass}}, m.Body.Stmts...)
+}
+
 // foldInitializers is CL57 over the loaded corpus: every class's instance initializers run in its constructors
 // (ir.FoldCorpus), member types included; local and anonymous classes keep their own forms (J1). It reports the
 // classes changed.
@@ -362,9 +442,9 @@ func (l *library) foldInitializers(c *ir.Corpus) int {
 	return len(l.folded)
 }
 
-// enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL53), and makes its Java
-// constructors stubs: a constant's object is built by the build-time snapshot (or stays pending), never at run time
-// through the constructor, which would need javac's synthetic name and ordinal parameters.
+// enumOverlays gives each declared enum its mandated values() and valueOf(String) (CL53). Its constructors are
+// compiled with javac's synthetic name and ordinal parameters (CL74), so a constant is built by the build-time
+// snapshot, B45's lazy getter, or the class's run-time initializer.
 func (l *library) enumOverlays() {
 	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
 		if t.Facts["compile-library"] != "enum" {
@@ -375,15 +455,18 @@ func (l *library) enumOverlays() {
 			return
 		}
 		var names []string
+		var constants []*ir.Node
 		complete := true
 		for _, m := range lt.node.Members {
 			if m.K != "Field" || m.Facts["compile-library"] != "enum constant" {
 				continue
 			}
 			names = append(names, body.DName(m.Name))
+			constants = append(constants, m)
 			declared := false
 			for _, d := range t.Members {
-				if d.K == "Field" && d.Sym == m.Sym && (d.Storage == "snapshot" || d.Storage == ir.StorageLazy) {
+				if d.K == "Field" && d.Sym == m.Sym && (d.Storage == "snapshot" || d.Storage == ir.StorageLazy ||
+					d.Storage == ir.StorageRuntime) {
 					declared = true
 				}
 			}
@@ -402,9 +485,14 @@ func (l *library) enumOverlays() {
 			values.Body = lines("return [" + strings.Join(names, ", ") + "].dup;")
 			iae := l.types["java.lang.IllegalArgumentException"]
 			if iae != nil && l.declaredNode(l.final, iae.id) != nil {
-				valueOf.Body = lines("foreach (constant; ["+strings.Join(names, ", ")+"])",
-					"    if (constant.name() == name)", "        return constant;",
+				// a switch on the constants' names: an enum may declare a field `name` that hides Enum's name()
+				cases := []string{"switch (name)", "{"}
+				for i, m := range constants {
+					cases = append(cases, "case \""+m.Name+"\":", "    return "+names[i]+";")
+				}
+				cases = append(cases, "default:", "    break;", "}",
 					"throw new IllegalArgumentException(\"No enum constant "+lt.id+".\" ~ name);")
+				valueOf.Body = lines(cases...)
 				addForcedImport(t, "IllegalArgumentException="+iae.d)
 			} else {
 				valueOf.Body = stubBody("CL53: IllegalArgumentException isn't compiled")
@@ -430,11 +518,8 @@ func (l *library) enumOverlays() {
 		}
 		t.Members = append(kept, values, valueOf)
 		for _, m := range t.Members {
-			if m.K == "Method" && m.Role == "ctor" && m.Body != nil && m.Origin != "mandated" {
-				m.Body = stubBody("R15: an enum constant is built at build time; its Java constructor needs javac's " +
-					"synthetic name and ordinal")
-				m.Attrs = nil
-				addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+			if m.K == "Method" && m.Role == "ctor" && len(m.Params) >= 2 && m.Params[0].Name == enumNameParam {
+				l.analysis.note("CL74", m.Element)
 			}
 		}
 		l.analysis.note("CL53", lt.id)
@@ -449,4 +534,19 @@ func declaresCtor(t *ir.Node) bool {
 		}
 	}
 	return false
+}
+
+// enumConstant reports a field symbol that is a Java enum's constant (CL53's field).
+func (l *library) enumConstant(sym string) bool {
+	rest, _, _ := strings.Cut(strings.TrimPrefix(sym, "F:"), ":")
+	dot := strings.LastIndex(rest, ".")
+	if dot < 0 {
+		return false
+	}
+	lt := l.types[libCanonical(rest[:dot])]
+	if lt == nil || lt.node == nil {
+		return false
+	}
+	f := javaField(lt.node, sym)
+	return f != nil && f.Facts["compile-library"] == "enum constant"
 }
