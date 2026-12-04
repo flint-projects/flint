@@ -27,11 +27,12 @@ unittest
     assert(caught);
 }
 
-@("ZipError reports an explicitly empty detail as absent")
+@("ZipError keeps an explicitly empty detail, as Java does")
 unittest
 {
     string detail = "invalid zip";
     auto empty = detail[0 .. 0];
     assert(empty !is null);
-    assert((new ZipError(empty)).getMessage() is null);
+    // Java keeps an explicitly empty detail (compiled, ADR-038; R26 no longer turns it into none)
+    assert((new ZipError(empty)).getMessage() !is null && (new ZipError(empty)).getMessage().length == 0);
 }

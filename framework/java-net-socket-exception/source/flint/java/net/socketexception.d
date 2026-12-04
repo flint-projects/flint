@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1995, 2020, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 1995, 2022, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -22,41 +22,68 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/net/SocketException.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/net/
+// SocketException.java
 // Modified by the Flint authors.
 
-/** Thrown to indicate that there is an error creating or accessing a Socket. */
+/// The Java type `java.net.SocketException`.
 module flint.java.net.socketexception;
 
 import flint.java.io.ioexception : IOException;
 
 @safe:
 
+// port:generated compile-library/1 openjdk@21.0.13 java.net.SocketException sha256:d6a8cd699802d17744c6a0d9a4c53896ebb76e87332fd6d885b92b93901c731d
 /// Thrown to indicate that there is an error creating or accessing a Socket.
 class SocketException : IOException
 {
-    /// Java's `SocketException()` and `SocketException(String)`: `message`, with a cause one later `initCause` may set.
-    this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructs a new `SocketException` with the specified detail message.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
     {
-        super(message.length == 0 ? null : message, file, line);
+        // port:translated java.net.SocketException#<init>(String): B3 B23
+        super(msg, file, line);
     }
 
-    /// Java's `SocketException(String, Throwable)`: `message` and an initialized `cause`, even `null`.
-    this(string message, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructs a new `SocketException` with no detail message.
+    pragma(inline, false) this() pure nothrow @nogc
     {
-        super(message.length == 0 ? null : message, cause, file, line);
+        this(size_t.max, null);
     }
 
-    /// Selects the cause overload for a `null` literal, as Java's overload resolution does.
-    this(string message, typeof(null), string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// R8: the no-argument constructor's body, with the caller's file and line; a subclass's
+    /// no-argument constructor calls it as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow @nogc
     {
+        // port:translated java.net.SocketException#<init>(): B23
+        super(line, file);
+    }
+
+    /// Constructs a new `SocketException` with the specified detail message and cause.
+    this(string msg, Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
+    {
+        // port:translated java.net.SocketException#<init>(String,Throwable): B3 B23
+        super(msg, cause, file, line);
+    }
+
+    /// Constructs a new `SocketException` with the specified cause.
+    this(Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    {
+        // port:translated java.net.SocketException#<init>(Throwable): B3 B23
+        super(cause, file, line);
+    }
+
+    this()(string message, typeof(null) cause, string file = __FILE__, size_t line = __LINE__)
+    {
+        // compiler:forward java.net.SocketException#<init>(String,Throwable)@null
         this(message, cast(Throwable) null, file, line);
     }
 
-    /// Java's `SocketException(Throwable)`: the detail message is `cause.toString()`, or null.
-    this(Throwable cause, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    override string javaClassName_() pure nothrow @nogc
     {
-        super(cause, file, line);
+        // compiler:forward java.net.SocketException#getClass()@name
+        if (typeid(this) !is typeid(typeof(this)))
+            return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)
+        return "java.net.SocketException"; // Java's getClass().getName()
     }
 }
+// port:end

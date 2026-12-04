@@ -271,8 +271,10 @@ abstract class InetAddress
             return new Inet4Address(Nullable!string.init, v4[]);
         if (isBsdParsableV4(host))
         {
-            auto cause = new IllegalArgumentException("Invalid IP address literal: " ~ host);
-            throw new UnknownHostException(host, cause);
+            // Java: new UnknownHostException(host), then initCause (UnknownHostException has no cause constructor)
+            auto failure = new UnknownHostException(host);
+            failure.initCause(new IllegalArgumentException("Invalid IP address literal: " ~ host));
+            throw failure;
         }
         return null;
     }

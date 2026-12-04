@@ -7,13 +7,14 @@ import flint.java.util.zip.zipexception : ZipException;
 
 @safe:
 
-@("zip exceptions treat any empty detail as absent")
+@("zip exceptions keep an explicitly empty detail, as Java does")
 unittest
 {
     string detail = "invalid zip entry";
     auto empty = detail[0 .. 0];
     assert(empty !is null);
-    assert((new ZipException(empty)).msg is null);
+    // Java keeps an explicitly empty detail (compiled, ADR-038; R26 no longer turns it into none)
+    assert((new ZipException(empty)).msg !is null && (new ZipException(empty)).msg.length == 0);
     assert((new ZipException(null)).msg is null);
     assert((new ZipException()).msg is null);
     assert((new ZipException(detail)).msg == detail);

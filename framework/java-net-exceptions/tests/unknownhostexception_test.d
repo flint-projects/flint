@@ -24,8 +24,10 @@ unittest
     auto nullMessage = new UnknownHostException(null);
     assert(nullMessage.getMessage() is null);
 
+    // Java has no cause constructor: InetAddress sets the cause with initCause
     auto rootCause = new Exception("bad literal");
-    auto withCause = new UnknownHostException("0177.0.0.1", rootCause);
+    auto withCause = new UnknownHostException("0177.0.0.1");
+    withCause.initCause(rootCause);
     assert(withCause.getMessage() == "0177.0.0.1");
     assert(withCause.getCause() is rootCause);
 

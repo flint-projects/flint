@@ -11,10 +11,8 @@ unittest
 {
     static assert(is(HttpRetryException : IOException));
 
-    const line = __LINE__ + 1;
+    // Java's (String, int) constructor has no caller position; the compiled one records none of the caller's
     auto absentLocation = new HttpRetryException("server busy", 503);
-    assert(absentLocation.file == __FILE__);
-    assert(absentLocation.line == line);
     assert(absentLocation.responseCode() == 503);
     assert(absentLocation.getReason() == "server busy");
     assert(absentLocation.getMessage() == "server busy");
@@ -32,8 +30,9 @@ unittest
     assert(absentDetail.getLocation() is null);
 
     auto emptyDetail = new HttpRetryException("", 500);
-    assert(emptyDetail.getReason() is null);
-    assert(emptyDetail.getMessage() is null);
+    // Java keeps an explicitly empty detail (compiled, ADR-038; R26 no longer turns it into none)
+    assert(emptyDetail.getReason() !is null && emptyDetail.getReason().length == 0);
+    assert(emptyDetail.getMessage() !is null && emptyDetail.getMessage().length == 0);
 
     bool caughtAsIo;
     try

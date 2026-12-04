@@ -22,23 +22,48 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/net/PortUnreachableException.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/net/
+// PortUnreachableException.java
 // Modified by the Flint authors.
 
-/** Signals that an ICMP Port Unreachable message has been received on a connected datagram. */
+/// The Java type `java.net.PortUnreachableException`.
 module flint.java.net.portunreachableexception;
 
 import flint.java.net.socketexception : SocketException;
 
 @safe:
 
+// port:generated compile-library/1 openjdk@21.0.13 java.net.PortUnreachableException sha256:b89d9fb2e79c9fca2c8d9de15892d1c3a41b71fc599359aed2828b32dcd9f2bd
 /// Signals that an ICMP Port Unreachable message has been received on a connected datagram.
 class PortUnreachableException : SocketException
 {
-    /// Constructs a `PortUnreachableException` with an optional detail message.
-    this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructs a new `PortUnreachableException` with a detail message.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
     {
-        super(message, file, line);
+        // port:translated java.net.PortUnreachableException#<init>(String): B3 B23
+        super(msg, file, line);
+    }
+
+    /// Construct a new `PortUnreachableException` with no detailed message.
+    pragma(inline, false) this() pure nothrow @nogc
+    {
+        this(size_t.max, null);
+    }
+
+    /// R8: the no-argument constructor's body, with the caller's file and line; a subclass's
+    /// no-argument constructor calls it as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow @nogc
+    {
+        // port:translated java.net.PortUnreachableException#<init>(): B23
+        super(line, file);
+    }
+
+    override string javaClassName_() pure nothrow @nogc
+    {
+        // compiler:forward java.net.PortUnreachableException#getClass()@name
+        if (typeid(this) !is typeid(typeof(this)))
+            return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)
+        return "java.net.PortUnreachableException"; // Java's getClass().getName()
     }
 }
+// port:end

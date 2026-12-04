@@ -22,23 +22,49 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/net/UnknownServiceException.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/net/
+// UnknownServiceException.java
 // Modified by the Flint authors.
 
-/** Thrown when a URL connection's service is unknown or it is read-only. */
+/// The Java type `java.net.UnknownServiceException`.
 module flint.java.net.unknownserviceexception;
 
 import flint.java.io.ioexception : IOException;
 
 @safe:
 
-/// Thrown to indicate that an unknown service exception has occurred.
+// port:generated compile-library/1 openjdk@21.0.13 java.net.UnknownServiceException sha256:696e8c930df196592869ddf07313004dab2507d2bb0848e1a53907b7a6028a89
+/// Thrown to indicate that an unknown service exception has occurred. Either the MIME type returned by a URL connection
+/// does not make sense, or the application is attempting to write to a read-only URL connection.
 class UnknownServiceException : IOException
 {
-    /// Java's `UnknownServiceException()` and `(String)`: the cause stays open to one `initCause`.
-    this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructs a new `UnknownServiceException` with no detail message.
+    pragma(inline, false) this() pure nothrow @nogc
     {
-        super(message, file, line);
+        this(size_t.max, null);
+    }
+
+    /// R8: the no-argument constructor's body, with the caller's file and line; a subclass's
+    /// no-argument constructor calls it as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow @nogc
+    {
+        // port:translated java.net.UnknownServiceException#<init>(): B23
+        super(line, file);
+    }
+
+    /// Constructs a new `UnknownServiceException` with the specified detail message.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
+    {
+        // port:translated java.net.UnknownServiceException#<init>(String): B3 B23
+        super(msg, file, line);
+    }
+
+    override string javaClassName_() pure nothrow @nogc
+    {
+        // compiler:forward java.net.UnknownServiceException#getClass()@name
+        if (typeid(this) !is typeid(typeof(this)))
+            return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)
+        return "java.net.UnknownServiceException"; // Java's getClass().getName()
     }
 }
+// port:end

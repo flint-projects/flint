@@ -19,7 +19,8 @@ unittest
     assert((new PortUnreachableException(cast(string) null)).getMessage() is null);
 
     auto empty = new PortUnreachableException("");
-    assert(empty.getMessage() is null);
+    // Java keeps an explicitly empty detail (compiled, ADR-038; R26 no longer turns it into none)
+    assert(empty.getMessage() !is null && empty.getMessage().length == 0);
 
     const line = __LINE__ + 1;
     auto explicit = new PortUnreachableException("port unreachable");

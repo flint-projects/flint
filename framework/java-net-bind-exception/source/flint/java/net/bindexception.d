@@ -22,23 +22,50 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/net/BindException.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/net/
+// BindException.java
 // Modified by the Flint authors.
 
-/** Signals that an error occurred while attempting to bind a socket to a local address and port. */
+/// The Java type `java.net.BindException`.
 module flint.java.net.bindexception;
 
 import flint.java.net.socketexception : SocketException;
 
 @safe:
 
-/// Signals that an error occurred while attempting to bind a socket to a local address and port.
+// port:generated compile-library/1 openjdk@21.0.13 java.net.BindException sha256:c84c4e86814349e0cf02ec06ff1324fdced15aacee2d9898fa66687f8bceb8bf
+/// Signals that an error occurred while attempting to bind a socket to a local address and port. Typically, the port is
+/// in use, or the requested local address could not be assigned.
 class BindException : SocketException
 {
-    /// Constructs a `BindException` with an optional detail message.
-    this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructs a new BindException with the specified detail message as to why the bind error occurred. A detail
+    /// message is a String that gives a specific description of this error.
+    this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
     {
-        super(message, file, line);
+        // port:translated java.net.BindException#<init>(String): B3 B23
+        super(msg, file, line);
+    }
+
+    /// Construct a new BindException with no detailed message.
+    pragma(inline, false) this() pure nothrow @nogc
+    {
+        this(size_t.max, null);
+    }
+
+    /// R8: the no-argument constructor's body, with the caller's file and line; a subclass's
+    /// no-argument constructor calls it as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow @nogc
+    {
+        // port:translated java.net.BindException#<init>(): B23
+        super(line, file);
+    }
+
+    override string javaClassName_() pure nothrow @nogc
+    {
+        // compiler:forward java.net.BindException#getClass()@name
+        if (typeid(this) !is typeid(typeof(this)))
+            return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)
+        return "java.net.BindException"; // Java's getClass().getName()
     }
 }
+// port:end

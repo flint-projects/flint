@@ -8,13 +8,14 @@ import flint.java.util.jar.jarexception : JarException;
 
 @safe:
 
-@("jar exceptions treat any empty detail as absent")
+@("jar exceptions keep an explicitly empty detail, as Java does")
 unittest
 {
     string detail = "invalid jar entry";
     auto empty = detail[0 .. 0];
     assert(empty !is null);
-    assert((new JarException(empty)).msg is null);
+    // Java keeps an explicitly empty detail (compiled, ADR-038; R26 no longer turns it into none)
+    assert((new JarException(empty)).msg !is null && (new JarException(empty)).msg.length == 0);
     assert((new JarException(null)).msg is null);
     assert((new JarException()).msg is null);
     assert((new JarException(detail)).msg == detail);

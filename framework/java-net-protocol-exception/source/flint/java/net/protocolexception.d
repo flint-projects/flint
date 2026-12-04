@@ -22,23 +22,48 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/net/ProtocolException.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/net/
+// ProtocolException.java
 // Modified by the Flint authors.
 
-/** Thrown to indicate an error in the underlying protocol, such as a TCP error. */
+/// The Java type `java.net.ProtocolException`.
 module flint.java.net.protocolexception;
 
 import flint.java.io.ioexception : IOException;
 
 @safe:
 
-/// Thrown to indicate an error in the underlying protocol, such as a TCP error.
+// port:generated compile-library/1 openjdk@21.0.13 java.net.ProtocolException sha256:79d11042bfbd024657b21b6f6bd14f4797cbaaceb8227d9526f08334da76e29b
+/// Thrown to indicate that there is an error in the underlying protocol, such as a TCP error.
 class ProtocolException : IOException
 {
-    /// Java's `ProtocolException()` and `ProtocolException(String)`: the cause stays open to one `initCause`.
-    this(string message = null, string file = __FILE__, size_t line = __LINE__) pure nothrow
+    /// Constructs a new `ProtocolException` with the specified detail message.
+    this(string message, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
     {
+        // port:translated java.net.ProtocolException#<init>(String): B3 B23
         super(message, file, line);
     }
+
+    /// Constructs a new `ProtocolException` with no detail message.
+    pragma(inline, false) this() pure nothrow @nogc
+    {
+        this(size_t.max, null);
+    }
+
+    /// R8: the no-argument constructor's body, with the caller's file and line; a subclass's
+    /// no-argument constructor calls it as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow @nogc
+    {
+        // port:translated java.net.ProtocolException#<init>(): B23
+        super(line, file);
+    }
+
+    override string javaClassName_() pure nothrow @nogc
+    {
+        // compiler:forward java.net.ProtocolException#getClass()@name
+        if (typeid(this) !is typeid(typeof(this)))
+            return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)
+        return "java.net.ProtocolException"; // Java's getClass().getName()
+    }
 }
+// port:end

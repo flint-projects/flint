@@ -9,6 +9,84 @@
     "java.util.concurrent.TimeoutException"
    ]
   },
+  "java-concurrent-rejection": {
+   "replaced": "the hand RejectedExecutionException of flint:java-concurrent-rejection (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.util.concurrent.RejectedExecutionException"
+   ]
+  },
+  "java-jar-exception": {
+   "replaced": "the hand JarException of flint:java-jar-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.util.jar.JarException"
+   ]
+  },
+  "java-net-bind-exception": {
+   "replaced": "the hand BindException of flint:java-net-bind-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.BindException"
+   ]
+  },
+  "java-net-connect-exception": {
+   "replaced": "the hand ConnectException of flint:java-net-connect-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.ConnectException"
+   ]
+  },
+  "java-net-exceptions": {
+   "replaced": "the hand UnknownHostException of flint:java-net-exceptions (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.UnknownHostException"
+   ]
+  },
+  "java-net-http-retry-exception": {
+   "replaced": "the hand HttpRetryException of flint:java-net-http-retry-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.HttpRetryException"
+   ]
+  },
+  "java-net-no-route-to-host-exception": {
+   "replaced": "the hand NoRouteToHostException of flint:java-net-no-route-to-host-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.NoRouteToHostException"
+   ]
+  },
+  "java-net-port-unreachable-exception": {
+   "replaced": "the hand PortUnreachableException of flint:java-net-port-unreachable-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.PortUnreachableException"
+   ]
+  },
+  "java-net-protocol-exception": {
+   "replaced": "the hand ProtocolException of flint:java-net-protocol-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.ProtocolException"
+   ]
+  },
+  "java-net-socket-exception": {
+   "replaced": "the hand SocketException of flint:java-net-socket-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.SocketException"
+   ]
+  },
+  "java-net-socket-timeout-exception": {
+   "replaced": "the hand SocketTimeoutException of flint:java-net-socket-timeout-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.SocketTimeoutException"
+   ]
+  },
+  "java-net-unknown-service-exception": {
+   "replaced": "the hand UnknownServiceException of flint:java-net-unknown-service-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.UnknownServiceException"
+   ]
+  },
+  "java-net-url-exception": {
+   "replaced": "the hand MalformedURLException of flint:java-net-url-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.net.MalformedURLException"
+   ]
+  },
   "java-throwables": {
    "replaced": "the hand Throwable family of flint:java, java-io and the java.lang/java.io leaves (cutover 2, 2026-12-04)",
    "runtime": true,
@@ -85,6 +163,18 @@
     "java.lang.VerifyError",
     "java.lang.VirtualMachineError",
     "java.lang.WrongThreadException"
+   ]
+  },
+  "java-zip-error": {
+   "replaced": "the hand ZipError of flint:java-zip-error (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.util.zip.ZipError"
+   ]
+  },
+  "java-zip-exception": {
+   "replaced": "the hand ZipException of flint:java-zip-exception (cutover 4, the java.net/zip exceptions, 2026-12-04)",
+   "types": [
+    "java.util.zip.ZipException"
    ]
   }
  }
