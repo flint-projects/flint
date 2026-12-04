@@ -1,5 +1,8 @@
 {
   "source": "closure/password_authentication.d",
-  "leaves": [],
+  "leaves": [
+    "flint.java.internal.compiled.names",
+    "flint.java.lang.object"
+  ],
   "data": []
 }
