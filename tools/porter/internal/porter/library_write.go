@@ -726,6 +726,12 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
 		"/// Throws Java's NullPointerException.\npragma(inline, false) noreturn throwNullPointerException() pure\n" +
 		"{\n    throw new " + nn + "();\n}\n\n" +
+		"/// A binding's write-back before its call (CL71: close0's fd = -1): the field's old value, the new one stored.\n" +
+		"T javaExchange(T)(ref T field, T value) pure nothrow @nogc\n{\n    auto old = field;\n    field = value;\n" +
+		"    return old;\n}\n\n" +
+		"/// A binding's second write-back after its call (CL71: open0's fd.append), skipped when the call throws.\n" +
+		"R javaAlso(F, R)(ref F field, F value, R result) pure nothrow @nogc\n{\n    field = value;\n" +
+		"    return result;\n}\n\n" +
 		"/// Java's `Objects.requireNonNull(obj)` (library.json's intrinsic, C11): obj, or NullPointerException.\n" +
 		"T javaRequireNonNull(T)(T obj) pure\n{\n    if (obj is null)\n        throwNullPointerException();\n" +
 		"    return obj;\n}\n\n" +

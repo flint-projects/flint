@@ -165,3 +165,109 @@ func TestFileNativeFieldPaths(t *testing.T) {
 		t.Fatalf("open0: %+v %+v", f, r)
 	}
 }
+
+// CL71's write-backs (engines-6's contract check): close0 sets fd to -1 before the native closes the old number, as
+// fileDescriptorClose does; FileOutputStream's open0 also stores the append flag into fd.append after the call.
+func TestFileNativeWriteBacks(t *testing.T) {
+	fdField := &ir.Node{K: "Field", Name: "fd", DName: "fd", DType: "int", Type: "I", DMods: []string{"private"}}
+	appendField := &ir.Node{K: "Field", Name: "append", DName: "append", DType: "bool", Type: "Z", DMods: []string{"private"}}
+	descriptor := g9Type("FileDescriptor", "class", nil, nil, fdField, appendField)
+	descriptor.Sym = "T:java.io.FileDescriptor"
+	stream := g9Type("FileOutputStream", "class", nil, nil, &ir.Node{K: "Field", Name: "fd", DName: "fd",
+		DType: "FileDescriptor", Type: "Ljava/io/FileDescriptor;", DMods: []string{"private"}})
+	stream.Sym = "T:java.io.FileOutputStream"
+	l := g9Library(descriptor, stream)
+	l.calls.texts = map[string]string{"flint.java.internal.filenatives": "void javaFileClose(int fd)\n{\n}\n" +
+		"int javaFileOpen(string path, FileOpenMode mode)\n{\n}\nFileOpenMode outputMode(bool append)\n{\n}\n"}
+	l.calls.st = l.final
+	row := func(js string) *Binding {
+		var b Binding
+		if err := json.Unmarshal([]byte(js), &b); err != nil {
+			t.Fatal(err)
+		}
+		if err := b.compile(); err != nil {
+			t.Fatal(err)
+		}
+		return &b
+	}
+	l.u = &Universe{Bindings: map[string]*Binding{
+		"java.io.FileDescriptor#close0()": row(`{"d": "javaFileClose", "module": "flint.java.internal.filenatives",
+			"args": [{"field": "fd"}], "result": {"field": "fd", "value": -1, "before": true}, "note": "n"}`),
+		"java.io.FileOutputStream#open0(String,boolean)": row(`{"d": "javaFileOpen",
+			"module": "flint.java.internal.filenatives", "args": ["$1", {"call": "outputMode", "args": ["$2"]}],
+			"result": {"field": "fd.fd", "also": [{"field": "fd.append", "value": "$2"}]}, "note": "n"}`)}}
+	f, r := l.calls.bound(descriptor, "java.io.FileDescriptor#close0()", "()V")
+	if r != nil || f == nil || f.Template != "javaFileClose(javaExchange($0.fd, -1))" ||
+		!hasWord(f.Imports, "javaExchange=flint.jdk.internal.nullcheck.javaExchange") {
+		t.Fatalf("close0: %+v %+v", f, r)
+	}
+	f, r = l.calls.bound(stream, "java.io.FileOutputStream#open0(String,boolean)", "(Ljava/lang/String;Z)V")
+	if r != nil || f == nil || f.Template != "javaAlso($0.fd.append, $2, $0.fd.fd = javaFileOpen($1, outputMode($2)))" ||
+		!hasWord(appendField.DMods, "package") {
+		t.Fatalf("open0: %+v %+v", f, r)
+	}
+}
+
+// CL71's close0 write-back in D against engines-6's real engine: the lowered bodies (open0's store, read0's GET_FD
+// read, close0's javaExchange before the call) open a scratch file, read it, close it, and the next read is the
+// engine's "Stream Closed", never the recycled descriptor number.
+func TestCloseThenReadIsStreamClosedInD(t *testing.T) {
+	dmd, err := exec.LookPath("dmd")
+	if err != nil {
+		t.Skip("no dmd on PATH")
+	}
+	root, _ := filepath.Abs("../../../..")
+	if _, err := os.Stat(filepath.Join(root, "framework", "java", "source", "flint", "java", "internal", "filenatives.d")); err != nil {
+		t.Skip("no filenatives engine in this checkout")
+	}
+	args := []string{"-preview=dip1000", "-unittest", "-main", "-i", "-version=NativeFiles"}
+	for _, pattern := range []string{"packages/*/source", "framework/*/source"} {
+		dirs, _ := filepath.Glob(filepath.Join(root, pattern))
+		for _, d := range dirs {
+			args = append(args, "-I"+d)
+		}
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "closeread.d"), []byte(closeReadD), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(dmd, append(args, "-run", "closeread.d")...)
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+}
+
+const closeReadD = `module closeread;
+import flint.java.internal.filenatives : javaFileClose, javaFileOpen, javaFileRead;
+import flint.os.file : FileOpenMode;
+@safe:
+// the compiled tree's runtime write-back (nullcheck.javaExchange) and FileDescriptor/FileInputStream's lowered bodies
+T javaExchange(T)(ref T field, T value) pure nothrow @nogc { auto old = field; field = value; return old; }
+final class FileDescriptor { package int fd = -1; }
+final class Stream
+{
+    FileDescriptor fd;
+    this() { fd = new FileDescriptor; }
+    void open(string name) { this.fd.fd = javaFileOpen(name, FileOpenMode.read); }         // open0
+    int read() { return javaFileRead((this.fd is null ? -1 : this.fd.fd)); }               // read0
+    void close() { javaFileClose(javaExchange(this.fd.fd, -1)); }                          // FileDescriptor.close0
+}
+unittest
+{
+    import std.file : remove, write;
+    write("closeread.txt", "ab");
+    scope (exit) remove("closeread.txt");
+    auto s = new Stream;
+    s.open("closeread.txt");
+    assert(s.read() == 'a');
+    s.close();
+    assert(s.fd.fd == -1);
+    string message;
+    try
+        s.read();
+    catch (Exception e)
+        message = e.msg;
+    assert(message == "Stream Closed", message);
+}
+`

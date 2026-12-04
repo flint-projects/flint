@@ -146,6 +146,57 @@
         "type": "string",
         "pattern": "^[a-z_]\\w*(\\.[a-z_]\\w*)*$",
         "description": "library mode (CL71): the result is stored into the receiver's field path, as JNI's SetIntField does (open0's descriptor into fd.fd)"
+       },
+       "value": {
+        "oneOf": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "string",
+          "pattern": "^\\$[0-9]+$"
+         }
+        ],
+        "description": "library mode (CL71): with field, the value written into it (an integer, a boolean or $N) instead of the result"
+       },
+       "before": {
+        "type": "boolean",
+        "description": "library mode (CL71): the value is written before the call, which reads the field's old content (close0's fd = -1, as fileDescriptorClose does)"
+       },
+       "also": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "field": {
+           "type": "string",
+           "pattern": "^[a-z_]\\w*(\\.[a-z_]\\w*)*$"
+          },
+          "value": {
+           "oneOf": [
+            {
+             "type": "integer"
+            },
+            {
+             "type": "boolean"
+            },
+            {
+             "type": "string",
+             "pattern": "^\\$[0-9]+$"
+            }
+           ]
+          }
+         },
+         "required": [
+          "field",
+          "value"
+         ],
+         "additionalProperties": false
+        },
+        "description": "library mode (CL71): further fields written after the call, skipped when it throws (open0's fd.append)"
        }
       },
       "additionalProperties": false

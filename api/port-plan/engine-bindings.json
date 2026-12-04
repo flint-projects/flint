@@ -4,7 +4,7 @@
     "java.io.FileDescriptor#close0()": {
       "d": "javaFileClose",
       "module": "flint.java.internal.filenatives",
-      "args": [
+      "result": {"field": "fd", "value": -1, "before": true, "note": "fileDescriptorClose sets fd to -1 before it closes the old number, so a recycled descriptor never reaches the closed stream (CL71)"}, "args": [
         {
           "field": "fd"
         }
@@ -234,7 +234,7 @@
       ],
       "attrs": [],
       "note": "O_WRONLY | O_CREAT | (append ? O_APPEND : O_TRUNC); FileDescriptor.append is set from the mode. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append.",
-      "result": {"field": "fd.fd", 
+      "result": {"field": "fd.fd", "also": [{"field": "fd.append", "value": "$2"}], 
         "note": "the descriptor goes into the receiver's fd.fd (and fd.append for FileOutputStream), as JNI SetIntField does"
       }
     },
