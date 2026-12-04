@@ -32,6 +32,8 @@ type LibraryCensus struct {
 	Members  CensusMembers `json:"members"`
 	Bodies   CensusBodies  `json:"bodies"`
 	Modules  CensusModules `json:"modules"`
+	// BuildInit is build-time class initialization's section (library_bti.go), when it ran.
+	BuildInit *BTIReport `json:"buildInit,omitempty"`
 	// Analysis are the pre-emit analysis's findings by rule (library_analysis.go).
 	Analysis []*AnalysisFinding `json:"analysis"`
 	// EngineQueue are the JDK internals compiled bodies call with no binding row, by bodies blocked (any refusal in
@@ -320,6 +322,7 @@ func (c *LibraryCensus) finish(modules []*LibraryModule, pkgs []*LibraryPackage)
 	c.Modules.Modules, c.Modules.List, c.Modules.Packages = len(modules), modules, pkgs
 	c.EngineQueue, c.BindingWaits, c.Scope = queue(c.engine), queue(c.waits), queue(c.scope)
 	c.Analysis = l.analysis.list()
+	c.BuildInit = l.bti
 }
 
 // top are a count map's largest entries.

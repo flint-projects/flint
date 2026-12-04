@@ -46,7 +46,10 @@ type LibraryOptions struct {
 	// analysis's surprises, G9's): their types are refused from the first round, so the rest of the tree builds and
 	// the oracle can link it. The census then says so; the surprise count stays the unquarantined run's.
 	Quarantine string
-	Jobs       int
+	// BuildInit runs build-time class initialization (buildinit: the simulator and Temurin) and emits the statics it
+	// proves as static data (S1, S2).
+	BuildInit bool
+	Jobs      int
 }
 
 // languageTypes are the Java types the type map spells itself, so the compiler never declares them: they are D's own
@@ -125,6 +128,9 @@ type library struct {
 	analysis *analysis
 	// stubLater are bodies the analysis refused before lowering (CL2c)
 	stubLater [][2]*ir.Node
+	// snapshots are each module's build-time initialization forms (library_bti.go), bti the census section
+	snapshots map[string]*libSnapshot
+	bti       *BTIReport
 }
 
 func (l *library) log(format string, args ...any) {
@@ -166,6 +172,11 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 		return nil, err
 	}
 	l.analysis = &analysis{l: l, findings: map[string]*AnalysisFinding{}}
+	if opts.BuildInit {
+		if err := l.buildInit(); err != nil {
+			return nil, err
+		}
+	}
 	l.calls = newLibCalls(l, l.final)
 	l.census = newCensus(l)
 	l.analyzeDecls()
@@ -226,6 +237,7 @@ func (l *library) load() error {
 		Initial: []string{"jtree"}}); err != nil {
 		return err
 	}
+	l.log("%d Java enums declared as classes (R15/R18 for compiled code)", l.enumsAsClasses(st.Corpus))
 	for _, s := range st.Corpus.World.Symbols {
 		if s.Status == ir.StatusMapped {
 			s.Status, s.D = ir.StatusUnmapped, ""
@@ -816,6 +828,8 @@ func LibraryMain(args []string, root string, stdout, stderr io.Writer) int {
 			opts.Oracle = value
 		case "--quarantine":
 			opts.Quarantine = value
+		case "--build-init":
+			opts.BuildInit = value != "false"
 		case "--oracle-scratch":
 			opts.OracleScratch = value
 		case "--jobs":
