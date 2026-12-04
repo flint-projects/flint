@@ -30,6 +30,7 @@ type Tables struct {
 	Oracle      Oracle
 	CFE         ControlFlowExceptions
 	Rules       RuleTable
+	Extension   ExtensionPolicy
 
 	reserved    map[string]bool
 	annotations map[string]*Annotation
@@ -49,6 +50,7 @@ var Files = map[string]string{
 	"oracle.json":                  "flint.compiler.oracle/1",
 	"control-flow-exceptions.json": "flint.compiler.cfe/1",
 	"rules.json":                   "flint.compiler.rules/1",
+	"extension-policy.json":        "flint.compiler.extension-policy/1",
 }
 
 // Names is a documented list of names.
@@ -444,6 +446,7 @@ func Load(dir string) (*Tables, error) {
 		"identifiers.json": &t.Identifiers, "annotations.json": &t.Annotations, "type-map.json": &t.TypeMap,
 		"areas.json": &t.Areas, "helpers.json": &t.Helpers, "java-object.json": &t.JavaObject,
 		"oracle.json": &t.Oracle, "control-flow-exceptions.json": &t.CFE, "rules.json": &t.Rules,
+		"extension-policy.json": &t.Extension,
 	} {
 		if err := decode(dir, name, into); err != nil {
 			return nil, err
@@ -505,7 +508,76 @@ func (t *Tables) index() error {
 			return fmt.Errorf("tables: helpers.json: %s needs a module and a function", id)
 		}
 	}
+	if err := t.checkExtension(); err != nil {
+		return err
+	}
 	return t.checkOracle()
+}
+
+// ExtensionPolicy is extension-policy.json (G1, the analysis): the extension policy rows of each element kind in
+// library and app mode. The conditions are the analysis's vocabulary (tools/porter/internal/analysis), which checks
+// them when it loads the table.
+type ExtensionPolicy struct {
+	Schema           string     `json:"schema"`
+	Description      string     `json:"description"`
+	InternalPackages Names      `json:"internalPackages"`
+	Library          PolicyMode `json:"library"`
+	App              PolicyMode `json:"app"`
+}
+
+// PolicyMode is one mode's rows per element kind.
+type PolicyMode struct {
+	Type          []*PolicyRow `json:"type"`
+	MethodEntry   []*PolicyRow `json:"methodEntry"`
+	MethodTargets []*PolicyRow `json:"methodTargets"`
+	FieldWrites   []*PolicyRow `json:"fieldWrites"`
+}
+
+// PolicyRow is one condition and the policy it gives, with its reason.
+type PolicyRow struct {
+	When   string `json:"when"`
+	Policy string `json:"policy"`
+	Reason string `json:"reason"`
+}
+
+// Kinds are the mode's row lists by element kind, in a fixed order.
+func (m *PolicyMode) Kinds() [][2]any {
+	return [][2]any{{"type", m.Type}, {"methodEntry", m.MethodEntry}, {"methodTargets", m.MethodTargets},
+		{"fieldWrites", m.FieldWrites}}
+}
+
+// Extension is the extension policy table.
+func Extension() *ExtensionPolicy { return &T().Extension }
+
+// checkExtension checks what the analysis relies on: every list ends with the condition always, every row has a
+// policy and a reason, and no condition repeats within a list.
+func (t *Tables) checkExtension() error {
+	for _, mode := range []struct {
+		name string
+		m    *PolicyMode
+	}{{"library", &t.Extension.Library}, {"app", &t.Extension.App}} {
+		for _, kind := range mode.m.Kinds() {
+			rows := kind[1].([]*PolicyRow)
+			where := "tables: extension-policy.json: " + mode.name + "." + kind[0].(string)
+			if len(rows) == 0 || rows[len(rows)-1].When != "always" {
+				return fmt.Errorf("%s: the last row's condition must be always", where)
+			}
+			seen := map[string]bool{}
+			for _, r := range rows {
+				if seen[r.When] {
+					return fmt.Errorf("%s: condition %s repeats", where, r.When)
+				}
+				seen[r.When] = true
+				if r.Policy != "open" && r.Policy != "closed" && r.Policy != "escaped" {
+					return fmt.Errorf("%s: %s: policy %q", where, r.When, r.Policy)
+				}
+				if r.Reason == "" {
+					return fmt.Errorf("%s: %s needs a reason", where, r.When)
+				}
+			}
+		}
+	}
+	return nil
 }
 
 // checkOracle checks what the oracle relies on in oracle.json's sampling and comparison rows.
