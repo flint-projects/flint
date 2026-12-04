@@ -1,0 +1,58 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b46-1/b46/Spi.java",
+ "module": "",
+ "package": "b46",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b46.Spi",
+   "binary": "b46/Spi",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [89, 109],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [96, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [96, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [96, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [96, -1],
+         "implicit": true,
+         "n": 96,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

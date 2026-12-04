@@ -61,4 +61,7 @@ const (
 	// B45 is the IR's static initializer (ADR-037 Phase B, transitive emission: internal/ir constants.go); the
 	// translator leaves such a field pending.
 	B45 = "B45"
+	// B46 is coordinator decision 4's volatile field access (tools/porter/internal/ir members.go, calls.go): FIR
+	// only; this translator refuses the bodies.
+	B46 = "B46"
 )

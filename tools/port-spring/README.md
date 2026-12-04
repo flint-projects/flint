@@ -275,6 +275,8 @@ Lanes write the bodies the translator can't, one whole type at a time, in `--unl
 
    A hand-written body that disagrees with Temurin stops the run with exit status 1. The modules are written without that body's replay, no mapping rows are written, and the summary's `translatedBodies.handWritten` names each body's outcome: `verified`, `no oracle: …`, or `oracle: <compiler>: <failure>`.
 
+   With `--ir-adopt --jtree <the gate's corpus> --typed` (ADR-037 Phase B, compiler-ir.md 1.15), a body only the FIR passes lower is written where the translator refuses, and lands only oracle-verified; the porter gate regenerates it from its committed replay. Land type by type (`--emit <type>`), adding `--package <dub package>` so the audit runs.
+
    A body the oracle can't sample is reported `no oracle: …` and doesn't stop the run. That covers types it can't sample or compare, abstract classes whose bodies read their object, calls that block or crash the JVM, and constructors without declared observers. Such a body still needs the lane's own unittest. Without `--commit`, the command stops after the audits, so the lane can look first.
 
 `tools/port_plan.py --seed` writes `api/port-plan/<project>-<version>.json` from the mapped type rows and the hand ports' D kinds, keeping entries a lane already edited; `--check` validates the plans against the manifests and mapping rows.

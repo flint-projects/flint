@@ -231,6 +231,8 @@ type Oracle struct {
 	Receivers OracleReceivers `json:"receivers"`
 	// R14 says how a String input holding a lone surrogate, which D's UTF-8 strings hold as U+FFFD, is compared.
 	R14 OracleR14 `json:"r14"`
+	// Adoption says which IR-only bodies land without an oracle (--ir-adopt).
+	Adoption OracleAdoption `json:"adoption"`
 }
 
 // OracleR14 is oracle.json's "r14": with LoneSurrogateTwins, each input passing a String with a lone surrogate is
@@ -238,6 +240,23 @@ type Oracle struct {
 type OracleR14 struct {
 	LoneSurrogateTwins bool   `json:"loneSurrogateTwins"`
 	Reason             string `json:"reason"`
+}
+
+// OracleAdoption is oracle.json's "adoption": a body only the FIR passes lower lands when its replay passes, or when
+// its noOracle reason starts with one of NoOracleReasons (none yet).
+type OracleAdoption struct {
+	NoOracleReasons []string `json:"noOracleReasons"`
+	Reason          string   `json:"reason"`
+}
+
+// AdoptsWithoutOracle reports whether an IR-only body whose oracle can't check it, for the given reason, still lands.
+func AdoptsWithoutOracle(reason string) bool {
+	for _, prefix := range T().Oracle.Adoption.NoOracleReasons {
+		if strings.HasPrefix(reason, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // OracleArrays is oracle.json's "arrays": an array of primitives or Strings is sampled as null (when Null) and as each

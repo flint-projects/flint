@@ -30,6 +30,9 @@ type FieldFact struct {
 	Any    bool   `json:"any,omitempty"`    // R23: an Object-typed field is declared Any
 	Final  bool   `json:"final,omitempty"`  // not assignable here (a static final constant is a D enum)
 	Static bool   `json:"static,omitempty"`
+	// Atomic is a volatile field's flint:conc storage (decision 4): "word" (ProcessWord) or "slot" (ProcessSlot);
+	// calls lowers its reads and writes to their atomic loads and stores.
+	Atomic string `json:"atomic,omitempty"`
 	// Imports are the NAME=symbol imports its spelling needs.
 	Imports []string `json:"imports,omitempty"`
 }

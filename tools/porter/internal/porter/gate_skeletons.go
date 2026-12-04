@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/py"
 
 	"flint/tools/porter/internal/tables"
@@ -740,6 +741,12 @@ func (g *Gate) regenerateFile(text string, typeIDs []string, translated map[stri
 			return p.Repo.Text(places[0].Path)
 		}
 		p.U.Bodies.Only = translated
+		if g.IR != nil {
+			// --ir-adopt's bodies: a committed translated body the translator refuses regenerates through the FIR
+			// passes, as the pipeline adopted it, when it carries its committed port:oracle replay (or oracle.json's
+			// adoption lists its noOracle reason)
+			p.U.Bodies.IR = g.adoption(p, translated, replayed)
+		}
 	}
 	result, err := p.Emit(typeIDs, dir, filled, len(open) == 0, 1)
 	if err != nil {
@@ -752,6 +759,26 @@ func (g *Gate) regenerateFile(text string, typeIDs []string, translated map[stri
 		}
 	}
 	return result, p
+}
+
+// adoption is the gate's IR comparison for one regeneration: it adopts only the committed translated bodies the
+// translator refuses that have a committed replay, or a static noOracle reason oracle.json's adoption lists, with the
+// IR's declaration facts for the porter's current batch.
+func (g *Gate) adoption(p *Porter, translated map[string]bool, replayed []string) *IRComparison {
+	verified := map[string]bool{}
+	for _, el := range replayed {
+		verified[el] = true
+	}
+	cmp := g.IR.Fork()
+	cmp.Adopt, cmp.Land = true, true
+	cmp.Allow = func(element string) bool {
+		if !translated[element] {
+			return false
+		}
+		return verified[element] || tables.AdoptsWithoutOracle(p.U.Bodies.staticNoOracle(element))
+	}
+	cmp.Declare = func() (ir.DeclInputs, int) { return NewPorterInputs(p, p.EmitState), p.EmitSerial }
+	return cmp
 }
 
 var oracleLabelRe = regexp.MustCompile(`(?m)^@\("port:oracle ([^"]+)"`)

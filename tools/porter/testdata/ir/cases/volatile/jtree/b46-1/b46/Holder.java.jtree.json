@@ -1,0 +1,504 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b46-1/b46/Holder.java",
+ "module": "",
+ "package": "b46",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "b46.Holder",
+   "binary": "b46/Holder",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [105, 965],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {"k": "field", "name": "spi", "line": 7, "p": [131, 156], "flags": ["private", "volatile"], "t": "b46.Spi", "desc": "Lb46/Spi;"},
+    {"k": "field", "name": "readOnly", "line": 8, "p": [161, 195], "flags": ["private", "volatile"], "t": "boolean", "desc": "Z"},
+    {"k": "field", "name": "state", "line": 9, "p": [200, 227], "flags": ["private", "volatile"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "count", "line": 10, "p": [232, 260], "flags": ["private", "volatile"], "t": "long", "desc": "J"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 11,
+     "p": [265, 315],
+     "flags": ["public"],
+     "desc": "(Lb46/Spi;)V",
+     "sig": "(b46.Spi)void",
+     "params": [
+      {"k": "var", "p": [279, 284], "name": "s", "t": "b46.Spi"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [286, 315],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [286, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [286, -1],
+         "implicit": true,
+         "n": 286,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [296, 309],
+        "x": {
+         "k": "assign",
+         "p": [296, 308],
+         "lhs": {
+          "k": "select",
+          "p": [296, 304],
+          "name": "spi",
+          "n": 301,
+          "x": {"k": "this", "p": [296, 300], "t": "b46.Holder"},
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "spi", "t": "b46.Spi", "desc": "Lb46/Spi;"},
+          "t": "b46.Spi"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [307, 308],
+          "name": "s",
+          "n": 307,
+          "sym": {"kind": "parameter", "name": "s", "t": "b46.Spi", "decl": 279},
+          "t": "b46.Spi"
+         },
+         "t": "b46.Spi"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "setSpi",
+     "line": 14,
+     "p": [320, 370],
+     "flags": ["public"],
+     "desc": "(Lb46/Spi;)V",
+     "sig": "(b46.Spi)void",
+     "params": [
+      {"k": "var", "p": [339, 344], "name": "s", "t": "b46.Spi"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [346, 370],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [356, 364],
+        "x": {
+         "k": "assign",
+         "p": [356, 363],
+         "lhs": {
+          "k": "ident",
+          "p": [356, 359],
+          "name": "spi",
+          "n": 356,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "spi", "t": "b46.Spi", "desc": "Lb46/Spi;"},
+          "via": "this",
+          "t": "b46.Spi"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [362, 363],
+          "name": "s",
+          "n": 362,
+          "sym": {"kind": "parameter", "name": "s", "t": "b46.Spi", "decl": 339},
+          "t": "b46.Spi"
+         },
+         "t": "b46.Spi"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "hasSpi",
+     "line": 17,
+     "p": [375, 434],
+     "flags": ["public"],
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [399, 434],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [409, 428],
+        "x": {
+         "k": "binary",
+         "p": [416, 427],
+         "op": "!=",
+         "opClass": "reference",
+         "opType": "java.lang.Object",
+         "l": {
+          "k": "ident",
+          "p": [416, 419],
+          "name": "spi",
+          "n": 416,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "spi", "t": "b46.Spi", "desc": "Lb46/Spi;"},
+          "via": "this",
+          "t": "b46.Spi"
+         },
+         "r": {"k": "literal", "p": [423, 427], "lit": "null", "t": "null"},
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "spi",
+     "line": 20,
+     "p": [439, 483],
+     "flags": ["public"],
+     "desc": "()Lb46/Spi;",
+     "sig": "()b46.Spi",
+     "ret": "b46.Spi",
+     "body": {
+      "k": "block",
+      "p": [456, 483],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [466, 477],
+        "x": {
+         "k": "ident",
+         "p": [473, 476],
+         "name": "spi",
+         "n": 473,
+         "sym": {"kind": "field", "owner": "b46.Holder", "name": "spi", "t": "b46.Spi", "desc": "Lb46/Spi;"},
+         "via": "this",
+         "t": "b46.Spi"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "setReadOnly",
+     "line": 23,
+     "p": [488, 546],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [514, 546],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [524, 540],
+        "x": {
+         "k": "assign",
+         "p": [524, 539],
+         "lhs": {
+          "k": "ident",
+          "p": [524, 532],
+          "name": "readOnly",
+          "n": 524,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "readOnly", "t": "boolean", "desc": "Z"},
+          "via": "this",
+          "t": "boolean"
+         },
+         "rhs": {"k": "literal", "p": [535, 539], "lit": "boolean", "t": "boolean", "const": "true"},
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "isReadOnly",
+     "line": 26,
+     "p": [551, 611],
+     "flags": ["public"],
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [579, 611],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [589, 605],
+        "x": {
+         "k": "ident",
+         "p": [596, 604],
+         "name": "readOnly",
+         "n": 596,
+         "sym": {"kind": "field", "owner": "b46.Holder", "name": "readOnly", "t": "boolean", "desc": "Z"},
+         "via": "this",
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "state",
+     "line": 29,
+     "p": [616, 664],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [635, 664],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [645, 658],
+        "x": {
+         "k": "ident",
+         "p": [652, 657],
+         "name": "state",
+         "n": 652,
+         "sym": {"kind": "field", "owner": "b46.Holder", "name": "state", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "count",
+     "line": 32,
+     "p": [669, 718],
+     "flags": ["public"],
+     "desc": "()J",
+     "sig": "()long",
+     "ret": "long",
+     "body": {
+      "k": "block",
+      "p": [689, 718],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [699, 712],
+        "x": {
+         "k": "ident",
+         "p": [706, 711],
+         "name": "count",
+         "n": 706,
+         "sym": {"kind": "field", "owner": "b46.Holder", "name": "count", "t": "long", "desc": "J"},
+         "via": "this",
+         "t": "long"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "reset",
+     "line": 35,
+     "p": [723, 794],
+     "flags": ["public"],
+     "desc": "(J)V",
+     "sig": "(long)void",
+     "params": [
+      {"k": "var", "p": [741, 747], "name": "c", "t": "long"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [749, 794],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [759, 769],
+        "x": {
+         "k": "assign",
+         "p": [759, 768],
+         "lhs": {
+          "k": "ident",
+          "p": [759, 764],
+          "name": "count",
+          "n": 759,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "count", "t": "long", "desc": "J"},
+          "via": "this",
+          "t": "long"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [767, 768],
+          "name": "c",
+          "n": 767,
+          "sym": {"kind": "parameter", "name": "c", "t": "long", "decl": 741},
+          "t": "long"
+         },
+         "t": "long"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [778, 788],
+        "x": {
+         "k": "assign",
+         "p": [778, 787],
+         "lhs": {
+          "k": "ident",
+          "p": [778, 783],
+          "name": "state",
+          "n": 778,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "state", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {"k": "literal", "p": [786, 787], "lit": "int", "t": "int", "const": "0"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "bump",
+     "line": 39,
+     "p": [799, 842],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [818, 842],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [828, 836],
+        "x": {
+         "k": "unary",
+         "p": [828, 835],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [828, 833],
+          "name": "state",
+          "n": 828,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "state", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "add",
+     "line": 42,
+     "p": [847, 897],
+     "flags": ["public"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [863, 868], "name": "n", "t": "int"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [870, 897],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [880, 891],
+        "x": {
+         "k": "compound",
+         "p": [880, 890],
+         "op": "+",
+         "opClass": "numeric",
+         "lhs": {
+          "k": "ident",
+          "p": [880, 885],
+          "name": "state",
+          "n": 880,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "state", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [889, 890],
+          "name": "n",
+          "n": 889,
+          "sym": {"kind": "parameter", "name": "n", "t": "int", "decl": 863},
+          "t": "int"
+         },
+         "opType": "int",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "mark",
+     "line": 45,
+     "p": [902, 963],
+     "flags": ["public"],
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [924, 963],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [934, 957],
+        "x": {
+         "k": "assign",
+         "p": [941, 956],
+         "lhs": {
+          "k": "ident",
+          "p": [941, 949],
+          "name": "readOnly",
+          "n": 941,
+          "sym": {"kind": "field", "owner": "b46.Holder", "name": "readOnly", "t": "boolean", "desc": "Z"},
+          "via": "this",
+          "t": "boolean"
+         },
+         "rhs": {"k": "literal", "p": [952, 956], "lit": "boolean", "t": "boolean", "const": "true"},
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

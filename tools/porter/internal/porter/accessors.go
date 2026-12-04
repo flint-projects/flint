@@ -515,6 +515,9 @@ func AccessorsOf(decl *TypeDecl) []Accessor {
 			continue
 		}
 		for i := range f.Declarators {
+			if atomicField(f, &f.Declarators[i]) {
+				continue // an atomic field's accessor is an atomic load or store (B46), a body like any other
+			}
 			fields[f.Declarators[i].Name] = fd{f, &f.Declarators[i]}
 		}
 	}

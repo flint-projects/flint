@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://flint.dev/schema/flint.compiler.oracle/1",
  "title": "Oracle limits",
- "description": "api/compiler/oracle.json: case limits, the call timeout, VM-limit throwables, blocking calls, the file-system sandbox, and the sampling and comparison rows (arrays, results compared through accessors, generic interface parameters, abstract receivers).",
+ "description": "api/compiler/oracle.json: case limits, the call timeout, VM-limit throwables, blocking calls, the file-system sandbox, and the sampling and comparison rows (arrays, results compared through accessors, generic interface parameters, abstract receivers) and the noOracle reasons an IR-only body may land with.",
  "type": "object",
  "properties": {
   "schema": {
@@ -305,6 +305,27 @@
    "additionalProperties": false,
    "required": [
     "loneSurrogateTwins",
+    "reason"
+   ]
+  },
+  "adoption": {
+   "type": "object",
+   "properties": {
+    "noOracleReasons": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "noOracleReasons",
     "reason"
    ]
   }

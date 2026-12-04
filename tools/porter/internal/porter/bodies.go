@@ -15,6 +15,7 @@ import (
 
 	"flint/tools/porter/internal/body"
 
+	"flint/tools/porter/internal/ir"
 	"flint/tools/porter/internal/tables"
 )
 
@@ -267,12 +268,23 @@ func (e *typeEnv) field(name string) (*Field, *Declarator) {
 	return nil, nil
 }
 
+// atomicField reports whether a field is decision 4's atomic storage in the emitted tree: a volatile instance field
+// of an integral or boolean type (ProcessWord), or of a reference once ir.AtomicSlots lands ProcessSlot.
+func atomicField(f *Field, d *Declarator) bool {
+	return has(f.Modifiers, "volatile") && !has(f.Modifiers, "static") &&
+		(ir.AtomicSlots || tables.Primitive(str(f.Type)+str(d.Dimensions)) != nil)
+}
+
 func (e *typeEnv) Field(name string) (*body.Var, error) {
 	f, d := e.field(name)
 	if f == nil {
 		return e.inheritedField(name)
 	}
 	element := e.ctx.typeID + "#" + name
+	if atomicField(f, d) {
+		// decision 4: an atomic load or store, which only the FIR body passes lower (B46)
+		return nil, body.Refuse("volatile field", "%s (B46: the FIR passes lower it)", name)
+	}
 	if reason, ok := e.pendingFields[element]; ok {
 		if !e.assume {
 			return nil, body.Refuse("pending field", "%s: %s", name, reason)

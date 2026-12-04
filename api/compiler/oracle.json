@@ -249,5 +249,9 @@
  "r14": {
   "loneSurrogateTwins": true,
   "reason": "R14: D's strings are UTF-8, so a String sample holding a lone surrogate (\"\\ud800\") reaches D as U+FFFD, a documented difference. Each input passing such a String is also recorded on Temurin with U+FFFD in its place, the input D actually receives, and the replay holds D to that twin's outcome; the lone-surrogate case itself is recorded but replayed through its twin. A golden recorded before the twins replays as it did."
+ },
+ "adoption": {
+  "noOracleReasons": [],
+  "reason": "A body only the FIR passes lower (flint-porter --ir-adopt, ADR-037 Phase B) lands in a generated region when its Temurin replay passes on DMD and LDC; where the translator already writes it, the IR's text is the same (the identity check). An IR-only body the oracle can't check (noOracle) stays out unless its reason starts with one of noOracleReasons, which is empty: no reason is accepted yet. The porter gate regenerates committed regions the same way: an IR-only body regenerates only with its committed port:oracle replay."
  }
 }

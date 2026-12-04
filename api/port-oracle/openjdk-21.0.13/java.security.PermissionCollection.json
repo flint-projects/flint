@@ -1,0 +1,13 @@
+{
+"schema":"flint.port-oracle/2",
+"java":"temurin-jdk-21.0.13+9",
+"type":"java.security.PermissionCollection",
+"bodies":{
+"java.security.PermissionCollection#isReadOnly()":{"source":"eff5c7e27a16e32a6a9ca21f865bef53043561d3e269f109873932af3a0e92b3","cases":[
+{"args":[],"result":"false"}
+]},
+"java.security.PermissionCollection#setReadOnly()":{"source":"2c6c6c8faee4a8f6759f41d1099bc4d6417180fca00e1e23bb78edd585887cf6","cases":[
+{"args":[],"result":"void"}
+]}
+}
+}

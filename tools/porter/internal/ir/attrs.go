@@ -87,8 +87,8 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 				nogc = false
 			}
 		case "GetField", "GetStatic":
-			if f, r := decls.Field(owner, n.Sym); r == nil && f.Static && !f.Final {
-				pure = false
+			if f, r := decls.Field(owner, n.Sym); r == nil && (f.Static && !f.Final || f.Atomic != "") {
+				pure = false // B46: an atomic load or store is shared state
 			}
 		case "Assign":
 			if l := n.Lhs; l.K == "GetStatic" || l.K == "GetField" {

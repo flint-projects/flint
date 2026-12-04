@@ -76,9 +76,15 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 	switch {
 	case m.Storage == "skipped":
 		return nil, &Refusal{Form: "serialVersionUID", Slice: "facts"}
-	case m.Storage == StorageAtomic:
-		// coordinator decision 4: B4's follow-up lowers its reads and writes to ProcessWord/ProcessSlot operations
+	case m.Storage == StorageAtomic && !isPrim(m.Type) && !AtomicSlots:
+		// coordinator decision 4: a reference's ProcessSlot waits for the cap decision (AtomicSlots)
 		return nil, Defer("B4", "", "volatile field", "%s is %s (decision 4)", name, m.DType)
+	case m.Storage == StorageAtomic:
+		// coordinator decision 4: calls lowers its reads and writes to ProcessWord/ProcessSlot operations (B46)
+		fact.DName, fact.Final, fact.Atomic = dt.names[name], contains(m.Mods, "final"), "slot"
+		if isPrim(m.Type) {
+			fact.Atomic = "word"
+		}
 	case static:
 		fact.DName, fact.Final, fact.Static = body.DName(name), true, true
 	default:

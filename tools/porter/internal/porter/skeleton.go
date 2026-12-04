@@ -592,8 +592,19 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 				if err != nil {
 					return err
 				}
+				atomic := atomicField(f, &d)
+				if atomic {
+					// coordinator decision 4: flint:conc's atomic storage, as the IR's members pass declares it;
+					// the bodies that read or write it are B46's (the FIR body passes)
+					if dtype, err = atomicStorage(ctx, str(f.Type)+str(d.Dimensions), dtype, modifiers,
+						str(d.Value)); err != nil {
+						return err
+					}
+				}
 				value := ""
-				if str(d.Value) != "" {
+				if atomic {
+					// Java's default value is the storage's own
+				} else if str(d.Value) != "" {
 					if Literal.MatchString(py.Strip(*d.Value)) {
 						lit, err := LiteralText(*d.Value, "a field initializer")
 						if err != nil {
@@ -647,6 +658,31 @@ func deriveFields(ctx *context, names map[string]string) ([]string, []fieldMembe
 		}
 	}
 	return lines, members, pending, computed, nil
+}
+
+// atomicStorage is a volatile instance field's D type (coordinator decision 4, B46): `shared ProcessWord` for an
+// integral or a boolean, `shared ProcessSlot!(T)` for a class or interface reference, both from flint:conc. Refused
+// as the IR's members pass refuses it: a public or protected field (the atomic type would be API), a float or a
+// double, an Object, String or array, and an initializer other than the default's literal.
+func atomicStorage(ctx *context, java, dtype string, modifiers []string, value string) (string, error) {
+	visibility := visibilityOf(modifiers, false)
+	value = py.Strip(value)
+	switch {
+	case visibility == "public" || visibility == "protected":
+		return "", Unsupportedf("a %s volatile field (decision 4: atomic storage is private state)", visibility)
+	case java == "float" || java == "double":
+		return "", Unsupportedf("a volatile %s field (decision 4: ProcessWord holds an integral or a boolean)", java)
+	case value != "" && value != "false" && value != "0" && value != "0L" && value != "0l" && value != "null":
+		return "", Unsupportedf("a volatile field with an initializer (decision 4)")
+	case tables.Primitive(java) != nil:
+		ctx.scope.Used.Set("ProcessWord", "flint.conc.word.ProcessWord")
+		return "shared ProcessWord", nil
+	case dtype == "Any" || dtype == "string" || strings.HasSuffix(dtype, "]"):
+		return "", Unsupportedf("a volatile %s field (decision 4: ProcessSlot holds a class or interface reference)",
+			dtype)
+	}
+	ctx.scope.Used.Set("ProcessSlot", "flint.conc.slot.ProcessSlot")
+	return "shared ProcessSlot!(" + dtype + ")", nil
 }
 
 // handState reports whether the type's port plan says its private state is hand-designed ("state": "hand", P4):

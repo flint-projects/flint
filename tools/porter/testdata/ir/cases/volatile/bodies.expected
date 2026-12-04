@@ -1,0 +1,26 @@
+type b46.Holder
+  import Spi=flint.b46.Spi
+  pending b46.Holder#<init>(Spi): volatile field [B4: spi is shared ProcessSlot!(Spi) (decision 4)]
+  pending b46.Holder#setSpi(Spi): volatile field [B4: spi is shared ProcessSlot!(Spi) (decision 4)]
+  pending b46.Holder#hasSpi(): volatile field [B4: spi is shared ProcessSlot!(Spi) (decision 4)]
+  pending b46.Holder#spi(): volatile field [B4: spi is shared ProcessSlot!(Spi) (decision 4)]
+  b46.Holder#setReadOnly()
+    // port:translated b46.Holder#setReadOnly(): B2 B9 B46
+    readOnly.set(true);
+  b46.Holder#isReadOnly()
+    // port:translated b46.Holder#isReadOnly(): B1 B3 B46
+    return readOnly.get() != 0;
+  b46.Holder#state()
+    // port:translated b46.Holder#state(): B1 B3 B46
+    return cast(int) state_.get();
+  b46.Holder#count()
+    // port:translated b46.Holder#count(): B1 B3 B46
+    return count_.get();
+  b46.Holder#reset(long)
+    // port:translated b46.Holder#reset(long): B2 B3 B9 B46
+    count_.set(c);
+    state_.set(0);
+  pending b46.Holder#bump(): volatile ++/-- [B5: state_ (B46: an atomic read-modify-write)]
+  pending b46.Holder#add(int): volatile compound assignment [B5: state_ (B46: an atomic read-modify-write)]
+  pending b46.Holder#mark(): assignment inside an expression [B5] B9
+type b46.Spi
