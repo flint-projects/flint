@@ -1258,7 +1258,8 @@ IR adopting where the translator refuses. Where it differs from 1.10 and 1.11, t
 - `calls` lowers a read to the sequentially consistent load (`spi.getVolatile()`, `readOnly.get() != 0`,
   `cast(int) state.get()`, `count.get()`) and an assignment statement to the store (`spi.setVolatile(s);`,
   `readOnly.set(true);`). A compound assignment, `++`/`--` and an assignment used as a value are refused. `attrs`
-  drops `pure`. The body translator refuses these bodies, and an accessor over such a field is a body, not R24's.
+  drops `pure` from any body holding a B46 access. A field reached through B48's enclosing instance takes the
+  enclosing class's facts, so `this.outer.readOnly` is lowered the same way (`this.outer.readOnly.get() != 0`). The body translator refuses these bodies, and an accessor over such a field is a body, not R24's.
 - **`ir.AtomicSlots` is off:** a reference's ProcessSlot costs its leaf 6 to 10 DMD template instances (KeyFactory 53
   to 63, KeyGenerator 53 to 59, SecretKeyFactory 51 to 57, each above the +10 % stop), and its instance lands in the
   package's first object. Until the coordinator decides the cap, a volatile reference keeps main's handling: `members`

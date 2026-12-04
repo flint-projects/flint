@@ -164,7 +164,15 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		if x != n || x.K != "GetField" {
 			return x
 		}
-		if f, r := decls.Field(cd.owner, n.Sym); r == nil && f.Atomic != "" {
+		owner := cd.owner
+		if n.Recv != nil && n.Recv.K == "This" && n.Recv.Depth > 0 {
+			// B48's `this.outer.f`: the field's facts are the enclosing class's, so a volatile one is B46's atomic
+			// access there too (ScheduledThreadPoolExecutor.ScheduledFutureTask#cancel's removeOnCancel)
+			if outer, r := outerType(cd, n.Recv); r == nil {
+				owner = outer
+			}
+		}
+		if f, r := decls.Field(owner, n.Sym); r == nil && f.Atomic != "" {
 			if target {
 				c.atomic[n] = f // its assignment takes it (B46)
 				return n

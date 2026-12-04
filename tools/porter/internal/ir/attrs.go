@@ -47,6 +47,9 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 		if contains(n.Rules, "B27") {
 			pure, nothrow = false, false // a monitor is state, and entering it may throw
 		}
+		if contains(n.Rules, "B46") {
+			pure = false // an atomic load or store is shared state, whichever object holds the field (B48's outer)
+		}
 		switch n.K {
 		case "DCall":
 			switch n.Callee {

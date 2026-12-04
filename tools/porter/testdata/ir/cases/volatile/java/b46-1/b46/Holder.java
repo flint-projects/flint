@@ -45,4 +45,13 @@ public class Holder {
     public boolean mark() {
         return readOnly = true;
     }
+    /** B48: an inner class reads and writes the enclosing instance's volatile boolean (this.outer.readOnly) */
+    final class Watcher {
+        boolean watching() {
+            return readOnly;
+        }
+        void lock() {
+            readOnly = true;
+        }
+    }
 }

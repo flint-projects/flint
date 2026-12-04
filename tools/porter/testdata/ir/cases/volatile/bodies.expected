@@ -23,4 +23,12 @@ type b46.Holder
   pending b46.Holder#bump(): volatile ++/-- [B5: state_ (B46: an atomic read-modify-write)]
   pending b46.Holder#add(int): volatile compound assignment [B5: state_ (B46: an atomic read-modify-write)]
   pending b46.Holder#mark(): assignment inside an expression [B5] B9
+type b46.Holder.Watcher
+  b46.Holder.Watcher#watching() nothrow @nogc
+    // port:translated b46.Holder.Watcher#watching(): B1 B3 B46 B48
+    return this.outer.readOnly.get() != 0;
+  b46.Holder.Watcher#lock() nothrow @nogc
+    // port:translated b46.Holder.Watcher#lock(): B2 B9 B46 B48
+    this.outer.readOnly.set(true);
+  pending b46.Holder.Watcher: nested type [a nested class (R13): the type has no port plan entry]
 type b46.Spi

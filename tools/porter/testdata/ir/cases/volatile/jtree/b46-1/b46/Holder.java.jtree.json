@@ -6,6 +6,7 @@
  "endPositions": true,
  "errors": 0,
  "errorTypes": 0,
+ "binaries": {"b46.Holder.Watcher": "b46/Holder$Watcher"},
  "types": [
   {
    "k": "class",
@@ -13,7 +14,7 @@
    "binary": "b46/Holder",
    "nesting": "top_level",
    "line": 6,
-   "p": [105, 965],
+   "p": [105, 1238],
    "flags": ["public"],
    "super": "java.lang.Object",
    "members": [
@@ -497,6 +498,114 @@
        }
       ]
      }
+    },
+    {
+     "k": "class",
+     "name": "b46.Holder.Watcher",
+     "binary": "b46/Holder$Watcher",
+     "nesting": "member",
+     "line": 49,
+     "p": [1080, 1236],
+     "flags": ["final"],
+     "super": "java.lang.Object",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 49,
+       "p": [1086, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "desc": "()V",
+       "sig": "()void",
+       "body": {
+        "k": "block",
+        "p": [1086, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [1086, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [1086, -1],
+           "implicit": true,
+           "n": 1086,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "method",
+       "name": "watching",
+       "line": 50,
+       "p": [1110, 1169],
+       "desc": "()Z",
+       "sig": "()boolean",
+       "ret": "boolean",
+       "body": {
+        "k": "block",
+        "p": [1129, 1169],
+        "stmts": [
+         {
+          "k": "return",
+          "p": [1143, 1159],
+          "x": {
+           "k": "ident",
+           "p": [1150, 1158],
+           "name": "readOnly",
+           "n": 1150,
+           "sym": {"kind": "field", "owner": "b46.Holder", "name": "readOnly", "t": "boolean", "desc": "Z"},
+           "via": "outer:b46.Holder",
+           "t": "boolean"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "method",
+       "name": "lock",
+       "line": 53,
+       "p": [1178, 1230],
+       "desc": "()V",
+       "sig": "()void",
+       "ret": "void",
+       "body": {
+        "k": "block",
+        "p": [1190, 1230],
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [1204, 1220],
+          "x": {
+           "k": "assign",
+           "p": [1204, 1219],
+           "lhs": {
+            "k": "ident",
+            "p": [1204, 1212],
+            "name": "readOnly",
+            "n": 1204,
+            "sym": {"kind": "field", "owner": "b46.Holder", "name": "readOnly", "t": "boolean", "desc": "Z"},
+            "via": "outer:b46.Holder",
+            "t": "boolean"
+           },
+           "rhs": {"k": "literal", "p": [1215, 1219], "lit": "boolean", "t": "boolean", "const": "true"},
+           "t": "boolean"
+          }
+         }
+        ]
+       }
+      }
+     ]
     }
    ]
   }
