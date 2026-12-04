@@ -14,7 +14,7 @@ interface Function(T, R)
     R apply(T t);
 
     /// The `apply` method as a delegate.
-    final R delegate(T) @safe asDelegate()
+    final R delegate(T) @safe asDelegate()()
     {
         return &apply;
     }
@@ -33,17 +33,29 @@ interface Function(T, R)
         return Function!(V, R).of((V v) => self.apply(before.apply(v)));
     }
 
-    /// A `Function` calling `dg`.
-    static Function!(T, R) of(R delegate(T) @safe dg)
+    // O4 (F1): IFTI applies no literal narrowing to R, so a scalar instance keeps a function.
+    static if (__traits(isScalar, R))
     {
-        return new DelegateFunction!(T, R)(dg);
+        /// A `Function` calling `dg`.
+        static Function!(T, R) of(R delegate(T) @safe dg)
+        {
+            return new DelegateFunction!(T, R)(dg);
+        }
+    }
+    else
+    {
+        /// Ditto
+        static Function!(T, R) of()(R delegate(T) @safe dg)
+        {
+            return new DelegateFunction!(T, R)(dg);
+        }
     }
 
     /// The identity function (when `T` and `R` are the same type).
     static if (is(T == R))
     {
         /// Java's `Function.identity()`.
-        static Function!(T, T) identity()
+        static Function!(T, T) identity()()
         {
             return of((T t) => t);
         }

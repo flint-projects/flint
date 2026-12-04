@@ -35,7 +35,7 @@ import flint.java.util.function_.function_ : Function;
 interface UnaryOperator(T) : Function!(T, T)
 {
     /// Returns an operator that returns its operand (R3, R21).
-    static UnaryOperator!T identity()
+    static UnaryOperator!T identity()()
     {
         return new IdentityOperator!T();
     }

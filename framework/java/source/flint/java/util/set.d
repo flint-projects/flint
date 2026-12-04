@@ -41,30 +41,47 @@ import flint.java.util.linkedhashset : LinkedHashSet;
 interface Set(T) : Collection!T
 {
     /// Descriptor builder hook (`flint.engine.aot.descriptor`): the elements.
-    static T[] __flintElements(Set!T self)
+    static T[] __flintElements()(Set!T self)
     {
         return self is null ? null : self.toArray();
     }
 
     /// Descriptor builder hook: a new mutable set of `items`.
-    static Set!T __flintFromElements(T[] items)
+    static Set!T __flintFromElements()(T[] items)
     {
         return new LinkedHashSet!T(items);
     }
 
-    /// An unmodifiable set of `elements`. Throws `IllegalArgumentException` on a duplicate, as Java does.
-    static Set!T of(T[] elements...)
+    // O4 (F1): IFTI applies no literal narrowing to T, so a scalar instance keeps a function.
+    static if (__traits(isScalar, T))
     {
-        auto result = new LinkedHashSet!T();
-        foreach (e; elements)
-            if (!result.add(e))
-                throw new IllegalArgumentException("duplicate element: " ~ valueOf(e));
-        result.freeze();
-        return result;
+        /// An unmodifiable set of `elements`. Throws `IllegalArgumentException` on a duplicate, as Java does.
+        static Set!T of(T[] elements...)
+        {
+            auto result = new LinkedHashSet!T();
+            foreach (e; elements)
+                if (!result.add(e))
+                    throw new IllegalArgumentException("duplicate element: " ~ valueOf(e));
+            result.freeze();
+            return result;
+        }
+    }
+    else
+    {
+        /// Ditto
+        static Set!T of()(T[] elements...)
+        {
+            auto result = new LinkedHashSet!T();
+            foreach (e; elements)
+                if (!result.add(e))
+                    throw new IllegalArgumentException("duplicate element: " ~ valueOf(e));
+            result.freeze();
+            return result;
+        }
     }
 
     /// An unmodifiable copy of `c`, without duplicates.
-    static Set!T copyOf(Collection!T c)
+    static Set!T copyOf()(Collection!T c)
     {
         auto result = new LinkedHashSet!T(c);
         result.freeze();
