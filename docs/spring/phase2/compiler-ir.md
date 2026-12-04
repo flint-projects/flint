@@ -222,6 +222,8 @@ emitted.
     computed under (`assume[]` per unit). Emission refuses a fact whose digest isn't the run's.
 11. **I11, no silent Java difference.** A lowering whose observable behaviour differs from Java's records its R
     rule on the member's row, as `body.Result.Adapted` does today for R26.
+12. **I12, analysis facts.** A fact an analysis pass wrote on a stage-J node (keys `hierarchy`, `pta`) is equal on
+    every node built from that node, at every later stage (section 1.15).
 
 ### 1.5 Serialized form, `flint.fir/1`
 
@@ -842,6 +844,96 @@ from 1.7, 1.11 and R13 (2.2), this section is normative.
 
 **Golden:** `testdata/ir/cases/decl-static-init` (Point: two lazy statics and their readers; one pending field per
 refused form, including a `noSlot` type). Whole-JDK result: `coordination/notes/engine-reports/transitive-emit.md`.
+
+### 1.15 The analysis before emit, as built in G0–G2 (`tools/porter/internal/analysis`; `ir/facts.go`)
+
+The design is GraalVM native-image's points-to analysis restated over FIR stage J (coordination
+`graalvm-design.md`). Where this section differs from that design, this section is normative. Nothing in
+`internal/porter` reads the analysis yet, and no generated file changes: O1 and O4 consume it later.
+
+**Passes** (`analysis.Registry()`, flint-porter's registry; `flint-porter ir --passes ...,hierarchy,pta,...`):
+- `hierarchy` (G1, needs `world`, gives `hierarchy`) and `pta` (G2, needs `hierarchy`, gives `pta`) run on stage J,
+  after `world` and before the lowering. They refuse any other stage.
+- `census` (needs `pta` and `lowered`, after `pending`) reads each pending member's first refusal for the census.
+- `flint-porter analysis --jtree DIR [--lower] [--k N|inf] [-j N] [--report FILE] [--hierarchy-report FILE]
+  [--precision] [--verify-ir] [--dump-ir P|all --output DIR]` runs `load,world,hierarchy,pta` (with `--lower`, the
+  declaration and body passes and `census` after them) and prints time, heap, sizes, precision and the census.
+
+**Facts across lowering (G0, I12).** `Node.Facts["hierarchy"]` and `Node.Facts["pta"]` are written on stage J and
+sealed in a ledger the corpus keeps in memory. The pass manager applies one rule after every pass: a node a pass
+puts in place of a child carrying analysis facts takes the facts it lacks, and the child's J origin becomes its
+origin (a list child matches by index when the list kept its length, a Type's member by symbol). `copyNode` records
+the original as a copy's origin (B39's multi-catch clauses, a receiver read twice). The verifier checks I12 on every
+node: an analysis fact equals its J origin's. A corpus read back from a dump has facts but no ledger, and I12 is then
+not checked. A pass declaring `Keeps` (the analysis passes) puts no node in place of another and is not
+snapshotted.
+
+**G1: the universe and the extension policy.**
+- Dense IDs in symbol order: every corpus type (nested, local and anonymous included), a class per lambda and
+  method reference (`T:<owner>$$Lambda@<offset>`), every world type, and every array type the corpus names
+  (`T:<element>[]`); every method (with a synthetic `<clinit>()V` and `<instinit>()V` per corpus type, and each
+  lambda class's functional method) and every field.
+- Supertypes are reflexive and transitive bitsets. A type with a supertype outside the corpus has unknown further
+  supertypes; the subtype test then answers "unknown" only when the other type's cone is open or outside the corpus,
+  and, for a class, when the superclass chain leaves the corpus. External types are interfaces or classes by how
+  the corpus uses them (implemented or an interface call's owner; extended, a virtual call's owner or allocated).
+- Overriding is JLS 8.4.8.1 with generic supertypes' type arguments substituted before erasure, so
+  `String.compareTo(String)` overrides `Comparable<T>.compareTo(T)`. Dispatch is JLS 15.12.4.4: the superclass
+  chain, then the maximally specific default method.
+- The extension policy is `api/compiler/extension-policy.json` (`flint.compiler.extension-policy/1`): per mode
+  (library, app) and element kind (type, method entry, method targets, field writes), conditions in order with
+  the policy and reason of the first that holds. The conditions are the analysis's vocabulary, checked at load. A
+  type's cone is open when it or a subtype in the universe is open. A method entry is `escaped` when it overrides
+  a method outside code can name (or may: a supertype is outside the corpus) in a type outside code can't name:
+  it is an entry once its class is instantiated.
+- Facts: `type:<policy>:<condition> cone:closed|open[:T:via]` on a Type; `entry:… targets:… [overrides:M|M]
+  [overriders:N]` on a Method; `writes:…` on a Field. `--hierarchy-report` writes `flint.fir-hierarchy/1`
+  (`api/compiler/schema/fir-hierarchy-1.json`). Not built: A1's `dmd -X` scan of hand-written D subclasses
+  (ADR-038 retires hand-written library D; app mode, G11, takes Flint AOT's classes).
+
+**G2: reachability and points-to, library mode.**
+- Graph construction builds a template per method with code, on `-j` workers; templates name universe IDs only,
+  so they are the same on any worker count. Each local has one flow; every expression flow is filtered by its
+  erased static type (javac's checkcasts make it hold). Lambda bodies share their enclosing method's template
+  (their captures are its locals); a local class's `K<n>` reads the enclosing method's local.
+- Modelled beyond calls, fields and arrays: string conversion (`toString` on a non-String operand), boxing
+  (`valueOf`) and unboxing (`xValue`), for-each over an Iterable (`iterator`, `hasNext`, `next`),
+  try-with-resources (`close`), varargs packing, `Array.clone`, a record's implicit canonical constructor's field
+  stores, a default constructor's `super()`, enum `values`/`valueOf` and record accessors. A catch parameter is
+  open. Throw flows (A5) are G3's.
+- States: at most K exact types and a null bit, then saturated (every instantiated subtype of the declared type),
+  then open (types outside the universe too). An open value of a closed cone reads the instantiated subtypes of
+  its type, so it stays precise while there are at most K of them. A saturated flow's uses read the
+  all-instantiated flow; a saturated receiver's invoke reads its target's one saturated invoke.
+- Roots: L1's open entries (public or protected members of types outside code can name; parameters open,
+  receivers open for an open type, results escaping; a public constructor of an instantiable class instantiates
+  it), L1's escaped entries on instantiation, L2's open fields, L3's unknown calls (an open receiver on an
+  overridable method, or a receiver class outside the corpus), and L5's class initializers of reached types. An
+  open receiver also links the target and its overrides in open classes: an outside subclass runs what it
+  inherits. L4 (engine callbacks) and L6 (snapshot objects) wait for bindings v2 and G4.
+- Escape: a value passed to an unknown or external call, returned from an entry or stored in an open field
+  escapes; an escaping array (or a saturated or open escape under a type arrays belong to) opens its elements.
+- Facts (`pta`): on a reference expression `exact:T`, `types:T|T`, `sat`, `open`, `null` or `empty`, then
+  `nonnull` when null never reaches it; on a call also `targets:M|M`, `targets:sat`, `targets:none` and `unknown`;
+  `unreachable` on a method nothing reaches; `instantiated` on a Type; a field's state on its Field.
+- `--report` writes `flint.fir-analysis/1` (`api/compiler/schema/fir-analysis-1.json`): the corpus digest (I10),
+  the universe's and solver's sizes, fact counts, reach counts and the unreachable methods, the precision table,
+  the census, the unit-to-unit module edges of reachable code (`names`: what the code names; `links`: what its
+  calls dispatch to) for compile-library's DAG, the call graph and the most saturated declared types.
+- The census ranks unsupported features by the public entries that reach a member having one (strongly connected
+  components of the call graph, entry sets as bitsets) with one shortest trace: native methods without a usable
+  engine binding, unmapped or excluded callees outside the library (by owner), load refusals, and, after
+  `census`, each pending member's first refusal.
+
+**Goldens:** `tools/porter/testdata/analysis/cases/` (`flint-porter analysis --golden`, `go test
+./internal/analysis`): `library` (every policy condition the case's types reach, a local allocation through an
+open interface, an open parameter, a private field, a cast never taken, a lambda, a local class escaping as a
+Runnable, an abstract class only an outside subclass instantiates, records), and `lowering-generics` and
+`lowering-decl-static-init`, which run the analysis and then every declaration and body pass with `--verify-ir`:
+the facts survive to stage L on DCall, Assign, Local and Refused nodes. 1 and 8 workers give the same bytes. The
+whole-JDK measurement (budget, determinism, precision table, census) is `coordination/notes/engine-reports/
+g2-analysis.md`; `FLINT_ANALYSIS_JDK=<jtree dir> go test ./internal/analysis -run TestWholeJDK` enforces the
+budget (10 s and 1 GB allocated above the loaded corpus) and 1-against-N byte identity.
 
 ### 1.16 The whole-library compile (ADR-038; `porter/library*.go`, `tools/compile_library.py`)
 
