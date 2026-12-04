@@ -576,8 +576,17 @@ func (p *Printer) functionBody(m *ir.Node, scope *locals) string {
 			// the whole-library compile's stub (ADR-038): the body's first refusal, thrown as Java's
 			// UnsupportedOperationException
 			text := indent + "// compiler:stub " + m.Element + "\n"
-			for _, line := range b.Names { // CL13: the base constructor call a stub constructor needs first
-				text += indent + line + "\n"
+			if len(b.Names) > 0 {
+				// CL13: the base constructor call a stub constructor needs, after the throw: called first, with
+				// default arguments, the base's own checks threw instead (DeflaterOutputStream's NullPointerException
+				// for GZIPOutputStream's stubbed constructor, oracle round 5)
+				text += indent + "auto stub_ = compilerStub(" + strconv.Quote(b.Text) + ");\n" +
+					indent + "if (stub_ !is null) // always: D wants the base call on a path\n" +
+					indent + "    throw stub_;\n"
+				for _, line := range b.Names {
+					text += indent + line + "\n"
+				}
+				return text
 			}
 			return text + indent + "throw compilerStub(" + strconv.Quote(b.Text) + ");\n"
 		}

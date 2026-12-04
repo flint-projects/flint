@@ -82,11 +82,17 @@ func TestLibraryStubAndForwarderBodies(t *testing.T) {
 		Body:   stubBody(`calls a pending member [facts]: a "quoted" detail`)}
 	stub.Body.Names = []string{"super(defaultOf!(string)());"}
 	text := p.functionBody(stub, nil)
-	for _, want := range []string{"// compiler:stub a.B#<init>(int)", "super(defaultOf!(string)());",
-		`throw compilerStub("calls a pending member [facts]: a \"quoted\" detail");`} {
+	// the stub throws before the base constructor runs with default arguments (oracle round 5: DeflaterOutputStream's
+	// own null check threw instead), and D still sees the base call on a path
+	for _, want := range []string{"// compiler:stub a.B#<init>(int)",
+		`auto stub_ = compilerStub("calls a pending member [facts]: a \"quoted\" detail");`, "    throw stub_;",
+		"super(defaultOf!(string)());"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("stub body lacks %q:\n%s", want, text)
 		}
+	}
+	if strings.Index(text, "throw stub_") > strings.Index(text, "super(") {
+		t.Fatalf("the base constructor runs before the stub throws:\n%s", text)
 	}
 	fwd := &ir.Node{K: "Method", Role: "method", Element: "a.I#f()@a.C",
 		Body: &ir.Node{K: "Block", Kind: "lines", Names: []string{"return super.f();"}}}
