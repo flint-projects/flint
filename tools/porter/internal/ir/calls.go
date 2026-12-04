@@ -359,10 +359,18 @@ func hideThis(n, recv *Node, sc *scopes, d string) {
 	}
 }
 
+// writableInherited reports a supertype's field the whole-library compile lets a class write as Java does: the
+// supertype is compiled and the field a plain D field (GZIPOutputStream's usesDefaultDeflater), not final, static,
+// atomic or another type's spelling.
+func writableInherited(decls Decls, owner *Node, sym string) bool {
+	f, r := decls.Inherited(owner, sym)
+	return r == nil && f != nil && !f.Final && !f.Static && f.Atomic == "" && f.Callee == "" && f.Handle == ""
+}
+
 // inheritedField is B30: a supertype's field the class names without its type (javac's owner is the supertype), read
 // through its mapped D member; Java may write it, the D port of the supertype may not let it (R24).
 func inheritedField(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
-	if target {
+	if target && !(cd.library && writableInherited(decls, cd.owner, n.Sym)) {
 		return callsRefuse(n, keep("inherited field write", "%s", symName(n.Sym)))
 	}
 	f, r := decls.Inherited(cd.owner, n.Sym)
@@ -425,6 +433,20 @@ func static(cd code, decls Decls, n *Node, target bool) *Node {
 	var r *Refusal
 	rules := []string{"B3"}
 	if !own(cd.owner, n.Sym) && span(n) == len(symName(n.Sym)) {
+		if target && cd.library {
+			// B30 in the whole-library compile: the supertype is compiled, its field a plain D field the class
+			// may write as Java does (GZIPOutputStream's usesDefaultDeflater); a final, static or atomic one waits
+			if f, _ := decls.Inherited(cd.owner, n.Sym); writableInherited(decls, cd.owner, n.Sym) {
+				for _, imp := range f.Imports {
+					addImportEntry(cd.owner, imp)
+				}
+				n.DName = f.DName
+				if !n.Implicit {
+					tag(n, "B3", "B30")
+				}
+				return n
+			}
+		}
 		if target {
 			return callsRefuse(n, keep("inherited field write", "%s", symName(n.Sym)))
 		}
