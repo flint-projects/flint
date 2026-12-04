@@ -46,7 +46,7 @@ import flint.java.internal.nullcheck : throwNullPointerException;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:55dada279dfef4bd6ddcbae9534d2cafbcd7fd88271df9a87274d62955bad82c
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactory sha256:de82127a40eeef889d44505b97e98057c0fdbe4da473a3c68044c1dfdd438fa3
 /// This class defines the functionality of a certificate factory, which is used to generate certificate, certification
 /// path (`CertPath`) and certificate revocation list (CRL) objects from their encodings. For encodings consisting of
 /// multiple certificates, use `generateCertificates` when you want to parse a collection of possibly unrelated
@@ -179,6 +179,19 @@ class CertificateFactory
         return this.type;
     }
 
+    /// Returns an iteration of the `CertPath` encodings supported by this certificate factory, with the default
+    /// encoding first. See the CertPath Encodings section in the <a href=
+    /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
+    /// Specification</a> for information about standard encoding names and their formats. Attempts to modify the
+    /// returned `Iterator` via its `remove` method result in an `UnsupportedOperationException`.
+    final Iterator!string getCertPathEncodings()
+    {
+        // port:translated java.security.cert.CertificateFactory#getCertPathEncodings(): B1 B3 B12 B22
+        if (certFacSpi is null)
+            throwNullPointerException();
+        return certFacSpi.engineGetCertPathEncodings();
+    }
+
     /// Generates a `CertPath` object and initializes it with the data read from the `InputStream` inStream. The data is
     /// assumed to be in the default encoding. The name of the default encoding is the first element of the `Iterator`
     /// returned by the `getCertPathEncodings` method.
@@ -202,6 +215,16 @@ class CertificateFactory
         return certFacSpi.engineGenerateCertPath(inStream, encoding);
     }
 
+    /// Generates a `CertPath` object and initializes it with a `List` of `Certificate`s. The certificates supplied must
+    /// be of a type supported by the `CertificateFactory`. They will be copied out of the supplied `List` object.
+    final CertPath generateCertPath(List!(Certificate) certificates)
+    {
+        // port:translated java.security.cert.CertificateFactory#generateCertPath(List): B1 B3 B12 B22
+        if (certFacSpi is null)
+            throwNullPointerException();
+        return certFacSpi.engineGenerateCertPath(certificates);
+    }
+
     /// Generates a certificate revocation list (CRL) object and initializes it with the data read from the input stream
     /// `inStream`. In order to take advantage of the specialized CRL format supported by this certificate factory, the
     /// returned CRL object can be typecast to the corresponding CRL class. For example, if this certificate factory
@@ -221,13 +244,9 @@ class CertificateFactory
 
     // port:pending java.security.cert.CertificateFactory#generateCRLs(InputStream): the body is not written yet (--strip-pending)
 
-    // port:pending java.security.cert.CertificateFactory#generateCertPath(List): the body is not written yet (--strip-pending)
-
     // port:pending java.security.cert.CertificateFactory#generateCertificate(InputStream): the body is not written yet (--strip-pending)
 
     // port:pending java.security.cert.CertificateFactory#generateCertificates(InputStream): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.cert.CertificateFactory#getCertPathEncodings(): the body is not written yet (--strip-pending)
 }
 
 @("port:oracle java.security.cert.CertificateFactory#generateCRL(InputStream)")
@@ -644,6 +663,45 @@ unittest
                 cast(Provider) null, "123").generateCertPath(cast(InputStream) null, "abc"));
         assert(threw!NullPointerException(thrown));
     }
+}
+
+@("port:oracle java.security.cert.CertificateFactory#generateCertPath(List)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, CertificateFactory)];
+    storage[] = __traits(initSymbol, CertificateFactory)[];
+    auto self = cast(CertificateFactory) storage.ptr; // no constructor: the body never reads it
+    {
+        auto thrown = collectException(self.CertificateFactory.generateCertPath(cast(List!(Certificate)) null));
+        assert(threw!NullPointerException(thrown));
+    }
+    {
+        auto thrown = collectException(self.CertificateFactory.generateCertPath(List!(Certificate).of()));
+        assert(threw!NullPointerException(thrown));
+    }
+}
+
+@("port:oracle java.security.cert.CertificateFactory#getCertPathEncodings()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, CertificateFactory)];
+    storage[] = __traits(initSymbol, CertificateFactory)[];
+    auto self = cast(CertificateFactory) storage.ptr; // no constructor: the body never reads it
+    assert(threw!NullPointerException(collectException(self.CertificateFactory.getCertPathEncodings())));
 }
 
 @("port:oracle java.security.cert.CertificateFactory#getInstance(String)")

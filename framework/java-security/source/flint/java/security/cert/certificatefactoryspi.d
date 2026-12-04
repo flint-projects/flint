@@ -40,7 +40,7 @@ import flint.java.util.collection : Collection;
 
 @safe:
 
-// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactorySpi sha256:c8b0454bda528d9e2813a9026ea4f3fa5199b69c8fa58b0e53281167cf1a08fd
+// port:generated port-skeleton/1 openjdk@21.0.13 java.security.cert.CertificateFactorySpi sha256:af755f64c738663a05240241c9b569ff6c52ecb74289298bfd4295145775ccb4
 /// This class defines the Service Provider Interface (SPI) for the `CertificateFactory` class. All the abstract methods
 /// in this class must be implemented by each cryptographic service provider who wishes to supply the implementation of
 /// a certificate factory for a particular certificate type, e.g., X.509. Certificate factories are used to generate
@@ -84,6 +84,30 @@ abstract class CertificateFactorySpi
         throw new UnsupportedOperationException();
     }
 
+    /// Generates a `CertPath` object and initializes it with a `List` of `Certificate`s. The certificates supplied must
+    /// be of a type supported by the `CertificateFactory`. They will be copied out of the supplied `List` object. This
+    /// method was added to version 1.4 of the Java 2 Platform Standard Edition. In order to maintain backwards
+    /// compatibility with existing service providers, this method cannot be `abstract` and by default throws an
+    /// `UnsupportedOperationException`.
+    CertPath engineGenerateCertPath(List!(Certificate) certificates)
+    {
+        // port:translated java.security.cert.CertificateFactorySpi#engineGenerateCertPath(List): B11
+        throw new UnsupportedOperationException();
+    }
+
+    /// Returns an iteration of the `CertPath` encodings supported by this certificate factory, with the default
+    /// encoding first. See the CertPath Encodings section in the <a href=
+    /// "{@docRoot}/../specs/security/standard-names.html#certpath-encodings"> Java Security Standard Algorithm Names
+    /// Specification</a> for information about standard encoding names. Attempts to modify the returned `Iterator` via
+    /// its `remove` method result in an `UnsupportedOperationException`. This method was added to version 1.4 of the
+    /// Java 2 Platform Standard Edition. In order to maintain backwards compatibility with existing service providers,
+    /// this method cannot be `abstract` and by default throws an `UnsupportedOperationException`.
+    Iterator!string engineGetCertPathEncodings()
+    {
+        // port:translated java.security.cert.CertificateFactorySpi#engineGetCertPathEncodings(): B11
+        throw new UnsupportedOperationException();
+    }
+
     /// Returns a (possibly empty) collection view of the certificates read from the given input stream `inStream`. In
     /// order to take advantage of the specialized certificate format supported by this certificate factory, each
     /// element in the returned collection view can be typecast to the corresponding certificate class. For example, if
@@ -118,10 +142,6 @@ abstract class CertificateFactorySpi
     /// downloaded at once. If no CRLs are present, an empty collection is returned. Note that if the given input stream
     /// does not support `mark` and `reset`, this method will consume the entire input stream.
     abstract Collection!(CRL) engineGenerateCRLs(InputStream inStream);
-
-    // port:pending java.security.cert.CertificateFactorySpi#engineGenerateCertPath(List): the body is not written yet (--strip-pending)
-
-    // port:pending java.security.cert.CertificateFactorySpi#engineGetCertPathEncodings(): the body is not written yet (--strip-pending)
 }
 
 @("port:oracle java.security.cert.CertificateFactorySpi#engineGenerateCertPath(InputStream)")
@@ -239,6 +259,50 @@ abstract class CertificateFactorySpi
         auto a1 = cast(InputStream) null;
         auto a2 = "\uFFFD";
         auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1, a2));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+}
+
+@("port:oracle java.security.cert.CertificateFactorySpi#engineGenerateCertPath(List)")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, CertificateFactorySpi)];
+    storage[] = __traits(initSymbol, CertificateFactorySpi)[];
+    auto self = cast(CertificateFactorySpi) storage.ptr; // no constructor: the body never reads it
+    {
+        auto a1 = cast(List!(Certificate)) null;
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+    {
+        auto a1 = List!(Certificate).of();
+        auto thrown = collectException(self.CertificateFactorySpi.engineGenerateCertPath(a1));
+        assert(threw!UnsupportedOperationException(thrown));
+    }
+}
+
+@("port:oracle java.security.cert.CertificateFactorySpi#engineGetCertPathEncodings()")
+@system unittest
+{
+    import std.exception : collectException;
+
+    static bool threw(E)(Exception e)
+    {
+        return e !is null && typeid(e) is typeid(E);
+    }
+
+    auto storage = new void[__traits(classInstanceSize, CertificateFactorySpi)];
+    storage[] = __traits(initSymbol, CertificateFactorySpi)[];
+    auto self = cast(CertificateFactorySpi) storage.ptr; // no constructor: the body never reads it
+    {
+        auto thrown = collectException(self.CertificateFactorySpi.engineGetCertPathEncodings());
         assert(threw!UnsupportedOperationException(thrown));
     }
 }
