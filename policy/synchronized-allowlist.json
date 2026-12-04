@@ -1,6 +1,6 @@
 {
  "schema": "flint.synchronized-allowlist/1",
- "note": "tools/check_synchronized.py (FLINT-E0539): every D synchronized in a framework, Boot or engine package needs a row. reviewed: audited, with the reason the body never suspends a fiber (engines-4, the apps' closure). grandfathered: not yet audited when the gate landed (2026-12-04); shrink-only, audited when its package cuts over or is next touched.",
+ "note": "tools/check_synchronized.py (FLINT-E0539): every D synchronized in a framework, Boot or engine package needs a row. reviewed: audited, with the reason the body never suspends a fiber (engines-4, the apps' closure). grandfathered: not yet audited when the gate landed (2026-12-04); shrink-only. engines-6 audited all 107: none is left.",
  "reviewed": [
   {
    "package": "boot-autoconfigure",
@@ -331,650 +331,631 @@
    "file": "flint/transaction/interceptor/package.d",
    "function": "appliesTo",
    "reason": "attribute and manager tables (the manager lookup runs outside the lock)"
-  }
- ],
- "grandfathered": [
+  },
   {
    "package": "expression",
    "file": "flint/expression/spel/support/package.d",
    "function": "getPropertyAccessors",
-   "reason": "not yet audited"
+   "reason": "property-accessor list and copy-on-write variable table (memory only)"
   },
   {
    "package": "expression",
    "file": "flint/expression/spel/support/package.d",
    "function": "setVariable",
-   "reason": "not yet audited"
+   "reason": "property-accessor list and copy-on-write variable table (memory only)"
   },
   {
    "package": "java-concurrent-exec",
    "file": "flint/java/util/concurrent/executionexception.d",
    "function": "getCause",
-   "reason": "not yet audited"
+   "reason": "the cause field (memory only)"
   },
   {
    "package": "java-concurrent-exec",
    "file": "flint/java/util/concurrent/executionexception.d",
    "function": "initCause",
-   "reason": "not yet audited"
+   "reason": "the cause field (memory only)"
   },
   {
    "package": "java-concurrent-service",
    "file": "flint/java/util/concurrent/executorservice.d",
    "function": "add",
-   "reason": "not yet audited"
+   "reason": "ready-future queue, and shutdown bookkeeping: routes.shutdownNow, reactor.stop and signal post and return without waiting"
   },
   {
    "package": "java-concurrent-service",
    "file": "flint/java/util/concurrent/executorservice.d",
    "function": "poll",
-   "reason": "not yet audited"
+   "reason": "ready-future queue, and shutdown bookkeeping: routes.shutdownNow, reactor.stop and signal post and return without waiting"
   },
   {
    "package": "java-concurrent-service",
    "file": "flint/java/util/concurrent/executorservice.d",
    "function": "shutdownNow",
-   "reason": "not yet audited"
+   "reason": "ready-future queue, and shutdown bookkeeping: routes.shutdownNow, reactor.stop and signal post and return without waiting"
   },
   {
    "package": "java-concurrent-service",
    "file": "flint/java/util/concurrent/executorservice.d",
    "function": "ReactorError",
-   "reason": "not yet audited"
+   "reason": "ready-future queue, and shutdown bookkeeping: routes.shutdownNow, reactor.stop and signal post and return without waiting"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "receive",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "connectedBy",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "receiveBytes",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "receivedLast",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "read",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "read",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "available",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedinputstream.d",
    "function": "close",
-   "reason": "not yet audited"
+   "reason": "the pipe buffer's indices and copies; the waits for data or space run outside these blocks"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedoutputstream.d",
    "function": "connect",
-   "reason": "not yet audited"
+   "reason": "connect and the sink reference (memory only)"
   },
   {
    "package": "java-io",
    "file": "flint/java/io/pipedoutputstream.d",
    "function": "current",
-   "reason": "not yet audited"
+   "reason": "connect and the sink reference (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "getAddress",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "getPort",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "getData",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "getOffset",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "getLength",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "setData",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "setAddress",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "setPort",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "setSocketAddress",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "getSocketAddress",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "setData",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-net-datagram",
    "file": "flint/java/net/datagrampacket.d",
    "function": "setLength",
-   "reason": "not yet audited"
+   "reason": "the packet's fields (memory only)"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "read",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "write",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "position",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "position",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "truncate",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "release",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "implCloseChannel",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "takeLock",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "dropLock",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filechannelimpl.d",
    "function": "release",
-   "reason": "not yet audited"
+   "reason": "file-channel position, read, write and length through flint.os.file: blocking system calls on a file descriptor, which block the thread briefly and never suspend a fiber; and the lock list"
   },
   {
    "package": "java-nio-channels-file",
    "file": "flint/java/nio/channels/internal/filemapping.d",
    "function": "mapChannel",
-   "reason": "not yet audited"
-  },
-  {
-   "package": "java-nio-channels-file",
-   "file": "flint/java/nio/channels/internal/streams.d",
-   "function": "read",
-   "reason": "not yet audited"
-  },
-  {
-   "package": "java-nio-channels-file",
-   "file": "flint/java/nio/channels/internal/streams.d",
-   "function": "write",
-   "reason": "not yet audited"
+   "reason": "size check, ftruncate and mmap: blocking system calls, never a fiber suspension"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/selectionkey.d",
    "function": "interestOpsOr",
-   "reason": "not yet audited"
+   "reason": "interest-op read-modify-write; the update is epoll_ctl, which never waits"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/selectionkey.d",
    "function": "interestOpsAnd",
-   "reason": "not yet audited"
+   "reason": "interest-op read-modify-write; the update is epoll_ctl, which never waits"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "removeKey",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "haveValidKeys",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "isRegistered",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "keyFor",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "register",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "register",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "implCloseChannel",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselectablechannel.d",
    "function": "configureBlocking",
-   "reason": "not yet audited"
+   "reason": "the key table, and blocking-mode change (fcntl): memory and non-waiting system calls"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/abstractselector.d",
    "function": "cancel",
-   "reason": "not yet audited"
+   "reason": "the cancelled-key set (memory only)"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "register",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "implCloseSelector",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "implCloseSelector",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "doSelect",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "processReady",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "processDeregisterQueue",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "processDeregisterQueue",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-nio-channels-spi",
    "file": "flint/java/nio/channels/spi/internal/pollselector.d",
    "function": "watch",
-   "reason": "not yet audited"
+   "reason": "key table and epoll_ctl, which never wait; doSelect's epoll_wait blocks the selecting thread as a Java Selector does (it is the select), and never suspends a fiber, so no other fiber of the worker can enter"
   },
   {
    "package": "java-text-collation",
    "file": "flint/java/text/collator.d",
    "function": "setStrength",
-   "reason": "not yet audited"
+   "reason": "strength, decomposition, compare and key computation (memory only)"
   },
   {
    "package": "java-text-collation",
    "file": "flint/java/text/collator.d",
    "function": "setDecomposition",
-   "reason": "not yet audited"
+   "reason": "strength, decomposition, compare and key computation (memory only)"
   },
   {
    "package": "java-text-collation",
    "file": "flint/java/text/collator.d",
    "function": "compare",
-   "reason": "not yet audited"
+   "reason": "strength, decomposition, compare and key computation (memory only)"
   },
   {
    "package": "java-text-collation",
    "file": "flint/java/text/collator.d",
    "function": "getCollationKey",
-   "reason": "not yet audited"
+   "reason": "strength, decomposition, compare and key computation (memory only)"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "setInput",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "setDictionary",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "setLevel",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "setStrategy",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "needsInput",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "finish",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "finished",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "deflate",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "getAdler",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "getBytesRead",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "getTotalIn",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "getBytesWritten",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "getTotalOut",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "reset",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/deflater.d",
    "function": "end",
-   "reason": "not yet audited"
+   "reason": "zlib deflate state and counters: in-memory compression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "setInput",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "inflate",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "setDictionary",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "getRemaining",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "needsInput",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "needsDictionary",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "finished",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "getAdler",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "getBytesRead",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "getTotalIn",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "getBytesWritten",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "getTotalOut",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "reset",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "java-zip-compression",
    "file": "flint/java/util/zip/inflater.d",
    "function": "end",
-   "reason": "not yet audited"
+   "reason": "zlib inflate state and counters: in-memory decompression, never waits"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "addKeyValue",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "removeKeyValue",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "findKeyValue",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "keyValues",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "appendHandler",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "getObservationHandlers",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "appendConvention",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "selectObservationConvention",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "appendCallback",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "isObservationEnabled",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   },
   {
    "package": "micrometer-observation",
    "file": "flint/micrometer/observation.d",
    "function": "getObservationFilters",
-   "reason": "not yet audited"
-  },
-  {
-   "package": "thymeleaf",
-   "file": "flint/thymeleaf/context.d",
-   "function": "get",
-   "reason": "not yet audited"
+   "reason": "key-value, handler, convention, callback, predicate and filter lists (memory only)"
   }
- ]
+ ],
+ "grandfathered": []
 }

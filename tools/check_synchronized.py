@@ -12,8 +12,8 @@ Every `synchronized` statement or attribute in the library source (`source/`) of
 keyed by package, file (relative to `source/`) and enclosing function, so edits around a block don't churn the list:
 - `reviewed`: audited, with the reason its body can never suspend a fiber;
 - `grandfathered`: blocks not yet audited when the gate landed (2026-12-04), reason "not yet audited". This section
-  only shrinks: it may never hold more than GRANDFATHER_CAP rows, and a package's rows move to `reviewed` (or the
-  block to a ParkLock) when the package cuts over to compiled code or is next touched.
+  only shrinks: it may never hold more than GRANDFATHER_CAP rows. It started at 107; engines-6 audited them all, so
+  the cap is 0 and every new block needs a reviewed row.
 A function with more blocks than rows fails; a row whose block is gone fails (the list shrinks with the code); a row
 without a reason, a reviewed row that says "not yet audited", and a key in both sections fail. A package whose
 directory isn't in this checkout (an extracted repo) is skipped.
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CODE = 'FLINT-E0539'
 ALLOWLIST = 'policy/synchronized-allowlist.json'
-GRANDFATHER_CAP = 107
+GRANDFATHER_CAP = 0
 NOT_AUDITED = 'not yet audited'
 FIX = ("druntime's monitor is recursive per OS thread, so a body that suspends a fiber lets another fiber of its "
        'worker in: use flint.conc ParkLock (sectionOwner) or the monitor engine, or add a reviewed row with the '

@@ -123,6 +123,7 @@
     "flint.conc.parker.currentHook",
     "flint.conc.parker.currentTaskParker",
     "flint.conc.parker.threadParker",
+    "flint.conc.parker.sectionParker",
     "flint.conc.threadexit.daemonThread",
     "flint.engine.desktop.ffi.webkit.initialized",
     "flint.engine.desktop.ffi.wkwebview.initialized",

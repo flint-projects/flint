@@ -104,11 +104,12 @@ class SynchronizedGateTests(unittest.TestCase):
     def test_grandfathered_rows_pass_and_the_section_only_shrinks(self):
         with tempfile.TemporaryDirectory() as temporary:
             rows = [dict(row, reason=gate.NOT_AUDITED) for row in self.rows()]
-            result = gate.check(self.tree(temporary, {'reviewed': [], 'grandfathered': rows}))
-            self.assertTrue(result.ok, result.lines())
-            self.assertEqual(result.grandfathered, 3)
             cap = gate.GRANDFATHER_CAP
             try:
+                gate.GRANDFATHER_CAP = 3
+                result = gate.check(self.tree(temporary, {'reviewed': [], 'grandfathered': rows}))
+                self.assertTrue(result.ok, result.lines())
+                self.assertEqual(result.grandfathered, 3)
                 gate.GRANDFATHER_CAP = 2
                 result = gate.check(self.tree(tempfile.mkdtemp(dir=temporary),
                                               {'reviewed': [], 'grandfathered': rows}))

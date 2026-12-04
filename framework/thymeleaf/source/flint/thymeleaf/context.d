@@ -23,6 +23,8 @@
 module flint.thymeleaf.context;
 
 import core.atomic : MemoryOrder, atomicLoad, atomicStore;
+import flint.conc.monitor : Entered, monitorEnter, monitorExit, reserveMonitor;
+import flint.conc.parker : sectionOwner;
 import flint.engine.aot.any : Any;
 import flint.java.lang.runtimeexception : IllegalArgumentException;
 import flint.java.util.locale : Locale;
@@ -135,8 +137,8 @@ abstract class LazyContextVariable(T) : ILazyContextVariable
 private struct LazyValue
 {
     private shared bool published;
-    private bool loading; // Protected by the instance monitor.
-    private bool resolved; // Protected by the instance monitor.
+    private bool loading; // Protected by the owner's flint.conc monitor.
+    private bool resolved; // Protected by the owner's flint.conc monitor.
     private Any value;
 
     Any get(Object monitor, scope Any delegate() @safe load)
@@ -144,7 +146,13 @@ private struct LazyValue
         if (atomicLoad!(MemoryOrder.acq)(published))
             return value;
 
-        synchronized (monitor)
+        // A load may suspend the fiber (a template read, a lookup) and may re-enter: flint.conc's monitor, re-entrant
+        // per logical thread, not D's synchronized (recursive per OS thread: another fiber of this worker would get in).
+        auto self = sectionOwner();
+        while (monitorEnter(monitor, self) == Entered.needsEntry)
+            reserveMonitor(monitor);
+        scope (exit)
+            monitorExit(monitor, self);
         {
             if (!resolved)
             {

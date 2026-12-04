@@ -133,17 +133,23 @@ pragma(inline, true) Parker logicalParker() nothrow
     return threadParker;
 }
 
+// The calling OS thread's owner for engine and framework sections (`sectionOwner`), made on its first section.
+private Parker sectionParker;
+
 /++
-The lock owner for one non-reentrant section of engine or framework code (a once-open, a close, a compile): the
-calling logical thread's parker when known (`logicalParker`), else a fresh parker for this section alone, on a
-platform thread whose Java runtime hasn't named its own yet. A fresh parker is never remembered, so it can't
-differ from the one the thread's `Thread` gets later. Allocates only in that last case.
+The lock owner for a section of engine or framework code that takes a `flint.conc` lock or monitor directly (a
+once-open, a close, a compile, a lazy load): the running task's parker on a reactor fiber, else this OS thread's
+section parker, made once. Stable for the logical thread, so a section may re-enter a monitor it holds. It is not
+the parker a platform thread's Java `Thread` gets (`rememberThreadParker`): a section's lock is the section's own,
+never one Java code takes too. Allocates only a thread's first time.
 +/
 Parker sectionOwner() nothrow
 {
-    if (auto known = logicalParker())
-        return known;
-    return new Parker;
+    if (auto own = taskParker())
+        return own;
+    if (sectionParker is null)
+        sectionParker = new Parker;
+    return sectionParker;
 }
 
 /// Record the calling OS thread's own parker for `logicalParker`; it stays this thread's for the thread's life.
