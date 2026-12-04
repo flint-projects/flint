@@ -676,6 +676,17 @@ func (c *calls) referenceCall(n *Node, typedStatic bool) *Node {
 			if out := c.stringCall(n); out != nil {
 				return out
 			}
+			if c.cd.library {
+				// a library.json intrinsic on the String receiver (String#coder, String#getBytes): the runtime's
+				// function over the D string, its receiver as $0; a null String is empty (R26)
+				if f, r := c.decls.Callee(c.cd.owner, n.Sym, recv.T); r == nil && f != nil && strings.Contains(f.Template, "$0") {
+					for _, imp := range f.Imports {
+						addImportEntry(c.cd.owner, imp)
+					}
+					addAdapted(c.cd, "R26")
+					return c.bound(n, f)
+				}
+			}
 		}
 		return callsRefuse(n, keep("instance call on a reference", "%s of String", name))
 	case !classType(recv.T):
