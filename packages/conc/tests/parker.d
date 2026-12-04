@@ -114,3 +114,44 @@ unittest
     parker.parkNanos(1_000_000);
     assert(hookCalls == 1);
 }
+
+private Parker installedTaskParker;
+
+private Parker fakeTaskParker() @safe nothrow
+{
+    return installedTaskParker;
+}
+
+@("logicalParker and sectionOwner: the task's parker, else the remembered thread parker, else a fresh one")
+@system unittest
+{
+    import flint.conc.parker : logicalParker, rememberThreadParker, replaceTaskParker, sectionOwner, taskParker;
+
+    // A thread with no task resolver and no remembered parker: sectionOwner makes a fresh one each time, and
+    // remembers none.
+    auto plain = new Thread({
+        assert(taskParker() is null && logicalParker() is null);
+        auto first = sectionOwner();
+        auto second = sectionOwner();
+        assert(first !is null && second !is null && first !is second);
+        assert(logicalParker() is null);
+        auto own = new Parker;
+        rememberThreadParker(own);
+        assert(logicalParker() is own && sectionOwner() is own);
+    });
+    plain.start();
+    plain.join();
+
+    // With a resolver (what a reactor worker installs), its task's parker wins over the thread's.
+    auto thread = new Parker;
+    auto task = new Parker;
+    rememberThreadParker(thread);
+    installedTaskParker = task;
+    const previous = replaceTaskParker(&fakeTaskParker);
+    assert(taskParker() is task && logicalParker() is task && sectionOwner() is task);
+    installedTaskParker = null; // the resolver answers "no task": the thread's own parker
+    assert(logicalParker() is thread);
+    replaceTaskParker(previous);
+    assert(logicalParker() is thread);
+    rememberThreadParker(null);
+}

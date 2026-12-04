@@ -21,7 +21,7 @@ module flint.engine.jdbc;
 import core.atomic : atomicLoad, atomicStore;
 import flint.arena : ArenaError = Error, Buffer, RequestArena, Result, Status;
 import flint.conc : CancelSource, Context, Deadline;
-import flint.conc.parker : logicalParker, Parker;
+import flint.conc.parker : sectionOwner;
 import flint.conc.parklock : newParkLock, ParkLock;
 import flint.conc.slot : ProcessSlot;
 import flint.conc.word : ProcessWord;
@@ -2988,7 +2988,7 @@ final class FlintDataSource : DataSource
     /// Close the pool. Connections still out are retired when they are closed.
     void close()
     {
-        auto self = lifecycleOwner();
+        auto self = sectionOwner();
         lifecycle.lock(self, long.max, null);
         scope (exit)
             lifecycle.unlock(self);
@@ -3007,7 +3007,7 @@ final class FlintDataSource : DataSource
     // leaves it unopened, and the next caller tries again.
     private void openOnce()
     {
-        auto self = lifecycleOwner();
+        auto self = sectionOwner();
         lifecycle.lock(self, long.max, null);
         scope (exit)
             lifecycle.unlock(self);
@@ -3027,15 +3027,6 @@ final class FlintDataSource : DataSource
         opened.set(1);
     }
 
-    // The calling logical thread's lock owner: its task's parker on a reactor fiber, or the parker its platform thread
-    // locked with before. A platform thread that never locked gets a parker for this lock alone (the open and close
-    // paths are cold, and neither re-enters the lock).
-    private static Parker lifecycleOwner()
-    {
-        if (auto known = logicalParker())
-            return known;
-        return new Parker;
-    }
 
     /// Whether `close` was called.
     bool isClosed()
