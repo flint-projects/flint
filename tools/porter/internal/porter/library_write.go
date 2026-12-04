@@ -797,9 +797,9 @@ func throwablesText(p string) string {
 		"string javaThrowableString(Throwable t) pure nothrow\n{\n" +
 		"    const name = javaClassName(typeid(t).name);\n" +
 		"    return t.msg is null ? name : name ~ \": \" ~ t.msg;\n}\n\n" +
-		"// A compiled class's Java name from its D name: the prefix and each type's own module segment dropped, a\n" +
-		"// keyword's `_` stripped (" + p + "java.io.ioexception.IOException is java.io.IOException).\n" +
-		"private string javaClassName(string d) pure nothrow\n{\n" +
+		"/// A compiled class's Java name from its D name: the prefix and each type's own module segment dropped, a\n" +
+		"/// keyword's `_` stripped (" + p + "java.io.ioexception.IOException is java.io.IOException).\n" +
+		"string javaClassName(string d) pure nothrow\n{\n" +
 		"    enum prefix = \"" + p + "\";\n" +
 		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        return d;\n" +
 		"    string[] parts;\n    size_t from = prefix.length;\n" +

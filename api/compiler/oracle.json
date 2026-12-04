@@ -368,7 +368,7 @@
     },
     {
      "java": "java.lang.System",
-     "allow": ["getSecurityManager", "lineSeparator"]
+     "allow": ["getSecurityManager", "lineSeparator", "arraycopy"]
     },
     {
      "java": "java.lang.Shutdown"
@@ -401,7 +401,7 @@
      "java": "java.io.Console"
     }
    ],
-   "reason": "A body of one of these types, or one that calls a member of one, never runs on Temurin: it controls processes, threads or the JVM (ProcessHandleImpl#destroy on an object made without a constructor is kill(0), which ended the oracle's own process group twice on 2026-12-04). A call is followed through the compiled bodies it reaches by its symbol (transitive), so a body that calls a helper that starts a thread doesn't run either. A type's allow list names the reads a body may still call: System.getSecurityManager (null on Java 21 unless one is set, which the oracle never does) and System.lineSeparator (\"\\n\" on both sides)."
+   "reason": "A body of one of these types, or one that calls a member of one, never runs on Temurin: it controls processes, threads or the JVM (ProcessHandleImpl#destroy on an object made without a constructor is kill(0), which ended the oracle's own process group twice on 2026-12-04). A call is followed through the compiled bodies it reaches by its symbol (transitive), so a body that calls a helper that starts a thread doesn't run either. A type's allow list names the reads a body may still call: System.getSecurityManager (null on Java 21 unless one is set, which the oracle never does) System.lineSeparator (\"\\n\" on both sides) and System.arraycopy (a copy between arrays, the compiled tree's own runtime intrinsic, library.json)."
   },
   "noOracleReasons": [
    {

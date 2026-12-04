@@ -1505,7 +1505,7 @@ func (l *library) rootOverlay() {
 		Sym: "M:java.lang.Object.hashCode()I", Body: lines("return cast(int) super.toHash();")})
 	add(&ir.Node{Name: "toString", DName: "toString", DType: "string", Element: "java.lang.Object#toString()",
 		Sym:  "M:java.lang.Object.toString()Ljava/lang/String;",
-		Body: lines("return format(\"%s@%x\", typeid(this).name, hashCode());")})
+		Body: lines("return format(\"%s@%x\", javaClassName(typeid(this).name), hashCode());")})
 	add(&ir.Node{Name: "opEquals", DName: "opEquals", DType: "bool", Element: "java.lang.Object#opEquals(Object)",
 		Params: []*ir.Node{{K: "Param", Name: "o", DName: "o", DType: "Object", Implicit: true}},
 		Body:   lines("auto other = cast(Object_) o;", "return other is this || other !is null && equals(other);")})
@@ -1513,6 +1513,7 @@ func (l *library) rootOverlay() {
 		Attrs: []string{"nothrow"}, Body: lines("try", "    return cast(size_t) cast(uint) hashCode();",
 			"catch (Exception)", "    return 0;")})
 	addForcedImport(n, "format=std.format.format")
+	addForcedImport(n, "javaClassName="+l.opts.Prefix+".internal.throwables.javaClassName") // Java's getClass().getName()
 }
 
 // fillInStackTraceRoots is CL61 (R8): Java's Throwable constructors call the overridable fillInStackTrace()
