@@ -51,7 +51,7 @@ interface BiFunction(T, U, R)
     R apply(T t, U u);
 
     /// The `apply` method as a delegate.
-    final R delegate(T, U) @safe asDelegate()()
+    R delegate(T, U) @safe asDelegate()()
     {
         return &apply;
     }
@@ -87,7 +87,7 @@ interface BiConsumer(T, U)
     void accept(T t, U u);
 
     /// The `accept` method as a delegate.
-    final void delegate(T, U) @safe asDelegate()()
+    void delegate(T, U) @safe asDelegate()()
     {
         return &accept;
     }
@@ -115,7 +115,7 @@ interface Predicate(T)
     Predicate!T negate();
 
     /// The `test` method as a delegate.
-    final bool delegate(T) @safe asDelegate()()
+    bool delegate(T) @safe asDelegate()()
     {
         return &test;
     }
@@ -195,7 +195,7 @@ interface IntFunction(R)
     R apply(int value);
 
     /// The `apply` method as a delegate.
-    final R delegate(int) @safe asDelegate()()
+    R delegate(int) @safe asDelegate()()
     {
         return &apply;
     }

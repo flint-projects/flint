@@ -14,7 +14,7 @@ interface Function(T, R)
     R apply(T t);
 
     /// The `apply` method as a delegate.
-    final R delegate(T) @safe asDelegate()()
+    R delegate(T) @safe asDelegate()()
     {
         return &apply;
     }

@@ -14,7 +14,7 @@
    "module": "flint.java.util.list",
    "d": "List",
    "arity": 1,
-   "naming": 49,
+   "naming": 60,
    "engine": "flint.java.util.arraylist.ErasedList",
    "lazy": [
     "__flintElements",
@@ -104,21 +104,21 @@
    "module": "flint.java.util.comparator",
    "d": "Comparator",
    "arity": 1,
-   "naming": 37,
+   "naming": 48,
    "lazy": [
     "asDelegate",
     "reversed",
     "thenComparing",
     "naturalOrder",
-    "reverseOrder",
-    "nullsFirst",
-    "nullsLast"
+    "reverseOrder"
    ],
    "functions": {
     "of": "its int delegate result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)",
-    "comparingInt": "its int delegate result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)"
+    "comparingInt": "its int delegate result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)",
+    "nullsFirst": "kept a function: its compareNulls!T instance is where Objects.isNull!T resolves in probes that name Comparator; as a template, hashmap.o's isNull!string pulled flint.java.util.objects.o in, +24 B on the stream probe (weak instance resolution)",
+    "nullsLast": "kept a function: its compareNulls!T instance is where Objects.isNull!T resolves in probes that name Comparator; as a template, hashmap.o's isNull!string pulled flint.java.util.objects.o in, +24 B on the stream probe (weak instance resolution)"
    },
-   "reason": "of stays a function: DelegateComparator!T and its lambdas with every instance"
+   "reason": "of, nullsFirst and nullsLast stay functions: DelegateComparator!T, compareNulls!T and their lambdas with every instance"
   },
   {
    "java": "java.util.function.Function",
