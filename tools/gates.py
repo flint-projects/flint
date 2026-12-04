@@ -10,6 +10,7 @@ import framework_budgets
 import check_exchange_retention
 import check_class_monitor
 import check_throwable_next
+import check_synchronized
 import jdk_link_closure
 import jdk_package_licences
 import request_allocation_ratchet
@@ -397,6 +398,10 @@ def structural(selected):
     # D-JDK-2 (coordinator, 2026-11-27): framework code walks Throwable.next only through collateralNext (FLINT-E0538,
     # tools/check_throwable_next.py), so the suppressed-list holder never reaches it. Typed, like the class-monitor gate.
     chains=check_throwable_next.check(ROOT);print(chains.summary(),file=sys.stderr);require(chains.ok,'; '.join(chains.lines()))
+    # engines-4/5 (coordinator, 2026-12-04): every D synchronized in a framework, Boot or engine package is reviewed or
+    # grandfathered (shrink-only) in policy/synchronized-allowlist.json (FLINT-E0539, tools/check_synchronized.py):
+    # druntime's monitor is recursive per OS thread, so a body that suspends a fiber needs the conc park lock.
+    syncs=check_synchronized.check(ROOT);print(syncs.summary(),file=sys.stderr);require(syncs.ok,'; '.join(syncs.lines()))
     framework=framework_layers()
     layer_registration()
     mixin_packages=set()
