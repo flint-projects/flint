@@ -100,7 +100,7 @@ func (l *library) pendingNames(n *buildinit.NamesFile) {
 	for _, id := range l.order {
 		lt := l.types[id]
 		decl := l.declaredNode(l.final, id)
-		if decl == nil || n.Types["T:"+lt.binary] == "" {
+		if decl == nil || n.Owner("T:"+lt.binary) == "" { // a generic class owns its statics too
 			continue
 		}
 		for _, m := range decl.Members {

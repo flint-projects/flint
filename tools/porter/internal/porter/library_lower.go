@@ -679,6 +679,11 @@ func (c *libCalls) Inherited(owner *ir.Node, sym string) (*ir.FieldFact, *ir.Ref
 	}
 	static := hasWord(m.Mods, "static") || t.JavaKind == "interface"
 	f := &ir.FieldFact{DName: dNameOf(m), Final: hasWord(m.Mods, "final"), Static: static}
+	if static && len(t.TypeParams) > 0 && t.JavaKind != "interface" {
+		// a generic base class's static (B45's snapshot getter): D finds it unqualified through the subclass, where
+		// the bare template names no instance (LinkedHashSet reads HashSet's PRESENT)
+		return f, nil
+	}
 	if static {
 		d, imp := c.spelledFor(owner, lt)
 		f.Callee, f.Imports = d+"."+dNameOf(m), []string{imp}
