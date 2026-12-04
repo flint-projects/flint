@@ -491,7 +491,7 @@ func (p *Printer) signature(m *ir.Node) string {
 	}
 	var head string
 	if m.Role == "ctor" {
-		head = "this(" + p.params(m) + ")"
+		head = "this" + typeParamList(m) + "(" + p.params(m) + ")" // a ()-template constructor: R8's typeof(null) one (CL63)
 	} else {
 		if m.DType == "" {
 			printFail(m, "%s without its D result type", m.Sym)

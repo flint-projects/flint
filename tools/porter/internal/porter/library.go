@@ -117,17 +117,18 @@ func (lt *libType) top() *libType {
 
 // library is one whole-library compile.
 type library struct {
-	sources   map[string]string // unit source path -> its Java text (licence, Javadoc)
-	docs      map[string]string // element -> its Javadoc comment (C5)
-	cutOver   map[string]bool   // policy/compiled-packages.json's Java types: their modules take the hand names (C7)
-	fillRoots map[*ir.Node]bool // CL61's throwable classes over druntime's
-	topLevel  map[string]bool   // the D names of the top-level types it declares (declaresTopLevel)
-	root      string
-	u         *Universe
-	opts      LibraryOptions
-	base      *ir.State // load and world, never lowered
-	types     map[string]*libType
-	order     []string // type IDs, units in name order, outer types first
+	throwableRoots map[*ir.Node]bool // CL62's throwable classes over druntime's (their cause and suppression)
+	sources        map[string]string // unit source path -> its Java text (licence, Javadoc)
+	docs           map[string]string // element -> its Javadoc comment (C5)
+	cutOver        map[string]bool   // policy/compiled-packages.json's Java types: their modules take the hand names (C7)
+	fillRoots      map[*ir.Node]bool // CL61's throwable classes over druntime's
+	topLevel       map[string]bool   // the D names of the top-level types it declares (declaresTopLevel)
+	root           string
+	u              *Universe
+	opts           LibraryOptions
+	base           *ir.State // load and world, never lowered
+	types          map[string]*libType
+	order          []string // type IDs, units in name order, outer types first
 	// facts are the previous round's base facts of each declared type, by type ID
 	facts map[string]*ir.BaseFacts
 	// unclean are the corpus units javac didn't attribute cleanly (not loaded)
@@ -1246,7 +1247,7 @@ func (l *library) loadCutOver() error {
 
 // treeModule reports whether the compiled tree declares a module: its prefix's, or a cut-over type's hand name (C7).
 func (l *library) treeModule(module string) bool {
-	if strings.HasPrefix(module, l.opts.Prefix+".") {
+	if strings.HasPrefix(module, l.opts.Prefix+".") || strings.HasPrefix(module, l.runtimePrefix()+".") {
 		return true
 	}
 	for id := range l.cutOver {
@@ -1255,4 +1256,17 @@ func (l *library) treeModule(module string) bool {
 		}
 	}
 	return false
+}
+
+// CompiledRuntimePrefix is the compiled tree's runtime support modules' prefix once a type is cut over (C7, Q9): no
+// flint.jdk module may stay in a cut-over closure, and flint:java's own flint.java.internal.* keep their names.
+const CompiledRuntimePrefix = "flint.java.internal.compiled"
+
+// runtimePrefix is the prefix of the compiled tree's runtime support modules (CL52 and after): <prefix>.internal,
+// or CompiledRuntimePrefix when policy/compiled-packages.json lists a type.
+func (l *library) runtimePrefix() string {
+	if len(l.cutOver) > 0 {
+		return CompiledRuntimePrefix
+	}
+	return l.opts.Prefix + ".internal"
 }

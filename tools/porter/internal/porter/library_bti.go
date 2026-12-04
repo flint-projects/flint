@@ -48,6 +48,7 @@ func (l *library) buildInit() error {
 	if err != nil {
 		return err
 	}
+	buildinit.SnapshotTagModule = l.runtimePrefix() + ".snapshot" // C7: the runtime's prefix
 	r, err := buildinit.Run(corpus, pol, buildinit.Options{Temurin: true, Java: filepath.Join(l.u.Cache, OracleJava),
 		Scratch: filepath.Join(filepath.Dir(l.opts.Out), "bti"), Log: func(s string) { l.log("bti: %s", s) }})
 	if err != nil {

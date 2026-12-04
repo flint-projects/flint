@@ -108,6 +108,10 @@ func (c *control) synchronized(n *Node) *Node {
 	if lock.K == "Refused" {
 		return lock
 	}
+	if lock.K == "This" && lock.Depth == 0 && c.throwableUnlocked() {
+		tag(n, "R8") // Q11a: a throwable's synchronized (this) is its block alone
+		return c.stmt(n.Body)
+	}
 	switch {
 	case lock.K == "This" && lock.Depth == 0:
 	case lock.K == "This" && lock.Depth == 1 && (c.cd.owner.Nesting == "inner" || c.cd.owner.By == DesugarName):

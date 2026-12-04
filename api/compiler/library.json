@@ -234,7 +234,7 @@
    "params": [],
    "receiver": true,
    "rule": "R8",
-   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+   "reason": "C2 and cutover-2 item 3: Java's Throwable member on any throwable: a compiled class keeps its cause in a field of its own (never D's next, druntime's collateral chain); a druntime throwable has no Java cause"
   },
   "java.lang.Throwable#initCause(Throwable)": {
    "module": "throwables",
@@ -244,7 +244,7 @@
    ],
    "receiver": true,
    "rule": "R8",
-   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+   "reason": "C2 and cutover-2 item 3: Java's Throwable member on any throwable: a compiled class keeps its cause in a field of its own (never D's next, druntime's collateral chain); a druntime throwable has no Java cause"
   },
   "java.lang.Throwable#toString()": {
    "module": "throwables",
@@ -253,6 +253,24 @@
    "receiver": true,
    "rule": "R8",
    "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+  },
+  "java.lang.Throwable#addSuppressed(Throwable)": {
+   "module": "throwables",
+   "function": "javaAddSuppressed",
+   "params": [
+    "?"
+   ],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "C2 and cutover-2 item 3: Java's Throwable member on any throwable; a compiled class keeps its suppressed list apart from D's next (druntime's collateral chain), a druntime throwable has none"
+  },
+  "java.lang.Throwable#getSuppressed()": {
+   "module": "throwables",
+   "function": "javaGetSuppressed",
+   "params": [],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "C2 and cutover-2 item 3: Java's Throwable member on any throwable; a compiled class keeps its suppressed list apart from D's next (druntime's collateral chain), a druntime throwable has none"
   }
  },
  "callerClassNull": {

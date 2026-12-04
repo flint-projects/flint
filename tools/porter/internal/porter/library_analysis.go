@@ -125,6 +125,7 @@ func (l *library) analyzeDecls() {
 	a := l.analysis
 	st := l.final
 	l.fillInStackTraceRoots()
+	l.throwableRoots = map[*ir.Node]bool{}
 	l.throwableMembersRoots()
 	eachType(st, func(u *ir.Unit, t *ir.Node) {
 		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
@@ -611,6 +612,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL63"] = "a throwable's (string, typeof(null)) constructor: new X(\"msg\", null) picks the cause form (R8)"
 	analysisTitles["CL62"] = "a Throwable class over druntime's declares Java's Throwable members (C2: ThrowableMembers)"
 	analysisTitles["CL61"] = "the topmost class declaring fillInStackTrace calls it in its constructors, as Java's Throwable does (R8)"
 	analysisTitles["CL60"] = "an engine binding that throws is called through the tree's boundary (M2: compiled exceptions)"
@@ -1524,8 +1526,8 @@ func (l *library) rootOverlay() {
 		Attrs: []string{"nothrow"}, Body: lines("try", "    return cast(size_t) cast(uint) hashCode();",
 			"catch (Exception)", "    return 0;")})
 	// C1: the root class's own imports are the runtime names module only (no std.format, no compiled class)
-	addForcedImport(n, "javaClassName="+l.opts.Prefix+".internal.names.javaClassName") // Java's getClass().getName()
-	addForcedImport(n, "javaHex="+l.opts.Prefix+".internal.names.javaHex")             // Integer.toHexString
+	addForcedImport(n, "javaClassName="+l.runtimePrefix()+".names.javaClassName") // Java's getClass().getName()
+	addForcedImport(n, "javaHex="+l.runtimePrefix()+".names.javaHex")             // Integer.toHexString
 }
 
 // fillInStackTraceRoots is CL61 (R8): Java's Throwable constructors call the overridable fillInStackTrace()
@@ -1591,7 +1593,7 @@ func (l *library) fillInStackTraceCalls() {
 // pure runtime helpers construct). Only when no class of the corpus overrides it below (the constructor's call
 // dispatches in Java).
 func (l *library) unlockedFill(t, fill *ir.Node) *ir.Node {
-	if !hasWord(fill.Mods, "synchronized") || len(fill.Body.Stmts) < 2 {
+	if len(fill.Body.Stmts) == 0 {
 		return nil
 	}
 	for _, other := range l.types {
@@ -1608,13 +1610,15 @@ func (l *library) unlockedFill(t, fill *ir.Node) *ir.Node {
 			}
 		}
 	}
-	// B27's first two statements are the monitor's enter and its scope (exit)
-	if !hasWord(fill.Body.Stmts[0].Rules, "B27") && (fill.Body.Stmts[0].X == nil ||
-		!hasWord(fill.Body.Stmts[0].X.Rules, "B27")) {
-		return nil
+	// a private final copy, whose attributes the compile infers (a virtual function's it doesn't), without B27's
+	// monitor when the body holds one (its first two statements: the enter and the scope (exit); Q11a lowers a
+	// throwable's synchronized members without it already)
+	stmts := fill.Body.Stmts
+	if len(stmts) >= 2 && (hasWord(stmts[0].Rules, "B27") || stmts[0].X != nil && hasWord(stmts[0].X.Rules, "B27")) {
+		stmts = stmts[2:]
 	}
 	body := &ir.Node{K: "Block", Implicit: true}
-	for _, st := range fill.Body.Stmts[2:] {
+	for _, st := range stmts {
 		body.Stmts = append(body.Stmts, ir.CopyNode(st))
 	}
 	owner := strings.TrimPrefix(t.Sym, "T:")
@@ -1651,7 +1655,7 @@ func (l *library) fillInStackTraceCall(t, m *ir.Node, callee string) {
 // own declaration then overrides them (CL2), and a call javac resolved to Throwable's goes through the runtime's
 // dispatch (library.json's receiver intrinsics), which a druntime throwable answers too.
 func (l *library) throwableMembersRoots() {
-	prefix := l.opts.Prefix + ".internal.throwables."
+	prefix := l.runtimePrefix() + ".throwables."
 	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
 		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
 		if t.DKind != "class" || lt == nil || !l.throwable(lt) {
@@ -1661,6 +1665,12 @@ func (l *library) throwableMembersRoots() {
 		if sup == nil || sup.lang == "" {
 			return
 		}
+		if t.Super == "Ljava/lang/Throwable;" && len(t.Bases) > 0 && lastPart(t.Bases[0]) == "Throwable" {
+			// R8 (cutover-2 item 2): a Java Error users catch is a D Exception, so a hand catch (Exception) keeps
+			// catching Error, AssertionError and InternalError
+			t.Bases[0] = "Exception"
+		}
+		l.throwableRoots[t] = true
 		declared := map[string]bool{}
 		for _, m := range t.Members {
 			if m.K == "Method" || m.K == "Refused" {
@@ -1668,24 +1678,79 @@ func (l *library) throwableMembersRoots() {
 			}
 		}
 		owner := strings.TrimPrefix(t.Sym, "T:")
-		add := func(name, dtype, sig, body string, params ...*ir.Node) {
-			if declared[name+"/"+strconv.Itoa(len(params))] {
-				return
-			}
-			t.Members = append(t.Members, &ir.Node{K: "Method", Role: "method", Name: name, DName: name, DType: dtype,
-				Params: params, Implicit: true, By: "compile-library", Sym: "M:" + owner + "." + name + sig,
-				Element: t.Element + "#" + name + "(" + map[bool]string{true: "Throwable"}[len(params) > 0] + ")",
-				Body:    &ir.Node{K: "Block", Kind: "lines", Names: []string{body}, Implicit: true}})
+		param := func(name, dtype, sig string) *ir.Node {
+			return &ir.Node{K: "Param", Name: name, DName: name, DType: dtype, Type: sig, Implicit: true}
 		}
-		add("getMessage", "string", "()Ljava/lang/String;", "return (cast(Throwable) this).msg;") // druntime's, whatever the class declares
-		add("getLocalizedMessage", "string", "()Ljava/lang/String;", "return getMessage();")
-		add("getCause", "Throwable", "()Ljava/lang/Throwable;", "return (cast(Throwable) this).next;") // SQLException has a next of its own
-		add("initCause", "Throwable", "(Ljava/lang/Throwable;)Ljava/lang/Throwable;", "return initCauseOf(this, cause);",
-			&ir.Node{K: "Param", Name: "cause", DName: "cause", DType: "Throwable", Type: "Ljava/lang/Throwable;",
-				Implicit: true})
+		add := func(name, dtype, sig, javaParams string, mods []string, body []string, params ...*ir.Node) *ir.Node {
+			if declared[name+"/"+strconv.Itoa(len(params))] {
+				return nil
+			}
+			m := &ir.Node{K: "Method", Role: "method", Name: name, DName: name, DType: dtype,
+				Params: params, DMods: mods, Implicit: true, By: "compile-library", Sym: "M:" + owner + "." + name + sig,
+				Element: t.Element + "#" + name + "(" + javaParams + ")",
+				Body:    &ir.Node{K: "Block", Kind: "lines", Names: body, Implicit: true}}
+			t.Members = append(t.Members, m)
+			return m
+		}
+		field := func(name, dtype, sig string) {
+			t.Members = append(t.Members, &ir.Node{K: "Field", Name: name, DName: name, DType: dtype, Type: sig,
+				DMods: []string{"private"}, Implicit: true, By: "compile-library", Sym: "F:" + owner + "." + name + ":" + sig,
+				Element: t.Element + "#" + name})
+		}
+		spell := func(java string) string {
+			x := l.types[java]
+			if x == nil {
+				return ""
+			}
+			d, imp := l.calls.spelledFor(t, x)
+			addForcedImport(t, imp)
+			return d
+		}
+		ise, iae, npe := spell("java.lang.IllegalStateException"), spell("java.lang.IllegalArgumentException"),
+			spell("java.lang.NullPointerException")
+		// cutover-2 item 3: the cause, the suppressed list and D's next (druntime's collateral chain) are apart
+		field("cause_", "Throwable", "Ljava/lang/Throwable;")
+		field("causeSet_", "bool", "Z")
+		field("suppressed_", "Throwable[]", "[Ljava/lang/Throwable;")
+		field("suppressionDisabled_", "bool", "Z")
+		add("getMessage", "string", "()Ljava/lang/String;", "", nil,
+			[]string{"return (cast(Throwable) this).msg;"}) // druntime's, whatever the class declares
+		add("getLocalizedMessage", "string", "()Ljava/lang/String;", "", nil, []string{"return getMessage();"})
+		add("getCause", "Throwable", "()Ljava/lang/Throwable;", "", nil, []string{"return cause_;"})
+		add("initCause", "Throwable", "(Ljava/lang/Throwable;)Ljava/lang/Throwable;", "Throwable", nil, []string{
+			"if (causeSet_)",
+			"    throw new " + ise + "(\"Can't overwrite cause with \" ~ (cause is null ? \"a null\" : javaToString(cause)), this);",
+			"if (cause is this)",
+			"    throw new " + iae + "(\"Self-causation not permitted\", this);",
+			"cause_ = cause;", "causeSet_ = true;", "return this;"},
+			param("cause", "Throwable", "Ljava/lang/Throwable;"))
+		add("addSuppressed", "void", "(Ljava/lang/Throwable;)V", "Throwable", []string{"final"}, []string{
+			"if (exception is this)",
+			"    throw new " + iae + "(\"Self-suppression not permitted\", exception);",
+			"if (exception is null)",
+			"    throw new " + npe + "(\"Cannot suppress a null exception.\");",
+			"if (!suppressionDisabled_)", "    suppressed_ ~= exception;"},
+			param("exception", "Throwable", "Ljava/lang/Throwable;"))
+		add("getSuppressed", "Throwable[]", "()[Ljava/lang/Throwable;", "", []string{"final"},
+			[]string{"return suppressed_.dup;"})
+		// cutover-2 item 5: Java's Throwable.toString, the class's Java name and its localized message
+		add("toString", "string", "()Ljava/lang/String;", "", []string{"override"}, []string{
+			"auto message = getLocalizedMessage();", "auto name = javaClassName(typeid(this).name);",
+			"return message is null ? name : name ~ \": \" ~ message;"})
+		// R8: a druntime super(..., cause) put the cause in D's next; the constructor moves it to cause_
+		take := add("takeCause_", "void", "()V", "", []string{"private", "final"}, []string{
+			"cause_ = (cast(Throwable) this).next;", "causeSet_ = true;", "(cast(Throwable) this).next = null;"})
+		suppression := add("setSuppression_", "void", "(Z)V", "boolean", []string{"private", "final"},
+			[]string{"suppressionDisabled_ = !enableSuppression;"}, param("enableSuppression", "bool", "Z"))
+		for _, m := range []*ir.Node{take, suppression} {
+			if m != nil {
+				m.Attrs = []string{"pure", "nothrow", "@nogc"} // the constructors call them: only this object's fields
+			}
+		}
 		t.Bases = append(t.Bases, "ThrowableMembers")
 		addForcedImport(t, "ThrowableMembers="+prefix+"ThrowableMembers")
-		addForcedImport(t, "initCauseOf="+prefix+"initCauseOf")
+		addForcedImport(t, "javaClassName="+l.runtimePrefix()+".names.javaClassName")
+		addForcedImport(t, "javaToString="+prefix+"javaToString")
 		l.analysis.note("CL62", t.Element)
 	})
 }

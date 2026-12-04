@@ -32,8 +32,14 @@ import (
 // D spelling, a back edge into a private field of another module. Readers of an S2 static aren't `pure` (V4: a pure
 // function can't read mutable static data).
 
-// SnapshotTagModule is the support module that declares SnapshotTag in the compiled tree.
-const SnapshotTagModule = "flint.jdk.internal.snapshot"
+// SnapshotTagModule is the support module that declares SnapshotTag in the compiled tree: the tree's runtime prefix's
+// (compile-library sets it, C7: flint.java.internal.compiled once a type is cut over).
+var SnapshotTagModule = "flint.jdk.internal.snapshot"
+
+// SnapshotTagText is SnapshotTagSource under the current SnapshotTagModule.
+func SnapshotTagText() string {
+	return strings.Replace(SnapshotTagSource, "module flint.jdk.internal.snapshot;", "module "+SnapshotTagModule+";", 1)
+}
 
 // SnapshotTagSource is that module's text.
 const SnapshotTagSource = `// SPDX-License-Identifier: Apache-2.0
