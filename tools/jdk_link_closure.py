@@ -28,7 +28,8 @@ BANNED_PHOBOS = tuple('std.' + family for family in (
     'format', 'conv', 'uni', 'regex', 'socket', 'net', 'process', 'file', 'path',
     'datetime', 'json', 'parallelism', 'concurrency',
 ))
-JDK_ROOTS = ('flint.java', 'flint.javax')
+# flint.jdk: the compiled JDK (ADR-038), whose packages policy/compiled-packages.json lists.
+JDK_ROOTS = ('flint.java', 'flint.javax', 'flint.jdk')
 DATA_COMPONENT = 'data'
 PRIVATE_COMPONENTS = {'ffi', 'internal', 'sys'}
 BASELINE = 'framework/java/closure-baseline.json'

@@ -234,12 +234,13 @@ def ownership(root=ROOT):
                 package = '.'.join(part[:-1] if part.endswith('_') and part[:-1] in D_KEYWORDS else part
                                    for part in segments)
                 table.setdefault('org.springframework.' + package, name)
-            elif (d == 'flint.java' or d.startswith(('flint.java.', 'flint.javax'))) and \
+            elif (d == 'flint.java' or d.startswith(('flint.java.', 'flint.javax', 'flint.jdk.java'))) and \
                     str(upstream).startswith('openjdk@'):
                 # An OpenJDK port owns the Java packages its D modules name (R1 inverted: flint.java.util ->
                 # java.util), so a package with no mapped element yet (java.lang, java.io) still has an owner and
                 # its jtreg tests are inventoried. The longest prefix wins, so sibling leaves keep their packages.
-                segments = d.removeprefix('flint.').split('.')
+                # A compiled package's modules (ADR-038, flint.jdk.<java package>.<leaf>) name theirs under flint.jdk.
+                segments = d.removeprefix('flint.jdk.' if d.startswith('flint.jdk.') else 'flint.').split('.')
                 table.setdefault('.'.join(part[:-1] if part.endswith('_') and part[:-1] in D_KEYWORDS else part
                                           for part in segments), name)
     # A package no D module names is owned through its mapped elements. Several modules can map elements into one

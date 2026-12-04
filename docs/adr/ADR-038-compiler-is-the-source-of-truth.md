@@ -71,6 +71,8 @@ generated code with our optimized compiler code."
 - **Mapping work changes meaning.** `api/*/mapping.json` records how each upstream element is compiled (rules,
   engine bindings, exclusions with reasons), never which hand-written symbol it points at.
 - **Until a module cuts over, its hand-written code is frozen**, apart from fixes the apps need.
+- **How a module cuts over** (where its compiled sources live, how they are declared and regenerated, when a package
+  is ready): [compiler-ir.md 1.22](../spring/phase2/compiler-ir.md). Cutover 1 is flint:java-concurrent.
 - **Risk:** the compiled API differs from today's hand-written API wherever the hand ports deviated. The cutover
   makes those differences visible and forces a decision for each: follow Java (the default), or keep a deviation
   with a reason in `java-differences`.
