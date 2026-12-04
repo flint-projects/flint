@@ -206,7 +206,10 @@ func contexts(cd code, decls Decls, pass string) {
 			switch n.K {
 			case "Return":
 				if n.X != nil && cd.member.K == "Method" {
-					n.X = context(cd, decls, n.X, cd.member.Returns, false, pass)
+					// the whole-library compile: a method returning Object returns R23's Any, which a class
+					// reference doesn't convert to without AnyOf
+					any := libMode(decls) && cd.member.Returns == sigObject
+					n.X = context(cd, decls, n.X, cd.member.Returns, any, pass)
 				}
 			case "Var":
 				if n.Init != nil {
@@ -263,4 +266,11 @@ func addImport(t *Node, name, module string) {
 	}
 	t.Imports = append(t.Imports, entry)
 	sort.Strings(t.Imports)
+}
+
+// libMode reports whether the facts are the whole-library compile's (ADR-038), whose analysis refuses what the
+// hand-port rules let D's own conversions decide.
+func libMode(d Decls) bool {
+	l, ok := d.(interface{ LibraryMode() bool })
+	return ok && l.LibraryMode()
 }

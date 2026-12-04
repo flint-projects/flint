@@ -368,7 +368,11 @@ func (d *declarer) baseName(dt *declType, sig string, rules map[string]bool) (st
 		return "", "raw generic type " + full
 	}
 	spelled, name, symbol := sp.nestedRef(full, dsym)
-	sp.use(name, symbol)
+	if Library(d.in) {
+		spelled = sp.bind(spelled, name, symbol)
+	} else {
+		sp.use(name, symbol)
+	}
 	return spelled, ""
 }
 
@@ -440,7 +444,9 @@ func (d *declarer) field(dt *declType, f *Node) (string, bool) {
 		return "", false
 	}
 	private := contains(f.Mods, "private") && !contains(f.Mods, "static")
-	return why, private && (dt.plan == nil || dt.plan.State != "hand")
+	// a hand-designed state (plan "hand"), or the whole-library compile's (ADR-038: the field is pending and the bodies
+	// that need it are stubs), keeps the type
+	return why, private && (dt.plan == nil || dt.plan.State != "hand" && dt.plan.State != "compiled")
 }
 
 func (d *declarer) fieldWhy(dt *declType, f *Node) string {

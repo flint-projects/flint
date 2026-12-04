@@ -246,8 +246,8 @@ func (d *declarer) javaInterfaces(dt *declType) []string {
 			out = append(out, i)
 			continue
 		}
-		if tables.DroppedBase(canonicalOf(t.name)) {
-			continue
+		if tables.DroppedBase(canonicalOf(t.name)) && !Library(d.in) {
+			continue // the whole-library compile declares Serializable and Cloneable, and keeps them as bases
 		}
 		out = append(out, i)
 	}
@@ -263,6 +263,9 @@ func (d *declarer) placeAll() {
 		}
 		t := dt.node
 		t.DName = body.DName(lastOf(dt.id))
+		if Library(d.in) && dt.outer == nil && dt.info != nil && dt.info.D != "" {
+			t.DName = lastOf(dt.info.D) // the whole-library compile names druntime's reserved classes (Error_)
+		}
 		if dt.outer != nil && len(dt.outer.node.TypeParams) > 0 {
 			// R13: a generic type's nested type is hoisted beside it as <Outer><Name>
 			t.DName = dt.outer.node.DName + t.DName
@@ -284,7 +287,7 @@ func (d *declarer) placeAll() {
 			switch m.K {
 			case "Field":
 				name := body.DName(m.Name)
-				if methods[name] {
+				if methods[name] || Library(d.in) && dAlias[name] {
 					name += "_"
 				}
 				dt.names[m.Name] = name
@@ -299,6 +302,9 @@ func (d *declarer) placeAll() {
 				}
 				for _, p := range m.Params {
 					p.DName = body.DName(p.Name)
+					if Library(d.in) && dAlias[p.DName] {
+						p.DName += "_"
+					}
 				}
 			case "EnumConstant":
 				m.DName = body.DName(m.Name)
@@ -475,3 +481,8 @@ func digestText(text string) string {
 	sum := sha256.Sum256([]byte(text))
 	return hex.EncodeToString(sum[:])
 }
+
+// dAlias are druntime's and the rulebook's type names a Java identifier may spell (`String string;`): the
+// whole-library compile gives such a field or parameter R19's underscore, as a keyword gets.
+var dAlias = map[string]bool{"string": true, "wstring": true, "dstring": true, "size_t": true, "ptrdiff_t": true,
+	"Any": true, "Nullable": true, "noreturn": true, "hash_t": true, "equals_t": true}

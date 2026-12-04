@@ -15,6 +15,7 @@
 //	flint-porter --helper H --cache C --body-yield [--unlock] [--project P] [--json F]
 //	flint-porter ir --jtree DIR [--passes P,...] [--stop-after P] [--dump-ir P|all --output DIR] [--verify-ir]
 //	flint-porter ir --golden [DIR] [--update]
+//	flint-porter compile-library --jtree DIR --out DIR [--prefix flint.jdk] [--census FILE]
 //	flint-porter tv [--opt none|all|PASS,...] [--only FILE]... [--audit-inputs] [--keep DIR]
 //
 // The repository is the checkout that holds the binary (.flint/bin/flint-porter), or FLINT_ROOT when set.
@@ -68,6 +69,9 @@ func main() {
 	tables.SetRoot(r) // the rule tables (api/compiler) come from the same checkout
 	if len(os.Args) > 1 && os.Args[1] == "ir" {
 		os.Exit(ir.Main(os.Args[2:], r, os.Stdout, os.Stderr))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "compile-library" {
+		os.Exit(porter.LibraryMain(os.Args[2:], r, os.Stdout, os.Stderr))
 	}
 	if path := os.Getenv("FLINT_PORTER_CPUPROFILE"); path != "" {
 		f, err := os.Create(path)
