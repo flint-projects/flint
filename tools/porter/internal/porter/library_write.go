@@ -756,6 +756,9 @@ func stringsText(p string) string {
 		"module " + p + "strings;\n\nimport flint.serde.java_number : javaDoubleString, javaFloatString;\n\n@safe:\n\n" +
 		"/// \"true\" or \"false\".\nstring javaString(bool value) pure nothrow\n{\n" +
 		"    return value ? \"true\" : \"false\";\n}\n\n" +
+		"/// Byte.toString (an exact match: D would take a byte for a char).\nstring javaString(byte value) pure nothrow\n{\n" +
+		"    return javaString(cast(long) value);\n}\n\n" +
+		"/// Short.toString.\nstring javaString(short value) pure nothrow\n{\n    return javaString(cast(long) value);\n}\n\n" +
 		"/// Integer.toString: decimal, a leading - for a negative value.\nstring javaString(int value) pure nothrow\n{\n" +
 		"    return javaString(cast(long) value);\n}\n\n" +
 		"/// Long.toString.\nstring javaString(long value) pure nothrow\n{\n    char[20] digits;\n" +

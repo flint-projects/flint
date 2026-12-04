@@ -195,11 +195,21 @@ type Areas struct {
 
 // LibraryTable is library.json: the whole-library compile's element rules (ADR-038).
 type LibraryTable struct {
-	Schema          string                       `json:"schema"`
-	Description     string                       `json:"description"`
-	Intrinsics      map[string]*LibraryIntrinsic `json:"intrinsics"`
-	CallerClassNull map[string]string            `json:"callerClassNull"`
+	Schema          string                         `json:"schema"`
+	Description     string                         `json:"description"`
+	Intrinsics      map[string]*LibraryIntrinsic   `json:"intrinsics"`
+	CallerClassNull map[string]string              `json:"callerClassNull"`
+	Constants       map[string]*LibraryConstantRow `json:"constants"`
 }
+
+// LibraryConstantRow is a static the compiled tree reads as a value: FIR's constant text and the reason.
+type LibraryConstantRow struct {
+	Value  string `json:"value"`
+	Reason string `json:"reason"`
+}
+
+// LibraryConstant is library.json's value for a field symbol (nil: none).
+func LibraryConstant(sym string) *LibraryConstantRow { return T().Library.Constants[sym] }
 
 // LibraryIntrinsic is a Java element the compiled tree implements in its own runtime support module.
 type LibraryIntrinsic struct {

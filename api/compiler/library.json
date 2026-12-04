@@ -1,15 +1,211 @@
 {
  "schema": "flint.compiler.library/1",
- "description": "The whole-library compile's element rules (ADR-038; compile-library only, the hand pipeline never reads them). intrinsics: a Java element the compiled tree implements in its own runtime support module (<prefix>.internal.<module>, CL52), throwing the compiled exception classes; params are the D side's parameter types as JVM signatures, `[*` any array (an argument must be one, of an element type D converts). callerClassNull: a method whose Reflection.getCallerClass() folds to null (coordinator decision on stub-engines section 4: Flint has no SecurityManager, and JDK 24 removed it, JEP 486), each with its reason.",
+ "description": "The whole-library compile's element rules (ADR-038; compile-library only, the hand pipeline never reads them). intrinsics: a Java element the compiled tree implements in its own runtime support module (<prefix>.internal.<module>, CL52), throwing the compiled exception classes; params are the D side's parameter types as JVM signatures, `[*` any array (an argument must be one, of an element type D converts). constants: a static the compiled tree can't declare, read as this value (FIR's constant text), each with its reason; a compile-time constant needs no row (javac records its value, M1). callerClassNull: a method whose Reflection.getCallerClass() folds to null (coordinator decision on stub-engines section 4: Flint has no SecurityManager, and JDK 24 removed it, JEP 486), each with its reason.",
  "intrinsics": {
   "java.lang.System#arraycopy(Object,int,Object,int,int)": {
    "module": "arrays",
    "function": "arraycopy",
-   "params": ["[*", "I", "[*", "I", "I"],
-   "attrs": ["pure"],
+   "params": [
+    "[*",
+    "I",
+    "[*",
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
    "rule": "R26",
    "reason": "HotSpot's copy over typed D arrays: its ArrayIndexOutOfBoundsException messages in its check order, overlapping ranges as through a temporary; the element type replaces Java's Object erasure, so ArrayStoreException can't arise; a null array is empty (R26), where Java throws NullPointerException"
+  },
+  "java.lang.String#valueOf(boolean)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "Z"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.String#valueOf(char)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "C"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "R14",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.String#valueOf(int)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.String#valueOf(long)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "J"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.String#valueOf(float)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "F"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.String#valueOf(double)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "D"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Boolean#toString(boolean)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "Z"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Character#toString(char)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "C"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "R14",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Byte#toString(byte)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "B"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Short#toString(short)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "S"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Integer#toString(int)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Long#toString(long)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "J"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Float#toString(float)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "F"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
+  },
+  "java.lang.Double#toString(double)": {
+   "module": "strings",
+   "function": "javaString",
+   "params": [
+    "D"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "rule": "B19",
+   "reason": "String.valueOf's rules (JLS 5.1.11), as the tree's string conversion: decimal, \"true\"/\"false\", a char's UTF-8 with R14's U+FFFD for a lone surrogate, flint:serde's Float/Double.toString (checked against OpenJDK 21)"
   }
  },
- "callerClassNull": {}
+ "callerClassNull": {},
+ "constants": {
+  "F:java.lang.String.COMPACT_STRINGS:Z": {
+   "value": "true",
+   "reason": "HotSpot's default (-XX:+CompactStrings): String's static block sets it to true, and the compiled StringBuilder then keeps LATIN1 bytes until a char needs UTF-16, as on Temurin"
+  }
+ }
 }

@@ -263,3 +263,21 @@ func TestLibraryErrorCatchAndEndlessLoops(t *testing.T) {
 		t.Fatal("a conditional loop")
 	}
 }
+
+func TestAdapterDefaultsAreOverridden(t *testing.T) {
+	// a local class over Iterator's adapter declaring forEachRemaining overrides the adapter's Defaults function
+	each := g9Method("I", "each", "void", "E")
+	each.Mods, each.Body = []string{"default"}, &ir.Node{K: "Block"}
+	next := g9Method("I", "next", "E")
+	i := g9Type("I", "interface", []string{"E"}, nil, next, each)
+	l := g9Library(i)
+	l.adapters.add("a.I")
+	own := &ir.Node{K: "Method", Role: "method", Name: "each", DName: "each", DType: "void",
+		Params: []*ir.Node{{K: "Param", DType: "MatchResult"}}}
+	other := &ir.Node{K: "Method", Role: "method", Name: "next", DName: "next", DType: "MatchResult"}
+	d := &ir.Node{K: "Type", DKind: "class", Members: []*ir.Node{own, other}}
+	l.overrideAdapterDefaults(d, "I_Adapter!(MatchResult)")
+	if !hasWord(own.DMods, "override") || hasWord(other.DMods, "override") {
+		t.Fatalf("each %v, next %v", own.DMods, other.DMods)
+	}
+}

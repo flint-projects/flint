@@ -20,7 +20,8 @@
       "enum": [
        "arrays",
        "division",
-       "nullcheck"
+       "nullcheck",
+       "strings"
       ]
      },
      "function": {
@@ -69,13 +70,38 @@
     "type": "string",
     "minLength": 1
    }
+  },
+  "constants": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^F:"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "value",
+     "reason"
+    ],
+    "additionalProperties": false
+   }
   }
  },
  "required": [
   "schema",
   "description",
   "intrinsics",
-  "callerClassNull"
+  "callerClassNull",
+  "constants"
  ],
  "additionalProperties": false
 }

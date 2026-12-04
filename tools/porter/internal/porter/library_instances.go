@@ -1775,6 +1775,7 @@ func (l *library) localClasses(t, m *ir.Node) string {
 			// class's equals, hashCode and toString; its other interfaces have neither (a second one is refused, R3)
 			// and Java has the class implement their abstract methods, so nothing is mixed in or stubbed again
 			l.analysis.note("CL56", m.Element+": "+d.Facts[ir.AdapterFact])
+			l.overrideAdapterDefaults(d, d.Facts[ir.AdapterFact])
 			return true
 		}
 		if d.DKind == "class" || d.DKind == "" {

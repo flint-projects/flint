@@ -140,3 +140,24 @@ func TestLibraryInExpressionWritesOfALocal(t *testing.T) {
 		t.Fatalf("read %v, index %v, read twice %v, boolean %v", got[read], got[inc], got[twice], got[flag])
 	}
 }
+
+// M1: a static the compiled tree can't declare is javac's constant when it has one, or library.json's value
+// (String.COMPACT_STRINGS); without either, or outside the whole-library compile, the refusal stands.
+func TestLibraryConstantsOfUndeclaredStatics(t *testing.T) {
+	r := Refuse("JDK internal without an engine binding", "x")
+	mag := &Node{K: "GetStatic", Sym: "F:jdk.internal.math.DoubleConsts.SIGNIFICAND_WIDTH:I", T: "I", C: "53"}
+	if out := constantOr(libraryDecls{}, mag, r, false); out.K != "Lit" || out.C != "53" {
+		t.Fatalf("javac's constant: %+v", out)
+	}
+	compact := &Node{K: "GetStatic", Sym: "F:java.lang.String.COMPACT_STRINGS:Z", T: "Z"}
+	if out := constantOr(libraryDecls{}, compact, r, false); out.K != "Lit" || out.C != "true" {
+		t.Fatalf("library.json's value: %+v", out)
+	}
+	other := &Node{K: "GetStatic", Sym: "F:java.lang.String.CASE_INSENSITIVE_ORDER:Ljava/util/Comparator;", T: "Ljava/util/Comparator;"}
+	if out := constantOr(libraryDecls{}, other, r, false); out.K != "Refused" {
+		t.Fatalf("no value: %+v", out)
+	}
+	if out := constantOr(NoDecls{}, mag, r, false); out.K != "Refused" {
+		t.Fatalf("hand mode: %+v", out)
+	}
+}

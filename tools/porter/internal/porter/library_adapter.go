@@ -214,3 +214,44 @@ func (c *libCalls) inheritedDefault(t *ir.Node, seen map[string]bool) string {
 	}
 	return walk(t)
 }
+
+// overrideAdapterDefaults marks `override` on a class's own functions that its adapter base already declares through
+// the interface's Defaults (Matcher#results' MatchResultIterator declares Iterator's forEachRemaining): D requires
+// the keyword for a base class's function, where Java's default method needs none.
+func (l *library) overrideAdapterDefaults(d *ir.Node, base string) {
+	name, args := templateArgsOf(base)
+	name = lastPart(name)
+	var iface *ir.Node
+	l.adapters.mu.Lock()
+	for id := range l.adapters.ids {
+		if lt := l.types[id]; lt != nil && adapterName(lt) == name {
+			iface = l.calls.nodes[id]
+		}
+	}
+	l.adapters.mu.Unlock()
+	if iface == nil {
+		return
+	}
+	sub := map[string]string{}
+	for i, tp := range iface.TypeParams {
+		if i < len(args) {
+			sub[dNameOf(tp)] = args[i]
+		}
+	}
+	defaults := map[string]bool{}
+	for _, x := range iface.Members {
+		if x.K == "Method" && hasWord(x.Mods, "default") && x.Body != nil {
+			var ps []string
+			for _, p := range paramTypes(x) {
+				ps = append(ps, substitute(p, sub))
+			}
+			defaults[dNameOf(x)+"("+normType(strings.Join(ps, ","))+")"] = true
+		}
+	}
+	for _, x := range d.Members {
+		if x.K == "Method" && x.Role == "method" && !hasWord(x.DMods, "override") &&
+			defaults[dNameOf(x)+"("+normType(strings.Join(paramTypes(x), ","))+")"] {
+			x.DMods = append(x.DMods, "override")
+		}
+	}
+}

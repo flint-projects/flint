@@ -423,7 +423,7 @@ func static(cd code, decls Decls, n *Node, target bool) *Node {
 			rules = append(rules, "B34")
 		}
 		if r != nil {
-			return callsRefuse(n, r)
+			return constantOr(decls, n, r, target)
 		}
 		for _, imp := range f.Imports {
 			addImportEntry(cd.owner, imp)
@@ -441,7 +441,7 @@ func static(cd code, decls Decls, n *Node, target bool) *Node {
 	}
 	f, r = decls.Field(cd.owner, n.Sym)
 	if r != nil {
-		return callsRefuse(n, r)
+		return constantOr(decls, n, r, target)
 	}
 	if f.Handle != "" {
 		// R29: a VarHandle or Unsafe handle has no declaration; only B47's calls on it lower
@@ -1431,4 +1431,26 @@ func objectInstance(n *Node, p string) bool {
 		args = args[len(sigObject):]
 	}
 	return true
+}
+
+// constantOr is M1 for the whole-library compile: a static the compiled tree can't declare (a JDK internal, a
+// language type's member) is its value when javac recorded one (a compile-time constant, JLS 13.1: DoubleConsts'
+// MAG_BIT_MASK, String.LATIN1) or library.json gives one (String.COMPACT_STRINGS, set by String's static block);
+// anything else keeps its refusal.
+func constantOr(decls Decls, n *Node, r *Refusal, target bool) *Node {
+	if target || !libMode(decls) {
+		return callsRefuse(n, r)
+	}
+	value := n.C
+	if value == "" {
+		if c := tables.LibraryConstant(n.Sym); c != nil {
+			value = c.Value
+		}
+	}
+	if value == "" || !isPrim(n.T) && n.T != sigString {
+		return callsRefuse(n, r)
+	}
+	lit := &Node{K: "Lit", T: n.T, C: value, P: n.P, Implicit: n.Implicit, Parens: n.Parens}
+	tag(lit, "B2")
+	return lit
 }
