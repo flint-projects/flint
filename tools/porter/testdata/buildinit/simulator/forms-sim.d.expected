@@ -25,6 +25,7 @@ package(flint) this()(SnapshotTag, int[] both, string label, int left, int right
 }
 
 // module flint.jdk.binit.uses
+import flint.jdk.binit.pair : Pair;
 import flint.jdk.internal.snapshot : SnapshotTag;
 
 // members of T:binit.Uses

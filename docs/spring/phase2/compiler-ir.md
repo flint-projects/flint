@@ -891,8 +891,8 @@ A static initializer runs at build time only where the analysis proves it safe; 
 differs from the design, this section is normative. Nothing in `Porter.Emit` or the whole-library compile calls it
 yet: it writes artifacts the compile reads (§10's interface).
 
-**Command.** `flint-porter init-plan --jtree DIR [--out DIR] [--no-temurin] [--readers FILE] [--emit-d DIR]
-[--names FILE] [--policy FILE] [--java DIR]` loads the corpus (`load`, `world`), classifies, evaluates and writes
+**Command.** `flint-porter init-plan --jtree DIR [--out DIR] [--no-temurin] [--readers FILE] [--emit-d DIR
+[--names FILE | --library]] [--policy FILE] [--java DIR]` loads the corpus (`load`, `world`), classifies, evaluates and writes
 `init-plan.json` (`flint.init-plan/1`) and `snapshot.json` (`flint.snapshot/1`); `--emit-d` writes each D module's
 declarations (`forms.json`, and text for review). The whole JDK takes about 7 s with Temurin and 3 GB.
 
@@ -961,8 +961,12 @@ form `handle`, its initializer is not run), the budgets, and the perturbation en
   cycle through a private field of another module, a non-canonical NaN (CTFE quiets signalling NaNs).
 - **Readers of an S2 static aren't `pure`** (a pure function can't read mutable static data): V4 and the attrs pass
   must treat a snapshot getter as impure, as they treat B45's.
-- **Names:** the emitter spells through `Names` (a class's D spelling, a field's D name and type, a module); the
-  whole-library compile implements it from its stage L, or passes a `flint.init-names/1` table (`--names`).
+- **Names:** the emitter spells through `Names` (a class's D spelling, a field's D name and type, a module).
+  `porter.LibraryInitNames` (`library_init.go`) reads them off the whole-library compile's settled stage-L
+  declarations (`init-plan --library`, which also writes `names.json`, `flint.init-names/1`); a refused, generic,
+  local or anonymous class spells nothing, so the static that needs it is refused to S3. `--names FILE` takes a table.
+- Arrays a holder's roots and objects hold are static data too: one array for every thread (probe
+  `arrays-across-threads`).
 
 **Golden data:** `tools/porter/testdata/buildinit/<case>/` (`java/`, `jtree/`, `case.json` with policy additions;
 `plan-sim.expected`, `snapshot-sim.expected`, `forms-sim.d.expected` without a JVM, `plan.expected` and

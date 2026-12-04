@@ -19,7 +19,7 @@ import (
 
 const usage = `usage:
   flint-porter init-plan --jtree DIR [--out DIR] [--policy FILE] [--java DIR] [--no-temurin] [--readers FILE]
-                         [--emit-d DIR]
+                         [--emit-d DIR [--names FILE | --library]]
 
 Classifies every class of the jtree corpus with a static initializer (build or runtime, rules S1-S10), evaluates
 the build classes (tier 1 simulator, tier 2 Temurin with a perturbation run), and writes init-plan.json
@@ -27,18 +27,23 @@ the build classes (tier 1 simulator, tier 2 Temurin with a perturbation run), an
 (default: the API cache's temurin-jdk-21.0.13+9); --no-temurin stops after the simulator (values unchecked).
 --readers FILE (lines "<reader element>\t<field name>") re-measures pending static-final readers by form.
 --emit-d DIR writes each D module's snapshot declarations (S1, S2) for the compiled tree, as text and as
-forms.json (members per class, the holder, imports); --names FILE (flint.init-names/1) spells them as the tree does.
+forms.json (members per class, the holder, imports); --names FILE (flint.init-names/1) spells them as the tree does,
+--library spells them as the whole-library compile of the same corpus declares them (and writes --out/names.json).
 `
 
-// Main is flint-porter's init-plan subcommand.
-func Main(args []string, root string, stdout, stderr io.Writer) int {
+// LibraryNames supplies the whole-library compile's names for a jtree corpus (the porter package's
+// LibraryNamesFor: buildinit can't import it).
+type LibraryNames func(jtree string) (Names, error)
+
+// Main is flint-porter's init-plan subcommand; library is the hook --library uses (nil: unavailable).
+func Main(args []string, root string, stdout, stderr io.Writer, library LibraryNames) int {
 	fail := func(format string, a ...any) int {
 		fmt.Fprint(stderr, usage)
 		fmt.Fprintf(stderr, "flint-porter init-plan: error: "+format+"\n", a...)
 		return 2
 	}
 	var jtreeDir, out, policyPath, java, readers, emitD, namesPath string
-	temurin := true
+	temurin, useLibrary := true, false
 	for i := 0; i < len(args); i++ {
 		name, value, inline := strings.Cut(args[i], "=")
 		takes := map[string]bool{"--jtree": true, "--out": true, "--policy": true, "--java": true, "--readers": true,
@@ -67,6 +72,8 @@ func Main(args []string, root string, stdout, stderr io.Writer) int {
 			namesPath = value
 		case "--no-temurin":
 			temurin = false
+		case "--library":
+			useLibrary = true
 		default:
 			return fail("unrecognized argument %s", args[i])
 		}
@@ -101,6 +108,27 @@ func Main(args []string, root string, stdout, stderr io.Writer) int {
 	}
 	if emitD != "" {
 		var names Names
+		if useLibrary {
+			if library == nil {
+				return fail("--library: no whole-library compile in this build")
+			}
+			n, err := library(jtreeDir)
+			if err != nil {
+				return errorf(err)
+			}
+			if nf, ok := n.(*NamesFile); ok {
+				nf.Plain = JavaNames{r.Index}
+				if out != "" {
+					if err := os.MkdirAll(out, 0o755); err != nil {
+						return errorf(err)
+					}
+					if err := writeJSON(filepath.Join(out, "names.json"), nf); err != nil {
+						return errorf(err)
+					}
+				}
+			}
+			names = n
+		}
 		if namesPath != "" {
 			nf := &NamesFile{Plain: JavaNames{r.Index}}
 			data, err := os.ReadFile(namesPath)

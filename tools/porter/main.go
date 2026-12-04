@@ -75,7 +75,7 @@ func main() {
 		os.Exit(porter.LibraryMain(os.Args[2:], r, os.Stdout, os.Stderr))
 	}
 	if len(os.Args) > 1 && os.Args[1] == "init-plan" {
-		os.Exit(buildinit.Main(os.Args[2:], r, os.Stdout, os.Stderr))
+		os.Exit(buildinit.Main(os.Args[2:], r, os.Stdout, os.Stderr, porter.LibraryNamesFor(r)))
 	}
 	if path := os.Getenv("FLINT_PORTER_CPUPROFILE"); path != "" {
 		f, err := os.Create(path)

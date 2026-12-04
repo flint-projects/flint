@@ -284,6 +284,7 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 					e.demote(fp, "the compiled tree doesn't declare "+target)
 					continue
 				}
+				e.importOf(owner)
 				mf.Members[cp.Class] += fmt.Sprintf("%sstatic %s %s() @property nothrow @nogc\n{\n    return %s.%s;\n}\n",
 					visibility(fd), dtype, dname, tn, on)
 			default:
@@ -425,6 +426,7 @@ func (g *graph) value(cs *ClassSnap, v, desc string) (string, string) {
 			if strings.HasPrefix(v, "r:") {
 				return "", "an object of another class's snapshot inside a graph (G8: CTFE can't read another static)"
 			}
+			g.e.importOf(owner)
 			return tn + "." + fn, ""
 		}
 		return g.e.literal(v, desc)
@@ -464,6 +466,7 @@ func (g *graph) value(cs *ClassSnap, v, desc string) (string, string) {
 	if tn == "" {
 		return "", "the compiled tree doesn't declare " + strings.TrimPrefix(o.Class, "T:")
 	}
+	g.e.importOf(o.Class)
 	if why := g.e.ctor(o.Class); why != "" {
 		return "", why
 	}
@@ -504,6 +507,25 @@ func (g *graph) value(cs *ClassSnap, v, desc string) (string, string) {
 		g.patches = append(g.patches, name+"."+field+"\x00"+target) // rendered once every object is named
 	}
 	return name, ""
+}
+
+// importOf makes the module being emitted import the top-level type that spells sym, when it is another module's.
+func (e *emitter) importOf(sym string) {
+	t := e.r.Index.Types[sym]
+	for t != nil && t.Outer != nil {
+		t = t.Outer
+	}
+	if t == nil {
+		return
+	}
+	m := e.names.Module(t.Sym)
+	if m == "" || m == e.current {
+		return
+	}
+	imp := m + " : " + strings.SplitN(e.names.Type(t.Sym), ".", 2)[0]
+	if mf := e.mod(e.current); !contains(mf.Imports, imp) {
+		mf.Imports = append(mf.Imports, imp)
+	}
 }
 
 func (e *emitter) moduleOf(sym string) string {

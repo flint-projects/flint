@@ -36,6 +36,8 @@ var probes = []probe{
 	// wchar, NaN, interface fields, base-class snapshot constructors
 	{"graph", []string{"s2_graph.d.txt"}, ""},
 	{"cycle", []string{"s2_cycle.d.txt"}, ""},
+	// arrays a holder's roots and objects hold are one array for every thread (static data, not thread-local)
+	{"arrays-across-threads", []string{"s2_array_threads.d.txt"}, ""},
 	{"interface-root", []string{"s2_iface_root.d.txt"}, ""},
 	// S1: static immutable arrays a pure function reads; passing one where a mutable array is expected is V11
 	{"immutable-array", []string{"s1_arrays.d.txt"}, ""},
