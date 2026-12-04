@@ -116,12 +116,13 @@ func (lt *libType) top() *libType {
 
 // library is one whole-library compile.
 type library struct {
-	root  string
-	u     *Universe
-	opts  LibraryOptions
-	base  *ir.State // load and world, never lowered
-	types map[string]*libType
-	order []string // type IDs, units in name order, outer types first
+	topLevel map[string]bool // the D names of the top-level types it declares (declaresTopLevel)
+	root     string
+	u        *Universe
+	opts     LibraryOptions
+	base     *ir.State // load and world, never lowered
+	types    map[string]*libType
+	order    []string // type IDs, units in name order, outer types first
 	// facts are the previous round's base facts of each declared type, by type ID
 	facts map[string]*ir.BaseFacts
 	// unclean are the corpus units javac didn't attribute cleanly (not loaded)
@@ -622,10 +623,6 @@ type libraryInputs struct {
 	names map[string]map[string]string // top-level type ID -> the simple names its module binds (CL18)
 }
 
-// compiledRuleName are the rulebook import names the compiled library declares itself (java.util's), which a
-// compiled module never imports from the rulebook.
-var compiledRuleName = map[string]bool{"List": true, "Set": true, "Collection": true, "Map": true, "Optional": true}
-
 // Bind is CL18: each module binds a simple name to one symbol, its own types' names first.
 func (in *libraryInputs) Bind(self, name, symbol string) bool {
 	lt := in.l.types[self]
@@ -649,10 +646,10 @@ func (in *libraryInputs) Bind(self, name, symbol string) bool {
 			}
 		}
 		for _, entry := range tables.RulebookImports() {
-			if compiledRuleName[entry[0]] {
-				// the compiled library's own type, never the rulebook's (moduleText imports no rule entry of these):
-				// reserving the name would spell every use through its module, and DMD's IFTI can't deduce a type
-				// parameter through a package-qualified template (InMemoryCookieStore#addIndex's Map!(T, ...))
+			if in.l.declaresTopLevel(entry[0]) {
+				// the compiled library's own type (java.util's List, Map, ...), not the rulebook's: reserving the name
+				// would spell every use through its module, and DMD's IFTI can't deduce a type parameter through a
+				// package-qualified template (InMemoryCookieStore#addIndex's Map!(T, ...))
 				continue
 			}
 			if _, ok := names[entry[0]]; !ok {
@@ -1078,4 +1075,17 @@ func (l *library) runO4() error {
 	}
 	l.log("O4: %d engine splits, %d members made ()-templates (instances: %s)", split, lazy, l.opts.O4)
 	return nil
+}
+
+// declaresTopLevel reports whether the compiled library declares a top-level type of that D name.
+func (l *library) declaresTopLevel(name string) bool {
+	if l.topLevel == nil {
+		l.topLevel = map[string]bool{}
+		for _, id := range l.order {
+			if lt := l.types[id]; lt.outer == nil && lt.refused == "" && lt.lang == "" {
+				l.topLevel[lt.dname] = true
+			}
+		}
+	}
+	return l.topLevel[name]
 }

@@ -301,7 +301,8 @@ func (l *library) moduleText(p *Printer, u *ir.Unit) (*LibraryModule, string, er
 		imports["JavaObject"] = "flint.java.lang.javaobject.JavaObject"
 	}
 	for _, entry := range ruleImports() {
-		if named[entry[0]] && imports[entry[0]] == "" && !compiledRuleName[entry[0]] {
+		if named[entry[0]] && imports[entry[0]] == "" && entry[0] != "List" && entry[0] != "Set" &&
+			entry[0] != "Collection" && entry[0] != "Map" && entry[0] != "Optional" {
 			imports[entry[0]] = entry[1] + "." + entry[0]
 		}
 	}
