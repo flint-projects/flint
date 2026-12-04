@@ -212,6 +212,19 @@ type emitter struct {
 	ctors   map[string]bool // T: whose snapshot constructor is emitted
 	refuse  map[string]string
 	current string // the module being emitted
+	// emitted are the statics declared as static data (S1, S2 roots, aliases), aliases the getters that return another
+	// class's static: an alias whose target isn't static data is refused (its getter would call a run-time one)
+	emitted map[string]bool
+	aliases []*alias
+}
+
+// alias is a root whose value is another class's static or an enum constant, read through that class's getter.
+type alias struct {
+	fp     *FieldPlan
+	module string
+	class  string
+	target string
+	getter string
 }
 
 // Emit decides the D forms of every S1 and S2 field and returns them by D module; a field the D forms can't hold
@@ -220,7 +233,8 @@ func (r *Result) Emit(names Names) map[string]*ModuleForms {
 	if names == nil {
 		names = JavaNames{r.Index}
 	}
-	e := &emitter{r: r, names: names, mods: map[string]*ModuleForms{}, ctors: map[string]bool{}}
+	e := &emitter{r: r, names: names, mods: map[string]*ModuleForms{}, ctors: map[string]bool{},
+		emitted: map[string]bool{}}
 	byModule := map[string][]*ClassPlan{}
 	var modules []string
 	for _, cp := range r.Plan.Classes {
@@ -241,7 +255,29 @@ func (r *Result) Emit(names Names) map[string]*ModuleForms {
 	for _, m := range modules {
 		e.module(m, byModule[m])
 	}
+	e.settleAliases()
 	return e.mods
+}
+
+// settleAliases refuses every alias whose target isn't static data, until none is left: its getter would call the
+// target's run-time getter (B45's, CL75's), which allocates and may throw.
+func (e *emitter) settleAliases() {
+	for _, a := range e.aliases {
+		e.emitted[a.fp.Field] = true
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, a := range e.aliases {
+			if !e.emitted[a.fp.Field] || e.emitted[a.target] {
+				continue
+			}
+			e.emitted[a.fp.Field] = false
+			e.demote(a.fp, "it is "+a.target+", which isn't static data")
+			mf := e.mods[a.module]
+			mf.Members[a.class] = strings.Replace(mf.Members[a.class], a.getter, "", 1)
+			changed = true
+		}
+	}
 }
 
 func (e *emitter) mod(name string) *ModuleForms {
@@ -295,6 +331,7 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 					continue
 				}
 				mf.Members[cp.Class] += fmt.Sprintf("%senum %s %s = %s;\n", visibility(fd), dtype, dname, lit)
+				e.emitted[fp.Field] = true
 			case fp.Form == FormS1:
 				o := cs.Object(RefID(sf.Value))
 				var elems []string
@@ -310,6 +347,7 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 				if fp.Form == FormS1 {
 					mf.Members[cp.Class] += fmt.Sprintf("%sstatic immutable %s %s = [%s];\n", visibility(fd),
 						strings.TrimSuffix(dtype, "[]")+"[]", dname, strings.Join(elems, ", "))
+					e.emitted[fp.Field] = true
 				}
 			case strings.HasPrefix(sf.Value, "r:") || strings.HasPrefix(sf.Value, "e:"):
 				target := sf.Value[2:]
@@ -321,8 +359,10 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 					continue
 				}
 				e.importOf(owner)
-				mf.Members[cp.Class] += fmt.Sprintf("%sstatic %s %s() @property nothrow @nogc\n{\n    return %s.%s;\n}\n",
+				getter := fmt.Sprintf("%sstatic %s %s() @property nothrow @nogc\n{\n    return %s.%s;\n}\n",
 					visibility(fd), dtype, dname, tn, on)
+				mf.Members[cp.Class] += getter
+				e.aliases = append(e.aliases, &alias{fp: fp, module: name, class: cp.Class, target: target, getter: getter})
 			default:
 				roots = append(roots, &s2root{cp: cp, fp: fp, cs: cs, value: sf.Value,
 					slot: SlotName(ownerOf(e.names, cp.Class), dname)})
@@ -333,6 +373,7 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 	}
 	// each root alone first: a root D can't hold is refused by itself, not with its module's others
 	var ok []*s2root
+	enums := map[*s2root][]string{}
 	for _, rt := range roots {
 		g := &graph{e: e}
 		if _, why := g.value(rt.cs, rt.value, fieldDesc(e.r.Index.Fields[rt.fp.Field], rt.fp.Field)); why != "" {
@@ -340,7 +381,34 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 			mf.Members[rt.cp.Class] = dropGetter(mf.Members[rt.cp.Class], rt.slot)
 			continue
 		}
+		enums[rt] = g.enums
 		ok = append(ok, rt)
+	}
+	// CL78: a graph that names an enum constant of this module holds the constant's own object, so the constant must be
+	// a root here too (a refused one is built elsewhere, at run time: another object)
+	for changed := true; changed; {
+		changed = false
+		roots := map[string]bool{}
+		for _, rt := range ok {
+			roots[rt.fp.Field] = true
+		}
+		var kept []*s2root
+		for _, rt := range ok {
+			missing := ""
+			for _, t := range enums[rt] {
+				if !roots[t] && missing == "" {
+					missing = t
+				}
+			}
+			if missing != "" {
+				e.demote(rt.fp, "it holds the enum constant "+missing+", which isn't static data")
+				mf.Members[rt.cp.Class] = dropGetter(mf.Members[rt.cp.Class], rt.slot)
+				changed = true
+				continue
+			}
+			kept = append(kept, rt)
+		}
+		ok = kept
 	}
 	if len(ok) == 0 {
 		return
@@ -354,6 +422,9 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 		return
 	}
 	mf.Holder = holder
+	for _, rt := range ok {
+		e.emitted[rt.fp.Field] = true
+	}
 	if !contains(mf.Imports, SnapshotTagModule+" : SnapshotTag") {
 		mf.Imports = append(mf.Imports, SnapshotTagModule+" : SnapshotTag")
 	}
@@ -443,6 +514,7 @@ type graph struct {
 	named   map[string]int // class+id -> 1 while building, 2 when named by a local
 	nameOf  map[string]string
 	target  map[string]bool // objects a back edge points at: they need a local
+	enums   []string        // CL78: the enum constants (of this module) the graph names
 }
 
 func (g *graph) key(cs *ClassSnap, id int) string { return cs.Class + "#" + strconv.Itoa(id) }
@@ -462,8 +534,18 @@ func (g *graph) value(cs *ClassSnap, v, desc string) (string, string) {
 			if strings.HasPrefix(v, "r:") {
 				return "", "an object of another class's snapshot inside a graph (G8: CTFE can't read another static)"
 			}
-			g.e.importOf(owner)
-			return tn + "." + fn, ""
+			// CL78: an enum constant is its own class's snapshot object: one of this module's is named by its local,
+			// another module's can't be read at compile time
+			ts := g.e.r.Snapshot.Class(owner)
+			var tf *SnapField
+			if ts != nil {
+				tf = ts.Field(target)
+			}
+			if g.e.moduleOf(owner) != g.e.current || tf == nil || RefID(tf.Value) == 0 {
+				return "", "an enum constant of another module's snapshot inside a graph (G8: CTFE can't read another static)"
+			}
+			g.enums = append(g.enums, target)
+			return g.value(ts, tf.Value, desc)
 		}
 		return g.e.literal(v, desc)
 	}
@@ -535,7 +617,11 @@ func (g *graph) value(cs *ClassSnap, v, desc string) (string, string) {
 		args = append(args, s)
 	}
 	expr := "new " + tn + "(" + strings.Join(args, ", ") + ")"
-	if o.Refs <= 1 && len(back) == 0 && !g.target[k] {
+	enum := false
+	if t := g.e.r.Index.Types[o.Class]; t != nil && t.Enum() {
+		enum = true // CL78: one object however many graphs name the constant
+	}
+	if o.Refs <= 1 && len(back) == 0 && !g.target[k] && !enum {
 		g.named[k] = 0
 		return expr, ""
 	}
@@ -591,11 +677,17 @@ func (e *emitter) ctor(sym string) string {
 	var params, assigns []string
 	superArgs := []string{"SnapshotTag.init"}
 	hasSuper := t.Super != "" && e.r.Index.Types[t.Super] != nil && !rootClasses[t.Super]
+	superFields := []string(nil)
 	if hasSuper {
 		if why := e.ctor(t.Super); why != "" {
 			return why
 		}
-		for _, f := range instanceFieldOrder(e.r.Index, t.Super) {
+		superFields = instanceFieldOrder(e.r.Index, t.Super)
+	} else if t.Super == enumClass {
+		hasSuper, superFields = true, enumFields // java.lang.Enum's snapshot constructor is its own module's
+	}
+	if hasSuper {
+		for _, f := range superFields {
 			name, _ := e.names.Field(f)
 			superArgs = append(superArgs, "s_"+name)
 			_, dtype := e.names.Field(f)
@@ -632,9 +724,10 @@ func (e *emitter) ctor(sym string) string {
 	return ""
 }
 
-// rootClasses are the superclasses a snapshot constructor never calls: D supplies them (Object) or their state is
-// the subclass's business (an enum constant is referenced by name, never constructed; Record has no state).
-var rootClasses = map[string]bool{"T:java.lang.Object": true, "T:java.lang.Enum": true, "T:java.lang.Record": true}
+// rootClasses are the superclasses a snapshot constructor never calls: D supplies them (Object), or Record has no
+// state. java.lang.Enum isn't one: an enum's own constant is an object of the snapshot (CL78), whose snapshot
+// constructor sets Enum's name and ordinal.
+var rootClasses = map[string]bool{"T:java.lang.Object": true, "T:java.lang.Record": true}
 
 func prefixComma(list []string) string {
 	if len(list) == 0 {

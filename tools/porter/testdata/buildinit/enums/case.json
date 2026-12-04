@@ -1,0 +1,4 @@
+{
+ "doc": "CL78: an enum's own constants are its snapshot's objects (Enum's name, ordinal and hash, then its fields); a graph of the same module names one by its local (one object), an alias reads its getter, and another module's graph that holds one is refused (CTFE can't read another module's static)",
+ "schema": "flint.init-case/1"
+}

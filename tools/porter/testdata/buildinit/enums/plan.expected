@@ -1,0 +1,64 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.Clock",
+   "init": "build",
+   "triggers": [
+    "T:binit.Clock$Unit"
+   ],
+   "tier": "temurin",
+   "fields": [
+    {
+     "field": "F:binit.Clock.ONE_MILLI:Lbinit/Clock$Span;",
+     "form": "S2",
+     "bytes": 40
+    },
+    {
+     "field": "F:binit.Clock.DEFAULT:Lbinit/Clock$Unit;",
+     "form": "S2",
+     "reason": "the enum constant F:binit.Clock$Unit.NANO:Lbinit/Clock$Unit;",
+     "bytes": 8
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Clock$Unit",
+   "init": "build",
+   "tier": "temurin",
+   "fields": [
+    {
+     "field": "F:binit.Clock$Unit.NANO:Lbinit/Clock$Unit;",
+     "form": "S2",
+     "bytes": 92
+    },
+    {
+     "field": "F:binit.Clock$Unit.MILLI:Lbinit/Clock$Unit;",
+     "form": "S2",
+     "bytes": 95
+    },
+    {
+     "field": "F:binit.Clock$Unit.SECOND:Lbinit/Clock$Unit;",
+     "form": "S2",
+     "bytes": 98
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Far",
+   "init": "build",
+   "triggers": [
+    "T:binit.Clock$Unit"
+   ],
+   "tier": "temurin",
+   "fields": [
+    {
+     "field": "F:binit.Far.TWO_NANOS:Lbinit/Clock$Span;",
+     "form": "S3",
+     "reason": "D form: an enum constant of another module's snapshot inside a graph (G8: CTFE can't read another static)",
+     "bytes": 40
+    }
+   ]
+  }
+ ]
+}

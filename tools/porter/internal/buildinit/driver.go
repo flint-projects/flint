@@ -115,12 +115,18 @@ public class InitDriver {
             emit("F", sym, prim(type, v));
             return;
         }
-        String why = check(v, Collections.newSetFromMap(new IdentityHashMap<>()));
+        // an enum's own constant is walked as the object it is (its name, ordinal and fields); every other reference
+        // to an enum constant names it
+        boolean self = v instanceof Enum<?> e && enumRef(e).equals("e:" + sym);
+        String why = self ? checkObject(v, Collections.newSetFromMap(new IdentityHashMap<>()))
+            : check(v, Collections.newSetFromMap(new IdentityHashMap<>()));
         if (why != null) {
             emit("R", sym, why);
             return;
         }
+        selfRoot = self ? v : null;
         String value = value(v, ids, objs, sym);
+        selfRoot = null;
         if (v != null && ids.containsKey(v)) {
             roots.putIfAbsent(v, sym);
         }
@@ -181,6 +187,9 @@ public class InitDriver {
         return "F:" + f.getDeclaringClass().getName() + "." + f.getName() + ":" + f.getType().descriptorString();
     }
 
+    // the enum constant whose own static is being walked: its object, not its name
+    static Object selfRoot;
+
     // why a value's graph can't be snapshotted (null when it can)
     static String check(Object v, Set<Object> seen) {
         if (v == null || v instanceof String || !seen.add(v)) return null;
@@ -188,6 +197,12 @@ public class InitDriver {
             return corpus.contains(e.getDeclaringClass().getName()) ? null
                 : "an enum constant of " + e.getDeclaringClass().getName() + ", outside the corpus";
         }
+        return checkObject(v, seen);
+    }
+
+    // check's object part, which an enum's own constant takes too
+    static String checkObject(Object v, Set<Object> seen) {
+        seen.add(v);
         Class<?> c = v.getClass();
         if (c.isHidden() || c.getName().contains("$$Lambda")) return "a lambda object (B6)";
         if (v instanceof Class<?>) return "a java.lang.Class (S5)";
@@ -245,7 +260,8 @@ public class InitDriver {
     static String value(Object v, IdentityHashMap<Object, Integer> ids, List<Obj> objs, String field) {
         if (v == null) return "null";
         if (v instanceof String s) return str(s);
-        if (v instanceof Enum<?> e) return enumRef(e);
+        if (v instanceof Enum<?> e && v != selfRoot) return enumRef(e);
+        selfRoot = null; // consumed: a deeper reference to the constant names it
         Integer id = ids.get(v);
         if (id != null) return "@" + id;
         Obj o = new Obj();
@@ -324,9 +340,12 @@ public class InitDriver {
     }
 
     static void reach(Object v, String from, boolean top, Set<Object> seen, Set<String> reported) {
-        if (v == null || v instanceof String || v instanceof Enum<?> || boxed(v) || !seen.add(v)) return;
+        if (v == null || v instanceof String || boxed(v) || !seen.add(v)) return;
+        // an enum constant is referenced by its name, never shared, and what it holds is reached through it: only
+        // its own static's walk goes into it
+        if (v instanceof Enum<?> e && !enumRef(e).equals("e:" + from)) return;
         String own = owned.get(v);
-        if (own != null && !own.equals(from) && !sameClass(own, from)) {
+        if (own != null && !(v instanceof Enum<?>) && !own.equals(from) && !sameClass(own, from)) {
             String kind = top && from != null && v == rootValue(own) ? "root" : "interior";
             String key = own + "\t" + from + "\t" + kind;
             if (reported.add(key)) emit("S", own, from, kind);

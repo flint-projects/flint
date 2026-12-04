@@ -1,0 +1,104 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Far.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"binit.Clock.Span": "binit/Clock$Span", "binit.Clock.Unit": "binit/Clock$Unit"},
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Far",
+   "binary": "binit/Far",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 200],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "TWO_NANOS",
+     "line": 6,
+     "p": [120, 198],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Clock.Span",
+     "desc": "Lbinit/Clock$Span;",
+     "init": {
+      "k": "new",
+      "p": [163, 197],
+      "n": 173,
+      "class": "binit.Clock.Span",
+      "callee": {"owner": "binit.Clock.Span", "name": "<init>", "desc": "(Lbinit/Clock$Unit;J)V", "params": ["binit.Clock.Unit", "long"]},
+      "dispatch": "special",
+      "args": [
+       {
+        "k": "select",
+        "p": [178, 193],
+        "name": "NANO",
+        "n": 189,
+        "x": {
+         "k": "select",
+         "p": [178, 188],
+         "name": "Unit",
+         "n": 184,
+         "x": {
+          "k": "ident",
+          "p": [178, 183],
+          "name": "Clock",
+          "n": 178,
+          "sym": {"kind": "class", "name": "binit.Clock"},
+          "t": "binit.Clock"
+         },
+         "sym": {"kind": "enum", "name": "binit.Clock.Unit"},
+         "t": "binit.Clock.Unit"
+        },
+        "sym": {"kind": "enum_constant", "owner": "binit.Clock.Unit", "name": "NANO", "t": "binit.Clock.Unit", "desc": "Lbinit/Clock$Unit;", "static": true, "final": true},
+        "t": "binit.Clock.Unit"
+       },
+       {"k": "literal", "p": [195, 196], "lit": "int", "t": "int", "const": "2", "conv": ["widen:long"]}
+      ],
+      "t": "binit.Clock.Span"
+     }
+    }
+   ]
+  }
+ ]
+}

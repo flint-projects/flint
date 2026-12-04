@@ -1,0 +1,62 @@
+{
+ "schema": "flint.init-plan/1",
+ "classes": [
+  {
+   "class": "T:binit.Clock",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: missing: no Temurin run, and the simulator: needs binit.Clock$Unit, whose simulation aborted"
+   ],
+   "triggers": [
+    "T:binit.Clock$Unit"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Clock.ONE_MILLI:Lbinit/Clock$Span;",
+     "form": "S4"
+    },
+    {
+     "field": "F:binit.Clock.DEFAULT:Lbinit/Clock$Unit;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Clock$Unit",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: missing: no Temurin run, and the simulator: initializes java.lang.Enum, outside the corpus"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Clock$Unit.NANO:Lbinit/Clock$Unit;",
+     "form": "S4"
+    },
+    {
+     "field": "F:binit.Clock$Unit.MILLI:Lbinit/Clock$Unit;",
+     "form": "S4"
+    },
+    {
+     "field": "F:binit.Clock$Unit.SECOND:Lbinit/Clock$Unit;",
+     "form": "S4"
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Far",
+   "init": "runtime",
+   "reasons": [
+    "evaluation: missing: no Temurin run, and the simulator: needs binit.Clock$Unit, whose simulation aborted"
+   ],
+   "triggers": [
+    "T:binit.Clock$Unit"
+   ],
+   "fields": [
+    {
+     "field": "F:binit.Far.TWO_NANOS:Lbinit/Clock$Span;",
+     "form": "S4"
+    }
+   ]
+  }
+ ]
+}

@@ -1568,8 +1568,12 @@ func (s *Simulator) snapshot(sym string) *ClassSnap {
 		}
 		mark := len(cs.Objects)
 		ids := len(w.ids)
-		w.refused = ""
+		w.refused, w.self = "", ""
+		if m.K == "EnumConstant" {
+			w.self = m.Sym
+		}
 		val := w.value(v)
+		w.self = ""
 		if w.refused != "" {
 			// as the driver does: a refused field's graph isn't part of the snapshot
 			for _, o := range cs.Objects[mark:] {
@@ -1606,6 +1610,7 @@ type simWalk struct {
 	ids     map[any]int
 	cs      *ClassSnap
 	refused string // why the field being walked can't be snapshotted
+	self    string // the enum constant whose own static is being walked: its object, not its name
 }
 
 func (w *simWalk) value(v any) string {
@@ -1617,11 +1622,15 @@ func (w *simWalk) value(v any) string {
 	case *jstr:
 		return unitsText(x.u)
 	case *obj:
+		if e := w.enumRef(x); e != "" {
+			// an enum's own constant is walked as its object (as the driver does); every other reference names it
+			if e != "e:"+w.self {
+				return e
+			}
+			w.self = "" // consumed: a deeper reference to the constant names it
+		}
 		if id, ok := w.ids[x]; ok {
 			return "@" + strconv.Itoa(id)
-		}
-		if e := w.enumRef(x); e != "" {
-			return e
 		}
 		if st := w.s.Policy.StatefulType(w.s.X, x.class); st != "" && w.refused == "" {
 			w.refused = "a " + st + " (S5)"
@@ -1653,6 +1662,12 @@ func (w *simWalk) value(v any) string {
 	return "?"
 }
 
+// enumClass is java.lang.Enum, whose fields every enum constant's object carries first (CL78), sorted by symbol.
+const enumClass = "T:java.lang.Enum"
+
+var enumFields = []string{"F:java.lang.Enum.hash:I", "F:java.lang.Enum.name:Ljava/lang/String;",
+	"F:java.lang.Enum.ordinal:I"}
+
 // enumRef names an enum constant of another class (or of this one) by its field.
 func (w *simWalk) enumRef(o *obj) string {
 	t := w.s.X.Types[o.class]
@@ -1682,6 +1697,9 @@ func instanceFieldOrder(x *Index, sym string) []string {
 		}
 	}
 	var out []string
+	if n := len(chain); n > 0 && chain[n-1].Super == enumClass && x.Types[enumClass] == nil {
+		out = append(out, enumFields...) // a corpus without java.lang.Enum (a golden case): its fields as Temurin's
+	}
 	for i := len(chain) - 1; i >= 0; i-- {
 		var names []string
 		for _, f := range chain[i].Fields {

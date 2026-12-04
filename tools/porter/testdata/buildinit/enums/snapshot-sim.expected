@@ -1,0 +1,20 @@
+{
+ "schema": "flint.snapshot/1",
+ "classes": [
+  {
+   "class": "T:binit.Clock",
+   "status": "missing",
+   "reason": "no Temurin run, and the simulator: needs binit.Clock$Unit, whose simulation aborted"
+  },
+  {
+   "class": "T:binit.Clock$Unit",
+   "status": "missing",
+   "reason": "no Temurin run, and the simulator: initializes java.lang.Enum, outside the corpus"
+  },
+  {
+   "class": "T:binit.Far",
+   "status": "missing",
+   "reason": "no Temurin run, and the simulator: needs binit.Clock$Unit, whose simulation aborted"
+  }
+ ]
+}

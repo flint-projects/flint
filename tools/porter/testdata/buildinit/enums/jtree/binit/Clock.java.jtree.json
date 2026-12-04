@@ -1,0 +1,426 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "binit/Clock.java",
+ "module": "",
+ "package": "binit",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"binit.Clock.Span": "binit/Clock$Span", "binit.Clock.Unit": "binit/Clock$Unit"},
+ "types": [
+  {
+   "k": "class",
+   "name": "binit.Clock",
+   "binary": "binit/Clock",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [91, 676],
+   "flags": ["public", "final"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 5,
+     "p": [104, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [104, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [104, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [104, -1],
+         "implicit": true,
+         "n": 104,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "enum",
+     "name": "binit.Clock.Unit",
+     "binary": "binit/Clock$Unit",
+     "nesting": "member",
+     "line": 6,
+     "p": [122, 374],
+     "flags": ["public", "static", "final"],
+     "super": "java.lang.Enum<binit.Clock.Unit>",
+     "members": [
+      {
+       "k": "enum_constant",
+       "name": "NANO",
+       "line": 7,
+       "p": [149, 156],
+       "flags": ["public", "static", "final"],
+       "t": "binit.Clock.Unit",
+       "desc": "Lbinit/Clock$Unit;",
+       "init": {
+        "k": "new",
+        "p": [153, 156],
+        "n": 149,
+        "class": "binit.Clock.Unit",
+        "callee": {"owner": "binit.Clock.Unit", "name": "<init>", "desc": "(J)V", "params": ["long"]},
+        "dispatch": "special",
+        "args": [
+         {"k": "literal", "p": [154, 155], "lit": "int", "t": "int", "const": "1", "conv": ["widen:long"]}
+        ],
+        "t": "binit.Clock.Unit"
+       }
+      },
+      {
+       "k": "enum_constant",
+       "name": "MILLI",
+       "line": 7,
+       "p": [158, 175],
+       "flags": ["public", "static", "final"],
+       "t": "binit.Clock.Unit",
+       "desc": "Lbinit/Clock$Unit;",
+       "init": {
+        "k": "new",
+        "p": [163, 175],
+        "n": 158,
+        "class": "binit.Clock.Unit",
+        "callee": {"owner": "binit.Clock.Unit", "name": "<init>", "desc": "(J)V", "params": ["long"]},
+        "dispatch": "special",
+        "args": [
+         {"k": "literal", "p": [164, 174], "lit": "long", "t": "long", "const": "1000000"}
+        ],
+        "t": "binit.Clock.Unit"
+       }
+      },
+      {
+       "k": "enum_constant",
+       "name": "SECOND",
+       "line": 7,
+       "p": [177, 199],
+       "flags": ["public", "static", "final"],
+       "t": "binit.Clock.Unit",
+       "desc": "Lbinit/Clock$Unit;",
+       "init": {
+        "k": "new",
+        "p": [183, 199],
+        "n": 177,
+        "class": "binit.Clock.Unit",
+        "callee": {"owner": "binit.Clock.Unit", "name": "<init>", "desc": "(J)V", "params": ["long"]},
+        "dispatch": "special",
+        "args": [
+         {"k": "literal", "p": [184, 198], "lit": "long", "t": "long", "const": "1000000000"}
+        ],
+        "t": "binit.Clock.Unit"
+       }
+      },
+      {"k": "field", "name": "scale", "line": 9, "p": [210, 227], "flags": ["final"], "t": "long", "desc": "J"},
+      {"k": "field", "name": "max", "line": 10, "p": [236, 251], "flags": ["final"], "t": "long", "desc": "J"},
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 12,
+       "p": [261, 368],
+       "flags": ["private"],
+       "desc": "(J)V",
+       "sig": "(long)void",
+       "params": [
+        {"k": "var", "p": [266, 276], "name": "scale", "t": "long"}
+       ],
+       "body": {
+        "k": "block",
+        "p": [278, 368],
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [278, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [278, -1],
+           "implicit": true,
+           "n": 278,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Enum", "name": "<init>", "desc": "(Ljava/lang/String;I)V", "params": ["java.lang.String", "int"]},
+           "dispatch": "special",
+           "itype": "(java.lang.String,int)void",
+           "t": "void"
+          }
+         },
+         {
+          "k": "expr",
+          "p": [292, 311],
+          "x": {
+           "k": "assign",
+           "p": [292, 310],
+           "lhs": {
+            "k": "select",
+            "p": [292, 302],
+            "name": "scale",
+            "n": 297,
+            "x": {"k": "this", "p": [292, 296], "t": "binit.Clock.Unit"},
+            "sym": {"kind": "field", "owner": "binit.Clock.Unit", "name": "scale", "t": "long", "desc": "J", "final": true},
+            "t": "long"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [305, 310],
+            "name": "scale",
+            "n": 305,
+            "sym": {"kind": "parameter", "name": "scale", "t": "long", "decl": 266},
+            "t": "long"
+           },
+           "t": "long"
+          }
+         },
+         {
+          "k": "expr",
+          "p": [324, 358],
+          "x": {
+           "k": "assign",
+           "p": [324, 357],
+           "lhs": {
+            "k": "select",
+            "p": [324, 332],
+            "name": "max",
+            "n": 329,
+            "x": {"k": "this", "p": [324, 328], "t": "binit.Clock.Unit"},
+            "sym": {"kind": "field", "owner": "binit.Clock.Unit", "name": "max", "t": "long", "desc": "J", "final": true},
+            "t": "long"
+           },
+           "rhs": {
+            "k": "binary",
+            "p": [335, 357],
+            "op": "/",
+            "opClass": "numeric",
+            "opType": "long",
+            "l": {
+             "k": "select",
+             "p": [335, 349],
+             "name": "MAX_VALUE",
+             "n": 340,
+             "x": {
+              "k": "ident",
+              "p": [335, 339],
+              "name": "Long",
+              "n": 335,
+              "sym": {"kind": "class", "name": "java.lang.Long"},
+              "t": "java.lang.Long"
+             },
+             "sym": {"kind": "field", "owner": "java.lang.Long", "name": "MAX_VALUE", "t": "long", "desc": "J", "static": true, "final": true},
+             "t": "long",
+             "const": "9223372036854775807"
+            },
+            "r": {
+             "k": "ident",
+             "p": [352, 357],
+             "name": "scale",
+             "n": 352,
+             "sym": {"kind": "parameter", "name": "scale", "t": "long", "decl": 266},
+             "t": "long"
+            },
+            "t": "long"
+           },
+           "t": "long"
+          }
+         }
+        ]
+       }
+      },
+      {"k": "method", "name": "values", "line": 6, "implicit": true, "origin": "mandated", "flags": ["public", "static"], "desc": "()[Lbinit/Clock$Unit;", "sig": "()binit.Clock.Unit[]", "ret": "binit.Clock.Unit[]"},
+      {
+       "k": "method",
+       "name": "valueOf",
+       "line": 6,
+       "implicit": true,
+       "origin": "mandated",
+       "flags": ["public", "static"],
+       "desc": "(Ljava/lang/String;)Lbinit/Clock$Unit;",
+       "sig": "(java.lang.String)binit.Clock.Unit",
+       "params": [
+        {"k": "var", "name": "name", "implicit": true, "t": "java.lang.String"}
+       ],
+       "ret": "binit.Clock.Unit"
+      }
+     ]
+    },
+    {
+     "k": "class",
+     "name": "binit.Clock.Span",
+     "binary": "binit/Clock$Span",
+     "nesting": "member",
+     "line": 18,
+     "p": [380, 557],
+     "flags": ["static", "final"],
+     "super": "java.lang.Object",
+     "members": [
+      {"k": "field", "name": "unit", "line": 19, "p": [414, 430], "flags": ["final"], "t": "binit.Clock.Unit", "desc": "Lbinit/Clock$Unit;"},
+      {"k": "field", "name": "n", "line": 20, "p": [439, 452], "flags": ["final"], "t": "long", "desc": "J"},
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 22,
+       "p": [462, 551],
+       "desc": "(Lbinit/Clock$Unit;J)V",
+       "sig": "(binit.Clock.Unit,long)void",
+       "params": [
+        {"k": "var", "p": [467, 476], "name": "unit", "t": "binit.Clock.Unit"},
+        {"k": "var", "p": [478, 484], "name": "n", "t": "long"}
+       ],
+       "body": {
+        "k": "block",
+        "p": [486, 551],
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [486, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [486, -1],
+           "implicit": true,
+           "n": 486,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         },
+         {
+          "k": "expr",
+          "p": [500, 517],
+          "x": {
+           "k": "assign",
+           "p": [500, 516],
+           "lhs": {
+            "k": "select",
+            "p": [500, 509],
+            "name": "unit",
+            "n": 505,
+            "x": {"k": "this", "p": [500, 504], "t": "binit.Clock.Span"},
+            "sym": {"kind": "field", "owner": "binit.Clock.Span", "name": "unit", "t": "binit.Clock.Unit", "desc": "Lbinit/Clock$Unit;", "final": true},
+            "t": "binit.Clock.Unit"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [512, 516],
+            "name": "unit",
+            "n": 512,
+            "sym": {"kind": "parameter", "name": "unit", "t": "binit.Clock.Unit", "decl": 467},
+            "t": "binit.Clock.Unit"
+           },
+           "t": "binit.Clock.Unit"
+          }
+         },
+         {
+          "k": "expr",
+          "p": [530, 541],
+          "x": {
+           "k": "assign",
+           "p": [530, 540],
+           "lhs": {
+            "k": "select",
+            "p": [530, 536],
+            "name": "n",
+            "n": 535,
+            "x": {"k": "this", "p": [530, 534], "t": "binit.Clock.Span"},
+            "sym": {"kind": "field", "owner": "binit.Clock.Span", "name": "n", "t": "long", "desc": "J", "final": true},
+            "t": "long"
+           },
+           "rhs": {
+            "k": "ident",
+            "p": [539, 540],
+            "name": "n",
+            "n": 539,
+            "sym": {"kind": "parameter", "name": "n", "t": "long", "decl": 478},
+            "t": "long"
+           },
+           "t": "long"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "k": "field",
+     "name": "ONE_MILLI",
+     "line": 28,
+     "p": [563, 624],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Clock.Span",
+     "desc": "Lbinit/Clock$Span;",
+     "init": {
+      "k": "new",
+      "p": [600, 623],
+      "n": 604,
+      "class": "binit.Clock.Span",
+      "callee": {"owner": "binit.Clock.Span", "name": "<init>", "desc": "(Lbinit/Clock$Unit;J)V", "params": ["binit.Clock.Unit", "long"]},
+      "dispatch": "special",
+      "args": [
+       {
+        "k": "select",
+        "p": [609, 619],
+        "name": "MILLI",
+        "n": 614,
+        "x": {
+         "k": "ident",
+         "p": [609, 613],
+         "name": "Unit",
+         "n": 609,
+         "sym": {"kind": "enum", "name": "binit.Clock.Unit"},
+         "t": "binit.Clock.Unit"
+        },
+        "sym": {"kind": "enum_constant", "owner": "binit.Clock.Unit", "name": "MILLI", "t": "binit.Clock.Unit", "desc": "Lbinit/Clock$Unit;", "static": true, "final": true},
+        "t": "binit.Clock.Unit"
+       },
+       {"k": "literal", "p": [621, 622], "lit": "int", "t": "int", "const": "1", "conv": ["widen:long"]}
+      ],
+      "t": "binit.Clock.Span"
+     }
+    },
+    {
+     "k": "field",
+     "name": "DEFAULT",
+     "line": 29,
+     "p": [629, 674],
+     "flags": ["public", "static", "final"],
+     "t": "binit.Clock.Unit",
+     "desc": "Lbinit/Clock$Unit;",
+     "init": {
+      "k": "select",
+      "p": [664, 673],
+      "name": "NANO",
+      "n": 669,
+      "x": {
+       "k": "ident",
+       "p": [664, 668],
+       "name": "Unit",
+       "n": 664,
+       "sym": {"kind": "enum", "name": "binit.Clock.Unit"},
+       "t": "binit.Clock.Unit"
+      },
+      "sym": {"kind": "enum_constant", "owner": "binit.Clock.Unit", "name": "NANO", "t": "binit.Clock.Unit", "desc": "Lbinit/Clock$Unit;", "static": true, "final": true},
+      "t": "binit.Clock.Unit"
+     }
+    }
+   ]
+  }
+ ]
+}

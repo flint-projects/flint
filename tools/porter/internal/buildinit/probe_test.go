@@ -212,3 +212,84 @@ void main() @safe
 		}
 	}
 }
+
+// CL78: an enum's own constants are snapshot objects built by its snapshot constructor, which passes Enum's hash, name
+// and ordinal to Enum's; a graph of the same module holds the constant's one object (a local of the CTFE builder), an
+// alias reads its getter, and another module's graph holding one is refused. The emitted D runs on DMD and LDC.
+func TestEmittedEnumFormsCompile(t *testing.T) {
+	compilers := dCompilers(t)
+	java := temurin()
+	if java == "" {
+		t.Skip("no pinned Temurin in the API cache")
+	}
+	dir := filepath.Join(goldenDir, "enums")
+	classes := t.TempDir()
+	sources, _ := filepath.Glob(filepath.Join(dir, "java", "binit", "*.java"))
+	args := append([]string{"--release", "21", "-proc:none", "-d", classes}, sources...)
+	if out, err := exec.Command(filepath.Join(java, "bin", "javac"), args...).CombinedOutput(); err != nil {
+		t.Fatalf("javac: %v\n%s", err, out)
+	}
+	r := runCase(t, "enums", Options{Temurin: true, Java: java, Scratch: t.TempDir(), ClassPath: classes})
+	forms := r.Emit(JavaNames{r.Index})
+	m := forms["flint.jdk.binit.clock"]
+	if m == nil {
+		t.Fatalf("no forms for the module: %v", forms)
+	}
+	for _, c := range []string{"T:binit.Clock", "T:binit.Clock$Unit"} {
+		for _, f := range r.Plan.Class(c).Fields {
+			if f.Form != FormS2 {
+				t.Fatalf("%s: %s %s", f.Field, f.Form, f.Reason)
+			}
+		}
+	}
+	if f := r.Plan.Class("T:binit.Far").Fields[0]; f.Form != FormS3 || !strings.Contains(f.Reason, "another module") {
+		t.Fatalf("Far: %s %s", f.Form, f.Reason)
+	}
+	module := "module flint.jdk.binit.clock;\n\nimport flint.jdk.internal.snapshot : SnapshotTag;\n\n@safe:\n\n" +
+		"class Enum(E)\n{\n    int hash;\n    string name;\n    int ordinal;\n\n" +
+		"    package(flint) this()(SnapshotTag, int hash, string name, int ordinal) pure nothrow @nogc\n    {\n" +
+		"        this.hash = hash;\n        this.name = name;\n        this.ordinal = ordinal;\n    }\n}\n\n" +
+		"final class Clock\n{\n" + m.Members["T:binit.Clock"] + "}\n\n" +
+		"final class ClockUnit : Enum!ClockUnit\n{\n    long max;\n    long scale;\n" + m.Members["T:binit.Clock$Unit"] +
+		"}\n\nfinal class ClockSpan\n{\n    long n;\n    ClockUnit unit;\n" + m.Members["T:binit.Clock$Span"] + "}\n\n" +
+		m.Holder
+	main := `module main;
+
+import flint.jdk.binit.clock : Clock, ClockUnit;
+
+void main() @safe
+{
+    assert(ClockUnit.NANO.name == "NANO" && ClockUnit.MILLI.ordinal == 1 && ClockUnit.SECOND.scale == 1_000_000_000);
+    assert(ClockUnit.MILLI.max == long.max / 1_000_000);
+    assert(Clock.ONE_MILLI.unit is ClockUnit.MILLI, "a graph holds the constant's one object");
+    assert(Clock.DEFAULT is ClockUnit.NANO, "an alias is the constant");
+}
+`
+	for _, c := range compilers {
+		dir := t.TempDir()
+		paths := map[string]string{
+			"flint/jdk/binit/clock.d":       module,
+			"flint/jdk/internal/snapshot.d": SnapshotTagSource,
+			"main.d":                        main,
+		}
+		var files []string
+		for p, text := range paths {
+			full := filepath.Join(dir, p)
+			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			files = append(files, full)
+		}
+		bin := filepath.Join(dir, "forms")
+		args := append([]string{"-preview=dip1000", "-I" + dir, "-of=" + bin}, files...)
+		if out, err := exec.Command(c, args...).CombinedOutput(); err != nil {
+			t.Fatalf("%s: %v\n%s\n%s", c, err, out, module)
+		}
+		if out, err := exec.Command(bin).CombinedOutput(); err != nil {
+			t.Fatalf("%s: run: %v\n%s", c, err, out)
+		}
+	}
+}

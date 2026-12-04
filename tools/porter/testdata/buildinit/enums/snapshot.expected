@@ -1,0 +1,160 @@
+{
+ "schema": "flint.snapshot/1",
+ "java": "temurin-jdk-21.0.13+9",
+ "classes": [
+  {
+   "class": "T:binit.Clock",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Clock.ONE_MILLI:Lbinit/Clock$Span;",
+     "value": "@1"
+    },
+    {
+     "field": "F:binit.Clock.DEFAULT:Lbinit/Clock$Unit;",
+     "value": "e:F:binit.Clock$Unit.NANO:Lbinit/Clock$Unit;"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "class": "T:binit.Clock$Span",
+     "fields": [
+      [
+       "F:binit.Clock$Span.n:J",
+       "1"
+      ],
+      [
+       "F:binit.Clock$Span.unit:Lbinit/Clock$Unit;",
+       "e:F:binit.Clock$Unit.MILLI:Lbinit/Clock$Unit;"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Clock$Unit",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Clock$Unit.NANO:Lbinit/Clock$Unit;",
+     "value": "@1"
+    },
+    {
+     "field": "F:binit.Clock$Unit.MILLI:Lbinit/Clock$Unit;",
+     "value": "@2"
+    },
+    {
+     "field": "F:binit.Clock$Unit.SECOND:Lbinit/Clock$Unit;",
+     "value": "@3"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "class": "T:binit.Clock$Unit",
+     "fields": [
+      [
+       "F:java.lang.Enum.hash:I",
+       "0"
+      ],
+      [
+       "F:java.lang.Enum.name:Ljava/lang/String;",
+       "s:4e 41 4e 4f"
+      ],
+      [
+       "F:java.lang.Enum.ordinal:I",
+       "0"
+      ],
+      [
+       "F:binit.Clock$Unit.max:J",
+       "9223372036854775807"
+      ],
+      [
+       "F:binit.Clock$Unit.scale:J",
+       "1"
+      ]
+     ]
+    },
+    {
+     "id": 2,
+     "class": "T:binit.Clock$Unit",
+     "fields": [
+      [
+       "F:java.lang.Enum.hash:I",
+       "0"
+      ],
+      [
+       "F:java.lang.Enum.name:Ljava/lang/String;",
+       "s:4d 49 4c 4c 49"
+      ],
+      [
+       "F:java.lang.Enum.ordinal:I",
+       "1"
+      ],
+      [
+       "F:binit.Clock$Unit.max:J",
+       "9223372036854"
+      ],
+      [
+       "F:binit.Clock$Unit.scale:J",
+       "1000000"
+      ]
+     ]
+    },
+    {
+     "id": 3,
+     "class": "T:binit.Clock$Unit",
+     "fields": [
+      [
+       "F:java.lang.Enum.hash:I",
+       "0"
+      ],
+      [
+       "F:java.lang.Enum.name:Ljava/lang/String;",
+       "s:53 45 43 4f 4e 44"
+      ],
+      [
+       "F:java.lang.Enum.ordinal:I",
+       "2"
+      ],
+      [
+       "F:binit.Clock$Unit.max:J",
+       "9223372036"
+      ],
+      [
+       "F:binit.Clock$Unit.scale:J",
+       "1000000000"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "class": "T:binit.Far",
+   "status": "ok",
+   "fields": [
+    {
+     "field": "F:binit.Far.TWO_NANOS:Lbinit/Clock$Span;",
+     "value": "@1"
+    }
+   ],
+   "objects": [
+    {
+     "id": 1,
+     "class": "T:binit.Clock$Span",
+     "fields": [
+      [
+       "F:binit.Clock$Span.n:J",
+       "2"
+      ],
+      [
+       "F:binit.Clock$Span.unit:Lbinit/Clock$Unit;",
+       "e:F:binit.Clock$Unit.NANO:Lbinit/Clock$Unit;"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
