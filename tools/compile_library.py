@@ -844,9 +844,106 @@ def oracle(args):
     print(json.dumps({k: v for k, v in o.items() if k not in ('results',)}, indent=1)[:3000])
 
 
+# ---- the import closure a DUB package build needs (C13b) ----
+
+FUNCTION_HEAD = re.compile(r'^(\s*)(?!(?:if|else|while|for|foreach|foreach_reverse|switch|return|catch|with|synchronized|scope|version|static if|assert)\b)(?:[\w!().\[\]*,]+\s+)*(?:this|~this|[A-Za-z_]\w*)\s*\(')
+TEMPLATE_HEAD = re.compile(r'(?:\bthis|[A-Za-z_]\w*)\s*\([^()]*\)\s*\(')
+CALL = re.compile(r'(?<![\w.!])([A-Za-z_]\w*)\s*(?:!\s*\([^()]*\))?\s*\(')
+
+
+def code_regions(text):
+    """Each line of a D text with whether it is inside a function template (its head has two parameter lists, as
+    `f(T)(T x)` or `this()(float x)`, or a constraint): a template's body is compiled only where it is instantiated.
+    A head may wrap over continuation lines (dfmt), which belong to it."""
+    lines = text.split('\n')
+    out = []
+    stack = []  # (indent, template) of the enclosing functions
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        indent = len(line) - len(line.lstrip())
+        if line.strip() == '}' and stack and indent == stack[-1][0]:
+            out.append((line, stack[-1][1]))
+            stack.pop()
+            i += 1
+            continue
+        m = FUNCTION_HEAD.match(line)
+        if m and not line.rstrip().endswith(';'):
+            # the head's continuation lines, more indented, up to the body's `{` or a constraint at the head's indent
+            j = i + 1
+            while j < len(lines) and lines[j].strip() and lines[j].strip() != '{' and \
+                    not lines[j].strip().startswith('if (') and \
+                    len(lines[j]) - len(lines[j].lstrip()) > indent and j - i < 6:
+                j += 1
+            if j < len(lines) and (lines[j].strip() == '{' or lines[j].strip().startswith('if (')):
+                head = ' '.join(x.strip() for x in lines[i:j])
+                template = bool(TEMPLATE_HEAD.search(head)) or lines[j].strip().startswith('if (') or \
+                    any(t for _, t in stack)
+                stack.append((indent, template))
+                for k in range(i, j):
+                    out.append((lines[k], template))
+                i = j
+                continue
+        out.append((line, any(t for _, t in stack)))
+        i += 1
+    return out
+
+def lazy_templates(texts):
+    """The function templates whose bodies name a module through imported!: {name: {module}}."""
+    out = collections.defaultdict(set)
+    for text in texts.values():
+        name = None
+        for line, template in code_regions(text):
+            m = FUNCTION_HEAD.match(line)
+            if m and template:
+                head = re.search(r'([A-Za-z_]\w*)\s*\(', line[m.end(1):])
+                name = head.group(1) if head else name
+            if template and name:
+                out[name].update(LAZY_IMPORT.findall(line))
+    return {k: v for k, v in out.items() if v}
+
+
+def module_edges(text, lazy):
+    """A module's import edges as a DUB build of its package needs them: its import declarations, every
+    imported!"module" outside a template, and the modules a lazily importing template names when non-template code
+    calls it (C13b: AssertionError(float) instantiated javaFloatingString in java-throwables' own module)."""
+    edges = set(text_imports(text))
+    edges -= set(LAZY_IMPORT.findall(text))
+    for line, template in code_regions(text):
+        if template:
+            continue
+        edges.update(LAZY_IMPORT.findall(line))
+        for name in CALL.findall(line):
+            edges.update(lazy.get(name, ()))
+    return edges
+
+
+def closure(out, starts):
+    """The modules the starting modules reach, by module_edges, and those outside the tree."""
+    texts = {}
+    for dirpath, _dirs, files in os.walk(os.path.join(out, 'packages')):
+        for f in files:
+            if f.endswith('.d'):
+                text = open(os.path.join(dirpath, f), encoding='utf-8').read()
+                mm = re.search(r'^module\s+([\w.]+);', text, re.M)
+                if mm:
+                    texts[mm.group(1)] = text
+    lazy = lazy_templates(texts)
+    seen, queue = set(starts), list(starts)
+    while queue:
+        m = queue.pop()
+        for e in module_edges(texts.get(m, ''), lazy):
+            if e not in seen:
+                seen.add(e)
+                if e in texts:
+                    queue.append(e)
+    return seen, sorted(m for m in seen if m not in texts)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('command', choices=['emit', 'build', 'all', 'sizes', 'surprises', 'oracle'])
+    ap.add_argument('command', choices=['emit', 'build', 'all', 'sizes', 'surprises', 'oracle', 'closure'])
+    ap.add_argument('modules', nargs='*', help='closure: the starting D modules')
     ap.add_argument('--validate', choices=['on', 'off'], default='on',
                     help="emit with G9's refusing rules (on) or without them (off: the surprises metric's other tree)")
     ap.add_argument('--unvalidated', help='surprises: a built tree emitted with --validate off, classified')
@@ -865,7 +962,7 @@ def main():
                     "recordings and each module's runner, for triage)")
     ap.add_argument('--split', action='store_true', help='one job per module instead of per strongly connected '
                     'component (D checks a module of a cycle alone)')
-    args = ap.parse_args()
+    args = ap.parse_intermixed_args()
     if args.command in ('emit', 'all'):
         emit(args)
     if args.command in ('build', 'all'):
@@ -876,6 +973,9 @@ def main():
         sys.exit(surprises(args))
     if args.command == 'oracle':
         oracle(args)
+    if args.command == 'closure':
+        seen, outside = closure(args.out, args.modules)
+        print(f'{len(seen)} modules; outside the tree: {", ".join(outside) or "none"}')
 
 
 if __name__ == '__main__':

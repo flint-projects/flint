@@ -152,3 +152,26 @@ func TestFieldProbesLeaveTheCompilersOwnFields(t *testing.T) {
 		t.Fatalf("probes %+v", probes)
 	}
 }
+
+// CL73 (C13b): a throwable's constructor converting a float to a String is a ()-template; a virtual member and a
+// constructor without such a conversion stay as they are.
+func TestThrowableFloatConversionsAreLazy(t *testing.T) {
+	thr := g9Type("Throwable", "class", nil, nil)
+	thr.Sym = "T:java.lang.Throwable"
+	conv := func() *ir.Node {
+		return &ir.Node{K: "Block", Stmts: []*ir.Node{{K: "ExprStmt", X: &ir.Node{K: "DCall",
+			Callee: ir.LibraryFloatingString, Args: []*ir.Node{{K: "Local", T: "F"}}}}}}
+	}
+	floatCtor := &ir.Node{K: "Method", Role: "ctor", Element: "a.E#<init>(float)", Body: conv()}
+	intCtor := &ir.Node{K: "Method", Role: "ctor", Element: "a.E#<init>(int)", Body: &ir.Node{K: "Block"}}
+	virtual := g9Method("E", "describe", "string")
+	virtual.Body = conv()
+	e := g9Type("E", "class", nil, []string{"Exception"}, floatCtor, intCtor, virtual)
+	e.Super = "Ljava/lang/Throwable;"
+	l := g9Library(thr, e)
+	l.types["java.lang.Throwable"].lang = "Throwable"
+	if n := l.lazyFloatStrings(); n != 1 || !ir.IsLazy(floatCtor) || ir.IsLazy(intCtor) || ir.IsLazy(virtual) ||
+		g9Noted(l, "CL73") != 1 {
+		t.Fatalf("%d lazy", n)
+	}
+}

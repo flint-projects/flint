@@ -2,6 +2,7 @@
 # Copyright 2026 The Flint authors
 """tools/compile_library.py: the build cache's key reads everything a module's check reads."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -75,6 +76,33 @@ class CacheKeyTest(unittest.TestCase):
         # the runtime module the census doesn't list, and the module importing it inside a body, rebuild
         self.assertNotEqual(pure['flint.jdk.internal.nullcheck'], impure['flint.jdk.internal.nullcheck'])
         self.assertNotEqual(pure['flint.jdk.java.lang.user'], impure['flint.jdk.java.lang.user'])
+
+    def test_closure_follows_lazily_importing_templates(self):
+        # C13b: AssertionError(float), an ordinary constructor, instantiated the runtime's lazily importing
+        # javaFloatingString in java-throwables' own module; as a ()-template it leaves serde to its callers
+        import tempfile
+        with tempfile.TemporaryDirectory() as out:
+            src = os.path.join(out, 'packages', 'core', 'source', 't')
+            os.makedirs(src)
+            files = {
+                'strings.d': 'module t.strings;\n\nstring javaString(int value) pure nothrow\n{\n    return null;\n}\n\n'
+                             'string javaFloatingString(F)(F value) pure nothrow\n        if (is(F == float))\n{\n'
+                             '    return imported!"flint.serde.java_number".javaFloatString(value);\n}\n',
+                'eager.d': 'module t.eager;\n\nclass A\n{\n    this(float m)\n    {\n'
+                           '        import t.strings : javaFloatingString;\n        auto s = javaFloatingString(m);\n    }\n}\n',
+                'lazy_.d': 'module t.lazy_;\n\nclass B\n{\n    this()(float m)\n    {\n'
+                           '        import t.strings : javaFloatingString;\n        auto s = javaFloatingString(m);\n    }\n\n'
+                           '    this(int m)\n    {\n        import t.strings : javaString;\n        auto s = javaString(m);\n    }\n}\n',
+            }
+            for name, text in files.items():
+                with open(os.path.join(src, name), 'w', encoding='utf-8') as f:
+                    f.write(text)
+            _, outside = compile_library.closure(out, ['t.eager'])
+            self.assertEqual(outside, ['flint.serde.java_number'])
+            _, outside = compile_library.closure(out, ['t.lazy_'])
+            self.assertEqual(outside, [])
+            _, outside = compile_library.closure(out, ['t.strings'])
+            self.assertEqual(outside, [])
 
     def test_text_imports(self):
         text = ('module a;\nimport b.c : D;\nstatic import e.f;\nvoid g()\n{\n    import h.i : J, K;\n'

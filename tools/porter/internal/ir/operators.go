@@ -676,6 +676,10 @@ func genericIdentity(l, r string) bool {
 // its own runtime (<prefix>.internal.strings), the hand library has none.
 const LibraryStringModule = "flint.java.internal.strings"
 
+// LibraryFloatingString is the runtime's Float/Double.toString, a template naming flint:serde through imported!
+// (C13), apart from javaString so a closure check can tell a floating-point conversion from the rest (C13b).
+const LibraryFloatingString = "javaFloatingString"
+
 // stringOf is JLS 5.1.11's string conversion of a primitive in the whole-library compile: String.valueOf's rules
 // through the compiled tree's javaString (Integer/Long.toString's decimal, "true"/"false", a char's UTF-8 with
 // R14's U+FFFD for a lone surrogate, Float/Double.toString's shortest form). A byte or short widens to int first, so
@@ -688,8 +692,12 @@ func (o *operators) stringOf(at, x *Node) *Node {
 	case "C":
 		addAdapted(o.cd, "R14")
 	}
-	addImport(o.cd.owner, "javaString", LibraryStringModule)
-	call := &Node{K: "DCall", Callee: "javaString", Args: []*Node{arg}, T: sigString, P: at.P, Implicit: true}
+	fn := "javaString"
+	if x.T == "F" || x.T == "D" {
+		fn = LibraryFloatingString // C13b: its own name, the one conversion that reads flint:serde (lazily)
+	}
+	addImport(o.cd.owner, fn, LibraryStringModule)
+	call := &Node{K: "DCall", Callee: fn, Args: []*Node{arg}, T: sigString, P: at.P, Implicit: true}
 	call.Rules = append(call.Rules, at.Rules...)
 	tag(call, "B19")
 	return keepParens(at, call)

@@ -119,3 +119,46 @@ func lazySpelling(s string, lazy map[string]string) string {
 	b.WriteString(s[last:])
 	return b.String()
 }
+
+// lazyFloatStrings is CL73 (C13b): a throwable class's constructor or non-virtual member whose body converts a float
+// or double to a String (the runtime's javaString(F), which names flint:serde through imported!) is a ()-template,
+// so only a caller that uses it instantiates the conversion. Ordinary members would instantiate it in the throwable's
+// own module, and DUB compiles a package whole: java-throwables would still need flint:serde to build and link
+// (AssertionError(float) and AssertionError(double)). It returns the members made lazy.
+func (l *library) lazyFloatStrings() int {
+	n := 0
+	eachType(l.final, func(_ *ir.Unit, t *ir.Node) {
+		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		if lt == nil || t.DKind != "class" || !l.throwable(lt) {
+			return
+		}
+		for _, m := range t.Members {
+			if m.K != "Method" || m.Body == nil || len(m.TypeParams) > 0 || ir.IsLazy(m) {
+				continue
+			}
+			virtual := m.Role == "method" && !hasWord(m.DMods, "static") && !hasWord(m.Mods, "static") &&
+				!hasWord(m.DMods, "private") && !hasWord(m.DMods, "final") && !hasWord(t.DMods, "final")
+			if virtual || hasWord(m.DMods, "override") {
+				continue
+			}
+			floats := false
+			ir.Visit(m.Body, func(x *ir.Node) bool {
+				if x.K == "DCall" && (x.Callee == ir.LibraryFloatingString ||
+					strings.HasPrefix(x.Text, ir.LibraryFloatingString+"(")) {
+					floats = true
+				}
+				return !floats
+			})
+			if !floats {
+				continue
+			}
+			if m.Facts == nil {
+				m.Facts = map[string]string{}
+			}
+			m.Facts[ir.O4Name] = ir.O4Lazy
+			l.analysis.note("CL73", m.Element)
+			n++
+		}
+	})
+	return n
+}

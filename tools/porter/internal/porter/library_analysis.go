@@ -612,6 +612,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL73"] = "a throwable's constructor or non-virtual member converting a float or double to a String is a ()-template (C13b)"
 	analysisTitles["CL70"] = "each compiled class answers getClass().getName() with javac's binary name (javaClassName_)"
 	analysisTitles["CL67"] = "an engine binding whose D result isn't an array where Java returns one is refused"
 	analysisTitles["CL66"] = "a throwable's static or private member spells a non-throwable class in its signature lazily (imported!)"

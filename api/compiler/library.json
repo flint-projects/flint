@@ -72,7 +72,7 @@
   },
   "java.lang.String#valueOf(float)": {
    "module": "strings",
-   "function": "javaString",
+   "function": "javaFloatingString",
    "params": [
     "F"
    ],
@@ -85,7 +85,7 @@
   },
   "java.lang.String#valueOf(double)": {
    "module": "strings",
-   "function": "javaString",
+   "function": "javaFloatingString",
    "params": [
     "D"
    ],
@@ -176,7 +176,7 @@
   },
   "java.lang.Float#toString(float)": {
    "module": "strings",
-   "function": "javaString",
+   "function": "javaFloatingString",
    "params": [
     "F"
    ],
@@ -189,7 +189,7 @@
   },
   "java.lang.Double#toString(double)": {
    "module": "strings",
-   "function": "javaString",
+   "function": "javaFloatingString",
    "params": [
     "D"
    ],

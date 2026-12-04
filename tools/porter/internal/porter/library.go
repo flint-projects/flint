@@ -228,6 +228,7 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 	l.hoist()
 	l.visibleHeads()
 	l.lazySignatures()
+	l.lazyFloatStrings()
 	l.javaClassNames()
 	var previous map[string]json.RawMessage
 	if opts.Oracle != "" {

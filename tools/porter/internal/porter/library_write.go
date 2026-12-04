@@ -797,7 +797,7 @@ func stringsText(p string) string {
 		"/// Float.toString: the shortest decimal that rounds back (flint:serde's, checked against OpenJDK 21). A\n" +
 		"/// template importing flint:serde lazily (C13): only a module that converts a float or double reads it, so\n" +
 		"/// the runtime's closure (the compiled throwables') has no flint:serde and none of its native lflags.\n" +
-		"string javaString(F)(F value) pure nothrow\n        if (is(F == float) || is(F == double))\n{\n" +
+		"string javaFloatingString(F)(F value) pure nothrow\n        if (is(F == float) || is(F == double))\n{\n" +
 		"    static if (is(F == float))\n        return imported!\"flint.serde.java_number\".javaFloatString(value);\n" +
 		"    else\n        return imported!\"flint.serde.java_number\".javaDoubleString(value);\n}\n"
 }

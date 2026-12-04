@@ -59,7 +59,7 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 				nothrow, nogc = false, false
 			case "fillInStackTrace": // CL61's virtual call (a subclass overrides it): no attributes known
 				pure, nothrow, nogc = false, false, false
-			case "javaString":
+			case "javaString", LibraryFloatingString:
 				nogc = false // the tree's string conversion allocates its result
 			}
 			if strings.HasPrefix(n.Callee, LibraryCast+"!") {
