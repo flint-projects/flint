@@ -52,6 +52,9 @@ import (
 // field argument or a "result" waits for the calls pass (Phase B, B5). A row whose module or function the tree lacks
 // is refused with that reason, so a body never calls a function that doesn't exist.
 
+// bindingResultWaits is why a row with a result rule doesn't translate yet (library mode binds a cast rule, M4).
+const bindingResultWaits = "its result rule waits for the calls pass (B5)"
+
 // Binding is one engine binding row.
 type Binding struct {
 	D        string            `json:"d"`
@@ -142,7 +145,7 @@ func (b *Binding) compile() error {
 		return fmt.Errorf("status %q is not doc", b.Status)
 	}
 	if len(b.Result) > 0 {
-		b.Waits = "its result rule waits for the calls pass (B5)"
+		b.Waits = bindingResultWaits
 	}
 	switch b.Receiver {
 	case "", "ignore":

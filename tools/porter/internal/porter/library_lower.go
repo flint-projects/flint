@@ -4,6 +4,7 @@
 package porter
 
 import (
+	"encoding/json"
 	"flint/tools/porter/internal/tables"
 	"regexp"
 	"strconv"
@@ -405,10 +406,14 @@ func (c *libCalls) spelled(lt *libType) (string, string) {
 
 // bound is an engine binding's fact, when the element has a binding that resolves against the tree; desc is the
 // called method's JVM descriptor.
-func (c *libCalls) bound(el, desc string) (*ir.CalleeFact, *ir.Refusal) {
+func (c *libCalls) bound(owner *ir.Node, el, desc string) (*ir.CalleeFact, *ir.Refusal) {
 	b, ok := c.l.u.Bindings[el]
 	if !ok {
 		return nil, nil
+	}
+	cast, rb := c.resultCast(owner, b)
+	if rb != nil {
+		b = rb
 	}
 	source := func(module string) string {
 		if text, ok := c.texts[module]; ok {
@@ -455,6 +460,13 @@ func (c *libCalls) bound(el, desc string) (*ir.CalleeFact, *ir.Refusal) {
 	for _, imp := range r.imports {
 		f.Imports = append(f.Imports, imp[0]+"="+imp[1])
 	}
+	if cast != nil {
+		// M4: the engine keeps the tree's object as D's Object; the call site casts it back
+		f.Template = "(cast(" + cast[0] + ") " + r.template + ")"
+		f.D = f.Template
+		f.Imports = append(f.Imports, cast[1])
+		c.l.analysis.note("CL68", el)
+	}
 	if len(b.Throws) > 0 {
 		// M2: an engine that throws (a row's throws) throws flint:java's hand-written classes or its own; compiled
 		// code catches the compiled ones, so the call goes through the tree's boundary, which rethrows the compiled
@@ -468,6 +480,36 @@ func (c *libCalls) bound(el, desc string) (*ir.CalleeFact, *ir.Refusal) {
 		}
 	}
 	return f, nil
+}
+
+// resultCast is M4: a binding row whose only waiting rule is a result cast to a compiled class ({"cast":
+// "java.lang.Thread"}) binds in library mode, its call cast to the class as owner spells it. It returns the class's
+// spelling and import, and the row without its wait (nil, nil when the row has no such rule).
+func (c *libCalls) resultCast(owner *ir.Node, b *Binding) (*[2]string, *Binding) {
+	if len(b.Result) == 0 || b.Waits != bindingResultWaits {
+		return nil, nil
+	}
+	var rule map[string]json.RawMessage
+	if json.Unmarshal(b.Result, &rule) != nil {
+		return nil, nil
+	}
+	var java string
+	if raw, ok := rule["cast"]; !ok || json.Unmarshal(raw, &java) != nil {
+		return nil, nil
+	}
+	for k := range rule {
+		if k != "cast" && k != "note" {
+			return nil, nil
+		}
+	}
+	lt := c.l.types[libCanonical(java)]
+	if lt == nil || lt.refused != "" || lt.lang != "" || c.nodes[lt.id] == nil || c.nodes[lt.id].DKind != "class" {
+		return nil, nil
+	}
+	d, imp := c.spelledFor(owner, lt)
+	copied := *b
+	copied.Waits = ""
+	return &[2]string{d, imp}, &copied
 }
 
 // member finds a method or constructor node of a declared type by symbol.
@@ -535,14 +577,14 @@ func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir
 		return f, nil
 	}
 	if name != "<init>" && !c.rootDeclares(typeID, sym) {
-		if f, r := c.bound(el, desc); f != nil || r != nil {
+		if f, r := c.bound(owner, el, desc); f != nil || r != nil {
 			return f, r
 		}
 		if rt := strings.TrimSuffix(strings.TrimPrefix(recv, "L"), ";"); recv != "this" && rt != "" &&
 			!strings.Contains(rt, "<") {
 			if other := libCanonical(strings.ReplaceAll(rt, "/", ".")); other != typeID {
 				_, rest, _ := strings.Cut(el, "#")
-				if f, r := c.bound(other+"#"+rest, desc); f != nil || r != nil {
+				if f, r := c.bound(owner, other+"#"+rest, desc); f != nil || r != nil {
 					return f, r
 				}
 			}

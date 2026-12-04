@@ -614,6 +614,8 @@ func init() {
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
 	analysisTitles["CL73"] = "a throwable's constructor or non-virtual member converting a float or double to a String is a ()-template (C13b)"
 	analysisTitles["CL70"] = "each compiled class answers getClass().getName() with javac's binary name (javaClassName_)"
+	analysisTitles["CL69"] = "java.lang.Thread registers the engine's thread factory at startup and attaches threads as HotSpot does (M4)"
+	analysisTitles["CL68"] = "an engine binding's result cast to a compiled class (M4: Thread.currentThread)"
 	analysisTitles["CL67"] = "an engine binding whose D result isn't an array where Java returns one is refused"
 	analysisTitles["CL66"] = "a throwable's static or private member spells a non-throwable class in its signature lazily (imported!)"
 	analysisTitles["CL65"] = "a call through the type's name targets a displaced overload head, which D would have skipped (CL64)"
