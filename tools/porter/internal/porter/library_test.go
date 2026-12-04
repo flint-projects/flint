@@ -139,7 +139,7 @@ func TestLibraryOracleTypes(t *testing.T) {
 }
 
 func TestLibraryRuntimeHelpersAreTheTreesOwn(t *testing.T) {
-	// CL45: a compiled body's ArithmeticException, ArrayIndexOutOfBoundsException and NullPointerException are the
+	// CL52: a compiled body's ArithmeticException, ArrayIndexOutOfBoundsException and NullPointerException are the
 	// compiled classes, so the helpers that throw them are the tree's
 	l := &library{opts: LibraryOptions{Prefix: "flint.jdk"}}
 	if got := l.runtimeSymbol("flint.java.internal.division.idiv"); got != "flint.jdk.internal.division.idiv" {
@@ -151,7 +151,7 @@ func TestLibraryRuntimeHelpersAreTheTreesOwn(t *testing.T) {
 }
 
 func TestLibraryEnumsAreClasses(t *testing.T) {
-	// CL46 (R15/R18 for compiled code): a Java enum is the class javac compiles it to; its constants are public
+	// CL53 (R15/R18 for compiled code): a Java enum is the class javac compiles it to; its constants are public
 	// static final fields initialized by its constructor
 	e := &ir.Node{K: "Type", Sym: "T:p.Color", JavaKind: "enum", Members: []*ir.Node{
 		{K: "EnumConstant", Sym: "F:p.Color.RED:Lp/Color;", Name: "RED",

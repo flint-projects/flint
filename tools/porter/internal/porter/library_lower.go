@@ -159,11 +159,11 @@ func (l *library) lower() {
 	l.checkLazy(decls)
 }
 
-// objectIfFact is the fact key under which a method carries CL48's D condition: the instances in which its body
+// objectIfFact is the fact key under which a method carries CL55's D condition: the instances in which its body
 // compiles, a stub in the others.
 const objectIfFact = "compile-library.objectIf"
 
-// objectInstances is CL48 (R23): a body that converts a type variable's value to the root class (an Object member
+// objectInstances is CL55 (R23): a body that converts a type variable's value to the root class (an Object member
 // through it, a monitor, an Object argument) compiles in the instances whose argument is a compiled class or an
 // interface; in one whose argument is a String, an array or a druntime Throwable, which have no D conversion to
 // Object_ (R23), the body is the stub, under `static if`. Its attributes are a stub's.
@@ -179,7 +179,7 @@ func (l *library) objectInstances() {
 				}
 				m.Facts[objectIfFact] = cond
 				addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
-				l.analysis.note("CL48", m.Element)
+				l.analysis.note("CL55", m.Element)
 			}
 		}
 	})
@@ -840,8 +840,8 @@ func (l *library) checkLazy(decls ir.Decls) {
 			for _, m := range t.Members {
 				if pendingEnum[t] && m.By == "compile-library" && m.Body != nil && m.Body.Kind == "lines" &&
 					(m.Name == "values" || m.Name == "valueOf") {
-					// CL46's values() and valueOf(String) list every constant: one pending makes them stubs
-					m.Body = stubBody("CL46: an enum constant of " + strings.TrimPrefix(t.Sym, "T:") + " is pending " +
+					// CL53's values() and valueOf(String) list every constant: one pending makes them stubs
+					m.Body = stubBody("CL53: an enum constant of " + strings.TrimPrefix(t.Sym, "T:") + " is pending " +
 						"(B45: its constructor isn't pure nothrow, CL17)")
 					addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
 					continue

@@ -561,9 +561,9 @@ func (p *Printer) functionBody(m *ir.Node, scope *locals) string {
 		rules := strings.Join(BodyRules(b), " ")
 		head := strings.TrimRight(indent+Translated_+m.Element+": "+rules, " ") + "\n"
 		if cond := m.Facts[objectIfFact]; cond != "" {
-			// CL48: the body in the instances it compiles in, the stub in the others
+			// CL55: the body in the instances it compiles in, the stub in the others
 			return head + indent + "static if (" + cond + ")\n" + indent + "{\n" + p.statements(b, scope, indent+"    ") +
-				indent + "}\n" + indent + "else\n" + indent + "    throw compilerStub(" + strconv.Quote("CL48: "+
+				indent + "}\n" + indent + "else\n" + indent + "    throw compilerStub(" + strconv.Quote("CL55: "+
 				"a type argument with no D conversion to Object_ (a String, an array or a druntime Throwable, R23)") +
 				");\n"
 		}

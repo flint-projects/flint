@@ -67,6 +67,7 @@ An annotation becomes a UDA struct with the same name. Its attributes become fie
 - **Default methods:**
   - If an interface consists entirely of default methods and is meant to be implemented selectively, such as `WebMvcConfigurer` or `HandlerInterceptor`, it becomes an abstract class with the same name, so implementors override only what they need. This is deviation D-3.
   - If it mixes abstract and default methods, the defaults move into `mixin template Defaults`, which implementors mix in: `mixin WebFilter.Defaults;`.
+  - **Compiled code (ADR-038):** the whole-library compile also declares `abstract class <Name>_Adapter : Object_, I` beside such an interface. It mixes `Defaults` in once and forwards a redeclared `equals`/`hashCode`/`toString` to the root class. A lambda's class or a local class implementing the interface extends the adapter. Mixing `Defaults` into the lambda itself would recurse for a lambda created inside one of the interface's own default methods (`Predicate.negate`).
 
 ### R4: `Class<T>` parameters
 
