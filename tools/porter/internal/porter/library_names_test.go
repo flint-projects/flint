@@ -17,7 +17,7 @@ func TestJavaClassNamesAreJavacsBinaryNames(t *testing.T) {
 	object.Sym = "T:java.lang.Object"
 	throwable := g9Type("Throwable", "class", nil, nil)
 	throwable.Sym = "T:java.lang.Throwable"
-	errorT := g9Type("Error_", "class", nil, []string{"Exception", "ThrowableMembers"})
+	errorT := g9Type("Error_", "class", nil, []string{"JavaThrowable"})
 	errorT.Sym, errorT.Super = "T:java.lang.Error", "Ljava/lang/Throwable;"
 	parser := g9Type("CryptoPolicyParser", "class", nil, nil)
 	parser.Sym, parser.Super = "T:javax.crypto.CryptoPolicyParser", "Ljava/lang/Object;"
@@ -39,7 +39,7 @@ func TestJavaClassNamesAreJavacsBinaryNames(t *testing.T) {
 	}
 	want := map[*ir.Node][2]string{
 		object:    {"java.lang.Object", ""},
-		errorT:    {"java.lang.Error", ""}, // implements ThrowableMembers' JavaNamed member
+		errorT:    {"java.lang.Error", "override"}, // JavaThrowable's base JavaNamed declares it (CL81)
 		parser:    {"javax.crypto.CryptoPolicyParser", "override"},
 		nested:    {"javax.crypto.CryptoPolicyParser$ParsingException", "override"},
 		anonymous: {"java.net.URLClassLoader$6", "override"},
@@ -84,8 +84,8 @@ func TestJavaNameOfRunsInD(t *testing.T) {
 		"t/java/lang/object.d": "module t.java.lang.object;\n@safe:\nclass Object_\n{\n" +
 			member("", "java.lang.Object") + "}\n",
 		"t/java/lang/error.d": "module t.java.lang.error;\nimport t.internal.names : JavaNamed;\n@safe:\n" +
-			"class Error_ : Exception, JavaNamed\n{\n    this() pure nothrow @nogc\n    {\n        super(\"m\");\n    }\n" +
-			member("", "java.lang.Error") + "}\n" +
+			"class Error_ : JavaNamed\n{\n    this() pure nothrow @nogc\n    {\n        super(\"m\");\n    }\n" +
+			member("override ", "java.lang.Error") + "}\n" +
 			"class Parsing : Error_\n{\n" + member("override ", "javax.crypto.CryptoPolicyParser$ParsingException") +
 			"}\n",
 		"t/java/lang/long_.d": "module t.java.lang.long_;\n@safe:\nclass Long_\n{\n}\n",

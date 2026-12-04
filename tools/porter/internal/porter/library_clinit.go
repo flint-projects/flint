@@ -657,3 +657,129 @@ func visibilityWord(mods []string) string {
 	}
 	return "package"
 }
+
+// rootAttrsFact marks an override of JavaThrowable's attributed members (CL81): it carries the root's attributes, which
+// D gives an override anyway, so its callers see them.
+const rootAttrsFact = "compile-library.rootAttrs"
+
+// rootMemberAttrs are JavaThrowable's attributed members by Java name and descriptor (CL81).
+func rootMemberAttrs(m *ir.Node) []string {
+	if m.K != "Method" || m.Role != "method" || len(m.Params) > 0 && !allImplicit(m.Params) {
+		return nil
+	}
+	switch m.Name {
+	case "getMessage", "getLocalizedMessage", "getCause":
+		return rootAttrs(m.Name)
+	}
+	return nil
+}
+
+func allImplicit(ps []*ir.Node) bool {
+	for _, p := range ps {
+		if !p.Implicit {
+			return false
+		}
+	}
+	return true
+}
+
+// throwableOverrides is CL81's check (G9, V4): JavaThrowable declares getMessage and getLocalizedMessage `nothrow` and
+// getCause `pure nothrow` (library.json's rows: what every override in the corpus can meet), and D holds every override
+// to them. An override whose body may throw keeps Java's results through the nothrow bridge (JavaNothrowEscape); one
+// that can't meet another attribute is refused (pending: the root's member answers), with a finding naming it, and its
+// callers that javac resolved to it become stubs. Every other override carries the root's attributes, so its callers
+// keep them. It reports the refused and the bridged overrides.
+func (l *library) throwableOverrides(decls ir.Decls) (refused, bridged map[string]string) {
+	refused, bridged = map[string]string{}, map[string]string{}
+	gone := map[string]string{}
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		if t.DKind != "class" || lt == nil || !l.throwable(lt) {
+			return
+		}
+		for i, m := range t.Members {
+			want := rootMemberAttrs(m)
+			if want == nil || m.Body == nil || m.Body.K != "Block" || m.Body.Kind == "lines" {
+				continue
+			}
+			var have []string
+			if m.Body.Kind != "stub" {
+				m.Attrs = []string{"pure", "nothrow", "@nogc"} // the body's own, not a virtual's none
+				have = l.newAttrs(m, ir.VirtualBodyAttrs(t, m, decls))
+				if any, throws := l.runtimeRead(m); any {
+					have = removeWord(removeWord(have, "pure"), "@nogc")
+					if throws {
+						have = removeWord(have, "nothrow")
+					}
+				}
+				if snapshot, lazy := l.snapshotRead(m); snapshot || lazy {
+					have = removeWord(have, "pure")
+					if lazy {
+						have = removeWord(have, "@nogc")
+					}
+				}
+			}
+			var missing []string
+			for _, a := range want {
+				if !hasWord(have, a) {
+					missing = append(missing, a)
+				}
+			}
+			bridge := len(missing) == 1 && missing[0] == "nothrow" && !hasWord(want, "@nogc")
+			if len(missing) == 0 || bridge {
+				m.Attrs = append([]string(nil), want...)
+				if !hasWord(m.DMods, "override") {
+					m.DMods = append(m.DMods, "override") // JavaThrowable declares it (CL81), not a corpus class
+				}
+				if m.Facts == nil {
+					m.Facts = map[string]string{}
+				}
+				m.Facts[rootAttrsFact] = "1"
+				if bridge {
+					// its body may throw where Java's would: the exception reaches the caller inside the runtime's
+					// JavaNothrowEscape (a D Error), so the root's nothrow holds and every other result is Java's
+					m.Facts[NothrowBridgeFact] = "1"
+					addForcedImport(t, "javaNothrowEscape="+l.runtimePrefix()+".throwables.javaNothrowEscape")
+					bridged[m.Element] = "nothrow"
+					l.analysis.note("CL81", m.Element)
+				}
+				continue
+			}
+			why := "CL81: the root's " + m.Name + " is " + strings.Join(want, " ") + "; this override isn't " +
+				strings.Join(missing, " ")
+			if m.Body.Kind == "stub" {
+				why += " (its body is a stub: " + l.stubs[m] + ")"
+				l.census.unstubbed(t, m, l.stubs[m])
+			} else {
+				l.census.uncompiled(t, m)
+			}
+			t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Sym: m.Sym, Name: m.Name,
+				Why: why, By: "compile-library", Implicit: true}
+			refused[m.Element] = strings.Join(missing, " ")
+			gone[m.Sym] = m.Element + ": " + why
+			l.analysis.note("CL81", m.Element)
+		}
+	})
+	if len(gone) == 0 {
+		return refused, bridged
+	}
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		for _, m := range t.Members {
+			if m.K != "Method" || m.Body == nil || m.Body.Kind == "stub" || m.Body.Kind == "lines" {
+				continue
+			}
+			reads := ""
+			ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+				if el, ok := gone[n.Sym]; ok && reads == "" && n.K != "GetStatic" {
+					reads = el
+				}
+				return reads == ""
+			})
+			if reads != "" {
+				l.census.uncompiled(t, m)
+				l.stub(t, m, "calls a pending member [facts]: "+reads)
+			}
+		}
+	})
+	return refused, bridged
+}

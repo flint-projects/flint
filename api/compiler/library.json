@@ -218,7 +218,10 @@
    "params": [],
    "receiver": true,
    "rule": "R8",
-   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's extends the runtime's JavaThrowable (the Java members, ordinary virtuals; CL81: getMessage and getLocalizedMessage nothrow, getCause pure nothrow, what every override in the corpus can meet), a druntime one answers from its msg and next (R8: the cause is the next in chain)",
+   "attrs": [
+    "nothrow"
+   ]
   },
   "java.lang.Throwable#getLocalizedMessage()": {
    "module": "throwables",
@@ -226,7 +229,10 @@
    "params": [],
    "receiver": true,
    "rule": "R8",
-   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's extends the runtime's JavaThrowable (the Java members, ordinary virtuals; CL81: getMessage and getLocalizedMessage nothrow, getCause pure nothrow, what every override in the corpus can meet), a druntime one answers from its msg and next (R8: the cause is the next in chain)",
+   "attrs": [
+    "nothrow"
+   ]
   },
   "java.lang.Throwable#getCause()": {
    "module": "throwables",
@@ -234,7 +240,11 @@
    "params": [],
    "receiver": true,
    "rule": "R8",
-   "reason": "C2 and cutover-2 item 3: Java's Throwable member on any throwable: a compiled class keeps its cause in a field of its own (never D's next, druntime's collateral chain); a druntime throwable has no Java cause"
+   "reason": "C2 and cutover-2 item 3: Java's Throwable member on any throwable: a compiled class keeps its cause in a field of its own (never D's next, druntime's collateral chain); a druntime throwable has no Java cause",
+   "attrs": [
+    "pure",
+    "nothrow"
+   ]
   },
   "java.lang.Throwable#initCause(Throwable)": {
    "module": "throwables",
@@ -252,7 +262,7 @@
    "params": [],
    "receiver": true,
    "rule": "R8",
-   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's extends the runtime's JavaThrowable (the Java members, ordinary virtuals; CL81: getMessage and getLocalizedMessage nothrow, getCause pure nothrow, what every override in the corpus can meet), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
   },
   "java.lang.Throwable#addSuppressed(Throwable)": {
    "module": "throwables",

@@ -171,6 +171,11 @@ func (l *library) lower() {
 		}
 	}
 	l.runtimeCensus()
+	refused, bridged := l.throwableOverrides(decls)
+	if len(refused)+len(bridged) > 0 {
+		l.census.RootOverrides = &RootOverridesReport{Refused: refused, Bridged: bridged}
+		l.inferAttrs(decls)
+	}
 }
 
 // objectIfFact is the fact key under which a method carries CL55's D condition: the instances in which its body
@@ -275,6 +280,9 @@ func (l *library) inferAttrs(decls ir.Decls) {
 			case m.K == "Type":
 				typeDecl(m)
 			case m.K == "Method" && m.Body != nil && m.Body.K == "Block" && m.Body.Kind == "":
+				if m.Facts[rootAttrsFact] != "" {
+					continue // CL81: the root's attributes, which D gives the override
+				}
 				if decls.Virtual(t, m) || dVirtual(t, m) || m.Facts[objectIfFact] != "" {
 					m.Attrs = nil
 					continue
@@ -1313,9 +1321,7 @@ func (l *library) rootThrowableCtors() {
 					continue
 				}
 				after = append(after, &ir.Node{K: "ExprStmt", Implicit: true, X: &ir.Node{K: "DCall",
-					Callee: "setSuppression_", Args: []*ir.Node{flag, writable}, T: "V", Implicit: true,
-					// its symbol, so the attrs pass sees the allocating callee (C10's trace marker)
-					Sym: "M:" + strings.TrimPrefix(t.Sym, "T:") + ".setSuppression_(ZZ)V"}})
+					Callee: "setSuppression_", Args: []*ir.Node{flag, writable}, T: "V", Implicit: true}})
 			}
 			m.Body.Stmts = append(m.Body.Stmts[:1], append(after, m.Body.Stmts[1:]...)...)
 		}

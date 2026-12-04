@@ -488,6 +488,10 @@ func (p *Printer) params(m *ir.Node) string {
 	return strings.Join(parts, ", ")
 }
 
+// NothrowBridgeFact marks CL81's bridged override: its body runs inside a try that turns an escaping exception into
+// the runtime's JavaNothrowEscape.
+const NothrowBridgeFact = "compile-library.nothrowBridge"
+
 // r8DefaultCtor reports whether a constructor is R8's no-argument one (a Throwable's, whose only parameters are
 // R8's file and line): printed as r8Default's template and protected (line, file) constructor.
 func r8DefaultCtor(m *ir.Node) bool {
@@ -529,7 +533,14 @@ func (p *Printer) method(m *ir.Node, owner *ir.Node, scope *locals) (string, str
 	if spec := ir.Spec(m.Body.K); spec != nil && spec.Category == ir.Expr {
 		return joinLines(ddocLines(m.Doc, 4), []string{sig + " => " + p.expr(m.Body, inner).text + ";"}), ""
 	}
-	full := sig + "\n{\n" + p.functionBody(m, inner) + "}"
+	bodyText := p.functionBody(m, inner)
+	if m.Facts[NothrowBridgeFact] != "" {
+		// CL81: a Throwable member's override whose body may throw keeps the root's nothrow; an exception escaping it
+		// reaches the caller as the runtime's JavaNothrowEscape, a D Error carrying it
+		bodyText = "    try\n    {\n    " + Indented(strings.TrimRight(bodyText, "\n"), "    ") + "\n    }\n    catch (Exception e)\n" +
+			"        throw javaNothrowEscape(e);\n"
+	}
+	full := sig + "\n{\n" + bodyText + "}"
 	if r8DefaultCtor(m) {
 		prefix := strings.Join(m.DMods, " ")
 		if prefix != "" {

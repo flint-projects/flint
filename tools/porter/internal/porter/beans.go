@@ -484,6 +484,13 @@ func r8DefaultLibrary(prefix, body string, attrs []string) string {
 	if len(attrs) > 0 {
 		internal += " " + strings.Join(attrs, " ")
 	}
-	return prefix + "this()(string file = __FILE__, size_t line = __LINE__)\n{\n    this(line, file);\n}\n\n" +
+	// CL82: a plain no-argument constructor, kept out of line, so `throw new X()` is the call the hand port's was: no
+	// file and line arguments at every site (Java has none; a compiled throwable's toString is Java's)
+	outer := "this()"
+	if len(attrs) > 0 {
+		outer += " " + strings.Join(attrs, " ")
+	}
+	// size_t.max fits no other integral parameter, so no other two-argument constructor (int, String) matches
+	return "pragma(inline, false) " + prefix + outer + "\n{\n    this(size_t.max, null);\n}\n\n" +
 		r8InternalDoc + "\n" + internal + "\n{\n" + body + "}"
 }

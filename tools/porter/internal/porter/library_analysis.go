@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 
 	"flint/tools/porter/internal/ir"
@@ -619,6 +618,8 @@ func init() {
 	analysisTitles["CL78"] = "an enum's own constants are build-time snapshot objects (Enum's name and ordinal set by its snapshot constructor)"
 	analysisTitles["CL79"] = "new float, double or char arrays are zeroed as Java's (the tree's runtime zeroed)"
 	analysisTitles["CL80"] = "an integral constant Java widens to float or double is cast (D's implicit conversion needs an exact value)"
+	analysisTitles["CL81"] = "an override of JavaThrowable's getMessage, getLocalizedMessage or getCause that can't meet the root's attributes is refused"
+	analysisTitles["CL82"] = "a throwable's no-argument constructor is plain and out of line (no file and line at each throw site)"
 	analysisTitles["CL74"] = "an enum constructor takes javac's synthetic name and ordinal and passes them to Enum's; each constant's new passes its own"
 	analysisTitles["CL72"] = "a B45 lazy static whose pure constructor may throw has a getter that isn't nothrow (round 8)"
 	analysisTitles["CL71"] = "a binding reads or stores the receiver's field path (engines-6's file natives: fd.fd), a private field of another module printed package"
@@ -1673,11 +1674,11 @@ func (l *library) fillInStackTraceCall(t, m *ir.Node, callee string) {
 	m.Body.Stmts = append(m.Body.Stmts[:at], append([]*ir.Node{call}, m.Body.Stmts[at:]...)...)
 }
 
-// throwableMembersRoots is CL62 (C2, R8): a compiled throwable class whose superclass is druntime's implements the
-// runtime's ThrowableMembers, Java's overridable Throwable members (getMessage, getLocalizedMessage, getCause,
-// initCause), declaring the ones it doesn't: the message is druntime's msg, the cause its next in chain. A subclass's
-// own declaration then overrides them (CL2), and a call javac resolved to Throwable's goes through the runtime's
-// dispatch (library.json's receiver intrinsics), which a druntime throwable answers too.
+// throwableMembersRoots is CL62 (C2, R8) as CL81 shapes it: a compiled throwable class whose superclass is druntime's
+// extends the runtime's JavaThrowable, which declares Java's overridable Throwable members (getMessage,
+// getLocalizedMessage, getCause, initCause, toString) and the suppressed list. A subclass's own declaration overrides
+// them (CL2), and a call javac resolved to Throwable's goes through the runtime's dispatch (library.json's receiver
+// intrinsics), which a druntime throwable answers too.
 func (l *library) throwableMembersRoots() {
 	prefix := l.runtimePrefix() + ".throwables."
 	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
@@ -1695,93 +1696,14 @@ func (l *library) throwableMembersRoots() {
 			t.Bases[0] = "Exception"
 		}
 		l.throwableRoots[t] = true
-		declared := map[string]bool{}
-		for _, m := range t.Members {
-			if m.K == "Method" || m.K == "Refused" {
-				declared[m.Name+"/"+strconv.Itoa(len(m.Params))] = true
-			}
+		// CL81: the runtime's JavaThrowable holds Java's Throwable members, ordinary virtuals (no interface vtable in
+		// every class), and the cause and suppressed list; a subclass's own declaration overrides them (CL2)
+		if len(t.Bases) > 0 && (lastPart(t.Bases[0]) == "Exception" || lastPart(t.Bases[0]) == "Throwable") {
+			t.Bases[0] = "JavaThrowable"
+		} else {
+			t.Bases = append([]string{"JavaThrowable"}, t.Bases...)
 		}
-		owner := strings.TrimPrefix(t.Sym, "T:")
-		param := func(name, dtype, sig string) *ir.Node {
-			return &ir.Node{K: "Param", Name: name, DName: name, DType: dtype, Type: sig, Implicit: true}
-		}
-		add := func(name, dtype, sig, javaParams string, mods []string, body []string, params ...*ir.Node) *ir.Node {
-			if declared[name+"/"+strconv.Itoa(len(params))] {
-				return nil
-			}
-			m := &ir.Node{K: "Method", Role: "method", Name: name, DName: name, DType: dtype,
-				Params: params, DMods: mods, Implicit: true, By: "compile-library", Sym: "M:" + owner + "." + name + sig,
-				Element: t.Element + "#" + name + "(" + javaParams + ")",
-				Body:    &ir.Node{K: "Block", Kind: "lines", Names: body, Implicit: true}}
-			t.Members = append(t.Members, m)
-			return m
-		}
-		field := func(name, dtype, sig string) {
-			t.Members = append(t.Members, &ir.Node{K: "Field", Name: name, DName: name, DType: dtype, Type: sig,
-				DMods: []string{"private"}, Implicit: true, By: "compile-library", Sym: "F:" + owner + "." + name + ":" + sig,
-				Element: t.Element + "#" + name})
-		}
-		spell := func(java string) string {
-			x := l.types[java]
-			if x == nil {
-				return ""
-			}
-			d, imp := l.calls.spelledFor(t, x)
-			addForcedImport(t, imp)
-			return d
-		}
-		ise, iae, npe := spell("java.lang.IllegalStateException"), spell("java.lang.IllegalArgumentException"),
-			spell("java.lang.NullPointerException")
-		// cutover-2 item 3: the cause, the suppressed list and D's next (druntime's collateral chain) are apart
-		field("cause_", "Throwable", "Ljava/lang/Throwable;")
-		field("causeSet_", "bool", "Z")
-		field("suppressed_", "Throwable[]", "[Ljava/lang/Throwable;")
-		field("suppressionDisabled_", "bool", "Z")
-		add("getMessage", "string", "()Ljava/lang/String;", "", nil,
-			[]string{"return (cast(Throwable) this).msg;"}) // druntime's, whatever the class declares
-		add("getLocalizedMessage", "string", "()Ljava/lang/String;", "", nil, []string{"return getMessage();"})
-		add("getCause", "Throwable", "()Ljava/lang/Throwable;", "", nil, []string{"return cause_;"})
-		add("initCause", "Throwable", "(Ljava/lang/Throwable;)Ljava/lang/Throwable;", "Throwable", nil, []string{
-			"if (causeSet_)",
-			"    throw new " + ise + "(\"Can't overwrite cause with \" ~ (cause is null ? \"a null\" : javaToString(cause)), this);",
-			"if (cause is this)",
-			"    throw new " + iae + "(\"Self-causation not permitted\", this);",
-			"cause_ = cause;", "causeSet_ = true;", "return this;"},
-			param("cause", "Throwable", "Ljava/lang/Throwable;"))
-		add("addSuppressed", "void", "(Ljava/lang/Throwable;)V", "Throwable", []string{"final"}, []string{
-			"if (exception is this)",
-			"    throw new " + iae + "(\"Self-suppression not permitted\", exception);",
-			"if (exception is null)",
-			"    throw new " + npe + "(\"Cannot suppress a null exception.\");",
-			"if (!suppressionDisabled_)", "    suppressed_ ~= exception;"},
-			param("exception", "Throwable", "Ljava/lang/Throwable;"))
-		add("getSuppressed", "Throwable[]", "()[Ljava/lang/Throwable;", "", []string{"final"},
-			[]string{"return suppressed_.dup;"})
-		// cutover-2 item 5: Java's Throwable.toString, the class's Java name and its localized message: the dynamic
-		// class's (C14), so a hand subclass that doesn't override javaClassName_ prints its own
-		addForcedImport(t, "javaNameOf="+l.runtimePrefix()+".names.javaNameOf")
-		add("toString", "string", "()Ljava/lang/String;", "", []string{"override"}, []string{
-			"auto message = getLocalizedMessage();", "auto name = javaNameOf(this);",
-			"return message is null ? name : name ~ \": \" ~ message;"})
-		// R8: a druntime super(..., cause) put the cause in D's next; the constructor moves it to cause_
-		take := add("takeCause_", "void", "()V", "", []string{"private", "final"}, []string{
-			"cause_ = (cast(Throwable) this).next;", "causeSet_ = true;", "(cast(Throwable) this).next = null;"})
-		// C10: writableStackTrace false captures no trace (ADR-030's control-flow exceptions): druntime captures one
-		// only while info is null (rt.deh._d_createTrace)
-		suppression := add("setSuppression_", "void", "(ZZ)V", "boolean,boolean", []string{"private", "final"},
-			[]string{"suppressionDisabled_ = !enableSuppression;", "if (!writableStackTrace)",
-				"    (cast(Throwable) this).info = javaNoTrace();"},
-			param("enableSuppression", "bool", "Z"), param("writableStackTrace", "bool", "Z"))
-		if take != nil {
-			take.Attrs = []string{"pure", "nothrow", "@nogc"} // the constructors call it: only this object's fields
-		}
-		if suppression != nil {
-			suppression.Attrs = []string{"pure", "nothrow"} // the no-trace marker is allocated
-		}
-		addForcedImport(t, "javaNoTrace="+prefix+"javaNoTrace")
-		t.Bases = append(t.Bases, "ThrowableMembers")
-		addForcedImport(t, "ThrowableMembers="+prefix+"ThrowableMembers")
-		addForcedImport(t, "javaToString="+prefix+"javaToString")
+		addForcedImport(t, "JavaThrowable="+prefix+"JavaThrowable")
 		l.analysis.note("CL62", t.Element)
 	})
 }

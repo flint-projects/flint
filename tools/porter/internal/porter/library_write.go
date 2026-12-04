@@ -750,7 +750,13 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 	if om, on, ok := cls("java.lang.Object"); ok {
 		out[p+"locks"] = head + locksText(p, om, on)
 	}
-	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText()
+	ism, isn, okI := cls("java.lang.IllegalStateException")
+	iam, ian, okA := cls("java.lang.IllegalArgumentException")
+	if !(okI && okA) {
+		return nil, false
+	}
+	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText([2]string{ism, isn}, [2]string{iam, ian},
+		[2]string{nm, nn})
 	if em, en, ok := cls("java.lang.Error"); ok {
 		xm, xn, ok1 := cls("java.lang.ExceptionInInitializerError")
 		dm, dn, ok2 := cls("java.lang.NoClassDefFoundError")
@@ -913,14 +919,14 @@ func (l *library) boundaryText(p string, cls func(string) (string, string, bool)
 		cases = append(cases, "    case \""+java+"\":\n        static if (__traits(compiles, new "+alias+"(e.msg)))\n"+
 			"            return new "+alias+"(e.msg);\n        else\n            return e;")
 	}
-	imports = append(imports, "import "+p+"throwables : ThrowableMembers;")
+	imports = append(imports, "import "+p+"throwables : JavaThrowable;")
 	return "/// The engine-to-compiled exception boundary (M2).\nmodule " + p + "boundary;\n\n" +
 		strings.Join(imports, "\n") + "\n\n@safe:\n\n" +
 		"/// Calls an engine function; its exception reaches the caller as the compiled class of its Java name.\n" +
 		"auto javaBoundary(alias call, Args...)(auto ref Args args)\n{\n" +
 		"    try\n        return call(args);\n    catch (Exception e)\n        throw compiled(e);\n}\n\n" +
 		"private Exception compiled(Exception e) pure nothrow\n{\n" +
-		"    if (cast(ThrowableMembers) e !is null)\n        return e; // a compiled throwable (its name may be a hand one, C7)\n" +
+		"    if (cast(JavaThrowable) e !is null)\n        return e; // a compiled throwable (its name may be a hand one, C7)\n" +
 		"    const d = typeid(e).name;\n" +
 		"    switch (handJavaName(d))\n    {\n" + strings.Join(cases, "\n") + "\n    default:\n        return e;\n    }\n}\n\n" +
 		"// flint:java's class flint.java.lang.illegalmonitorstateexception.IllegalMonitorStateException is\n" +
@@ -938,15 +944,74 @@ func (l *library) boundaryText(p string, cls func(string) (string, string, bool)
 		"        if (c >= 'A' && c <= 'Z')\n            c += 'a' - 'A';\n    return out_.idup;\n}\n"
 }
 
+// rootAttrs are JavaThrowable's attributes for one of Java's Throwable members (CL81): library.json's intrinsic row for
+// it (getMessage and getLocalizedMessage pure nothrow, getCause pure nothrow @nogc: the hand port's, less const). Every
+// override in the corpus is checked against them (throwableOverrides).
+func rootAttrs(member string) []string {
+	if row := tables.Intrinsic("java.lang.Throwable#" + member + "()"); row != nil {
+		return row.Attrs
+	}
+	return nil
+}
+
 // throwableMembersText is C2's runtime: Java's Throwable members on any throwable. The compiled classes over
-// druntime's implement ThrowableMembers (their overridable Java members, the cause and the suppressed list in fields of
-// their own, cutover-2 item 3); a druntime throwable has no Java cause or suppressed list (its next is druntime's
-// collateral chain) and answers its msg.
-func throwableMembersText() string {
-	return "\n/// Java's Throwable members, overridable, on the compiled throwables (C2).\n" +
-		"interface ThrowableMembers : JavaNamed\n{\n    string getMessage();\n    string getLocalizedMessage();\n" +
-		"    Throwable getCause();\n    Throwable initCause(Throwable cause);\n    void addSuppressed(Throwable exception);\n" +
-		"    Throwable[] getSuppressed();\n    string toString();\n}\n\n" +
+// druntime's extend JavaThrowable (CL81: ordinary virtual members, no interface every class carries a vtable for); its
+// fields are Java's cause and suppressed list, apart from D's next (druntime's collateral chain, cutover-2 item 3). A
+// druntime throwable has no Java cause or suppressed list and answers its msg. ise, iae and npe are the compiled
+// exceptions' module and name.
+func throwableMembersText(ise, iae, npe [2]string) string {
+	msg := strings.TrimRight(" "+strings.Join(rootAttrs("getMessage"), " "), " ")
+	cause := strings.TrimRight(" "+strings.Join(rootAttrs("getCause"), " "), " ")
+	return "\nimport " + ise[0] + " : " + ise[1] + ";\nimport " + iae[0] + " : " + iae[1] + ";\nimport " + npe[0] +
+		" : " + npe[1] + ";\n\n" +
+		"/// Java's Throwable members on the compiled throwables (C2, CL81): the root every compiled class over\n" +
+		"/// druntime's extends, its members ordinary virtuals.\nclass JavaThrowable : JavaNamed\n{\n" +
+		"    this(string msg, string file = __FILE__, size_t line = __LINE__, Throwable next = null) pure nothrow @nogc\n" +
+		"    {\n        super(msg, file, line, next);\n    }\n\n" +
+		"    this(string msg, Throwable next, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc\n" +
+		"    {\n        super(msg, next, file, line);\n    }\n\n" +
+		"    // Java's cause: null while none was given (initCause may set it), this for a null one\n" +
+		"    private Throwable cause_;\n" +
+		"    // Java's suppressed list: null while empty and enabled\n    private SuppressedList suppressed_;\n\n" +
+		"    /// Java's `getMessage()`: the detail message.\n    string getMessage()" + msg + "\n    {\n" +
+		"        return (cast(Throwable) this).msg;\n    }\n\n" +
+		"    /// Java's `getLocalizedMessage()`.\n    string getLocalizedMessage()" + msg + "\n    {\n" +
+		"        return getMessage();\n    }\n\n" +
+		"    /// Java's `getCause()`.\n    Throwable getCause()" + cause + "\n    {\n" +
+		"        return cause_ is this ? null : cause_;\n    }\n\n" +
+		"    /// Java's `initCause(cause)`.\n    Throwable initCause(Throwable cause)\n    {\n" +
+		"        if (cause_ !is null)\n            throw new " + ise[1] + "(\"Can't overwrite cause with \" ~ (cause is null\n" +
+		"                    ? \"a null\" : javaToString(cause)), this);\n" +
+		"        if (cause is this)\n            throw new " + iae[1] + "(\"Self-causation not permitted\", this);\n" +
+		"        cause_ = cause is null ? this : cause;\n        return this;\n    }\n\n" +
+		"    /// Java's `addSuppressed(exception)`.\n    final void addSuppressed(Throwable exception)\n    {\n" +
+		"        if (exception is this)\n            throw new " + iae[1] + "(\"Self-suppression not permitted\", exception);\n" +
+		"        if (exception is null)\n            throw new " + npe[1] + "(\"Cannot suppress a null exception.\");\n" +
+		"        if (suppressed_ is null)\n            suppressed_ = new SuppressedList;\n" +
+		"        if (!suppressed_.disabled)\n            suppressed_.list ~= exception;\n    }\n\n" +
+		"    /// Java's `getSuppressed()`.\n    final Throwable[] getSuppressed()\n    {\n" +
+		"        return suppressed_ is null ? null : suppressed_.list.dup;\n    }\n\n" +
+		"    /// Java's `toString()`: the class's Java name, then \": \" and the localized message when there is one.\n" +
+		"    override string toString()\n    {\n        auto message = getLocalizedMessage();\n" +
+		"        auto name = javaNameOf(this);\n        return message is null ? name : name ~ \": \" ~ message;\n    }\n\n" +
+		"    /// R8: a druntime super(..., cause) left the cause in D's next; the constructor moves it here.\n" +
+		"    protected final void takeCause_() pure nothrow @nogc\n    {\n        auto cause = (cast(Throwable) this).next;\n" +
+		"        cause_ = cause is null ? this : cause;\n        (cast(Throwable) this).next = null;\n    }\n\n" +
+		"    /// Throwable's four-argument constructor: suppression off, or no stack trace (C10).\n" +
+		"    protected final void setSuppression_(bool enableSuppression, bool writableStackTrace) pure nothrow\n    {\n" +
+		"        if (!enableSuppression)\n        {\n            suppressed_ = new SuppressedList;\n" +
+		"            suppressed_.disabled = true;\n        }\n" +
+		"        if (!writableStackTrace)\n            (cast(Throwable) this).info = javaNoTrace();\n    }\n}\n\n" +
+		"/// CL81: an exception escaping an override of getMessage, getLocalizedMessage or getCause, which the root\n" +
+		"/// declares nothrow: a D Error carrying Java's exception (its message the exception's).\n" +
+		"final class JavaNothrowEscape : Error\n{\n    /// The exception Java's member threw.\n    Throwable thrown;\n\n" +
+		"    this(Throwable thrown) pure nothrow @nogc\n    {\n        super(thrown.msg);\n        this.thrown = thrown;\n    }\n}\n\n" +
+		"/// The JavaNothrowEscape a bridged override throws (CL81).\nError javaNothrowEscape(Throwable thrown) pure nothrow\n{\n" +
+		"    return new JavaNothrowEscape(thrown);\n}\n\n" +
+		"/// The name the compiled throwables' members had before CL81 (hand code casts to it).\n" +
+		"alias ThrowableMembers = JavaThrowable;\n\n" +
+		"// a throwable's suppressed list, made by its first addSuppressed (or by suppression turned off)\n" +
+		"private final class SuppressedList\n{\n    Throwable[] list;\n    bool disabled;\n}\n\n" +
 		"/// A trace that records nothing (C10): set before a throw, druntime captures no stack trace.\n" +
 		"private final class NoTrace : Throwable.TraceInfo\n{\n" +
 		"    override int opApply(scope int delegate(ref const(char[])) dg) const\n    {\n        return 0;\n    }\n\n" +
@@ -954,21 +1019,21 @@ func throwableMembersText() string {
 		"        return 0;\n    }\n\n    override string toString() const\n    {\n        return \"\";\n    }\n}\n\n" +
 		"/// Java's writableStackTrace = false: the marker a constructor sets as its throwable's info.\n" +
 		"Throwable.TraceInfo javaNoTrace() pure nothrow\n{\n    return new NoTrace;\n}\n\n" +
-		"/// Java's `t.getMessage()`.\nstring javaGetMessage(Throwable t)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getMessage();\n    return t.msg;\n}\n\n" +
-		"/// Java's `t.getLocalizedMessage()`.\nstring javaGetLocalizedMessage(Throwable t)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getLocalizedMessage();\n    return t.msg;\n}\n\n" +
+		"/// Java's `t.getMessage()`.\nstring javaGetMessage(Throwable t)" + msg + "\n{\n" +
+		"    if (auto j = cast(JavaThrowable) t)\n        return j.getMessage();\n    return t.msg;\n}\n\n" +
+		"/// Java's `t.getLocalizedMessage()`.\nstring javaGetLocalizedMessage(Throwable t)" + msg + "\n{\n" +
+		"    if (auto j = cast(JavaThrowable) t)\n        return j.getLocalizedMessage();\n    return t.msg;\n}\n\n" +
 		"/// Java's `t.getCause()` (a druntime throwable has none: its next is druntime's collateral chain).\n" +
-		"Throwable javaGetCause(Throwable t)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getCause();\n    return null;\n}\n\n" +
+		"Throwable javaGetCause(Throwable t)" + cause + "\n{\n" +
+		"    if (auto j = cast(JavaThrowable) t)\n        return j.getCause();\n    return null;\n}\n\n" +
 		"/// Java's `t.initCause(cause)`.\nThrowable javaInitCause(Throwable t, Throwable cause)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        return j.initCause(cause);\n    return t;\n}\n\n" +
+		"    if (auto j = cast(JavaThrowable) t)\n        return j.initCause(cause);\n    return t;\n}\n\n" +
 		"/// Java's `t.addSuppressed(exception)`.\nvoid javaAddSuppressed(Throwable t, Throwable exception)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        j.addSuppressed(exception);\n}\n\n" +
+		"    if (auto j = cast(JavaThrowable) t)\n        j.addSuppressed(exception);\n}\n\n" +
 		"/// Java's `t.getSuppressed()`.\nThrowable[] javaGetSuppressed(Throwable t)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getSuppressed();\n    return null;\n}\n\n" +
+		"    if (auto j = cast(JavaThrowable) t)\n        return j.getSuppressed();\n    return null;\n}\n\n" +
 		"/// Java's `t.toString()`: the compiled class's own (Java's form), else the Java name and the message.\n" +
-		"string javaToString(Throwable t)\n{\n    if (auto j = cast(ThrowableMembers) t)\n        return j.toString();\n" +
+		"string javaToString(Throwable t)\n{\n    if (auto j = cast(JavaThrowable) t)\n        return j.toString();\n" +
 		"    const name = javaNameOf(t);\n" +
 		"    return t.msg is null ? name : name ~ \": \" ~ t.msg;\n}\n"
 }
@@ -978,10 +1043,15 @@ func throwableMembersText() string {
 func namesText(p, treePrefix, objectModule, object string) string {
 	return "/// Java's class names and hexadecimal text, for the root class (C1: no module-level import).\nmodule " + p +
 		"names;\n\n@safe:\n\n" +
-		"/// A compiled class that isn't the root class's: a throwable over druntime's (ThrowableMembers).\n" +
-		"interface JavaNamed\n{\n    /// Java's getClass().getName(): the binary name javac gave the class (CL70), null for an object\n" +
+		"/// A compiled throwable over druntime's (CL81: a class, JavaThrowable's base, no interface): its Java name.\n" +
+		"class JavaNamed : Exception\n{\n" +
+		"    this(string msg, string file = __FILE__, size_t line = __LINE__, Throwable next = null) pure nothrow @nogc\n" +
+		"    {\n        super(msg, file, line, next);\n    }\n\n" +
+		"    this(string msg, Throwable next, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc\n" +
+		"    {\n        super(msg, next, file, line);\n    }\n\n" +
+		"    /// Java's getClass().getName(): the binary name javac gave the class (CL70), null for an object\n" +
 		"    /// of a subclass that doesn't declare its own (C14).\n" +
-		"    string javaClassName_() pure nothrow @nogc;\n}\n\n" +
+		"    string javaClassName_() pure nothrow @nogc\n    {\n        return null;\n    }\n}\n\n" +
 		"/// Java's `o.getClass().getName()`: a compiled class's binary name, else one derived from its D name.\n" +
 		"string javaNameOf(Object o) pure nothrow\n{\n    import " + objectModule + " : " + object + ";\n\n" +
 		"    string name;\n" +

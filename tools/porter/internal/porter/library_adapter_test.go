@@ -352,8 +352,8 @@ func TestRuntimeJavaNamesUseTheTreePrefix(t *testing.T) {
 	}
 	l := g9Library()
 	l.u = &Universe{}
-	if text := l.boundaryText("flint.jdk.internal.", nil); !strings.Contains(text, "cast(ThrowableMembers) e !is null") {
-		t.Fatal("boundary: a compiled throwable passes by its interface (its name may be a hand one, C7)")
+	if text := l.boundaryText("flint.jdk.internal.", nil); !strings.Contains(text, "cast(JavaThrowable) e !is null") {
+		t.Fatal("boundary: a compiled throwable passes by its root class (its name may be a hand one, C7)")
 	}
 }
 
@@ -379,8 +379,8 @@ func TestCutOverTypesTakeTheHandModuleNames(t *testing.T) {
 }
 
 func TestThrowableMembersOnCompiledClasses(t *testing.T) {
-	// C2: Throwable#getMessage() is the runtime's dispatch with the receiver; a root class over druntime's
-	// implements ThrowableMembers and declares what it doesn't
+	// C2: Throwable#getMessage() is the runtime's dispatch with the receiver; CL81: a root class over druntime's
+	// extends the runtime's JavaThrowable, which declares the members, and declares none itself
 	l := g9Library()
 	sym := "M:java.lang.Throwable.getMessage()Ljava/lang/String;"
 	l.calls.elements = map[string]string{sym: "java.lang.Throwable#getMessage()"}
@@ -402,19 +402,24 @@ func TestThrowableMembersOnCompiledClasses(t *testing.T) {
 	for _, m := range root.Members {
 		names[m.Name]++
 	}
-	if names["getMessage"] != 1 || names["getCause"] != 1 || names["initCause"] != 1 || !hasWord(root.Bases, "ThrowableMembers") {
-		t.Fatalf("members %v, bases %v", names, root.Bases)
+	if names["getMessage"] != 0 || names["getCause"] != 1 || names["initCause"] != 0 || root.Bases[0] != "JavaThrowable" ||
+		hasWord(root.Bases, "ThrowableMembers") || !hasWord(root.Imports, "!JavaThrowable=flint.jdk.internal.throwables.JavaThrowable") {
+		t.Fatalf("members %v, bases %v, imports %v", names, root.Bases, root.Imports)
+	}
+	if f.Attrs == nil || strings.Join(f.Attrs, " ") != "nothrow" {
+		t.Fatalf("getMessage's attributes (library.json, CL81): %v", f.Attrs)
 	}
 }
 
 func TestR8NoArgumentConstructorInLibraryMode(t *testing.T) {
-	// C3: the template forwards to the protected (line, file) constructor, which carries the inferred attributes
+	// C3: the protected (line, file) constructor carries the inferred attributes; CL82: the no-argument constructor is
+	// plain and out of line, so a throw site passes no file and line (size_t.max fits no other overload's int)
 	ctor := &ir.Node{K: "Method", Role: "ctor", Name: "<init>", Element: "a.E#<init>()", Attrs: []string{"pure", "nothrow", "@nogc"},
 		Params: []*ir.Node{{K: "Param", Local: "F", DName: "file", DType: "string", Implicit: true},
 			{K: "Param", Local: "N", DName: "line", DType: "size_t", Implicit: true}},
 		Body: &ir.Node{K: "Block"}}
 	text, _ := (&Printer{Library: true}).method(ctor, nil, nil)
-	for _, want := range []string{"this()(string file = __FILE__, size_t line = __LINE__)\n{\n    this(line, file);\n}",
+	for _, want := range []string{"pragma(inline, false) this() pure nothrow @nogc\n{\n    this(size_t.max, null);\n}",
 		"protected this(size_t line, string file) pure nothrow @nogc"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in\n%s", want, text)
@@ -463,17 +468,14 @@ func TestThrowableFamilyForTheCutover(t *testing.T) {
 	l.types["java.lang.Throwable"].lang = "Throwable"
 	l.throwableRoots = map[*ir.Node]bool{}
 	l.throwableMembersRoots()
-	if errT.Bases[0] != "Exception" || !hasWord(errT.Bases, "ThrowableMembers") {
+	// CL81: JavaThrowable (a D Exception) holds the cause and the suppressed list
+	if errT.Bases[0] != "JavaThrowable" || hasWord(errT.Bases, "ThrowableMembers") {
 		t.Fatalf("bases %v", errT.Bases)
 	}
-	fields := map[string]bool{}
 	for _, m := range errT.Members {
 		if m.K == "Field" {
-			fields[m.Name] = true
+			t.Fatalf("a field of its own: %s", m.Name)
 		}
-	}
-	if !fields["cause_"] || !fields["suppressed_"] {
-		t.Fatalf("fields %v", fields)
 	}
 	l.rootThrowableCtors()
 	if len(ctor.Body.Stmts) != 3 || ctor.Body.Stmts[1].X.Callee != "takeCause_" ||

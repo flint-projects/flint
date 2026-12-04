@@ -36,6 +36,8 @@ type LibraryCensus struct {
 	BuildInit *BTIReport `json:"buildInit,omitempty"`
 	// ClassInit is run-time class initialization's section (CL75, library_clinit.go).
 	ClassInit *ClassInitReport `json:"classInit,omitempty"`
+	// RootOverrides are CL81's overrides of JavaThrowable's attributed members that miss an attribute
+	RootOverrides *RootOverridesReport `json:"rootOverrides,omitempty"`
 	// Analysis are the pre-emit analysis's findings by rule (library_analysis.go).
 	Analysis []*AnalysisFinding `json:"analysis"`
 	// EngineQueue are the JDK internals compiled bodies call with no binding row, by bodies blocked (any refusal in
@@ -454,4 +456,11 @@ func (c *LibraryCensus) Summary() string {
 		fmt.Fprintf(&b, "| `%s` | %d |\n", q.Element, q.Bodies)
 	}
 	return b.String()
+}
+
+// RootOverridesReport is CL81's census: by element, the attributes an override of JavaThrowable's getMessage,
+// getLocalizedMessage or getCause misses, refused (pending) or bridged (nothrow through JavaNothrowEscape).
+type RootOverridesReport struct {
+	Refused map[string]string `json:"refused,omitempty"`
+	Bridged map[string]string `json:"bridged,omitempty"`
 }

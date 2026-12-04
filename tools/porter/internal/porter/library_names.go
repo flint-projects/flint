@@ -39,8 +39,10 @@ func (l *library) javaClassNames() int {
 			if sup := l.typeOfSig(t.Super); sup != nil && sup.lang == "" && sup.refused == "" || t.By == ir.DesugarName {
 				// a lambda's (B50) or a local or anonymous class (B49) extends the root class or an adapter (CL56)
 				mods = []string{"override"}
-			} else if !l.declaresJavaNamed(t) {
-				return // a base the tree doesn't compile, and no ThrowableMembers: nothing to override or implement
+			} else if l.declaresJavaNamed(t) {
+				mods = []string{"override"} // JavaThrowable's base JavaNamed declares it (CL81)
+			} else {
+				return // a base the tree doesn't compile, and no JavaThrowable: nothing to override
 			}
 		}
 		t.Members = append(t.Members, &ir.Node{K: "Method", Role: "method", Name: "javaClassName_",
@@ -67,11 +69,11 @@ func (l *library) javaClassNames() int {
 	return n
 }
 
-// declaresJavaNamed reports a class implementing the runtime's ThrowableMembers (CL62), whose JavaNamed member it
-// declares.
+// declaresJavaNamed reports a class extending the runtime's JavaThrowable (CL62, CL81), whose base JavaNamed declares
+// the member.
 func (l *library) declaresJavaNamed(t *ir.Node) bool {
 	for _, b := range t.Bases {
-		if b == "ThrowableMembers" {
+		if b == "JavaThrowable" {
 			return true
 		}
 	}

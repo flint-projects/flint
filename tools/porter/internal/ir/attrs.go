@@ -31,6 +31,12 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 	if decls.Virtual(owner, m) {
 		return nil
 	}
+	return VirtualBodyAttrs(owner, m, decls)
+}
+
+// VirtualBodyAttrs is BodyAttrs for a virtual function's body: the attributes the body itself allows, which the
+// whole-library compile checks against a root's declared ones (CL81).
+func VirtualBodyAttrs(owner, m *Node, decls Decls) []string {
 	pure, nothrow, nogc := true, true, true
 	meet := func(f *CalleeFact) {
 		pure = pure && contains(f.Attrs, "pure")
@@ -57,6 +63,8 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 			switch n.Callee {
 			case "idiv", "irem", "ldiv", "lrem", "throwNullPointerException", "javaCharAt":
 				nothrow, nogc = false, false
+			case "setSuppression_": // CL81's JavaThrowable: the no-trace marker (C10) and the suppressed list allocate
+				nogc = false
 			case "fillInStackTrace": // CL61's virtual call (a subclass overrides it): no attributes known
 				pure, nothrow, nogc = false, false, false
 			case "javaString", LibraryFloatingString:
