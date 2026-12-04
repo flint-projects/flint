@@ -3947,6 +3947,82 @@
       },
       "attrs": [],
       "note": "The calling logical thread's Thread: one per reactor task fiber, one per platform thread off any task (FiberLocal), made lazily by the factory the compiled tree registers at startup (registerJavaThreadFactory); the factory's constructor may adoptCurrentJavaThread(this) first, as HotSpot attaches a thread's object before its constructor runs. Waits for the result rule (M4)."
+    },
+    "java.util.zip.Adler32#update(int,int)": {
+      "d": "adler32Update",
+      "module": "flint.engine.codec.checksums",
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "attrs": [
+        "pure",
+        "nothrow",
+        "@nogc"
+      ],
+      "note": "Adler32's native: zlib's adler32 over the low byte of b, over the pinned zlib (FlintNativeZlib) as Adler32.c calls it; a build without the native zlib runs the same sums in D (modulo 65521, reduced every 5552 bytes), equal to zlib's to the bit."
+    },
+    "java.util.zip.Adler32#updateBytes(int,byte[],int,int)": {
+      "d": "adler32UpdateBytes",
+      "module": "flint.engine.codec.checksums",
+      "args": [
+        "$1",
+        "$2",
+        "$3",
+        "$4"
+      ],
+      "attrs": [
+        "pure",
+        "nothrow",
+        "@nogc"
+      ],
+      "note": "Adler32's native: zlib's adler32 over b[off .. off + len] (pinned zlib, else the same sums in D). Java checks the range before this native (updateBytesCheck / Objects.checkFromIndexSize, Java's ArrayIndexOutOfBoundsException from the compiled caller), so the engine throws nothing: a range outside the array is a contract violation D's bounds check stops as a RangeError, never an out-of-bounds read. Allocation-free."
+    },
+    "java.util.zip.CRC32#update(int,int)": {
+      "d": "crc32Update",
+      "module": "flint.engine.codec.checksums",
+      "args": [
+        "$1",
+        "$2"
+      ],
+      "attrs": [
+        "pure",
+        "nothrow",
+        "@nogc"
+      ],
+      "note": "CRC32's native: zlib's crc32 over the low byte of b, over the pinned zlib (FlintNativeZlib) as CRC32.c calls it; a build without the native zlib runs the reflected 0xEDB88320 table in D, equal to zlib's to the bit."
+    },
+    "java.util.zip.CRC32#updateBytes0(int,byte[],int,int)": {
+      "d": "crc32UpdateBytes",
+      "module": "flint.engine.codec.checksums",
+      "args": [
+        "$1",
+        "$2",
+        "$3",
+        "$4"
+      ],
+      "attrs": [
+        "pure",
+        "nothrow",
+        "@nogc"
+      ],
+      "note": "CRC32's native: zlib's crc32 over b[off .. off + len] (pinned zlib, else the same table in D). Java checks the range before this native (updateBytesCheck / Objects.checkFromIndexSize, Java's ArrayIndexOutOfBoundsException from the compiled caller), so the engine throws nothing: a range outside the array is a contract violation D's bounds check stops as a RangeError, never an out-of-bounds read. Allocation-free."
+    },
+    "java.util.zip.CRC32C#updateBytes(int,byte[],int,int)": {
+      "d": "crc32cUpdateBytes",
+      "module": "flint.engine.codec.checksums",
+      "args": [
+        "$1",
+        "$2",
+        "$3",
+        "$4"
+      ],
+      "attrs": [
+        "pure",
+        "nothrow",
+        "@nogc"
+      ],
+      "note": "CRC32C's own Java algorithm (not a native; a checksum, not cryptography): the reflected Castagnoli table (0x82F63B78, built at compile time) one byte at a time on the raw register, which the JDK's slicing-by-8 over byteTable and Unsafe computes identically; its fourth argument is the end index, not a length. Callers (update(byte[],int,int), update(ByteBuffer) on a heap buffer) bind here, so they don't wait on byteTable's refused class initializer (CL75, [[I). Java checks the range first; the engine throws nothing."
     }
   }
 }
