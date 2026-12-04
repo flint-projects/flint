@@ -1,0 +1,160 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "o4-1/o4/Pair.java",
+ "module": "",
+ "package": "o4",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "o4.Pair",
+   "binary": "o4/Pair",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 306],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "A", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [115, 136],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [129, 136],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [129, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [129, -1],
+         "implicit": true,
+         "n": 129,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "twice",
+     "line": 8,
+     "p": [141, 201],
+     "flags": ["public", "static"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [165, 170], "name": "x", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [172, 201],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [182, 195],
+        "x": {
+         "k": "binary",
+         "p": [189, 194],
+         "op": "*",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [189, 190],
+          "name": "x",
+          "n": 189,
+          "sym": {"kind": "parameter", "name": "x", "t": "int", "decl": 165},
+          "t": "int"
+         },
+         "r": {"k": "literal", "p": [193, 194], "lit": "int", "t": "int", "const": "2"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "self",
+     "line": 11,
+     "p": [206, 256],
+     "flags": ["public", "final"],
+     "desc": "(Ljava/lang/Object;)Ljava/lang/Object;",
+     "sig": "(A)A",
+     "params": [
+      {"k": "var", "p": [226, 229], "name": "a", "t": "A"}
+     ],
+     "ret": "A",
+     "body": {
+      "k": "block",
+      "p": [231, 256],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [241, 250],
+        "x": {
+         "k": "ident",
+         "p": [248, 249],
+         "name": "a",
+         "n": 248,
+         "sym": {"kind": "parameter", "name": "a", "t": "A", "decl": 226},
+         "t": "A"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "get",
+     "line": 14,
+     "p": [261, 304],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Ljava/lang/Object;",
+     "sig": "(A)A",
+     "params": [
+      {"k": "var", "p": [274, 277], "name": "a", "t": "A"}
+     ],
+     "ret": "A",
+     "body": {
+      "k": "block",
+      "p": [279, 304],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [289, 298],
+        "x": {
+         "k": "ident",
+         "p": [296, 297],
+         "name": "a",
+         "n": 296,
+         "sym": {"kind": "parameter", "name": "a", "t": "A", "decl": 274},
+         "t": "A"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

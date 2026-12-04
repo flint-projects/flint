@@ -1,0 +1,78 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://flint.dev/schema/flint.compiler.facades/1",
+ "title": "Hand-written generic façades",
+ "description": "api/compiler/facades.json: the hand-written generic façades, their O4 choices and the cap on what naming each costs (compiler-ir.md 4.4).",
+ "type": "object",
+ "properties": {
+  "schema": {
+   "const": "flint.compiler.facades/1"
+  },
+  "description": {
+   "type": "string"
+  },
+  "facades": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "java": {
+      "type": "string",
+      "minLength": 1
+     },
+     "module": {
+      "type": "string",
+      "pattern": "^flint\\."
+     },
+     "d": {
+      "type": "string",
+      "minLength": 1
+     },
+     "arity": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "naming": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "engine": {
+      "type": "string",
+      "pattern": "^flint\\."
+     },
+     "lazy": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "functions": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "java",
+     "module",
+     "d",
+     "arity",
+     "naming"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "facades"
+ ]
+}

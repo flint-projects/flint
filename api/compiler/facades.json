@@ -1,0 +1,218 @@
+{
+ "schema": "flint.compiler.facades/1",
+ "description": "The hand-written generic façades and their O4 choices (compiler-ir.md 4.4, ADR-030 design rule 2): naming `d!(...)` in a signature must analyse no bodies. `lazy` are the members O4's façade rule F1 made `()`-templates (written by hand here; Collection.stream and Consumer.of were already); `functions` the non-virtual members with bodies that stay functions, with the reason; `engine` the non-template engine the façade's implementations forward to. `naming` is the cap on what naming the façade over a fresh class costs a module, in DMD template instances (dmd -vtemplates; tools/facade_naming.py --check measures them). It includes a one-time 27 from a druntime import some façades reach. `reason` says what keeps a high one high. Translation validation's O4-off tree undoes F1 on the `lazy` members.",
+ "facades": [
+  {
+   "java": "java.util.Collection",
+   "module": "flint.java.util.collection",
+   "d": "Collection",
+   "arity": 1,
+   "naming": 8
+  },
+  {
+   "java": "java.util.List",
+   "module": "flint.java.util.list",
+   "d": "List",
+   "arity": 1,
+   "naming": 49,
+   "engine": "flint.java.util.arraylist.ErasedList",
+   "lazy": [
+    "__flintElements",
+    "__flintFromElements",
+    "of",
+    "copyOf"
+   ],
+   "functions": {
+    "of": "for a scalar element: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)",
+    "remove": "final remove(int) forwards to removeAt: analysed with every instance, no instances of its own"
+   },
+   "reason": "names Comparator!T (sort), whose of keeps a function"
+  },
+  {
+   "java": "java.util.Set",
+   "module": "flint.java.util.set",
+   "d": "Set",
+   "arity": 1,
+   "naming": 9,
+   "engine": "flint.java.util.hashset.ErasedHashSet",
+   "lazy": [
+    "__flintElements",
+    "__flintFromElements",
+    "of",
+    "copyOf"
+   ],
+   "functions": {
+    "of": "for a scalar element: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)"
+   }
+  },
+  {
+   "java": "java.util.Map",
+   "module": "flint.java.util.map",
+   "d": "Map",
+   "arity": 2,
+   "naming": 85,
+   "lazy": [
+    "__flintEntries",
+    "__flintFromEntries",
+    "copyOf"
+   ],
+   "reason": "Map names MapEntry!(K, V), a class whose methods are analysed with it (not yet a façade over an engine)"
+  },
+  {
+   "java": "java.util.Queue",
+   "module": "flint.java.util.queue",
+   "d": "Queue",
+   "arity": 1,
+   "naming": 10
+  },
+  {
+   "java": "java.util.Deque",
+   "module": "flint.java.util.deque",
+   "d": "Deque",
+   "arity": 1,
+   "naming": 12,
+   "lazy": [
+    "reversed"
+   ]
+  },
+  {
+   "java": "java.util.Iterator",
+   "module": "flint.java.util.iterator",
+   "d": "Iterator",
+   "arity": 1,
+   "naming": 1,
+   "lazy": [
+    "forEachRemaining"
+   ]
+  },
+  {
+   "java": "java.lang.Iterable",
+   "module": "flint.java.lang.iterable",
+   "d": "Iterable",
+   "arity": 1,
+   "naming": 3
+  },
+  {
+   "java": "java.util.Enumeration",
+   "module": "flint.java.util.enumeration",
+   "d": "Enumeration",
+   "arity": 1,
+   "naming": 2
+  },
+  {
+   "java": "java.util.Comparator",
+   "module": "flint.java.util.comparator",
+   "d": "Comparator",
+   "arity": 1,
+   "naming": 37,
+   "lazy": [
+    "asDelegate",
+    "reversed",
+    "thenComparing",
+    "naturalOrder",
+    "reverseOrder",
+    "nullsFirst",
+    "nullsLast"
+   ],
+   "functions": {
+    "of": "its int delegate result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)",
+    "comparingInt": "its int delegate result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)"
+   },
+   "reason": "of stays a function: DelegateComparator!T and its lambdas with every instance"
+  },
+  {
+   "java": "java.util.function.Function",
+   "module": "flint.java.util.function_.function_",
+   "d": "Function",
+   "arity": 2,
+   "naming": 1,
+   "lazy": [
+    "asDelegate",
+    "of",
+    "identity"
+   ],
+   "functions": {
+    "of": "for a scalar result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)"
+   }
+  },
+  {
+   "java": "java.util.function.BiFunction",
+   "module": "flint.java.util.function_",
+   "d": "BiFunction",
+   "arity": 3,
+   "naming": 1,
+   "lazy": [
+    "asDelegate",
+    "of"
+   ],
+   "functions": {
+    "of": "for a scalar result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)"
+   }
+  },
+  {
+   "java": "java.util.function.BiConsumer",
+   "module": "flint.java.util.function_",
+   "d": "BiConsumer",
+   "arity": 2,
+   "naming": 1,
+   "lazy": [
+    "asDelegate",
+    "of"
+   ]
+  },
+  {
+   "java": "java.util.function.Consumer",
+   "module": "flint.java.util.function_.consumer",
+   "d": "Consumer",
+   "arity": 1,
+   "naming": 1
+  },
+  {
+   "java": "java.util.function.Predicate",
+   "module": "flint.java.util.function_",
+   "d": "Predicate",
+   "arity": 1,
+   "naming": 55,
+   "lazy": [
+    "asDelegate",
+    "not"
+   ],
+   "functions": {
+    "of": "its bool delegate result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)"
+   },
+   "reason": "of stays a function: DelegatePredicate!T with every instance"
+  },
+  {
+   "java": "java.util.function.Supplier",
+   "module": "flint.java.util.function_.supplier",
+   "d": "Supplier",
+   "arity": 1,
+   "naming": 1,
+   "lazy": [
+    "asDelegate",
+    "of"
+   ],
+   "functions": {
+    "of": "for a scalar result: IFTI applies no literal narrowing or contextual lambda-return conversion, so a scalar instance keeps a function (static if)"
+   }
+  },
+  {
+   "java": "java.util.function.UnaryOperator",
+   "module": "flint.java.util.function_.unaryoperator",
+   "d": "UnaryOperator",
+   "arity": 1,
+   "naming": 2,
+   "lazy": [
+    "identity"
+   ]
+  },
+  {
+   "java": "java.util.Optional",
+   "module": "flint.java.util.optional",
+   "d": "Optional",
+   "arity": 1,
+   "naming": 62,
+   "reason": "a struct: its members are analysed with every instance; not yet a façade over an engine"
+  }
+ ]
+}

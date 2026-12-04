@@ -213,6 +213,9 @@ func (d *declarer) selectType(u *Unit, t *Node, outer *declType) {
 			t.DKind = "interface"
 		}
 		t.By = SelectName
+		if on, ok := dt.plan.Optimize[O4Name]; ok && len(t.TypeParams) > 0 {
+			setFact(t, O4Name, map[bool]string{true: O4PlanOn, false: O4PlanOff}[on]) // the plan's O4 choice
+		}
 	}
 	for _, m := range t.Members {
 		if m.K == "Type" && m.Nesting != "local" && m.Nesting != "anonymous" {

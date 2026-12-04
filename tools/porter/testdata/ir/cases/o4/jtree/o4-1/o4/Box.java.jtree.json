@@ -1,0 +1,525 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "o4-1/o4/Box.java",
+ "module": "",
+ "package": "o4",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "o4.Box",
+   "binary": "o4/Box",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [98, 834],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "E", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {"k": "field", "name": "count", "line": 7, "p": [124, 142], "flags": ["private"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "limit", "line": 8, "p": [147, 171], "flags": ["private", "final"], "t": "int", "desc": "I"},
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 9,
+     "p": [176, 233],
+     "flags": ["public"],
+     "desc": "(I)V",
+     "sig": "(int)void",
+     "params": [
+      {"k": "var", "p": [187, 196], "name": "limit", "t": "int"}
+     ],
+     "body": {
+      "k": "block",
+      "p": [198, 233],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [198, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [198, -1],
+         "implicit": true,
+         "n": 198,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       },
+       {
+        "k": "expr",
+        "p": [208, 227],
+        "x": {
+         "k": "assign",
+         "p": [208, 226],
+         "lhs": {
+          "k": "select",
+          "p": [208, 218],
+          "name": "limit",
+          "n": 213,
+          "x": {"k": "this", "p": [208, 212], "t": "o4.Box<E>"},
+          "sym": {"kind": "field", "owner": "o4.Box", "name": "limit", "t": "int", "desc": "I", "final": true},
+          "t": "int"
+         },
+         "rhs": {
+          "k": "ident",
+          "p": [221, 226],
+          "name": "limit",
+          "n": 221,
+          "sym": {"kind": "parameter", "name": "limit", "t": "int", "decl": 187},
+          "t": "int"
+         },
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "size",
+     "line": 12,
+     "p": [238, 285],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [256, 285],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [266, 279],
+        "x": {
+         "k": "ident",
+         "p": [273, 278],
+         "name": "count",
+         "n": 273,
+         "sym": {"kind": "field", "owner": "o4.Box", "name": "count", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "isFull",
+     "line": 15,
+     "p": [290, 352],
+     "flags": ["public"],
+     "desc": "()Z",
+     "sig": "()boolean",
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [314, 352],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [324, 346],
+        "x": {
+         "k": "binary",
+         "p": [331, 345],
+         "op": ">=",
+         "opClass": "numeric",
+         "opType": "int",
+         "l": {
+          "k": "ident",
+          "p": [331, 336],
+          "name": "count",
+          "n": 331,
+          "sym": {"kind": "field", "owner": "o4.Box", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "r": {
+          "k": "ident",
+          "p": [340, 345],
+          "name": "limit",
+          "n": 340,
+          "sym": {"kind": "field", "owner": "o4.Box", "name": "limit", "t": "int", "desc": "I", "final": true},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "clear",
+     "line": 18,
+     "p": [357, 403],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [377, 403],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [387, 397],
+        "x": {
+         "k": "assign",
+         "p": [387, 396],
+         "lhs": {
+          "k": "ident",
+          "p": [387, 392],
+          "name": "count",
+          "n": 387,
+          "sym": {"kind": "field", "owner": "o4.Box", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "rhs": {"k": "literal", "p": [395, 396], "lit": "int", "t": "int", "const": "0"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "nextIndex",
+     "line": 21,
+     "p": [408, 492],
+     "flags": ["static"],
+     "desc": "(II)I",
+     "sig": "(int,int)int",
+     "params": [
+      {"k": "var", "p": [429, 434], "name": "i", "t": "int"},
+      {"k": "var", "p": [436, 443], "name": "len", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [445, 492],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [455, 486],
+        "x": {
+         "k": "cond",
+         "p": [462, 485],
+         "c": {
+          "k": "binary",
+          "p": [462, 473],
+          "op": "<",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "binary",
+           "p": [462, 467],
+           "op": "+",
+           "opClass": "numeric",
+           "opType": "int",
+           "l": {
+            "k": "ident",
+            "p": [462, 463],
+            "name": "i",
+            "n": 462,
+            "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 429},
+            "t": "int"
+           },
+           "r": {"k": "literal", "p": [466, 467], "lit": "int", "t": "int", "const": "2"},
+           "t": "int"
+          },
+          "r": {
+           "k": "ident",
+           "p": [470, 473],
+           "name": "len",
+           "n": 470,
+           "sym": {"kind": "parameter", "name": "len", "t": "int", "decl": 436},
+           "t": "int"
+          },
+          "t": "boolean"
+         },
+         "a": {
+          "k": "binary",
+          "p": [476, 481],
+          "op": "+",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [476, 477],
+           "name": "i",
+           "n": 476,
+           "sym": {"kind": "parameter", "name": "i", "t": "int", "decl": 429},
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [480, 481], "lit": "int", "t": "int", "const": "2"},
+          "t": "int"
+         },
+         "b": {"k": "literal", "p": [484, 485], "lit": "int", "t": "int", "const": "0"},
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "offer",
+     "line": 24,
+     "p": [497, 616],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;)Z",
+     "sig": "(E)boolean",
+     "params": [
+      {"k": "var", "p": [518, 521], "name": "e", "t": "E"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [523, 616],
+      "stmts": [
+       {
+        "k": "if",
+        "p": [533, 572],
+        "c": {
+         "k": "parens",
+         "p": [536, 546],
+         "x": {
+          "k": "call",
+          "p": [537, 545],
+          "n": 537,
+          "via": "this",
+          "name": "isFull",
+          "callee": {"owner": "o4.Box", "name": "isFull", "desc": "()Z", "params": []},
+          "dispatch": "virtual",
+          "itype": "()boolean",
+          "t": "boolean"
+         },
+         "t": "boolean"
+        },
+        "then": {
+         "k": "return",
+         "p": [559, 572],
+         "x": {"k": "literal", "p": [566, 571], "lit": "boolean", "t": "boolean", "const": "false"}
+        }
+       },
+       {
+        "k": "expr",
+        "p": [581, 589],
+        "x": {
+         "k": "unary",
+         "p": [581, 588],
+         "op": "post++",
+         "x": {
+          "k": "ident",
+          "p": [581, 586],
+          "name": "count",
+          "n": 581,
+          "sym": {"kind": "field", "owner": "o4.Box", "name": "count", "t": "int", "desc": "I"},
+          "via": "this",
+          "t": "int"
+         },
+         "t": "int"
+        }
+       },
+       {
+        "k": "return",
+        "p": [598, 610],
+        "x": {"k": "literal", "p": [605, 609], "lit": "boolean", "t": "boolean", "const": "true"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "pick",
+     "line": 30,
+     "p": [621, 686],
+     "flags": ["public"],
+     "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+     "sig": "(E,E)E",
+     "params": [
+      {"k": "var", "p": [635, 638], "name": "a", "t": "E"},
+      {"k": "var", "p": [640, 643], "name": "b", "t": "E"}
+     ],
+     "ret": "E",
+     "body": {
+      "k": "block",
+      "p": [645, 686],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [655, 680],
+        "x": {
+         "k": "cond",
+         "p": [662, 679],
+         "c": {
+          "k": "binary",
+          "p": [662, 671],
+          "op": ">",
+          "opClass": "numeric",
+          "opType": "int",
+          "l": {
+           "k": "ident",
+           "p": [662, 667],
+           "name": "count",
+           "n": 662,
+           "sym": {"kind": "field", "owner": "o4.Box", "name": "count", "t": "int", "desc": "I"},
+           "via": "this",
+           "t": "int"
+          },
+          "r": {"k": "literal", "p": [670, 671], "lit": "int", "t": "int", "const": "0"},
+          "t": "boolean"
+         },
+         "a": {
+          "k": "ident",
+          "p": [674, 675],
+          "name": "a",
+          "n": 674,
+          "sym": {"kind": "parameter", "name": "a", "t": "E", "decl": 635},
+          "t": "E"
+         },
+         "b": {
+          "k": "ident",
+          "p": [678, 679],
+          "name": "b",
+          "n": 678,
+          "sym": {"kind": "parameter", "name": "b", "t": "E", "decl": 640},
+          "t": "E"
+         },
+         "t": "E"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "choose",
+     "line": 33,
+     "p": [691, 759],
+     "flags": ["private"],
+     "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+     "sig": "(E,E)E",
+     "params": [
+      {"k": "var", "p": [708, 711], "name": "a", "t": "E"},
+      {"k": "var", "p": [713, 716], "name": "b", "t": "E"}
+     ],
+     "ret": "E",
+     "body": {
+      "k": "block",
+      "p": [718, 759],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [728, 753],
+        "x": {
+         "k": "cond",
+         "p": [735, 752],
+         "c": {
+          "k": "binary",
+          "p": [735, 744],
+          "op": "!=",
+          "opClass": "reference",
+          "opType": "java.lang.Object",
+          "l": {
+           "k": "ident",
+           "p": [735, 736],
+           "name": "a",
+           "n": 735,
+           "sym": {"kind": "parameter", "name": "a", "t": "E", "decl": 708},
+           "t": "E"
+          },
+          "r": {"k": "literal", "p": [740, 744], "lit": "null", "t": "null"},
+          "t": "boolean"
+         },
+         "a": {
+          "k": "ident",
+          "p": [747, 748],
+          "name": "a",
+          "n": 747,
+          "sym": {"kind": "parameter", "name": "a", "t": "E", "decl": 708},
+          "t": "E"
+         },
+         "b": {
+          "k": "ident",
+          "p": [751, 752],
+          "name": "b",
+          "n": 751,
+          "sym": {"kind": "parameter", "name": "b", "t": "E", "decl": 713},
+          "t": "E"
+         },
+         "t": "E"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "either",
+     "line": 36,
+     "p": [764, 832],
+     "flags": ["public", "final"],
+     "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+     "sig": "(E,E)E",
+     "params": [
+      {"k": "var", "p": [786, 789], "name": "a", "t": "E"},
+      {"k": "var", "p": [791, 794], "name": "b", "t": "E"}
+     ],
+     "ret": "E",
+     "body": {
+      "k": "block",
+      "p": [796, 832],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [806, 826],
+        "x": {
+         "k": "call",
+         "p": [813, 825],
+         "n": 813,
+         "via": "this",
+         "name": "choose",
+         "callee": {"owner": "o4.Box", "name": "choose", "desc": "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object", "java.lang.Object"]},
+         "dispatch": "special",
+         "itype": "(E,E)E",
+         "args": [
+          {
+           "k": "ident",
+           "p": [820, 821],
+           "name": "a",
+           "n": 820,
+           "sym": {"kind": "parameter", "name": "a", "t": "E", "decl": 786},
+           "t": "E"
+          },
+          {
+           "k": "ident",
+           "p": [823, 824],
+           "name": "b",
+           "n": 823,
+           "sym": {"kind": "parameter", "name": "b", "t": "E", "decl": 791},
+           "t": "E"
+          }
+         ],
+         "t": "E"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+type o4.Box
+  o4.Box#<init>(int) pure nothrow @nogc
+    // port:translated o4.Box#<init>(int): B3 B9
+    this.limit = limit;
+  o4.Box#offer(E)
+    // port:translated o4.Box#offer(E): B1 B2 B7 B9 B12
+    if (isFull())
+        return false;
+    count++;
+    return true;
+  o4.Box#pick(E,E)
+    // port:translated o4.Box#pick(E,E): B1 B2 B3 B5 B6
+    return (count > 0) ? a : b;
+  o4.Box#choose(E,E) pure nothrow @nogc
+    // port:translated o4.Box#choose(E,E): B1 B2 B3 B5 B6
+    return (a !is null) ? a : b;
+  o4.Box#either(E,E) pure nothrow @nogc
+    // port:translated o4.Box#either(E,E): B1 B3 B12
+    return choose(a, b);
+type 
+  o4.Box#size()
+    // port:translated o4.Box#size(): B1 B3
+    return count;
+  o4.Box#isFull()
+    // port:translated o4.Box#isFull(): B1 B3 B5
+    return count >= limit;
+  o4.Box#clear()
+    // port:translated o4.Box#clear(): B2 B9
+    count = 0;
+  o4.Box#nextIndex(int,int) pure nothrow @nogc
+    // port:translated o4.Box#nextIndex(int,int): B1 B2 B3 B4 B5 B6
+    return ((i + 2) < len) ? (i + 2) : 0;
+type o4.Fixed
+  o4.Fixed#<init>() pure nothrow @nogc
+    // port:translated o4.Fixed#<init>():
+  o4.Fixed#three() pure nothrow @nogc
+    // port:translated o4.Fixed#three(): B1 B2
+    return 3;
+  o4.Fixed#size()
+    // port:translated o4.Fixed#size(): B1 B2
+    return 0;
+type o4.Pair
+  o4.Pair#<init>() pure nothrow @nogc
+    // port:translated o4.Pair#<init>():
+  o4.Pair#twice(int) pure nothrow @nogc
+    // port:translated o4.Pair#twice(int): B1 B2 B3 B4
+    return x * 2;
+  o4.Pair#self(A) pure nothrow @nogc
+    // port:translated o4.Pair#self(A): B1 B3
+    return a;
+  o4.Pair#get(A)
+    // port:translated o4.Pair#get(A): B1 B3
+    return a;

@@ -1386,6 +1386,7 @@ anyway once javac types the tree.
 | `api/compiler/java-object.json` | `flint.compiler.java-object/1` | `skeleton.go` `javaObject`, `dObject`; `body/expr.go` `objectFinal`, `arraySupertypes` | R11 heads, druntime classes never imported, the final `Object` methods, array supertypes |
 | `api/compiler/oracle.json` | `flint.compiler.oracle/1` | `body/oracle.go` `parkReceivers` (`Blocking`), `MaxCases`, `CallTimeoutMillis`; `porter/oracle.go` `vmLimits` | blocking methods **by symbol** (`M:java.util.concurrent.locks.LockSupport.park()V`), case limits, VM-limit exceptions; the sampling and comparison rows (`arrays`, `results`, `interfaces`, `receivers`) |
 | `api/compiler/control-flow-exceptions.json` | `flint.compiler.cfe/1` | new (ADR-030 §4, R-11) | exception classes thrown and caught as control flow (O5) |
+| `api/compiler/facades.json` | `flint.compiler.facades/1` | new (O4, 4.4) | the hand-written generic façades: the members O4's façade rule made `()`-templates, the ones that stay functions and why, the engine, the cap on the naming cost |
 | `api/compiler/rules.json` | `flint.compiler.rules/1` | `body/rules.go`; rule IDs scattered as strings | every R, B and O ID → rulebook anchor, pass, table, golden cases. The Phase B acceptance check reads it: every rule is a pass or a table, and has goldens. |
 | `api/port-plan/engine-bindings.json` | `flint.engine-bindings/2` | v1's prose `args` | structured arguments, below |
 | `api/port-plan/<upstream>.json` | `flint.port-plan/2` | `universe.go` `Plan`, `jdkGetter` | v1 plus the optimizer options, below |
@@ -1745,6 +1746,70 @@ compile scope returns (ADR-036 consequences).
 
 The top five are O1, O4, O3, O5 and O6, which matches ADR-037's own table. O2 is the most likely to cost more than
 it saves under the template caps.
+
+### 4.4 O4 as built
+
+`tools/porter/internal/ir/o4.go`; hand façades in `framework/java` and `api/compiler/facades.json`. Where this differs
+from 4.2, this section is normative. Report: `coordination/notes/engine-reports/compiler-o4.md`.
+
+**What actually made generic instances expensive.** The leaves the IR's verified bodies stopped at (B11a,
+`List!(Certificate)`: CertificateFactory 117 → 354 DMD template instances) didn't pay for an engine; java.util's
+storage is already erased (`ErasedList`, `ErasedArrayList`, `ErasedHashSet`; D-JDK-17's erased bases). They paid for
+the **façades**: a non-template member with a body of an interface or class template is analysed with every instance,
+so naming `List!X` in a signature instantiated `ArrayList!X`, `ImmutableList!X`, `EmptyList!X` and
+`Collections.emptyList!X` through `List`'s static `of`, `copyOf` and descriptor hooks. Naming one façade over a fresh
+class cost List 315, Map 818, Set 138, Deque 186. So O4 has two rules, F1 for every generic type and E1 by plan.
+
+**F1, the façade rule** (every generic type, unless its plan says `"optimize": {"O4": false}`). A non-virtual member
+with a body (D `static`, `final` or `private`) becomes a `()`-template, analysed only where it is called. It stays a
+function when:
+- it is virtual (an interface's default method is R3's `Defaults` mixin), a constructor, an override, or already a
+  template;
+- a parameter is variadic or a delegate, or its address is taken (a method reference): IFTI applies no literal
+  narrowing (value range propagation) and no contextual lambda-return conversion, and a template's address needs its
+  instance;
+- another member of its overload set stays a function, so overload resolution never weighs a template against a
+  function.
+
+A parameter typed by a type variable (or an array of one) takes a literal for a scalar instance (`List!short.of(4)`),
+so such a member is a template for non-scalar instances only: the printer writes both under
+`static if (__traits(isScalar, E))` (fact `lazy unless scalar: E`). The hand-written façades follow the same rule by
+hand; `api/compiler/facades.json` (`flint.compiler.facades/1`) lists each one's `lazy` members, the members that stay
+functions with the reason, its engine and the cap on its naming cost (List 49, Set 9, Map 85, Deque 12, Iterator and the
+function interfaces 1, which include a one-time 27 from a druntime import).
+
+**E1, the engine split** (a class whose plan says `"optimize": {"O4": true}`). The members that name none of the
+type's type variables (in their signature, bounds or any body node, `this` as a member access's receiver aside) and
+reference no member that stays move to `abstract class Erased<Name>`, printed right after the façade in the same
+region; the façade extends it. They are compiled once for every instance. Refused, with the reason in the type's
+fact O4: an interface (its members are signatures, cheap to instantiate), a superclass generic over the type's
+parameters, a constructor passing arguments to its superclass (the engine would need that constructor), a
+`port:hand` block or static initializer (not analysed), no member free of the type parameters. Constructors stay in
+the façade; D's module-level `private` lets the façade's constructors and members reach the engine's fields.
+
+**Java hazards.** Generics are erased in Java, so moving T-free code changes no behaviour for any instance. Two
+differences favour Java: a static field moved to the engine is one per type, as Java's (a template has one per
+instance), and `X!T` now converts to `ErasedX`. A façade member made a template infers its attributes, and its mangled
+name changes (no ABI: the library compiles from source).
+
+**The plan's choice.** `select` records plan v2's `optimize.O4` on the Type as fact O4 (`on`, `off`; absent: F1 only);
+O4 replaces it with its decision (`split: N members to ErasedX (...)`, `not split: ...`, `F1: N members are
+()-templates`) and marks each member it changed (`engine`, `lazy`, `lazy unless scalar: E`). FIR schema unchanged:
+the decisions are `facts` (minor 6); stage O admits O4's engine as `decls[1]`, without an element (I3) because it is
+no Java element.
+
+**Running it.** `O4Pass` is in `ir.Default()` (pipelines list it after `attrs`: `--passes …,attrs,O4`) and in
+`porter.OptimizerPasses` (`--opt=O4`, `--opt=all`). The whole-library compile (ADR-038) runs it by listing it; the
+emitter's output still has no FIR.
+
+**Checks.**
+- Golden case `cases/o4` (Box opts in and splits, Pair takes F1 only, Fixed opts out; `bodies.expected`,
+  `modules.expected` printed from stage O, compiled and run with a user module on DMD and LDC by
+  `TestO4PrintedGolden`); refusals and legality in `ir/o4_test.go`.
+- **TV on FIR:** `tv/o4-erase` (three OpenJDK static bodies in a generic fixture type that opts in;
+  `TestTVO4EngineSplitKeepsTheOracleResults`): `--opt=O4` green, 3 replays and 96 records per tree and compiler.
+- **TV of the emitter's output:** `flint-porter tv --opt=O4` puts the hand façades with F1 undone (`O4OffFacades`,
+  from facades.json's `lazy`) in the base tree and the checkout's in the opt tree.
 
 ## 5. Translation validation and golden data
 

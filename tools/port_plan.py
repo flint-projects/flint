@@ -279,7 +279,8 @@ TABLE_SCHEMAS = {'identifiers.json': 'identifiers-1.json', 'annotations.json': '
                  'control-flow-exceptions.json': 'cfe-1.json', 'rules.json': 'rules-1.json',
                  'init-policy.json': 'init-policy-1.json',
                  'extension-policy.json': 'extension-policy-1.json',
-                 'validation.json': 'validation-1.json'}
+                 'validation.json': 'validation-1.json',
+                 'facades.json': 'facades-1.json'}
 
 
 def check_tables():

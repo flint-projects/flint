@@ -107,7 +107,7 @@ func (in *porterInputs) Type(java string) *ir.TypeInfo {
 		}
 		if pl != nil {
 			pi := &ir.PlanInfo{Kind: pl.kind(), Methods: pl.Methods, State: pl.State, Default: u.Plans[java] == nil,
-				Defaults: u.planDefaults(java)}
+				Defaults: u.planDefaults(java), Optimize: pl.Optimize}
 			if pl.Storage != nil {
 				pi.Storage = *pl.Storage
 			}

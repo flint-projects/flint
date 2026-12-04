@@ -92,10 +92,12 @@ func Verify(c *Corpus) Problems {
 			v.add("schema", u.Name, "", "a unit holds exactly one top-level Type, T:%s", u.Name)
 		}
 		for i, d := range u.Decls {
-			// stage L adds module-level functions after the type (R28's forwarders); stage J has the type alone
-			if i > 0 && (d == nil || d.K != "Method" || c.Header.Stage == StageJ) {
+			// stage L adds module-level functions after the type (R28's forwarders); stage J has the type alone; stage O
+			// adds O4's engine right after it
+			engine := i == 1 && d != nil && d.K == "Type" && d.By == O4Name && c.Header.Stage == StageO
+			if i > 0 && !engine && (d == nil || d.K != "Method" || c.Header.Stage == StageJ) {
 				v.add("schema", u.Name, fmt.Sprintf("/decls[%d]", i), "a unit holds exactly one top-level Type, T:%s, "+
-					"and in stage L module-level Methods after it", u.Name)
+					"in stage L module-level Methods after it, and in stage O O4's engine right after the Type", u.Name)
 			}
 		}
 		for i, d := range u.Decls {
@@ -257,7 +259,8 @@ func (v *verifier) node(n *Node, path string, c ctx) {
 	}
 	switch n.K {
 	case "Type", "Method", "Field", "EnumConstant":
-		if v.ran[WorldName] && !c.local && n.Element == "" {
+		// O4's engine is no Java element (no row; its members keep theirs)
+		if v.ran[WorldName] && !c.local && n.Element == "" && !(n.K == "Type" && n.By == O4Name) {
 			v.add("I3", v.unit, path, "%s %s without its element ID after world", n.K, n.Sym)
 		}
 	}

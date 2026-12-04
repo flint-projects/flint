@@ -1,0 +1,100 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "o4-1/o4/Fixed.java",
+ "module": "",
+ "package": "o4",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "o4.Fixed",
+   "binary": "o4/Fixed",
+   "nesting": "top_level",
+   "line": 5,
+   "p": [88, 244],
+   "flags": ["public"],
+   "typeParams": [
+    {"name": "T", "bounds": ["java.lang.Object"]}
+   ],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [116, 138],
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [131, 138],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [131, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [131, -1],
+         "implicit": true,
+         "n": 131,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "three",
+     "line": 8,
+     "p": [143, 194],
+     "flags": ["public", "static"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [169, 194],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [179, 188],
+        "x": {"k": "literal", "p": [186, 187], "lit": "int", "t": "int", "const": "3"}
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "size",
+     "line": 11,
+     "p": [199, 242],
+     "flags": ["public"],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [217, 242],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [227, 236],
+        "x": {"k": "literal", "p": [234, 235], "lit": "int", "t": "int", "const": "0"}
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
