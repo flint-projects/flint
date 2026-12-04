@@ -21,7 +21,10 @@ module flint.engine.jdbc;
 import core.atomic : atomicLoad, atomicStore;
 import flint.arena : ArenaError = Error, Buffer, RequestArena, Result, Status;
 import flint.conc : CancelSource, Context, Deadline;
+import flint.conc.parker : logicalParker, Parker;
+import flint.conc.parklock : newParkLock, ParkLock;
 import flint.conc.slot : ProcessSlot;
+import flint.conc.word : ProcessWord;
 import flint.engine.aot.any : Any;
 import flint.engine.aot.objects : objectToString;
 import flint.engine.jdbc.pgmetadata : CatalogColumn, MetaValue, columnLabels, columnRow, columnsSql, tablesSql;
@@ -2723,8 +2726,19 @@ final class FlintDataSource : DataSource
     private int transactionIsolation = -1;
     private int loginTimeout;
     private Pool pool;
-    private bool opened;
+    /// 1 once the pool is open: read without a lock on every `getConnection`, written under `lifecycle`.
+    private shared ProcessWord opened;
     private bool closed_;
+    /// Opens the pool exactly once and closes it: Flint's park lock, so a fiber waiting for another fiber's open
+    /// (or close, which waits for leases) suspends instead of blocking its worker, and two fibers of one worker are
+    /// two owners. D's `synchronized` took druntime's monitor, recursive per OS thread, which let a second fiber of
+    /// the same worker in while the first was suspended inside (engines-3).
+    private ParkLock lifecycle;
+    version (unittest)
+    {
+        /// Test seam: runs inside the open section, before the pool opens (a test suspends the fiber here).
+        package(flint.engine) void delegate() @safe openingHook;
+    }
     /// Statement buffers closed connections gave back; the first `freeScratch` are free.
     private ubyte[][] scratchBuffers;
     /// What this data source knows of the statement texts it ran (`statementInfo`): two entries per set, the set
@@ -2735,11 +2749,13 @@ final class FlintDataSource : DataSource
     /// Create an unconfigured data source.
     this()
     {
+        lifecycle = newParkLock();
     }
 
     /// Create a data source for `jdbcUrl`.
     this(string jdbcUrl)
     {
+        this();
         this.jdbcUrl = jdbcUrl;
     }
 
@@ -2856,19 +2872,8 @@ final class FlintDataSource : DataSource
             throw new SQLNonTransientConnectionException("The data source is closed", "08003");
         if (jdbcUrl is null)
             throw new SQLException("jdbcUrl is required", "08001");
-        synchronized (this)
-        {
-            if (!opened)
-            {
-                string[string] info;
-                if (username !is null)
-                    info["user"] = username;
-                if (password !is null)
-                    info["password"] = password;
-                pool = openPool(parseUrl(jdbcUrl, info), maximumPoolSize, connectionTimeout * 1_000_000L);
-                opened = true;
-            }
-        }
+        if (opened.get() == 0)
+            openOnce();
         auto connection = borrowAlive();
         try
         {
@@ -2983,17 +2988,53 @@ final class FlintDataSource : DataSource
     /// Close the pool. Connections still out are retired when they are closed.
     void close()
     {
-        synchronized (this)
+        auto self = lifecycleOwner();
+        lifecycle.lock(self, long.max, null);
+        scope (exit)
+            lifecycle.unlock(self);
+        if (closed_)
+            return;
+        closed_ = true;
+        if (opened.get() != 0)
         {
-            if (closed_)
-                return;
-            closed_ = true;
-            if (opened)
-            {
-                Context context;
-                cast(void) pool.close(context);
-            }
+            Context context;
+            // Waits for the leases still out (Pool.close pauses), holding the lifecycle lock as the monitor was held.
+            cast(void) pool.close(context);
         }
+    }
+
+    // Open the pool unless another caller did while this one waited: exactly one open per data source. A failed open
+    // leaves it unopened, and the next caller tries again.
+    private void openOnce()
+    {
+        auto self = lifecycleOwner();
+        lifecycle.lock(self, long.max, null);
+        scope (exit)
+            lifecycle.unlock(self);
+        if (opened.get() != 0)
+            return;
+        if (closed_)
+            throw new SQLNonTransientConnectionException("The data source is closed", "08003");
+        version (unittest)
+            if (openingHook !is null)
+                openingHook();
+        string[string] info;
+        if (username !is null)
+            info["user"] = username;
+        if (password !is null)
+            info["password"] = password;
+        pool = openPool(parseUrl(jdbcUrl, info), maximumPoolSize, connectionTimeout * 1_000_000L);
+        opened.set(1);
+    }
+
+    // The calling logical thread's lock owner: its task's parker on a reactor fiber, or the parker its platform thread
+    // locked with before. A platform thread that never locked gets a parker for this lock alone (the open and close
+    // paths are cold, and neither re-enters the lock).
+    private static Parker lifecycleOwner()
+    {
+        if (auto known = logicalParker())
+            return known;
+        return new Parker;
     }
 
     /// Whether `close` was called.
@@ -3004,7 +3045,7 @@ final class FlintDataSource : DataSource
 
     private void checkUnopened()
     {
-        if (opened)
+        if (opened.get() != 0)
             throw new IllegalStateExceptionShim("The configuration of a started pool cannot change");
     }
 

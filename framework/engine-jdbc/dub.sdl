@@ -18,4 +18,5 @@ configuration "unittest" {
     targetType "library"
     sourcePaths "source" "tests"
     importPaths "source" "tests"
+    dependency "flint:engine-reactor" version="*"
 }
