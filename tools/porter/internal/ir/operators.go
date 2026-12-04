@@ -379,6 +379,16 @@ func (o *operators) equality(n *Node) *Node {
 				return o.refuse(n, Refuse("null test of a D value type", "%s", side.T))
 			}
 		}
+		if o.cd.library && lk == "ref" && rk == "ref" && genericIdentity(l.T, r.T) {
+			// ADR-038 (a wildcard's Object instance): Java compares any two castable references, D only references
+			// one of which converts to the other, and Collection<?>'s Collection!(Object_) and a view implementing
+			// Collection!E don't (ConcurrentHashMap.CollectionView#containsAll's c != this); both sides go to the
+			// root class, an interface or type variable by D's dynamic cast, which keeps the identity
+			l, r = toObject(o.cd, o.decls, l, OperatorsName), toObject(o.cd, o.decls, r, OperatorsName)
+			if l.K == "Refused" || r.K == "Refused" {
+				return o.refuse(n, Refuse("equality", "%s %s %s: no conversion to the root class", n.L.T, n.Op, n.R.T))
+			}
+		}
 		out := &Node{K: "Is", L: l, R: r, Neg: neg, T: "Z", P: n.P, Implicit: n.Implicit, Parens: n.Parens}
 		out.Rules = append(out.Rules, n.Rules...)
 		return out
@@ -582,4 +592,11 @@ func (o *operators) compound(n *Node) *Node {
 		return out
 	}
 	return n
+}
+
+// genericIdentity reports whether two reference operands of == may be D types neither of which converts to the other:
+// different Java types, one of them parameterized or a type variable (D's instances of one template are unrelated).
+func genericIdentity(l, r string) bool {
+	generic := func(sig string) bool { return strings.Contains(sig, "<") || strings.HasPrefix(sig, "T") }
+	return l != r && (generic(l) || generic(r))
 }

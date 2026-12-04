@@ -3,7 +3,10 @@
 
 package ir
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // ADR-038 decision 2 (R5 and R23 for compiled code): boxing and unboxing are Java's own calls, which the calls pass
 // resolves to the compiled classes and whose receiver check throws NullPointerException for null.
@@ -20,5 +23,44 @@ func TestLibraryBoxingIsJavasCalls(t *testing.T) {
 	}
 	if r := boxCall(&Node{K: "Conv"}, &Node{K: "Local", T: "J"}, "Ljava/lang/Integer;"); r.K != "Refused" {
 		t.Fatalf("boxing a long to Integer: %+v", r)
+	}
+}
+
+// libraryDecls is a whole-library compile's facts for the tests: Object is Object_, an interface or type variable
+// converts by D's dynamic cast, String doesn't convert.
+type libraryDecls struct{ Decls }
+
+func (libraryDecls) LibraryMode() bool                  { return true }
+func (libraryDecls) ValueType(sig string) bool          { return false }
+func (libraryDecls) IsAny(owner *Node, sig string) bool { return false }
+func (libraryDecls) ObjectConversion(owner *Node, sig string) (bool, string, []string, *Refusal) {
+	switch {
+	case sig == sigString:
+		return false, "", nil, Refuse("R23", "a String isn't an Object_")
+	case strings.HasPrefix(sig, "Ljava/util/concurrent/"):
+		return false, "", nil, nil // a library class converts implicitly
+	}
+	return true, "Object_", []string{"Object_=flint.jdk.java.lang.object.Object_"}, nil
+}
+
+// ADR-038 (a wildcard's Object instance): Java's == on references whose D instances are unrelated compares them as
+// the root class; the same parameterized type, or a non-generic pair, compares as written.
+func TestLibraryIdentityOfUnrelatedInstances(t *testing.T) {
+	owner := &Node{K: "Type", Sym: "T:java.util.concurrent.ConcurrentHashMap$CollectionView"}
+	o := &operators{cd: code{owner: owner, member: &Node{K: "Method"}, library: true}, decls: libraryDecls{}}
+	c := &Node{K: "Local", T: "Ljava/util/Collection<*>;", Local: "L1"}
+	this := &Node{K: "This", T: "Ljava/util/concurrent/ConcurrentHashMap$CollectionView<TK;TV;TE;>;"}
+	out := o.equality(&Node{K: "Binary", Op: "!=", L: c, R: this, T: "Z"})
+	if out.K != "Is" || !out.Neg || out.L.K != "DynCast" || out.L.DType != "Object_" || out.R != this {
+		t.Fatalf("c != this: %+v L %+v", out, out.L)
+	}
+	same := &Node{K: "Local", T: "Ljava/util/Collection<*>;", Local: "L2"}
+	if out := o.equality(&Node{K: "Binary", Op: "==", L: c, R: same, T: "Z"}); out.K != "Is" || out.L != c || out.R != same {
+		t.Fatalf("one type: %+v", out)
+	}
+	plain := &Node{K: "Local", T: "Ljava/lang/Thread;", Local: "L3"}
+	if out := o.equality(&Node{K: "Binary", Op: "==", L: plain, R: &Node{K: "Local", T: "Ljava/lang/Runnable;"},
+		T: "Z"}); out.K != "Is" || out.L != plain {
+		t.Fatalf("non-generic: %+v", out)
 	}
 }
