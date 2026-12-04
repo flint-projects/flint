@@ -81,6 +81,56 @@ final class Arrays
     }
 }
 
+enum MUTATE_MARK = false;
+
+final class Point
+{
+    private int x;
+
+    private this(int x)
+    {
+        this.x = x;
+    }
+
+    static Point of(int x)
+    {
+        return new Point(x);
+    }
+
+    int getX()
+    {
+        return x;
+    }
+
+    static int twice(Point p)
+    {
+        return 2 * p.x;
+    }
+}
+
+final class Stream
+{
+    private int pos;
+    private int mark;
+
+    this(int offset)
+    {
+        pos = offset;
+        mark = offset;
+    }
+
+    int read()
+    {
+        return pos++;
+    }
+
+    void markHere(int limit)
+    {
+        if (!MUTATE_MARK)
+            mark = pos;
+    }
+}
+
 final class Counter
 {
     private static int count;
@@ -125,6 +175,19 @@ func TestStrongerEvidenceRunsInD(t *testing.T) {
 			[]Case{{Args: []Value{"[0,0,0]", "7"}, Result: r("void"), ArgsAfter: []Value{"[7,7,7]", "-"}}})
 		add("p.Arrays#halve(double[])", ReplayTarget{Call: "Arrays.halve", ArgEffects: true}, []JType{doubles}, TVoid,
 			[]Case{{Args: []Value{"[" + doubles1(2) + "]"}, Result: r("void"), ArgsAfter: []Value{"[" + doubles1(1) + "]"}}})
+		// a receiver advanced once first (Prep): mark then moves, where on a fresh object it equals what it was
+		marks := []FieldProbe{{Owner: "p.Stream", Name: "mark", DName: "mark", Type: TInt, Kind: "value"}}
+		add("p.Stream#markHere(int)", ReplayTarget{New: "Stream", Call: "markHere", CtorParams: []JType{TInt},
+			Fields: marks, Prep: "read()"}, []JType{TInt}, TVoid, []Case{
+			{Ctor: []Value{"1"}, Args: []Value{"5"}, Result: r("void"), Fields: []Value{"1"}},
+			{Ctor: []Value{"1"}, Args: []Value{"5"}, Result: r("void"), Fields: []Value{"2"}, Prepared: true}})
+		// a receiver a static factory makes, and an object sample passed as an argument
+		add("p.Point#getX()", ReplayTarget{New: "Point", Factory: "of", Call: "getX", CtorParams: []JType{TInt}}, nil,
+			TInt, []Case{{Ctor: []Value{"5"}, Result: r("5")}})
+		point := JType{Kind: Ref, Name: "p.Point"}
+		add("p.Point#twice(Point)", ReplayTarget{Call: "Point.twice", Names: map[string]string{"p.Point": "Point"}},
+			[]JType{point}, TInt, []Case{{Args: []Value{NewValue{Type: "p.Point", Params: []JType{TInt},
+				Args: []Value{"3"}}.Value()}, Result: r("6")}})
 		add("p.Counter#bump()", ReplayTarget{Call: "Counter.bump", Statics: count}, nil, TVoid,
 			[]Case{{Result: r("void"), StaticsBefore: []Value{"41"}, Statics: []Value{"42"}}})
 		return strings.Join(out, "\n\n")
@@ -168,6 +231,7 @@ func TestStrongerEvidenceRunsInD(t *testing.T) {
 		"MUTATE_MESSAGE": "oracle: field #throwable.message",
 		"MUTATE_FILL":    "strength.d",
 		"MUTATE_COUNT":   "oracle: field p.Counter.count",
+		"MUTATE_MARK":    "oracle: field p.Stream.mark differs from Temurin's 2",
 	} {
 		for c, failed := range run(mutation) {
 			if !strings.Contains(failed, want) {

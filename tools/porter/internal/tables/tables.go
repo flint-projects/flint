@@ -369,6 +369,18 @@ type OracleLibrary struct {
 	// EvidenceBuckets counts a body verified only on what its cases threw (or on its constructor not throwing) as
 	// "verified (exception only)", with its cause, apart from the verified bodies whose results or state compared.
 	EvidenceBuckets bool `json:"evidenceBuckets"`
+	// ValidInputs records each body also with argument lists built to pass its preconditions (its guards, read from
+	// the IR, or its parameters' names): distinct small counts and indexes, non-empty arrays and Strings, ranges
+	// inside them; a receiver's constructor gets its own.
+	ValidInputs bool `json:"validInputs"`
+	// AdvanceWith are the zero-argument methods (by Java name, the first the receiver's class has) a constructed
+	// receiver calls before the body in extra cases: Java state a fresh object never has (a stream read once).
+	AdvanceWith []string `json:"advanceWith"`
+	// RangeChecks are the range-check methods (by name) whose calls validInputs reads as guards, each with Java's
+	// contract (checkIndex, checkFromToIndex, checkFromIndexSize, Arrays.rangeCheck); FactoryNames the static
+	// factories an object sample or a receiver prefers, in order.
+	RangeChecks  []string `json:"rangeChecks"`
+	FactoryNames []string `json:"factoryNames"`
 	// Boxes are the box result types compared through their accessor.
 	Boxes []*OracleBox `json:"boxes"`
 	// NoRun are the bodies the oracle never runs on Temurin.

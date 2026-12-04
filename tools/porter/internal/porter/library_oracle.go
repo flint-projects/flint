@@ -95,6 +95,16 @@ type oracleBody struct {
 	forward string
 	// statics are the static fields a static body writes (oracle.json "library" staticEffects)
 	statics []body.FieldProbe
+	// prep is the Java method a prepared case's receiver calls first (oracle.json "library" advanceWith)
+	prep string
+}
+
+// factoryName is a receiver maker's Java name when a static factory makes the receiver ("" for a constructor).
+func factoryName(m *classMember) string {
+	if m == nil || m.name == "<init>" {
+		return ""
+	}
+	return m.name
 }
 
 // unconstructedSuffix marks the element of a body's run on an object made without a constructor.
@@ -353,7 +363,16 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 		ob.target = body.ReplayTarget{Call: "self." + info.dMember, Sandbox: ob.target.Sandbox,
 			Setup:      body.UnconstructedReceiver(spelled, libReceivers().ZeroedFields),
 			NullFields: libReceivers().R26Fields}
-		if maker := l.receiverMaker(t); libReceivers().ConstructedReceivers && maker != nil {
+		maker := l.receiverMaker(t)
+		if maker == nil && rules.ValidInputs && !generic {
+			// a constructor whose reference parameters are built as object samples (oracle.json "library"
+			// validInputs): a real object first, the one made without a constructor only as the fallback
+			maker = ix.objectMaker(t, ob)
+			if maker == nil {
+				maker = ix.factoryMaker(t, lt, ob) // a static factory of the class (LocalDate.of)
+			}
+		}
+		if libReceivers().ConstructedReceivers && maker != nil {
 			// the object is made per case by a compiled constructor of the class, the same one on both sides; the
 			// object made without one stays as the fallback
 			alt := *ob
@@ -366,7 +385,7 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 			}
 			info.maker = maker
 			ob.target = body.ReplayTarget{New: spelled, Call: info.dMember, CtorParams: maker.params,
-				Sandbox: ob.target.Sandbox}
+				Sandbox: ob.target.Sandbox, Factory: maker.dName}
 		}
 	}
 	// the object's fields after a constructor body, or after a void body on an object made per case (oracle.json
@@ -429,6 +448,24 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 		ob.alt.target.OwnMinimal, ob.alt.target.MaskIdentity = ob.target.OwnMinimal, ob.target.MaskIdentity
 	}
 	ob.target.Names, ob.target.Values = info.names, info.values
+	if len(rules.AdvanceWith) > 0 && ob.target.New == spelled && !ob.target.Abstract && ob.target.Via == "" &&
+		ob.target.Call != "" && info.maker != nil {
+		// a receiver advanced once before the body (oracle.json "library" advanceWith), in extra cases
+		if p := l.advanceMethod(t, lt, rules.AdvanceWith); p != nil {
+			ob.prep, ob.target.Prep = p.Name, dNameOf(p)+"()"
+			if len(javaParams(p)) == 1 {
+				ob.target.Prep = dNameOf(p) + "(1)" // one int or long argument, as Temurin's call passes
+			}
+		}
+	}
+	if rules.ValidInputs {
+		info.valid = ix.validCases(ob, m) // recorded beside the sampled inputs (oracle_inputs.go)
+		if ob.alt != nil && len(info.params) > 0 {
+			alt := *ob.alt
+			alt.info = ob.alt.info
+			ob.alt.info.valid = ix.validCases(&alt, m)
+		}
+	}
 	return ob
 }
 
@@ -889,8 +926,30 @@ func javaCall(ob *oracleBody) body.OracleBody {
 		call.SkipUnmade = ob.abstract && libReceivers().SkipUnmade
 	case info.maker != nil:
 		call.Ctor, call.SkipUnmade = info.maker.params, libReceivers().SkipUnmade
+		call.Factory = factoryName(info.maker)
 		call.Inputs = body.RecordedInputs(info.element, append(append([]body.JType{}, info.maker.params...),
 			info.params...), info.values)
+	}
+	// the valid inputs (oracle.json "library" validInputs), each once
+	seen := map[string]bool{}
+
+	for _, in := range call.Inputs {
+		seen[strings.Join(in, "\x00")] = true
+	}
+	for _, in := range info.valid {
+		if k := strings.Join(in, "\x00"); !seen[k] {
+			seen[k] = true
+			call.Inputs = append(call.Inputs, in)
+		}
+	}
+	// then the prepared cases: the valid inputs, else the first sampled ones, on a receiver advanced first
+	if ob.prep != "" && info.maker != nil {
+		prepared := info.valid
+		if len(prepared) == 0 {
+			prepared = call.Inputs[:min(3, len(call.Inputs))]
+		}
+		call.Prep, call.PrepFrom = ob.prep, len(call.Inputs)
+		call.Inputs = append(call.Inputs, prepared...)
 	}
 	return call
 }

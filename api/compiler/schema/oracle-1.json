@@ -439,6 +439,34 @@
     "evidenceBuckets": {
      "type": "boolean"
     },
+    "validInputs": {
+     "type": "boolean"
+    },
+    "advanceWith": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]*$"
+     }
+    },
+    "rangeChecks": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "checkIndex",
+       "checkFromToIndex",
+       "checkFromIndexSize",
+       "rangeCheck"
+      ]
+     }
+    },
+    "factoryNames": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]*$"
+     }
+    },
     "boxes": {
      "type": "array",
      "items": {
@@ -575,6 +603,10 @@
     "argumentEffects",
     "staticEffects",
     "evidenceBuckets",
+    "validInputs",
+    "advanceWith",
+    "rangeChecks",
+    "factoryNames",
     "boxes",
     "noRun",
     "noOracleReasons",

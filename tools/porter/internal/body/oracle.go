@@ -58,6 +58,8 @@ type Case struct {
 	// after it returned (oracle.json "library" staticEffects); nil when none were recorded.
 	StaticsBefore []Value `json:"staticsBefore,omitempty"`
 	Statics       []Value `json:"statics,omitempty"`
+	// Prepared cases call the receiver's ReplayTarget.Prep method before the body (oracle.json "library" advanceWith).
+	Prepared bool `json:"prepared,omitempty"`
 }
 
 // FieldProbe is one field of a body's object that the oracle reads after the body returns (oracle.json "library"
@@ -599,6 +601,13 @@ type OracleBody struct {
 	// ArgEffects reads the arrays passed in back after each call (oracle.json "library" argumentEffects): the line
 	// carries "\targs:" and one value per argument.
 	ArgEffects bool
+	// Factory, when set, is the static method of Type (by Java name, typed by Ctor) that makes the receiver instead of
+	// a constructor (oracle.json "library" validInputs: a class no constructor makes).
+	Factory string
+	// Prep, when set, is a zero-argument method of the receiver's class that the inputs from PrepFrom on call on the
+	// receiver before the body (oracle.json "library" advanceWith): Java state a fresh object never has.
+	Prep     string
+	PrepFrom int
 }
 
 // JavaDriver is a single-file Java program (run with `java --add-opens ... Driver.java`) printing one line per case:
@@ -933,11 +942,42 @@ public class Driver {
         return out;
         });
     }
-    static void make(int body, int index, Constructor<?> k, Object[] cargs, Method m, Object... args) {
+    // a receiver is made by a constructor, or by a static factory of its class (OracleBody.Factory)
+    static Object build(Object k, Object[] cargs) throws Exception {
+        if (k instanceof Constructor<?> c) return c.newInstance(cargs);
+        return ((Method) k).invoke(null, cargs);
+    }
+    static void make(int body, int index, Object k, Object[] cargs, Method m, Object... args) {
         make(body, index, k, cargs, false, m, args);
     }
     // skip: a case whose receiver isn't made (its constructor throws) is left out (oracle.json "receivers")
-    static void make(int body, int index, Constructor<?> k, Object[] cargs, boolean skip, Method m, Object... args) {
+    static void make(int body, int index, Object k, Object[] cargs, boolean skip, Method m, Object... args) {
+        make(body, index, k, cargs, skip, null, m, args);
+    }
+    // the receiver's method a prepared case calls first (OracleBody.Prep), found up its class chain: no argument, or
+    // one int or long, called with 1
+    static void prepare(Object self, String name) throws Exception {
+        for (Class<?> x = self.getClass(); x != null; x = x.getSuperclass()) {
+            for (Method p : x.getDeclaredMethods()) {
+                if (!p.getName().equals(name) || Modifier.isStatic(p.getModifiers())) continue;
+                Class<?>[] ts = p.getParameterTypes();
+                if (ts.length == 0) {
+                    p.setAccessible(true);
+                    p.invoke(self);
+                    return;
+                }
+                if (ts.length == 1 && (ts[0] == int.class || ts[0] == long.class)) {
+                    p.setAccessible(true);
+                    p.invoke(self, ts[0] == long.class ? (Object) 1L : (Object) 1);
+                    return;
+                }
+            }
+        }
+        throw new NoSuchMethodException(name);
+    }
+    // prep: a prepared case advances the receiver first (its Prep method); a receiver it can't advance skips the case
+    static void make(int body, int index, Object k, Object[] cargs, boolean skip, String prep, Method m,
+            Object... args) {
         String[][] fs = FS, rfs = RFS;
         boolean as = AS;
         timed(body, index, () -> {
@@ -946,9 +986,10 @@ public class Driver {
         try {
             Object self;
             try {
-                self = k.newInstance(cargs);
+                self = build(k, cargs);
+                if (prep != null) prepare(self, prep);
             } catch (InvocationTargetException e) {
-                if (skip) return "S\tunmade";
+                if (skip || prep != null) return "S\tunmade";
                 throw e;
             }
             Object r = m.invoke(self, args);
@@ -996,10 +1037,25 @@ public class Driver {
 		}
 		fmt.Fprintf(&b, "        observed.put(%q, new String[] {%s});\n", r.Java, strings.Join(names, ", "))
 	}
-	for i := range bodies {
-		fmt.Fprintf(&b, "        try { body%d(); } catch (Throwable e) { System.out.println(\"%d\\t-1\\tX\\t\" + e); }\n", i, i)
+	// the bodies run from methods of at most bodiesPerRun each: one method of thousands of calls passes the JVM's 64
+	// KB limit on a method's code
+	const bodiesPerRun = 1000
+	for i := 0; i < len(bodies); i += bodiesPerRun {
+		fmt.Fprintf(&b, "        run%d();\n", i/bodiesPerRun)
 	}
 	b.WriteString("        System.out.flush();\n        Runtime.getRuntime().halt(0); // past any worker a timed-out call left blocked\n    }\n")
+	for i := range bodies {
+		if i%bodiesPerRun == 0 {
+			if i > 0 {
+				b.WriteString("    }\n")
+			}
+			fmt.Fprintf(&b, "    static void run%d() {\n", i/bodiesPerRun)
+		}
+		fmt.Fprintf(&b, "        try { body%d(); } catch (Throwable e) { System.out.println(\"%d\\t-1\\tX\\t\" + e); }\n", i, i)
+	}
+	if len(bodies) > 0 {
+		b.WriteString("    }\n")
+	}
 	for i, body := range bodies {
 		classes := make([]string, len(body.Params))
 		for j, p := range body.Params {
@@ -1033,6 +1089,8 @@ public class Driver {
 			case body.Concrete != "":
 				fmt.Fprintf(&b, "        Constructor<?> k = load(%q).getDeclaredConstructor(%s);\n", body.Concrete,
 					strings.Join(kc, ", "))
+			case body.Factory != "":
+				fmt.Fprintf(&b, "        Method k = c.getDeclaredMethod(%q%s);\n", body.Factory, prefixed(kc))
 			default:
 				fmt.Fprintf(&b, "        Constructor<?> k = c.getDeclaredConstructor(%s);\n", strings.Join(kc, ", "))
 			}
@@ -1061,6 +1119,10 @@ public class Driver {
 				skip := ""
 				if body.SkipUnmade {
 					skip = "true, "
+				}
+				if body.Prep != "" && k >= body.PrepFrom {
+					// a prepared case: the receiver advanced by its Prep method first
+					skip = fmt.Sprintf("%t, %q, ", body.SkipUnmade, body.Prep)
 				}
 				fmt.Fprintf(&b, "        make(%d, %d, k, new Object[] {%s}, %sm%s);\n", i, k,
 					strings.Join(javaArgs(in[:n], body.Ctor), ", "), skip, prefixed(javaArgs(in[n:], body.Params)))
@@ -1241,6 +1303,11 @@ type ReplayTarget struct {
 	// Statics; oracle.json "library" argumentEffects and staticEffects).
 	ArgEffects bool
 	Statics    []FieldProbe
+	// Prep is the call (D member and arguments, "skip(1)") a prepared case's receiver makes before the body
+	// (Case.Prepared).
+	Prep string
+	// Factory is the D static member of New that makes the receiver instead of a constructor.
+	Factory string
 	// OwnMinimal makes an abstract class's objects as MinimalSubclass, declared in the module copy, instead of
 	// std.typecons.BlackHole (oracle.json "library" ownMinimalSubclass).
 	OwnMinimal bool
@@ -1449,6 +1516,9 @@ func (t ReplayTarget) construct(args string) string {
 	if t.Via != "" {
 		return "(cast(" + t.New + ") new " + t.Via + "(" + args + "))"
 	}
+	if t.Factory != "" {
+		return t.New + "." + t.Factory + "(" + args + ")" // a static factory of the class makes it
+	}
 	return "new " + t.New + "(" + args + ")"
 }
 
@@ -1573,6 +1643,7 @@ func dArgs(in []Value, types []JType, names map[string]string, values map[string
 			if values[n.Type] {
 				out[i] = spelled + "(" + strings.Join(args, ", ") + ")" // a struct is built without new
 			}
+			out[i] = asParam(out[i], n.Type, types[i], names)
 			continue
 		}
 		if typeID, member, ok := valueSample(v); ok {
@@ -1583,7 +1654,7 @@ func dArgs(in []Value, types []JType, names map[string]string, values map[string
 			if strings.HasPrefix(v, staticPrefix) {
 				member = dName(member)
 			}
-			out[i] = spelled + "." + member
+			out[i] = asParam(spelled+"."+member, typeID, types[i], names)
 			continue
 		}
 		if v == "null" && types[i].Kind == Ref && values[types[i].Name] {
@@ -1751,6 +1822,13 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 			break
 		}
 	}
+	for _, c := range cases {
+		if c.Prepared && target.Prep != "" {
+			fmt.Fprintf(&b, "    static T oraclePrepared(T)(T receiver)\n    {\n        receiver.%s;\n        return receiver;\n    }\n\n",
+				target.Prep)
+			break
+		}
+	}
 	b.WriteString(sampleImports(cases))
 	if target.Sandbox {
 		b.WriteString("    import flint.java.internal.oraclesandbox : OracleSandbox;\n\n" +
@@ -1815,6 +1893,9 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 				return "", err
 			}
 			receiver = target.construct(strings.Join(cargs, ", "))
+			if c.Prepared && target.Prep != "" {
+				receiver = "oraclePrepared(" + receiver + ")" // the receiver advanced by its Prep method first
+			}
 			invoke = receiver + "." + target.Call + "(" + strings.Join(args, ", ") + ")"
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
@@ -2572,4 +2653,15 @@ func someCompared(probes []FieldProbe, values []Value) bool {
 		return true
 	}
 	return false
+}
+
+// asParam is an object sample's D expression typed as its parameter when it builds a subtype of it (a StringBuffer for
+// a CharSequence): an overload set that takes both (insert(int, CharSequence), insert(int, StringBuffer)) then
+// resolves as Java's call does.
+func asParam(expr, built string, param JType, names map[string]string) string {
+	if param.Kind != Ref || rawName(param.Name) == built || names[param.Name] == "" || names[param.Name] == "Any" ||
+		names[TypedObjectNull] == "" { // the whole-library oracle's: the porter's committed replays stay as they are
+		return expr
+	}
+	return "cast(" + names[param.Name] + ") " + expr
 }

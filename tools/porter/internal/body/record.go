@@ -157,6 +157,13 @@ func DRecord(element string, target ReplayTarget, params []JType, cases []Case) 
 	fmt.Fprintf(&b, "@(%s)\n%sunittest\n{\n    import %s : record;\n\n", stringD("port:record "+element), attr,
 		RecordModule)
 	b.WriteString(recordPrologue(target))
+	for _, c := range cases {
+		if c.Prepared && target.Prep != "" {
+			fmt.Fprintf(&b, "    static T oraclePrepared(T)(T receiver)\n    {\n        receiver.%s;\n        return receiver;\n    }\n\n",
+				target.Prep)
+			break
+		}
+	}
 	b.WriteString(sampleImports(cases))
 	label := stringD(element)
 	for i, c := range cases {
@@ -176,8 +183,11 @@ func DRecord(element string, target ReplayTarget, params []JType, cases []Case) 
 			if err != nil {
 				return "", err
 			}
-			invoke = target.construct(strings.Join(cargs, ", ")) + "." + target.Call + "(" +
-				strings.Join(args, ", ") + ")"
+			receiver := target.construct(strings.Join(cargs, ", "))
+			if c.Prepared && target.Prep != "" {
+				receiver = "oraclePrepared(" + receiver + ")" // as the replay advances it
+			}
+			invoke = receiver + "." + target.Call + "(" + strings.Join(args, ", ") + ")"
 		default:
 			invoke = target.Call + "(" + strings.Join(args, ", ") + ")"
 		}

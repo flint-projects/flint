@@ -45,6 +45,7 @@ type oracleInfo struct {
 	hand      bool // a lane wrote it (a port:body region): never refused, reported
 	literals  map[string][]body.Value
 	extra     [][]body.Value    // a lane's own inputs from the golden file
+	valid     [][]body.Value    // inputs built to pass the body's guards (oracle.json "library" validInputs)
 	noOracle  string            // why a hand body can't be sampled
 	blocks    string            // why the oracle never calls it on Temurin (body.Blocking)
 	sandbox   string            // why it records and replays in a private directory of its own (body.Sandboxed)
@@ -1214,7 +1215,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 		}
 		if calls[bi].Name != "<init>" && calls[bi].Ctor != nil {
 			n := len(calls[bi].Ctor)
-			c := body.Case{Ctor: in[:n], Args: in[n:]}
+			c := body.Case{Ctor: in[:n], Args: in[n:], Prepared: calls[bi].Prep != "" && ci >= calls[bi].PrepFrom}
 			switch parts[2] {
 			case "R":
 				v := parts[3]

@@ -262,3 +262,40 @@ func TestNativeFlagsComeFromTheBlocksOrLocalNatives(t *testing.T) {
 	repo.NativeLinkFlags("java-security", "dmd", []string{"FlintNativeOpenssl"})
 	t.Error("no EnvironmentProblem")
 }
+
+// TestRoundFiveInputsRunOnTemurin: a receiver a static factory makes (LocalDate.of), a receiver advanced once before
+// the body (ByteArrayInputStream.skip(1), then mark: the mark moves where a fresh stream's doesn't), and an array argument
+// read back after the call (Arrays.fill over a range inside it).
+func TestRoundFiveInputsRunOnTemurin(t *testing.T) {
+	p := pinnedTemurin(t)
+	ints := body.JType{Kind: body.Array, Elem: &body.TInt}
+	bytes := body.JType{Kind: body.Array, Elem: &body.TByte}
+	mark := []body.FieldProbe{{Owner: "java.io.ByteArrayInputStream", Name: "mark", Type: body.TInt, Kind: "value"}}
+	calls := []body.OracleBody{
+		{Element: "java.time.LocalDate#getDayOfMonth()", Type: "java.time.LocalDate", Name: "getDayOfMonth",
+			Returns: body.TInt, Ctor: []body.JType{body.TInt, body.TInt, body.TInt}, Factory: "of",
+			Inputs: [][]body.Value{{"2024", "3", "7"}}},
+		{Element: "java.io.ByteArrayInputStream#mark(int)", Type: "java.io.ByteArrayInputStream", Name: "mark",
+			Params: []body.JType{body.TInt}, Returns: body.TVoid, Ctor: []body.JType{bytes}, Fields: mark,
+			Inputs: [][]body.Value{{"[1,2,3]", "5"}, {"[1,2,3]", "5"}}, Prep: "skip", PrepFrom: 1},
+		{Element: "java.util.Arrays#fill(int[],int,int,int)", Type: "java.util.Arrays", Name: "fill", Static: true,
+			Params: []body.JType{ints, body.TInt, body.TInt, body.TInt}, Returns: body.TVoid, ArgEffects: true,
+			Inputs: [][]body.Value{{"[0,0,0,0]", "1", "3", "9"}}},
+	}
+	stdout, _, err := p.javaOnce(calls, []string{"java.base/java.io"}, t.TempDir()) // the mark field is read by reflection
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, why := map[string][]body.Case{}, map[string]string{}
+	parseJava(calls, stdout, out, why, func(string) {})
+	if c := out[calls[0].Element]; len(c) != 1 || c[0].Result == nil || *c[0].Result != "7" {
+		t.Errorf("LocalDate.of(2024, 3, 7).getDayOfMonth(): %+v %v", c, why)
+	}
+	if c := out[calls[1].Element]; len(c) != 2 || len(c[0].Fields) != 1 || len(c[1].Fields) != 1 ||
+		c[0].Fields[0] != "0" || c[1].Fields[0] != "1" || !c[1].Prepared {
+		t.Errorf("mark on a fresh stream is 0, on one read once 1: %+v %v", c, why)
+	}
+	if c := out[calls[2].Element]; len(c) != 1 || len(c[0].ArgsAfter) != 4 || c[0].ArgsAfter[0] != "[0,9,9,0]" {
+		t.Errorf("Arrays.fill(a, 1, 3, 9) leaves [0,9,9,0]: %+v %v", c, why)
+	}
+}

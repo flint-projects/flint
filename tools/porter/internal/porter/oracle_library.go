@@ -37,6 +37,10 @@ type oracleIndex struct {
 	noRun   map[string]string
 	// concrete memoizes each declaring type's concrete receivers
 	concrete map[string][]*concreteReceiver
+	// elements are the compiled corpus's methods and constructors by element (a receiver maker's own guards)
+	elements map[string]*ir.Node
+	// objects memoizes each reference type's object sample ("" for none)
+	objects map[string]body.Value
 }
 
 // concreteReceiver is a compiled class whose object stands in for an abstract class's or an interface's: its D
@@ -53,7 +57,8 @@ type concreteReceiver struct {
 // receivers are on (after the tree is written, so its facts never reach the compile).
 func (l *library) newOracleIndex(clean map[string]bool) *oracleIndex {
 	ix := &oracleIndex{l: l, rules: libReceivers(), clean: clean, subtypes: map[string][]string{},
-		methods: map[string]*ir.Node{}, noRun: map[string]string{}, concrete: map[string][]*concreteReceiver{}}
+		methods: map[string]*ir.Node{}, noRun: map[string]string{}, concrete: map[string][]*concreteReceiver{},
+		elements: map[string]*ir.Node{}, objects: map[string]body.Value{}}
 	for id, n := range l.calls.nodes {
 		lt := l.types[id]
 		if lt == nil || n.DKind == "" {
@@ -67,6 +72,9 @@ func (l *library) newOracleIndex(clean map[string]bool) *oracleIndex {
 		for _, m := range n.Members {
 			if m.K == "Method" && strings.HasPrefix(m.Sym, "M:") {
 				ix.methods[m.Sym] = m
+			}
+			if m.K == "Method" && m.Element != "" {
+				ix.elements[m.Element] = m
 			}
 		}
 	}
@@ -939,4 +947,370 @@ func (l *library) staticWrites(t *ir.Node, lt *libType, m *ir.Node) []body.Field
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
+}
+
+// javaParams are a method's parameters as the oracle samples them: R8's implicit file and line left out.
+func javaParams(m *ir.Node) []*ir.Node {
+	var out []*ir.Node
+	for _, p := range m.Params {
+		if p.Implicit && (p.Local == "F" || p.Local == "N") {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
+}
+
+// validCases are a body's valid argument lists (oracle.json "library" validInputs, oracle_inputs.go): the
+// receiver's constructor's own valid arguments first when a constructor makes it, then the body's.
+func (ix *oracleIndex) validCases(ob *oracleBody, m *ir.Node) [][]body.Value {
+	info := ob.info
+	// an object sample stands for a parameter only where the replay spells the parameter's type as the object's
+	// class (a type variable's erasure is spelled as its bound, not as Object_)
+	objects := func(t body.JType) (body.Value, bool) {
+		v, ok := ix.objectSample(t)
+		if !ok {
+			return "", false
+		}
+		spelled, _ := ix.l.calls.spelled(ix.l.types[t.Name])
+		if info.names[t.Name] != spelled {
+			return "", false
+		}
+		ix.sampleNames(v, ob) // a subtype's sample is spelled as the subtype
+		return v, true
+	}
+	mine := [][]body.Value{{}}
+	if len(info.params) > 0 {
+		mine = validInputs(m, javaParams(m), info.params, 2, objects)
+	}
+	if info.ctor || info.maker == nil {
+		if len(info.params) == 0 {
+			return nil
+		}
+		return mine
+	}
+	makers := [][]body.Value{{}}
+	if len(info.maker.params) > 0 {
+		ctor := ix.elements[info.maker.element]
+		if ctor == nil {
+			return nil
+		}
+		makers = validInputs(ctor, javaParams(ctor), info.maker.params, 2, objects)
+	}
+	var out [][]body.Value
+	for _, k := range makers {
+		for _, a := range mine {
+			out = append(out, append(append([]body.Value{}, k...), a...))
+		}
+	}
+	return out
+}
+
+// advanceParams reports whether a method takes no argument, or one int or long (called with 1).
+func advanceParams(m *ir.Node) bool {
+	ps := javaParams(m)
+	if len(ps) == 0 {
+		return true
+	}
+	t := jtypeOf(ps[0].Type)
+	return len(ps) == 1 && (t == body.TInt || t == body.TLong)
+}
+
+// advanceMethod is the receiver class's instance method (no argument, or one int or long) the oracle advances a receiver with
+// (oracle.json "library" advanceWith, in its order): compiled, on the class or a superclass, and callable from the
+// class's module copy.
+func (l *library) advanceMethod(t *ir.Node, lt *libType, names []string) *ir.Node {
+	for _, name := range names {
+		n, owner := t, lt
+		for depth := 0; n != nil && owner != nil && depth < 16; depth++ {
+			for _, m := range n.Members {
+				if m.K != "Method" || m.Role == "ctor" || m.Name != name || hasWord(m.Mods, "static") ||
+					!advanceParams(m) || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" {
+					continue
+				}
+				if owner == lt || hasWord(m.Mods, "public") {
+					return m
+				}
+			}
+			owner = l.typeOfSig(erasedSig(n.Super, nil))
+			if owner == nil {
+				break
+			}
+			n = l.calls.nodes[owner.id]
+		}
+	}
+	return nil
+}
+
+// objectSample is a reference parameter's object sample for valid inputs (oracle.json "library" validInputs): an
+// object of the parameter's own compiled class, built by its public constructor whose parameters are primitives and
+// Strings, with that constructor's valid arguments (`new:` values, which Temurin builds by reflection and the replay
+// with new). An abstract, generic, inner or enum class has none.
+func (ix *oracleIndex) objectSample(t body.JType) (body.Value, bool) {
+	if v, ok := ix.objects[t.Name]; ok {
+		return v, v != ""
+	}
+	ix.objects[t.Name] = ""
+	if t.Name == "java.lang.Object" {
+		return "", false // its identity (hashCode, toString) is all an Object has: no two runs agree
+	}
+	l := ix.l
+	lt := l.types[t.Name]
+	if lt == nil || lt.refused != "" || lt.lang != "" || lt.id != t.Name || lt.outer != nil && !lt.hoisted {
+		return "", false
+	}
+	n := l.calls.nodes[lt.id]
+	if n != nil && (n.DKind == "interface" || hasWord(n.DMods, "abstract")) && len(n.TypeParams) == 0 {
+		// an abstract class or an interface: a compiled concrete subtype's sample (ZoneOffset for ZoneId), the
+		// subtypes G2 marks instantiated first
+		subs := append([]string{}, ix.subtypes[lt.id]...)
+		sort.SliceStable(subs, func(i, j int) bool { return ix.instantiated[subs[i]] && !ix.instantiated[subs[j]] })
+		for _, sub := range subs {
+			if v, ok := ix.objectSample(body.JType{Kind: body.Ref, Name: sub}); ok {
+				ix.objects[t.Name] = v
+				return v, true
+			}
+		}
+		return "", false
+	}
+	if n == nil || n.DKind != "class" || hasWord(n.DMods, "abstract") || len(n.TypeParams) > 0 ||
+		l.genericOuter(lt) || !ix.clean[lt.module] {
+		return "", false
+	}
+	if !hasWord(n.Mods, "public") {
+		return "", false
+	}
+	maker := l.receiverMaker(n)
+	var ctor *ir.Node
+	if maker != nil {
+		ctor = l.ctorNode(n, maker)
+	}
+	if ctor == nil || !hasWord(ctor.Mods, "public") {
+		// no public constructor (Temurin builds the object with getConstructor): a public static factory instead
+		if v := ix.factorySample(n, lt); v != "" {
+			ix.objects[t.Name] = v
+			return v, true
+		}
+		return "", false
+	}
+	for _, p := range maker.params {
+		if p.Kind != body.Prim && p.Kind != body.Str {
+			return "", false
+		}
+	}
+	var args []body.Value
+	if len(maker.params) > 0 {
+		valid := validInputs(ix.elements[maker.element], javaParams(ix.elements[maker.element]), maker.params, 1, nil)
+		if len(valid) == 0 {
+			return "", false
+		}
+		args = valid[0]
+	}
+	v := body.NewValue{Type: lt.id, Params: maker.params, Args: args}.Value()
+	ix.objects[t.Name] = v
+	return v, true
+}
+
+// objectMaker is, for a class no constructor of primitives and Strings makes, a compiled constructor whose reference
+// parameters all have object samples (objectSample): the one with the fewest parameters. The parameters' D spellings
+// and imports go into ob's names and imports, as a typed null's do.
+func (ix *oracleIndex) objectMaker(t *ir.Node, ob *oracleBody) *classMember {
+	var best *classMember
+	var bestNames map[string]string
+	var bestImports []string
+	for _, m := range t.Members {
+		if m.K != "Method" || m.Role != "ctor" || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" {
+			continue
+		}
+		params, names, imports, ok := ix.makerParams(m)
+		refs := 0
+		for _, p := range params {
+			if p.Kind == body.Ref {
+				refs++
+			}
+		}
+		if !ok || refs == 0 {
+			continue
+		}
+		c := &classMember{element: m.Element, name: "<init>", private: hasWord(m.Mods, "private"), params: params}
+		if best == nil || len(c.params) < len(best.params) {
+			best, bestNames, bestImports = c, names, imports
+		}
+	}
+	if best != nil {
+		for k, v := range bestNames {
+			ob.info.names[k] = v
+		}
+		ob.imports = append(ob.imports, bestImports...)
+	}
+	return best
+}
+
+// factoryRank is a static factory's rank by name (oracle.json "library" factoryNames, in order); any other comes after
+// them.
+func factoryRank(name string) int {
+	names := libReceivers().FactoryNames
+	for i, f := range names {
+		if f == name {
+			return i
+		}
+	}
+	return len(names)
+}
+
+// factorySample is a class's object sample by a public static factory of its own (body.CallValue): compiled, returning
+// the class, with int, long and String parameters only (the literals Java and D spell alike), called with its valid
+// arguments; "" when the class has none.
+func (ix *oracleIndex) factorySample(n *ir.Node, lt *libType) body.Value {
+	self := "L" + strings.ReplaceAll(lt.id, ".", "/") + ";"
+	rank := factoryRank
+	var best *ir.Node
+	for _, m := range n.Members {
+		if m.K != "Method" || m.Role == "ctor" || !hasWord(m.Mods, "static") || !hasWord(m.Mods, "public") ||
+			m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" || erasedSig(m.Returns, nil) != self ||
+			dNameOf(m) != m.Name || len(m.TypeParams) > 0 {
+			continue
+		}
+		ok := true
+		for _, p := range javaParams(m) {
+			switch jtypeOf(p.Type) {
+			case body.TInt, body.TLong, body.TString:
+			default:
+				ok = false
+			}
+		}
+		if ok && (best == nil || rank(m.Name) < rank(best.Name) ||
+			rank(m.Name) == rank(best.Name) && len(m.Params) < len(best.Params)) {
+			best = m
+		}
+	}
+	if best == nil {
+		return ""
+	}
+	var types []body.JType
+	for _, p := range javaParams(best) {
+		types = append(types, jtypeOf(p.Type))
+	}
+	var args []body.Value
+	if len(types) > 0 {
+		valid := validInputs(best, javaParams(best), types, 1, nil)
+		if len(valid) == 0 {
+			return ""
+		}
+		args = valid[0]
+	}
+	literals := make([]string, len(args))
+	for i, a := range args {
+		switch {
+		case types[i] == body.TString:
+			literals[i] = strconv.Quote(asciiOf(a))
+		case types[i] == body.TLong:
+			literals[i] = a + "L"
+		default:
+			literals[i] = a
+		}
+	}
+	return body.CallValue(lt.id, best.Name+"("+strings.Join(literals, ", ")+")")
+}
+
+// asciiOf is a canonical String value's text (the valid inputs' Strings are ASCII).
+func asciiOf(v body.Value) string {
+	var b strings.Builder
+	for _, h := range strings.Fields(strings.TrimPrefix(v, "s:")) {
+		n, _ := strconv.ParseUint(h, 16, 16)
+		b.WriteRune(rune(n))
+	}
+	return b.String()
+}
+
+// makerParams checks a maker's parameters as objectMaker does: primitives and Strings, or references with object
+// samples, whose D spellings and imports it returns; ok false when one can't be built.
+func (ix *oracleIndex) makerParams(m *ir.Node) (params []body.JType, names map[string]string, imports []string, ok bool) {
+	l := ix.l
+	names = map[string]string{}
+	for _, p := range javaParams(m) {
+		pt := jtypeOf(p.Type)
+		params = append(params, pt)
+		switch {
+		case simple(pt):
+		case pt.Kind == body.Ref:
+			pl := l.types[pt.Name]
+			if _, has := ix.objectSample(pt); !has || pl == nil || strings.ContainsAny(p.DType, "!(") {
+				return nil, nil, nil, false
+			}
+			for _, id := range []string{pt.Name, sampleType(func() body.Value { v, _ := ix.objectSample(pt); return v }())} {
+				if sl := l.types[id]; sl != nil && names[id] == "" {
+					spelled, imp := l.calls.spelled(sl)
+					names[id] = spelled
+					if name, symbol, found := strings.Cut(imp, "="); found && strings.Contains(symbol, ".") {
+						imports = append(imports, "import "+headPart(symbol)+" : "+name+";")
+					}
+				}
+			}
+		default:
+			return nil, nil, nil, false
+		}
+	}
+	if params == nil {
+		params = []body.JType{}
+	}
+	return params, names, imports, true
+}
+
+// factoryMaker is, for a class neither a constructor of primitives and Strings nor objectMaker's makes, a compiled
+// static factory of the class that returns it (a public or package one: the replay calls it through the class's
+// name, where a private head of its overload set would hide), its parameters built as objectMaker's are; the names
+// factorySample prefers first, then the fewest parameters.
+func (ix *oracleIndex) factoryMaker(t *ir.Node, lt *libType, ob *oracleBody) *classMember {
+	self := "L" + strings.ReplaceAll(lt.id, ".", "/") + ";"
+	rank := factoryRank
+	var best *classMember
+	var bestNames map[string]string
+	var bestImports []string
+	for _, m := range t.Members {
+		if m.K != "Method" || m.Role == "ctor" || !hasWord(m.Mods, "static") || hasWord(m.Mods, "private") ||
+			hasWord(m.Mods, "protected") || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" ||
+			erasedSig(m.Returns, nil) != self || len(m.TypeParams) > 0 {
+			continue
+		}
+		params, names, imports, ok := ix.makerParams(m)
+		if !ok {
+			continue
+		}
+		c := &classMember{element: m.Element, name: m.Name, dName: dNameOf(m), params: params}
+		if best == nil || rank(c.name) < rank(best.name) || rank(c.name) == rank(best.name) && len(c.params) < len(best.params) {
+			best, bestNames, bestImports = c, names, imports
+		}
+	}
+	if best != nil {
+		for k, v := range bestNames {
+			ob.info.names[k] = v
+		}
+		ob.imports = append(ob.imports, bestImports...)
+	}
+	return best
+}
+
+// sampleType is the type an object sample builds (a `new:` or `call:` value's type id).
+func sampleType(v body.Value) string {
+	if n, ok := body.ParseNew(v); ok {
+		return n.Type
+	}
+	rest := strings.TrimPrefix(v, "call:")
+	id, _, _ := strings.Cut(rest, "#")
+	return id
+}
+
+// sampleNames records the D spelling and import of the type an object sample builds, for the replay to spell it.
+func (ix *oracleIndex) sampleNames(v body.Value, ob *oracleBody) {
+	id := sampleType(v)
+	lt := ix.l.types[id]
+	if lt == nil || ob.info.names[id] != "" {
+		return
+	}
+	spelled, imp := ix.l.calls.spelled(lt)
+	ob.info.names[id] = spelled
+	if name, symbol, found := strings.Cut(imp, "="); found && strings.Contains(symbol, ".") {
+		ob.imports = append(ob.imports, "import "+headPart(symbol)+" : "+name+";")
+	}
 }

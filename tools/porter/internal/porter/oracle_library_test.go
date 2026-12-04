@@ -331,3 +331,44 @@ func TestStaticWritesFollowTheClassesOwnCalls(t *testing.T) {
 		t.Fatalf("the statics bump writes, its own and add's: %v", got)
 	}
 }
+
+// TestValidInputsPassTheBodysGuards: oracle.json "library" validInputs builds argument lists that pass a body's own
+// guards (an if that throws, a range check), with distinct small counts and indexes inside a non-empty array.
+func TestValidInputsPassTheBodysGuards(t *testing.T) {
+	local := func(l string) *ir.Node { return &ir.Node{K: "Local", Local: l} }
+	lit := func(c string) *ir.Node { return &ir.Node{K: "Lit", C: c} }
+	bin := func(op string, l, r *ir.Node) *ir.Node { return &ir.Node{K: "Binary", Op: op, L: l, R: r} }
+	b := &ir.Node{K: "Param", Local: "L0", Name: "b"}
+	off := &ir.Node{K: "Param", Local: "L1", Name: "off"}
+	n := &ir.Node{K: "Param", Local: "L2", Name: "len"}
+	// if (off < 0 || len < 0 || len > b.length - off) throw new IndexOutOfBoundsException();
+	guard := bin("||", bin("||", bin("<", local("L1"), lit("0")), bin("<", local("L2"), lit("0"))),
+		bin(">", local("L2"), bin("-", &ir.Node{K: "ArrayLen", X: local("L0")}, local("L1"))))
+	m := &ir.Node{K: "Method", Params: []*ir.Node{b, off, n}, Body: &ir.Node{K: "Block", Stmts: []*ir.Node{
+		{K: "If", Cond: guard, Then: &ir.Node{K: "Throw", X: &ir.Node{K: "New"}}},
+		{K: "ExprStmt", X: &ir.Node{K: "Call", Sym: "M:java.util.Objects.checkIndex(II)I",
+			Args: []*ir.Node{local("L1"), lit("7")}}}}}}
+	ints := body.JType{Kind: body.Array, Elem: &body.TInt}
+	got := validInputs(m, m.Params, []body.JType{ints, body.TInt, body.TInt}, 2, nil)
+	if len(got) != 2 {
+		t.Fatalf("two valid argument lists: %v", got)
+	}
+	for _, in := range got {
+		elems, _ := body.ParseArray(in[0])
+		o, _ := strconv.Atoi(in[1])
+		l, _ := strconv.Atoi(in[2])
+		if len(elems) != validArrayLength || o < 0 || l < 0 || o+l > len(elems) || o >= 7 || o == l || o == 0 {
+			t.Fatalf("an offset and length inside the array, distinct and non-zero: %v", in)
+		}
+	}
+	// no guards: the names keep an offset/length pair inside the array
+	plain := &ir.Node{K: "Method", Params: []*ir.Node{b, off, n}, Body: &ir.Node{K: "Block"}}
+	for _, in := range validInputs(plain, plain.Params, []body.JType{ints, body.TInt, body.TInt}, 3, nil) {
+		elems, _ := body.ParseArray(in[0])
+		o, _ := strconv.Atoi(in[1])
+		l, _ := strconv.Atoi(in[2])
+		if o+l > len(elems) {
+			t.Fatalf("off+len inside the array by the parameters' names: %v", in)
+		}
+	}
+}
