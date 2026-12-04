@@ -73,3 +73,38 @@ func TestInterfaceAdapterRules(t *testing.T) {
 		t.Fatal("a refused default isn't printed")
 	}
 }
+
+func TestLocalClassExtendingAnAdapterIsNotMixedAgain(t *testing.T) {
+	// CL45 beside CL56: a lambda class whose base is P's adapter gets CL44's @safe, but neither P's Defaults mixin
+	// (the adapter mixes it in once) nor an equals of its own (the adapter forwards the root class's)
+	and := g9Method("P", "and", "P!T", "P!T")
+	and.Mods, and.Body = []string{"default"}, &ir.Node{K: "Block"}
+	test := g9Method("P", "test", "bool", "T")
+	eq := g9Method("P", "equals", "bool", "Object")
+	p := g9Type("P", "interface", []string{"T"}, nil, test, and, eq)
+	own := &ir.Node{K: "Method", Role: "method", Name: "test", DName: "test", DType: "bool",
+		Params: []*ir.Node{{K: "Param", DType: "E"}}}
+	lambda := &ir.Node{K: "Type", DKind: "class", DName: "Lambda1", Bases: []string{"P_Adapter!(E)", "P!E"},
+		Members: []*ir.Node{own}, Facts: map[string]string{ir.AdapterFact: "P_Adapter!(E)"}}
+	host := g9Type("Q", "class", []string{"E"}, nil)
+	m := &ir.Node{K: "Method", Role: "method", Element: "a.Q#clear()", Body: &ir.Node{K: "Block",
+		Stmts: []*ir.Node{{K: "LocalClass", Decl: lambda}}}}
+	l := g9Library(p, host)
+	if why := l.localClasses(host, m); why != "" {
+		t.Fatal(why)
+	}
+	if !hasWord(own.Attrs, "@safe") {
+		t.Fatal("CL44: @safe")
+	}
+	if len(lambda.Mixins) != 0 || len(lambda.Members) != 1 {
+		t.Fatalf("mixed in again: mixins %v, members %d", lambda.Mixins, len(lambda.Members))
+	}
+	// without the adapter, CL45 still mixes P's Defaults in (the case the fact separates)
+	plain := &ir.Node{K: "Type", DKind: "class", DName: "Lambda2", Bases: []string{"P!E"},
+		Members: []*ir.Node{{K: "Method", Role: "method", Name: "test", DName: "test", DType: "bool",
+			Params: []*ir.Node{{K: "Param", DType: "E"}}}}}
+	m.Body.Stmts = []*ir.Node{{K: "LocalClass", Decl: plain}}
+	if why := l.localClasses(host, m); why != "" || len(plain.Mixins) != 1 {
+		t.Fatalf("CL45 without an adapter: %q %v", why, plain.Mixins)
+	}
+}
