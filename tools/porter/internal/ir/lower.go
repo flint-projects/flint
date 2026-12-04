@@ -92,6 +92,10 @@ type CalleeFact struct {
 	Complete []string `json:"complete,omitempty"`
 	// Atomic is B47's engine binding over a field's flint:conc storage (a VarHandle or Unsafe accessor).
 	Atomic *AtomicFact `json:"atomic,omitempty"`
+	// Wildcard marks the parameters whose Java type is a wildcard instance of a generic type (`Iterator<?>`), which
+	// the whole-library compile spells as the root class's instance (`Iterator!Object_`): D's templates are
+	// invariant, so only an argument of that instance converts (CL91)
+	Wildcard []bool `json:"wildcard,omitempty"`
 }
 
 // AtomicFact is a B47 binding row (its "on"): the member function the call becomes on the storage of the field a

@@ -553,7 +553,11 @@ func (l *library) dropObjectSuper(t, m *ir.Node) {
 	m.Body.Stmts = kept
 }
 
-// fileLineWords is CL6 after lowering: a constructor without R8's own file and line passes D's.
+// fileLineWords is CL6 after lowering: a constructor without R8's own file and line (CL6, CL40: its parameters would
+// make another constructor's ambiguous) records no position, as CL82's no-argument constructor doesn't (Java has no
+// file or line): its super(...) passes null and size_t.max, never its own module's __FILE__ and __LINE__, which the
+// sibling that takes the caller's position disagreed with (HttpRetryException's (String, int) beside
+// (String, int, String), cutover 4; CL94).
 func fileLineWords(m *ir.Node) {
 	for _, p := range m.Params {
 		if p.Implicit && (p.Local == "F" || p.Local == "N") {
@@ -564,10 +568,10 @@ func fileLineWords(m *ir.Node) {
 		if n.K == "CtorCall" {
 			for _, a := range n.Args {
 				if a.K == "DSym" && a.Callee == "file" {
-					a.Callee = "__FILE__"
+					a.Callee = "null"
 				}
 				if a.K == "DSym" && a.Callee == "line" {
-					a.Callee = "__LINE__"
+					a.Callee = "size_t.max"
 				}
 			}
 		}
@@ -619,6 +623,8 @@ func init() {
 	analysisTitles["CL79"] = "new float, double or char arrays are zeroed as Java's (the tree's runtime zeroed)"
 	analysisTitles["CL80"] = "an integral constant Java widens to float or double is cast (D's implicit conversion needs an exact value)"
 	analysisTitles["CL81"] = "an override of JavaThrowable's getMessage, getLocalizedMessage or getCause that can't meet the root's attributes is refused"
+	analysisTitles["CL86"] = "an instance field of another compiled class's object is read through its D storage when D lets the reader see it"
+	analysisTitles["CL92"] = "a package member is refused from another D package (a cut-over class, C7, beside the rest of its Java package)"
 	analysisTitles["CL82"] = "a throwable's no-argument constructor is plain and out of line (no file and line at each throw site)"
 	analysisTitles["CL74"] = "an enum constructor takes javac's synthetic name and ordinal and passes them to Enum's; each constant's new passes its own"
 	analysisTitles["CL72"] = "a B45 lazy static whose pure constructor may throw has a getter that isn't nothrow (round 8)"

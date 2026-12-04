@@ -22,6 +22,7 @@
        "division",
        "locks",
        "nullcheck",
+       "stringmembers",
        "strings",
        "throwables"
       ]
@@ -34,7 +35,7 @@
       "type": "array",
       "items": {
        "type": "string",
-       "pattern": "^(\\[\\*|[ZBCSIJFD]|\\?)$"
+       "pattern": "^(\\[\\*|\\[?[ZBCSIJFD]|\\?|Ljava/lang/String;)$"
       }
      },
      "attrs": {
@@ -134,6 +135,43 @@
     ],
     "additionalProperties": false
    }
+  },
+  "javaRoots": {
+   "type": "object",
+   "description": "R1 backwards (Q14, CL90): a D root under flint. -> the upstream Java package root (null: Flint's own runtime); any other root is default + root",
+   "properties": {
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "roots": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^[a-z][a-z0-9_]*$"
+     },
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "string",
+        "pattern": "^[a-z][\\w.]*$"
+       }
+      ]
+     }
+    },
+    "default": {
+     "type": "string",
+     "pattern": "^[a-z][\\w.]*\\.$"
+    }
+   },
+   "required": [
+    "reason",
+    "roots",
+    "default"
+   ],
+   "additionalProperties": false
   }
  },
  "required": [
@@ -142,7 +180,8 @@
   "intrinsics",
   "callerClassNull",
   "constants",
-  "engineTypes"
+  "engineTypes",
+  "javaRoots"
  ],
  "additionalProperties": false
 }

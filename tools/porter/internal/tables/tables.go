@@ -201,6 +201,15 @@ type LibraryTable struct {
 	CallerClassNull map[string]string              `json:"callerClassNull"`
 	Constants       map[string]*LibraryConstantRow `json:"constants"`
 	EngineTypes     map[string]*LibraryEngineType  `json:"engineTypes"`
+	JavaRoots       LibraryJavaRoots               `json:"javaRoots"`
+}
+
+// LibraryJavaRoots is R1's map of a D root under `flint.` back to the upstream's Java package root (Q14, CL90): a root
+// maps to its value, a null value is Flint's own runtime (no Java name), and any other root is Default plus the root.
+type LibraryJavaRoots struct {
+	Reason  string             `json:"reason"`
+	Roots   map[string]*string `json:"roots"`
+	Default string             `json:"default"`
 }
 
 // LibraryEngineType is M3: a JDK-internal type the compiled tree spells as a type of its runtime support.

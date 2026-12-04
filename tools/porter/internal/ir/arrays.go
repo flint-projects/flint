@@ -25,8 +25,24 @@ var ArraysPass = &Pass{Name: ArraysName, Version: 1, Stage: StageJL, Needs: []st
 const arraysHelpers = "flint.java.internal.arrays"
 
 func arraysCode(cd code, decls Decls) {
-	lowerExprs(cd, ArraysName, func(cd code, n *Node) *Node { return arrayExpr(cd, decls, n) })
+	var stores map[*Node]bool
+	if libMode(decls) {
+		// CL88: the simple array stores that are a whole statement
+		stores = map[*Node]bool{}
+		for _, root := range codeRoots(cd.member) {
+			Walk(*root, "", func(_ string, n *Node) bool {
+				if n.K == "ExprStmt" && n.X != nil && n.X.K == "Assign" {
+					stores[n.X] = true
+				}
+				return n.K != "Type"
+			})
+		}
+	}
+	lowerExprs(cd, ArraysName, func(cd code, n *Node) *Node { return arrayExpr(cd, decls, n, stores) })
 }
+
+// arrayStoreHelpers is the runtime module of CL88's javaStore.
+const arrayStoreHelpers = "flint.java.internal.arraystore"
 
 func arraysRefuse(n *Node, r *Refusal) *Node { return refused(n, r, ArraysName) }
 
@@ -37,7 +53,7 @@ func keep6(form, format string, args ...any) *Refusal {
 	return r
 }
 
-func arrayExpr(cd code, decls Decls, n *Node) *Node {
+func arrayExpr(cd code, decls Decls, n *Node, stores map[*Node]bool) *Node {
 	switch n.K {
 	case "ArrayGet":
 		x := n.X
@@ -53,6 +69,15 @@ func arrayExpr(cd code, decls Decls, n *Node) *Node {
 		return lowered(n, out, "B31")
 	case "Assign", "CompoundAssign":
 		if n.Lhs.K == "CheckedIndex" && hasEffect(n.Rhs) {
+			if n.K == "Assign" && stores[n] {
+				// CL88: Java evaluates the array, the index and the value, then checks the index and stores
+				// (JLS 15.26.1); the runtime's javaStore(array, index, value) does the same, as D evaluates a call's
+				// arguments left to right
+				addImport(cd.owner, "javaStore", arrayStoreHelpers)
+				out := &Node{K: "DCall", Callee: "javaStore", Args: []*Node{n.Lhs.X, n.Lhs.I, n.Rhs}, T: "V",
+					Implicit: n.Implicit, By: ArraysName}
+				return lowered(n, out, "B31")
+			}
 			// Java checks the index (and reads the element of a compound assignment) before it evaluates the value
 			// of a compound assignment, and after it evaluates the value of a simple one; D's order differs, so the
 			// value may have no effect

@@ -648,7 +648,7 @@ const defaultOfText = "\n/// A type's default value: the arguments a stub constr
 // compiled code throws everywhere. The exception-free helpers (primitives, integers) stay flint:java's.
 var runtimeModules = map[string]string{"flint.java.internal.division": "division",
 	"flint.java.internal.arrays": "arrays", "flint.java.internal.nullcheck": "nullcheck",
-	ir.LibraryStringModule: "strings", ir.LibraryCastModule: "casts"}
+	ir.LibraryStringModule: "strings", ir.LibraryCastModule: "casts", "flint.java.internal.arraystore": "arraystore"}
 
 // runtimeImports maps every type's helper imports onto the tree's runtime (CL52) before printing: a default method's
 // body imports its own names (withBodyImports, CL14i), from these entries, so `checkSize` in an interface's default
@@ -716,6 +716,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"/// `a % b` on long.\nlong lrem(long a, long b) pure\n{\n    if (b == 0)\n        throw divideByZero();\n" +
 		"    return b == -1 ? 0 : a % b;\n}\n\n" +
 		"pragma(inline, false) private Throwable divideByZero() pure\n{\n    return new " + an + "(\"/ by zero\");\n}\n"
+	out[p+"arraystore"] = head + arrayStoreText(p)
 	out[p+"arrays"] = head + "/// Java's array index and size checks (B31).\nmodule " + p + "arrays;\n\n" +
 		"import " + xm + " : " + xn + ";\nimport " + sm + " : " + sn + ";\n\n@safe:\n\n" +
 		"/// `index` when it is within `length`, else ArrayIndexOutOfBoundsException with HotSpot's message.\n" +
@@ -737,6 +738,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		return nil, false
 	}
 	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin) + stringBytesText(p)
+	out[p+stringMembersModule] = head + stringMembersText(p, sim, sin)
 	om, on, ok8 := cls("java.lang.Object")
 	if !ok8 {
 		return nil, false
@@ -782,6 +784,17 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		"/// Java's `Objects.requireNonNull(obj, message)`.\nT javaRequireNonNull(T)(T obj, string message) pure\n{\n" +
 		"    if (obj is null)\n        throw new " + nn + "(message);\n    return obj;\n}\n"
 	return out, true
+}
+
+// arrayStoreText is the runtime arraystore module (CL88): a simple array store whose value has an effect, in Java's
+// order. It is apart from `arrays` (which flint:java-throwables holds), so only a caller reads it.
+func arrayStoreText(p string) string {
+	return "/// Java's simple array store whose value has an effect (CL88).\nmodule " + p +
+		"arraystore;\n\nimport " + p + "arrays : checkIndex;\n\n@safe:\n\n" +
+		"/// `array[index] = value` in Java's order (JLS 15.26.1): the array, the index and the value are evaluated\n" +
+		"/// (a call's arguments, left to right), then the index is checked and the element stored.\n" +
+		"void javaStore(T, V)(T[] array, int index, V value)\n{\n" +
+		"    array[checkIndex(index, array.length)] = value;\n}\n"
 }
 
 // arraycopyText is library.json's System.arraycopy intrinsic in the runtime arrays module: HotSpot's checks in its
@@ -1064,27 +1077,75 @@ func namesText(p, treePrefix, objectModule, object string) string {
 		"string javaHex(int value) pure nothrow\n{\n    char[8] digits;\n    size_t at = digits.length;\n" +
 		"    uint v = value;\n    do\n    {\n        digits[--at] = \"0123456789abcdef\"[v & 15];\n        v >>= 4;\n    }\n" +
 		"    while (v != 0);\n    return digits[at .. $].idup;\n}\n\n" +
-		"/// A class's Java name from its D name, for one the tree doesn't name (a hand-written or druntime class): the\n" +
-		"/// prefix and each type's own module segment dropped, a keyword's `_` stripped (" + treePrefix +
-		"java.io.ioexception.IOException is java.io.IOException).\n" +
+		"/// A class's Java name from its fully qualified D name (Q14, CL90), for one the tree doesn't name (a hand-written or\n" +
+		"/// druntime class), the one derivation Spring-facing code uses too (flint.java.lang's javaClassNameFor):\n" +
+		"/// - D's roots are java.lang's: object.Throwable, Exception, Error and Object;\n" +
+		"/// - under the tree's prefix (" + treePrefix + ") the rest is the JDK's package; under flint., the root is the\n" +
+		"///   upstream's by R1 (javaUpstreamRoot: flint.web is org.springframework.web, flint.jackson\n" +
+		"///   com.fasterxml.jackson, flint.java java), and Flint's own runtime keeps its D name;\n" +
+		"/// - the module that holds one type is dropped, a nested class follows its outer class after `$`, and a\n" +
+		"///   keyword's `_` goes (" + treePrefix + "java.io.ioexception.IOException is java.io.IOException).\n" +
 		"string javaClassName(string d) pure nothrow\n{\n" +
+		"    enum root = \"object.\";\n" +
+		"    if (d.length > root.length && d[0 .. root.length] == root)\n    {\n" +
+		"        const rest = d[root.length .. $];\n" +
+		"        if (rest == \"Throwable\" || rest == \"Exception\" || rest == \"Error\" || rest == \"Object\")\n" +
+		"            return \"java.lang.\" ~ rest;\n        return d;\n    }\n" +
 		"    // the tree's parallel prefix, or flint. (a cut-over compiled class, C7, or a hand one)\n" +
-		"    string prefix = \"" + treePrefix + "\";\n" +
-		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        prefix = \"flint.\";\n" +
+		"    string prefix = \"" + treePrefix + "\";\n    bool tree = true;\n" +
+		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n    {\n" +
+		"        prefix = \"flint.\";\n        tree = false;\n    }\n" +
 		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        return d;\n" +
-		"    string[] parts;\n    size_t from = prefix.length;\n" +
-		"    foreach (i; prefix.length .. d.length + 1)\n    {\n" +
-		"        if (i == d.length || d[i] == '.')\n        {\n            parts ~= d[from .. i];\n" +
-		"            from = i + 1;\n        }\n    }\n" +
-		"    string name;\n    foreach (i, part; parts)\n    {\n" +
-		"        if (i + 1 < parts.length && lowerAscii(trimKeyword(parts[i + 1])) == trimKeyword(part))\n            continue;\n" +
-		"        name ~= (name.length ? \".\" : \"\") ~ trimKeyword(part);\n    }\n" +
-		"    return name;\n}\n\n" +
+		"    size_t at = prefix.length, end = segmentEnd(d, at);\n" +
+		"    string name = tree ? d[at .. end] : javaUpstreamRoot(d[at .. end]);\n" +
+		"    if (name is null)\n        return d; // Flint's own runtime: no Java counterpart\n" +
+		"    bool inClass;\n    while (end < d.length)\n    {\n" +
+		"        at = end + 1;\n        end = segmentEnd(d, at);\n        const part = trimKeyword(d[at .. end]);\n" +
+		"        if (!inClass && end < d.length && sameLower(trimKeyword(d[end + 1 .. segmentEnd(d, end + 1)]), part))\n" +
+		"            continue; // the module that holds one type: Java has no such package\n" +
+		"        name ~= inClass ? '$' : '.';\n        name ~= part;\n" +
+		"        inClass = inClass || part.length && part[0] >= 'A' && part[0] <= 'Z';\n    }\n" +
+		"    return name;\n}\n\n" + upstreamRootText() +
+		"private size_t segmentEnd(string d, size_t at) pure nothrow @nogc\n{\n" +
+		"    while (at < d.length && d[at] != '.')\n        at++;\n    return at;\n}\n\n" +
 		"private string trimKeyword(string s) pure nothrow @nogc\n{\n" +
 		"    return s.length && s[$ - 1] == '_' ? s[0 .. $ - 1] : s;\n}\n\n" +
-		"private string lowerAscii(string s) pure nothrow\n{\n    char[] out_ = s.dup;\n" +
-		"    foreach (ref c; out_)\n        if (c >= 'A' && c <= 'Z')\n            c += 'a' - 'A';\n" +
-		"    return out_.idup;\n}\n"
+		"// Whether a module segment is a type's name lowered (javac's leaf module of one type, jdk-port rule 1).\n" +
+		"private bool sameLower(string type, string segment) pure nothrow @nogc\n{\n" +
+		"    if (type.length != segment.length)\n        return false;\n" +
+		"    foreach (i, c; type)\n    {\n" +
+		"        const s = segment[i];\n        if (s >= 'A' && s <= 'Z' || (c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c) != s)\n" +
+		"            return false;\n    }\n    return true;\n}\n"
+}
+
+// upstreamRootText is names.d's javaUpstreamRoot (Q14, CL90): library.json's javaRoots, the one table of R1's roots
+// (flint.java.lang's javaClassNameFor forwards to javaClassName), as static data a loop reads.
+func upstreamRootText() string {
+	roots := tables.T().Library.JavaRoots
+	keys := make([]string, 0, len(roots.Roots))
+	for k := range roots.Roots {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var rows []string
+	for _, k := range keys {
+		v := "" // Flint's own runtime: no Java name
+		if r := roots.Roots[k]; r != nil {
+			v = *r
+		}
+		rows = append(rows, k+"="+v+";")
+	}
+	return "// R1's roots (library.json javaRoots), `root=upstream;` each: an empty upstream is Flint's own runtime. One\n" +
+		"// literal, scanned, is a fraction of a slice table's static data.\nprivate enum javaRoots_ = \"" +
+		strings.Join(rows, "") + "\";\n\n" +
+		"/// The upstream Java package root of a D root under `flint.` (R1; library.json's javaRoots), null for Flint's\n" +
+		"/// own runtime; any other root is Spring's.\nstring javaUpstreamRoot(string root) pure nothrow\n{\n" +
+		"    string table = javaRoots_;\n    while (table.length)\n    {\n" +
+		"        size_t eq, semi;\n        while (table[eq] != '=')\n            eq++;\n" +
+		"        for (semi = eq; table[semi] != ';'; semi++)\n        {\n        }\n" +
+		"        if (table[0 .. eq] == root)\n            return semi == eq + 1 ? null : table[eq + 1 .. semi];\n" +
+		"        table = table[semi + 1 .. $];\n    }\n" +
+		"    return \"" + roots.Default + "\" ~ root;\n}\n\n"
 }
 
 // castsText is the runtime casts module: Java's checked reference downcast (B25), D's dynamic cast that throws the

@@ -57,27 +57,54 @@ type operators struct {
 }
 
 // ownTargets finds B9's in-expression assignments and updates of a local named once in its statement's expression
-// (`while ((n = in.read(buf)) > 0)`, `buf[count++] = b` with a local count).
+// (`while ((n = in.read(buf)) > 0)`, `buf[count++] = b` with a local count), and CL89's of a field of this object
+// named once in an expression that calls nothing (`buf[count++] = b` with a field count): no other operand reads it,
+// and no callee can, so Java's left-to-right order and D's can't disagree about it.
 func ownTargets(cd code) map[*Node]bool {
 	out := map[*Node]bool{}
+	thisField := func(x *Node) bool {
+		return x != nil && x.K == "GetField" && x.Sym != "" && x.Recv != nil && x.Recv.K == "This" && x.Recv.Depth == 0
+	}
+	key := func(x *Node) string {
+		switch {
+		case x == nil:
+		case x.K == "Local" && x.Local != "":
+			return "L" + x.Local
+		case (x.K == "GetField" || x.K == "GetStatic") && x.Sym != "":
+			return "F" + x.Sym
+		}
+		return ""
+	}
 	expression := func(root *Node) {
 		if root == nil || stmtNodeKinds[root.K] {
 			return
 		}
 		uses := map[string]int{}
 		var writes []*Node
+		calls := false // a call, a constructor, a lambda or an object's string conversion, which may read a field
 		Walk(root, "", func(_ string, n *Node) bool {
 			switch n.K {
-			case "Lambda", "Type", "LocalClass":
+			case "Lambda", "MethodRef":
+				calls = true
 				return false
-			case "Local":
-				uses[n.Local]++
+			case "Type", "LocalClass":
+				return false
+			case "Call", "New", "CtorCall":
+				calls = true
+			case "Concat":
+				for _, x := range n.Args {
+					calls = calls || classType(x.T)
+				}
+			case "Local", "GetField", "GetStatic":
+				if k := key(n); k != "" {
+					uses[k]++
+				}
 			case "Assign", "CompoundAssign":
-				if n != root && n.Lhs != nil && n.Lhs.K == "Local" {
+				if n != root && n.Lhs != nil && (n.Lhs.K == "Local" || thisField(n.Lhs)) {
 					writes = append(writes, n)
 				}
 			case "IncDec":
-				if n != root && n.X != nil && n.X.K == "Local" {
+				if n != root && n.X != nil && (n.X.K == "Local" || thisField(n.X)) {
 					writes = append(writes, n)
 				}
 			}
@@ -89,7 +116,8 @@ func ownTargets(cd code) map[*Node]bool {
 				target = w.X
 			}
 			// a boolean assignment D would read as a condition (`!(done = test())`) stays refused
-			if target.Local != "" && uses[target.Local] == 1 && !(w.K == "Assign" && w.T == "Z") {
+			if k := key(target); k != "" && uses[k] == 1 && !(w.K == "Assign" && w.T == "Z") &&
+				(target.K == "Local" || !calls) {
 				out[w] = true
 			}
 		}
@@ -572,6 +600,18 @@ func (o *operators) cond(n *Node) *Node {
 			*b = &Node{K: "DynCast", Type: n.T, DType: id, X: br, T: n.T, P: br.P, Implicit: true, By: OperatorsName}
 			tag(*b, "B50")
 		case br.T == n.T || br.T == sigNull:
+		case o.cd.library && classType(br.T) && classType(n.T) && !strings.Contains(br.T, "<") &&
+			!strings.Contains(n.T, "<"):
+			// CL93: arms of two classes (`fair ? new FairSync() : new NonfairSync()`) are typed as javac's result
+			// type, a supertype of both: D's ?: finds no common type for siblings
+			id, imps, r := o.decls.TypeD(o.cd.owner, o.cd.member, n.T)
+			if r != nil {
+				return o.refuse(n, r)
+			}
+			for _, imp := range imps {
+				addImportEntry(o.cd.owner, imp)
+			}
+			*b = &Node{K: "DynCast", Type: n.T, DType: id, X: br, T: n.T, P: br.P, Implicit: true, By: OperatorsName}
 		case isPrim(n.T) || !classType(br.T):
 			return o.refuse(n, Refuse("conditional", "of %s and %s", n.Then.T, n.Else.T))
 		default:

@@ -847,15 +847,19 @@ func (s *stmtPrinter) stmt(n *ir.Node) {
 		s.emit("while (" + s.x(n.Cond) + ");")
 	case "For":
 		var inits []string
-		for _, i := range n.Inits {
-			if i.K == "Var" {
+		for k, i := range n.Inits {
+			switch {
+			case i.K == "Var" && k > 0:
+				// CL87: one declaration of several variables of the first's D type
+				if i.DType != n.Inits[0].DType {
+					printFail(n, "a for's declarations of D types %s and %s", n.Inits[0].DType, i.DType)
+				}
+				inits = append(inits, strings.TrimPrefix(s.varDecl(i), i.DType+" "))
+			case i.K == "Var":
 				inits = append(inits, s.varDecl(i))
-			} else {
+			default:
 				inits = append(inits, s.x(i.X))
 			}
-		}
-		if len(inits) > 1 {
-			printFail(n, "D's for takes one initializer")
 		}
 		cond := ""
 		if n.Cond != nil {
@@ -868,7 +872,7 @@ func (s *stmtPrinter) stmt(n *ir.Node) {
 			}
 			updates = append(updates, s.x(u))
 		}
-		head := "for (" + strings.Join(inits, "") + "; " + cond + "; " + strings.Join(updates, ", ") + ")"
+		head := "for (" + strings.Join(inits, ", ") + "; " + cond + "; " + strings.Join(updates, ", ") + ")"
 		s.emit(strings.Replace(head, "; ; ", ";; ", 1))
 		s.nested(n.Body)
 	case "Labeled":

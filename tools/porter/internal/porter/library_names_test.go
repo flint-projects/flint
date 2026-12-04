@@ -62,6 +62,9 @@ func TestJavaClassNamesAreJavacsBinaryNames(t *testing.T) {
 // derives one for any other class, a keyword's _ stripped. C14: a hand-written subclass of a compiled class (a
 // throwable, a nested throwable, the root class) that doesn't override javaClassName_ gets its own name, not its base's.
 func TestJavaNameOfRunsInD(t *testing.T) {
+	// CL90 (Q14): a hand class's name maps its D root back by R1 (library.json's javaRoots), so a hand Spring
+	// exception over a compiled one prints org.springframework..., Flint's own runtime keeps its D name, and D's roots
+	// are java.lang's
 	var compilers []string
 	for _, c := range []string{"dmd", "ldc2"} {
 		if _, err := exec.LookPath(c); err == nil {
@@ -99,24 +102,41 @@ func TestJavaNameOfRunsInD(t *testing.T) {
 			"import t.java.lang.error : Parsing;\n@safe:\nclass CancellationException : Parsing\n{\n}\n",
 		"flint/java/util/optional.d": "module flint.java.util.optional;\nimport t.java.lang.object : Object_;\n@safe:\n" +
 			"class Optional : Object_\n{\n}\n",
-		"t/use.d": "module t.use;\nimport t.internal.names : javaNameOf;\nimport t.java.lang.error : Error_, Parsing;\n" +
+		"t/use.d": "module t.use;\nimport t.internal.names : javaClassName, javaNameOf;\nimport t.java.lang.error : Error_, Parsing;\n" +
 			"import t.java.lang.long_ : Long_;\nimport t.java.lang.object : Object_;\n" +
 			"import flint.java.util.nosuchelementexception : NoSuchElementException;\n" +
 			"import flint.java.util.outer : Outer;\n" +
 			"import flint.java.util.concurrent.cancellationexception : CancellationException;\n" +
-			"import flint.java.util.optional : Optional;\n@safe unittest\n{\n" +
+			"import flint.java.util.optional : Optional;\nimport flint.web.servlet.resource : NoResourceFoundException;\n" +
+			"@safe unittest\n{\n" +
 			"    assert(javaNameOf(new Error_) == \"java.lang.Error\");\n" +
 			"    assert(javaNameOf(new Parsing) == \"javax.crypto.CryptoPolicyParser$ParsingException\");\n" +
 			"    assert(javaNameOf(new Object_) == \"java.lang.Object\");\n" +
 			"    assert(javaNameOf(new Long_) == \"java.lang.Long\");\n" +
 			"    assert(javaNameOf(new NoSuchElementException) == \"java.util.NoSuchElementException\");\n" +
 			"    assert(javaNameOf(new CancellationException) == \"java.util.concurrent.CancellationException\");\n" +
-			"    // a hand nested class: the derivation's spelling (its own name, never its compiled base's)\n" +
-			"    assert(javaNameOf(new Outer.Broken) == \"java.util.Outer.Broken\");\n" +
+			"    // a hand nested class: Java's binary name derived from its D name (its own, never its compiled base's)\n" +
+			"    assert(javaNameOf(new Outer.Broken) == \"java.util.Outer$Broken\");\n" +
 			"    assert(javaNameOf(new Optional) == \"java.util.Optional\");\n" +
 			"    // the compiled member answers only for its own class\n" +
 			"    assert((new NoSuchElementException).javaClassName_() is null);\n" +
-			"    assert((new Error_).javaClassName_() == \"java.lang.Error\");\n}\n",
+			"    assert((new Error_).javaClassName_() == \"java.lang.Error\");\n" +
+			"    assert(javaNameOf(new NoResourceFoundException) ==\n" +
+			"        \"org.springframework.web.servlet.resource.NoResourceFoundException\");\n" +
+			"    assert(javaClassName(\"flint.jackson.databind.exc.InvalidFormatException\") ==\n" +
+			"        \"com.fasterxml.jackson.databind.exc.InvalidFormatException\");\n" +
+			"    assert(javaClassName(\"flint.slf4j.helpers.Reporter\") == \"org.slf4j.helpers.Reporter\");\n" +
+			"    assert(javaClassName(\"flint.jakarta.servlet.ServletException\") == \"jakarta.servlet.ServletException\");\n" +
+			"    assert(javaClassName(\"flint.transaction.interceptor.Outer.NestedException\") ==\n" +
+			"        \"org.springframework.transaction.interceptor.Outer$NestedException\");\n" +
+			"    assert(javaClassName(\"flint.engine.servlet.ServletEngineException\") ==\n" +
+			"        \"flint.engine.servlet.ServletEngineException\");\n" +
+			"    assert(javaClassName(\"com.example.restservice.GreetingController\") ==\n" +
+			"        \"com.example.restservice.GreetingController\");\n" +
+			"    assert(javaClassName(\"object.Exception\") == \"java.lang.Exception\");\n" +
+			"    assert(javaClassName(\"t.java.io.ioexception.IOException\") == \"java.io.IOException\");\n}\n",
+		"flint/web/servlet/resource/package.d": "module flint.web.servlet.resource;\nimport t.java.lang.error : Error_;\n" +
+			"@safe:\nclass NoResourceFoundException : Error_\n{\n}\n",
 	}
 	for path, text := range files {
 		if err := os.MkdirAll(filepath.Join(dir, filepath.Dir(path)), 0o755); err != nil {

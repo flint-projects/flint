@@ -61,7 +61,7 @@ func VirtualBodyAttrs(owner, m *Node, decls Decls) []string {
 		switch n.K {
 		case "DCall":
 			switch n.Callee {
-			case "idiv", "irem", "ldiv", "lrem", "throwNullPointerException", "javaCharAt":
+			case "idiv", "irem", "ldiv", "lrem", "throwNullPointerException", "javaCharAt", "javaStore":
 				nothrow, nogc = false, false
 			case "setSuppression_": // CL81's JavaThrowable: the no-trace marker (C10) and the suppressed list allocate
 				nogc = false

@@ -140,11 +140,19 @@ func (c *control) stmt(n *Node) *Node {
 		n.Body = c.stmt(n.Body)
 	case "For":
 		tag(n, "B10")
-		if len(n.Inits) > 1 {
+		if len(n.Inits) > 1 && !c.cd.library {
 			return c.refuse(n, Refuse("for with several initializers", ""))
 		}
 		for i, s := range n.Inits {
 			n.Inits[i] = c.stmt(s)
+		}
+		if len(n.Inits) > 1 {
+			// CL87: Java's `for (int i = 0, n = a.length; ...)` is D's one declaration of several variables of one type
+			// (each initialized in order, as Java's are); `for (i = 0, j = n; ...)` is a comma expression, which D
+			// evaluates left to right
+			if r := severalInits(n.Inits); r != nil {
+				return c.refuse(n, r)
+			}
 		}
 		for i, s := range n.Update {
 			n.Update[i] = c.stmt(s)
@@ -211,6 +219,33 @@ func (c *control) stmt(n *Node) *Node {
 	return n
 }
 
+// caught reports whether a local is a catch clause's variable (never null: Java's rethrow needs no check).
+func (c *control) caught(local string) bool {
+	found := false
+	Walk(c.cd.member, "", func(_ string, n *Node) bool {
+		if n.K == "Catch" && n.Var != nil && n.Var.Local == local {
+			found = true
+		}
+		return !found && n.K != "Type"
+	})
+	return found
+}
+
+// severalInits is CL87's check of a for's initializers: all declarations of one D type, or all expression statements.
+func severalInits(inits []*Node) *Refusal {
+	for _, s := range inits {
+		switch {
+		case s.K == "Refused":
+			return nil // its own refusal is the loop's first
+		case s.K != inits[0].K || s.K != "Var" && s.K != "ExprStmt":
+			return Refuse("for with several initializers", "a %s and a %s", inits[0].K, s.K)
+		case s.K == "Var" && (s.DType == "" || s.DType != inits[0].DType):
+			return Refuse("for with several initializers", "of D types %s and %s", inits[0].DType, s.DType)
+		}
+	}
+	return nil
+}
+
 // throw is B11: `throw new X(...)` of the constructor javac chose (calls spelled it), or the rethrow of a caught
 // exception held in a local.
 func (c *control) throw(n *Node) *Node {
@@ -218,7 +253,17 @@ func (c *control) throw(n *Node) *Node {
 	switch x := n.X; {
 	case x.K == "Refused":
 	case x.K == "New" && x.Parens == 0: // without its D type, an operand refused
-	case x.K == "Local" && classType(x.T) && x.Parens == 0:
+	case x.K == "Local" && classType(x.T) && x.Parens == 0 && !(c.cd.library && !c.caught(x.Local)):
+	case c.cd.library && classType(x.T) && (x.K == "Local" || x.K == "DCall" || x.K == "Access" || x.K == "GetField" ||
+		x.K == "GetStatic" || x.K == "Cast" || x.K == "Cond"):
+		// CL84: the throwable a call, a field, a cast, a conditional, a parameter or a local other than a catch
+		// clause's gives (a factory's, Pattern's `error(...)`, CertStore#handleException's `throw e` of its
+		// parameter); Java's `throw null` is a NullPointerException, which the tree's runtime throws for
+		// a null value (D's `throw null` dereferences it)
+		addImport(c.cd.owner, "javaRequireNonNull", nullHelperQuals)
+		n.X = &Node{K: "DCall", Callee: "javaRequireNonNull", Args: []*Node{x}, T: x.T, P: x.P, Implicit: true,
+			By: ControlName, Rules: []string{"B11"}}
+		tag(n, "R8")
 	default:
 		return c.refuse(n, keep("throw", "of a %s, not a new Throwable", x.K))
 	}

@@ -288,6 +288,17 @@ type Calls interface {
 	Inherited(owner *Node, sym string) (*FieldFact, *Refusal)
 }
 
+// OtherField is CL86's: an instance field of another compiled class's object, as the whole-library compile's call
+// facts declare it (refused without them).
+func (f *DeclFacts) OtherField(owner *Node, sym string) (*FieldFact, *Refusal) {
+	if o, ok := f.calls.(interface {
+		OtherField(*Node, string) (*FieldFact, *Refusal)
+	}); ok && f.calls != nil {
+		return o.OtherField(owner, sym)
+	}
+	return nil, &Refusal{Form: "field of a reference", Detail: symName(sym), Slice: "B3", Rule: "B22"}
+}
+
 // WithCalls are these facts with another source's call facts.
 func (f *DeclFacts) WithCalls(c Calls) *DeclFacts { return &DeclFacts{d: f.d, calls: c} }
 

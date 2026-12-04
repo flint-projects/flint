@@ -304,6 +304,11 @@ func (d *declarer) placeAll() {
 				methods[body.DName(m.Name)] = true
 			}
 		}
+		if Library(d.in) {
+			// CL95: a supertype's function of the name is hidden by a D field too (ByteBuffer's isReadOnly field beside
+			// Buffer's isReadOnly()): the field takes the `_`
+			d.inheritedMethods(dt, methods, map[string]bool{})
+		}
 		for _, m := range t.Members {
 			switch m.K {
 			case "Field":
@@ -507,3 +512,22 @@ func digestText(text string) string {
 // whole-library compile gives such a field or parameter R19's underscore, as a keyword gets.
 var dAlias = map[string]bool{"string": true, "wstring": true, "dstring": true, "size_t": true, "ptrdiff_t": true,
 	"Any": true, "Nullable": true, "noreturn": true, "hash_t": true, "equals_t": true}
+
+// inheritedMethods adds the D names of the methods of a declared type's supertypes in the batch (CL95).
+func (d *declarer) inheritedMethods(dt *declType, into map[string]bool, seen map[string]bool) {
+	for _, sig := range append([]string{dt.node.Super}, dt.node.Interfaces...) {
+		id := strings.TrimSuffix(strings.TrimPrefix(Erase(sig, nil), "L"), ";")
+		id = canonicalOf(strings.ReplaceAll(id, "/", "."))
+		st := d.byID[id]
+		if sig == "" || st == nil || seen[id] {
+			continue
+		}
+		seen[id] = true
+		for _, m := range st.node.Members {
+			if m.K == "Method" && m.Role == "method" && m.Origin != "mandated" && !contains(m.Mods, "static") {
+				into[body.DName(m.Name)] = true
+			}
+		}
+		d.inheritedMethods(st, into, seen)
+	}
+}

@@ -837,7 +837,10 @@ func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir
 		return nil, &ir.Refusal{Form: form, Detail: el + ": " + m.Why, Slice: "facts"}
 	}
 	f := &ir.CalleeFact{Params: params(m), Static: hasWord(m.Mods, "static"), Varargs: m.Varargs,
-		Member: m.Element, Attrs: m.Attrs}
+		Member: m.Element, Attrs: m.Attrs, Wildcard: wildcards(m)}
+	if r := c.packageFrom(owner, lt, m); r != nil {
+		return nil, r
+	}
 	self := strings.TrimPrefix(owner.Sym, "T:") == ownerBin
 	switch {
 	case name == "<init>":
@@ -856,6 +859,49 @@ func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir
 		}
 	}
 	return f, nil
+}
+
+// wildcards are CL91's marks of a member's wildcard-instance parameters (as params counts them).
+func wildcards(m *ir.Node) []bool {
+	var out []bool
+	any := false
+	for _, p := range m.Params {
+		if p.Implicit && (p.Local == "F" || p.Local == "N") {
+			continue
+		}
+		w := ir.WildcardSig(p.Type)
+		any = any || w
+		out = append(out, w)
+	}
+	if !any {
+		return nil
+	}
+	return out
+}
+
+// packageFrom is CL92 (V9): a member D declares `package` is visible from its own D package only. Java's package
+// access is one package, but a cut-over class (C7) lives under flint.java.* while the rest of its Java package stays
+// under the tree's prefix, so Integer's call of NumberFormatException's package-private forInputString crosses D
+// packages: refused (nil when visible).
+func (c *libCalls) packageFrom(owner *ir.Node, lt *libType, m *ir.Node) *ir.Refusal {
+	if lt == nil || m == nil || !hasWord(m.DMods, "package") {
+		return nil
+	}
+	self := c.l.types[libCanonical(strings.TrimPrefix(owner.Sym, "T:"))]
+	if self == nil || headPart(topModule(self)) == headPart(topModule(lt)) {
+		return nil
+	}
+	c.l.analysis.note("CL92", m.Element)
+	return &ir.Refusal{Form: "package member from another D package", Detail: m.Element + " (" + topModule(lt) +
+		", a cut-over module, C7)", Slice: "facts"}
+}
+
+// topModule is a type's D module: its top-level type's (a member type declares none of its own).
+func topModule(lt *libType) string {
+	for lt.module == "" && lt.outer != nil {
+		lt = lt.outer
+	}
+	return lt.module
 }
 
 func (c *libCalls) Delegation(owner *ir.Node, sym string, self bool, n int) (*ir.CalleeFact, *ir.Refusal) {
@@ -971,6 +1017,54 @@ func (c *libCalls) Inherited(owner *ir.Node, sym string) (*ir.FieldFact, *ir.Ref
 		f.DName = ""
 	}
 	return f, nil
+}
+
+// OtherField is CL86: an instance field of another compiled class's object (`node.next`, `mc.precision`,
+// `val.mag`), read through its D storage as Java reads it (B26's form; nulls places Java's NullPointerException
+// check). The field is a plain D field (or R24's private storage), never atomic, pending or static, and D lets the
+// reader's module see it: a private one from its own module (Java's private is the top-level type's, which is one D
+// module), a package one from its own D package, a protected one from its own module.
+func (c *libCalls) OtherField(owner *ir.Node, sym string) (*ir.FieldFact, *ir.Refusal) {
+	lt, t, m := c.fieldNode(sym)
+	refuse := func(why string) (*ir.FieldFact, *ir.Refusal) {
+		return nil, &ir.Refusal{Form: "field of a reference", Detail: symFieldName(sym) + ": " + why, Slice: "B3",
+			Rule: "B22"}
+	}
+	switch {
+	case t == nil || t.DKind == "" || lt == nil:
+		return refuse("its class isn't compiled")
+	case m == nil:
+		return refuse("undeclared")
+	case m.K == "Refused":
+		return nil, &ir.Refusal{Form: "pending field", Detail: m.Element + ": " + m.Why, Slice: "facts"}
+	case hasWord(m.Mods, "static") || t.JavaKind == "interface":
+		return refuse("a static")
+	case m.Storage != ir.StoragePlain && m.Storage != ir.StorageAccessor:
+		return refuse("its storage is " + m.Storage)
+	}
+	self := c.l.types[libCanonical(strings.TrimPrefix(owner.Sym, "T:"))]
+	if self == nil {
+		return refuse("the reader isn't compiled")
+	}
+	sameModule := topModule(self) == topModule(lt)
+	switch {
+	case hasWord(m.DMods, "private"), hasWord(m.DMods, "protected"):
+		if !sameModule {
+			return refuse("D's " + strings.Join(m.DMods, " ") + " from another module")
+		}
+	case hasWord(m.DMods, "package"):
+		if !sameModule && headPart(topModule(self)) != headPart(topModule(lt)) {
+			return refuse("D's package from another package")
+		}
+	}
+	c.l.analysis.note("CL86", m.Element)
+	return &ir.FieldFact{DName: dNameOf(m), Final: hasWord(m.Mods, "final")}, nil
+}
+
+// symFieldName is a field symbol's Java name (F:a.B.name:T).
+func symFieldName(sym string) string {
+	rest, _, _ := strings.Cut(strings.TrimPrefix(sym, "F:"), ":")
+	return rest[strings.LastIndex(rest, ".")+1:]
 }
 
 // Field is the other-field bridge DeclFacts asks first for a field of another type: a static of a declared type is the

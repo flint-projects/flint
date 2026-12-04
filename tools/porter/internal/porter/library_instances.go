@@ -1622,6 +1622,19 @@ func (l *library) helperShadowed(t, m *ir.Node) string {
 			own[dNameOf(x)] = true
 		}
 	}
+	// CL95: an inherited function of the name hides the body's import too (HeapByteBuffer's checkIndex(i) is
+	// Buffer's)
+	seen := map[*libType]bool{}
+	for b := l.typeOfSig(t.Super); b != nil && !seen[b]; b = l.superOf(b) {
+		seen[b] = true
+		if n := l.declaredNode(l.final, b.id); n != nil {
+			for _, x := range n.Members {
+				if x.K == "Method" && x.Role == "method" {
+					own[dNameOf(x)] = true
+				}
+			}
+		}
+	}
 	why := ""
 	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
 		if why != "" {

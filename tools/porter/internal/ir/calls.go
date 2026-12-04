@@ -38,7 +38,7 @@ var CallsPass = &Pass{Name: CallsName, Version: 2, Stage: StageJL, Needs: []stri
 
 func callsCode(cd code, decls Decls) {
 	cd.library = libMode(decls)
-	c := &calls{cd: cd, decls: decls, thrown: map[*Node]bool{}, statementForm: map[*Node]bool{},
+	c := &calls{cd: cd, decls: decls, thrown: map[*Node]bool{}, statementForm: map[*Node]bool{}, plainStore: map[*Node]bool{},
 		atomic: map[*Node]*FieldFact{}, assignStmt: map[*Node]bool{},
 		handles: map[*Node]string{}, consumed: map[*Node]bool{}}
 	c.handleScan(cd)
@@ -52,6 +52,10 @@ func callsCode(cd code, decls Decls) {
 			case "ExprStmt":
 				if n.X != nil && n.X.K == "Assign" {
 					c.assignStmt[n.X] = true
+					if l := n.X.Lhs; cd.library && l != nil && l.K == "GetField" && l.Recv != nil && l.Recv.K != "This" &&
+						simpleValue(n.X.Rhs) {
+						c.plainStore[l] = true // CL86: a write of another object's field whose value has no effect
+					}
 				}
 				if requireNonNull(n.X) {
 					c.statementForm[n.X] = true
@@ -81,6 +85,9 @@ type calls struct {
 	// the assignments that are a whole statement.
 	atomic     map[*Node]*FieldFact
 	assignStmt map[*Node]bool
+	// plainStore are the targets of whole-statement assignments to another object's field whose value has no effect
+	// (CL86): Java's NullPointerException for a null object comes after the value, which then can't be observed
+	plainStore map[*Node]bool
 	// handles are the reads of R29's VarHandle and Unsafe handles, by node, with their specs; consumed are those B47
 	// takes (a handle call's receiver and handle arguments).
 	handles  map[*Node]string
@@ -161,7 +168,7 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		}
 		tag(n, "B3")
 	case "GetField":
-		x := field(cd, decls, n, sc, target)
+		x := field(cd, decls, n, sc, target, target && c.plainStore[n])
 		if x != n || x.K != "GetField" {
 			return x
 		}
@@ -259,7 +266,7 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 
 // field is B3's read or write of a field of this object, B30's read of a supertype's, and B26's read of a field of
 // another object of the class.
-func field(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
+func field(cd code, decls Decls, n *Node, sc *scopes, target, store bool) *Node {
 	recv := n.Recv
 	if recv.K == "Refused" {
 		return n
@@ -268,7 +275,7 @@ func field(cd code, decls Decls, n *Node, sc *scopes, target bool) *Node {
 		recv.Rules = without(recv.Rules, "B3") // the field's read is the B3 form, not its receiver
 	}
 	if recv.K != "This" {
-		return otherField(cd, decls, n, target)
+		return otherField(cd, decls, n, target, store)
 	}
 	if recv.Depth > 0 {
 		return outerField(cd, decls, n, target)
@@ -388,18 +395,58 @@ func inheritedField(cd code, decls Decls, n *Node, sc *scopes, target bool) *Nod
 	return n
 }
 
+// simpleValue reports a Java value whose evaluation has no effect and can't throw (CL86's stores): a literal, a local,
+// a field of this object, and the operators and primitive conversions over them, division and unboxing excepted.
+func simpleValue(n *Node) bool {
+	ok := true
+	Walk(n, "", func(_ string, x *Node) bool {
+		switch x.K {
+		case "Lit", "Local", "This":
+		case "GetField":
+			ok = ok && x.Recv != nil && x.Recv.K == "This" && x.Recv.Depth == 0
+		case "Unary":
+			ok = ok && !strings.Contains(x.Op, "++") && !strings.Contains(x.Op, "--")
+		case "Binary":
+			ok = ok && x.Op != "/" && x.Op != "%"
+		case "Conv":
+			ok = ok && (x.Kind == "widen" || x.Kind == "narrow")
+		case "Cast":
+			ok = ok && isPrim(x.Type)
+		default:
+			ok = false
+		}
+		return ok
+	})
+	return ok
+}
+
 // otherField is B26: a field of another object of the class (`other.x` in equals), read through its D storage. nulls
 // decides its check (Java throws NullPointerException for a null object).
-func otherField(cd code, decls Decls, n *Node, target bool) *Node {
+func otherField(cd code, decls Decls, n *Node, target, store bool) *Node {
 	recv := n.Recv
-	if target {
+	if target && !store {
 		return callsRefuse(n, keep("assignment target", "a field of another object"))
 	}
 	if !variable(recv) && !(recv.K == "GetField" && contains(recv.Rules, "B26")) {
 		return callsRefuse(n, keep("field access", "of a %s", recv.K))
 	}
 	if recv.Parens > 0 || recv.T != typeSig(cd.owner) || !own(cd.owner, n.Sym) {
-		// a field of another class's object: its D storage is that class's fact (B3)
+		// a field of another class's object: its D storage is that class's fact (B3); the whole-library compile
+		// declares every class, so it reads one D lets the reader see (CL86), with B26's null check
+		if o, ok := decls.(interface {
+			OtherField(*Node, string) (*FieldFact, *Refusal)
+		}); ok && cd.library && recv.Parens == 0 && classType(recv.T) {
+			f, r := o.OtherField(cd.owner, n.Sym)
+			if r != nil {
+				return callsRefuse(n, r)
+			}
+			if target && f.Final {
+				return callsRefuse(n, Refuse("final field write", "%s", f.DName))
+			}
+			tag(n, "B3", "B26")
+			n.DName = f.DName
+			return n
+		}
 		return callsRefuse(n, Defer("B3", "B22", "field of a reference", "%s", symName(n.Sym)))
 	}
 	f, r := decls.Field(cd.owner, n.Sym)
@@ -560,6 +607,9 @@ func (c *calls) call(n *Node) *Node {
 			symName(n.Sym)))
 	}
 	recv := n.Recv
+	if c.cd.library && recv != nil && recv.T == sigString && !receiverVariable(c.cd, recv) && stringOperand(recv) {
+		return c.stringOperandCall(n)
+	}
 	switch {
 	case recv == nil, recv.K == "This" && recv.Depth == 0:
 		return c.ownOrStatic(n)
@@ -782,6 +832,47 @@ func (c *calls) stringCall(n *Node) *Node {
 	return nil
 }
 
+// stringOperand reports a String receiver CL85 calls a String member on as the runtime function's first argument: a
+// literal, a concatenation, a call's result, an element or another object's field, in parentheses or not. D
+// evaluates a call's arguments left to right, so the receiver is evaluated before the arguments, as in Java; a null
+// String is empty (R26).
+func stringOperand(r *Node) bool {
+	switch r.K {
+	case "Lit", "Concat", "Cat", "DCall", "Access", "ArrayGet", "CheckedIndex", "GetField", "Cond", "Local":
+		return true
+	case "GetStatic":
+		return r.Parens > 0
+	}
+	return false
+}
+
+// stringOperandCall is CL85: a String member on a String operand that isn't a variable (`"...".equals(s)`,
+// `("...").toCharArray()`, `s.trim().length()`): as on a variable (B21, B24, library.json's intrinsics). A literal's
+// toCharArray is its UTF-16 units written as an array, lone surrogates included (R14 would make them U+FFFD).
+func (c *calls) stringOperandCall(n *Node) *Node {
+	recv := n.Recv
+	if n.Sym == "M:java.lang.String.toCharArray()[C" && recv.K == "Lit" {
+		if units, ok := StringUnits(recv.C); ok && len(units) > 0 {
+			elems := make([]*Node, len(units))
+			for i, u := range units {
+				elems[i] = &Node{K: "Lit", T: "C", C: strconv.Itoa(int(u)), Implicit: true}
+			}
+			return lowered(n, &Node{K: "NewArray", T: "[C", Elems: elems, Implicit: true, By: CallsName}, "B12", "R14")
+		}
+	}
+	if out := c.stringCall(n); out != nil {
+		return out
+	}
+	if f, r := c.decls.Callee(c.cd.owner, n.Sym, recv.T); r == nil && f != nil && strings.Contains(f.Template, "$0") {
+		for _, imp := range f.Imports {
+			addImportEntry(c.cd.owner, imp)
+		}
+		addAdapted(c.cd, "R26")
+		return c.bound(n, f)
+	}
+	return callsRefuse(n, keep("instance call on a reference", "%s of String", symName(n.Sym)))
+}
+
 // chained is B29: a call on a call's result. order moves the receiver call in front of the statement into a
 // temporary (it must be the statement's first effect), and nulls checks the temporary.
 func (c *calls) chained(n *Node) *Node {
@@ -896,7 +987,8 @@ func (c *calls) bound(n *Node, f *CalleeFact) *Node {
 			out.Recv = copyNode(recv) // the translator names a local receiver by its D name, as no read
 			out.Recv.Rules = nil
 		default:
-			if !classType(recv.T) || isAny(c.cd, c.decls, recv) {
+			// CL85: a String receiver of any form is a runtime intrinsic's first argument (a field, a call's result)
+			if !(classType(recv.T) || c.cd.library && recv.T == sigString) || isAny(c.cd, c.decls, recv) {
 				return callsRefuse(n, keep("engine binding", "%s names the receiver ($0) of a %s",
 					symName(n.Sym), recv.T))
 			}
@@ -1022,6 +1114,11 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 		case at == sigNull && libMode(c.decls) && p == sigObject:
 			// the whole-library compile (G9, V11): R23's Any is a struct, which null doesn't convert to
 			return nil, false, callsRefuse(a, keep("conversion", "null to R23's Any in argument"))
+		case libMode(c.decls) && i < len(f.Wildcard) && f.Wildcard[i] && strings.Contains(at, "<") &&
+			!rootInstance(at):
+			// CL91 (G9, V11): `Iterator<?>` is D's Iterator!Object_, and an Iterator!E converts to it only when E is
+			// the root class (AbstractCollection#toArray's finishToArray(r, it))
+			return nil, false, callsRefuse(a, keep("conversion", "%s to the wildcard instance %s in argument", at, p))
 		case libMode(c.decls) && at == sigString && p != sigString && p != "?" && classType(p):
 			// the whole-library compile (G9, V11): R14's string is no class, so it is no CharSequence, Comparable or Any
 			return nil, false, callsRefuse(a, keep("conversion", "R14's string to %s in argument", p))
@@ -1072,6 +1169,47 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 		}
 	}
 	return n.Args, b34, nil
+}
+
+// rootInstance reports a parameterized type whose every type argument is a wildcard or Object, the instance a
+// wildcard parameter's D type is (CL91).
+func rootInstance(sig string) bool {
+	open := strings.Index(sig, "<")
+	if open < 0 {
+		return true
+	}
+	depth, start := 0, open+1
+	for i := open; i < len(sig); i++ {
+		switch sig[i] {
+		case '<':
+			depth++
+		case '>':
+			depth--
+			if depth == 0 {
+				return rootArg(sig[start:i])
+			}
+		case ';':
+			if depth == 1 {
+				if !rootArg(sig[start : i+1]) {
+					return false
+				}
+				start = i + 1
+			}
+		}
+	}
+	return false
+}
+
+func rootArg(a string) bool {
+	a = strings.TrimPrefix(a, "!")
+	return a == "" || a == "*" || a == sigObject || strings.HasPrefix(a, "+") && strings.TrimPrefix(a, "+") == sigObject
+}
+
+// WildcardSig reports a Java type with an unbounded wildcard argument (`Ljava/util/Iterator<*>;`), which the
+// whole-library compile spells as the root class's instance; a bounded one (`? extends E`, `? super E`) is spelled
+// with its bound, which an instance of the bound's type passes as it is.
+func WildcardSig(sig string) bool {
+	return strings.Contains(sig, "<*") || strings.Contains(sig, ";*")
 }
 
 // AnyArray is an intrinsic's parameter that takes any array (library.json).

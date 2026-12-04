@@ -403,6 +403,344 @@
    "receiver": true,
    "rule": "R14",
    "reason": "String's package-private copy into a builder's value array: its LATIN1 or UTF-16 bytes (host order, as StringUTF16 writes them) through System.arraycopy's checks, or StringLatin1.inflate's; oracle round 4's 11 throwable getMessage() bodies append Strings through it"
+  },
+  "java.lang.String#indexOf(int)": {
+   "module": "stringmembers",
+   "function": "javaIndexOf",
+   "params": [
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the first index of a UTF-16 unit, or of a supplementary code point's surrogate pair (StringLatin1/StringUTF16.indexOf)"
+  },
+  "java.lang.String#indexOf(int,int)": {
+   "module": "stringmembers",
+   "function": "javaIndexOf",
+   "params": [
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): from fromIndex (a negative one is 0)"
+  },
+  "java.lang.String#indexOf(String)": {
+   "module": "stringmembers",
+   "function": "javaIndexOf",
+   "params": [
+    "Ljava/lang/String;"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the first index of a substring's UTF-16 units; an empty one is found at 0"
+  },
+  "java.lang.String#indexOf(String,int)": {
+   "module": "stringmembers",
+   "function": "javaIndexOf",
+   "params": [
+    "Ljava/lang/String;",
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): from fromIndex clamped to the string (String.indexOf(src, coder, count, tgt, fromIndex))"
+  },
+  "java.lang.String#lastIndexOf(int)": {
+   "module": "stringmembers",
+   "function": "javaLastIndexOf",
+   "params": [
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the last index of a UTF-16 unit or supplementary code point"
+  },
+  "java.lang.String#lastIndexOf(int,int)": {
+   "module": "stringmembers",
+   "function": "javaLastIndexOf",
+   "params": [
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): searching backward from fromIndex"
+  },
+  "java.lang.String#lastIndexOf(String)": {
+   "module": "stringmembers",
+   "function": "javaLastIndexOf",
+   "params": [
+    "Ljava/lang/String;"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the rightmost match"
+  },
+  "java.lang.String#lastIndexOf(String,int)": {
+   "module": "stringmembers",
+   "function": "javaLastIndexOf",
+   "params": [
+    "Ljava/lang/String;",
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the rightmost match at or before fromIndex (String.lastIndexOf(src, coder, count, tgt, fromIndex))"
+  },
+  "java.lang.String#substring(int)": {
+   "module": "stringmembers",
+   "function": "javaSubstring",
+   "params": [
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): StringIndexOutOfBoundsException with Preconditions.checkFromToIndex's message (\"Range [b, e) out of bounds for length n\") for a begin outside the string"
+  },
+  "java.lang.String#substring(int,int)": {
+   "module": "stringmembers",
+   "function": "javaSubstring",
+   "params": [
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the UTF-16 units [beginIndex, endIndex); a surrogate pair cut in two leaves U+FFFD (R14); StringIndexOutOfBoundsException as Preconditions.checkFromToIndex"
+  },
+  "java.lang.String#startsWith(String)": {
+   "module": "stringmembers",
+   "function": "javaStartsWith",
+   "params": [
+    "Ljava/lang/String;"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the string's first UTF-16 units are the prefix's"
+  },
+  "java.lang.String#startsWith(String,int)": {
+   "module": "stringmembers",
+   "function": "javaStartsWith",
+   "params": [
+    "Ljava/lang/String;",
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): at toffset; false for an offset outside the string"
+  },
+  "java.lang.String#endsWith(String)": {
+   "module": "stringmembers",
+   "function": "javaEndsWith",
+   "params": [
+    "Ljava/lang/String;"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): startsWith(suffix, length() - suffix.length())"
+  },
+  "java.lang.String#contains(CharSequence)": {
+   "module": "stringmembers",
+   "function": "javaContains",
+   "params": [
+    "Ljava/lang/String;"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): indexOf(s.toString()) >= 0, for a String argument (a CharSequence of another class is refused by the parameter)"
+  },
+  "java.lang.String#trim()": {
+   "module": "stringmembers",
+   "function": "javaTrim",
+   "params": [],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): without the leading and trailing UTF-16 units at or below U+0020 (StringLatin1/StringUTF16.trim); the string itself when there are none"
+  },
+  "java.lang.String#toCharArray()": {
+   "module": "stringmembers",
+   "function": "javaToCharArray",
+   "params": [],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): a new array of the UTF-16 units (a literal receiver's units are written exactly, lone surrogates included)"
+  },
+  "java.lang.String#getChars(int,int,char[],int)": {
+   "module": "stringmembers",
+   "function": "javaGetChars",
+   "params": [
+    "I",
+    "I",
+    "[C",
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the units [srcBegin, srcEnd) copied into dst at dstBegin; StringIndexOutOfBoundsException as checkBoundsBeginEnd and checkBoundsOffCount"
+  },
+  "java.lang.String#codePointAt(int)": {
+   "module": "stringmembers",
+   "function": "javaCodePointAt",
+   "params": [
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the code point of a surrogate pair at index, else the unit; StringIndexOutOfBoundsException as checkIndex"
+  },
+  "java.lang.String#codePointBefore(int)": {
+   "module": "stringmembers",
+   "function": "javaCodePointBefore",
+   "params": [
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the code point of a surrogate pair before index, else the unit; StringIndexOutOfBoundsException as checkIndex(index - 1)"
+  },
+  "java.lang.String#compareTo(String)": {
+   "module": "stringmembers",
+   "function": "javaCompareTo",
+   "params": [
+    "Ljava/lang/String;"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the difference of the first differing UTF-16 units, else of the lengths (StringLatin1/StringUTF16.compareTo)"
+  },
+  "java.lang.String#hashCode()": {
+   "module": "stringmembers",
+   "function": "javaHashCode",
+   "params": [],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): s[0]*31^(n-1) + ... + s[n-1] over the UTF-16 units, in int arithmetic"
+  },
+  "java.lang.String#concat(String)": {
+   "module": "stringmembers",
+   "function": "javaConcat",
+   "params": [
+    "Ljava/lang/String;"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the string itself for an empty argument, else the concatenation"
+  },
+  "java.lang.String#replace(char,char)": {
+   "module": "stringmembers",
+   "function": "javaReplace",
+   "params": [
+    "C",
+    "C"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): every UTF-16 unit oldChar replaced by newChar; the string itself when none is"
+  },
+  "java.lang.String#regionMatches(int,String,int,int)": {
+   "module": "stringmembers",
+   "function": "javaRegionMatches",
+   "params": [
+    "I",
+    "Ljava/lang/String;",
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure",
+    "nothrow"
+   ],
+   "receiver": true,
+   "rule": "R14",
+   "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the regions' UTF-16 units are equal; false for a region outside its string, true for len <= 0"
   }
  },
  "callerClassNull": {
@@ -433,5 +771,33 @@
    "rule": "M3",
    "reason": "stub-engines decision 3: the JDK's -Djdk.io.useMonitors=true path; the streams and readers take synchronized on the monitor engine (B27), which suspends the fiber on contention (engines-3); never made, so a lock field is null and an instanceof test is false"
   }
+ },
+ "javaRoots": {
+  "reason": "R1 backwards (Q14, CL90): the upstream Java package root of a D root under flint. (flint.web is org.springframework.web, flint.jackson com.fasterxml.jackson, flint.java java); null is Flint's own runtime (policy/packages.json), which keeps its D names; any other root is Spring's (default + root). The compiled runtime's names module is generated from it (javaUpstreamRoot, javaClassName), and flint.java.lang's javaClassNameFor forwards there, so a hand class's getClass().getName() is one derivation everywhere",
+  "roots": {
+   "java": "java",
+   "javax": "javax",
+   "jakarta": "jakarta",
+   "reactor": "reactor",
+   "jackson": "com.fasterxml.jackson",
+   "slf4j": "org.slf4j",
+   "micrometer": "io.micrometer",
+   "hibernate": "org.hibernate",
+   "thymeleaf": "org.thymeleaf",
+   "aspectj": "org.aspectj",
+   "postgresql": "org.postgresql",
+   "sqlite": "org.sqlite",
+   "engine": null,
+   "arena": null,
+   "conc": null,
+   "config": null,
+   "serde": null,
+   "validate": null,
+   "log": null,
+   "cli": null,
+   "term": null,
+   "os": null
+  },
+  "default": "org.springframework."
  }
 }
