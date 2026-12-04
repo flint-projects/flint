@@ -34,7 +34,7 @@ Java's `Unsafe.park(isAbsolute, time)` for the calling logical thread: consume t
 `time` is a relative timeout in nanoseconds, zero meaning none, or with `isAbsolute` a deadline in milliseconds
 since the epoch. Returns at once when the thread is interrupted, and may return spuriously.
 +/
-package(flint.java) void parkCurrent(bool isAbsolute, long time)
+void parkCurrent(bool isAbsolute, long time)
 {
     auto thread = Thread.currentThread();
     auto parker = parkerOf(thread);
@@ -72,13 +72,13 @@ package(flint.java) void parkCurrent(bool isAbsolute, long time)
 }
 
 /// Java's `Unsafe.unpark(thread)`: make `thread`'s permit available, resuming it if it is parked.
-package(flint.java) void unparkThread(Thread thread) nothrow
+void unparkThread(Thread thread) nothrow
 {
     parkerOf(thread).unpark();
 }
 
 /// Java's opaque read of `Thread.parkBlocker`.
-package(flint.java) Any blockerOf(Thread thread) nothrow
+Any blockerOf(Thread thread) nothrow
 {
     string typeName;
     auto blocker = parkerOf(thread).attachment(typeName);
@@ -87,7 +87,7 @@ package(flint.java) Any blockerOf(Thread thread) nothrow
 
 /// Java's opaque write of `Thread.parkBlocker`. The blocker is recorded when it is an object reference, as every
 /// JDK caller's `this` is; a primitive, string or struct blocker is recorded as null.
-package(flint.java) void setBlockerOf(Thread thread, Any blocker) nothrow
+void setBlockerOf(Thread thread, Any blocker) nothrow
 {
     Object value;
     if (!blocker.tryGet!Object(value))
