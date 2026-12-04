@@ -68,6 +68,7 @@ func (l *library) write() error {
 		u.DModule, u.Upstream, u.LicenceLine, u.Leaf = lt.module, upstream, licenceLine, true
 		u.Licence = l.licence(u)
 		l.placeSnapshots(p, u)
+		l.placeAdapters(p, u)
 		l.settlePrint(p, u)
 		mod, text, err := l.moduleText(p, u)
 		if err != nil {

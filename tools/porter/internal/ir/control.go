@@ -28,6 +28,7 @@ var ControlPass = &Pass{Name: ControlName, Version: 1, Stage: StageJL, Needs: []
 func controlCode(cd code, decls Decls) {
 	sc := &scopes{decls: decls, cd: cd}
 	sc.walk(func(n *Node, _ *scopes) *Node { return n })
+	cd.library = libMode(decls) // ADR-038 decision 2: Object is the compiled root class
 	c := &control{cd: cd, decls: decls, names: sc.names, monitors: sc.monitors}
 	switch m := cd.member; m.K {
 	case "Method":

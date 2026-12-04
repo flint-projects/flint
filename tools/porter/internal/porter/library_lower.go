@@ -154,8 +154,68 @@ func (l *library) lower() {
 			}
 		}
 	}
+	l.objectInstances()
 	l.inferAttrs(decls)
 	l.checkLazy(decls)
+}
+
+// objectIfFact is the fact key under which a method carries CL48's D condition: the instances in which its body
+// compiles, a stub in the others.
+const objectIfFact = "compile-library.objectIf"
+
+// objectInstances is CL48 (R23): a body that converts a type variable's value to the root class (an Object member
+// through it, a monitor, an Object argument) compiles in the instances whose argument is a compiled class or an
+// interface; in one whose argument is a String, an array or a druntime Throwable, which have no D conversion to
+// Object_ (R23), the body is the stub, under `static if`. Its attributes are a stub's.
+func (l *library) objectInstances() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		for _, m := range t.Members {
+			if m.K != "Method" || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" {
+				continue
+			}
+			if cond := objectCondition(m.Body); cond != "" {
+				if m.Facts == nil {
+					m.Facts = map[string]string{}
+				}
+				m.Facts[objectIfFact] = cond
+				addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+				l.analysis.note("CL48", m.Element)
+			}
+		}
+	})
+}
+
+// objectCondition is the D condition under which every conversion of a type variable to the root class in a body
+// compiles ("" when it has none).
+func objectCondition(b *ir.Node) string {
+	seen := map[string]bool{}
+	var cs []string
+	ir.Walk(b, "", func(_ string, n *ir.Node) bool {
+		if n.K == "DynCast" && n.T == "Ljava/lang/Object;" && n.X != nil {
+			x := n.X
+			for x.K == "Conv" && x.Implicit && x.X != nil {
+				x = x.X
+			}
+			if strings.HasPrefix(x.T, "T") && strings.HasSuffix(x.T, ";") && n.DType != "" {
+				v := x.T[1 : len(x.T)-1]
+				if !seen[v] {
+					seen[v] = true
+					cs = append(cs, "is("+v+" : "+n.DType+") || is("+v+" == interface)")
+				}
+			}
+		}
+		return true // a lambda's or local class's body too: the condition covers the declaration in the body
+	})
+	if len(cs) == 0 {
+		return ""
+	}
+	if len(cs) == 1 {
+		return cs[0]
+	}
+	for i := range cs {
+		cs[i] = "(" + cs[i] + ")"
+	}
+	return strings.Join(cs, " && ")
 }
 
 // stub replaces a body by the stub that throws its refusal.
@@ -201,7 +261,7 @@ func (l *library) inferAttrs(decls ir.Decls) {
 			case m.K == "Type":
 				typeDecl(m)
 			case m.K == "Method" && m.Body != nil && m.Body.K == "Block" && m.Body.Kind == "":
-				if decls.Virtual(t, m) || dVirtual(t, m) {
+				if decls.Virtual(t, m) || dVirtual(t, m) || m.Facts[objectIfFact] != "" {
 					m.Attrs = nil
 					continue
 				}
@@ -664,10 +724,52 @@ func (l *library) ctorAttrs(sig string, n int) ([]string, bool) {
 	}
 	for _, m := range t.Members {
 		if m.K == "Method" && m.Role == "ctor" && len(params(m)) == n {
+			if m.Origin == "mandated" && l.baseNeedsArgs(t) {
+				return nil, true // CL13 replaces javac's default constructor with a stub that calls the base first
+			}
 			return m.Attrs, true
 		}
 	}
 	return nil, false
+}
+
+// baseNeedsArgs reports whether CL13 gives a class's constructors a base constructor call with default values: its
+// base is druntime's Throwable, or a compiled class whose declared constructors all need arguments.
+func (l *library) baseNeedsArgs(t *ir.Node) bool {
+	if t.DKind != "class" || t.Super == "" || t.Super == "Ljava/lang/Object;" {
+		return false
+	}
+	sup := l.typeOfSig(t.Super)
+	if sup == nil {
+		return false
+	}
+	if sup.lang != "" && l.throwable(sup) {
+		return true
+	}
+	bn := l.calls.nodes[sup.id]
+	if bn == nil || bn.DKind != "class" {
+		return false
+	}
+	declared := false
+	for _, m := range bn.Members {
+		if m.K != "Method" || m.Role != "ctor" || m.Origin == "mandated" {
+			continue
+		}
+		declared = true
+		if m.Origin == "implicit" {
+			return false
+		}
+		callable := true
+		for _, p := range m.Params {
+			if p.Init == nil {
+				callable = false
+			}
+		}
+		if callable {
+			return false
+		}
+	}
+	return declared
 }
 
 // newAttrs meets a body's attributes with those of the constructors its B18 `throw new NullPointerException(...)`
@@ -702,6 +804,7 @@ func (l *library) newAttrs(m *ir.Node, attrs []string) []string {
 func (l *library) checkLazy(decls ir.Decls) {
 	for round := 0; round < 16; round++ {
 		gone := map[string]string{}
+		pendingEnum := map[*ir.Node]bool{}
 		eachType(l.final, func(u *ir.Unit, t *ir.Node) {
 			for i, m := range t.Members {
 				if m.K != "Field" || m.Storage != ir.StorageLazy || m.Init == nil {
@@ -726,6 +829,7 @@ func (l *library) checkLazy(decls ir.Decls) {
 				t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Why: why, Sym: m.Sym,
 					By: "compile-library", Implicit: true}
 				gone[m.Sym] = m.Element
+				pendingEnum[t] = pendingEnum[t] || t.Facts["compile-library"] == "enum"
 				l.analysis.note("CL17", m.Element)
 			}
 		})
@@ -734,6 +838,14 @@ func (l *library) checkLazy(decls ir.Decls) {
 		}
 		eachType(l.final, func(u *ir.Unit, t *ir.Node) {
 			for _, m := range t.Members {
+				if pendingEnum[t] && m.By == "compile-library" && m.Body != nil && m.Body.Kind == "lines" &&
+					(m.Name == "values" || m.Name == "valueOf") {
+					// CL46's values() and valueOf(String) list every constant: one pending makes them stubs
+					m.Body = stubBody("CL46: an enum constant of " + strings.TrimPrefix(t.Sym, "T:") + " is pending " +
+						"(B45: its constructor isn't pure nothrow, CL17)")
+					addImportEntry(t, "compilerStub="+l.stubHelper()+".compilerStub")
+					continue
+				}
 				if m.K != "Method" || m.Body == nil || m.Body.Kind == "stub" {
 					continue
 				}

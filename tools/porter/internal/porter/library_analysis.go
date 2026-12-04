@@ -599,6 +599,8 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL49"] = "an interface with default methods gets an adapter class its lambdas and local classes extend"
+	analysisTitles["CL48"] = "a body converting a type variable to Object_ is a stub in instances with no D conversion"
 	analysisTitles["CL47"] = "a class given a snapshot constructor keeps an explicit default constructor"
 	analysisTitles["CL46"] = "a Java enum is a class: values() and valueOf(String) overlays, constants built at build time"
 	analysisTitles["CL43"] = "the compiled root class carries R11 (opEquals, toHash) and its native hashCode and toString"

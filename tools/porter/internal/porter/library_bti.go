@@ -114,14 +114,22 @@ func (l *library) pendingNames(n *buildinit.NamesFile) {
 			if f == nil || !hasWord(f.Mods, "static") || !hasWord(f.Mods, "final") {
 				continue
 			}
+			if f.Facts["compile-library"] == "enum constant" {
+				continue // its object isn't in the snapshot (buildinit names an enum object by its field): no spelling
+			}
 			dtype, _, r := facts.TypeD(decl, nil, f.Type)
 			if r != nil {
 				continue
 			}
 			n.Fields[m.Sym] = [2]string{body.DName(f.Name), dtype}
 		}
-		// a field the tree doesn't declare has no spelling: never Java's (a snapshot of it is refused, not leaked)
+		// a field the tree doesn't declare has no spelling: never Java's (a snapshot of it is refused, not leaked);
+		// nor an enum constant, a B45 getter CTFE can't read (a snapshot naming one is refused)
 		for _, f := range lt.node.Members {
+			if f.K == "Field" && f.Facts["compile-library"] == "enum constant" {
+				n.Fields[f.Sym] = [2]string{"", ""}
+				continue
+			}
 			if f.K == "Field" {
 				if _, ok := n.Fields[f.Sym]; !ok {
 					n.Fields[f.Sym] = [2]string{"", ""}

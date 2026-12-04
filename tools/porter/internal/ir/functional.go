@@ -272,6 +272,23 @@ func (d *desugar) functional(n *Node) (*Node, *Node) {
 	t := &Node{K: "Type", Sym: "T:" + bin, Name: cls, JavaKind: "class", Nesting: "local", DKind: "class", DName: cls,
 		DMods: []string{"static", "final"}, Bases: []string{ifaceD}, Line: n.Line, Implicit: true, By: DesugarName}
 	tag(t, "B50")
+	if libMode(decls) {
+		// ADR-038 decision 2: every compiled class extends the root class, a lambda's too; R3: through its
+		// interface's adapter when the interface has default methods
+		base, imps, r := adapterOf(decls, cd.owner, n.Iface)
+		if r != nil {
+			return d.refuseFunctional(n, r)
+		}
+		if base != "" {
+			t.Bases = []string{base}
+		} else {
+			if base, imps, r = decls.TypeD(cd.owner, nil, sigObject); r != nil {
+				return d.refuseFunctional(n, r)
+			}
+			t.Bases = append([]string{base}, t.Bases...)
+		}
+		imports = append(imports, imps...)
+	}
 	for _, imp := range imports {
 		addImportEntry(cd.owner, imp)
 	}
@@ -301,7 +318,17 @@ func (d *desugar) functional(n *Node) (*Node, *Node) {
 		args = append(args, &Node{K: "Local", Local: c, T: jt, Implicit: true, By: DesugarName})
 	}
 	if capturesThis {
-		td, imps, r := decls.TypeD(cd.owner, cd.member, typeSig(cd.owner))
+		self := typeSig(cd.owner)
+		if libMode(decls) && len(cd.owner.TypeParams) > 0 {
+			// the whole-library compile declares a generic type as a template: `this` is the instance its own type
+			// parameters make
+			var args []string
+			for _, tp := range cd.owner.TypeParams {
+				args = append(args, "T"+tp.Name+";")
+			}
+			self = strings.TrimSuffix(self, ";") + "<" + strings.Join(args, "") + ">;"
+		}
+		td, imps, r := decls.TypeD(cd.owner, cd.member, self)
 		if r != nil {
 			return d.refuseFunctional(n, r)
 		}
@@ -342,6 +369,11 @@ func (d *desugar) functional(n *Node) (*Node, *Node) {
 			rhs := &Node{K: "Local", Local: local, T: f.sig, Implicit: true, By: DesugarName}
 			ctor.Body.Stmts = append(ctor.Body.Stmts, &Node{K: "ExprStmt", X: &Node{K: "Assign", Lhs: lhs, Rhs: rhs,
 				T: f.sig, Implicit: true, By: DesugarName}, Implicit: true, By: DesugarName})
+		}
+		if libMode(decls) {
+			// a class nested in a function takes no attribute from the module's `@safe:`, and D infers none for a
+			// constructor outside a template: the @safe method creating the lambda calls it
+			ctor.Attrs = []string{"@safe"}
 		}
 		t.Members = append(t.Members, ctor)
 	}

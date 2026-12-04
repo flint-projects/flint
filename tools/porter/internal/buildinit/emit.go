@@ -251,6 +251,11 @@ func (e *emitter) module(name string, classes []*ClassPlan) {
 				e.demote(fp, "the compiled tree doesn't declare the field")
 				continue
 			}
+			if e.names.Type(cp.Class) == "" {
+				// a generic class (each D instance would get its own static) or one the tree refuses
+				e.demote(fp, "the compiled tree doesn't declare its class as one D type")
+				continue
+			}
 			switch {
 			case fp.Form == FormS1 && RefID(sf.Value) == 0:
 				lit, why := e.literal(sf.Value, fieldDesc(fd, fp.Field))
@@ -487,6 +492,10 @@ func (g *graph) value(cs *ClassSnap, v, desc string) (string, string) {
 			g.target[g.key(cs, id)] = true
 			args = append(args, "null")
 			continue
+		}
+		if _, dt := g.e.names.Field(f[0]); len(fdesc) == 1 && dt != "" && dt != dPrims[fdesc[0]] {
+			// the tree holds the primitive another way (an atomic's `shared ProcessWord`): no literal spells it
+			return "", "the compiled tree holds " + f[0] + " as " + dt
 		}
 		s, why := g.value(cs, f[1], fdesc)
 		if why != "" {
