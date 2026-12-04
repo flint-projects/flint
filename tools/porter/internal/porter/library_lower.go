@@ -492,7 +492,7 @@ func (c *libCalls) Delegation(owner *ir.Node, sym string, self bool, n int) (*ir
 		if typeID == "java.lang.Object" {
 			return &ir.CalleeFact{}, nil
 		}
-		f := &ir.CalleeFact{}
+		f := &ir.CalleeFact{Attrs: []string{"pure", "nothrow", "@nogc"}} // druntime's Exception and Throwable
 		switch desc {
 		case "()V":
 			f.Complete = []string{"null", "file", "line"}

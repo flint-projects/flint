@@ -106,6 +106,14 @@ if (requiredContextClass().isInstance(cast(Object) context)) ...   // Applicatio
 - **Reference types** (classes, interfaces) keep plain `null`. **`Optional!T` is only for `java.util.Optional`**, never for a nullable value.
 - **A parameter Java null-checks only to throw** (`IllegalArgumentException` or `NullPointerException` on `null`), where the D type is a value type that can't hold `null` (an enum, a struct or record, a primitive), gets no throw-only `f(typeof(null))` overload. Passing `null` fails to compile instead, which a test pins with `static assert(!__traits(compiles, f(null)))`. Typed-`null` overloads stay only where D-7's overload ambiguity applies. Coordinator, 2026-11-26, from api-coverage.
 
+- **Compiled code (ADR-038, owner decision 2026-12-04).** In the library the compiler emits (`flint-porter
+  compile-library`), the boxed classes `Boolean`, `Byte`, `Short`, `Character`, `Integer`, `Long`, `Float` and `Double`
+  are compiled classes, with Java's `valueOf` caching, `equals` and `hashCode`. Boxing is Java's own `Integer.valueOf(x)`
+  and unboxing `x.intValue()`, so unboxing `null` throws `NullPointerException` exactly as Java does (the receiver
+  check, B22). `Nullable!T` doesn't appear in compiled code; it stays at engine boundaries whose D signature needs it,
+  with an explicit conversion in the binding. Escape analysis (O3) and boxing elimination (O6) remove avoidable boxing
+  later. The rules above stay for the hand-written APIs until they are retired.
+
 ### R6: Java Beans properties
 
 Getters and setters keep their Java names (`getContentType()`, `setStatus(int)`). Records keep their accessor names (`name()`). Flint adds no D `@property` shortcuts to the API layer, so code reads as it does in Java.
@@ -295,6 +303,15 @@ A Java value typed `Object`, whether a parameter, return, field, generic `Object
 - Existing deviations that only restate this (D-VALIDATION-2's "beans and values are `Any`") keep their rows. New entries cite R23.
 - **Exception, D-CONTEXT-1:** Spring's event family (`EventObject`, `ApplicationEvent` and subclasses) keeps a native D `Object` source.
 - **Not R23:** `equals(Object)` is R11's equality protocol, mapped to `opEquals(Object)` through `mixin JavaObject`, so it cites R11. `Object...` varargs are R7's variadic façade.
+
+- **Compiled code (ADR-038, owner decision 2026-12-04).** In the compiled library, `java.lang.Object` is a class:
+  `Object_` in `flint.jdk.java.lang.object` (`Object` is druntime's reserved name), the D root class every compiled
+  class extends. It carries R11 once (`opEquals` and `toHash` reach `equals` and `hashCode`), and its native
+  `hashCode` is the identity hash. Java interfaces stay D interfaces: a value of an interface type or a type variable
+  converts to `Object_` through D's dynamic cast, a compiled class converts implicitly. A `String`, an array or a
+  druntime `Throwable` has no D conversion to `Object_` yet and is refused with this rule. `Any` doesn't appear in
+  compiled code; it stays at engine boundaries whose D signature needs it, with an explicit conversion in the
+  binding. The rules above stay for the hand-written APIs until they are retired.
 
 ```java
 Object id = accessor.getIdentifier();

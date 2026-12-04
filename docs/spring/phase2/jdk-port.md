@@ -2,6 +2,12 @@
 
 The owner decided on 2026-11-26 to port the parts of the Java SE standard library that Spring code and Spring applications use. It's a one-time tax that every later port draws on. Four gpt-6.2-sol lanes do it (sol-jdk-*), under [porting-guide.md](porting-guide.md) and the rules on this page. Those rules are stricter than a normal module's, because every Flint application links this code.
 
+**Compiled code (ADR-038, owner decision 2026-12-04).** The library `flint-porter compile-library` emits follows Java
+for `Object` and the boxes: `java.lang.Object` is the compiled root class `Object_` that every compiled class extends,
+and the boxed classes are compiled classes whose `valueOf` and `xxxValue` carry boxing and unboxing (R5 and R23 for
+compiled code, in api-mapping.md). `Any` and `Nullable!T` stay only at engine boundaries. compiler-ir.md §1.16 has
+the mode.
+
 ## Target and licence
 
 - **API:** Java SE 21, the release `flint:java` already uses for its Unicode tables. Later additions (Java 25) are added only when Spring v7.1.0 or Boot v4.2.0 code calls them. Names follow rulebook R1: `java.util.HashMap` becomes `flint.java.util.HashMap`.
