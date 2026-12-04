@@ -219,6 +219,7 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 		blocks = append(blocks, "mixin "+m+";")
 	}
 	var defaults []string
+	var defaultNodes []*ir.Node
 	var pending []*ir.Node
 	var fields []string
 	flush := func() {
@@ -257,18 +258,19 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 		}
 		if def != "" {
 			defaults = append(defaults, def)
+			defaultNodes = append(defaultNodes, m)
 		}
 	}
 	flush()
 	if len(defaults) > 0 {
 		inner := make([]string, len(defaults))
 		for i, b := range defaults {
+			if p.DefaultsParams {
+				b = withBodyImports(t, defaultNodes[i], b)
+			}
 			inner[i] = Indented("    "+b, "    ")
 		}
 		params, aliases := "", ""
-		if p.DefaultsParams {
-			aliases = defaultsImports(t, strings.Join(defaults, "\n"))
-		}
 		if p.DefaultsParams && len(t.TypeParams) > 0 {
 			var names []string
 			for i, tp := range t.TypeParams {

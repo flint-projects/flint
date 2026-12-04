@@ -13,7 +13,8 @@
     "has no effect",
     "is used as a type",
     "template instance `[^`]+` template `[^`]+` is not defined",
-    "is not defined"
+    "is not defined",
+    "no property `outer`"
    ],
    "hint": "emit the callee first (or its binding row), or keep this member pending until it is declared",
    "form": "member"
@@ -82,7 +83,9 @@
     "no property `[^`]+` for type `[^`]+!",
     "template `[^`]+` has no member",
     "does not have property",
-    "recursive expansion"
+    "recursive expansion",
+    "is used as a type without instantiation",
+    "template instance `[^`]+` is used as a type"
    ],
    "hint": "spell the constant through R17's shared constants (or an instance of the template)",
    "form": "member"
@@ -129,7 +132,9 @@
     "module `[^`]+` is in file `[^`]+` which cannot be read",
     "unable to read module",
     "import `[^`]+` not found",
-    "cannot be read"
+    "cannot be read",
+    "has forward references",
+    "cannot infer `abstract` attribute due to circular dependencies"
    ],
    "hint": "add the DUB dependency through policy/packages.json (an integration-owner decision), or keep the member pending",
    "form": "member"
@@ -142,7 +147,9 @@
     "is not accessible from module",
     "not accessible",
     "is not visible from module",
-    "private member"
+    "private member",
+    "no property `[^`]+` for `[^`]+` of type",
+    "undefined identifier `[^`]+`, did you mean"
    ],
    "hint": "call through the R28 forwarder, or keep this member pending",
    "form": "member"
@@ -277,7 +284,8 @@
    "called from here",
    "while looking for match",
    "template instance `[^`]+` error instantiating",
-   "does not override any function"
+   "does not override any function",
+   "template instance `[^`]+` is used as a type"
   ],
   "reason": "follow-up messages of an earlier error: classified with the error they follow"
  },
@@ -332,7 +340,14 @@
    "CL39": "V12",
    "CL40": "V3",
    "CL41": "V7",
-   "CL42": "V11"
+   "CL42": "V11",
+   "CL43": "V1",
+   "CL44": "V13",
+   "CL45": "V6",
+   "CL46": "V3",
+   "CL47": "V6",
+   "CL48": "V8",
+   "CL49": "V11"
   }
  }
 }

@@ -224,8 +224,9 @@ func (l *library) moduleText(p *Printer, u *ir.Unit) (*LibraryModule, string, er
 		return nil, "", err
 	}
 	mod := &LibraryModule{Module: u.DModule}
-	named := codeIdentifiers(region)
+	named := codeIdentifiers(withoutDefaultsBodies(region))
 	imports := map[string]string{}
+	forcedNames := map[string]bool{}
 	statics := map[string]bool{}
 	var visit func(t *ir.Node)
 	visit = func(t *ir.Node) {
@@ -246,6 +247,9 @@ func (l *library) moduleText(p *Printer, u *ir.Unit) (*LibraryModule, string, er
 				continue
 			}
 			imports[name] = symbol
+			if forced {
+				forcedNames[name] = true
+			}
 		}
 		for _, m := range t.Members {
 			if m.K == "Type" {
@@ -258,6 +262,23 @@ func (l *library) moduleText(p *Printer, u *ir.Unit) (*LibraryModule, string, er
 			visit(d)
 		}
 	}
+	// CL48: an import only function bodies need is declared in those bodies
+	movable := map[string]string{}
+	for name, symbol := range imports {
+		if !forcedNames[name] {
+			movable[name] = symbol
+		}
+	}
+	moduleNames, localized := localizeImports(region, movable, forcedNames)
+	for name := range movable {
+		if !moduleNames[name] {
+			delete(imports, name)
+			if l.analysis != nil {
+				l.analysis.note("CL48", u.Name+": "+name)
+			}
+		}
+	}
+	region = localized
 	if strings.Contains(region, "mixin JavaObject;") {
 		imports["JavaObject"] = "flint.java.lang.javaobject.JavaObject"
 	}
@@ -528,7 +549,6 @@ type LibraryProbe struct {
 // writeProbes writes probes.json: every declared generic type's instantiation.
 func (l *library) writeProbes(modules []*LibraryModule, units map[string]*ir.Unit) error {
 	var probes []LibraryProbe
-	used := l.instances()
 	for _, m := range modules {
 		u := units[m.Module]
 		var visit func(t *ir.Node)
@@ -555,9 +575,9 @@ func (l *library) writeProbes(modules []*LibraryModule, units map[string]*ir.Uni
 					}
 					args = append(args, arg)
 				}
-				if l.boundViolated(t, args) && len(used[lt]) > 1 {
+				if l.boundViolated(t, args) {
 					// G9 (CL39): Object breaks a type parameter's Java bound, so the Object instance is no program
-					// Java admits; the tree's own instances check the template's text
+					// Java admits; the tree's own instances check the template's text (when it has any)
 					l.analysis.note("CL39", lt.id)
 					return
 				}
