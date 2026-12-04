@@ -2,33 +2,31 @@
   "schema": "flint.engine-bindings/2",
   "bindings": {
     "java.io.FileDescriptor#close0()": {
-      "d": "flint.os.file.closeFile",
-      "module": "flint.os.file",
-      "status": "doc",
+      "d": "javaFileClose",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
           "field": "fd"
         }
       ],
-      "prose": "fd; set fd to -1 first",
       "throws": [
         {
           "when": "failed",
           "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"close failed\""
+          "text": "IOException with the system's reason (strerror), or \"close failed\" when there is none"
         }
       ],
-      "note": "fileDescriptorClose: 0, 1 and 2 are redirected to /dev/null instead of closed; EINTR counts as closed."
+      "attrs": [],
+      "note": "fileDescriptorClose: 0, 1 and 2 are redirected to /dev/null instead of closed; EINTR counts as closed. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append. The receiver sets its fd to -1 before the call, as the JDK's fileDescriptorClose does."
     },
     "java.io.FileDescriptor#sync0()": {
-      "d": "flint.os.file.syncFile",
-      "module": "flint.os.file",
+      "d": "javaFileSync",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
           "field": "fd"
         }
       ],
-      "v1Args": "fd",
       "throws": [
         {
           "when": "failed",
@@ -37,489 +35,507 @@
           "text": "SyncFailedException \"sync failed\""
         }
       ],
-      "note": "fsync; a closed descriptor fails with EBADF."
+      "attrs": [],
+      "note": "fsync; a closed descriptor fails with EBADF. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileInputStream#available0()": {
-      "d": "flint.os.file.fileAvailable",
-      "module": "flint.os.file",
+      "d": "javaFileAvailable",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         }
       ],
-      "result": {
-        "clamp": [
-          0,
-          2147483647
-        ]
-      },
-      "v1Args": "fd; clamp value to 0 .. Integer.MAX_VALUE",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason, or no message"
         }
       ],
-      "note": "FIONREAD for a character device, FIFO or socket, else the distance to the end; failure with no errno gives a null message."
+      "attrs": [],
+      "note": "FIONREAD for a character device, FIFO or socket, else the distance to the end; failure with no errno gives a null message. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileInputStream#length0()": {
-      "d": "flint.os.file.fileLength",
-      "module": "flint.os.file",
+      "d": "javaFileLength",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         }
       ],
-      "v1Args": "fd",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"GetLength failed\" when there is none"
         }
       ],
-      "note": "fstat st_size."
+      "attrs": [],
+      "note": "fstat st_size. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileInputStream#open0(String)": {
-      "d": "flint.os.file.openFile",
-      "module": "flint.os.file",
+      "d": "javaFileOpen",
+      "module": "flint.java.internal.filenatives",
       "args": [
         "$1",
         {
           "name": "FileOpenMode.read"
         }
       ],
-      "v1Args": "path, FileOpenMode.read",
       "throws": [
         {
           "when": "failed",
           "java": "java.io.FileNotFoundException",
-          "text": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\""
-        },
-        {
-          "when": "NUL in path",
-          "java": "java.io.FileNotFoundException",
-          "message": "Invalid file path",
-          "before": true,
-          "text": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+          "text": "FileNotFoundException \"<path> (<reason>)\", or \"Invalid file path\" for a NUL"
         }
       ],
-      "note": "As fileOpen(O_RDONLY)."
+      "attrs": [],
+      "note": "As fileOpen(O_RDONLY). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append.",
+      "result": {
+        "note": "the descriptor goes into the receiver's fd.fd (and fd.append for FileOutputStream), as JNI SetIntField does"
+      }
     },
     "java.io.FileInputStream#position0()": {
-      "d": "flint.os.file.filePosition",
-      "module": "flint.os.file",
+      "d": "javaFilePosition",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         }
       ],
-      "v1Args": "fd",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Seek failed\" when there is none"
         }
       ],
-      "note": "lseek(fd, 0, SEEK_CUR)."
+      "attrs": [],
+      "note": "lseek(fd, 0, SEEK_CUR). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileInputStream#read0()": {
-      "d": "flint.os.file.readFile",
-      "module": "flint.os.file",
-      "status": "doc",
+      "d": "javaFileRead",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         }
       ],
-      "prose": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Read error\" when there is none"
         }
       ],
-      "note": "readSingle (io_util.c)."
+      "attrs": [],
+      "note": "readSingle (io_util.c). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileInputStream#readBytes(byte[],int,int)": {
-      "d": "flint.os.file.readFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
-      "throws": [
+      "d": "javaFileReadBytes",
+      "module": "flint.java.internal.filenatives",
+      "args": [
         {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
+          "field": "fd.fd"
         },
+        "$1",
+        "$2",
+        "$3"
+      ],
+      "throws": [
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
         },
         {
-          "when": "bounds",
+          "when": "range",
           "java": "java.lang.IndexOutOfBoundsException",
-          "before": true,
-          "text": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
+          "text": "IndexOutOfBoundsException with no message for a range outside the array (io_util.c)"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Read error\" when there is none"
         }
       ],
-      "note": "readBytes (io_util.c). A null array counts as empty (R26)."
+      "attrs": [],
+      "note": "readBytes (io_util.c). A null array counts as empty (R26). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileInputStream#skip0(long)": {
-      "d": "flint.os.file.skipFile",
-      "module": "flint.os.file",
+      "d": "javaFileSkip",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         },
         "$1"
       ],
-      "result": {
-        "note": "the distance moved (may be negative or past the end)"
-      },
-      "v1Args": "fd, n; value is the distance moved (may be negative or past the end)",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Seek error\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Seek error\" when there is none"
         }
       ],
-      "note": "Two lseek(SEEK_CUR) calls, as skip0."
+      "attrs": [],
+      "note": "Two lseek(SEEK_CUR) calls, as skip0. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileOutputStream#open0(String,boolean)": {
-      "d": "flint.os.file.openFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "path, append ? FileOpenMode.append : FileOpenMode.write",
+      "d": "javaFileOpen",
+      "module": "flint.java.internal.filenatives",
+      "args": [
+        "$1",
+        {
+          "call": "outputMode",
+          "args": [
+            "$2"
+          ]
+        }
+      ],
       "throws": [
         {
           "when": "failed",
           "java": "java.io.FileNotFoundException",
-          "text": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\""
-        },
-        {
-          "when": "NUL in path",
-          "java": "java.io.FileNotFoundException",
-          "message": "Invalid file path",
-          "before": true,
-          "text": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+          "text": "FileNotFoundException \"<path> (<reason>)\", or \"Invalid file path\" for a NUL"
         }
       ],
-      "note": "O_WRONLY | O_CREAT | (append ? O_APPEND : O_TRUNC); FileDescriptor.append is set from the mode."
+      "attrs": [],
+      "note": "O_WRONLY | O_CREAT | (append ? O_APPEND : O_TRUNC); FileDescriptor.append is set from the mode. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append.",
+      "result": {
+        "note": "the descriptor goes into the receiver's fd.fd (and fd.append for FileOutputStream), as JNI SetIntField does"
+      }
     },
     "java.io.FileOutputStream#write(int,boolean)": {
-      "d": "flint.os.file.writeFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "fd, the low byte of b; append needs no separate call (O_APPEND)",
-      "throws": [
+      "d": "javaFileWrite",
+      "module": "flint.java.internal.filenatives",
+      "args": [
         {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+          "field": "fd.fd"
         },
+        "$1"
+      ],
+      "throws": [
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Write error\" when there is none"
         }
       ],
-      "note": "writeSingle (io_util.c)."
+      "attrs": [],
+      "note": "writeSingle (io_util.c). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.FileOutputStream#writeBytes(byte[],int,int,boolean)": {
-      "d": "flint.os.file.writeFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "fd, b[off .. off + len]; repeats short writes",
-      "throws": [
+      "d": "javaFileWriteBytes",
+      "module": "flint.java.internal.filenatives",
+      "args": [
         {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+          "field": "fd.fd"
         },
+        "$1",
+        "$2",
+        "$3"
+      ],
+      "throws": [
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
         },
         {
-          "when": "bounds",
+          "when": "range",
           "java": "java.lang.IndexOutOfBoundsException",
-          "before": true,
-          "text": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
+          "text": "IndexOutOfBoundsException with no message for a range outside the array (io_util.c)"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Write error\" when there is none"
         }
       ],
-      "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
+      "attrs": [],
+      "note": "writeBytes (io_util.c). A null array counts as empty (R26). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#getFilePointer()": {
-      "d": "flint.os.file.filePosition",
-      "module": "flint.os.file",
+      "d": "javaFilePosition",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         }
       ],
-      "v1Args": "fd",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Seek failed\" when there is none"
         }
       ],
-      "note": "lseek(fd, 0, SEEK_CUR)."
+      "attrs": [],
+      "note": "lseek(fd, 0, SEEK_CUR). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#length0()": {
-      "d": "flint.os.file.fileLength",
-      "module": "flint.os.file",
+      "d": "javaFileLength",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         }
       ],
-      "v1Args": "fd",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"GetLength failed\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"GetLength failed\" when there is none"
         }
       ],
-      "note": "fstat st_size."
+      "attrs": [],
+      "note": "fstat st_size. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#open0(String,int)": {
-      "d": "flint.os.file.openFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "path, mode: O_RDONLY -> FileOpenMode.read; O_RDWR -> readWrite, | O_SYNC -> readWriteSync, | O_DSYNC -> readWriteDataSync; value is the descriptor for FileDescriptor",
+      "d": "javaFileOpen",
+      "module": "flint.java.internal.filenatives",
+      "args": [
+        "$1",
+        {
+          "call": "randomAccessMode",
+          "args": [
+            "$2"
+          ]
+        }
+      ],
       "throws": [
         {
           "when": "failed",
           "java": "java.io.FileNotFoundException",
-          "text": "FileNotFoundException: path + \" (\" + fileErrorText(error) + \")\""
-        },
-        {
-          "when": "NUL in path",
-          "java": "java.io.FileNotFoundException",
-          "message": "Invalid file path",
-          "before": true,
-          "text": "FileNotFoundException \"Invalid file path\" (File.isInvalid, checked by the caller first)"
+          "text": "FileNotFoundException \"<path> (<reason>)\", or \"Invalid file path\" for a NUL"
         }
       ],
-      "note": "Trailing slashes are removed and a directory is refused with EISDIR, as fileOpen does."
+      "attrs": [],
+      "note": "Trailing slashes are removed and a directory is refused with EISDIR, as fileOpen does. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append.",
+      "result": {
+        "note": "the descriptor goes into the receiver's fd.fd (and fd.append for FileOutputStream), as JNI SetIntField does"
+      }
     },
     "java.io.RandomAccessFile#read0()": {
-      "d": "flint.os.file.readFile",
-      "module": "flint.os.file",
-      "status": "doc",
+      "d": "javaFileRead",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         }
       ],
-      "prose": "fd, a one-byte buffer; value 0 -> -1 (end of file), else the byte & 0xFF",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Read error\" when there is none"
         }
       ],
-      "note": "readSingle (io_util.c)."
+      "attrs": [],
+      "note": "readSingle (io_util.c). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#readBytes0(byte[],int,int)": {
-      "d": "flint.os.file.readFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "fd, b[off .. off + len]; value 0 -> -1 (end of file)",
-      "throws": [
+      "d": "javaFileReadBytes",
+      "module": "flint.java.internal.filenatives",
+      "args": [
         {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Read error\" when error is 0"
+          "field": "fd.fd"
         },
+        "$1",
+        "$2",
+        "$3"
+      ],
+      "throws": [
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
         },
         {
-          "when": "bounds",
+          "when": "range",
           "java": "java.lang.IndexOutOfBoundsException",
-          "before": true,
-          "text": "IndexOutOfBoundsException (no message) when off < 0, len < 0 or off + len > b.length, checked first; len == 0 returns 0 before the closed check"
+          "text": "IndexOutOfBoundsException with no message for a range outside the array (io_util.c)"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Read error\" when there is none"
         }
       ],
-      "note": "readBytes (io_util.c). A null array counts as empty (R26)."
+      "attrs": [],
+      "note": "readBytes (io_util.c). A null array counts as empty (R26). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#seek0(long)": {
-      "d": "flint.os.file.seekFile",
-      "module": "flint.os.file",
+      "d": "javaFileSeek",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         },
         "$1"
       ],
-      "v1Args": "fd, pos",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Seek failed\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "negative",
+          "java": "java.io.IOException",
+          "message": "Negative seek offset",
+          "text": "IOException \"Negative seek offset\""
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Seek failed\" when there is none"
         }
       ],
-      "note": "RandomAccessFile.seek throws IOException \"Negative seek offset\" for pos < 0 before the call."
+      "attrs": [],
+      "note": "RandomAccessFile.seek throws IOException \"Negative seek offset\" for pos < 0 before the call. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#setLength0(long)": {
-      "d": "flint.os.file.setFileLength",
-      "module": "flint.os.file",
+      "d": "javaFileSetLength",
+      "module": "flint.java.internal.filenatives",
       "args": [
         {
-          "field": "fd"
+          "field": "fd.fd"
         },
         "$1"
       ],
-      "v1Args": "fd, newLength",
       "throws": [
-        {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"setLength failed\" when error is 0"
-        },
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"setLength failed\" when there is none"
         }
       ],
-      "note": "ftruncate, then the position is kept, or moved to the new end when it was beyond it."
+      "attrs": [],
+      "note": "ftruncate, then the position is kept, or moved to the new end when it was beyond it. Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#write0(int)": {
-      "d": "flint.os.file.writeFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "fd, the low byte of b",
-      "throws": [
+      "d": "javaFileWrite",
+      "module": "flint.java.internal.filenatives",
+      "args": [
         {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+          "field": "fd.fd"
         },
+        "$1"
+      ],
+      "throws": [
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Write error\" when there is none"
         }
       ],
-      "note": "writeSingle (io_util.c)."
+      "attrs": [],
+      "note": "writeSingle (io_util.c). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.io.RandomAccessFile#writeBytes0(byte[],int,int)": {
-      "d": "flint.os.file.writeFile",
-      "module": "flint.os.file",
-      "status": "doc",
-      "prose": "fd, b[off .. off + len]; repeats short writes",
-      "throws": [
+      "d": "javaFileWriteBytes",
+      "module": "flint.java.internal.filenatives",
+      "args": [
         {
-          "when": "failed",
-          "java": "java.io.IOException",
-          "text": "IOException: fileErrorText(error), or \"Write error\" when error is 0"
+          "field": "fd.fd"
         },
+        "$1",
+        "$2",
+        "$3"
+      ],
+      "throws": [
         {
           "when": "closed",
           "java": "java.io.IOException",
           "message": "Stream Closed",
-          "before": true,
-          "text": "fd == -1 (the FileDescriptor is closed): IOException \"Stream Closed\", before the call"
+          "text": "IOException \"Stream Closed\" when the descriptor is -1"
         },
         {
-          "when": "bounds",
+          "when": "range",
           "java": "java.lang.IndexOutOfBoundsException",
-          "before": true,
-          "text": "IndexOutOfBoundsException (no message), checked first; len == 0 returns before the closed check"
+          "text": "IndexOutOfBoundsException with no message for a range outside the array (io_util.c)"
+        },
+        {
+          "when": "failed",
+          "java": "java.io.IOException",
+          "text": "IOException with the system's reason (strerror), or \"Write error\" when there is none"
         }
       ],
-      "note": "writeBytes (io_util.c). A null array counts as empty (R26)."
+      "attrs": [],
+      "note": "writeBytes (io_util.c). A null array counts as empty (R26). Engine flint.java.internal.filenatives (engines-6), over flint.os.file, with Temurin's messages. Waits for the compile side: an instance native's own call must pass the receiver (M5 covers static natives), the {\"field\": \"fd.fd\"} path reads the receiver's FileDescriptor's descriptor number as JNI's GetIntField does (the compiled FileDescriptor.fd is private to its module), and open0 stores the result into fd.fd and fd.append."
     },
     "java.lang.Object#monitorenter()": {
       "d": "flint.java.util.concurrent.locks.internal.monitor.enterSynchronized",
