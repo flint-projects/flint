@@ -51,15 +51,27 @@ interface BiFunction(T, U, R)
     R apply(T t, U u);
 
     /// The `apply` method as a delegate.
-    final R delegate(T, U) @safe asDelegate()
+    final R delegate(T, U) @safe asDelegate()()
     {
         return &apply;
     }
 
-    /// A `BiFunction` calling `dg`.
-    static BiFunction!(T, U, R) of(R delegate(T, U) @safe dg)
+    // O4 (F1): IFTI applies no literal narrowing to R, so a scalar instance keeps a function.
+    static if (__traits(isScalar, R))
     {
-        return new DelegateBiFunction!(T, U, R)(dg);
+        /// A `BiFunction` calling `dg`.
+        static BiFunction!(T, U, R) of(R delegate(T, U) @safe dg)
+        {
+            return new DelegateBiFunction!(T, U, R)(dg);
+        }
+    }
+    else
+    {
+        /// Ditto
+        static BiFunction!(T, U, R) of()(R delegate(T, U) @safe dg)
+        {
+            return new DelegateBiFunction!(T, U, R)(dg);
+        }
     }
 }
 
@@ -75,13 +87,13 @@ interface BiConsumer(T, U)
     void accept(T t, U u);
 
     /// The `accept` method as a delegate.
-    final void delegate(T, U) @safe asDelegate()
+    final void delegate(T, U) @safe asDelegate()()
     {
         return &accept;
     }
 
     /// A `BiConsumer` calling `dg`.
-    static BiConsumer!(T, U) of(void delegate(T, U) @safe dg)
+    static BiConsumer!(T, U) of()(void delegate(T, U) @safe dg)
     {
         return new DelegateBiConsumer!(T, U)(dg);
     }
@@ -103,7 +115,7 @@ interface Predicate(T)
     Predicate!T negate();
 
     /// The `test` method as a delegate.
-    final bool delegate(T) @safe asDelegate()
+    final bool delegate(T) @safe asDelegate()()
     {
         return &test;
     }
@@ -115,7 +127,7 @@ interface Predicate(T)
     }
 
     /// Java's `Predicate.not(target)`.
-    static Predicate!T not(Predicate!T target)
+    static Predicate!T not()(Predicate!T target)
     {
         import flint.java.lang.nullpointerexception : NullPointerException;
 
@@ -183,15 +195,27 @@ interface IntFunction(R)
     R apply(int value);
 
     /// The `apply` method as a delegate.
-    final R delegate(int) @safe asDelegate()
+    final R delegate(int) @safe asDelegate()()
     {
         return &apply;
     }
 
-    /// An `IntFunction` calling `dg`.
-    static IntFunction!R of(R delegate(int) @safe dg)
+    // O4 (F1): IFTI applies no literal narrowing to R, so a scalar instance keeps a function.
+    static if (__traits(isScalar, R))
     {
-        return new DelegateIntFunction!R(dg);
+        /// An `IntFunction` calling `dg`.
+        static IntFunction!R of(R delegate(int) @safe dg)
+        {
+            return new DelegateIntFunction!R(dg);
+        }
+    }
+    else
+    {
+        /// Ditto
+        static IntFunction!R of()(R delegate(int) @safe dg)
+        {
+            return new DelegateIntFunction!R(dg);
+        }
     }
 }
 

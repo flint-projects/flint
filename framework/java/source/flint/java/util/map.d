@@ -90,7 +90,7 @@ interface Map(K, V) : RawMap
     V merge(K key, V value, V delegate(V, V) @safe remapping);
 
     /// Descriptor builder hook (`flint.engine.aot.descriptor`): keys and values in iteration order.
-    static void __flintEntries(Map!(K, V) self, out K[] keys, out V[] values)
+    static void __flintEntries()(Map!(K, V) self, out K[] keys, out V[] values)
     {
         if (self is null)
             return;
@@ -100,7 +100,7 @@ interface Map(K, V) : RawMap
     }
 
     /// Descriptor builder hook: a new mutable map of the entries.
-    static Map!(K, V) __flintFromEntries(K[] keys, V[] values)
+    static Map!(K, V) __flintFromEntries()(K[] keys, V[] values)
     {
         auto result = new LinkedHashMap!(K, V)();
         foreach (i, key; keys)
@@ -124,7 +124,7 @@ interface Map(K, V) : RawMap
     }
 
     /// An unmodifiable copy of `m`.
-    static Map!(K, V) copyOf(Map!(K, V) m)
+    static Map!(K, V) copyOf()(Map!(K, V) m)
     {
         auto result = new LinkedHashMap!(K, V)();
         result.putAll(m);

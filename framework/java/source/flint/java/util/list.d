@@ -75,31 +75,48 @@ interface List(T) : Collection!T
     alias add = Collection!T.add;
 
     /// Descriptor builder hook (`flint.engine.aot.descriptor`): the elements.
-    static T[] __flintElements(List!T self)
+    static T[] __flintElements()(List!T self)
     {
         return self is null ? null : self.toArray();
     }
 
     /// Descriptor builder hook: a new mutable list of `items`.
-    static List!T __flintFromElements(T[] items)
+    static List!T __flintFromElements()(T[] items)
     {
         return new ArrayList!T(items);
     }
 
-    /// An unmodifiable list of `elements`. With none, one shared empty list per element type, as Java's
-    /// `List.of()` returns its one `EMPTY_LIST`.
-    static List!T of(T[] elements...)
+    // O4 (F1): IFTI applies no literal narrowing to T, so a scalar instance keeps a function.
+    static if (__traits(isScalar, T))
     {
-        if (elements.length == 0)
-            return Collections.emptyList!T();
-        static if (isListInterface!T)
-            return new ImmutableList!T(elements);
-        else
-            return new ImmutableList!T(elements.dup);
+        /// An unmodifiable list of `elements`. With none, one shared empty list per element type, as Java's
+        /// `List.of()` returns its one `EMPTY_LIST`.
+        static List!T of(T[] elements...)
+        {
+            if (elements.length == 0)
+                return Collections.emptyList!T();
+            static if (isListInterface!T)
+                return new ImmutableList!T(elements);
+            else
+                return new ImmutableList!T(elements.dup);
+        }
+    }
+    else
+    {
+        /// Ditto
+        static List!T of()(T[] elements...)
+        {
+            if (elements.length == 0)
+                return Collections.emptyList!T();
+            static if (isListInterface!T)
+                return new ImmutableList!T(elements);
+            else
+                return new ImmutableList!T(elements.dup);
+        }
     }
 
     /// An unmodifiable copy of `c`.
-    static List!T copyOf(Collection!T c)
+    static List!T copyOf()(Collection!T c)
     {
         return new ImmutableList!T(c.toArray());
     }

@@ -14,15 +14,27 @@ interface Supplier(T)
     T get();
 
     /// The `get` method as a delegate.
-    final T delegate() @safe asDelegate()
+    final T delegate() @safe asDelegate()()
     {
         return &get;
     }
 
-    /// A `Supplier` calling `dg`.
-    static Supplier!T of(T delegate() @safe dg)
+    // O4 (F1): IFTI applies no literal narrowing to T, so a scalar instance keeps a function.
+    static if (__traits(isScalar, T))
     {
-        return new DelegateSupplier!(T)(dg);
+        /// A `Supplier` calling `dg`.
+        static Supplier!T of(T delegate() @safe dg)
+        {
+            return new DelegateSupplier!(T)(dg);
+        }
+    }
+    else
+    {
+        /// Ditto
+        static Supplier!T of()(T delegate() @safe dg)
+        {
+            return new DelegateSupplier!(T)(dg);
+        }
     }
 }
 
