@@ -413,6 +413,14 @@ func otherField(cd code, decls Decls, n *Node, target bool) *Node {
 // another type named without its type is B30's when a supertype declares it, else B34's (a static import, an outer
 // or interface constant javac resolved), spelled through its row.
 func static(cd code, decls Decls, n *Node, target bool) *Node {
+	if !target && n.C != "" && libMode(decls) && (isPrim(n.T) || n.T == sigString) {
+		// C1 (JLS 13.1): a constant variable's read is its value, as javac compiles it: the whole-library compile
+		// writes the literal, so the reader imports nothing for it (Object#wait's Long.MAX_VALUE pulled java.lang's
+		// core into every class's closure)
+		lit := &Node{K: "Lit", T: n.T, C: n.C, P: n.P, Implicit: n.Implicit, Parens: n.Parens}
+		tag(lit, "B2")
+		return lit
+	}
 	var f *FieldFact
 	var r *Refusal
 	rules := []string{"B3"}
