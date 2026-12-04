@@ -1,6 +1,6 @@
 {
  "schema": "flint.compiler.library/1",
- "description": "The whole-library compile's element rules (ADR-038; compile-library only, the hand pipeline never reads them). intrinsics: a Java element the compiled tree implements in its own runtime support module (<prefix>.internal.<module>, CL52), throwing the compiled exception classes; params are the D side's parameter types as JVM signatures, `[*` any array (an argument must be one, of an element type D converts). constants: a static the compiled tree can't declare, read as this value (FIR's constant text), each with its reason; a compile-time constant needs no row (javac records its value, M1). callerClassNull: a method whose Reflection.getCallerClass() folds to null (coordinator decision on stub-engines section 4: Flint has no SecurityManager, and JDK 24 removed it, JEP 486), each with its reason.",
+ "description": "The whole-library compile's element rules (ADR-038; compile-library only, the hand pipeline never reads them). intrinsics: a Java element the compiled tree implements in its own runtime support module (<prefix>.internal.<module>, CL52), throwing the compiled exception classes; receiver: an instance member, called as function(receiver, args...); params are the D side's parameter types as JVM signatures, `[*` any array (an argument must be one, of an element type D converts). constants: a static the compiled tree can't declare, read as this value (FIR's constant text), each with its reason; a compile-time constant needs no row (javac records its value, M1). callerClassNull: a method whose Reflection.getCallerClass() folds to null (coordinator decision on stub-engines section 4: Flint has no SecurityManager, and JDK 24 removed it, JEP 486), each with its reason.",
  "intrinsics": {
   "java.lang.System#arraycopy(Object,int,Object,int,int)": {
    "module": "arrays",
@@ -211,6 +211,48 @@
    ],
    "rule": "R8",
    "reason": "HotSpot computes a helpful message from the bytecode only for a NullPointerException the VM throws; one that code creates has none (null), and every compiled NullPointerException is created by code"
+  },
+  "java.lang.Throwable#getMessage()": {
+   "module": "throwables",
+   "function": "javaGetMessage",
+   "params": [],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+  },
+  "java.lang.Throwable#getLocalizedMessage()": {
+   "module": "throwables",
+   "function": "javaGetLocalizedMessage",
+   "params": [],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+  },
+  "java.lang.Throwable#getCause()": {
+   "module": "throwables",
+   "function": "javaGetCause",
+   "params": [],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+  },
+  "java.lang.Throwable#initCause(Throwable)": {
+   "module": "throwables",
+   "function": "javaInitCause",
+   "params": [
+    "?"
+   ],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
+  },
+  "java.lang.Throwable#toString()": {
+   "module": "throwables",
+   "function": "javaToString",
+   "params": [],
+   "receiver": true,
+   "rule": "R8",
+   "reason": "C2: Java's Throwable member on any throwable: a compiled class over druntime's implements the runtime's ThrowableMembers (the Java members, overridable), a druntime one answers from its msg and next (R8: the cause is the next in chain)"
   }
  },
  "callerClassNull": {

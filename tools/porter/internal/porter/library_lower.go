@@ -516,8 +516,17 @@ func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir
 		// library.json: the compiled tree's own runtime implements it (CL52), throwing the compiled exceptions
 		fn := in.Function
 		c.l.analysis.note("CL58", el)
-		return &ir.CalleeFact{D: fn, Static: true, Params: append([]string(nil), in.Params...), Attrs: in.Attrs,
-			Imports: []string{fn + "=" + c.l.opts.Prefix + ".internal." + in.Module + "." + fn}}, nil
+		f := &ir.CalleeFact{D: fn, Static: true, Params: append([]string(nil), in.Params...), Attrs: in.Attrs,
+			Imports: []string{fn + "=" + c.l.opts.Prefix + ".internal." + in.Module + "." + fn}}
+		if in.Receiver {
+			// an instance member: fn(receiver, args...), the receiver as a binding's $0
+			holes := []string{"$0"}
+			for i := range in.Params {
+				holes = append(holes, "$"+strconv.Itoa(i+1))
+			}
+			f.Template, f.D, f.Static = fn+"("+strings.Join(holes, ", ")+")", fn+"("+strings.Join(holes, ", ")+")", false
+		}
+		return f, nil
 	}
 	if name != "<init>" && !c.rootDeclares(typeID, sym) {
 		if f, r := c.bound(el); f != nil || r != nil {

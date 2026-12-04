@@ -219,6 +219,8 @@ type LibraryIntrinsic struct {
 	Attrs    []string `json:"attrs"`
 	Rule     string   `json:"rule"`
 	Reason   string   `json:"reason"`
+	// Receiver: an instance member, called as function(receiver, args...)
+	Receiver bool `json:"receiver"`
 }
 
 // Intrinsic is library.json's intrinsic for a Java element (nil: none).

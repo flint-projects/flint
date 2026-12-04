@@ -53,6 +53,9 @@
      "reason": {
       "type": "string",
       "minLength": 1
+     },
+     "receiver": {
+      "type": "boolean"
      }
     },
     "required": [

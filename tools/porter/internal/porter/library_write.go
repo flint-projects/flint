@@ -706,7 +706,12 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		return nil, false
 	}
 	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin)
-	out[p+"throwables"] = head + throwablesText(p)
+	im, in_, ok6 := cls("java.lang.IllegalStateException")
+	am, an, ok7 := cls("java.lang.IllegalArgumentException")
+	if !ok6 || !ok7 {
+		return nil, false
+	}
+	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText(im, in_, am, an)
 	out[p+"boundary"] = head + l.boundaryText(p, cls)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
@@ -886,4 +891,33 @@ func (l *library) boundaryText(p string, cls func(string) (string, string, bool)
 		"    return s.length && s[$ - 1] == '_' ? s[0 .. $ - 1] : s;\n}\n\n" +
 		"private string lower(string s) pure nothrow\n{\n    char[] out_ = s.dup;\n    foreach (ref c; out_)\n" +
 		"        if (c >= 'A' && c <= 'Z')\n            c += 'a' - 'A';\n    return out_.idup;\n}\n"
+}
+
+// throwableMembersText is C2's runtime: Java's Throwable members on any throwable. The compiled classes over
+// druntime's implement ThrowableMembers (their overridable Java members); a druntime throwable answers from its msg
+// and its next in chain (R8: Java's cause).
+func throwableMembersText(im, isn, am, ian string) string {
+	return "\nimport " + im + " : " + isn + ";\nimport " + am + " : " + ian + ";\n\n" +
+		"/// Java's Throwable members, overridable, on the compiled throwables (C2).\n" +
+		"interface ThrowableMembers\n{\n    string getMessage();\n    string getLocalizedMessage();\n" +
+		"    Throwable getCause();\n    Throwable initCause(Throwable cause);\n}\n\n" +
+		"/// Java's `t.getMessage()`.\nstring javaGetMessage(Throwable t)\n{\n" +
+		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getMessage();\n    return t.msg;\n}\n\n" +
+		"/// Java's `t.getLocalizedMessage()`.\nstring javaGetLocalizedMessage(Throwable t)\n{\n" +
+		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getLocalizedMessage();\n    return t.msg;\n}\n\n" +
+		"/// Java's `t.getCause()`: the next in chain (R8).\nThrowable javaGetCause(Throwable t)\n{\n" +
+		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getCause();\n    return t.next;\n}\n\n" +
+		"/// Java's `t.initCause(cause)`.\nThrowable javaInitCause(Throwable t, Throwable cause)\n{\n" +
+		"    if (auto j = cast(ThrowableMembers) t)\n        return j.initCause(cause);\n" +
+		"    return initCauseOf(t, cause);\n}\n\n" +
+		"/// Java's `t.toString()`: the Java class name, then \": \" and the localized message when there is one.\n" +
+		"string javaToString(Throwable t)\n{\n    const name = javaClassName(typeid(t).name);\n" +
+		"    const message = javaGetLocalizedMessage(t);\n    return message is null ? name : name ~ \": \" ~ message;\n}\n\n" +
+		"/// Throwable.initCause's default: a cause once (IllegalStateException after one, R8: a constructor's cause\n" +
+		"/// counts once it isn't null), never the throwable itself (IllegalArgumentException).\n" +
+		"Throwable initCauseOf(Throwable t, Throwable cause)\n{\n" +
+		"    if (t.next !is null)\n        throw new " + isn + "(\"Can't overwrite cause with \" ~ (cause is null ? \"a null\" : " +
+		"javaThrowableString(cause)));\n" +
+		"    if (cause is t)\n        throw new " + ian + "(\"Self-causation not permitted\");\n" +
+		"    t.next = cause;\n    return t;\n}\n"
 }

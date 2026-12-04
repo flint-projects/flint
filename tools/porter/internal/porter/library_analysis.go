@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"flint/tools/porter/internal/ir"
@@ -124,6 +125,7 @@ func (l *library) analyzeDecls() {
 	a := l.analysis
 	st := l.final
 	l.fillInStackTraceRoots()
+	l.throwableMembersRoots()
 	eachType(st, func(u *ir.Unit, t *ir.Node) {
 		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
 		// CL4
@@ -601,6 +603,7 @@ func init() {
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
 	analysisTitles["CL2c"] = "override's return type isn't D-covariant: it takes the base's"
+	analysisTitles["CL62"] = "a Throwable class over druntime's declares Java's Throwable members (C2: ThrowableMembers)"
 	analysisTitles["CL61"] = "the topmost class declaring fillInStackTrace calls it in its constructors, as Java's Throwable does (R8)"
 	analysisTitles["CL60"] = "an engine binding that throws is called through the tree's boundary (M2: compiled exceptions)"
 	analysisTitles["CL59"] = "body stubbed: it catches a subclass of java.lang.Error, which D's @safe code can't"
@@ -1631,4 +1634,49 @@ func (l *library) fillInStackTraceCall(t, m *ir.Node, callee string) {
 		call.X.Sym = "M:" + strings.TrimPrefix(t.Sym, "T:") + "." + callee + "()Ljava/lang/Throwable;" // attrs: its own
 	}
 	m.Body.Stmts = append(m.Body.Stmts[:at], append([]*ir.Node{call}, m.Body.Stmts[at:]...)...)
+}
+
+// throwableMembersRoots is CL62 (C2, R8): a compiled throwable class whose superclass is druntime's implements the
+// runtime's ThrowableMembers, Java's overridable Throwable members (getMessage, getLocalizedMessage, getCause,
+// initCause), declaring the ones it doesn't: the message is druntime's msg, the cause its next in chain. A subclass's
+// own declaration then overrides them (CL2), and a call javac resolved to Throwable's goes through the runtime's
+// dispatch (library.json's receiver intrinsics), which a druntime throwable answers too.
+func (l *library) throwableMembersRoots() {
+	prefix := l.opts.Prefix + ".internal.throwables."
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		if t.DKind != "class" || lt == nil || !l.throwable(lt) {
+			return
+		}
+		sup := l.typeOfSig(t.Super)
+		if sup == nil || sup.lang == "" {
+			return
+		}
+		declared := map[string]bool{}
+		for _, m := range t.Members {
+			if m.K == "Method" || m.K == "Refused" {
+				declared[m.Name+"/"+strconv.Itoa(len(m.Params))] = true
+			}
+		}
+		owner := strings.TrimPrefix(t.Sym, "T:")
+		add := func(name, dtype, sig, body string, params ...*ir.Node) {
+			if declared[name+"/"+strconv.Itoa(len(params))] {
+				return
+			}
+			t.Members = append(t.Members, &ir.Node{K: "Method", Role: "method", Name: name, DName: name, DType: dtype,
+				Params: params, Implicit: true, By: "compile-library", Sym: "M:" + owner + "." + name + sig,
+				Element: t.Element + "#" + name + "(" + map[bool]string{true: "Throwable"}[len(params) > 0] + ")",
+				Body:    &ir.Node{K: "Block", Kind: "lines", Names: []string{body}, Implicit: true}})
+		}
+		add("getMessage", "string", "()Ljava/lang/String;", "return (cast(Throwable) this).msg;") // druntime's, whatever the class declares
+		add("getLocalizedMessage", "string", "()Ljava/lang/String;", "return getMessage();")
+		add("getCause", "Throwable", "()Ljava/lang/Throwable;", "return (cast(Throwable) this).next;") // SQLException has a next of its own
+		add("initCause", "Throwable", "(Ljava/lang/Throwable;)Ljava/lang/Throwable;", "return initCauseOf(this, cause);",
+			&ir.Node{K: "Param", Name: "cause", DName: "cause", DType: "Throwable", Type: "Ljava/lang/Throwable;",
+				Implicit: true})
+		t.Bases = append(t.Bases, "ThrowableMembers")
+		addForcedImport(t, "ThrowableMembers="+prefix+"ThrowableMembers")
+		addForcedImport(t, "initCauseOf="+prefix+"initCauseOf")
+		l.analysis.note("CL62", t.Element)
+	})
 }

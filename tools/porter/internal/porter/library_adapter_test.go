@@ -375,3 +375,31 @@ func TestCutOverTypesTakeTheHandModuleNames(t *testing.T) {
 		t.Fatal("treeModule")
 	}
 }
+
+func TestThrowableMembersOnCompiledClasses(t *testing.T) {
+	// C2: Throwable#getMessage() is the runtime's dispatch with the receiver; a root class over druntime's
+	// implements ThrowableMembers and declares what it doesn't
+	l := g9Library()
+	sym := "M:java.lang.Throwable.getMessage()Ljava/lang/String;"
+	l.calls.elements = map[string]string{sym: "java.lang.Throwable#getMessage()"}
+	f, r := l.calls.Callee(&ir.Node{K: "Type", Sym: "T:a.Q"}, sym, "La/E;")
+	if r != nil || f.Template != "javaGetMessage($0)" || f.Static {
+		t.Fatalf("getMessage: %+v %+v", f, r)
+	}
+	thr := g9Type("Throwable", "class", nil, nil)
+	thr.Sym, thr.Element = "T:java.lang.Throwable", "java.lang.Throwable"
+	own := g9Method("Root", "getCause", "Throwable")
+	own.Name = "getCause"
+	root := g9Type("Root", "class", nil, []string{"Exception"}, own)
+	root.Super = "Ljava/lang/Throwable;"
+	l = g9Library(thr, root)
+	l.types["java.lang.Throwable"].lang = "Throwable"
+	l.throwableMembersRoots()
+	names := map[string]int{}
+	for _, m := range root.Members {
+		names[m.Name]++
+	}
+	if names["getMessage"] != 1 || names["getCause"] != 1 || names["initCause"] != 1 || !hasWord(root.Bases, "ThrowableMembers") {
+		t.Fatalf("members %v, bases %v", names, root.Bases)
+	}
+}
