@@ -783,6 +783,12 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 			if isPrim(at) || isAny(c.cd, c.decls, unconv(a)) {
 				return nil, false, callsRefuse(a, keep("conversion", "%s to an unresolved parameter", at))
 			}
+		case at == sigNull && libMode(c.decls) && p == sigObject:
+			// the whole-library compile (G9, V11): R23's Any is a struct, which null doesn't convert to
+			return nil, false, callsRefuse(a, keep("conversion", "null to R23's Any in argument"))
+		case libMode(c.decls) && at == sigString && p != sigString && p != "?" && classType(p):
+			// the whole-library compile (G9, V11): R14's string is no class, so it is no CharSequence, Comparable or Any
+			return nil, false, callsRefuse(a, keep("conversion", "R14's string to %s in argument", p))
 		case at == sigNull:
 			if p == sigString {
 				return nil, false, callsRefuse(a, keep("null String", "R26: a null String argument"))
@@ -791,6 +797,10 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 				return nil, false, callsRefuse(a, keep("conversion", "null to %s", p))
 			}
 		case isNumeric(at) && isNumeric(p) && widens(at, p):
+		case libMode(c.decls) && isArray(at) && anyArrayTarget(at, p):
+			// the whole-library compile (G9, V11): R23's Any is a struct, so no array converts to it, nor an array of
+			// class references to Any[]
+			return nil, false, callsRefuse(a, keep("conversion", "%s to R23's Any in argument", at))
 		case isArray(at) && arrayWidens(at, p):
 		case libMode(c.decls) && p == sigObject && at != sigObject:
 			// the whole-library compile: an Object parameter is R23's Any, which a class reference doesn't convert to
@@ -841,6 +851,25 @@ func arrayWidens(a, p string) bool {
 		return ae == pe
 	}
 	return ae == pe || (isArray(ae) && arrayWidens(ae, pe)) || pe == sigObject
+}
+
+// anyArrayTarget reports whether an array argument meets R23's Any: an Object (or an array supertype that R23 spells
+// as Any) parameter, or an Object[] parameter for an array of references.
+func anyArrayTarget(a, p string) bool {
+	if p == sigObject {
+		return true
+	}
+	if !isArray(p) {
+		return false
+	}
+	ae, pe := a[1:], p[1:]
+	if isPrim(ae) || isPrim(pe) {
+		return false
+	}
+	if pe == sigObject {
+		return ae != sigObject
+	}
+	return isArray(ae) && isArray(pe) && anyArrayTarget(ae, pe)
 }
 
 // ---- statements: B18's forms and B23 ----

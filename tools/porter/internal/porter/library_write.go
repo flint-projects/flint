@@ -128,6 +128,9 @@ func (l *library) write() error {
 		return err
 	}
 	l.census.finish(modules, pkgs)
+	if err := l.writeFindings(filepath.Join(out, "findings.json"), units); err != nil {
+		return err
+	}
 	return l.census.write(l.opts.Census, filepath.Join(out, "summary.md"))
 }
 
@@ -525,6 +528,7 @@ type LibraryProbe struct {
 // writeProbes writes probes.json: every declared generic type's instantiation.
 func (l *library) writeProbes(modules []*LibraryModule, units map[string]*ir.Unit) error {
 	var probes []LibraryProbe
+	used := l.instances()
 	for _, m := range modules {
 		u := units[m.Module]
 		var visit func(t *ir.Node)
@@ -550,6 +554,12 @@ func (l *library) writeProbes(modules []*LibraryModule, units map[string]*ir.Uni
 						}
 					}
 					args = append(args, arg)
+				}
+				if l.boundViolated(t, args) && len(used[lt]) > 1 {
+					// G9 (CL39): Object breaks a type parameter's Java bound, so the Object instance is no program
+					// Java admits; the tree's own instances check the template's text
+					l.analysis.note("CL39", lt.id)
+					return
 				}
 				imports = append(imports, headPart(symbol))
 				probes = append(probes, LibraryProbe{DUB: m.DUB, Import: headPart(symbol) + " : " + name,

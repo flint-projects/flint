@@ -60,9 +60,11 @@ var analysisTitles = map[string]string{
 type analysis struct {
 	l        *library
 	findings map[string]*AnalysisFinding
+	all      []Finding // every finding, in order (flint.findings/1)
 }
 
 func (a *analysis) note(rule, example string) {
+	a.all = append(a.all, Finding{Rule: rule, Element: example})
 	f := a.findings[rule]
 	if f == nil {
 		f = &AnalysisFinding{Rule: rule, Title: analysisTitles[rule]}
@@ -195,11 +197,16 @@ func (l *library) analyzeDecls() {
 			}
 		}
 	})
+	l.checkJavaObject()
+	l.throwableAmbiguity()
 	l.checkAtomics()
 	l.checkScopes()
 	l.checkMixins()
+	l.implementAbstracts()
 	l.checkOverrides()
+	l.checkForwarders()
 	l.overloadAliases()
+	l.checkInstanceCollisions()
 }
 
 // ---- CL2: overrides ----
@@ -392,10 +399,12 @@ func sameParams(a, b []string) bool {
 // checkOverrides is CL2 over every class.
 func (l *library) checkOverrides() {
 	a := l.analysis
+	defer func() { l.bounds = nil }()
 	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
 		if t.DKind != "class" {
 			return
 		}
+		l.bounds = l.typeParamBounds(t)
 		bases := l.baseFunctions(t)
 		var ifaces []dsig
 		l.interfaceFunctions(t, map[string]string{}, map[string]bool{}, &ifaces, map[string]bool{})
@@ -431,6 +440,10 @@ func (l *library) checkOverrides() {
 			}
 			if best != "" && best != rets[0] {
 				a.note("CL2c", m.Element)
+				if l.widened == nil {
+					l.widened = map[string]bool{}
+				}
+				l.widened[m.Sym] = true
 				m.DType = best
 				l.importWords(t, best)
 				if m.Body != nil && m.Body.Kind == "" {
@@ -544,6 +557,28 @@ func fileLineWords(m *ir.Node) {
 // ---- CL12–CL16 ----
 
 func init() {
+	analysisTitles["CL29"] = "a synthesized function declared under static if: it collides with another in an instance"
+	analysisTitles["CL29?"] = "two Java functions collide in an instance (no rule yet)"
+	analysisTitles["CL21a"] = "no forwarder: the base declares the function abstract (stub or abstract instead)"
+	analysisTitles["CL30"] = "a protected member another module reaches from a non-subclass is public in D"
+	analysisTitles["CL31"] = "body stubbed: it uses the value of a call whose D result CL2c widened"
+	analysisTitles["CL32"] = "engine binding unusable: its D function speaks a hand-written type the tree compiles"
+	analysisTitles["CL21r"] = "no forwarder: the base's result is wider than the interface's (stub instead)"
+	analysisTitles["CL33"] = "stub of a function the D base chain leaves abstract in a concrete class"
+	analysisTitles["CL34"] = "body stubbed: this(...) would resolve to the calling constructor (Java's upcast dropped)"
+	analysisTitles["CL35"] = "body stubbed: R23's Any compared with is, cast to a class, or an Any[] from another array"
+	analysisTitles["CL36"] = "body stubbed: `new` of a template without arguments (a Java raw type)"
+	analysisTitles["CL37"] = "body stubbed: an instance of a template passed or returned where another instance is expected"
+	analysisTitles["CL38"] = "a constant of a generic type spelled through its Object instance"
+	analysisTitles["CL39"] = "no Object probe: Object breaks a type parameter's Java bound (the tree's instances check it)"
+	analysisTitles["CL40"] = "R8: a Throwable constructor without file and line (its (String) would match another's (String, String))"
+	analysisTitles["CL41"] = "body stubbed: a body helper's name is shadowed by the class's own member"
+	analysisTitles["CL42"] = "body stubbed: null compared with or returned for a type parameter an instance binds to a value type"
+	analysisTitles["CL26p"] = "copied default method stubbed: it calls the interface's private member"
+	analysisTitles["CL28"] = "R11 JavaObject mixin dropped: no equals(Object) in the class or its D chain"
+	analysisTitles["CL27"] = "body stubbed: it calls a member template D can't infer a template argument of"
+	analysisTitles["CL26"] = "a default method copied into a class that overrides another default of the same interface"
+	analysisTitles["CL26m"] = "R3 Defaults mixin split: the class declares one of its functions itself"
 	analysisTitles["CL25"] = "a default method's body names the class's members through this, " +
 		"the interface's statics through it"
 	analysisTitles["CL22"] = "a final base function a forwarder overrides is virtual in D"
@@ -783,11 +818,14 @@ func (l *library) checkMixinsOnce() bool {
 		}
 		var kept []string
 		for _, mixin := range t.Mixins {
-			if !strings.HasSuffix(mixin, ".Defaults") {
+			// a generic interface's Defaults is rewritten to `I!(args).Defaults!(args)` below: later rounds check it
+			// again, since a base may have gained a conflicting member meanwhile (G9: V2 on the mixin's instance)
+			ibase, isDefaults := mixinBase(mixin)
+			if !isDefaults {
 				kept = append(kept, mixin)
 				continue
 			}
-			lt := l.libTypeOfBase(t, strings.TrimSuffix(mixin, ".Defaults"))
+			lt := l.libTypeOfBase(t, ibase)
 			var n *ir.Node
 			if lt != nil {
 				n = l.calls.nodes[lt.id]
@@ -797,9 +835,16 @@ func (l *library) checkMixinsOnce() bool {
 				dropped = true
 				continue
 			}
+			if l.splitDefaults(t, mixin, n) {
+				for _, imp := range n.Imports {
+					addForcedImport(t, imp)
+				}
+				dropped = true
+				continue
+			}
 			// the generic Defaults takes the interface's arguments (Printer.DefaultsParams)
 			if len(n.TypeParams) > 0 && !strings.Contains(mixin, ".Defaults!(") {
-				base := strings.TrimSuffix(mixin, ".Defaults")
+				base := ibase
 				name, args := templateArgsOf(base)
 				mixin = name + "!(" + strings.Join(args, ", ") + ").Defaults!(" + strings.Join(args, ", ") + ")"
 			}
@@ -841,6 +886,16 @@ func (l *library) checkMixinsOnce() bool {
 						addForcedImport(t, imp) // the interface's spellings of the signature
 					}
 				}
+			}
+			if inherited[key] && l.validating() && !l.forwardable(t, s) {
+				// G9 (V11): the base's result is wider than the interface's, so `return super.f(...)` can't convert
+				inherited[key] = false
+				a.note("CL21r", m.Element)
+			}
+			if inherited[key] && l.validating() && l.abstractInBase(t, key) {
+				// G9 (V3): the base declares it abstract, so there is no implementation to forward to
+				inherited[key] = false
+				a.note("CL21a", m.Element)
 			}
 			if inherited[key] && finalIn[key] {
 				// CL22: the forwarder overrides it, so D's declaration of the base's final function is virtual
@@ -932,8 +987,11 @@ func (l *library) ctorDelegation() {
 		if bn == nil || bn.DKind != "class" {
 			return
 		}
-		var choice *ir.Node
+		var choice, private *ir.Node
 		noArg, declared := false, false
+		// D's private is the module's: a base declared in the same module (Java's nested sibling) is callable
+		self := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		sameModule := self != nil && self.top() == sup.top()
 		for _, m := range bn.Members {
 			if m.K != "Method" || m.Role != "ctor" || m.Origin == "mandated" {
 				continue
@@ -951,16 +1009,29 @@ func (l *library) ctorDelegation() {
 			if choice == nil && !hasWord(m.DMods, "private") {
 				choice = m
 			}
+			if private == nil && hasWord(m.DMods, "private") && sameModule {
+				private = m
+			}
+		}
+		if choice == nil {
+			choice = private
 		}
 		if noArg || !declared || choice == nil {
 			return
+		}
+		// the base's parameter types in the class's spelling: its template arguments substituted (G9: a base
+		// instance such as UniCompletion!(T, T) has no V)
+		sub := map[string]string{}
+		if len(t.Bases) > 0 {
+			sub = substFor(bn, t.Bases[0], nil)
 		}
 		var args []string
 		for _, p := range choice.Params {
 			if p.Init != nil {
 				break
 			}
-			args = append(args, "defaultOf!("+p.DType+")()")
+			args = append(args, "defaultOf!("+substitute(p.DType, sub)+")()")
+			l.importAs(t, bn, substitute(p.DType, sub)) // G9 (V1): the base's parameter types are named here too
 		}
 		call := "super(" + strings.Join(args, ", ") + ");"
 		hasCtor := false
@@ -1179,48 +1250,29 @@ func (l *library) finalFunctions(t *ir.Node) map[string]bool {
 }
 
 // covariant reports whether a D return type converts to a base's as D's covariance allows: a library class or
-// interface whose ancestors include the base's type as spelled.
+// interface whose ancestors include the base's type, the template arguments substituted through the chain (G9: an
+// instance such as PrimitiveIteratorOfInt is an Iterator!int through PrimitiveIterator!(int, IntConsumer)).
 func (l *library) covariant(derived, base string) bool {
 	d, b := normType(derived), normType(base)
-	if d == b {
+	if bound, ok := l.bounds[d]; ok && d != b {
+		d = bound // a type parameter is covariant through its Java bound (G9: T_SPLITR extends Spliterator.OfPrimitive)
+	}
+	if d == b || sameSpelling(d, b) {
 		return true
 	}
 	if b == "Object" {
-		return !strings.Contains(d, "[") && d != "string" && d != "Any"
+		return !strings.Contains(d, "[") && d != "string" && d != "Any" && !strings.HasPrefix(d, "Nullable") &&
+			!dPrimitive(d)
 	}
 	if b == "Any" || d == "Any" {
 		return false // R23's Any is a struct: nothing converts to it covariantly
 	}
-	name, _ := templateArgsOf(d)
-	var lt *libType
-	for _, id := range l.order {
-		if t := l.types[id]; t.dname == lastPart(name) {
-			lt = t
-			break
+	for s := range l.supertypes(d) {
+		if sameSpelling(s, b) {
+			return true
 		}
 	}
-	seen := map[*libType]bool{}
-	var walk func(t *libType, depth int) bool
-	walk = func(t *libType, depth int) bool {
-		if t == nil || seen[t] || depth > 16 {
-			return false
-		}
-		seen[t] = true
-		n := l.calls.nodes[t.id]
-		if n == nil {
-			return false
-		}
-		for _, bs := range n.Bases {
-			if normType(bs) == b {
-				return true
-			}
-			if walk(l.libTypeOfBase(n, bs), depth+1) {
-				return true
-			}
-		}
-		return false
-	}
-	return lt != nil && !strings.Contains(d, "!") && walk(lt, 0)
+	return false
 }
 
 // mostSpecific is the return type every other one is D-covariant from ("" when none is, or all agree).
@@ -1256,7 +1308,7 @@ func (l *library) qualifyDefaults(t, m *ir.Node) {
 				return true
 			}
 			if hasWord(x.Mods, "static") {
-				n.Callee = dNameOf(t) + "." + n.Callee
+				n.Callee = instanceSpelling(t) + "." + n.Callee
 			} else {
 				n.Recv = &ir.Node{K: "This", T: "L" + strings.ReplaceAll(strings.TrimPrefix(t.Sym, "T:"), ".", "/") + ";",
 					Implicit: true}
@@ -1264,7 +1316,7 @@ func (l *library) qualifyDefaults(t, m *ir.Node) {
 			l.analysis.note("CL25", m.Element)
 		case n.K == "GetStatic" && n.Callee == "" && n.DName != "" && strings.HasPrefix(n.Sym, "F:") &&
 			strings.HasPrefix(strings.TrimPrefix(n.Sym, "F:"), strings.TrimPrefix(t.Sym, "T:")+"."):
-			n.Callee = dNameOf(t) + "." + n.DName
+			n.Callee = instanceSpelling(t) + "." + n.DName
 			l.analysis.note("CL25", m.Element)
 		}
 		return true

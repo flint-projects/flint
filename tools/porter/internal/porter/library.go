@@ -36,6 +36,9 @@ type LibraryOptions struct {
 	Census  string // the census JSON path ("" : <Out>/census.json)
 	Rounds  int    // the most declaration rounds (base facts and refusals settle across rounds)
 	Log     func(string)
+	// NoValidate turns G9's refusing rules off (--validate off): the tree the surprises metric classifies against the
+	// validated tree's findings (tools/compile_library.py surprises).
+	NoValidate bool
 }
 
 // languageTypes are the Java types the type map spells itself, so the compiler never declares them: they are D's own
@@ -112,6 +115,16 @@ type library struct {
 	analysis *analysis
 	// stubLater are bodies the analysis refused before lowering (CL2c)
 	stubLater [][2]*ir.Node
+	// byDName is the first declared library type of each D name (libTypeNamed)
+	byDName map[string]*libType
+	// widened are the methods (by symbol) whose D result CL2c changed from Java's (CL31)
+	widened map[string]bool
+	// lazy are the B45 lazy statics, by field symbol
+	lazy map[string]bool
+	// valueArgs are each template's type parameters an instance binds to a value type (CL42)
+	valueArgs map[*libType]map[string]bool
+	// bounds are the Java bounds of the class checkOverrides is on, by type parameter (CL2c's covariance)
+	bounds map[string]string
 }
 
 func (l *library) log(format string, args ...any) {
@@ -148,6 +161,9 @@ func CompileLibrary(root, cache string, opts LibraryOptions) (*LibraryCensus, er
 	l.census = newCensus(l)
 	l.analyzeDecls()
 	l.lower()
+	if l.validating() {
+		l.widenProtected()
+	}
 	l.ctorDelegation()
 	l.dropMandated()
 	l.hoist()
@@ -764,6 +780,12 @@ func LibraryMain(args []string, root string, stdout, stderr io.Writer) int {
 			opts.Census = value
 		case "--rounds":
 			fmt.Sscan(value, &opts.Rounds)
+		case "--validate":
+			if value != "on" && value != "off" {
+				fmt.Fprintf(stderr, "flint-porter compile-library: --validate takes on or off\n")
+				return 2
+			}
+			opts.NoValidate = value == "off"
 		default:
 			fmt.Fprintf(stderr, "flint-porter compile-library: unknown argument %s\n", name)
 			return 2
@@ -771,7 +793,7 @@ func LibraryMain(args []string, root string, stdout, stderr io.Writer) int {
 	}
 	if opts.JTree == "" || opts.Out == "" {
 		fmt.Fprintln(stderr, "usage: flint-porter compile-library --jtree DIR --out DIR [--cache C] [--project P] "+
-			"[--prefix flint.jdk] [--census FILE] [--rounds N]")
+			"[--prefix flint.jdk] [--census FILE] [--rounds N] [--validate on|off]")
 		return 2
 	}
 	opts.Log = func(s string) { fmt.Fprintln(stderr, "compile-library:", s) }
