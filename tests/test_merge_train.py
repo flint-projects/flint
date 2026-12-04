@@ -293,6 +293,31 @@ for out in ('docs/spring/java-differences.md', 'docs/spring/api-mapping.md'):
         self.assertEqual((result['landed'], result['failed']), (['sol-a', 'sol-c'], ['sol-b']))
         self.assertIn('conflict', Path(result['logs']['sol-b']).read_text())
 
+    def test_a_stacked_submission_lands_after_main_moved_under_its_base(self):
+        # coordinator, 2026-12-04: engines-4 was stacked on engines-3, and main moved before the train ran. The train
+        # rebased engines-3 into new commits, then replayed engines-3's own commits inside engines-4 onto them
+        # (`rebase --onto tip <merge-base>` compares no patches) and failed on a conflict with itself. Third time
+        # (irland/O4, engines-3/4).
+        self.lane('sol-a', {'src/app.txt': 'a1\n'})
+        git(self.work, 'checkout', '-q', 'sol-a')  # a second commit on the same lines: replaying the first conflicts
+        (self.work / 'src' / 'app.txt').write_text('a2\n')
+        git(self.work, 'commit', '-q', '-am', 'sol-a: again')
+        git(self.work, 'checkout', '-q', '--detach')
+        self.train.submit('sol-a', 'sol-a', 'sol-a')
+        self.lane('sol-b', {'src/b.txt': 'b\n'}, parent='sol-a')
+        git(self.work, 'checkout', '-q', '-B', 'moved', 'origin/main')
+        (self.work / 'src' / 'other.txt').write_text('other\n')
+        git(self.work, 'add', '.')
+        git(self.work, 'commit', '-q', '-m', 'main moved')
+        git(self.work, 'push', '-q', 'origin', 'HEAD:main')
+        git(self.work, 'checkout', '-q', '--detach')
+        self.hold_slot()
+        result = self.train.run('runner')
+        self.assertEqual((result['landed'], result['failed']), (['sol-a', 'sol-b'], []))
+        self.assertEqual(self.main_log()[:4], ['sol-b: change', 'sol-a: again', 'sol-a: change', 'main moved'])
+        git(self.work, 'checkout', '-q', '--detach', 'origin/main')
+        self.assertEqual((self.work / 'src' / 'app.txt').read_text(), 'a2\n')
+
     def test_commits_already_on_main_drop_out_of_a_submission(self):
         self.lane('sol-a', {'src/a.txt': 'a'})
         git(self.work, 'push', '-q', 'origin', 'sol-a:main')  # sol-a pushed by itself meanwhile

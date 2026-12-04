@@ -12,7 +12,7 @@ Coordinator request, 2026-11-26: the apps-landing queue was 9 deep at 7-10 minut
 on its own module's definition of done submits its branch; the agent holding the apps-landing slot runs the train:
 
  1. it takes the first N submissions (N up to 4) in apps-landing queue order, then by submission time;
- 2. it rebases each, in that order, onto fp/main in the train's worktree (`git rebase --onto`, so commits already on
+ 2. it rebases each, in that order, onto fp/main in the train's worktree (`git rebase`, so commits already on
     main drop out); a submission that conflicts fails alone, with its log;
  3. it runs ONE apps verification of the whole train ON POSIDON (owner direction, 2026-11-26: venus stays free for lane
     development). The candidate is pushed to posidon's bare repository as refs/heads/train-<stamp>; in the dedicated
@@ -960,7 +960,11 @@ class Train:
         for submission in batch:
             fork = git(['merge-base', base, submission['commit']], self.worktree).stdout.strip()
             git(['checkout', '-q', '--detach', submission['commit']], self.worktree)
-            done = git(['-c', f'core.attributesFile={self.attributes()}', 'rebase', '-q', '--onto', tip, fork],
+            # A plain rebase onto the train, not `--onto tip fork`: git then compares patches and drops a commit
+            # the train already holds in another form, as when a submission is stacked on an earlier one that this
+            # train (or a previous one) landed rewritten after main moved (engines-3/4, 2026-12-04). The commits it
+            # replays are otherwise the same: fork..commit minus what tip already contains.
+            done = git(['-c', f'core.attributesFile={self.attributes()}', 'rebase', '-q', tip],
                        self.worktree, check=False)
             if done.returncode != 0:
                 done = self.regenerate_through(done)
