@@ -45,7 +45,7 @@ var (
 
 // Registry is the default passes and the analysis passes: flint-porter's registry.
 func Registry() *ir.Registry {
-	r, err := ir.NewRegistry(append(ir.DefaultPasses(), HierarchyPass, PTAPass, CensusPass)...)
+	r, err := ir.NewRegistry(append(ir.DefaultPasses(), ir.O4Pass, HierarchyPass, PTAPass, CensusPass)...)
 	if err != nil {
 		panic(err)
 	}
