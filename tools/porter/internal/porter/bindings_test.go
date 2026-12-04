@@ -242,3 +242,35 @@ func TestAtomicBindingRows(t *testing.T) {
 		t.Errorf("missing module: %v", why)
 	}
 }
+
+// TestLibraryBindingsTypePrimitivesAndCarryAttrs: in the whole-library compile a binding's primitive parameter is its
+// JVM letter, so an int or double argument passes (it used to be "?", which refuses every primitive argument), a
+// reference stays "?" for the engine's D signature to check, and the row's "attrs" are the callee's, so a caller
+// keeps pure nothrow @nogc through a binding.
+func TestLibraryBindingsTypePrimitivesAndCarryAttrs(t *testing.T) {
+	for key, want := range map[string]string{
+		"java.lang.Double#doubleToRawLongBits(double)":                              "D",
+		"sun.util.calendar.CalendarUtils#floorDivide(int,int,int[])":                "I I ?",
+		"jdk.internal.util.ArraysSupport#mismatch(boolean[],int,boolean[],int,int)": "? I ? I I",
+		"jdk.internal.misc.Blocker#end(long)":                                       "J",
+		"jdk.internal.misc.Blocker#begin(boolean)":                                  "Z",
+		"x.Y#f(char,byte,short,float,String,Object)":                                "C B S F ? ?",
+		"jdk.internal.misc.VM#isBooted()":                                           "",
+	} {
+		if got := strings.Join(libraryBindingParams(key), " "); got != want {
+			t.Errorf("%s: %q, want %q", key, got, want)
+		}
+	}
+	l := g9Library()
+	l.u = &Universe{Bindings: map[string]*Binding{"java.lang.Double#doubleToRawLongBits(double)": {
+		D: "doubleToRawLongBits", Module: "flint.engine.aot.floatbits", Args: "$1",
+		Attrs: []string{"pure", "nothrow", "@nogc"}}}}
+	l.calls.texts = map[string]string{"flint.engine.aot.floatbits": "module flint.engine.aot.floatbits;\n@safe:\n" +
+		"long doubleToRawLongBits(double value) pure nothrow @nogc\n{\n    return 0;\n}\n"}
+	l.calls.elements = map[string]string{"M:java.lang.Double.doubleToRawLongBits(D)J": "java.lang.Double#doubleToRawLongBits(double)"}
+	f, r := l.calls.Callee(&ir.Node{K: "Type", Sym: "T:java.lang.Math"}, "M:java.lang.Double.doubleToRawLongBits(D)J", "")
+	if r != nil || f == nil || f.Template != "doubleToRawLongBits($1)" || strings.Join(f.Params, " ") != "D" ||
+		strings.Join(f.Attrs, " ") != "pure nothrow @nogc" || !f.Static {
+		t.Fatalf("bound callee: %+v %+v", f, r)
+	}
+}

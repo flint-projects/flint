@@ -33,6 +33,8 @@ import (
 //     (`LocaleId.of($1)`); {"field": name}, a field of the receiver. A receiver the arguments don't name is never
 //     evaluated: bindings fit JDK-internal singletons such as Unsafe's U, static helpers, and per-object engines
 //     through $0 (`java.lang.Object#wait()` -> `monitorWait($0)`).
+//   - "attrs" are the engine function's D attributes a caller may keep ("pure", "nothrow", "@nogc"): the whole-library
+//     compile infers a caller's attributes from its callees' (L15), and a binding without them gives its callers none.
 //   - "throws" lists what the engine function throws ({"when", "java", "message", "before", "text"}); a binding
 //     that throws makes the body not nothrow. "result" says how the engine's value becomes Java's.
 //   - "receiver": "ignore" says the Java method is an instance method whose receiver the D call drops (Unsafe's U):
@@ -59,6 +61,7 @@ type Binding struct {
 	Throws   []json.RawMessage `json:"throws"`
 	Receiver string            `json:"receiver"`
 	On       *BindingStorage   `json:"on"`
+	Attrs    []string          `json:"attrs"`
 	// Reference is the ProcessSlot member of a row whose "d" is ProcessWord's, and Int the ProcessWord member for a
 	// Java int field when it differs from "d" (32-bit arithmetic) (B47).
 	Reference *BindingTarget `json:"reference"`
@@ -410,6 +413,29 @@ func (r *resolvedBinding) argument(key, item string, declared func(string) (stri
 	}
 	return "", fmt.Errorf("engine binding %s: args %q is not a machine template ($N, literals, casts, and what the "+
 		"module declares)", key, item)
+}
+
+// libraryBindingParams are a binding key's parameters as the whole-library compile checks a call's arguments against
+// them: a primitive is its JVM descriptor letter, so a primitive argument passes by Java's identity or widening
+// conversion (JLS 5.3), and a reference is "?", which the engine function's D signature checks.
+func libraryBindingParams(key string) []string {
+	_, sig, _ := strings.Cut(key, "#")
+	_, list, _ := strings.Cut(strings.TrimSuffix(sig, ")"), "(")
+	letters := map[string]string{"boolean": "Z", "byte": "B", "char": "C", "short": "S", "int": "I", "long": "J",
+		"float": "F", "double": "D"}
+	var out []string
+	for _, p := range SplitArguments(list) {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		if l, ok := letters[p]; ok {
+			out = append(out, l)
+		} else {
+			out = append(out, "?")
+		}
+	}
+	return out
 }
 
 // bindingParams are a binding key's Java parameter types as the translator sees them.
