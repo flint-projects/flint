@@ -112,7 +112,8 @@ class ForkSourcesTests(unittest.TestCase):
         self.assertEqual(patched_files(TOOLCHAIN / 'dub-1.43.0-flint.patch'),
                          ['build-files.txt', 'source/app.d', 'source/dub/commandline.d',
                           'source/dub/compilers/compiler.d', 'source/dub/compilers/dmd.d',
-                          'source/dub/generators/build.d', 'source/dub/internal/flintar.d',
+                          'source/dub/generators/build.d', 'source/dub/generators/generator.d',
+                          'source/dub/internal/flintar.d',
                           'source/dub/internal/flinttrace.d'])
 
     def test_dub_source_is_checksum_locked(self):

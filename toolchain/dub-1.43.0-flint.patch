@@ -556,6 +556,177 @@ index c4adc0d..40e5939 100644
  private NativePath getMainSourceFile(in Package prj)
  {
  	foreach (f; ["source/app.d", "src/app.d", "source/"~prj.name~".d", "src/"~prj.name~".d"])
+diff --git a/source/dub/generators/generator.d b/source/dub/generators/generator.d
+index 4592313..dc54e5f 100644
+--- a/source/dub/generators/generator.d
++++ b/source/dub/generators/generator.d
+@@ -445,6 +445,8 @@ class ProjectGenerator
+ 		// We do a check for if any dependency uses final binary injection source files,
+ 		// otherwise can ignore that bit of workload entirely
+ 		bool skipFinalBinaryMerging = true;
++		// Flint fork: each configured target's linker contributions, without repeats.
++		LinkContribution[][string] linkContributions;
+ 
+ 		void configureDependents(ref TargetInfo ti, TargetInfo[string] targets, size_t level = 0)
+ 		{
+@@ -454,9 +456,13 @@ class ProjectGenerator
+ 			visited[ti.pack] = typeof(visited[ti.pack]).init;
+ 
+ 			logDiagnostic("%sConfiguring dependent %s, deps:%(%s, %)", ' '.repeat(2 * level), ti.pack.name, ti.dependencies);
++			// Flint fork: the target's linker contributions, its own lflags first (see LinkContribution).
++			auto contributions = [LinkContribution(ti.pack.name, ti.buildSettings.lflags.dup)];
+ 			// embedded non-binary dependencies
+-			foreach (deppack; ti.packages[1 .. $])
++			foreach (deppack; ti.packages[1 .. $]) {
+ 				ti.buildSettings.add(targets[deppack.name].buildSettings);
++				contributions ~= LinkContribution(deppack.name, targets[deppack.name].buildSettings.lflags.dup);
++			}
+ 
+ 			// binary dependencies
+ 			foreach (depname; ti.dependencies)
+@@ -465,10 +471,21 @@ class ProjectGenerator
+ 
+ 				configureDependents(*pdepti, targets, level + 1);
+ 				mergeFromDependency(pdepti.buildSettings, ti.buildSettings, genSettings.platform);
++				// As mergeFromDependency: lflags propagate up from static and dynamic library dependencies.
++				const depType = pdepti.buildSettings.targetType;
++				if (depType == TargetType.staticLibrary || depType == TargetType.dynamicLibrary) {
++					if (auto known = depname in linkContributions)
++						contributions ~= *known;
++					else
++						contributions ~= LinkContribution(depname, pdepti.buildSettings.lflags.dup);
++				}
+ 
+ 				if (!pdepti.buildSettings.injectSourceFiles.empty)
+ 					skipFinalBinaryMerging = false;
+ 			}
++			contributions = lastUniqueContributions(contributions);
++			linkContributions[ti.pack.name] = contributions;
++			ti.buildSettings.lflags = contributions.map!(c => c.flags).join;
+ 		}
+ 
+ 		configureDependents(*roottarget, targets);
+@@ -788,6 +805,120 @@ class ProjectGenerator
+ 	}
+ }
+ 
++/**
++	Flint fork: one package's linker contribution, its own lflags.
++
++	Upstream DUB appends each dependency's accumulated lflags to its dependent,
++	so a package reached through N dependency paths contributed N copies of its
++	lflags to the link line: an application's DMD link command outgrew Linux's
++	2 MiB argument limit. A target now keeps one copy of each contribution, at
++	its last position. Every package that uses a library precedes that position,
++	so a static archive still follows everything that uses it.
++*/
++package(dub) struct LinkContribution {
++	/// The package that declares the flags.
++	string owner;
++	/// Its lflags, as one unit: flag pairs such as `-rpath <dir>` stay together.
++	string[] flags;
++}
++
++/**
++	Drops all but the last copy of each contribution, and empty ones. Only an
++	exact repeat of the same package's whole flag sequence is a copy: equal
++	flags from two packages are both kept.
++*/
++package(dub) LinkContribution[] lastUniqueContributions(const LinkContribution[] contributions)
++{
++	import std.algorithm.mutation : reverse;
++
++	bool[string] seen;
++	LinkContribution[] kept;
++	foreach_reverse (c; contributions) {
++		if (!c.flags.length) continue;
++		const key = c.owner ~ "\0" ~ c.flags.join("\0");
++		if (key in seen) continue;
++		seen[key] = true;
++		kept ~= LinkContribution(c.owner, c.flags.dup);
++	}
++	reverse(kept);
++	return kept;
++}
++
++unittest {
++	alias C = LinkContribution;
++	// A diamond: b and c both carry d's contribution; d is kept once, after both users.
++	auto merged = lastUniqueContributions([C("a", []), C("b", ["-b"]), C("d", ["libd.a", "-lm"]),
++		C("c", ["-rpath", "/c"]), C("d", ["libd.a", "-lm"]), C("e", ["-lm"])]);
++	assert(merged == [C("b", ["-b"]), C("c", ["-rpath", "/c"]), C("d", ["libd.a", "-lm"]), C("e", ["-lm"])]);
++	// Equal flags from two packages are not merged, and a pair is never split.
++	assert(lastUniqueContributions([C("x", ["-Xlinker", "-z"]), C("y", ["-Xlinker", "-z"])])
++		== [C("x", ["-Xlinker", "-z"]), C("y", ["-Xlinker", "-z"])]);
++}
++
++// Flint fork: a diamond of static libraries whose shared leaf has lflags puts
++// the leaf's lflags on the executable's link line once, after its users.
++unittest {
++	import dub.test.base;
++	import dub.compilers.gdc : GDCCompiler;
++
++	scope testDub = new TestDub((scope Filesystem root) {
++		root.writeFile(TestDub.ProjectPath ~ "dub.sdl", `name "a"
++targetType "executable"
++sourceFiles "a.d"
++dependency "b" version="*"
++dependency "c" version="*"`);
++		root.writePackageFile("b", "1.0.0", `name "b"
++version "1.0.0"
++targetType "staticLibrary"
++sourceFiles "b.d"
++lflags "-b"
++dependency "d" version="*"`, PackageFormat.sdl);
++		root.writePackageFile("c", "1.0.0", `name "c"
++version "1.0.0"
++targetType "staticLibrary"
++sourceFiles "c.d"
++lflags "-rpath" "/c"
++dependency "d" version="*"
++dependency "e" version="*"`, PackageFormat.sdl);
++		root.writePackageFile("d", "1.0.0", `name "d"
++version "1.0.0"
++targetType "staticLibrary"
++sourceFiles "d.d"
++lflags "libd.a" "-lpthread" "-lm"`, PackageFormat.sdl);
++		root.writePackageFile("e", "1.0.0", `name "e"
++version "1.0.0"
++targetType "staticLibrary"
++sourceFiles "e.d"
++lflags "-lpthread" "-lm"
++dependency "d" version="*"`, PackageFormat.sdl);
++	});
++	testDub.loadPackage();
++	testDub.upgrade(UpgradeOptions.select);
++	assert(testDub.project.hasAllDependencies());
++
++	final static class LinkTestGenerator : ProjectGenerator {
++		string[][string] lflags;
++		this(Project project) { super(project); }
++		override void generateTargets(GeneratorSettings settings, in TargetInfo[string] targets) {
++			foreach (name, ti; targets) lflags[name] = ti.buildSettings.lflags.dup;
++		}
++	}
++	GeneratorSettings settings;
++	settings.compiler = new GDCCompiler; // never invoked: the generator only records the targets
++	settings.buildType = "debug";
++	settings.tempBuild = true; // no target directory on the real file system
++	auto gen = new LinkTestGenerator(testDub.project);
++	gen.generate(settings);
++
++	import std.conv : text;
++	// Upstream: -b libd.a -lpthread -lm -rpath /c libd.a -lpthread -lm -lpthread -lm libd.a -lpthread -lm
++	// (d through b, through c, and through c's e). e's equal -lpthread -lm stay: they are e's own.
++	assert(gen.lflags["a"] == ["-b", "-rpath", "/c", "-lpthread", "-lm", "libd.a", "-lpthread", "-lm"], gen.lflags["a"].text);
++	assert(gen.lflags["b"] == ["-b", "libd.a", "-lpthread", "-lm"], gen.lflags["b"].text);
++	assert(gen.lflags["c"] == ["-rpath", "/c", "-lpthread", "-lm", "libd.a", "-lpthread", "-lm"], gen.lflags["c"].text);
++	assert(gen.lflags["d"] == ["libd.a", "-lpthread", "-lm"], gen.lflags["d"].text);
++}
++
+ /**
+  * Compute and returns the path were artifacts are stored for a given package
+  *
 diff --git a/source/dub/internal/flintar.d b/source/dub/internal/flintar.d
 new file mode 100644
 index 0000000..332ffe4
