@@ -960,6 +960,14 @@ unchanged (the Go changes it needs are guarded by `ir.Library(inputs)` / `libMod
   (`throw compilerStub("<form> [<slice> <rule>]: <detail>")`, Java's UnsupportedOperationException from the generated
   `<prefix>.internal.compilerstub`); a refused field initializer makes the field pending; a refused instance
   initializer stubs the constructors. Attributes are inferred to their greatest fixpoint over the whole library.
+  **CL57** (`ir.FoldInstanceInitializers`, pass `initfold`, run on the loaded corpus before the declaration passes;
+  golden `initfold`): a class's instance variable initializers and instance initializer blocks run, in source
+  order, in every constructor that doesn't start with `this(...)`, right after its `super(...)` call, as Java runs
+  them (JLS 12.5); the field is declared with Java's zero default, an initializer that is that default is dropped,
+  javac's mandated default constructor that receives statements is printed, and a block's locals are renumbered past
+  the constructor's. Before CL57 the declaration pass, which keeps only initializers it can copy as literals (none in
+  library mode), dropped every one: `ZipEntry`'s `size = -1`, `Adler32`'s `adler = 1`, `IntSummaryStatistics`'s
+  `min = Integer.MAX_VALUE` (oracle triage, 2026-12-04).
 - **Pre-emit analysis** (`library_analysis.go`, rules CL1–CL25, graalvm-design.md section 8's V-rules): each class of
   D compile error the first builds hit is a rule that corrects a declaration to the rulebook's D form or refuses the
   construct before any D is written, counted in the census. A D error the analysis passed is a surprise: it is closed
@@ -1208,6 +1216,7 @@ unmasked a layer of body errors). Where it differs from 1.16, this section is no
 | CL54 | V3 | a class given a snapshot constructor keeps an explicit default constructor (D would take the implicit one away from its subclasses) |
 | CL55 | V11 | a body converting a type variable's value to `Object_` is printed under `static if (is(T : Object_) \|\| is(T == interface))`: an instance whose argument is a String, an array or a druntime Throwable (no D conversion, R23) gets the stub |
 | CL56 | V6 | an interface with default methods, or one redeclaring `equals`/`hashCode`/`toString`, gets `abstract class <Name>_Adapter : Object_, I` beside it, mixing `Defaults` in once and forwarding the root class's methods; a lambda's class (B50) or a local class (B49) extends it (a lambda inside the interface's own default method would otherwise mix `Defaults` in recursively). Refused (R3): a local class implementing two such interfaces, an interface inheriting a default it doesn't redeclare. CL45 leaves a class extending an adapter alone (its declaration carries the `R3.adapter` fact): nothing is mixed in or stubbed a second time |
+| CL57 | V13 | a class's instance variable initializers and instance initializer blocks run in each constructor that doesn't start with `this(...)`, after `super(...)` (JLS 12.5; pass `initfold`); javac's default constructor receives them and becomes an ordinary one |
 
   The IR's library-mode argument check (`ir/calls.go`, `libMode`) also refuses an array, `null` or a string where
   R23's Any or a class is expected.

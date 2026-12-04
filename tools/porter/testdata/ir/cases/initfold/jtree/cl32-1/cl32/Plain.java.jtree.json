@@ -1,0 +1,93 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "cl32-1/cl32/Plain.java",
+ "module": "",
+ "package": "cl32",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "types": [
+  {
+   "k": "class",
+   "name": "cl32.Plain",
+   "binary": "cl32/Plain",
+   "nesting": "top_level",
+   "line": 6,
+   "p": [186, 268],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 6,
+     "p": [186, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [186, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [186, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [186, -1],
+         "implicit": true,
+         "n": 186,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "limit",
+     "line": 7,
+     "p": [204, 219],
+     "t": "int",
+     "desc": "I",
+     "init": {"k": "literal", "p": [216, 218], "lit": "int", "t": "int", "const": "10"}
+    },
+    {
+     "k": "method",
+     "name": "limit",
+     "line": 9,
+     "p": [225, 266],
+     "desc": "()I",
+     "sig": "()int",
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [237, 266],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [247, 260],
+        "x": {
+         "k": "ident",
+         "p": [254, 259],
+         "name": "limit",
+         "n": 254,
+         "sym": {"kind": "field", "owner": "cl32.Plain", "name": "limit", "t": "int", "desc": "I"},
+         "via": "this",
+         "t": "int"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

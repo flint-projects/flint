@@ -1,0 +1,7 @@
+{"decls":[
+{"by":"load","javaKind":"class","k":"Type","line":6,"members":[
+{"body":{"implicit":true,"k":"Block","p":[186,-1],"stmts":[{"implicit":true,"k":"CtorCall","kind":"super","p":[186,-1],"sym":"M:java.lang.Object.<init>()V"}]},"implicit":true,"k":"Method","line":6,"name":"<init>","origin":"mandated","p":[186,-1],"role":"ctor","sym":"M:cl32.Plain.<init>()V"},
+{"init":{"c":"10","k":"Lit","p":[216,218],"t":"I"},"k":"Field","line":7,"name":"limit","p":[204,219],"sym":"F:cl32.Plain.limit:I","type":"I"},
+{"body":{"k":"Block","p":[237,266],"stmts":[{"k":"Return","p":[247,260],"x":{"k":"GetField","p":[254,259],"recv":{"implicit":true,"k":"This","p":[254,259],"t":"Lcl32/Plain;"},"sym":"F:cl32.Plain.limit:I","t":"I"}}]},"k":"Method","line":9,"name":"limit","p":[225,266],"returns":"I","role":"method","sym":"M:cl32.Plain.limit()I"}
+],"name":"cl32.Plain","nesting":"top","p":[186,268],"super":"Ljava/lang/Object;","sym":"T:cl32.Plain"}
+],"package":"cl32","schema":"flint.fir/1","source":"cl32-1/cl32/Plain.java","unit":"cl32.Plain"}

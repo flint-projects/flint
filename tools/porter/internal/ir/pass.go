@@ -97,7 +97,8 @@ func Default() *Registry {
 // DefaultPasses are Default's passes, for a registry that adds its own (flint-porter's analysis passes).
 func DefaultPasses() []*Pass {
 	return []*Pass{LoadPass, WorldPass, SelectPass, PlacePass, TypesPass, MembersPass, ConstantsPass, DesugarPass,
-		ConvertPass, OperatorsPass, CallsPass, NullsPass, ArraysPass, ControlPass, OrderPass, PendingPass, AttrsPass}
+		ConvertPass, OperatorsPass, CallsPass, NullsPass, ArraysPass, ControlPass, OrderPass, PendingPass, AttrsPass,
+		InitFoldPass}
 }
 
 // DumpAll is the Dump value that dumps after every pass.
