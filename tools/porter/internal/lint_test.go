@@ -50,6 +50,7 @@ var languageTables = map[string]string{
 	"ir/pending.go:PendingPass":      "the pending pass's declaration (its inputs and outputs)",
 	"ir/attrs.go:AttrsPass":          "the attrs pass's declaration (its inputs and outputs)",
 	"ir/world.go:WorldPass":          "the world pass's declaration (its inputs and outputs)",
+	"ir/facts.go:analysisFactKeys":   "flint.fir/1: the Node.Facts keys the analysis passes write, which lowering inherits (I12)",
 	"ir/world.go:descPrims":          "the JVM's primitive and void descriptor letters (JVMS 4.3.2)",
 	// The whole-library compile (ADR-038): D's own names and its analysis rules' census titles.
 	"ir/decl.go:dAlias":                           "druntime's type aliases a Java identifier may spell (D itself)",

@@ -29,6 +29,10 @@ type State struct {
 	// Declared is what the declaration passes decided beyond the corpus (the refused types).
 	Declared  *DeclReport
 	declState *declarer
+
+	// Analysis is the analysis passes' session (tools/porter/internal/analysis, which depends on this package): its
+	// options, its universe and its result, kept from one analysis pass to the next.
+	Analysis any
 }
 
 func (s *State) decls() Decls {
@@ -51,6 +55,9 @@ type Pass struct {
 	Gives   []string // artifacts that exist after it runs
 	After   []string // passes that must come earlier in the pipeline when both are in it
 	Run     func(*State) error
+	// Keeps declares that the pass never puts a new node in place of another (an analysis pass): the analysis
+	// facts' inheritance (facts.go) needs no snapshot around it.
+	Keeps bool
 }
 
 // Registry holds the known passes by name.
@@ -77,13 +84,17 @@ func NewRegistry(passes ...*Pass) (*Registry, error) {
 // members and constants (B3), and the body lowering's convert, operators, calls, control, pending and attrs (B4),
 // nulls and order (B5), desugar and arrays (B6).
 func Default() *Registry {
-	r, err := NewRegistry(LoadPass, WorldPass, SelectPass, PlacePass, TypesPass, MembersPass, ConstantsPass,
-		DesugarPass, ConvertPass, OperatorsPass, CallsPass, NullsPass, ArraysPass, ControlPass, OrderPass, PendingPass,
-		AttrsPass)
+	r, err := NewRegistry(DefaultPasses()...)
 	if err != nil {
 		panic(err)
 	}
 	return r
+}
+
+// DefaultPasses are Default's passes, for a registry that adds its own (flint-porter's analysis passes).
+func DefaultPasses() []*Pass {
+	return []*Pass{LoadPass, WorldPass, SelectPass, PlacePass, TypesPass, MembersPass, ConstantsPass, DesugarPass,
+		ConvertPass, OperatorsPass, CallsPass, NullsPass, ArraysPass, ControlPass, OrderPass, PendingPass, AttrsPass}
 }
 
 // DumpAll is the Dump value that dumps after every pass.
@@ -203,8 +214,15 @@ func (r *Registry) Run(s *State, o Options) ([]string, error) {
 			continue
 		}
 		p := step.Pass
+		var snap *factSnapshot
+		if s.Corpus != nil && !p.Keeps {
+			snap = s.Corpus.snapshotFacts() // analysis facts ran before: lowering inherits them (facts.go)
+		}
 		if err := p.Run(s); err != nil {
 			return ran, fmt.Errorf("pass %s: %w", p.Name, err)
+		}
+		if s.Corpus != nil && snap != nil {
+			s.Corpus.inheritFacts(snap)
 		}
 		ran = append(ran, p.Name)
 		if s.Corpus == nil {

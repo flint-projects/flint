@@ -151,6 +151,10 @@ type Node struct {
 	// skipped (serialVersionUID: no declaration).
 	Storage     string  `json:"storage,omitempty"`
 	Annotations []*Node `json:"annotations,omitempty"` // UDAs and annotations, in source order
+
+	// origin is the node a pass copied this one from (copyNode), so a copy's analysis facts have a stage-J origin
+	// (I12, facts.go). It is never serialized, walked or compared.
+	origin *Node `json:"-"`
 }
 
 // Unit is one top-level Java type with everything nested in it: <unit>.json.
@@ -218,6 +222,8 @@ type Corpus struct {
 	Header Header
 	World  World
 	Units  []*Unit // sorted by Name
+
+	ledger *factLedger // the analysis facts as written on stage J and the J origins of later nodes (facts.go)
 }
 
 // NewCorpus is an empty stage-J corpus.

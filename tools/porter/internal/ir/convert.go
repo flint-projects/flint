@@ -114,6 +114,9 @@ func copyNode(n *Node) *Node {
 		return nil
 	}
 	c := *n
+	if c.origin == nil {
+		c.origin = n // the copy holds the original's value: its analysis facts' J origin is the original's (I12)
+	}
 	c.Rules = append([]string(nil), n.Rules...)
 	c.P = append([]int(nil), n.P...)
 	c.Imports = append([]string(nil), n.Imports...)
