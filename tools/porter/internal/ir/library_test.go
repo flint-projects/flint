@@ -30,7 +30,10 @@ func TestLibraryBoxingIsJavasCalls(t *testing.T) {
 // converts by D's dynamic cast, String doesn't convert.
 type libraryDecls struct{ Decls }
 
-func (libraryDecls) LibraryMode() bool                  { return true }
+func (libraryDecls) LibraryMode() bool { return true }
+func (libraryDecls) Throwable(owner *Node) bool {
+	return owner != nil && owner.Name == "java.lang.NullPointerException"
+}
 func (libraryDecls) ValueType(sig string) bool          { return false }
 func (libraryDecls) IsAny(owner *Node, sig string) bool { return false }
 func (libraryDecls) ObjectConversion(owner *Node, sig string) (bool, string, []string, *Refusal) {
@@ -169,5 +172,16 @@ func TestCallerClassFoldsToNull(t *testing.T) {
 	call := &Node{K: "Call", Sym: "M:jdk.internal.reflect.Reflection.getCallerClass()Ljava/lang/Class;", T: "Ljava/lang/Class;"}
 	if out := c.expr(call, &scopes{}); out.K != "Lit" || out.T != sigNull {
 		t.Fatalf("doPrivileged: %+v", out)
+	}
+}
+
+// Q11a (cutover-2): a compiled throwable's synchronized (this) is its block alone, without the monitor engine.
+func TestThrowableSynchronizedIsItsBody(t *testing.T) {
+	owner := &Node{K: "Type", Name: "java.lang.NullPointerException"}
+	c := &control{cd: code{owner: owner, member: &Node{K: "Method"}, library: true}, decls: libraryDecls{}}
+	body := &Node{K: "Block", Stmts: []*Node{{K: "Return", X: &Node{K: "Lit", T: "I", C: "1"}}}}
+	out := c.synchronized(&Node{K: "Synchronized", Lock: &Node{K: "This", T: "Ljava/lang/NullPointerException;"}, Body: body})
+	if out.K != "Block" {
+		t.Fatalf("got %s", out.K)
 	}
 }

@@ -55,7 +55,7 @@ func BodyAttrs(owner, m *Node, decls Decls) []string {
 			switch n.Callee {
 			case "idiv", "irem", "ldiv", "lrem", "throwNullPointerException", "javaCharAt":
 				nothrow, nogc = false, false
-			case "fillInStackTrace": // CL61: Java's overridable call (NullPointerException's is synchronized)
+			case "fillInStackTrace": // CL61's virtual call (a subclass overrides it): no attributes known
 				pure, nothrow, nogc = false, false, false
 			case "javaString":
 				nogc = false // the tree's string conversion allocates its result

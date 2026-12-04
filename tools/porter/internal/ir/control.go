@@ -41,7 +41,7 @@ func controlCode(cd code, decls Decls) {
 				p.DName = names[i]
 			}
 		}
-		if contains(m.Mods, "synchronized") {
+		if contains(m.Mods, "synchronized") && !c.throwableUnlocked() {
 			c.synchronizedMethod(m)
 			return
 		}
@@ -511,3 +511,12 @@ func (s *scopes) monitorBound() bool {
 }
 
 func sortStrings(s []string) { sort.Strings(s) }
+
+// throwableUnlocked is R8's rule for a compiled throwable's synchronized members (cutover-2 Q11a): Java's monitor
+// there only guards the lazily computed helpful NullPointerException message, which the compiled tree never computes
+// (getExtendedNPEMessage is null), so a synchronized method or a synchronized (this) block of a throwable class lowers
+// to its body alone, without the monitor engine: java-throwables needs no java-concurrent-sync, and the constructors
+// that call such a member (NullPointerException's fillInStackTrace) keep their attributes.
+func (c *control) throwableUnlocked() bool {
+	return libMode(c.decls) && c.decls.Throwable(c.cd.owner)
+}

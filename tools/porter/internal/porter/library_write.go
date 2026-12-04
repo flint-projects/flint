@@ -93,7 +93,7 @@ func (l *library) write() error {
 			switch {
 			case compiled[imp] != nil:
 				internalImports = append(internalImports, imp)
-			case imp == stub.module || strings.HasPrefix(imp, l.opts.Prefix+".internal."):
+			case imp == stub.module || strings.HasPrefix(imp, l.runtimePrefix()+"."):
 				internalImports = append(internalImports, imp) // the generated stub and runtime support
 			default:
 				external = append(external, imp)
@@ -125,9 +125,10 @@ func (l *library) write() error {
 		".d"), stub.text); err != nil {
 		return err
 	}
-	if len(l.snapshots) > 0 && l.opts.Prefix == "flint.jdk" {
-		path := filepath.Join(out, "packages", stubDUB, "source", "flint", "jdk", "internal", "snapshot.d")
-		if err := writeLibFile(path, buildinit.SnapshotTagSource); err != nil {
+	if len(l.snapshots) > 0 {
+		path := filepath.Join(out, "packages", stubDUB, "source",
+			strings.ReplaceAll(buildinit.SnapshotTagModule, ".", "/")+".d")
+		if err := writeLibFile(path, buildinit.SnapshotTagText()); err != nil {
 			return err
 		}
 	}
@@ -473,7 +474,7 @@ func (l *library) components(modules []*LibraryModule, stub stubSource, stubPkg 
 		pkgs[i].Modules++
 		for _, imp := range m.Imports {
 			j := -1
-			if imp == stub.module || strings.HasPrefix(imp, l.opts.Prefix+".internal.") {
+			if imp == stub.module || strings.HasPrefix(imp, l.runtimePrefix()+".") {
 				j = helperComp
 			} else if q, ok := pkgOf[imp]; ok {
 				j = compOf[q]
@@ -650,7 +651,7 @@ var runtimeModules = map[string]string{"flint.java.internal.division": "division
 // runtimeSymbol maps a helper's symbol onto the compiled tree's runtime support.
 func (l *library) runtimeSymbol(symbol string) string {
 	if leaf, ok := runtimeModules[headPart(symbol)]; ok {
-		return l.opts.Prefix + ".internal." + leaf + "." + lastPart(symbol)
+		return l.runtimePrefix() + "." + leaf + "." + lastPart(symbol)
 	}
 	return symbol
 }
@@ -675,7 +676,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 	if !(ok1 && ok2 && ok3 && ok4) {
 		return nil, false
 	}
-	p := l.opts.Prefix + ".internal."
+	p := l.runtimePrefix() + "."
 	out[p+"division"] = head + "/// Java's integer division and remainder (B20).\nmodule " + p + "division;\n\n" +
 		"import " + am + " : " + an + ";\n\n@safe:\n\n" +
 		"/// `a / b` as Java: ArithmeticException for a zero divisor, `int.min / -1 == int.min`.\n" +
@@ -706,13 +707,8 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 		return nil, false
 	}
 	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin)
-	im, in_, ok6 := cls("java.lang.IllegalStateException")
-	am, an, ok7 := cls("java.lang.IllegalArgumentException")
-	if !ok6 || !ok7 {
-		return nil, false
-	}
-	out[p+"names"] = head + namesText(p)
-	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText(im, in_, am, an)
+	out[p+"names"] = head + namesText(p, l.opts.Prefix+".")
+	out[p+"throwables"] = head + throwablesText(p) + throwableMembersText()
 	out[p+"boundary"] = head + l.boundaryText(p, cls)
 	out[p+"nullcheck"] = head + "/// R8's one shared cold NullPointerException throw (B22).\nmodule " + p + "nullcheck;\n\n" +
 		"import " + nm + " : " + nn + ";\n\n@safe:\n\n" +
@@ -853,14 +849,15 @@ func (l *library) boundaryText(p string, cls func(string) (string, string, bool)
 		cases = append(cases, "    case \""+java+"\":\n        static if (__traits(compiles, new "+alias+"(e.msg)))\n"+
 			"            return new "+alias+"(e.msg);\n        else\n            return e;")
 	}
+	imports = append(imports, "import "+p+"throwables : ThrowableMembers;")
 	return "/// The engine-to-compiled exception boundary (M2).\nmodule " + p + "boundary;\n\n" +
 		strings.Join(imports, "\n") + "\n\n@safe:\n\n" +
 		"/// Calls an engine function; its exception reaches the caller as the compiled class of its Java name.\n" +
 		"auto javaBoundary(alias call, Args...)(auto ref Args args)\n{\n" +
 		"    try\n        return call(args);\n    catch (Exception e)\n        throw compiled(e);\n}\n\n" +
 		"private Exception compiled(Exception e) pure nothrow\n{\n" +
-		"    enum compiledPrefix = \"" + strings.TrimSuffix(p, "internal.") + "\";\n    const d = typeid(e).name;\n" +
-		"    if (d.length > compiledPrefix.length && d[0 .. compiledPrefix.length] == compiledPrefix)\n        return e;\n" +
+		"    if (cast(ThrowableMembers) e !is null)\n        return e; // a compiled throwable (its name may be a hand one, C7)\n" +
+		"    const d = typeid(e).name;\n" +
 		"    switch (handJavaName(d))\n    {\n" + strings.Join(cases, "\n") + "\n    default:\n        return e;\n    }\n}\n\n" +
 		"// flint:java's class flint.java.lang.illegalmonitorstateexception.IllegalMonitorStateException is\n" +
 		"// java.lang.IllegalMonitorStateException: the prefix and the type's module segment dropped.\n" +
@@ -878,46 +875,47 @@ func (l *library) boundaryText(p string, cls func(string) (string, string, bool)
 }
 
 // throwableMembersText is C2's runtime: Java's Throwable members on any throwable. The compiled classes over
-// druntime's implement ThrowableMembers (their overridable Java members); a druntime throwable answers from its msg
-// and its next in chain (R8: Java's cause).
-func throwableMembersText(im, isn, am, ian string) string {
-	return "\nimport " + im + " : " + isn + ";\nimport " + am + " : " + ian + ";\n\n" +
-		"/// Java's Throwable members, overridable, on the compiled throwables (C2).\n" +
+// druntime's implement ThrowableMembers (their overridable Java members, the cause and the suppressed list in fields of
+// their own, cutover-2 item 3); a druntime throwable has no Java cause or suppressed list (its next is druntime's
+// collateral chain) and answers its msg.
+func throwableMembersText() string {
+	return "\n/// Java's Throwable members, overridable, on the compiled throwables (C2).\n" +
 		"interface ThrowableMembers\n{\n    string getMessage();\n    string getLocalizedMessage();\n" +
-		"    Throwable getCause();\n    Throwable initCause(Throwable cause);\n}\n\n" +
+		"    Throwable getCause();\n    Throwable initCause(Throwable cause);\n    void addSuppressed(Throwable exception);\n" +
+		"    Throwable[] getSuppressed();\n    string toString();\n}\n\n" +
 		"/// Java's `t.getMessage()`.\nstring javaGetMessage(Throwable t)\n{\n" +
 		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getMessage();\n    return t.msg;\n}\n\n" +
 		"/// Java's `t.getLocalizedMessage()`.\nstring javaGetLocalizedMessage(Throwable t)\n{\n" +
 		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getLocalizedMessage();\n    return t.msg;\n}\n\n" +
-		"/// Java's `t.getCause()`: the next in chain (R8).\nThrowable javaGetCause(Throwable t)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getCause();\n    return t.next;\n}\n\n" +
+		"/// Java's `t.getCause()` (a druntime throwable has none: its next is druntime's collateral chain).\n" +
+		"Throwable javaGetCause(Throwable t)\n{\n" +
+		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getCause();\n    return null;\n}\n\n" +
 		"/// Java's `t.initCause(cause)`.\nThrowable javaInitCause(Throwable t, Throwable cause)\n{\n" +
-		"    if (auto j = cast(ThrowableMembers) t)\n        return j.initCause(cause);\n" +
-		"    return initCauseOf(t, cause);\n}\n\n" +
-		"/// Java's `t.toString()`: the Java class name, then \": \" and the localized message when there is one.\n" +
-		"string javaToString(Throwable t)\n{\n    const name = javaClassName(typeid(t).name);\n" +
-		"    const message = javaGetLocalizedMessage(t);\n    return message is null ? name : name ~ \": \" ~ message;\n}\n\n" +
-		"/// Throwable.initCause's default: a cause once (IllegalStateException after one, R8: a constructor's cause\n" +
-		"/// counts once it isn't null), never the throwable itself (IllegalArgumentException).\n" +
-		"Throwable initCauseOf(Throwable t, Throwable cause)\n{\n" +
-		"    if (t.next !is null)\n        throw new " + isn + "(\"Can't overwrite cause with \" ~ (cause is null ? \"a null\" : " +
-		"javaThrowableString(cause)));\n" +
-		"    if (cause is t)\n        throw new " + ian + "(\"Self-causation not permitted\");\n" +
-		"    t.next = cause;\n    return t;\n}\n"
+		"    if (auto j = cast(ThrowableMembers) t)\n        return j.initCause(cause);\n    return t;\n}\n\n" +
+		"/// Java's `t.addSuppressed(exception)`.\nvoid javaAddSuppressed(Throwable t, Throwable exception)\n{\n" +
+		"    if (auto j = cast(ThrowableMembers) t)\n        j.addSuppressed(exception);\n}\n\n" +
+		"/// Java's `t.getSuppressed()`.\nThrowable[] javaGetSuppressed(Throwable t)\n{\n" +
+		"    if (auto j = cast(ThrowableMembers) t)\n        return j.getSuppressed();\n    return null;\n}\n\n" +
+		"/// Java's `t.toString()`: the compiled class's own (Java's form), else the Java name and the message.\n" +
+		"string javaToString(Throwable t)\n{\n    if (auto j = cast(ThrowableMembers) t)\n        return j.toString();\n" +
+		"    const name = javaClassName(typeid(t).name);\n" +
+		"    return t.msg is null ? name : name ~ \": \" ~ t.msg;\n}\n"
 }
 
 // namesText is the runtime names module, which imports nothing (C1: the root class Object_ uses it): Java's class
 // name of a compiled class (getClass().getName()) and Integer.toHexString, for Object.toString.
-func namesText(p string) string {
+func namesText(p, treePrefix string) string {
 	return "/// Java's class names and hexadecimal text, for the root class (C1: no import).\nmodule " + p + "names;\n\n@safe:\n\n" +
 		"/// Java's Integer.toHexString: the unsigned value in lower-case hexadecimal.\n" +
 		"string javaHex(int value) pure nothrow\n{\n    char[8] digits;\n    size_t at = digits.length;\n" +
 		"    uint v = value;\n    do\n    {\n        digits[--at] = \"0123456789abcdef\"[v & 15];\n        v >>= 4;\n    }\n" +
 		"    while (v != 0);\n    return digits[at .. $].idup;\n}\n\n" +
 		"/// A compiled class's Java name from its D name: the prefix and each type's own module segment dropped, a\n" +
-		"/// keyword's `_` stripped (" + strings.TrimSuffix(p, "internal.") + "java.io.ioexception.IOException is java.io.IOException).\n" +
+		"/// keyword's `_` stripped (" + treePrefix + "java.io.ioexception.IOException is java.io.IOException).\n" +
 		"string javaClassName(string d) pure nothrow\n{\n" +
-		"    enum prefix = \"" + strings.TrimSuffix(p, "internal.") + "\";\n" +
+		"    // the tree's parallel prefix, or flint. (a cut-over compiled class, C7, or a hand one)\n" +
+		"    string prefix = \"" + treePrefix + "\";\n" +
+		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        prefix = \"flint.\";\n" +
 		"    if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)\n        return d;\n" +
 		"    string[] parts;\n    size_t from = prefix.length;\n" +
 		"    foreach (i; prefix.length .. d.length + 1)\n    {\n" +

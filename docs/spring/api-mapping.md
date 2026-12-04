@@ -147,6 +147,16 @@ Overloads are kept as written.
   (two overloads matching `(string, size_t)` exactly are ambiguous too), hence its `(line, file)` order. Generated
   families are emitted in this form; a hand-written base keeps its `this()` and adds the protected constructor, so
   generated subclasses can extend it. Coordinator, 2026-12-04 (fact-coverage round 2).
+- **Compiled throwables (ADR-038, cutover-2).** A compiled `java.lang.Error` and `java.lang.Exception` extend D's
+  `Exception`, so D `Error`'s skipped cleanup never applies to a Java throwable. Each keeps Java's state apart from
+  druntime's: the cause in its own field (never D's `next`, which a cause-taking `super(...)` fills and the
+  constructor then clears), suppressed exceptions through Java's `addSuppressed`/`getSuppressed`, and the
+  four-argument `(String, Throwable, boolean, boolean)` constructor's `enableSuppression`. `toString()` is Java's:
+  `getClass().getName()`, followed by `": " + getLocalizedMessage()` when that isn't `null`. A compiled throwable's
+  `synchronized` members and `synchronized (this)` blocks lower without the monitor engine, so `NullPointerException`'s constructor stays
+  `pure nothrow @nogc` (Q11a). Java's `Throwable` locks only itself, in `fillInStackTrace`, `initCause` and the
+  stack-trace accessors; the difference is that two threads calling those on one shared exception object at the same
+  time aren't serialized. It is recorded once, citing this rule, in the cut-over family's mapping rows. Coordinator, 2026-12-04 (cutover-2 decisions).
 - **`NullPointerException` is explicit.** In D, calling through a `null` class reference crashes the process (SIGSEGV, exit 139). Wherever Java's contract throws `NullPointerException` (for a `null` argument, or `null` internal state such as `DateFormat.format` after `setCalendar(null)`), Flint checks explicitly and throws `flint.java.lang.NullPointerException` at the same point Java does: eagerly where Java checks eagerly, and at first use where Java fails at first use. A crash is never an acceptable stand-in. The check calls one shared out-of-line, cold helper per package, so the common path stays small. Until the check exists, the row is deferred with that reason, not ported. Arrays follow R26, and throw-only typed-`null` overloads stay forbidden (R5). Coordinator, 2026-11-26, from api-coverage.
 
 ### R9: Functional interfaces

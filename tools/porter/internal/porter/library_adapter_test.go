@@ -346,14 +346,14 @@ func TestFillInStackTraceCallFollowsTheSuperCall(t *testing.T) {
 
 func TestRuntimeJavaNamesUseTheTreePrefix(t *testing.T) {
 	// the runtime modules are <prefix>.internal.*, the compiled classes <prefix>.*: Java names strip the latter
-	if text := namesText("flint.jdk.internal."); !strings.Contains(text, `enum prefix = "flint.jdk.";`) ||
+	if text := namesText("flint.jdk.internal.", "flint.jdk."); !strings.Contains(text, `string prefix = "flint.jdk.";`) ||
 		strings.Contains(text, "import ") {
 		t.Fatal("names: the tree's prefix, and no import (C1)")
 	}
 	l := g9Library()
 	l.u = &Universe{}
-	if text := l.boundaryText("flint.jdk.internal.", nil); !strings.Contains(text, `enum compiledPrefix = "flint.jdk.";`) {
-		t.Fatal("boundary: the tree's prefix")
+	if text := l.boundaryText("flint.jdk.internal.", nil); !strings.Contains(text, "cast(ThrowableMembers) e !is null") {
+		t.Fatal("boundary: a compiled throwable passes by its interface (its name may be a hand one, C7)")
 	}
 }
 
@@ -396,6 +396,7 @@ func TestThrowableMembersOnCompiledClasses(t *testing.T) {
 	root.Super = "Ljava/lang/Throwable;"
 	l = g9Library(thr, root)
 	l.types["java.lang.Throwable"].lang = "Throwable"
+	l.throwableRoots = map[*ir.Node]bool{}
 	l.throwableMembersRoots()
 	names := map[string]int{}
 	for _, m := range root.Members {
@@ -434,5 +435,59 @@ func TestJavadocBeforeADeclaration(t *testing.T) {
 	}
 	if got := javadocBefore(units, at("int h")); got != "" {
 		t.Fatalf("not right before: %q", got)
+	}
+}
+
+func TestThrowableFamilyForTheCutover(t *testing.T) {
+	// cutover-2 items 2, 3, 4: Error extends D's Exception; the cause is the class's own field, moved out of D's next
+	// after a druntime super(..., cause); Throwable's four-argument form records enableSuppression; a (String,
+	// Throwable) constructor gets the typeof(null) template
+	thr := g9Type("Throwable", "class", nil, nil)
+	thr.Sym, thr.Element = "T:java.lang.Throwable", "java.lang.Throwable"
+	mk := func(sym string) *ir.Node {
+		return &ir.Node{K: "CtorCall", Kind: "super", Sym: sym}
+	}
+	ctor := &ir.Node{K: "Method", Role: "ctor", Body: &ir.Node{K: "Block", Stmts: []*ir.Node{
+		mk("M:java.lang.Throwable.<init>(Ljava/lang/String;Ljava/lang/Throwable;ZZ)V")}},
+		Params: []*ir.Node{{K: "Param", DName: "message", Local: "L1"}, {K: "Param", DName: "cause", Local: "L2"},
+			{K: "Param", DName: "enableSuppression", Type: "Z", Local: "L3"}, {K: "Param", Type: "Z", Local: "L4"}}}
+	causeCtor := &ir.Node{K: "Method", Role: "ctor", Element: "a.Error#<init>(String,Throwable)",
+		Params: []*ir.Node{{K: "Param", DName: "message", DType: "string"}, {K: "Param", DName: "cause",
+			Type: "Ljava/lang/Throwable;", DType: "Throwable"},
+			{K: "Param", Local: "F", DName: "file", DType: "string", Implicit: true},
+			{K: "Param", Local: "N", DName: "line", DType: "size_t", Implicit: true}},
+		Body: &ir.Node{K: "Block"}}
+	errT := g9Type("Error", "class", nil, []string{"Throwable"}, ctor, causeCtor)
+	errT.Super = "Ljava/lang/Throwable;"
+	l := g9Library(thr, errT)
+	l.types["java.lang.Throwable"].lang = "Throwable"
+	l.throwableRoots = map[*ir.Node]bool{}
+	l.throwableMembersRoots()
+	if errT.Bases[0] != "Exception" || !hasWord(errT.Bases, "ThrowableMembers") {
+		t.Fatalf("bases %v", errT.Bases)
+	}
+	fields := map[string]bool{}
+	for _, m := range errT.Members {
+		if m.K == "Field" {
+			fields[m.Name] = true
+		}
+	}
+	if !fields["cause_"] || !fields["suppressed_"] {
+		t.Fatalf("fields %v", fields)
+	}
+	l.rootThrowableCtors()
+	if len(ctor.Body.Stmts) != 3 || ctor.Body.Stmts[1].X.Callee != "takeCause_" ||
+		ctor.Body.Stmts[2].X.Callee != "setSuppression_" || ctor.Body.Stmts[2].X.Args[0].DName != "enableSuppression" {
+		t.Fatalf("four-argument constructor: %+v", ctor.Body.Stmts)
+	}
+	l.nullCauseCtors()
+	found := false
+	for _, m := range errT.Members {
+		if m.Role == "ctor" && len(m.Params) == 4 && m.Params[1].DType == "typeof(null)" && ir.IsLazy(m) {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("no typeof(null) template constructor")
 	}
 }

@@ -23,7 +23,7 @@ import (
 const StubRule = "ADR-038 stub"
 
 // stubHelper is the generated helper a stub calls: it builds Java's UnsupportedOperationException.
-func (l *library) stubHelper() string { return l.opts.Prefix + ".internal.compilerstub" }
+func (l *library) stubHelper() string { return l.runtimePrefix() + ".compilerstub" }
 
 // stubBody is a function body that throws the refusal.
 func stubBody(why string) *ir.Node {
@@ -117,11 +117,6 @@ func (l *library) lower() {
 				l.stub(t, m, why)
 				continue
 			}
-			if why := l.errorCatch(m.Body); why != "" {
-				l.analysis.note("CL59", m.Element)
-				l.stub(t, m, why)
-				continue
-			}
 			if why := l.widenedRefusal(m.Body); why != "" {
 				l.analysis.note("CL31", m.Element)
 				l.stub(t, m, why)
@@ -160,7 +155,9 @@ func (l *library) lower() {
 			}
 		}
 	}
+	l.rootThrowableCtors()
 	l.fillInStackTraceCalls()
+	l.nullCauseCtors()
 	l.objectInstances()
 	l.inferAttrs(decls)
 	l.checkLazy(decls)
@@ -456,7 +453,7 @@ func (c *libCalls) bound(el string) (*ir.CalleeFact, *ir.Refusal) {
 		if name, rest, ok := strings.Cut(r.template, "("); ok && !strings.ContainsAny(name, "$ ") {
 			f.Template = "javaBoundary!(" + name + ")(" + rest
 			f.D = f.Template
-			f.Imports = append(f.Imports, "javaBoundary="+c.l.opts.Prefix+".internal.boundary.javaBoundary")
+			f.Imports = append(f.Imports, "javaBoundary="+c.l.runtimePrefix()+".boundary.javaBoundary")
 			f.Attrs = removeWord(f.Attrs, "nothrow")
 			c.l.analysis.note("CL60", el)
 		}
@@ -517,7 +514,7 @@ func (c *libCalls) Callee(owner *ir.Node, sym, recv string) (*ir.CalleeFact, *ir
 		fn := in.Function
 		c.l.analysis.note("CL58", el)
 		f := &ir.CalleeFact{D: fn, Static: true, Params: append([]string(nil), in.Params...), Attrs: in.Attrs,
-			Imports: []string{fn + "=" + c.l.opts.Prefix + ".internal." + in.Module + "." + fn}}
+			Imports: []string{fn + "=" + c.l.runtimePrefix() + "." + in.Module + "." + fn}}
 		if in.Receiver {
 			// an instance member: fn(receiver, args...), the receiver as a binding's $0
 			holes := []string{"$0"}
@@ -609,11 +606,16 @@ func (c *libCalls) Delegation(owner *ir.Node, sym string, self bool, n int) (*ir
 		case "(Ljava/lang/String;Ljava/lang/Throwable;)V":
 			f.Params = []string{"Ljava/lang/String;", "Ljava/lang/Throwable;"}
 			f.Complete = []string{"$1", "file", "line", "$2"}
+		case "(Ljava/lang/String;Ljava/lang/Throwable;ZZ)V":
+			// cutover-2 item 1: Throwable(message, cause, enableSuppression, writableStackTrace); the root's
+			// constructor records enableSuppression (rootThrowableCtors), and its stack trace is druntime's either way
+			f.Params = []string{"Ljava/lang/String;", "Ljava/lang/Throwable;", "Z", "Z"}
+			f.Complete = []string{"$1", "file", "line", "$2"}
 		case "(Ljava/lang/Throwable;)V":
 			// Java's Throwable(cause): the message is the cause's toString, null for none (the tree's runtime)
 			f.Params = []string{"Ljava/lang/Throwable;"}
 			f.Complete = []string{"causeMessage($1)", "file", "line", "$1"}
-			f.Imports = []string{"causeMessage=" + c.l.opts.Prefix + ".internal.throwables.causeMessage"}
+			f.Imports = []string{"causeMessage=" + c.l.runtimePrefix() + ".throwables.causeMessage"}
 			f.Attrs = []string{"pure", "nothrow"}
 		default:
 			return nil, &ir.Refusal{Form: "super(...) of a druntime Throwable", Detail: el, Slice: "rulebook",
@@ -968,4 +970,94 @@ func (l *library) extendsError(lt *libType) bool {
 		t = l.typeOfSig(t.node.Super)
 	}
 	return false
+}
+
+// rootThrowableCtors is R8 (cutover-2 items 1 and 3) in the constructors of CL62's root throwable classes: a druntime
+// super(message, file, line, cause) leaves the cause in D's next, which takeCause_ moves to the class's own cause_ (and
+// clears, D's next being druntime's collateral chain); Throwable's four-argument form records enableSuppression.
+func (l *library) rootThrowableCtors() {
+	for t := range l.throwableRoots {
+		for _, m := range t.Members {
+			if m.K != "Method" || m.Role != "ctor" || m.Body == nil || m.Body.Kind != "" || len(m.Body.Stmts) == 0 {
+				continue
+			}
+			call := m.Body.Stmts[0]
+			if call.K != "CtorCall" || call.Kind != "super" || !strings.HasPrefix(call.Sym, "M:") {
+				continue
+			}
+			if base := l.types[libCanonical(memberOwner(call.Sym))]; base == nil || base.lang == "" {
+				continue // a compiled base's constructor: the root below it moved the cause already
+			}
+			var after []*ir.Node
+			if strings.Contains(call.Sym, "Ljava/lang/Throwable;") {
+				after = append(after, &ir.Node{K: "ExprStmt", Implicit: true, X: &ir.Node{K: "DCall", Callee: "takeCause_",
+					T: "V", Implicit: true}})
+			}
+			if strings.HasSuffix(call.Sym, "(Ljava/lang/String;Ljava/lang/Throwable;ZZ)V") {
+				var flag *ir.Node
+				java := 0
+				for _, p := range m.Params {
+					if p.Implicit && (p.Local == "F" || p.Local == "N") {
+						continue
+					}
+					if java == 2 && p.Type == "Z" {
+						flag = &ir.Node{K: "Local", Local: p.Local, DName: dNameOf(p), T: "Z", Implicit: true}
+					}
+					java++
+				}
+				if flag == nil {
+					l.stub(t, m, "R8: Throwable's four-argument constructor called with other than its own parameters")
+					continue
+				}
+				after = append(after, &ir.Node{K: "ExprStmt", Implicit: true, X: &ir.Node{K: "DCall",
+					Callee: "setSuppression_", Args: []*ir.Node{flag}, T: "V", Implicit: true}})
+			}
+			m.Body.Stmts = append(m.Body.Stmts[:1], append(after, m.Body.Stmts[1:]...)...)
+		}
+	}
+}
+
+// nullCauseCtors is R8's (string, typeof(null)) constructor (cutover-2 item 4): Java's new X("msg", null) picks the
+// (String, Throwable) constructor, where D finds it and the (string msg, string file, size_t line) one equally good.
+// A template taking typeof(null) matches exactly, so D prefers it; it forwards to the cause form.
+func (l *library) nullCauseCtors() {
+	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
+		lt := l.types[libCanonical(strings.TrimPrefix(t.Sym, "T:"))]
+		if t.DKind != "class" || lt == nil || !l.throwable(lt) {
+			return
+		}
+		for _, m := range t.Members {
+			if m.K != "Method" || m.Role != "ctor" {
+				continue
+			}
+			var java []*ir.Node
+			fileLine := false
+			for _, p := range m.Params {
+				if p.Implicit && (p.Local == "F" || p.Local == "N") {
+					fileLine = true
+					continue
+				}
+				java = append(java, p)
+			}
+			if len(java) != 2 || java[0].DType != "string" || java[1].Type != "Ljava/lang/Throwable;" || !fileLine {
+				continue
+			}
+			ctor := &ir.Node{K: "Method", Role: "ctor", Name: "<init>", DMods: append([]string(nil), m.DMods...),
+				Implicit: true, By: "compile-library", Element: m.Element + "@null",
+				Facts: map[string]string{ir.O4Name: ir.O4Lazy}, // a ()-template: D infers its attributes
+				Params: []*ir.Node{{K: "Param", Name: "message", DName: "message", DType: "string", Implicit: true},
+					{K: "Param", Name: "cause", DName: "cause", DType: "typeof(null)", Implicit: true}},
+				Body: &ir.Node{K: "Block", Kind: "lines", Implicit: true,
+					Names: []string{"this(message, cast(Throwable) null, file, line);"}}}
+			for _, p := range m.Params {
+				if p.Implicit && (p.Local == "F" || p.Local == "N") {
+					c := *p
+					ctor.Params = append(ctor.Params, &c)
+				}
+			}
+			t.Members = append(t.Members, ctor)
+			l.analysis.note("CL63", t.Element)
+			return
+		}
+	})
 }
