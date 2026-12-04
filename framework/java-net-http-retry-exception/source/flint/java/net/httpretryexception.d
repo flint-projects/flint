@@ -33,7 +33,7 @@ import flint.java.io.ioexception : IOException;
 
 @safe:
 
-// port:generated compile-library/1 openjdk@21.0.13 java.net.HttpRetryException sha256:52e9e4b7c6f2f1704c94f1241be57f7445153428dfd2562ceac3bdd4d2da4782
+// port:generated compile-library/1 openjdk@21.0.13 java.net.HttpRetryException sha256:e01a079a4789b47bc4c6ec4c8cdd464bea0664a47e0430964c7196e43103f49b
 /// Thrown to indicate that a HTTP request needs to be retried but cannot be retried automatically, due to streaming
 /// mode being enabled.
 class HttpRetryException : IOException
@@ -47,7 +47,7 @@ class HttpRetryException : IOException
     this(string detail, int code) pure nothrow @nogc
     {
         // port:translated java.net.HttpRetryException#<init>(String,int): B3 B9 B23
-        super(detail, __FILE__, __LINE__);
+        super(detail, null, size_t.max);
         responseCode_ = code;
     }
 

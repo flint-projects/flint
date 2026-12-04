@@ -58,34 +58,82 @@ string javaHex(int value) pure nothrow
     return digits[at .. $].idup;
 }
 
-/// A class's Java name from its D name, for one the tree doesn't name (a hand-written or druntime class): the
-/// prefix and each type's own module segment dropped, a keyword's `_` stripped (flint.jdk.java.io.ioexception.IOException is java.io.IOException).
+/// A class's Java name from its fully qualified D name (Q14, CL90), for one the tree doesn't name (a hand-written or
+/// druntime class), the one derivation Spring-facing code uses too (flint.java.lang's javaClassNameFor):
+/// - D's roots are java.lang's: object.Throwable, Exception, Error and Object;
+/// - under the tree's prefix (flint.jdk.) the rest is the JDK's package; under flint., the root is the
+///   upstream's by R1 (javaUpstreamRoot: flint.web is org.springframework.web, flint.jackson
+///   com.fasterxml.jackson, flint.java java), and Flint's own runtime keeps its D name;
+/// - the module that holds one type is dropped, a nested class follows its outer class after `$`, and a
+///   keyword's `_` goes (flint.jdk.java.io.ioexception.IOException is java.io.IOException).
 string javaClassName(string d) pure nothrow
 {
+    enum root = "object.";
+    if (d.length > root.length && d[0 .. root.length] == root)
+    {
+        const rest = d[root.length .. $];
+        if (rest == "Throwable" || rest == "Exception" || rest == "Error" || rest == "Object")
+            return "java.lang." ~ rest;
+        return d;
+    }
     // the tree's parallel prefix, or flint. (a cut-over compiled class, C7, or a hand one)
     string prefix = "flint.jdk.";
+    bool tree = true;
     if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)
+    {
         prefix = "flint.";
+        tree = false;
+    }
     if (d.length <= prefix.length || d[0 .. prefix.length] != prefix)
         return d;
-    string[] parts;
-    size_t from = prefix.length;
-    foreach (i; prefix.length .. d.length + 1)
+    size_t at = prefix.length, end = segmentEnd(d, at);
+    string name = tree ? d[at .. end] : javaUpstreamRoot(d[at .. end]);
+    if (name is null)
+        return d; // Flint's own runtime: no Java counterpart
+    bool inClass;
+    while (end < d.length)
     {
-        if (i == d.length || d[i] == '.')
-        {
-            parts ~= d[from .. i];
-            from = i + 1;
-        }
-    }
-    string name;
-    foreach (i, part; parts)
-    {
-        if (i + 1 < parts.length && lowerAscii(trimKeyword(parts[i + 1])) == trimKeyword(part))
-            continue;
-        name ~= (name.length ? "." : "") ~ trimKeyword(part);
+        at = end + 1;
+        end = segmentEnd(d, at);
+        const part = trimKeyword(d[at .. end]);
+        if (!inClass && end < d.length && sameLower(trimKeyword(d[end + 1 .. segmentEnd(d, end + 1)]), part))
+            continue; // the module that holds one type: Java has no such package
+        name ~= inClass ? '$' : '.';
+        name ~= part;
+        inClass = inClass || part.length && part[0] >= 'A' && part[0] <= 'Z';
     }
     return name;
+}
+
+// R1's roots (library.json javaRoots), `root=upstream;` each: an empty upstream is Flint's own runtime. One
+// literal, scanned, is a fraction of a slice table's static data.
+private enum javaRoots_ = "arena=;aspectj=org.aspectj;cli=;conc=;config=;engine=;hibernate=org.hibernate;jackson=com.fasterxml.jackson;jakarta=jakarta;java=java;javax=javax;log=;micrometer=io.micrometer;os=;postgresql=org.postgresql;reactor=reactor;serde=;slf4j=org.slf4j;sqlite=org.sqlite;term=;thymeleaf=org.thymeleaf;validate=;";
+
+/// The upstream Java package root of a D root under `flint.` (R1; library.json's javaRoots), null for Flint's
+/// own runtime; any other root is Spring's.
+string javaUpstreamRoot(string root) pure nothrow
+{
+    string table = javaRoots_;
+    while (table.length)
+    {
+        size_t eq, semi;
+        while (table[eq] != '=')
+            eq++;
+        for (semi = eq; table[semi] != ';'; semi++)
+        {
+        }
+        if (table[0 .. eq] == root)
+            return semi == eq + 1 ? null : table[eq + 1 .. semi];
+        table = table[semi + 1 .. $];
+    }
+    return "org.springframework." ~ root;
+}
+
+private size_t segmentEnd(string d, size_t at) pure nothrow @nogc
+{
+    while (at < d.length && d[at] != '.')
+        at++;
+    return at;
 }
 
 private string trimKeyword(string s) pure nothrow @nogc
@@ -93,11 +141,16 @@ private string trimKeyword(string s) pure nothrow @nogc
     return s.length && s[$ - 1] == '_' ? s[0 .. $ - 1] : s;
 }
 
-private string lowerAscii(string s) pure nothrow
+// Whether a module segment is a type's name lowered (javac's leaf module of one type, jdk-port rule 1).
+private bool sameLower(string type, string segment) pure nothrow @nogc
 {
-    char[] out_ = s.dup;
-    foreach (ref c; out_)
-        if (c >= 'A' && c <= 'Z')
-            c += 'a' - 'A';
-    return out_.idup;
+    if (type.length != segment.length)
+        return false;
+    foreach (i, c; type)
+    {
+        const s = segment[i];
+        if (s >= 'A' && s <= 'Z' || (c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c) != s)
+            return false;
+    }
+    return true;
 }

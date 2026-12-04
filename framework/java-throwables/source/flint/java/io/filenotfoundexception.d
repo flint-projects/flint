@@ -33,7 +33,7 @@ import flint.java.io.ioexception : IOException;
 
 @safe:
 
-// port:generated compile-library/1 openjdk@21.0.13 java.io.FileNotFoundException sha256:85144584c943c6611e908f28c10f2f427b6dea956646be91cd576cd1d3d4a976
+// port:generated compile-library/1 openjdk@21.0.13 java.io.FileNotFoundException sha256:1a70386e55fc6e02834b0278070f7692005d9683f0438441ec2a7219edc93648
 /// Signals that an attempt to open the file denoted by a specified pathname has failed. This exception will be thrown
 /// by the `FileInputStream`, `FileOutputStream`, and `RandomAccessFile` constructors when a file with the specified
 /// pathname does not exist. It will also be thrown by these constructors if the file does exist but for some reason is
@@ -59,7 +59,7 @@ class FileNotFoundException : IOException
     this(string s) pure nothrow @nogc
     {
         // port:translated java.io.FileNotFoundException#<init>(String): B3 B23
-        super(s, __FILE__, __LINE__);
+        super(s, null, size_t.max);
     }
 
     /// Constructs a `FileNotFoundException` with a detail message consisting of the given pathname string followed by

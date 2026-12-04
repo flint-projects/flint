@@ -33,7 +33,7 @@ import flint.java.io.objectstreamexception : ObjectStreamException;
 
 @safe:
 
-// port:generated compile-library/1 openjdk@21.0.13 java.io.InvalidClassException sha256:899ca11d476e76446684f409b93f14ee62377db5a4fff3da7b1d9df44eafd3e4
+// port:generated compile-library/1 openjdk@21.0.13 java.io.InvalidClassException sha256:d0a186e66583c8e7f28b73be3208354f6bb503780f0c2a7c3fff4ea23f06331e
 /// Thrown when the Serialization runtime detects one of the following problems with a Class. <UL> <LI> The serial
 /// version of the class does not match that of the class descriptor read from the stream <LI> The class contains
 /// unknown datatypes <LI> The class does not have an accessible no-arg constructor <LI> The ObjectStreamClass of an
@@ -48,7 +48,7 @@ class InvalidClassException : ObjectStreamException
     this(string reason) pure nothrow @nogc
     {
         // port:translated java.io.InvalidClassException#<init>(String): B3 B23
-        super(reason, __FILE__, __LINE__);
+        super(reason, null, size_t.max);
     }
 
     /// Constructs an InvalidClassException object.
