@@ -181,6 +181,62 @@
        "ignore"
       ]
      },
+     "on": {
+      "description": "B47: d is a ProcessWord or ProcessSlot member called on the storage of the field a handle names: {\"storage\": \"$0\"} for a VarHandle (args count the value arguments after its coordinates), {\"storage\": \"$N\", \"of\": \"$M\"} for an Unsafe field offset of an object",
+      "type": "object",
+      "properties": {
+       "storage": {
+        "type": "string",
+        "pattern": "^\\$[0-9]+$"
+       },
+       "of": {
+        "type": "string",
+        "pattern": "^\\$[0-9]+$"
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "storage"
+      ]
+     },
+     "reference": {
+      "description": "B47: the ProcessSlot member when d is ProcessWord's (a VarHandle is signature-polymorphic)",
+      "type": "object",
+      "properties": {
+       "d": {
+        "type": "string",
+        "minLength": 1
+       },
+       "module": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "d",
+       "module"
+      ]
+     },
+     "int": {
+      "description": "B47: the ProcessWord member for a field of Java type int, when it differs from d's (32-bit arithmetic)",
+      "type": "object",
+      "properties": {
+       "d": {
+        "type": "string",
+        "minLength": 1
+       },
+       "module": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "d",
+       "module"
+      ]
+     },
      "attrs": {
       "type": "array",
       "items": {

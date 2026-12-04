@@ -22,6 +22,9 @@ type State struct {
 	// own (DeclFacts); a golden case without them reads its decls.json, the porter's comparison bridge its
 	// environment. Without any, every fact is refused.
 	Decls Decls
+	// Calls are the call facts the IR's own declaration facts don't give (DeclFacts.WithCalls): a golden case's
+	// decls.json beside its inputs.json.
+	Calls Calls
 
 	// Inputs are what the declaration passes read beyond the corpus and the tables (B3): rows, plans, D facts of
 	// hand-written bases, port:hand blocks and source facts. Without them every type is refused.
@@ -43,6 +46,9 @@ func (s *State) decls() Decls {
 		return s.Decls
 	}
 	if f := s.Facts(); f != nil {
+		if s.Calls != nil {
+			return f.WithCalls(s.Calls)
+		}
 		return f
 	}
 	return NoDecls{}

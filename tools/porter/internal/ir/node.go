@@ -147,8 +147,8 @@ type Node struct {
 	Doc     string   `json:"doc,omitempty"`     // the D documentation text, before wrapping
 	Imports []string `json:"imports,omitempty"` // a Type's NAME=D symbol imports, sorted by name
 	Origin  string   `json:"origin,omitempty"`  // a Method's origin: implicit (D supplies it; nothing printed)
-	// Storage is a lowered Field's D storage (B3): plain, accessor (R24), constant (B33), atomic (decision 4) or
-	// skipped (serialVersionUID: no declaration).
+	// Storage is a lowered Field's D storage (B3): plain, accessor (R24), constant (B33), atomic (decision 4), lazy
+	// (B45), handle (R29: a VarHandle or Unsafe handle, no declaration) or skipped (serialVersionUID: no declaration).
 	Storage     string  `json:"storage,omitempty"`
 	Annotations []*Node `json:"annotations,omitempty"` // UDAs and annotations, in source order
 

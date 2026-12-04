@@ -65,6 +65,9 @@ const (
 	StorageAtomic   = "atomic"   // decision 4: a volatile field on flint:conc's ProcessWord or ProcessSlot
 	// StorageLazy is B45's static final with a non-constant initializer: a ProcessSlot published once by a getter
 	StorageLazy = "lazy"
+	// StorageHandle is R29's static final VarHandle or Unsafe handle: no declaration and no row (B47 lowers the calls
+	// on it to its field's flint:conc storage)
+	StorageHandle = "handle"
 )
 
 // DeclReport is what the declaration passes decided beyond the corpus: the refused types, by type ID, with the

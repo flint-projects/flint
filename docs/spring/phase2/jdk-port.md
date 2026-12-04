@@ -143,6 +143,16 @@ Every JDK module must satisfy all eight rules.
    consistent atomic load or store, as JLS 17.4 requires; read-modify-write forms stay refused. Hand code in the type
    (`port:body`, `port:hand`) uses the same accessors. ADR-037 Phase B.
 
+   **VarHandle and Unsafe accessors (rulebook R29 and B47, coordinator decision 4's follow-up).** A `static final`
+   handle (`Unsafe.getUnsafe()`, a field offset, a `findVarHandle` VarHandle) has no declaration (R29). Each call on
+   one is an engine binding row (`api/port-plan/engine-bindings.json`, `"on"`) to the matching operation of the
+   volatile field's own flint:conc storage: `ProcessWord` (`get`, `set`, `compareAndSet`, `getAndSet`, `getAndAdd`,
+   `getAndAddInt`, `getAndBitwiseAnd`, `getAndBitwiseOr`) or `ProcessSlot`, never `core.atomic` (about 77 DMD
+   template instances per operation). Memory order only gets stronger (O8): a weak compare-and-set is the strong one;
+   opaque, acquire and release accesses are sequentially consistent on a word and acquire/release on a slot. `park` and
+   `unpark` go to the Parker engine (`flint.java.util.concurrent.locks.internal.parking`). Hand code in such types uses
+   the same storage operations. ADR-037 Phase B.
+
 ## The link-closure gate (built first)
 
 Rules 1, 4 and 5 are enforced by a check, not by review. `sol-jdk-core` builds it as its first deliverable, with m7 reviewing the tool and framework-core reviewing the `flint:java` side.

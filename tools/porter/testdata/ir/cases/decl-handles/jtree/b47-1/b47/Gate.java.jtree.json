@@ -1,0 +1,1201 @@
+{
+ "schema": "flint.jtree/1",
+ "source": "b47-1/b47/Gate.java",
+ "module": "",
+ "package": "b47",
+ "endPositions": true,
+ "errors": 0,
+ "errorTypes": 0,
+ "binaries": {"b47.Gate.Node": "b47/Gate$Node"},
+ "types": [
+  {
+   "k": "class",
+   "name": "b47.Gate",
+   "binary": "b47/Gate",
+   "nesting": "top_level",
+   "line": 8,
+   "p": [143, 2201],
+   "flags": ["public"],
+   "super": "java.lang.Object",
+   "members": [
+    {
+     "k": "ctor",
+     "name": "<init>",
+     "line": 8,
+     "p": [150, -1],
+     "implicit": true,
+     "origin": "mandated",
+     "flags": ["public"],
+     "desc": "()V",
+     "sig": "()void",
+     "body": {
+      "k": "block",
+      "p": [150, -1],
+      "implicit": true,
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [150, -1],
+        "implicit": true,
+        "x": {
+         "k": "call",
+         "p": [150, -1],
+         "implicit": true,
+         "n": 150,
+         "ctorCall": "super",
+         "name": "super",
+         "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+         "dispatch": "special",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {"k": "field", "name": "state", "line": 9, "p": [167, 194], "flags": ["private", "volatile"], "t": "int", "desc": "I"},
+    {"k": "field", "name": "count", "line": 10, "p": [199, 227], "flags": ["private", "volatile"], "t": "long", "desc": "J"},
+    {"k": "field", "name": "head", "line": 11, "p": [232, 259], "flags": ["private", "volatile"], "t": "b47.Gate.Node", "desc": "Lb47/Gate$Node;"},
+    {"k": "field", "name": "plain", "line": 12, "p": [264, 282], "flags": ["private"], "t": "int", "desc": "I"},
+    {
+     "k": "class",
+     "name": "b47.Gate.Node",
+     "binary": "b47/Gate$Node",
+     "nesting": "member",
+     "line": 14,
+     "p": [288, 629],
+     "flags": ["static", "final"],
+     "super": "java.lang.Object",
+     "members": [
+      {
+       "k": "ctor",
+       "name": "<init>",
+       "line": 14,
+       "p": [301, -1],
+       "implicit": true,
+       "origin": "mandated",
+       "desc": "()V",
+       "sig": "()void",
+       "body": {
+        "k": "block",
+        "p": [301, -1],
+        "implicit": true,
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [301, -1],
+          "implicit": true,
+          "x": {
+           "k": "call",
+           "p": [301, -1],
+           "implicit": true,
+           "n": 301,
+           "ctorCall": "super",
+           "name": "super",
+           "callee": {"owner": "java.lang.Object", "name": "<init>", "desc": "()V", "params": []},
+           "dispatch": "special",
+           "itype": "()void",
+           "t": "void"
+          }
+         }
+        ]
+       }
+      },
+      {"k": "field", "name": "status", "line": 15, "p": [322, 342], "flags": ["volatile"], "t": "int", "desc": "I"},
+      {
+       "k": "method",
+       "name": "unset",
+       "line": 17,
+       "p": [352, 452],
+       "flags": ["final"],
+       "desc": "(I)I",
+       "sig": "(int)int",
+       "params": [
+        {"k": "var", "p": [368, 376], "name": "bits", "t": "int"}
+       ],
+       "ret": "int",
+       "body": {
+        "k": "block",
+        "p": [378, 452],
+        "stmts": [
+         {
+          "k": "return",
+          "p": [392, 442],
+          "x": {
+           "k": "call",
+           "p": [399, 441],
+           "n": 401,
+           "recv": {
+            "k": "ident",
+            "p": [399, 400],
+            "name": "U",
+            "n": 399,
+            "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+            "via": "static",
+            "t": "jdk.internal.misc.Unsafe"
+           },
+           "name": "getAndBitwiseAndInt",
+           "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "getAndBitwiseAndInt", "desc": "(Ljava/lang/Object;JI)I", "params": ["java.lang.Object", "long", "int"]},
+           "dispatch": "virtual",
+           "itype": "(java.lang.Object,long,int)int",
+           "args": [
+            {"k": "this", "p": [421, 425], "t": "b47.Gate.Node"},
+            {
+             "k": "ident",
+             "p": [427, 433],
+             "name": "STATUS",
+             "n": 427,
+             "sym": {"kind": "field", "owner": "b47.Gate.Node", "name": "STATUS", "t": "long", "desc": "J", "static": true, "final": true},
+             "via": "static",
+             "t": "long"
+            },
+            {
+             "k": "unary",
+             "p": [435, 440],
+             "op": "~",
+             "x": {
+              "k": "ident",
+              "p": [436, 440],
+              "name": "bits",
+              "n": 436,
+              "sym": {"kind": "parameter", "name": "bits", "t": "int", "decl": 368},
+              "t": "int"
+             },
+             "t": "int"
+            }
+           ],
+           "t": "int"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "method",
+       "name": "relax",
+       "line": 21,
+       "p": [462, 536],
+       "flags": ["final"],
+       "desc": "(I)V",
+       "sig": "(int)void",
+       "params": [
+        {"k": "var", "p": [479, 484], "name": "s", "t": "int"}
+       ],
+       "ret": "void",
+       "body": {
+        "k": "block",
+        "p": [486, 536],
+        "stmts": [
+         {
+          "k": "expr",
+          "p": [500, 526],
+          "x": {
+           "k": "call",
+           "p": [500, 525],
+           "n": 502,
+           "recv": {
+            "k": "ident",
+            "p": [500, 501],
+            "name": "U",
+            "n": 500,
+            "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+            "via": "static",
+            "t": "jdk.internal.misc.Unsafe"
+           },
+           "name": "putInt",
+           "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "putInt", "desc": "(Ljava/lang/Object;JI)V", "params": ["java.lang.Object", "long", "int"]},
+           "dispatch": "virtual",
+           "itype": "(java.lang.Object,long,int)void",
+           "args": [
+            {"k": "this", "p": [509, 513], "t": "b47.Gate.Node"},
+            {
+             "k": "ident",
+             "p": [515, 521],
+             "name": "STATUS",
+             "n": 515,
+             "sym": {"kind": "field", "owner": "b47.Gate.Node", "name": "STATUS", "t": "long", "desc": "J", "static": true, "final": true},
+             "via": "static",
+             "t": "long"
+            },
+            {
+             "k": "ident",
+             "p": [523, 524],
+             "name": "s",
+             "n": 523,
+             "sym": {"kind": "parameter", "name": "s", "t": "int", "decl": 479},
+             "t": "int"
+            }
+           ],
+           "t": "void"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "k": "field",
+       "name": "STATUS",
+       "line": 25,
+       "p": [546, 623],
+       "flags": ["private", "static", "final"],
+       "t": "long",
+       "desc": "J",
+       "init": {
+        "k": "call",
+        "p": [581, 622],
+        "n": 583,
+        "recv": {
+         "k": "ident",
+         "p": [581, 582],
+         "name": "U",
+         "n": 581,
+         "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+         "via": "static",
+         "t": "jdk.internal.misc.Unsafe"
+        },
+        "name": "objectFieldOffset",
+        "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "objectFieldOffset", "desc": "(Ljava/lang/Class;Ljava/lang/String;)J", "params": ["java.lang.Class", "java.lang.String"]},
+        "dispatch": "virtual",
+        "itype": "(java.lang.Class<?>,java.lang.String)long",
+        "args": [
+         {
+          "k": "select",
+          "p": [601, 611],
+          "name": "class",
+          "n": 606,
+          "x": {
+           "k": "ident",
+           "p": [601, 605],
+           "name": "Node",
+           "n": 601,
+           "sym": {"kind": "class", "name": "b47.Gate.Node"},
+           "t": "b47.Gate.Node"
+          },
+          "sym": {"kind": "field", "owner": "b47.Gate.Node", "name": "class", "t": "java.lang.Class<b47.Gate.Node>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+          "t": "java.lang.Class<b47.Gate.Node>"
+         },
+         {"k": "literal", "p": [613, 621], "lit": "string", "t": "java.lang.String", "const": "status"}
+        ],
+        "t": "long"
+       }
+      }
+     ]
+    },
+    {
+     "k": "method",
+     "name": "casState",
+     "line": 28,
+     "p": [635, 760],
+     "flags": ["public", "final"],
+     "desc": "(II)Z",
+     "sig": "(int,int)boolean",
+     "params": [
+      {"k": "var", "p": [665, 675], "name": "expect", "t": "int"},
+      {"k": "var", "p": [677, 687], "name": "update", "t": "int"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [689, 760],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [699, 754],
+        "x": {
+         "k": "call",
+         "p": [706, 753],
+         "n": 708,
+         "recv": {
+          "k": "ident",
+          "p": [706, 707],
+          "name": "U",
+          "n": 706,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "compareAndSetInt",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "compareAndSetInt", "desc": "(Ljava/lang/Object;JII)Z", "params": ["java.lang.Object", "long", "int", "int"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long,int,int)boolean",
+         "args": [
+          {"k": "this", "p": [725, 729], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [731, 736],
+           "name": "STATE",
+           "n": 731,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "STATE", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          },
+          {
+           "k": "ident",
+           "p": [738, 744],
+           "name": "expect",
+           "n": 738,
+           "sym": {"kind": "parameter", "name": "expect", "t": "int", "decl": 665},
+           "t": "int"
+          },
+          {
+           "k": "ident",
+           "p": [746, 752],
+           "name": "update",
+           "n": 746,
+           "sym": {"kind": "parameter", "name": "update", "t": "int", "decl": 677},
+           "t": "int"
+          }
+         ],
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "addState",
+     "line": 32,
+     "p": [766, 861],
+     "flags": ["public", "final"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [792, 801], "name": "delta", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [803, 861],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [813, 855],
+        "x": {
+         "k": "call",
+         "p": [820, 854],
+         "n": 822,
+         "recv": {
+          "k": "ident",
+          "p": [820, 821],
+          "name": "U",
+          "n": 820,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "getAndAddInt",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "getAndAddInt", "desc": "(Ljava/lang/Object;JI)I", "params": ["java.lang.Object", "long", "int"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long,int)int",
+         "args": [
+          {"k": "this", "p": [835, 839], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [841, 846],
+           "name": "STATE",
+           "n": 841,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "STATE", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          },
+          {
+           "k": "ident",
+           "p": [848, 853],
+           "name": "delta",
+           "n": 848,
+           "sym": {"kind": "parameter", "name": "delta", "t": "int", "decl": 792},
+           "t": "int"
+          }
+         ],
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "addCount",
+     "line": 36,
+     "p": [867, 965],
+     "flags": ["public", "final"],
+     "desc": "(J)J",
+     "sig": "(long)long",
+     "params": [
+      {"k": "var", "p": [894, 904], "name": "delta", "t": "long"}
+     ],
+     "ret": "long",
+     "body": {
+      "k": "block",
+      "p": [906, 965],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [916, 959],
+        "x": {
+         "k": "call",
+         "p": [923, 958],
+         "n": 925,
+         "recv": {
+          "k": "ident",
+          "p": [923, 924],
+          "name": "U",
+          "n": 923,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "getAndAddLong",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "getAndAddLong", "desc": "(Ljava/lang/Object;JJ)J", "params": ["java.lang.Object", "long", "long"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long,long)long",
+         "args": [
+          {"k": "this", "p": [939, 943], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [945, 950],
+           "name": "COUNT",
+           "n": 945,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "COUNT", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          },
+          {
+           "k": "ident",
+           "p": [952, 957],
+           "name": "delta",
+           "n": 952,
+           "sym": {"kind": "parameter", "name": "delta", "t": "long", "decl": 894},
+           "t": "long"
+          }
+         ],
+         "t": "long"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "count",
+     "line": 40,
+     "p": [971, 1049],
+     "flags": ["public", "final"],
+     "desc": "()J",
+     "sig": "()long",
+     "ret": "long",
+     "body": {
+      "k": "block",
+      "p": [997, 1049],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1007, 1043],
+        "x": {
+         "k": "call",
+         "p": [1014, 1042],
+         "n": 1016,
+         "recv": {
+          "k": "ident",
+          "p": [1014, 1015],
+          "name": "U",
+          "n": 1014,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "getLongOpaque",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "getLongOpaque", "desc": "(Ljava/lang/Object;J)J", "params": ["java.lang.Object", "long"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long)long",
+         "args": [
+          {"k": "this", "p": [1030, 1034], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [1036, 1041],
+           "name": "COUNT",
+           "n": 1036,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "COUNT", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          }
+         ],
+         "t": "long"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "casHead",
+     "line": 44,
+     "p": [1055, 1186],
+     "flags": ["public", "final"],
+     "desc": "(Lb47/Gate$Node;Lb47/Gate$Node;)Z",
+     "sig": "(b47.Gate.Node,b47.Gate.Node)boolean",
+     "params": [
+      {"k": "var", "p": [1084, 1095], "name": "expect", "t": "b47.Gate.Node"},
+      {"k": "var", "p": [1097, 1108], "name": "update", "t": "b47.Gate.Node"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [1110, 1186],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1120, 1180],
+        "x": {
+         "k": "call",
+         "p": [1127, 1179],
+         "n": 1129,
+         "recv": {
+          "k": "ident",
+          "p": [1127, 1128],
+          "name": "U",
+          "n": 1127,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "compareAndSetReference",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "compareAndSetReference", "desc": "(Ljava/lang/Object;JLjava/lang/Object;Ljava/lang/Object;)Z", "params": ["java.lang.Object", "long", "java.lang.Object", "java.lang.Object"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long,java.lang.Object,java.lang.Object)boolean",
+         "args": [
+          {"k": "this", "p": [1152, 1156], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [1158, 1162],
+           "name": "HEAD",
+           "n": 1158,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "HEAD", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          },
+          {
+           "k": "ident",
+           "p": [1164, 1170],
+           "name": "expect",
+           "n": 1164,
+           "sym": {"kind": "parameter", "name": "expect", "t": "b47.Gate.Node", "decl": 1084},
+           "t": "b47.Gate.Node"
+          },
+          {
+           "k": "ident",
+           "p": [1172, 1178],
+           "name": "update",
+           "n": 1172,
+           "sym": {"kind": "parameter", "name": "update", "t": "b47.Gate.Node", "decl": 1097},
+           "t": "b47.Gate.Node"
+          }
+         ],
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "release",
+     "line": 48,
+     "p": [1192, 1268],
+     "flags": ["public", "final"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [1220, 1268],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [1230, 1262],
+        "x": {
+         "k": "call",
+         "p": [1230, 1261],
+         "n": 1232,
+         "recv": {
+          "k": "ident",
+          "p": [1230, 1231],
+          "name": "U",
+          "n": 1230,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "putIntRelease",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "putIntRelease", "desc": "(Ljava/lang/Object;JI)V", "params": ["java.lang.Object", "long", "int"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long,int)void",
+         "args": [
+          {"k": "this", "p": [1246, 1250], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [1252, 1257],
+           "name": "STATE",
+           "n": 1252,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "STATE", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          },
+          {"k": "literal", "p": [1259, 1260], "lit": "int", "t": "int", "const": "0"}
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "clear",
+     "line": 52,
+     "p": [1274, 1372],
+     "flags": ["public", "final"],
+     "desc": "(I)I",
+     "sig": "(int)int",
+     "params": [
+      {"k": "var", "p": [1297, 1305], "name": "bits", "t": "int"}
+     ],
+     "ret": "int",
+     "body": {
+      "k": "block",
+      "p": [1307, 1372],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1317, 1366],
+        "x": {
+         "k": "call",
+         "p": [1324, 1365],
+         "n": 1326,
+         "recv": {
+          "k": "ident",
+          "p": [1324, 1325],
+          "name": "U",
+          "n": 1324,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "getAndBitwiseAndInt",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "getAndBitwiseAndInt", "desc": "(Ljava/lang/Object;JI)I", "params": ["java.lang.Object", "long", "int"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long,int)int",
+         "args": [
+          {"k": "this", "p": [1346, 1350], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [1352, 1357],
+           "name": "STATE",
+           "n": 1352,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "STATE", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          },
+          {
+           "k": "unary",
+           "p": [1359, 1364],
+           "op": "~",
+           "x": {
+            "k": "ident",
+            "p": [1360, 1364],
+            "name": "bits",
+            "n": 1360,
+            "sym": {"kind": "parameter", "name": "bits", "t": "int", "decl": 1297},
+            "t": "int"
+           },
+           "t": "int"
+          }
+         ],
+         "t": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "pause",
+     "line": 56,
+     "p": [1378, 1451],
+     "flags": ["public", "final"],
+     "desc": "(J)V",
+     "sig": "(long)void",
+     "params": [
+      {"k": "var", "p": [1402, 1412], "name": "nanos", "t": "long"}
+     ],
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [1414, 1451],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [1424, 1445],
+        "x": {
+         "k": "call",
+         "p": [1424, 1444],
+         "n": 1426,
+         "recv": {
+          "k": "ident",
+          "p": [1424, 1425],
+          "name": "U",
+          "n": 1424,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "park",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "park", "desc": "(ZJ)V", "params": ["boolean", "long"]},
+         "dispatch": "virtual",
+         "itype": "(boolean,long)void",
+         "args": [
+          {"k": "literal", "p": [1431, 1436], "lit": "boolean", "t": "boolean", "const": "false"},
+          {
+           "k": "ident",
+           "p": [1438, 1443],
+           "name": "nanos",
+           "n": 1438,
+           "sym": {"kind": "parameter", "name": "nanos", "t": "long", "decl": 1402},
+           "t": "long"
+          }
+         ],
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "casPlain",
+     "line": 60,
+     "p": [1457, 1582],
+     "flags": ["public", "final"],
+     "desc": "(II)Z",
+     "sig": "(int,int)boolean",
+     "params": [
+      {"k": "var", "p": [1487, 1497], "name": "expect", "t": "int"},
+      {"k": "var", "p": [1499, 1509], "name": "update", "t": "int"}
+     ],
+     "ret": "boolean",
+     "body": {
+      "k": "block",
+      "p": [1511, 1582],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1521, 1576],
+        "x": {
+         "k": "call",
+         "p": [1528, 1575],
+         "n": 1530,
+         "recv": {
+          "k": "ident",
+          "p": [1528, 1529],
+          "name": "U",
+          "n": 1528,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "compareAndSetInt",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "compareAndSetInt", "desc": "(Ljava/lang/Object;JII)Z", "params": ["java.lang.Object", "long", "int", "int"]},
+         "dispatch": "virtual",
+         "itype": "(java.lang.Object,long,int,int)boolean",
+         "args": [
+          {"k": "this", "p": [1547, 1551], "t": "b47.Gate"},
+          {
+           "k": "ident",
+           "p": [1553, 1558],
+           "name": "PLAIN",
+           "n": 1553,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "PLAIN", "t": "long", "desc": "J", "static": true, "final": true},
+           "via": "static",
+           "t": "long"
+          },
+          {
+           "k": "ident",
+           "p": [1560, 1566],
+           "name": "expect",
+           "n": 1560,
+           "sym": {"kind": "parameter", "name": "expect", "t": "int", "decl": 1487},
+           "t": "int"
+          },
+          {
+           "k": "ident",
+           "p": [1568, 1574],
+           "name": "update",
+           "n": 1568,
+           "sym": {"kind": "parameter", "name": "update", "t": "int", "decl": 1499},
+           "t": "int"
+          }
+         ],
+         "t": "boolean"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "swapHead",
+     "line": 64,
+     "p": [1588, 1699],
+     "flags": ["public", "final"],
+     "desc": "(Lb47/Gate$Node;)Lb47/Gate$Node;",
+     "sig": "(b47.Gate.Node)b47.Gate.Node",
+     "params": [
+      {"k": "var", "p": [1615, 1626], "name": "update", "t": "b47.Gate.Node"}
+     ],
+     "ret": "b47.Gate.Node",
+     "body": {
+      "k": "block",
+      "p": [1628, 1699],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1638, 1693],
+        "x": {
+         "k": "cast",
+         "p": [1645, 1692],
+         "n": 1646,
+         "type": "b47.Gate.Node",
+         "cast": "downcast",
+         "x": {
+          "k": "call",
+          "p": [1652, 1692],
+          "n": 1654,
+          "recv": {
+           "k": "ident",
+           "p": [1652, 1653],
+           "name": "U",
+           "n": 1652,
+           "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+           "via": "static",
+           "t": "jdk.internal.misc.Unsafe"
+          },
+          "name": "getAndSetReference",
+          "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "getAndSetReference", "desc": "(Ljava/lang/Object;JLjava/lang/Object;)Ljava/lang/Object;", "params": ["java.lang.Object", "long", "java.lang.Object"]},
+          "dispatch": "virtual",
+          "itype": "(java.lang.Object,long,java.lang.Object)java.lang.Object",
+          "args": [
+           {"k": "this", "p": [1673, 1677], "t": "b47.Gate"},
+           {
+            "k": "ident",
+            "p": [1679, 1683],
+            "name": "HEAD",
+            "n": 1679,
+            "sym": {"kind": "field", "owner": "b47.Gate", "name": "HEAD", "t": "long", "desc": "J", "static": true, "final": true},
+            "via": "static",
+            "t": "long"
+           },
+           {
+            "k": "ident",
+            "p": [1685, 1691],
+            "name": "update",
+            "n": 1685,
+            "sym": {"kind": "parameter", "name": "update", "t": "b47.Gate.Node", "decl": 1615},
+            "t": "b47.Gate.Node"
+           }
+          ],
+          "t": "java.lang.Object"
+         },
+         "t": "b47.Gate.Node"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "offset",
+     "line": 68,
+     "p": [1705, 1762],
+     "flags": ["public", "static"],
+     "desc": "()J",
+     "sig": "()long",
+     "ret": "long",
+     "body": {
+      "k": "block",
+      "p": [1733, 1762],
+      "stmts": [
+       {
+        "k": "return",
+        "p": [1743, 1756],
+        "x": {
+         "k": "ident",
+         "p": [1750, 1755],
+         "name": "STATE",
+         "n": 1750,
+         "sym": {"kind": "field", "owner": "b47.Gate", "name": "STATE", "t": "long", "desc": "J", "static": true, "final": true},
+         "via": "static",
+         "t": "long"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "method",
+     "name": "fence",
+     "line": 72,
+     "p": [1768, 1824],
+     "flags": ["public", "final"],
+     "desc": "()V",
+     "sig": "()void",
+     "ret": "void",
+     "body": {
+      "k": "block",
+      "p": [1794, 1824],
+      "stmts": [
+       {
+        "k": "expr",
+        "p": [1804, 1818],
+        "x": {
+         "k": "call",
+         "p": [1804, 1817],
+         "n": 1806,
+         "recv": {
+          "k": "ident",
+          "p": [1804, 1805],
+          "name": "U",
+          "n": 1804,
+          "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+          "via": "static",
+          "t": "jdk.internal.misc.Unsafe"
+         },
+         "name": "loadFence",
+         "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "loadFence", "desc": "()V", "params": []},
+         "dispatch": "virtual",
+         "itype": "()void",
+         "t": "void"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "k": "field",
+     "name": "U",
+     "line": 76,
+     "p": [1830, 1881],
+     "flags": ["private", "static", "final"],
+     "t": "jdk.internal.misc.Unsafe",
+     "desc": "Ljdk/internal/misc/Unsafe;",
+     "init": {
+      "k": "call",
+      "p": [1862, 1880],
+      "n": 1869,
+      "recv": {
+       "k": "ident",
+       "p": [1862, 1868],
+       "name": "Unsafe",
+       "n": 1862,
+       "sym": {"kind": "class", "name": "jdk.internal.misc.Unsafe"},
+       "t": "jdk.internal.misc.Unsafe"
+      },
+      "name": "getUnsafe",
+      "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "getUnsafe", "desc": "()Ljdk/internal/misc/Unsafe;", "params": [], "static": true},
+      "dispatch": "static",
+      "itype": "()jdk.internal.misc.Unsafe",
+      "t": "jdk.internal.misc.Unsafe"
+     }
+    },
+    {
+     "k": "field",
+     "name": "STATE",
+     "line": 77,
+     "p": [1886, 1961],
+     "flags": ["private", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "init": {
+      "k": "call",
+      "p": [1920, 1960],
+      "n": 1922,
+      "recv": {
+       "k": "ident",
+       "p": [1920, 1921],
+       "name": "U",
+       "n": 1920,
+       "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+       "via": "static",
+       "t": "jdk.internal.misc.Unsafe"
+      },
+      "name": "objectFieldOffset",
+      "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "objectFieldOffset", "desc": "(Ljava/lang/Class;Ljava/lang/String;)J", "params": ["java.lang.Class", "java.lang.String"]},
+      "dispatch": "virtual",
+      "itype": "(java.lang.Class<?>,java.lang.String)long",
+      "args": [
+       {
+        "k": "select",
+        "p": [1940, 1950],
+        "name": "class",
+        "n": 1945,
+        "x": {
+         "k": "ident",
+         "p": [1940, 1944],
+         "name": "Gate",
+         "n": 1940,
+         "sym": {"kind": "class", "name": "b47.Gate"},
+         "t": "b47.Gate"
+        },
+        "sym": {"kind": "field", "owner": "b47.Gate", "name": "class", "t": "java.lang.Class<b47.Gate>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+        "t": "java.lang.Class<b47.Gate>"
+       },
+       {"k": "literal", "p": [1952, 1959], "lit": "string", "t": "java.lang.String", "const": "state"}
+      ],
+      "t": "long"
+     }
+    },
+    {
+     "k": "field",
+     "name": "COUNT",
+     "line": 78,
+     "p": [1966, 2041],
+     "flags": ["private", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "init": {
+      "k": "call",
+      "p": [2000, 2040],
+      "n": 2002,
+      "recv": {
+       "k": "ident",
+       "p": [2000, 2001],
+       "name": "U",
+       "n": 2000,
+       "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+       "via": "static",
+       "t": "jdk.internal.misc.Unsafe"
+      },
+      "name": "objectFieldOffset",
+      "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "objectFieldOffset", "desc": "(Ljava/lang/Class;Ljava/lang/String;)J", "params": ["java.lang.Class", "java.lang.String"]},
+      "dispatch": "virtual",
+      "itype": "(java.lang.Class<?>,java.lang.String)long",
+      "args": [
+       {
+        "k": "select",
+        "p": [2020, 2030],
+        "name": "class",
+        "n": 2025,
+        "x": {
+         "k": "ident",
+         "p": [2020, 2024],
+         "name": "Gate",
+         "n": 2020,
+         "sym": {"kind": "class", "name": "b47.Gate"},
+         "t": "b47.Gate"
+        },
+        "sym": {"kind": "field", "owner": "b47.Gate", "name": "class", "t": "java.lang.Class<b47.Gate>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+        "t": "java.lang.Class<b47.Gate>"
+       },
+       {"k": "literal", "p": [2032, 2039], "lit": "string", "t": "java.lang.String", "const": "count"}
+      ],
+      "t": "long"
+     }
+    },
+    {
+     "k": "field",
+     "name": "HEAD",
+     "line": 79,
+     "p": [2046, 2119],
+     "flags": ["private", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "init": {
+      "k": "call",
+      "p": [2079, 2118],
+      "n": 2081,
+      "recv": {
+       "k": "ident",
+       "p": [2079, 2080],
+       "name": "U",
+       "n": 2079,
+       "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+       "via": "static",
+       "t": "jdk.internal.misc.Unsafe"
+      },
+      "name": "objectFieldOffset",
+      "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "objectFieldOffset", "desc": "(Ljava/lang/Class;Ljava/lang/String;)J", "params": ["java.lang.Class", "java.lang.String"]},
+      "dispatch": "virtual",
+      "itype": "(java.lang.Class<?>,java.lang.String)long",
+      "args": [
+       {
+        "k": "select",
+        "p": [2099, 2109],
+        "name": "class",
+        "n": 2104,
+        "x": {
+         "k": "ident",
+         "p": [2099, 2103],
+         "name": "Gate",
+         "n": 2099,
+         "sym": {"kind": "class", "name": "b47.Gate"},
+         "t": "b47.Gate"
+        },
+        "sym": {"kind": "field", "owner": "b47.Gate", "name": "class", "t": "java.lang.Class<b47.Gate>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+        "t": "java.lang.Class<b47.Gate>"
+       },
+       {"k": "literal", "p": [2111, 2117], "lit": "string", "t": "java.lang.String", "const": "head"}
+      ],
+      "t": "long"
+     }
+    },
+    {
+     "k": "field",
+     "name": "PLAIN",
+     "line": 80,
+     "p": [2124, 2199],
+     "flags": ["private", "static", "final"],
+     "t": "long",
+     "desc": "J",
+     "init": {
+      "k": "call",
+      "p": [2158, 2198],
+      "n": 2160,
+      "recv": {
+       "k": "ident",
+       "p": [2158, 2159],
+       "name": "U",
+       "n": 2158,
+       "sym": {"kind": "field", "owner": "b47.Gate", "name": "U", "t": "jdk.internal.misc.Unsafe", "desc": "Ljdk/internal/misc/Unsafe;", "static": true, "final": true},
+       "via": "static",
+       "t": "jdk.internal.misc.Unsafe"
+      },
+      "name": "objectFieldOffset",
+      "callee": {"owner": "jdk.internal.misc.Unsafe", "name": "objectFieldOffset", "desc": "(Ljava/lang/Class;Ljava/lang/String;)J", "params": ["java.lang.Class", "java.lang.String"]},
+      "dispatch": "virtual",
+      "itype": "(java.lang.Class<?>,java.lang.String)long",
+      "args": [
+       {
+        "k": "select",
+        "p": [2178, 2188],
+        "name": "class",
+        "n": 2183,
+        "x": {
+         "k": "ident",
+         "p": [2178, 2182],
+         "name": "Gate",
+         "n": 2178,
+         "sym": {"kind": "class", "name": "b47.Gate"},
+         "t": "b47.Gate"
+        },
+        "sym": {"kind": "field", "owner": "b47.Gate", "name": "class", "t": "java.lang.Class<b47.Gate>", "desc": "Ljava/lang/Class;", "static": true, "final": true},
+        "t": "java.lang.Class<b47.Gate>"
+       },
+       {"k": "literal", "p": [2190, 2197], "lit": "string", "t": "java.lang.String", "const": "plain"}
+      ],
+      "t": "long"
+     }
+    }
+   ]
+  }
+ ]
+}

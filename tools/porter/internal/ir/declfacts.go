@@ -42,6 +42,9 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 	name := symName(sym)
 	if !own(owner, sym) {
 		dt, m := f.fieldDecl(sym)
+		if m != nil && m.K == "Field" && m.Storage == StorageHandle {
+			return &FieldFact{Handle: HandleOf(m), Final: true, Static: true}, nil // R29: no declaration
+		}
 		batchStatic := dt != nil && m != nil && (contains(m.Mods, "static") || dt.javaIfc)
 		if bridge, ok := f.calls.(interface {
 			Field(*Node, string) (*FieldFact, *Refusal)
@@ -76,6 +79,8 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 	switch {
 	case m.Storage == "skipped":
 		return nil, &Refusal{Form: "serialVersionUID", Slice: "facts"}
+	case m.Storage == StorageHandle:
+		return &FieldFact{Handle: HandleOf(m), Final: true, Static: true}, nil // R29: no declaration
 	case m.Storage == StorageAtomic && !isPrim(m.Type) && !AtomicSlots:
 		// coordinator decision 4: a reference's ProcessSlot waits for the cap decision (AtomicSlots)
 		return nil, Defer("B4", "", "volatile field", "%s is %s (decision 4)", name, m.DType)

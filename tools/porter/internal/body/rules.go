@@ -64,6 +64,10 @@ const (
 	// B46 is coordinator decision 4's volatile field access (tools/porter/internal/ir members.go, calls.go): FIR
 	// only; this translator refuses the bodies.
 	B46 = "B46"
+	// B47 is the IR's VarHandle and Unsafe accessors on flint:conc storage (internal/ir handles.go). B46 is
+	// coordinator/ir-bodies-land's volatile reads and writes. The translator refuses both: their engine binding rows
+	// ("on") wait for the IR's calls pass.
+	B47 = "B47"
 	// B48-B57 are the Java forms J1-J4 (ADR-037 Phase B: tools/porter/internal/ir calls.go, functional.go,
 	// forms.go, foreach.go; titles in api/compiler/rules.json; J2ObjC's algorithms, re-implemented). Only the FIR
 	// body passes apply them; this translator refuses the forms.

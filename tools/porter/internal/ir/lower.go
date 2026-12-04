@@ -33,6 +33,9 @@ type FieldFact struct {
 	// Atomic is a volatile field's flint:conc storage (decision 4): "word" (ProcessWord) or "slot" (ProcessSlot);
 	// calls lowers its reads and writes to their atomic loads and stores.
 	Atomic string `json:"atomic,omitempty"`
+	// Handle is R29's: a static final VarHandle or Unsafe handle, which has no declaration (HandleOf's spec: "unsafe",
+	// "offset C.f", "field C.f", "static C.f" or "array T"); B47 lowers the calls on it.
+	Handle string `json:"handle,omitempty"`
 	// Imports are the NAME=symbol imports its spelling needs.
 	Imports []string `json:"imports,omitempty"`
 }
@@ -84,6 +87,22 @@ type CalleeFact struct {
 	// Complete places R8's file and line among a Throwable's this(...) or super(...) arguments: each item is $N
 	// (the N-th Java argument, from 1) or a D word (file, line, null).
 	Complete []string `json:"complete,omitempty"`
+	// Atomic is B47's engine binding over a field's flint:conc storage (a VarHandle or Unsafe accessor).
+	Atomic *AtomicFact `json:"atomic,omitempty"`
+}
+
+// AtomicFact is a B47 binding row (its "on"): the member function the call becomes on the storage of the field a
+// handle names, ProcessWord's (Word; Int for a Java int field when it differs) or ProcessSlot's (Slot); "" when the
+// row has none for that storage. Storage is the handle's Java argument ("$0", a VarHandle receiver, whose
+// coordinates follow it; "$N", an Unsafe field offset) and Of the object's ("$N"; "" for a VarHandle). Args are the
+// D arguments: "$N" counts Java arguments, a VarHandle's value arguments after its coordinates.
+type AtomicFact struct {
+	Word    string   `json:"word,omitempty"`
+	Int     string   `json:"int,omitempty"`
+	Slot    string   `json:"slot,omitempty"`
+	Storage string   `json:"storage"`
+	Of      string   `json:"of,omitempty"`
+	Args    []string `json:"args,omitempty"`
 }
 
 // Refusal is a form the lowering has no rule for: the form, a detail, the rule that would take it and the slice
@@ -283,6 +302,9 @@ func eachCode(c *Corpus, visit func(code)) {
 				}
 				if m.K == "Field" && m.Storage == StorageLazy {
 					continue // B45: constants lowered its initializer with the batch's own constructors
+				}
+				if m.K == "Field" && m.Storage == StorageHandle {
+					continue // R29: a VarHandle or Unsafe handle has no declaration, so nothing lowers its initializer
 				}
 				visit(code{owner: t, member: m})
 			}

@@ -381,7 +381,7 @@ func IRDeclarations(st *ir.State, root string) map[string]*irDecl {
 			case "Refused":
 				out[m.Element] = &irDecl{pending: m.Why}
 			case "Field":
-				if m.Storage == "skipped" || m.Element == "" {
+				if m.Storage == "skipped" || m.Storage == ir.StorageHandle || m.Element == "" {
 					continue
 				}
 				d := &irDecl{head: irFieldHead(p, m)}

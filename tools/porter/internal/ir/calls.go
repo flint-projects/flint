@@ -38,7 +38,9 @@ var CallsPass = &Pass{Name: CallsName, Version: 2, Stage: StageJL, Needs: []stri
 
 func callsCode(cd code, decls Decls) {
 	c := &calls{cd: cd, decls: decls, thrown: map[*Node]bool{}, statementForm: map[*Node]bool{},
-		atomic: map[*Node]*FieldFact{}, assignStmt: map[*Node]bool{}}
+		atomic: map[*Node]*FieldFact{}, assignStmt: map[*Node]bool{},
+		handles: map[*Node]string{}, consumed: map[*Node]bool{}}
+	c.handleScan(cd)
 	for _, root := range codeRoots(cd.member) {
 		Walk(*root, "", func(_ string, n *Node) bool {
 			switch n.K {
@@ -77,6 +79,10 @@ type calls struct {
 	// the assignments that are a whole statement.
 	atomic     map[*Node]*FieldFact
 	assignStmt map[*Node]bool
+	// handles are the reads of R29's VarHandle and Unsafe handles, by node, with their specs; consumed are those B47
+	// takes (a handle call's receiver and handle arguments).
+	handles  map[*Node]string
+	consumed map[*Node]bool
 }
 
 func callsRefuse(n *Node, r *Refusal) *Node { return refused(n, r, CallsName) }
@@ -179,6 +185,10 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 			return callsRefuse(n, keep("volatile ++/--", "%s (B46: an atomic read-modify-write)", n.X.DName))
 		}
 	case "GetStatic":
+		if c.consumed[n] {
+			tag(n, "R29") // B47 takes it: the handle call's receiver or field offset
+			return n
+		}
 		return static(cd, decls, n, target)
 	case "ArrayLen":
 		x := n.X
@@ -205,6 +215,9 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 	case "Call":
 		if c.statementForm[n] {
 			return n // Objects.requireNonNull as a statement: the statement walk lowers it (B18)
+		}
+		if n.Recv != nil && c.consumed[n.Recv] {
+			return c.handleCall(n, sc)
 		}
 		return c.call(n)
 	case "New":
@@ -419,6 +432,10 @@ func static(cd code, decls Decls, n *Node, target bool) *Node {
 	if r != nil {
 		return callsRefuse(n, r)
 	}
+	if f.Handle != "" {
+		// R29: a VarHandle or Unsafe handle has no declaration; only B47's calls on it lower
+		return callsRefuse(n, handleRefuse("handle as a value", "%s (%s)", symName(n.Sym), f.Handle))
+	}
 	if target {
 		switch {
 		case f.Final && f.Static && cd.member.K == "Method" && cd.member.Role == "ctor":
@@ -485,6 +502,11 @@ func (c *calls) call(n *Node) *Node {
 	}
 	if n.Dispatch == "super" {
 		return c.superCall(n)
+	}
+	if strings.HasPrefix(n.Sym, "M:java.lang.invoke.VarHandle.") {
+		// B47 lowers a VarHandle's access only on an R29 handle of the batch (handleCall)
+		return callsRefuse(n, handleRefuse("VarHandle call", "%s: its receiver is not an R29 handle of the batch",
+			symName(n.Sym)))
 	}
 	recv := n.Recv
 	switch {

@@ -244,6 +244,9 @@ func (p *Printer) typeDecl(t *ir.Node, indent int, outer *locals) string {
 			pending = append(pending, m)
 			continue
 		}
+		if m.K == "Field" && m.Storage == ir.StorageHandle {
+			continue // R29: a VarHandle or Unsafe handle has no declaration
+		}
 		if m.K == "Field" && m.Storage == ir.StorageLazy && p.Verbatim[m] == "" {
 			flush()
 			blocks = append(blocks, p.lazyStatic(m, scope))
