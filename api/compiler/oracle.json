@@ -391,7 +391,8 @@
      "java": "java.lang.Terminator"
     },
     {
-     "java": "java.lang.Thread"
+     "java": "java.lang.Thread",
+     "allow": ["currentThread"]
     },
     {
      "java": "java.lang.ThreadGroup"
