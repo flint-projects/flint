@@ -60,6 +60,9 @@ type Case struct {
 	Statics       []Value `json:"statics,omitempty"`
 	// Prepared cases call the receiver's ReplayTarget.Prep method before the body (oracle.json "library" advanceWith).
 	Prepared bool `json:"prepared,omitempty"`
+	// ThrowsMessage is the thrown exception's getMessage() (a String value or "null"), recorded for a body whose sole
+	// action is throwing (OracleBody.Messages, oracle.json "library" soleThrows); "" when not recorded.
+	ThrowsMessage Value `json:"throwsMessage,omitempty"`
 }
 
 // FieldProbe is one field of a body's object that the oracle reads after the body returns (oracle.json "library"
@@ -77,17 +80,23 @@ type FieldProbe struct {
 	Kind  string
 	// DClass, for a static field, is its class's D spelling: the field reads as DClass.DName.
 	DClass string
+	// Parent, for a field of an object a reference field holds (oracle.json "library" nestedFields), is that
+	// reference field: the probe reads Parent's object's field, Depth counted from Parent's declared class. Temurin
+	// records "nil" when Parent holds null.
+	Parent *FieldProbe
 }
 
 // ThrowableState is a FieldProbe's Owner for a throwable's Java state (oracle.json "library" throwableState): Name
 // "message" (getMessage(), a String), "cause" (getCause(), by null-ness) or "class" (getClass().getName(), a
 // String), read in D through the compiled tree's runtime (DName is its prefix, <prefix>.throwables and
-// <prefix>.names: javaGetMessage, javaGetCause, javaClassName).
+// <prefix>.names: javaGetMessage, javaGetCause, javaNameOf).
 const ThrowableState = "#throwable"
 
 // probeExpr is the D expression a probe reads from obj.
 func probeExpr(p FieldProbe, obj string) string {
 	switch {
+	case p.Parent != nil:
+		return fmt.Sprintf("oracleField!(%d, %q)(%s)", p.Depth, p.DName, probeExpr(*p.Parent, obj))
 	case p.DClass != "":
 		return p.DClass + "." + p.DName
 	case p.Owner == ThrowableState && p.Name == "message":
@@ -514,6 +523,10 @@ func JavaValue(v Value, t JType) string {
 		_ = raw
 		return "(Object) (" + java + ")"
 	}
+	if typeID, java, _, ok := ParseExpr(v); ok {
+		_ = typeID
+		return "built(() -> " + java + ")" // built by reflection: a failure skips the case, never the driver
+	}
 	if n, ok := ParseNew(v); ok {
 		// built by reflection inside a guard: a constructor that throws, or a class that turns out abstract, skips
 		// the case (S) instead of losing the body
@@ -601,6 +614,8 @@ type OracleBody struct {
 	// ArgEffects reads the arrays passed in back after each call (oracle.json "library" argumentEffects): the line
 	// carries "\targs:" and one value per argument.
 	ArgEffects bool
+	// Messages records a thrown exception's getMessage() too (an "E" line carries "\tmsg:" and its value).
+	Messages bool
 	// Factory, when set, is the static method of Type (by Java name, typed by Ctor) that makes the receiver instead of
 	// a constructor (oracle.json "library" validInputs: a class no constructor makes).
 	Factory string
@@ -760,7 +775,11 @@ public class Driver {
     // The fields a case reads from the object after the body returns (the whole-library oracle's effects): each
     // declaring class and name; null when the body has none.
     static String[][] FS = null, RFS = null, SS = null;
-    static boolean AS = false;
+    static boolean AS = false, MS = false;
+    // a thrown exception's class, and its message when the body records it (OracleBody.Messages)
+    static String thrown(boolean ms, Throwable t) {
+        return "E\t" + t.getClass().getName() + (ms ? "\tmsg:" + snap(t.getMessage(), String.class) : "");
+    }
     // a throwable's Java state (ThrowableState): getMessage(), getCause() by null-ness, getClass().getName()
     static String throwable(Object o, String what) {
         Throwable t = (Throwable) o;
@@ -819,6 +838,20 @@ public class Driver {
                     b.append(throwable(o, spec[i][1]));
                     continue;
                 }
+                if (spec[i].length == 4) {
+                    // a field of the object a reference field holds (FieldProbe.Parent): "nil" when it holds null
+                    Field p = load(spec[i][0]).getDeclaredField(spec[i][1]);
+                    p.setAccessible(true);
+                    Object held = p.get(o);
+                    if (held == null) {
+                        b.append("nil");
+                        continue;
+                    }
+                    Field f = load(spec[i][2]).getDeclaredField(spec[i][3]);
+                    f.setAccessible(true);
+                    b.append(snap(f.get(held), f.getType()));
+                    continue;
+                }
                 Field f = load(spec[i][0]).getDeclaredField(spec[i][1]);
                 f.setAccessible(true);
                 b.append(snap(f.get(o), f.getType()));
@@ -835,6 +868,44 @@ public class Driver {
         if (v instanceof String s && s.length() > 256) return "long"; // a long text isn't compared
         if (t.isPrimitive() || t == String.class || t.isArray()) return canon(v, t);
         return v == null ? "null" : "ref";
+    }
+    // an object sample built from its parts (ExprValue): by reflection, so a class the driver can't name or a member it
+    // can't reach fails the case at run time, never the driver's compile
+    static Object newObj(String type, Class<?>[] ps, Object... args) throws Exception {
+        Constructor<?> k = load(type).getDeclaredConstructor(ps);
+        k.setAccessible(true);
+        return k.newInstance(args);
+    }
+    static Object newInner(Object outer, String type, Class<?>[] ps, Object... args) throws Exception {
+        Class<?>[] all = new Class<?>[ps.length + 1];
+        all[0] = outer.getClass();
+        System.arraycopy(ps, 0, all, 1, ps.length);
+        Object[] values = new Object[args.length + 1];
+        values[0] = outer;
+        System.arraycopy(args, 0, values, 1, args.length);
+        Class<?> c = load(type);
+        for (Constructor<?> k : c.getDeclaredConstructors()) {
+            Class<?>[] kp = k.getParameterTypes();
+            if (kp.length == all.length && kp[0].isInstance(outer)) {
+                boolean same = true;
+                for (int i = 1; i < kp.length; i++) same = same && kp[i] == all[i];
+                if (same) {
+                    k.setAccessible(true);
+                    return k.newInstance(values);
+                }
+            }
+        }
+        throw new NoSuchMethodException(type);
+    }
+    static Object callStatic(String type, String name, Class<?>[] ps, Object... args) throws Exception {
+        Method m = load(type).getDeclaredMethod(name, ps);
+        m.setAccessible(true);
+        return m.invoke(null, args);
+    }
+    static Object getStatic(String type, String name) throws Exception {
+        Field f = load(type).getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(null);
     }
     static Object receiver(Class<?> c) throws Exception {
         c = concrete(c);
@@ -924,7 +995,7 @@ public class Driver {
     }
     static void run(int body, int index, Method m, Object self, Object... args) {
         String[][] fs = FS, rfs = RFS, ss = SS;
-        boolean as = AS;
+        boolean as = AS, ms = MS;
         timed(body, index, () -> {
         if (unbuilt(args)) return "S\tunbuilt";
         String out;
@@ -935,7 +1006,7 @@ public class Driver {
                 + fields(self, fs) + argsAfter(as, args)
                 + (ss == null ? "" : "\tstatics:" + before + ">" + statics(ss));
         } catch (InvocationTargetException e) {
-            out = "E\t" + e.getCause().getClass().getName();
+            out = thrown(ms, e.getCause());
         } catch (Throwable e) {
             out = "X\t" + e;
         }
@@ -979,7 +1050,7 @@ public class Driver {
     static void make(int body, int index, Object k, Object[] cargs, boolean skip, String prep, Method m,
             Object... args) {
         String[][] fs = FS, rfs = RFS;
-        boolean as = AS;
+        boolean as = AS, ms = MS;
         timed(body, index, () -> {
         if (unbuilt(cargs) || unbuilt(args)) return "S\tunbuilt";
         String out;
@@ -996,7 +1067,7 @@ public class Driver {
             out = "R\t" + (self != null && r == self ? "self" : object(r, canon(r, m.getReturnType()), rfs))
                 + fields(self, fs) + argsAfter(as, args);
         } catch (InvocationTargetException e) {
-            out = "E\t" + e.getCause().getClass().getName();
+            out = thrown(ms, e.getCause());
         } catch (Throwable e) {
             out = "X\t" + e;
         }
@@ -1073,10 +1144,13 @@ public class Driver {
 			specs := make([]string, len(set.probes))
 			for j, f := range set.probes {
 				specs[j] = fmt.Sprintf("{%q, %q}", f.Owner, f.Name)
+				if f.Parent != nil {
+					specs[j] = fmt.Sprintf("{%q, %q, %q, %q}", f.Parent.Owner, f.Parent.Name, f.Owner, f.Name)
+				}
 			}
 			fmt.Fprintf(&b, "        %s = new String[][] {%s};\n", set.name, strings.Join(specs, ", "))
 		}
-		fmt.Fprintf(&b, "        AS = %t;\n", body.ArgEffects)
+		fmt.Fprintf(&b, "        AS = %t;\n        MS = %t;\n", body.ArgEffects, body.Messages)
 		fmt.Fprintf(&b, "        Class<?> c = load(%q);\n", body.Type)
 		if body.Ctor != nil {
 			kc := make([]string, len(body.Ctor))
@@ -1308,6 +1382,9 @@ type ReplayTarget struct {
 	Prep string
 	// Factory is the D static member of New that makes the receiver instead of a constructor.
 	Factory string
+	// MessageRuntime, for a body whose sole action is throwing, is the tree's runtime prefix whose
+	// throwables.javaGetMessage reads the thrown exception's message, compared with Case.ThrowsMessage.
+	MessageRuntime string
 	// OwnMinimal makes an abstract class's objects as MinimalSubclass, declared in the module copy, instead of
 	// std.typecons.BlackHole (oracle.json "library" ownMinimalSubclass).
 	OwnMinimal bool
@@ -1384,6 +1461,8 @@ func fieldChecks(b *strings.Builder, indent, obj string, probes []FieldProbe, va
 		v := values[i]
 		var cond string
 		switch {
+		case v == "nil": // the parent reference field holds null
+			continue
 		case p.Kind == "ref" && v == "null":
 			cond = expr + " is null"
 		case p.Kind == "ref" && v == "ref":
@@ -1417,6 +1496,10 @@ func fieldChecks(b *strings.Builder, indent, obj string, probes []FieldProbe, va
 				continue
 			}
 			cond = strings.TrimSuffix(strings.TrimPrefix(line, "assert("), ");")
+		}
+		if p.Parent != nil {
+			// a field of the object a reference field holds: that object first (its null-ness is the parent's own probe)
+			cond = "(" + probeExpr(*p.Parent, obj) + " !is null && " + cond + ")"
 		}
 		msg := stringD("oracle: field " + p.Owner + "." + p.Name + " differs from Temurin's " + head(v, 60))
 		// a field the compiled class doesn't declare (a pending field the compile left out) reads as void or doesn't
@@ -1630,6 +1713,10 @@ func nullOf(t JType, names map[string]string) string {
 func dArgs(in []Value, types []JType, names map[string]string, values map[string]bool) ([]string, error) {
 	out := make([]string, len(in))
 	for i, v := range in {
+		if typeID, _, d, ok := ParseExpr(v); ok {
+			out[i] = asParam(d, typeID, types[i], names)
+			continue
+		}
 		if n, ok := ParseNew(v); ok {
 			spelled := names[n.Type]
 			if spelled == "" {
@@ -2002,6 +2089,28 @@ func DReplay(element string, target ReplayTarget, params []JType, returns JType,
 				}
 			}
 			w.WriteString("    }\n")
+			continue
+		}
+		if c.Throws != "" && c.ThrowsMessage != "" && c.ThrowsMessage != "long" && target.MessageRuntime != "" {
+			// the sole action is throwing: its class and message are the whole behaviour (oracle.json "library"
+			// soleThrows)
+			d, err := exception(c.Throws)
+			if err != nil {
+				return "", err
+			}
+			message := fmt.Sprintf("imported!%q.javaGetMessage(thrown)", target.MessageRuntime+".throwables")
+			cond := message + ".length == 0" // R26: Java's null message is D's empty one
+			if c.ThrowsMessage != "null" {
+				want, err := DValue(c.ThrowsMessage, TString)
+				if err != nil {
+					return "", err
+				}
+				cond = message + " == " + want
+			}
+			// the failure carries D's message: a compiler stub's ("compiler: ...") is then told from a real difference
+			fmt.Fprintf(w, "    {\n        %s\n        assert(threw!%s(thrown));\n        assert(%s,\n            %s ~ %s);\n    }\n",
+				fitted("        ", "auto thrown = collectException("+invoke+");"), d, cond,
+				stringD("oracle: the message differs from Temurin's: "), message)
 			continue
 		}
 		r := ""
@@ -2595,8 +2704,10 @@ func staticSets(c Case, target ReplayTarget) (string, bool) {
 // "library" evidenceBuckets).
 func Evidence(target ReplayTarget, params []JType, returns JType, cases []Case) (kind, why string) {
 	ctor := target.New != "" && target.Call == ""
-	var result, effects, quiet bool
+	var result, effects, quiet, messages bool
 	for _, c := range cases {
+		messages = messages || c.Throws != "" && c.ThrowsMessage != "" && c.ThrowsMessage != "long" &&
+			target.MessageRuntime != ""
 		if nullString(c, params, target.CtorParams) || r26Empty(c, cases, params, target.CtorParams) ||
 			r14Replayed(c, cases, params, target.CtorParams) || c.Throws != "" {
 			continue
@@ -2620,6 +2731,9 @@ func Evidence(target ReplayTarget, params []JType, returns JType, cases []Case) 
 		return "result", ""
 	case effects:
 		return "effects", ""
+	case !quiet && messages:
+		// the body's sole action is throwing, and its class and message were compared: its whole behaviour
+		return "contract", ""
 	case !quiet:
 		return "exception", "every replayed case throws: only the exception is compared"
 	case ctor:
@@ -2647,7 +2761,7 @@ func someCompared(probes []FieldProbe, values []Value) bool {
 			break
 		}
 		v := values[i]
-		if v == "long" || v == "!" || p.Kind == "ref" && v != "null" && v != "ref" {
+		if v == "long" || v == "!" || v == "nil" || p.Kind == "ref" && v != "null" && v != "ref" {
 			continue
 		}
 		return true
@@ -2664,4 +2778,52 @@ func asParam(expr, built string, param JType, names map[string]string) string {
 		return expr
 	}
 	return "cast(" + names[param.Name] + ") " + expr
+}
+
+// exprPrefix marks an object sample built from its parts: its type, its Java expression (the driver's reflective
+// helpers newObj, newInner, callStatic, getStatic) and its D expression, as the whole-library oracle builds it
+// recursively (oracle.json "library" objectDepth).
+const exprPrefix = "expr:"
+
+// ExprValue is an object sample's canonical form: `expr:<type id>#<Java>#<D>` (neither expression holds a '#').
+func ExprValue(typeID, java, d string) Value {
+	if strings.Contains(java, "#") || strings.Contains(d, "#") {
+		return ""
+	}
+	return exprPrefix + typeID + "#" + java + "#" + d
+}
+
+// ParseExpr reads an object sample built from its parts.
+func ParseExpr(v Value) (typeID, java, d string, ok bool) {
+	rest, ok := strings.CutPrefix(v, exprPrefix)
+	if !ok {
+		return "", "", "", false
+	}
+	parts := strings.SplitN(rest, "#", 3)
+	if len(parts) != 3 {
+		return "", "", "", false
+	}
+	return parts[0], parts[1], parts[2], true
+}
+
+// DArg is one argument's D text, as a replay spells it (no reference spelling: primitives, Strings, arrays of them
+// and object samples built from their parts).
+func DArg(v Value, t JType) (string, error) {
+	out, err := dArgs([]Value{v}, []JType{t}, nil, nil)
+	if err != nil {
+		return "", err
+	}
+	return out[0], nil
+}
+
+// JavaArg is one argument's Java text inside an object sample's expression: an object sample's own expression, or
+// JavaValue's text.
+func JavaArg(v Value, t JType) string {
+	if _, java, _, ok := ParseExpr(v); ok {
+		return java
+	}
+	if v == "null" {
+		return "(" + javaTypeName(t) + ") null"
+	}
+	return JavaValue(v, t)
 }

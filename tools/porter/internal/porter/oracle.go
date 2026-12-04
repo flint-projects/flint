@@ -1163,6 +1163,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 		// the object's fields after the body returned (oracle.json "library" effects); "!" when one couldn't be read
 		// the value, then the object's fields, the arrays passed in and the statics written (each optional)
 		var fields, argsAfter, staticsBefore, statics []body.Value
+		var message body.Value
 		segments := strings.Split(parts[3], "\t")
 		parts[3] = segments[0]
 		for _, seg := range segments[1:] {
@@ -1179,6 +1180,8 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 						fields = nil
 					}
 				}
+			case strings.HasPrefix(seg, "msg:"):
+				message = strings.TrimPrefix(seg, "msg:")
 			case strings.HasPrefix(seg, "args:"):
 				argsAfter = strings.Split(strings.TrimPrefix(seg, "args:"), "|")
 				want := len(in) // the method's arguments, after the receiver's constructor's
@@ -1222,7 +1225,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 				c.Result, c.Fields = &v, fields
 				c.ArgsAfter = argsAfter
 			case "E":
-				c.Throws = parts[3]
+				c.Throws, c.ThrowsMessage = parts[3], message
 			default:
 				bad[el] = true
 				continue
@@ -1252,7 +1255,7 @@ func parseJava(calls []body.OracleBody, stdout *bytes.Buffer, out map[string][]b
 			}
 			c.Result = &v
 		case "E":
-			c.Throws = parts[3]
+			c.Throws, c.ThrowsMessage = parts[3], message
 		default:
 			bad[el] = true
 			continue

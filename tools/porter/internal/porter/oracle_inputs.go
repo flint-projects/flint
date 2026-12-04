@@ -21,6 +21,7 @@ import (
 
 	"flint/tools/porter/internal/body"
 	"flint/tools/porter/internal/ir"
+	"flint/tools/porter/internal/tables"
 )
 
 // argValue is one candidate argument as the guard evaluator sees it: an integral value, or an array's or String's
@@ -427,4 +428,267 @@ func namesFit(decls []*ir.Node, params []body.JType, env map[string]argValue) bo
 		return false
 	}
 	return true
+}
+
+// soleThrow reports whether a body's sole action is throwing an exception it makes with no argument or a literal
+// message (`throw new UnsupportedOperationException();`): its exception's class and message are its whole behaviour
+// (oracle.json "library" soleThrows).
+func soleThrow(m *ir.Node) bool {
+	if m == nil || m.Body == nil {
+		return false
+	}
+	// a constructor's own super() with no arguments comes first: it builds the object the throw abandons
+	var stmts []*ir.Node
+	for _, s := range m.Body.Stmts {
+		if s.K == "CtorCall" && len(s.Args) == 0 && s.Kind == "super" {
+			continue
+		}
+		stmts = append(stmts, s)
+	}
+	if len(stmts) != 1 {
+		return false
+	}
+	s := stmts[0]
+	if s.K != "Throw" || s.X == nil || (s.X.K != "New" && s.X.K != "DNew") {
+		return false
+	}
+	for _, a := range s.X.Args {
+		if a.K != "Lit" {
+			return false
+		}
+	}
+	return true
+}
+
+// ---- object samples built from their parts (oracle.json "library" objectDepth, valueSamples) ----
+
+// exprSample is an object sample of a reference type built from its parts (body.ExprValue), to depth: a declared value
+// sample, an enum's first constant, or an object a public constructor or public static factory makes from valid
+// arguments, whose references are built the same way one level down; an abstract class or an interface is a
+// concrete subtype's; an inner class is made through an outer instance. Temurin builds it by reflection, so a
+// member the driver can't reach fails the case, never the driver. ok is false when the type has none.
+func (ix *oracleIndex) exprSample(t body.JType, depth int) (body.Value, bool) {
+	key := t.Name + "@" + strconv.Itoa(depth)
+	if v, ok := ix.exprs[key]; ok {
+		return v, v != ""
+	}
+	ix.exprs[key] = ""
+	v := ix.buildExpr(t, depth)
+	ix.exprs[key] = v
+	return v, v != ""
+}
+
+func (ix *oracleIndex) buildExpr(t body.JType, depth int) body.Value {
+	l := ix.l
+	if depth <= 0 || t.Kind != body.Ref || t.Name == "java.lang.Object" {
+		return ""
+	}
+	for _, row := range libReceivers().ValueSamples {
+		if row.Type == t.Name {
+			return ix.declaredSample(row)
+		}
+	}
+	lt := l.types[t.Name]
+	if lt == nil || lt.refused != "" || lt.lang != "" {
+		return ""
+	}
+	n := l.calls.nodes[lt.id]
+	if n == nil || len(n.TypeParams) > 0 || l.genericOuter(lt) {
+		return ""
+	}
+	spelled, _ := l.calls.spelled(lt)
+	if n.JavaKind == "enum" || n.Facts["compile-library"] == "enum" {
+		// an enum's constants are pending in the compiled tree (CL17, B45: their constructor isn't pure nothrow), so
+		// a replay couldn't name one; an enum has no sample until they compile
+		return ""
+	}
+	if n.DKind == "interface" || hasWord(n.DMods, "abstract") {
+		subs := append([]string{}, ix.subtypes[lt.id]...)
+		sort.SliceStable(subs, func(i, j int) bool { return ix.instantiated[subs[i]] && !ix.instantiated[subs[j]] })
+		for _, sub := range subs {
+			if v, ok := ix.exprSample(body.JType{Kind: body.Ref, Name: sub}, depth); ok {
+				return v
+			}
+		}
+		return ""
+	}
+	if n.DKind != "class" || !hasWord(n.Mods, "public") {
+		return ""
+	}
+	inner := lt.outer != nil && !lt.hoisted && !hasWord(n.DMods, "static") && n.Nesting == "inner"
+	var outer body.Value
+	if inner {
+		var ok bool
+		if outer, ok = ix.exprSample(body.JType{Kind: body.Ref, Name: lt.outer.id}, depth-1); !ok {
+			return ""
+		}
+	}
+	type made struct {
+		v     body.Value
+		count int
+	}
+	var best *made
+	for _, m := range n.Members {
+		if m.K != "Method" || !hasWord(m.Mods, "public") || len(m.TypeParams) > 0 {
+			continue
+		}
+		ctor := m.Role == "ctor"
+		factory := !ctor && hasWord(m.Mods, "static") && !inner &&
+			erasedSig(m.Returns, nil) == "L"+strings.ReplaceAll(lt.id, ".", "/")+";"
+		if !ctor && !factory || m.Body == nil && m.Origin != "mandated" || l.stubs[m] != "" {
+			continue // a stubbed maker would make the sample throw the stub in D
+		}
+		var params []body.JType
+		for _, p := range javaParams(m) {
+			params = append(params, jtypeOf(p.Type))
+		}
+		args := [][]body.Value{{}}
+		if len(params) > 0 {
+			args = validInputs(m, javaParams(m), params, 1, func(pt body.JType) (body.Value, bool) {
+				if v, ok := ix.objectSample(pt); ok {
+					return v, true
+				}
+				return ix.exprSample(pt, depth-1)
+			})
+		}
+		if len(args) == 0 || hasNull(args[0], params) {
+			continue
+		}
+		var java, d, classes []string
+		types := []string{lt.id}
+		ok := true
+		for i, a := range args[0] {
+			classes = append(classes, body.JavaClassLiteral(params[i]))
+			java = append(java, body.JavaArg(a, params[i]))
+			text, err := body.DArg(a, params[i])
+			if err != nil {
+				ok = false
+				break
+			}
+			d = append(d, text)
+			types = append(types, ix.exprTypes[a]...)
+			if id := sampleType(a); id != "" && params[i].Kind == body.Ref {
+				types = append(types, id)
+			}
+		}
+		if !ok {
+			continue
+		}
+		cls := "new Class<?>[] {" + strings.Join(classes, ", ") + "}"
+		var javaText, dText string
+		switch {
+		case inner:
+			_, oj, od, _ := body.ParseExpr(outer)
+			if oj == "" {
+				oj, od = body.JavaArg(outer, body.JType{Kind: body.Ref, Name: lt.outer.id}), ""
+			}
+			if od == "" {
+				var err error
+				if od, err = body.DArg(outer, body.JType{Kind: body.Ref, Name: lt.outer.id}); err != nil {
+					continue
+				}
+			}
+			javaText = "newInner(" + oj + ", " + strconv.Quote(lt.id) + ", " + cls + prefixedList(java) + ")"
+			dText = "(" + od + ").new " + lt.dname + "(" + strings.Join(d, ", ") + ")"
+			types = append(types, ix.exprTypes[outer]...)
+		case ctor:
+			javaText = "newObj(" + strconv.Quote(lt.id) + ", " + cls + prefixedList(java) + ")"
+			dText = "new " + spelled + "(" + strings.Join(d, ", ") + ")"
+		default:
+			javaText = "callStatic(" + strconv.Quote(lt.id) + ", " + strconv.Quote(m.Name) + ", " + cls +
+				prefixedList(java) + ")"
+			dText = spelled + "." + dNameOf(m) + "(" + strings.Join(d, ", ") + ")"
+		}
+		v := ix.withTypes(body.ExprValue(lt.id, javaText, dText), types...)
+		if v != "" && (best == nil || len(params) < best.count) {
+			best = &made{v, len(params)}
+		}
+	}
+	if best == nil {
+		return ""
+	}
+	return best.v
+}
+
+// hasNull reports whether an argument list passes a null reference (an object sample that couldn't be built).
+func hasNull(args []body.Value, params []body.JType) bool {
+	for i, a := range args {
+		if a == "null" && params[i].Kind == body.Ref {
+			return true
+		}
+	}
+	return false
+}
+
+func prefixedList(items []string) string {
+	if len(items) == 0 {
+		return ""
+	}
+	return ", " + strings.Join(items, ", ")
+}
+
+// withTypes records the types an object sample's D expression names (for the replay's imports).
+func (ix *oracleIndex) withTypes(v body.Value, types ...string) body.Value {
+	if v != "" {
+		seen := map[string]bool{}
+		for _, t := range types {
+			if !seen[t] {
+				seen[t] = true
+				ix.exprTypes[v] = append(ix.exprTypes[v], t)
+			}
+		}
+	}
+	return v
+}
+
+// declaredSample is a declared value sample (oracle.json "library" valueSamples) as an object sample.
+func (ix *oracleIndex) declaredSample(row tables.ValueSample) body.Value {
+	from := row.From
+	if from == "" {
+		from = row.Type
+	}
+	lt := ix.l.types[from]
+	if lt == nil || lt.lang != "" || lt.refused != "" {
+		return ""
+	}
+	// the member must be compiled: a declared field, or a method with a body of its own (not a stub)
+	n := ix.l.calls.nodes[lt.id]
+	found := false
+	for _, m := range membersOf(n) {
+		switch {
+		case row.Static != "" && m.K == "Field" && m.Name == row.Static && m.C != "":
+			// a static field the compiled tree declares: a compile-time constant (an object constant such as
+			// Locale.ROOT is a pending field, B45, which the replay couldn't name)
+			found = true
+		case row.Call != "" && m.K == "Method" && m.Name == row.Call && len(javaParams(m)) == len(row.Args) &&
+			m.Body != nil && m.Body.K == "Block" && m.Body.Kind == "" && ix.l.stubs[m] == "":
+			found = true
+		}
+	}
+	if !found {
+		return ""
+	}
+	spelled, _ := ix.l.calls.spelled(lt)
+	if row.Static != "" {
+		return ix.withTypes(body.ExprValue(row.Type, "getStatic("+strconv.Quote(from)+", "+strconv.Quote(row.Static)+")",
+			spelled+"."+body.DName(row.Static)), from)
+	}
+	var classes, java, d []string
+	for _, a := range row.Args {
+		if _, err := strconv.Atoi(a); err == nil {
+			classes, java, d = append(classes, "int.class"), append(java, a), append(d, a)
+			continue
+		}
+		classes, java, d = append(classes, "String.class"), append(java, strconv.Quote(a)), append(d, strconv.Quote(a))
+	}
+	return ix.withTypes(body.ExprValue(row.Type, "callStatic("+strconv.Quote(from)+", "+strconv.Quote(row.Call)+
+		", new Class<?>[] {"+strings.Join(classes, ", ")+"}"+prefixedList(java)+")",
+		spelled+"."+body.DName(row.Call)+"("+strings.Join(d, ", ")+")"), from)
+}
+
+func membersOf(n *ir.Node) []*ir.Node {
+	if n == nil {
+		return nil
+	}
+	return n.Members
 }

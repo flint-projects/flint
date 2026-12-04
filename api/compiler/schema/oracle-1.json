@@ -467,6 +467,54 @@
       "pattern": "^[a-z][A-Za-z0-9]*$"
      }
     },
+    "stubVerdictStands": {
+     "type": "boolean"
+    },
+    "soleThrows": {
+     "type": "boolean"
+    },
+    "objectDepth": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "nestedFields": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "valueSamples": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "type",
+       "reason"
+      ],
+      "properties": {
+       "type": {
+        "type": "string"
+       },
+       "from": {
+        "type": "string"
+       },
+       "static": {
+        "type": "string"
+       },
+       "call": {
+        "type": "string"
+       },
+       "args": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "reason": {
+        "type": "string"
+       }
+      }
+     }
+    },
     "boxes": {
      "type": "array",
      "items": {
@@ -607,6 +655,11 @@
     "advanceWith",
     "rangeChecks",
     "factoryNames",
+    "stubVerdictStands",
+    "soleThrows",
+    "objectDepth",
+    "nestedFields",
+    "valueSamples",
     "boxes",
     "noRun",
     "noOracleReasons",

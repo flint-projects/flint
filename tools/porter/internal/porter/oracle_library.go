@@ -39,8 +39,11 @@ type oracleIndex struct {
 	concrete map[string][]*concreteReceiver
 	// elements are the compiled corpus's methods and constructors by element (a receiver maker's own guards)
 	elements map[string]*ir.Node
-	// objects memoizes each reference type's object sample ("" for none)
-	objects map[string]body.Value
+	// objects memoizes each reference type's object sample ("" for none); exprs the samples built from their parts,
+	// by type and depth, and exprTypes the types each one's D expression names
+	objects   map[string]body.Value
+	exprs     map[string]body.Value
+	exprTypes map[body.Value][]string
 }
 
 // concreteReceiver is a compiled class whose object stands in for an abstract class's or an interface's: its D
@@ -58,7 +61,8 @@ type concreteReceiver struct {
 func (l *library) newOracleIndex(clean map[string]bool) *oracleIndex {
 	ix := &oracleIndex{l: l, rules: libReceivers(), clean: clean, subtypes: map[string][]string{},
 		methods: map[string]*ir.Node{}, noRun: map[string]string{}, concrete: map[string][]*concreteReceiver{},
-		elements: map[string]*ir.Node{}, objects: map[string]body.Value{}}
+		elements: map[string]*ir.Node{}, objects: map[string]body.Value{}, exprs: map[string]body.Value{},
+		exprTypes: map[body.Value][]string{}}
 	for id, n := range l.calls.nodes {
 		lt := l.types[id]
 		if lt == nil || n.DKind == "" {
@@ -627,6 +631,43 @@ func fieldPrimitive(d string) bool {
 // instance fields whose D type holds Java's value plainly, or a volatile integral field's atomic word, the class's own
 // first and then each superclass's, at most MaxFields. Depth is each declaring class's distance in the chain.
 func (l *library) fieldProbes(t *ir.Node) []body.FieldProbe {
+	out := l.ownFieldProbes(t)
+	nested := libReceivers().NestedFields
+	if nested <= 0 {
+		return out
+	}
+	// one level down (oracle.json "library" nestedFields): the fields of the object each reference field holds, when
+	// its declared type is a compiled non-generic class, read through the reference
+	var deeper []body.FieldProbe
+	for i := range out {
+		p := out[i]
+		if p.Kind != "ref" || p.Type.Kind != body.Ref {
+			continue
+		}
+		ft := l.types[p.Type.Name]
+		if ft == nil || ft.lang != "" || ft.refused != "" {
+			continue
+		}
+		fn := l.calls.nodes[ft.id]
+		if fn == nil || fn.DKind != "class" || len(fn.TypeParams) > 0 || l.genericOuter(ft) {
+			continue
+		}
+		parent := p
+		count := 0
+		for _, sub := range l.ownFieldProbes(fn) {
+			if sub.Kind == "ref" || count >= nested {
+				continue
+			}
+			sub.Parent = &parent
+			deeper = append(deeper, sub)
+			count++
+		}
+	}
+	return append(out, deeper...)
+}
+
+// ownFieldProbes are fieldProbes' fields of the object itself.
+func (l *library) ownFieldProbes(t *ir.Node) []body.FieldProbe {
 	limit := libReceivers().MaxFields
 	var out []body.FieldProbe
 	n := t
@@ -1051,6 +1092,39 @@ func (ix *oracleIndex) objectSample(t body.JType) (body.Value, bool) {
 		return v, v != ""
 	}
 	ix.objects[t.Name] = ""
+	// a declared value sample first (oracle.json "library" valueSamples): a valid value, where a flat sample may be
+	// one the type's own checks refuse (ZoneOffset.of("abcdefgh"))
+	if d := libReceivers().ObjectDepth; d > 0 {
+		for _, row := range libReceivers().ValueSamples {
+			if row.Type == t.Name {
+				if v := ix.declaredSample(row); v != "" {
+					ix.objects[t.Name] = v
+					return v, true
+				}
+			}
+		}
+	}
+	if v := ix.flatSample(t); v != "" {
+		ix.objects[t.Name] = v
+		return v, true
+	}
+	// built from its parts: declared value samples, enums, constructors and factories taking objects, inner classes
+	if d := libReceivers().ObjectDepth; d > 0 {
+		if v, ok := ix.exprSample(t, d); ok {
+			ix.objects[t.Name] = v
+			return v, true
+		}
+	}
+	return "", false
+}
+
+// flatSample is objectSample's sample of primitives and Strings only (a `new:` or `call:` value), "" when none.
+func (ix *oracleIndex) flatSample(t body.JType) body.Value {
+	v, _ := ix.flatSampleOK(t)
+	return v
+}
+
+func (ix *oracleIndex) flatSampleOK(t body.JType) (body.Value, bool) {
 	if t.Name == "java.lang.Object" {
 		return "", false // its identity (hashCode, toString) is all an Object has: no two runs agree
 	}
@@ -1168,7 +1242,7 @@ func (ix *oracleIndex) factorySample(n *ir.Node, lt *libType) body.Value {
 	for _, m := range n.Members {
 		if m.K != "Method" || m.Role == "ctor" || !hasWord(m.Mods, "static") || !hasWord(m.Mods, "public") ||
 			m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" || erasedSig(m.Returns, nil) != self ||
-			dNameOf(m) != m.Name || len(m.TypeParams) > 0 {
+			dNameOf(m) != m.Name || len(m.TypeParams) > 0 || ix.l.stubs[m] != "" {
 			continue
 		}
 		ok := true
@@ -1238,7 +1312,8 @@ func (ix *oracleIndex) makerParams(m *ir.Node) (params []body.JType, names map[s
 			if _, has := ix.objectSample(pt); !has || pl == nil || strings.ContainsAny(p.DType, "!(") {
 				return nil, nil, nil, false
 			}
-			for _, id := range []string{pt.Name, sampleType(func() body.Value { v, _ := ix.objectSample(pt); return v }())} {
+			sample, _ := ix.objectSample(pt)
+			for _, id := range append([]string{pt.Name}, ix.sampleTypes(sample)...) {
 				if sl := l.types[id]; sl != nil && names[id] == "" {
 					spelled, imp := l.calls.spelled(sl)
 					names[id] = spelled
@@ -1270,7 +1345,7 @@ func (ix *oracleIndex) factoryMaker(t *ir.Node, lt *libType, ob *oracleBody) *cl
 	for _, m := range t.Members {
 		if m.K != "Method" || m.Role == "ctor" || !hasWord(m.Mods, "static") || hasWord(m.Mods, "private") ||
 			hasWord(m.Mods, "protected") || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" ||
-			erasedSig(m.Returns, nil) != self || len(m.TypeParams) > 0 {
+			erasedSig(m.Returns, nil) != self || len(m.TypeParams) > 0 || ix.l.stubs[m] != "" {
 			continue
 		}
 		params, names, imports, ok := ix.makerParams(m)
@@ -1296,6 +1371,12 @@ func sampleType(v body.Value) string {
 	if n, ok := body.ParseNew(v); ok {
 		return n.Type
 	}
+	if id, _, _, ok := body.ParseExpr(v); ok {
+		return id
+	}
+	if !strings.HasPrefix(v, "call:") {
+		return ""
+	}
 	rest := strings.TrimPrefix(v, "call:")
 	id, _, _ := strings.Cut(rest, "#")
 	return id
@@ -1303,14 +1384,28 @@ func sampleType(v body.Value) string {
 
 // sampleNames records the D spelling and import of the type an object sample builds, for the replay to spell it.
 func (ix *oracleIndex) sampleNames(v body.Value, ob *oracleBody) {
-	id := sampleType(v)
-	lt := ix.l.types[id]
-	if lt == nil || ob.info.names[id] != "" {
-		return
+	for _, id := range ix.sampleTypes(v) {
+		lt := ix.l.types[id]
+		if lt == nil {
+			continue
+		}
+		spelled, imp := ix.l.calls.spelled(lt)
+		if ob.info.names[id] == "" {
+			ob.info.names[id] = spelled
+		}
+		if name, symbol, found := strings.Cut(imp, "="); found && strings.Contains(symbol, ".") {
+			ob.imports = append(ob.imports, "import "+headPart(symbol)+" : "+name+";")
+		}
 	}
-	spelled, imp := ix.l.calls.spelled(lt)
-	ob.info.names[id] = spelled
-	if name, symbol, found := strings.Cut(imp, "="); found && strings.Contains(symbol, ".") {
-		ob.imports = append(ob.imports, "import "+headPart(symbol)+" : "+name+";")
+}
+
+// sampleTypes are the types an object sample's D text names: an expression's recorded ones, else its own type.
+func (ix *oracleIndex) sampleTypes(v body.Value) []string {
+	if types := ix.exprTypes[v]; len(types) > 0 {
+		return types
 	}
+	if id := sampleType(v); id != "" {
+		return []string{id}
+	}
+	return nil
 }

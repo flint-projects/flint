@@ -299,3 +299,33 @@ func TestRoundFiveInputsRunOnTemurin(t *testing.T) {
 		t.Errorf("Arrays.fill(a, 1, 3, 9) leaves [0,9,9,0]: %+v %v", c, why)
 	}
 }
+
+// TestRoundSixSamplesRunOnTemurin: object samples built from their parts by the driver's reflective helpers (a
+// constructor, a static field), and a thrown exception's message recorded (OracleBody.Messages).
+func TestRoundSixSamplesRunOnTemurin(t *testing.T) {
+	p := pinnedTemurin(t)
+	object := body.JType{Kind: body.Ref, Name: "java.lang.Object"}
+	builder := body.ExprValue("java.lang.StringBuilder",
+		`newObj("java.lang.StringBuilder", new Class<?>[] {String.class}, "ab")`, "x")
+	root := body.ExprValue("java.util.Locale", `getStatic("java.util.Locale", "ROOT")`, "x")
+	calls := []body.OracleBody{
+		{Element: "java.lang.String#valueOf(Object)", Type: "java.lang.String", Name: "valueOf", Static: true,
+			Params: []body.JType{object}, Returns: body.TString, Inputs: [][]body.Value{{builder}, {root}}},
+		{Element: "java.lang.Integer#parseInt(String)", Type: "java.lang.Integer", Name: "parseInt", Static: true,
+			Params: []body.JType{body.TString}, Returns: body.TInt, Messages: true,
+			Inputs: [][]body.Value{{body.StringValue(utf16Of("x"))}}},
+	}
+	stdout, _, err := p.javaOnce(calls, nil, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, why := map[string][]body.Case{}, map[string]string{}
+	parseJava(calls, stdout, out, why, func(string) {})
+	if r := results(out[calls[0].Element]); r[builder] != "s:61 62" || r[root] != "s:" {
+		t.Errorf("String.valueOf of a built StringBuilder and of Locale.ROOT: %v %v", r, why)
+	}
+	if c := out[calls[1].Element]; len(c) != 1 || c[0].Throws != "java.lang.NumberFormatException" ||
+		c[0].ThrowsMessage != body.StringValue(utf16Of(`For input string: "x"`)) {
+		t.Errorf("Integer.parseInt(\"x\") throws with its message: %+v %v", c, why)
+	}
+}

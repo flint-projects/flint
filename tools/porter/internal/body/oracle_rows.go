@@ -553,6 +553,8 @@ func nativeVersion(c Case) string {
 		typeID := ""
 		if n, ok := ParseNew(v); ok {
 			typeID = n.Type
+		} else if t, _, _, ok := ParseExpr(v); ok {
+			typeID = t
 		} else if t, _, ok := valueSample(v); ok {
 			typeID = t
 		}

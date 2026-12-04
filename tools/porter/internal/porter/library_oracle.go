@@ -458,6 +458,13 @@ func (l *library) oracleShape(ix *oracleIndex, module string, clean bool, t *ir.
 			}
 		}
 	}
+	if rules.SoleThrows && soleThrow(m) {
+		// the body's sole action is throwing: its message is compared too (oracle.json "library" soleThrows)
+		ob.target.MessageRuntime = l.opts.Prefix + ".internal"
+		if ob.alt != nil {
+			ob.alt.target.MessageRuntime = ob.target.MessageRuntime
+		}
+	}
 	if rules.ValidInputs {
 		info.valid = ix.validCases(ob, m) // recorded beside the sampled inputs (oracle_inputs.go)
 		if ob.alt != nil && len(info.params) > 0 {
@@ -792,6 +799,11 @@ func (l *library) runOracle(opts LibraryOracleOptions) *LibraryOracle {
 // unconstructed reports that the fallback's verdict stands.
 func finalVerdict(ob *oracleBody, verdicts map[string]map[string]string) (verdict, bool) {
 	v := bodyVerdict(ob, verdicts)
+	if libReceivers().StubVerdictStands && v.kind == "fail" && strings.HasSuffix(v.form, ": reaches a stub") {
+		// the real receiver reached a compiler stub: that is the body's verdict, never the fallback's (oracle.json
+		// "library" stubVerdictStands)
+		return v, false
+	}
 	if ob.alt != nil && !v.definitive() {
 		if a := bodyVerdict(ob.alt, verdicts); a.definitive() || v.kind == "noOracle" && a.kind != "noOracle" {
 			a.text += " (on an object made without a constructor)"
@@ -896,7 +908,9 @@ func failForm(why string) string {
 		strings.Contains(rest, ": unittest failure"), strings.Contains(rest, ": oracle: field "):
 		return compiler + ": a result differs from Temurin's"
 	case strings.Contains(rest, "compiler: "):
-		return compiler + ": reaches a stub"
+		return compiler + ": reaches a stub" // a stub's UnsupportedOperationException carries "compiler: ..."
+	case strings.Contains(rest, ": oracle: the message differs"):
+		return compiler + ": a result differs from Temurin's"
 	case strings.HasPrefix(rest, "the runner failed"):
 		return compiler + ": crashes (a call into an unbuilt or native symbol, or a null dereference)"
 	}
@@ -916,7 +930,8 @@ func javaCall(ob *oracleBody) body.OracleBody {
 	call := body.OracleBody{Element: info.element, Type: info.typeID, Name: info.name, Static: info.static,
 		Params: info.params, Returns: info.returns, Inputs: body.RecordedInputs(info.element, info.params, info.values),
 		Abstract: ob.abstract, Concrete: ob.concrete, Inherited: ob.inherited, Fields: ob.fields,
-		ResultFields: ob.resultFields, Statics: ob.statics, ArgEffects: ob.target.ArgEffects}
+		ResultFields: ob.resultFields, Statics: ob.statics, ArgEffects: ob.target.ArgEffects,
+		Messages: ob.target.MessageRuntime != ""}
 	switch {
 	case info.ctor:
 		call.Name, call.Ctor = "<init>", info.params

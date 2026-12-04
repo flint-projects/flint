@@ -45,6 +45,12 @@ string javaClassName(string d) pure nothrow
 {
     return d.length > 9 && d[0 .. 9] == "strength." ? "p." ~ d[9 .. $] : d;
 }
+
+/// The tree's javaNameOf (CL70) reads javac's binary name; here the D class name's Java form stands in for it.
+string javaNameOf(Object o) pure nothrow
+{
+    return javaClassName(typeid(o).name);
+}
 `,
 }
 
@@ -82,6 +88,23 @@ final class Arrays
 }
 
 enum MUTATE_MARK = false;
+enum MUTATE_INNER = false;
+enum MUTATE_THROW = false;
+
+final class Holder
+{
+    private Point point;
+
+    void set(int x)
+    {
+        point = Point.of(MUTATE_INNER ? x + 1 : x);
+    }
+
+    static int refuse()
+    {
+        throw new Exception(MUTATE_THROW ? "nope" : "no");
+    }
+}
 
 final class Point
 {
@@ -188,6 +211,18 @@ func TestStrongerEvidenceRunsInD(t *testing.T) {
 		add("p.Point#twice(Point)", ReplayTarget{Call: "Point.twice", Names: map[string]string{"p.Point": "Point"}},
 			[]JType{point}, TInt, []Case{{Args: []Value{NewValue{Type: "p.Point", Params: []JType{TInt},
 				Args: []Value{"3"}}.Value()}, Result: r("6")}})
+		// a field of the object a reference field holds (FieldProbe.Parent)
+		pointField := FieldProbe{Owner: "p.Holder", Name: "point", DName: "point", Type: point, Kind: "ref"}
+		add("p.Holder#set(int)", ReplayTarget{New: "Holder", Call: "set", CtorParams: []JType{},
+			Fields: []FieldProbe{pointField, {Owner: "p.Point", Name: "x", DName: "x", Type: TInt, Kind: "value",
+				Parent: &pointField}}}, []JType{TInt}, TVoid,
+			[]Case{{Ctor: []Value{}, Args: []Value{"4"}, Result: r("void"), Fields: []Value{"ref", "4"}}})
+		// a sole throw: class and message (ReplayTarget.MessageRuntime)
+		add("p.Holder#refuse()", ReplayTarget{Call: "Holder.refuse", MessageRuntime: "rt"}, nil, TInt,
+			[]Case{{Throws: "java.lang.Exception", ThrowsMessage: str("no")}})
+		// an object sample built from its parts (ExprValue)
+		add("p.Point#twice(Point) (expr)", ReplayTarget{Call: "Point.twice"}, []JType{point}, TInt,
+			[]Case{{Args: []Value{ExprValue("p.Point", "x", "Point.of(5)")}, Result: r("10")}})
 		add("p.Counter#bump()", ReplayTarget{Call: "Counter.bump", Statics: count}, nil, TVoid,
 			[]Case{{Result: r("void"), StaticsBefore: []Value{"41"}, Statics: []Value{"42"}}})
 		return strings.Join(out, "\n\n")
@@ -232,6 +267,8 @@ func TestStrongerEvidenceRunsInD(t *testing.T) {
 		"MUTATE_FILL":    "strength.d",
 		"MUTATE_COUNT":   "oracle: field p.Counter.count",
 		"MUTATE_MARK":    "oracle: field p.Stream.mark differs from Temurin's 2",
+		"MUTATE_INNER":   "oracle: field p.Point.x differs from Temurin's 4",
+		"MUTATE_THROW":   "oracle: the message differs from Temurin's",
 	} {
 		for c, failed := range run(mutation) {
 			if !strings.Contains(failed, want) {

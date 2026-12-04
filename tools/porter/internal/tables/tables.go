@@ -391,8 +391,21 @@ type OracleLibrary struct {
 	// RangeChecks are the range-check methods (by name) whose calls validInputs reads as guards, each with Java's
 	// contract (checkIndex, checkFromToIndex, checkFromIndexSize, Arrays.rangeCheck); FactoryNames the static
 	// factories an object sample or a receiver prefers, in order.
-	RangeChecks  []string `json:"rangeChecks"`
-	FactoryNames []string `json:"factoryNames"`
+	RangeChecks []string `json:"rangeChecks"`
+	// StubVerdictStands keeps "reaches a stub" as the verdict of a body whose constructed receiver's run reaches a
+	// compiler stub, instead of falling back to the run on an object made without a constructor.
+	StubVerdictStands bool `json:"stubVerdictStands"`
+	// SoleThrows compares the thrown exception's message too for a body whose sole action is throwing an exception it
+	// makes from literals: class and message are its whole behaviour, full evidence ("contract").
+	SoleThrows bool `json:"soleThrows"`
+	// ObjectDepth bounds how deep an object sample's own arguments are built from objects (a constructor or factory
+	// taking objects, an inner class's outer instance); ValueSamples are the declared samples of common value types,
+	// each a static field or a static call with literal arguments on Type or on From.
+	ObjectDepth int `json:"objectDepth"`
+	// NestedFields is how many fields of the object a reference field holds are compared, one level down.
+	NestedFields int           `json:"nestedFields"`
+	ValueSamples []ValueSample `json:"valueSamples"`
+	FactoryNames []string      `json:"factoryNames"`
 	// Boxes are the box result types compared through their accessor.
 	Boxes []*OracleBox `json:"boxes"`
 	// NoRun are the bodies the oracle never runs on Temurin.
@@ -1310,4 +1323,15 @@ func RuleOf(id string) *Rule {
 		}
 	}
 	return nil
+}
+
+// ValueSample is a declared object sample of a value type (oracle.json "library" valueSamples): Static names a field,
+// or Call a static method called with Args (each a String or an int literal's text), on From (Type when empty).
+type ValueSample struct {
+	Type   string   `json:"type"`
+	From   string   `json:"from,omitempty"`
+	Static string   `json:"static,omitempty"`
+	Call   string   `json:"call,omitempty"`
+	Args   []string `json:"args,omitempty"`
+	Reason string   `json:"reason"`
 }

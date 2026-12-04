@@ -372,3 +372,30 @@ func TestValidInputsPassTheBodysGuards(t *testing.T) {
 		}
 	}
 }
+
+// TestSoleThrowIsTheWholeBehaviour: oracle.json "library" soleThrows counts a body as full evidence only when its sole
+// action is throwing an exception it makes from literals (a constructor's argument-less super() may come first).
+func TestSoleThrowIsTheWholeBehaviour(t *testing.T) {
+	throw := func(args ...*ir.Node) *ir.Node {
+		return &ir.Node{K: "Throw", X: &ir.Node{K: "New", Sym: "M:java.lang.UnsupportedOperationException.<init>()V",
+			Args: args}}
+	}
+	method := func(stmts ...*ir.Node) *ir.Node {
+		return &ir.Node{K: "Method", Body: &ir.Node{K: "Block", Stmts: stmts}}
+	}
+	super := &ir.Node{K: "CtorCall", Kind: "super", Sym: "M:java.lang.Object.<init>()V"}
+	for _, tc := range []struct {
+		m    *ir.Node
+		want bool
+	}{
+		{method(throw()), true},
+		{method(throw(&ir.Node{K: "Lit", C: "s:6e 6f"})), true},
+		{method(super, throw(&ir.Node{K: "Lit", C: "s:6e 6f"})), true},
+		{method(throw(&ir.Node{K: "Local", Local: "L0"})), false}, // the message depends on an argument
+		{method(&ir.Node{K: "ExprStmt", X: &ir.Node{K: "Call"}}, throw()), false},
+	} {
+		if got := soleThrow(tc.m); got != tc.want {
+			t.Errorf("%+v: got %v", tc.m.Body.Stmts, got)
+		}
+	}
+}
