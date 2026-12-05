@@ -741,6 +741,124 @@
    "receiver": true,
    "rule": "R14",
    "reason": "CL85: String's member over Java's view of a D string, its UTF-16 code units (R14; a null String is empty, R26): the regions' UTF-16 units are equal; false for a region outside its string, true for len <= 0"
+  },
+  "jdk.internal.util.Preconditions#checkIndex(int,int,BiFunction)": {
+   "module": "preconditions",
+   "function": "javaCheckIndex",
+   "params": [
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "formatters": {
+    "jdk.internal.util.Preconditions.AIOOBE_FORMATTER": "AIOOBE",
+    "jdk.internal.util.Preconditions.SIOOBE_FORMATTER": "SIOOBE",
+    "jdk.internal.util.Preconditions.IOOBE_FORMATTER": "IOOBE",
+    "null": "IOOBE"
+   },
+   "rule": "B31",
+   "reason": "CL100: Preconditions.checkIndex as OpenJDK 21 checks it, with outOfBoundsMessage's \"Index i out of bounds for length n\"; the formatter argument (a Preconditions formatter field or null) is dropped and picks the exception class: AIOOBE_FORMATTER ArrayIndexOutOfBoundsException, SIOOBE_FORMATTER StringIndexOutOfBoundsException, IOOBE_FORMATTER and null IndexOutOfBoundsException. Any other formatter keeps the call refused (no BiFunction object is made)"
+  },
+  "jdk.internal.util.Preconditions#checkIndex(long,long,BiFunction)": {
+   "module": "preconditions",
+   "function": "javaCheckIndex",
+   "params": [
+    "J",
+    "J"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "formatters": {
+    "jdk.internal.util.Preconditions.AIOOBE_FORMATTER": "AIOOBE",
+    "jdk.internal.util.Preconditions.SIOOBE_FORMATTER": "SIOOBE",
+    "jdk.internal.util.Preconditions.IOOBE_FORMATTER": "IOOBE",
+    "null": "IOOBE"
+   },
+   "rule": "B31",
+   "reason": "CL100: Preconditions.checkIndex as OpenJDK 21 checks it, with outOfBoundsMessage's \"Index i out of bounds for length n\"; the formatter argument (a Preconditions formatter field or null) is dropped and picks the exception class: AIOOBE_FORMATTER ArrayIndexOutOfBoundsException, SIOOBE_FORMATTER StringIndexOutOfBoundsException, IOOBE_FORMATTER and null IndexOutOfBoundsException. Any other formatter keeps the call refused (no BiFunction object is made)"
+  },
+  "jdk.internal.util.Preconditions#checkFromToIndex(int,int,int,BiFunction)": {
+   "module": "preconditions",
+   "function": "javaCheckFromToIndex",
+   "params": [
+    "I",
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "formatters": {
+    "jdk.internal.util.Preconditions.AIOOBE_FORMATTER": "AIOOBE",
+    "jdk.internal.util.Preconditions.SIOOBE_FORMATTER": "SIOOBE",
+    "jdk.internal.util.Preconditions.IOOBE_FORMATTER": "IOOBE",
+    "null": "IOOBE"
+   },
+   "rule": "B31",
+   "reason": "CL100: Preconditions.checkFromToIndex as OpenJDK 21 checks it, with outOfBoundsMessage's \"Range [f, t) out of bounds for length n\"; the formatter argument (a Preconditions formatter field or null) is dropped and picks the exception class: AIOOBE_FORMATTER ArrayIndexOutOfBoundsException, SIOOBE_FORMATTER StringIndexOutOfBoundsException, IOOBE_FORMATTER and null IndexOutOfBoundsException. Any other formatter keeps the call refused (no BiFunction object is made)"
+  },
+  "jdk.internal.util.Preconditions#checkFromToIndex(long,long,long,BiFunction)": {
+   "module": "preconditions",
+   "function": "javaCheckFromToIndex",
+   "params": [
+    "J",
+    "J",
+    "J"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "formatters": {
+    "jdk.internal.util.Preconditions.AIOOBE_FORMATTER": "AIOOBE",
+    "jdk.internal.util.Preconditions.SIOOBE_FORMATTER": "SIOOBE",
+    "jdk.internal.util.Preconditions.IOOBE_FORMATTER": "IOOBE",
+    "null": "IOOBE"
+   },
+   "rule": "B31",
+   "reason": "CL100: Preconditions.checkFromToIndex as OpenJDK 21 checks it, with outOfBoundsMessage's \"Range [f, t) out of bounds for length n\"; the formatter argument (a Preconditions formatter field or null) is dropped and picks the exception class: AIOOBE_FORMATTER ArrayIndexOutOfBoundsException, SIOOBE_FORMATTER StringIndexOutOfBoundsException, IOOBE_FORMATTER and null IndexOutOfBoundsException. Any other formatter keeps the call refused (no BiFunction object is made)"
+  },
+  "jdk.internal.util.Preconditions#checkFromIndexSize(int,int,int,BiFunction)": {
+   "module": "preconditions",
+   "function": "javaCheckFromIndexSize",
+   "params": [
+    "I",
+    "I",
+    "I"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "formatters": {
+    "jdk.internal.util.Preconditions.AIOOBE_FORMATTER": "AIOOBE",
+    "jdk.internal.util.Preconditions.SIOOBE_FORMATTER": "SIOOBE",
+    "jdk.internal.util.Preconditions.IOOBE_FORMATTER": "IOOBE",
+    "null": "IOOBE"
+   },
+   "rule": "B31",
+   "reason": "CL100: Preconditions.checkFromIndexSize as OpenJDK 21 checks it, with outOfBoundsMessage's \"Range [f, f + s) out of bounds for length n\"; the formatter argument (a Preconditions formatter field or null) is dropped and picks the exception class: AIOOBE_FORMATTER ArrayIndexOutOfBoundsException, SIOOBE_FORMATTER StringIndexOutOfBoundsException, IOOBE_FORMATTER and null IndexOutOfBoundsException. Any other formatter keeps the call refused (no BiFunction object is made)"
+  },
+  "jdk.internal.util.Preconditions#checkFromIndexSize(long,long,long,BiFunction)": {
+   "module": "preconditions",
+   "function": "javaCheckFromIndexSize",
+   "params": [
+    "J",
+    "J",
+    "J"
+   ],
+   "attrs": [
+    "pure"
+   ],
+   "formatters": {
+    "jdk.internal.util.Preconditions.AIOOBE_FORMATTER": "AIOOBE",
+    "jdk.internal.util.Preconditions.SIOOBE_FORMATTER": "SIOOBE",
+    "jdk.internal.util.Preconditions.IOOBE_FORMATTER": "IOOBE",
+    "null": "IOOBE"
+   },
+   "rule": "B31",
+   "reason": "CL100: Preconditions.checkFromIndexSize as OpenJDK 21 checks it, with outOfBoundsMessage's \"Range [f, f + s) out of bounds for length n\"; the formatter argument (a Preconditions formatter field or null) is dropped and picks the exception class: AIOOBE_FORMATTER ArrayIndexOutOfBoundsException, SIOOBE_FORMATTER StringIndexOutOfBoundsException, IOOBE_FORMATTER and null IndexOutOfBoundsException. Any other formatter keeps the call refused (no BiFunction object is made)"
   }
  },
  "callerClassNull": {
@@ -770,6 +888,12 @@
    "d": "InternalLock",
    "rule": "M3",
    "reason": "stub-engines decision 3: the JDK's -Djdk.io.useMonitors=true path; the streams and readers take synchronized on the monitor engine (B27), which suspends the fiber on contention (engines-3); never made, so a lock field is null and an instanceof test is false"
+  },
+  "java.lang.foreign.MemorySegment": {
+   "module": "segments",
+   "d": "MemorySegment",
+   "rule": "M3",
+   "reason": "CL101 (java-nio, cutover-5): a buffer's MemorySegment, which only java.lang.foreign's MemorySegment.asByteBuffer() gives a buffer and which the compiled library doesn't hold; never made, so every buffer the library makes is a heap buffer whose segment is null, as Java's heap buffers' are, and session() takes its null branch"
   }
  },
  "javaRoots": {

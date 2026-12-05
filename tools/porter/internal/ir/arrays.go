@@ -3,6 +3,8 @@
 
 package ir
 
+import "strings"
+
 // ArraysName is the arrays pass's name.
 const ArraysName = "arrays"
 
@@ -57,7 +59,7 @@ func arrayExpr(cd code, decls Decls, n *Node, stores map[*Node]bool) *Node {
 	switch n.K {
 	case "ArrayGet":
 		x := n.X
-		if !(variable(x) || (x.K == "GetField" && contains(x.Rules, "B26"))) {
+		if !(variable(x) || (x.K == "GetField" && contains(x.Rules, "B26")) || libMode(decls) && quietElement(x)) {
 			return arraysRefuse(n, keep6("array access", "on a %s", x.K))
 		}
 		if !isArray(x.T) {
@@ -93,7 +95,7 @@ func arrayExpr(cd code, decls Decls, n *Node, stores map[*Node]bool) *Node {
 func newArray(cd code, decls Decls, n *Node) *Node {
 	elem := n.T[1:]
 	if len(n.Dims) > 0 {
-		if len(n.Dims) != 1 || isArray(elem) {
+		if (len(n.Dims) != 1 || isArray(elem)) && !multiArray(decls, n) {
 			return arraysRefuse(n, keep6("multidimensional array creation", "%s", n.T))
 		}
 		zero := elem == "F" || elem == "D" || elem == "C"
@@ -110,8 +112,10 @@ func newArray(cd code, decls Decls, n *Node) *Node {
 		}
 		addImport(cd.owner, "checkSize", arraysHelpers)
 		n.DType = d
-		n.Dims[0] = &Node{K: "DCall", Callee: "checkSize", Args: []*Node{n.Dims[0]}, T: "I", Implicit: true,
-			By: ArraysName}
+		for i := range n.Dims {
+			n.Dims[i] = &Node{K: "DCall", Callee: "checkSize", Args: []*Node{n.Dims[i]}, T: "I", Implicit: true,
+				By: ArraysName}
+		}
 		tag(n, "B31")
 		if zero {
 			// CL79: D's float, double and wchar start as NaN and U+FFFF, Java's as zero; the whole-library compile's
@@ -132,6 +136,49 @@ func newArray(cd code, decls Decls, n *Node) *Node {
 			Rules: []string{"B31"}})
 	}
 	return n
+}
+
+// multiArray is CL99 in the whole-library compile: `new T[a][b]...` (and `new T[n][]`) is D's
+// `new T[][](checkSize(a), checkSize(b))`, every dimension allocated as Java's and the rest left null. Java evaluates
+// every dimension before it checks any (JLS 15.10.2), D checks each as it evaluates it, so a dimension after the first
+// is a literal, a local or a static (no effect, nothing thrown). An array of float, double or char allocated to its
+// last dimension stays refused: D's element starts as NaN or U+FFFF, and the runtime's zeroed is one-dimensional.
+func multiArray(decls Decls, n *Node) bool {
+	if !libMode(decls) {
+		return false
+	}
+	rank := len(n.T) - len(strings.TrimLeft(n.T, "["))
+	inner := strings.TrimLeft(n.T, "[")
+	if len(n.Dims) > rank || len(n.Dims) == rank && (inner == "F" || inner == "D" || inner == "C") {
+		return false
+	}
+	for _, d := range n.Dims[1:] {
+		if !quietDim(d) {
+			return false
+		}
+	}
+	return true
+}
+
+// quietElement is CL99's element of an array of arrays (`tables[k][i]`): an element read whose array is a variable
+// and whose index has no effect, so the printed `x[checkIndex(i, x.length)]` may read it twice.
+func quietElement(x *Node) bool {
+	return x.K == "CheckedIndex" && x.X != nil && x.I != nil && (variable(x.X) || quietElement(x.X)) && !hasEffect(x.I)
+}
+
+// quietDim is a dimension D may check before the next is evaluated: literals, locals and statics under operators.
+func quietDim(n *Node) bool {
+	switch n.K {
+	case "Lit", "Local", "GetStatic":
+		return true
+	case "Conv":
+		return n.X != nil && quietDim(n.X)
+	case "Binary":
+		return n.Op != "/" && n.Op != "%" && quietDim(n.L) && quietDim(n.R)
+	case "Unary":
+		return quietDim(n.X)
+	}
+	return false
 }
 
 // hasEffect reports whether evaluating an expression has an effect the translator orders by (order's effect, at any

@@ -22,6 +22,7 @@
        "division",
        "locks",
        "nullcheck",
+       "preconditions",
        "stringmembers",
        "strings",
        "throwables"
@@ -58,6 +59,16 @@
      },
      "receiver": {
       "type": "boolean"
+     },
+     "formatters": {
+      "type": "object",
+      "propertyNames": {
+       "pattern": "^(null|[a-z][\\w.]*\\.[A-Z]\\w*\\.[A-Z_]+)$"
+      },
+      "additionalProperties": {
+       "type": "string",
+       "pattern": "^[A-Z]+$"
+      }
      }
     },
     "required": [
@@ -111,7 +122,8 @@
     "properties": {
      "module": {
       "enum": [
-       "locks"
+       "locks",
+       "segments"
       ]
      },
      "d": {

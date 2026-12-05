@@ -41,6 +41,9 @@ type FieldFact struct {
 	Runtime bool `json:"runtime,omitempty"`
 	// Imports are the NAME=symbol imports its spelling needs.
 	Imports []string `json:"imports,omitempty"`
+	// Erased is CL97's: the field is declared at this erasure of its type variable (a JVM signature), so a read is a
+	// checked cast back to the variable and a write converts to the erasure.
+	Erased string `json:"erased,omitempty"`
 }
 
 // Decls are the declaration facts the body passes read. A method returning a *Refusal refuses the form that asked.

@@ -46,7 +46,7 @@ var kindRows = [][5]string{
 	{"Annotation", "decl", "JLO", "type", "values dName"},
 	{"HandBlock", "decl", "JLO", "text digest", "type names kind element"},
 	{"Alias", "decl", "LO", "name target", ""},
-	{"Refused", "other", "JLO", "form", "why rule element sym"}, // sym: a pending member is still declared (B4)
+	{"Refused", "other", "JLO", "form", "why rule element sym mods"}, // sym: a pending member is still declared (B4); mods: its Java modifiers (minor 8)
 
 	// Statements, stage J (and kept by lowering unless J-only).
 	{"Block", "stmt", "JLO", "", "stmts"},

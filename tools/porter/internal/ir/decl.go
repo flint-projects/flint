@@ -74,6 +74,14 @@ const (
 	StorageRuntime = "runtime"
 )
 
+// ErasedFact marks a field of a generic class whose Java type is one of the class's type variables (CL97, the
+// coordinator's decision on templated storage, round 11): under the whole-library compile it is declared at the
+// variable's erasure, as javac erases it (Object_, or its bound's class), not as D template storage. The fact's value
+// is the erasure's signature; a read is a checked cast back to the variable's instance (the runtime's javaCast, a
+// static upcast for the erased instance) and a write converts the value to the erasure (CL55's root-class
+// conversion).
+const ErasedFact = "compile-library.erased"
+
 // ClassInitFact marks the whole-library compile's class initializer (CL75): the class's static field initializers and
 // static blocks, in source order, as one static method; it may write the class's final statics.
 const ClassInitFact = "compile-library.clinit"
@@ -96,8 +104,9 @@ type declarer struct {
 	// spelled are the rules each declaration's type spellings applied (types); members takes them into the row when
 	// it keeps the spellings (R11's heads don't)
 	spelled map[*Node]map[string]bool
-	byID    map[string]*declType // type ID -> its state
-	world   map[string]*Symbol   // world symbols by symbol, once DeclFacts asks
+	byID    map[string]*declType       // type ID -> its state
+	world   map[string]*Symbol         // world symbols by symbol, once DeclFacts asks
+	below   map[string]map[string]bool // CL95: the instance methods of each type's subtypes, by D name
 }
 
 // declType is one Java type's declaration state.
@@ -309,11 +318,16 @@ func (d *declarer) placeAll() {
 			// Buffer's isReadOnly()): the field takes the `_`
 			d.inheritedMethods(dt, methods, map[string]bool{})
 		}
+		var below map[string]bool
+		if Library(d.in) {
+			below = d.subtypeMethods()[dt.id]
+		}
 		for _, m := range t.Members {
 			switch m.K {
 			case "Field":
 				name := body.DName(m.Name)
-				if methods[name] || Library(d.in) && dAlias[name] {
+				if methods[name] || Library(d.in) && dAlias[name] ||
+					below[name] && !contains(m.Mods, "private") && !dt.javaIfc {
 					name += "_"
 				}
 				dt.names[m.Name] = name
@@ -366,7 +380,11 @@ func (d *declarer) typesAll() {
 			switch m.K {
 			case "Field":
 				src := d.in.Source(m.Element)
-				d.spellInto(dt, m, m.Type, &m.DType, src != nil && src.Nullable, nil)
+				sig := m.Type
+				if erasure := d.erasedField(dt, m); erasure != "" {
+					sig = erasure // CL97: the field's storage is its type variable's erasure, as Java's
+				}
+				d.spellInto(dt, m, sig, &m.DType, src != nil && src.Nullable, nil)
 			case "Method":
 				if m.Origin == "mandated" {
 					continue
@@ -530,4 +548,97 @@ func (d *declarer) inheritedMethods(dt *declType, into map[string]bool, seen map
 		}
 		d.inheritedMethods(st, into, seen)
 	}
+}
+
+// subtypeMethods are, per declared type, the D names of the instance methods its subtypes in the batch declare
+// (CL95, the other way): a subclass's function hides an inherited field of its name in D, where Java keeps the two
+// apart (ConcurrentHashMap.KeyIterator#next() beside Traverser's `next` field, which CL97 declares), so such a
+// non-private field takes the `_` too.
+func (d *declarer) subtypeMethods() map[string]map[string]bool {
+	if d.below != nil {
+		return d.below
+	}
+	d.below = map[string]map[string]bool{}
+	for _, dt := range d.types {
+		var names []string
+		for _, m := range dt.node.Members {
+			if m.K == "Method" && m.Role == "method" && m.Origin != "mandated" && !contains(m.Mods, "static") {
+				names = append(names, body.DName(m.Name))
+			}
+		}
+		if len(names) == 0 {
+			continue
+		}
+		seen := map[string]bool{}
+		var up func(t *declType)
+		up = func(t *declType) {
+			for _, sig := range append([]string{t.node.Super}, t.node.Interfaces...) {
+				id := strings.TrimSuffix(strings.TrimPrefix(Erase(sig, nil), "L"), ";")
+				id = canonicalOf(strings.ReplaceAll(id, "/", "."))
+				st := d.byID[id]
+				if sig == "" || st == nil || seen[id] {
+					continue
+				}
+				seen[id] = true
+				if d.below[id] == nil {
+					d.below[id] = map[string]bool{}
+				}
+				for _, n := range names {
+					d.below[id][n] = true
+				}
+				up(st)
+			}
+		}
+		up(dt)
+	}
+	return d.below
+}
+
+// erasedField is CL97: the erasure signature of an instance field whose Java type is one of its class's own type
+// variables, in the whole-library compile ("" otherwise). The field is marked with ErasedFact. A variable whose
+// bound erases to a generic class (`T extends Comparable<? super T>`: a raw type D can't spell), a volatile field
+// (flint:conc's slot is typed) and an R24 accessor's storage (its accessor returns the variable) keep the refusal.
+func (d *declarer) erasedField(dt *declType, f *Node) string {
+	if !Library(d.in) || dt.javaIfc || contains(f.Mods, "static") || contains(f.Mods, "volatile") ||
+		!strings.HasPrefix(f.Type, "T") || !strings.HasSuffix(f.Type, ";") {
+		return ""
+	}
+	name := f.Type[1 : len(f.Type)-1]
+	if !dt.sp.params[name] {
+		return ""
+	}
+	if (contains(f.Mods, "public") || contains(f.Mods, "protected")) && contains(f.Mods, "final") {
+		return ""
+	}
+	erasure := typeVarErasure(dt.node.TypeParams, name, 0)
+	if erasure == "" {
+		return ""
+	}
+	if f.Facts == nil {
+		f.Facts = map[string]string{}
+	}
+	f.Facts[ErasedFact] = erasure
+	return erasure
+}
+
+// typeVarErasure is a type variable's erasure (JLS 4.6): its first bound's, Object without one; "" when that is a
+// parameterized class (a raw type in D) or no variable of the list has the name.
+func typeVarErasure(params []*Node, name string, depth int) string {
+	for _, tp := range params {
+		if tp.Name != name {
+			continue
+		}
+		if len(tp.Bounds) == 0 {
+			return sigObject
+		}
+		b := tp.Bounds[0]
+		switch {
+		case strings.HasPrefix(b, "T") && strings.HasSuffix(b, ";") && depth < 8:
+			return typeVarErasure(params, b[1:len(b)-1], depth+1)
+		case strings.HasPrefix(b, "L") && strings.HasSuffix(b, ";") && !strings.Contains(b, "<"):
+			return b
+		}
+		return ""
+	}
+	return ""
 }

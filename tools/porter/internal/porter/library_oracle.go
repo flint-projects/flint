@@ -5,6 +5,7 @@ package porter
 
 import (
 	"bytes"
+	gocontext "context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -913,6 +914,8 @@ func failForm(why string) string {
 		return compiler + ": reaches a stub" // a stub's UnsupportedOperationException carries "compiler: ..."
 	case strings.Contains(rest, ": oracle: the message differs"):
 		return compiler + ": a result differs from Temurin's"
+	case strings.HasPrefix(rest, "the runner failed") && strings.Contains(rest, "a call does not return within"):
+		return compiler + ": a call does not return in D"
 	case strings.HasPrefix(rest, "the runner failed"):
 		return compiler + ": crashes (a call into an unbuilt or native symbol, or a null dereference)"
 	}
@@ -1101,6 +1104,13 @@ func (l *library) oracleArchives(compiler, bin, dir string, jobs int) (string, s
 	return jdkLib, handLib, nil
 }
 
+// runnerTimeout and runnerBodyTimeout bound an oracle runner: every replay of a module, and one replay run alone (a
+// replay case calls with Temurin's own 5 s budget, so a D call past these never returns).
+const (
+	runnerTimeout     = 180 * time.Second
+	runnerBodyTimeout = 30 * time.Second
+)
+
 // libraryRunner is the oracle's runner: it runs the replays of one module, or one replay by its element.
 func libraryRunner(module string) string {
 	return `module flint_compile_library_oracle_runner;
@@ -1215,12 +1225,24 @@ func (l *library) runModule(compiler, bin, dir, module string, imports []string,
 		}
 	}
 	runOnce := func(only ...string) (string, string, error) {
-		run := exec.Command(exe, only...)
+		// a replay that doesn't return (round 11: GZIPInputStream#skipBytes on an object made without a constructor
+		// loops on its null buffer, empty in D, where Java throws NullPointerException) is stopped: the whole module
+		// gets runnerTimeout, a single body runnerBodyTimeout
+		limit := runnerTimeout
+		if len(only) > 0 {
+			limit = runnerBodyTimeout
+		}
+		ctx, cancel := gocontext.WithTimeout(gocontext.Background(), limit)
+		defer cancel()
+		run := exec.CommandContext(ctx, exe, only...)
 		// a body's temporary files go in the runner's own directory, never the system's
 		run.Dir, run.Env = dir, append(os.Environ(), "TMPDIR="+dir)
 		var so, se bytes.Buffer
 		run.Stdout, run.Stderr = &so, &se
 		err := run.Run()
+		if ctx.Err() == gocontext.DeadlineExceeded {
+			return so.String(), fmt.Sprintf("%s (a call does not return within %s in D)", se.String(), limit), ctx.Err()
+		}
 		return so.String(), se.String(), err
 	}
 	read := func(stdout string) {

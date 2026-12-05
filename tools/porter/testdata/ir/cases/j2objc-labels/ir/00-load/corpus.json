@@ -1,1 +1,1 @@
-{"inputs":[{"path":"forms-1/forms/Labels.java.jtree.json","sha256":"e232a11aa04347b05b60ec0ece84f283f6d47fe0f7d196cdd438bab2823b451b"}],"minor":7,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["forms.Labels"]}
+{"inputs":[{"path":"forms-1/forms/Labels.java.jtree.json","sha256":"e232a11aa04347b05b60ec0ece84f283f6d47fe0f7d196cdd438bab2823b451b"}],"minor":8,"passes":[{"name":"load","version":1}],"schema":"flint.fir/1","stage":"J","units":["forms.Labels"]}

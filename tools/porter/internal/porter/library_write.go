@@ -199,13 +199,13 @@ func (l *library) settlePrint(p *Printer, u *ir.Unit) {
 						}
 					}
 					t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Why: "print: " + err,
-						Sym: m.Sym, By: "compile-library", Implicit: true}
+						Sym: m.Sym, Mods: ir.PendingMods(m), By: "compile-library", Implicit: true}
 					l.census.printPending(m.Element, err)
 				}
 			case "Field":
 				if err := tryPrint(func() { p.field(m, nil) }); err != "" {
 					t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Why: "print: " + err,
-						Sym: m.Sym, By: "compile-library", Implicit: true}
+						Sym: m.Sym, Mods: ir.PendingMods(m), By: "compile-library", Implicit: true}
 					l.census.printPending(m.Element, err)
 				}
 			}
@@ -739,6 +739,10 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 	}
 	out[p+"strings"] = head + stringsText(p) + charAtText(sim, sin) + stringBytesText(p)
 	out[p+stringMembersModule] = head + stringMembersText(p, sim, sin)
+	if iom, ion, ok := cls("java.lang.IndexOutOfBoundsException"); ok {
+		out[p+preconditionsModule] = head + preconditionsText(p, [2]string{xm, xn}, [2]string{sim, sin},
+			[2]string{iom, ion})
+	}
 	om, on, ok8 := cls("java.lang.Object")
 	if !ok8 {
 		return nil, false
@@ -751,6 +755,7 @@ func (l *library) runtimeSources() (map[string]string, bool) {
 	out[p+"casts"] = head + castsText(p, cm, cn)
 	if om, on, ok := cls("java.lang.Object"); ok {
 		out[p+"locks"] = head + locksText(p, om, on)
+		out[p+"segments"] = head + segmentsText(p, om, on)
 	}
 	ism, isn, okI := cls("java.lang.IllegalStateException")
 	iam, ian, okA := cls("java.lang.IllegalArgumentException")
@@ -1150,16 +1155,19 @@ func upstreamRootText() string {
 
 // castsText is the runtime casts module: Java's checked reference downcast (B25), D's dynamic cast that throws the
 // compiled ClassCastException with HotSpot's message where D's yields null. The value goes through Object first, so
-// a cast between an interface and a class D sees as unrelated is the same dynamic cast.
+// a cast between an interface and a class D sees as unrelated is the same dynamic cast. An upcast (CL97's erased field
+// read where the instance is the erasure itself) is the value, with no check and nothing thrown.
 func castsText(p, module, name string) string {
 	return "/// Java's reference casts (B25).\nmodule " + p + "casts;\n\nimport " + module + " : " + name + ";\n" +
 		"import " + p + "names : javaNameOf;\n\n@safe:\n\n" +
 		"/// Java's `(T) value`: the value as a T, null for null, ClassCastException for an object of another class.\n" +
-		"T javaCast(T, S)(S value, string target) pure\n{\n    if (value is null)\n        return null;\n" +
-		"    auto object = cast(Object) value;\n    auto result = cast(T) object;\n    if (result is null)\n" +
-		"        throw new " + name + "(\"class \" ~ javaNameOf(object) ~ " +
+		"T javaCast(T, S)(S value, string target) pure\n{\n" +
+		"    static if (is(S : T))\n        return value; // an upcast: an erased field read as its erasure (CL97)\n" +
+		"    else\n    {\n        if (value is null)\n            return null;\n" +
+		"        auto object = cast(Object) value;\n        auto result = cast(T) object;\n        if (result is null)\n" +
+		"            throw new " + name + "(\"class \" ~ javaNameOf(object) ~ " +
 		"\" cannot be cast to class \" ~ target ~ \" (\" ~ javaNameOf(object) ~ " +
-		"\" and \" ~ target ~ \" are in module java.base of loader 'bootstrap')\");\n    return result;\n}\n"
+		"\" and \" ~ target ~ \" are in module java.base of loader 'bootstrap')\");\n        return result;\n    }\n}\n"
 }
 
 // locksText is M3's runtime locks module: jdk.internal.misc.InternalLock as the JDK runs it with
@@ -1180,6 +1188,16 @@ func locksText(p, objectModule, object string) string {
 		"/// `lock.unlock()` on the null field.\nvoid internalLockUnlock(InternalLock) pure\n" + npe + "\n" +
 		"/// `lock.tryLock()` on the null field.\nbool internalLockTryLock(InternalLock) pure\n" + npe + "\n" +
 		"/// `lock.isHeldByCurrentThread()` on the null field.\nbool internalLockHeld(InternalLock) pure\n" + npe
+}
+
+// segmentsText is CL101's runtime segments module: java.lang.foreign.MemorySegment as the compiled library's buffers
+// see it. Only java.lang.foreign's MemorySegment.asByteBuffer() gives a buffer a segment, and the library doesn't hold
+// java.lang.foreign, so none is ever made: a buffer's segment is null, as a Java heap buffer's is.
+func segmentsText(p, objectModule, object string) string {
+	return "/// java.lang.foreign.MemorySegment as the compiled buffers see it (CL101).\nmodule " + p + "segments;\n\n" +
+		"import " + objectModule + " : " + object + ";\n\n@safe:\n\n" +
+		"/// Never made: a buffer's segment holds null, as a Java heap buffer's does.\n" +
+		"final class MemorySegment : " + object + "\n{\n    private this() pure nothrow @nogc\n    {\n    }\n}\n"
 }
 
 // stringBytesText is the runtime strings module's String internals that AbstractStringBuilder calls (oracle round 4:

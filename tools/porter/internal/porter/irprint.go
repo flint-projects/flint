@@ -612,10 +612,17 @@ func (p *Printer) functionBody(m *ir.Node, scope *locals) string {
 		head := strings.TrimRight(indent+Translated_+m.Element+": "+rules, " ") + "\n"
 		if cond := m.Facts[objectIfFact]; cond != "" {
 			// CL55: the body in the instances it compiles in, the stub in the others
-			return head + indent + "static if (" + cond + ")\n" + indent + "{\n" + p.statements(b, scope, indent+"    ") +
-				indent + "}\n" + indent + "else\n" + indent + "    throw compilerStub(" + strconv.Quote("CL55: "+
-				"a type argument with no D conversion to Object_ (a String, an array or a druntime Throwable, R23)") +
-				");\n"
+			why := strconv.Quote("CL55: a type argument with no D conversion to Object_ (a String, an array or a " +
+				"druntime Throwable, R23)")
+			text := head + indent + "static if (" + cond + ")\n" + indent + "{\n" + p.statements(b, scope,
+				indent+"    ") + indent + "}\n" + indent + "else\n"
+			if call := m.Facts[objectIfBaseFact]; call != "" {
+				// a constructor's stub calls its base after the throw, as CL13's does
+				return text + indent + "{\n" + indent + "    auto stub_ = compilerStub(" + why + ");\n" + indent +
+					"    if (stub_ !is null) // always: D wants the base call on a path\n" + indent +
+					"        throw stub_;\n" + indent + "    " + call + "\n" + indent + "}\n"
+			}
+			return text + indent + "    throw compilerStub(" + why + ");\n"
 		}
 		text := head + p.statements(b, scope, indent)
 		if endsInLabeledEndlessLoop(b) && m.Role != "ctor" && m.DType != "" && m.DType != "void" {
@@ -1119,10 +1126,15 @@ func (p *Printer) bareExpr(n *ir.Node, scope *locals) dexpr {
 		return dexpr{"new " + n.Callee + "(" + p.args(n.Args, scope) + ")", false}
 	case "NewArray":
 		if len(n.Dims) > 0 {
-			if len(n.Dims) != 1 || n.DType == "" {
-				printFail(n, "a multidimensional or untyped array creation")
+			if n.DType == "" {
+				printFail(n, "an untyped array creation")
 			}
-			return dexpr{"new " + n.DType + "[](" + x(n.Dims[0]).text + ")", true}
+			// CL99: D's `new T[][](a, b)` allocates every dimension it is given, as Java's does
+			var dims []string
+			for _, d := range n.Dims {
+				dims = append(dims, x(d).text)
+			}
+			return dexpr{"new " + n.DType + "[](" + strings.Join(dims, ", ") + ")", true}
 		}
 		return dexpr{"[" + p.args(n.Elems, scope) + "]", true}
 	case "Unary":

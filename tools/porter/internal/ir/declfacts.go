@@ -101,6 +101,7 @@ func (f *DeclFacts) Field(owner *Node, sym string) (*FieldFact, *Refusal) {
 		fact.DName, fact.Final, fact.Static = dt.dname(name), true, true
 	default:
 		fact.DName, fact.Final = dt.names[name], contains(m.Mods, "final")
+		fact.Erased = m.Facts[ErasedFact]
 	}
 	return fact, nil
 }

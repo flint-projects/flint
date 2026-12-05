@@ -42,6 +42,9 @@ func callsCode(cd code, decls Decls) {
 		atomic: map[*Node]*FieldFact{}, assignStmt: map[*Node]bool{},
 		handles: map[*Node]string{}, consumed: map[*Node]bool{}}
 	c.handleScan(cd)
+	if cd.library {
+		c.formatterScan(cd)
+	}
 	for _, root := range codeRoots(cd.member) {
 		Walk(*root, "", func(_ string, n *Node) bool {
 			switch n.K {
@@ -92,6 +95,10 @@ type calls struct {
 	// takes (a handle call's receiver and handle arguments).
 	handles  map[*Node]string
 	consumed map[*Node]bool
+	// formatters are CL100's calls whose last argument is a formatter field library.json's intrinsic names, with the
+	// template argument it picks; formatterArgs are those arguments, which the call drops.
+	formatters    map[*Node]string
+	formatterArgs map[*Node]bool
 }
 
 func callsRefuse(n *Node, r *Refusal) *Node { return refused(n, r, CallsName) }
@@ -202,6 +209,9 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 			return callsRefuse(n, keep("volatile ++/--", "%s (B46: an atomic read-modify-write)", n.X.DName))
 		}
 	case "GetStatic":
+		if c.formatterArgs[n] {
+			return n // CL100: the intrinsic's formatter, which its call drops
+		}
 		if c.consumed[n] {
 			tag(n, "R29") // B47 takes it: the handle call's receiver or field offset
 			return n
@@ -212,8 +222,14 @@ func (c *calls) expr(n *Node, sc *scopes) *Node {
 		if x.K == "Refused" {
 			return n
 		}
-		if !(x.K == "Local" || (x.K == "GetField" && x.Recv != nil && x.Recv.K == "This" && x.Recv.Depth == 0) ||
-			(x.K == "GetField" && contains(x.Rules, "B26")) || (x.K == "GetStatic" && own(cd.owner, x.Sym))) {
+		lengthOf := func(x *Node) bool {
+			return x.K == "Local" || (x.K == "GetField" && x.Recv != nil && x.Recv.K == "This" && x.Recv.Depth == 0) ||
+				(x.K == "GetField" && contains(x.Rules, "B26")) || (x.K == "GetStatic" && own(cd.owner, x.Sym))
+		}
+		// CL99: the length of an element of such an array (CRC32C's byteTables[0].length), its index without effect:
+		// the arrays pass checks the index as for any element read
+		element := cd.library && x.K == "ArrayGet" && x.X != nil && lengthOf(x.X) && x.I != nil && !hasEffect(x.I)
+		if !lengthOf(x) && !element {
 			return callsRefuse(n, Refuse("field access", "length of a %s", x.K))
 		}
 		tag(n, "B3")
@@ -635,6 +651,13 @@ func (c *calls) callee(n *Node, recvType string) (*CalleeFact, *Node) {
 	f, r := c.decls.Callee(c.cd.owner, n.Sym, recvType)
 	if r != nil {
 		return nil, callsRefuse(n, r)
+	}
+	if kind, ok := c.formatters[n]; ok && len(n.Args) > 0 {
+		// CL100: the formatter picks the runtime function's instance and is not passed
+		g := *f
+		g.D += "!" + strconv.Quote(kind)
+		f = &g
+		n.Args = n.Args[:len(n.Args)-1]
 	}
 	if (f.Varargs || n.Varargs) && !(f.Packed && f.Varargs) {
 		return nil, callsRefuse(n, Defer("B3", "R7", "varargs call", "%s (R7's variadic facade)", symName(n.Sym)))
@@ -1152,6 +1175,9 @@ func (c *calls) arguments(n *Node, f *CalleeFact) ([]*Node, bool, *Node) {
 			}
 		case c.cd.library && strings.HasPrefix(p, "T"):
 			// a template's own parameter: the instance's D type checks the argument (G9's instantiated-type rules)
+			if up := inferredUpcast(c, n, p, a); up != nil {
+				n.Args[i] = up
+			}
 		case classType(at) && classType(p) && !isAny(c.cd, c.decls, unconv(a)) && !unknown &&
 			(boxes[at] == "" || c.cd.library):
 			b34 = true // the argument passes as the subtype it is; D converts a derived class reference implicitly
@@ -1681,4 +1707,67 @@ func constantOr(decls Decls, n *Node, r *Refusal, target bool) *Node {
 	lit := &Node{K: "Lit", T: n.T, C: value, P: n.P, Implicit: n.Implicit, Parens: n.Parens}
 	tag(lit, "B2")
 	return lit
+}
+
+// inferredUpcast is CL98: an argument to a member template's own type variable whose type is a subclass of javac's
+// inferred argument for it (Collections.<Map.Entry<K,V>>singleton(new SimpleImmutableEntry<>(k, v))) is cast up to
+// the inferred type, so D's deduction instantiates what javac did and the result's instance is the expected one;
+// nil when the types agree or the inferred type has no D spelling.
+func inferredUpcast(c *calls, n *Node, p string, a *Node) *Node {
+	if !strings.HasSuffix(p, ";") || strings.ContainsAny(p, "<[") {
+		return nil
+	}
+	name, inferred := p[1:len(p)-1], ""
+	for _, inf := range n.Inferred {
+		if strings.HasPrefix(inf, name+"=") {
+			inferred = inf[len(name)+1:]
+		}
+	}
+	at := unconv(a).T
+	if inferred == "" || inferred == at || !classType(inferred) || !classType(at) || inferred == sigObject ||
+		strings.ContainsAny(inferred, "!*+-") {
+		return nil
+	}
+	dtype, imports, r := c.decls.TypeD(c.cd.owner, c.cd.member, inferred)
+	if r != nil {
+		return nil
+	}
+	for _, imp := range imports {
+		addImportEntry(c.cd.owner, imp)
+	}
+	out := &Node{K: "DynCast", Type: inferred, DType: dtype, X: a, T: inferred, P: a.P, Implicit: true, By: CallsName}
+	tag(out, "B34")
+	return out
+}
+
+// formatterScan finds CL100's calls: an intrinsic with formatters (Preconditions.checkFromIndexSize(off, len, n,
+// Preconditions.AIOOBE_FORMATTER)) whose last argument is one of its formatter fields, or null.
+func (c *calls) formatterScan(cd code) {
+	c.formatters, c.formatterArgs = map[*Node]string{}, map[*Node]bool{}
+	for _, root := range codeRoots(cd.member) {
+		Walk(*root, "", func(_ string, n *Node) bool {
+			if n.K != "Call" || len(n.Args) == 0 || !strings.HasPrefix(n.Sym, "M:") {
+				return n.K != "Refused"
+			}
+			in := tables.Intrinsic(SpellMethodSym(n.Sym))
+			if in == nil || len(in.Formatters) == 0 {
+				return true
+			}
+			last := unconv(n.Args[len(n.Args)-1])
+			key := ""
+			switch {
+			case last.K == "GetStatic":
+				key = symOwner(last.Sym) + "." + symName(last.Sym)
+			case last.K == "Lit" && last.T == sigNull:
+				key = "null"
+			}
+			if kind, ok := in.Formatters[key]; ok {
+				c.formatters[n] = kind
+				if last.K == "GetStatic" {
+					c.formatterArgs[last] = true
+				}
+			}
+			return true
+		})
+	}
 }

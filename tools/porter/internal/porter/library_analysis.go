@@ -625,6 +625,12 @@ func init() {
 	analysisTitles["CL81"] = "an override of JavaThrowable's getMessage, getLocalizedMessage or getCause that can't meet the root's attributes is refused"
 	analysisTitles["CL86"] = "an instance field of another compiled class's object is read through its D storage when D lets the reader see it"
 	analysisTitles["CL92"] = "a package member is refused from another D package (a cut-over class, C7, beside the rest of its Java package)"
+	analysisTitles["CL96"] = "M5: a pending method keeps its Java modifiers, so a class's own static native takes its engine binding"
+	analysisTitles["CL97"] = "a generic class's field over its type variable is declared at the variable's erasure; reads cast back, writes convert"
+	analysisTitles["CL98"] = "an argument to a member template's type variable is cast up to javac's inferred type argument"
+	analysisTitles["CL99"] = "multidimensional array creation, and an element or length of an element of an array of arrays"
+	analysisTitles["CL100"] = "a Preconditions check with a formatter field is the runtime's check, the formatter picking the exception"
+	analysisTitles["CL101"] = "a buffer's MemorySegment is the runtime's never-made class: a heap buffer's segment is null"
 	analysisTitles["CL82"] = "a throwable's no-argument constructor is plain and out of line (no file and line at each throw site)"
 	analysisTitles["CL74"] = "an enum constructor takes javac's synthetic name and ordinal and passes them to Enum's; each constant's new passes its own"
 	analysisTitles["CL72"] = "a B45 lazy static whose pure constructor may throw has a getter that isn't nothrow (round 8)"
@@ -1108,6 +1114,10 @@ func (l *library) ctorDelegation() {
 				if m.Body != nil && m.Body.Kind == "stub" {
 					m.Body.Names = []string{call}
 					l.analysis.note("CL13", m.Element)
+				} else if m.Facts[objectIfFact] != "" {
+					// CL55's stub branch of a constructor calls the base too (CL97's erased writes reach it)
+					m.Facts[objectIfBaseFact] = call
+					l.analysis.note("CL13", m.Element)
 				}
 			}
 		}
@@ -1211,7 +1221,7 @@ func (l *library) checkScopes() {
 			}
 			t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element,
 				Why: "type parameter " + bad + " out of scope in its D signature (CL19)", Sym: m.Sym,
-				By: "compile-library", Implicit: true}
+				Mods: ir.PendingMods(m), By: "compile-library", Implicit: true}
 			l.analysis.note("CL19", m.Element)
 		}
 	})

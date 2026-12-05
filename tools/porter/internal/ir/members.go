@@ -59,10 +59,20 @@ func declPending(t, m *Node, reason string) {
 	for i, x := range t.Members {
 		if x == m {
 			t.Members[i] = &Node{K: "Refused", Form: "member", Element: m.Element, Why: reason, Sym: m.Sym,
-				By: MembersName, Implicit: true}
+				Mods: PendingMods(m), By: MembersName, Implicit: true}
 			return
 		}
 	}
+}
+
+// PendingMods are the Java modifiers a pending method keeps (Refused.mods, minor 8): whether it is static decides which
+// binding facts it may take (M5: a class's own static native, Double#doubleToRawLongBits, takes its engine binding).
+// A field keeps none: its pending reason is all its readers need.
+func PendingMods(m *Node) []string {
+	if m.K != "Method" {
+		return nil
+	}
+	return m.Mods
 }
 
 // members lowers one type's declarations.
@@ -516,9 +526,15 @@ func (d *declarer) fieldWhy(dt *declType, f *Node) string {
 		f.DMods = append(f.DMods, "enum")
 		return ""
 	}
-	for _, name := range typeVarsOf(f.Type) {
-		if dt.sp.params[name] {
-			return "templated storage (jdk-port rule 3): a field over " + name
+	if f.Facts[ErasedFact] == "" {
+		for _, name := range typeVarsOf(f.Type) {
+			if elem := strings.TrimLeft(f.Type, "["); dt.sp.params[name] &&
+				!(Library(d.in) && classType(elem) && strings.Contains(elem, "<")) {
+				// CL97: in the whole-library compile a parameterized class type over the variables (`Node<E> next`,
+				// `Node<K,V>[] table`) is a class reference, or an array of them, whose storage is the same for
+				// every instance
+				return "templated storage (jdk-port rule 3): a field over " + name
+			}
 		}
 	}
 	if err := d.errs[f]; err != nil {

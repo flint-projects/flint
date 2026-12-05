@@ -242,6 +242,10 @@ type LibraryIntrinsic struct {
 	Reason   string   `json:"reason"`
 	// Receiver: an instance member, called as function(receiver, args...)
 	Receiver bool `json:"receiver"`
+	// Formatters (CL100): the call's last argument is one of these static fields (Preconditions' AIOOBE_FORMATTER,
+	// by "owner.NAME") or "null", and is dropped; its value is the function's template argument, which picks the
+	// exception the runtime throws. Any other last argument refuses the call. params omit it.
+	Formatters map[string]string `json:"formatters,omitempty"`
 }
 
 // Intrinsic is library.json's intrinsic for a Java element (nil: none).

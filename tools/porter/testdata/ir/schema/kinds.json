@@ -9,7 +9,7 @@
 {"category":"decl","kind":"Annotation","optional":["values","dName"],"required":["type"],"stages":"JLO"},
 {"category":"decl","kind":"HandBlock","optional":["type","names","kind","element"],"required":["text","digest"],"stages":"JLO"},
 {"category":"decl","kind":"Alias","required":["name","target"],"stages":"LO"},
-{"category":"other","kind":"Refused","optional":["why","rule","element","sym"],"required":["form"],"stages":"JLO"},
+{"category":"other","kind":"Refused","optional":["why","rule","element","sym","mods"],"required":["form"],"stages":"JLO"},
 {"category":"stmt","kind":"Block","optional":["stmts"],"stages":"JLO"},
 {"category":"stmt","kind":"Var","optional":["mods","init","dName","dType"],"required":["local","name","type"],"stages":"JLO"},
 {"category":"stmt","kind":"ExprStmt","required":["x"],"stages":"JLO"},
@@ -81,4 +81,4 @@
 {"category":"expr","kind":"Access","optional":["c","parens","recv","args","callee"],"required":["t","sym"],"stages":"LO"},
 {"category":"expr","kind":"DSym","optional":["c","parens"],"required":["t","callee"],"stages":"LO"},
 {"category":"expr","kind":"DMember","optional":["c","parens"],"required":["t","x","dName"],"stages":"LO"}
-],"minor":7,"schema":"flint.fir/1"}
+],"minor":8,"schema":"flint.fir/1"}

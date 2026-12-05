@@ -754,7 +754,7 @@ func (l *library) throwableOverrides(decls ir.Decls) (refused, bridged map[strin
 				l.census.uncompiled(t, m)
 			}
 			t.Members[i] = &ir.Node{K: "Refused", Form: "member", Element: m.Element, Sym: m.Sym, Name: m.Name,
-				Why: why, By: "compile-library", Implicit: true}
+				Mods: ir.PendingMods(m), Why: why, By: "compile-library", Implicit: true}
 			refused[m.Element] = strings.Join(missing, " ")
 			gone[m.Sym] = m.Element + ": " + why
 			l.analysis.note("CL81", m.Element)

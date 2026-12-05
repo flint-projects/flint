@@ -111,5 +111,5 @@ func pendingMember(t, m, first *Node) *Node {
 	}
 	// the member stays declared (its symbol is still referenced, and B3 prints it pending)
 	return &Node{K: "Refused", Form: first.Form, Why: first.Why, Rule: first.Rule, Element: element, Sym: m.Sym,
-		By: PendingName, Line: m.Line, P: m.P, Implicit: m.Implicit}
+		Mods: PendingMods(m), By: PendingName, Line: m.Line, P: m.P, Implicit: m.Implicit}
 }

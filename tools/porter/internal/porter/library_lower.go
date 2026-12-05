@@ -182,6 +182,10 @@ func (l *library) lower() {
 // compiles, a stub in the others.
 const objectIfFact = "compile-library.objectIf"
 
+// objectIfBaseFact is a constructor's CL13 base call in CL55's stub branch: D wants a base constructor call on every
+// path when the base has no constructor callable without arguments.
+const objectIfBaseFact = "compile-library.objectIfBase"
+
 // objectInstances is CL55 (R23): a body that converts a type variable's value to the root class (an Object member
 // through it, a monitor, an Object argument) compiles in the instances whose argument is a compiled class or an
 // interface; in one whose argument is a String, an array or a druntime Throwable, which have no D conversion to
@@ -189,9 +193,16 @@ const objectIfFact = "compile-library.objectIf"
 func (l *library) objectInstances() {
 	eachType(l.final, func(u *ir.Unit, t *ir.Node) {
 		for _, m := range t.Members {
+			if m.K == "Field" && m.Facts[ir.ErasedFact] != "" {
+				l.analysis.note("CL97", m.Element)
+			}
+			if m.K == "Field" && (strings.HasSuffix(m.DType, "segments.MemorySegment") || m.DType == "MemorySegment") {
+				l.analysis.note("CL101", m.Element)
+			}
 			if m.K != "Method" || m.Body == nil || m.Body.K != "Block" || m.Body.Kind != "" {
 				continue
 			}
+			l.noteRound11(m)
 			if cond := objectCondition(m.Body); cond != "" {
 				if m.Facts == nil {
 					m.Facts = map[string]string{}
@@ -204,12 +215,41 @@ func (l *library) objectInstances() {
 	})
 }
 
+// noteRound11 counts a lowered body's round-11 forms in the findings: CL98's upcast to an inferred type argument,
+// CL99's array of arrays, CL100's formatter-picked check.
+func (l *library) noteRound11(m *ir.Node) {
+	seen := map[string]bool{}
+	ir.Walk(m.Body, "", func(_ string, n *ir.Node) bool {
+		rule := ""
+		switch {
+		case n.K == "DynCast" && n.By == ir.CallsName && n.Type != "Ljava/lang/Object;":
+			rule = "CL98"
+		case n.K == "NewArray" && (len(n.Dims) > 1 || strings.HasPrefix(n.T, "[[") && len(n.Dims) > 0):
+			rule = "CL99"
+		case n.K == "DCall" && strings.Contains(n.Callee, "!\""):
+			rule = "CL100"
+		}
+		if rule != "" && !seen[rule] {
+			seen[rule] = true
+			l.analysis.note(rule, m.Element)
+		}
+		return true
+	})
+}
+
 // objectCondition is the D condition under which every conversion of a type variable to the root class in a body
 // compiles ("" when it has none).
 func objectCondition(b *ir.Node) string {
 	seen := map[string]bool{}
 	var cs []string
 	ir.Walk(b, "", func(_ string, n *ir.Node) bool {
+		if n.K == "DCall" && n.Facts[ir.ErasedFact] != "" && strings.HasPrefix(n.T, "T") && strings.HasSuffix(n.T, ";") {
+			// CL97: an erased field's read casts the root class (or the bound) back to the variable's instance
+			if v := n.T[1 : len(n.T)-1]; !seen[v] {
+				seen[v] = true
+				cs = append(cs, "is("+v+" : "+n.Facts[ir.ErasedDFact]+") || is("+v+" == interface)")
+			}
+		}
 		if n.K == "DynCast" && n.T == "Ljava/lang/Object;" && n.X != nil {
 			x := n.X
 			for x.K == "Conv" && x.Implicit && x.X != nil {
@@ -1058,7 +1098,7 @@ func (c *libCalls) OtherField(owner *ir.Node, sym string) (*ir.FieldFact, *ir.Re
 		}
 	}
 	c.l.analysis.note("CL86", m.Element)
-	return &ir.FieldFact{DName: dNameOf(m), Final: hasWord(m.Mods, "final")}, nil
+	return &ir.FieldFact{DName: dNameOf(m), Final: hasWord(m.Mods, "final"), Erased: m.Facts[ir.ErasedFact]}, nil
 }
 
 // symFieldName is a field symbol's Java name (F:a.B.name:T).

@@ -24,6 +24,9 @@ var ConvertPass = &Pass{Name: ConvertName, Version: 1, Stage: StageJL, Needs: []
 
 func convertCode(cd code, decls Decls) {
 	cd.library = libMode(decls)
+	if cd.library {
+		erasedFields(cd, decls, ConvertName)
+	}
 	contexts(cd, decls, ConvertName)
 	lowerExprs(cd, ConvertName, func(cd code, n *Node) *Node { return convert(cd, decls, n) })
 }
@@ -392,6 +395,10 @@ func toObject(cd code, decls Decls, x *Node, pass string) *Node {
 	if !ok || x.K == "Refused" {
 		return x
 	}
+	if inner := erasedRead(x); inner != nil && x.Facts[ErasedFact] == sigObject {
+		inner.T = sigObject
+		return inner // CL97: an erased field read as Object is its storage, with no cast either way
+	}
 	needCast, dtype, imports, r := conv.ObjectConversion(cd.owner, unconv(x).T)
 	if r != nil {
 		return refused(x, r, pass)
@@ -469,4 +476,140 @@ func (l *lambdaDecls) InterfaceAdapter(owner *Node, sig string) (string, []strin
 
 func (l *localClassDecls) InterfaceAdapter(owner *Node, sig string) (string, []string, *Refusal) {
 	return adapterOf(l.Decls, owner, sig)
+}
+
+// erasedFields is CL97 in the whole-library compile: a field declared at its type variable's erasure (ErasedFact) is
+// read through a checked cast back to the variable's instance, the runtime's javaCast (a static upcast where the
+// instance is the erasure itself), and written with its value converted to the erasure (toObject: CL55's dynamic
+// cast of a type variable's value, under its static if). A compound assignment or ++/-- of one has no reference form.
+func erasedFields(cd code, decls Decls, pass string) {
+	for _, root := range codeRoots(cd.member) {
+		targets := map[*Node]bool{}
+		Walk(*root, "", func(_ string, n *Node) bool {
+			switch n.K {
+			case "Assign", "CompoundAssign":
+				targets[n.Lhs] = true
+			case "IncDec":
+				targets[n.X] = true
+			}
+			return true
+		})
+		*root = rewrite(*root, func(n *Node) *Node {
+			switch n.K {
+			case "Assign":
+				if erasure := erasedOf(cd, decls, n.Lhs); erasure != "" {
+					if erasure == sigObject {
+						n.Rhs = toObject(cd, decls, n.Rhs, pass)
+					}
+				}
+			case "CompoundAssign":
+				if erasedOf(cd, decls, n.Lhs) != "" {
+					return refused(n, Refuse("compound assignment", "of an erased field (CL97)"), pass)
+				}
+			case "IncDec":
+				if erasedOf(cd, decls, n.X) != "" {
+					return refused(n, Refuse("++/--", "of an erased field (CL97)"), pass)
+				}
+			case "GetField":
+				if targets[n] {
+					return n
+				}
+				if erasure := erasedOf(cd, decls, n); erasure != "" {
+					return erasedCast(cd, decls, n, erasure, pass)
+				}
+			}
+			return n
+		})
+	}
+}
+
+// erasedOf is the erasure a field access's storage is declared at (CL97), "" for any other access.
+func erasedOf(cd code, decls Decls, n *Node) string {
+	if n == nil || n.K != "GetField" || n.Recv == nil {
+		return ""
+	}
+	if e, ok := decls.(erasedFielder); ok {
+		return e.ErasedField(n.Sym)
+	}
+	return ""
+}
+
+// erasedFielder is the optional ErasedField of a declaration-facts provider (the whole-library compile's).
+type erasedFielder interface {
+	ErasedField(sym string) string
+}
+
+// ErasedField is CL97's erasure of a declared field by symbol, "" when the field isn't erased storage.
+func (f *DeclFacts) ErasedField(sym string) string {
+	if !Library(f.d.in) {
+		return ""
+	}
+	if _, m := f.fieldDecl(sym); m != nil && m.K == "Field" {
+		return m.Facts[ErasedFact]
+	}
+	return ""
+}
+
+// ErasedField passes through a lambda's and a local class's facts (B50, B49) to the enclosing member's.
+func (l *lambdaDecls) ErasedField(sym string) string {
+	if e, ok := l.Decls.(erasedFielder); ok {
+		return e.ErasedField(sym)
+	}
+	return ""
+}
+
+func (l *localClassDecls) ErasedField(sym string) string {
+	if e, ok := l.Decls.(erasedFielder); ok {
+		return e.ErasedField(sym)
+	}
+	return ""
+}
+
+// erasedCast is an erased field's read as its Java type in this context: javaCast!(T)(read, "T's Java name"). A
+// type variable's Java name is its erasure's (no other is known where the instance is a template's).
+func erasedCast(cd code, decls Decls, n *Node, erasure, pass string) *Node {
+	if n.T == erasure {
+		return n // read where the variable is bound to its erasure: no cast
+	}
+	if n.T == sigString || strings.HasPrefix(n.T, "[") || isPrim(n.T) {
+		return refused(n, Refuse("erased field", "read as %s, which no reference cast gives (CL97, R14)", n.T), pass)
+	}
+	dtype, imports, r := decls.TypeD(cd.owner, cd.member, n.T)
+	if r != nil {
+		return refused(n, r, pass)
+	}
+	erasedD, erasedImports, r := decls.TypeD(cd.owner, cd.member, erasure)
+	if r != nil {
+		return refused(n, r, pass)
+	}
+	for _, imp := range append(imports, erasedImports...) {
+		addImportEntry(cd.owner, imp)
+	}
+	addImport(cd.owner, LibraryCast, LibraryCastModule)
+	name := n.T
+	if strings.HasPrefix(name, "T") {
+		name = erasure
+	}
+	name = name[1:]
+	if i := strings.IndexAny(name, "<;"); i >= 0 {
+		name = name[:i]
+	}
+	lit := &Node{K: "Lit", T: sigString, C: StringConst(strings.ReplaceAll(name, "/", ".")), Implicit: true}
+	out := &Node{K: "DCall", Callee: LibraryCast + "!(" + dtype + ")", Args: []*Node{n, lit}, T: n.T, P: n.P,
+		Implicit: n.Implicit, By: pass, Facts: map[string]string{ErasedFact: erasure, ErasedDFact: erasedD}}
+	out.Parens, n.Parens = n.Parens, 0
+	tag(out, "B25")
+	return out
+}
+
+// ErasedDFact is an erased read's erasure as D spells it there (CL55's condition: the instances whose argument
+// converts to it).
+const ErasedDFact = "compile-library.erasedD"
+
+// erasedRead is the field read under an erased field's cast (erasedCast), nil for any other node.
+func erasedRead(x *Node) *Node {
+	if x == nil || x.K != "DCall" || x.Facts[ErasedFact] == "" || len(x.Args) != 2 {
+		return nil
+	}
+	return x.Args[0]
 }
