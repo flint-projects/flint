@@ -48,9 +48,18 @@ final class CRC32C : Checksum
     }
 
     /// Update with every byte of the array. A null array is empty under R26.
-    override void update(scope const(byte)[] data) nothrow @nogc
+    override void update(byte[] b)
     {
-        foreach (value; data)
+        update(b, 0, cast(int) b.length);
+    }
+
+    /// Update with `len` bytes of `b` from `off`: Java's Objects.checkFromIndexSize, then the table loop.
+    override void update(byte[] b, int off, int len)
+    {
+        import flint.java.internal.compiled.preconditions : javaCheckFromIndexSize;
+
+        javaCheckFromIndexSize!"IOOBE"(off, len, cast(int) b.length);
+        foreach (value; b[off .. off + len])
             crc = (crc >> 8) ^ byteTable[(crc ^ cast(ubyte) value) & 0xff];
     }
 

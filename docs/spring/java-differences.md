@@ -195,7 +195,7 @@ Ported and adapted elements are written by hand or, where the row carries `gener
 | framework | hibernate-validator@9.1.6.Final | 9 | 0 | 0 | 0 | 791 |
 | framework | thymeleaf@3.1.7.RELEASE | 73 | 90 | 0 | 0 | 4,289 |
 | framework | micrometer-observation@1.18.0 | 47 | 40 | 0 | 0 | 225 |
-| framework | openjdk@21.0.13 | 4,738 | 1,892 | 1,145 | 2,000 | 9,791 |
+| framework | openjdk@21.0.13 | 4,737 | 1,892 | 1,145 | 2,000 | 9,792 |
 | framework | aspectj@1.9.27 | 19 | 77 | 0 | 191 | 23 |
 | framework | micrometer-commons@1.18.0 | 10 | 16 | 0 | 0 | 35 |
 | security | spring-security@7.2.0 | 554 | 38 | 0 | 88 | 11,733 |
@@ -4408,15 +4408,15 @@ Each element below keeps its Spring meaning but changes shape in D, by the rule 
 
 | Java | Flint | Rules | Note |
 | --- | --- | --- | --- |
-| `java.util.zip.Adler32#update(byte[])` | `flint.java.util.zip.adler32.Adler32.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
-| `java.util.zip.Adler32#update(byte[],int,int)` | `flint.java.util.zip.adler32.Adler32.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
-| `java.util.zip.CRC32#update(byte[])` | `flint.java.util.zip.crc32.CRC32.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
-| `java.util.zip.CRC32#update(byte[],int,int)` | `flint.java.util.zip.crc32.CRC32.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
+| `java.util.zip.Adler32#update(byte[])` | `flint.java.util.zip.adler32.Adler32.update` | [R26](api-mapping.md#r26-null-arrays) | Compiled (ADR-038 cutover 6). Java's byte[] is a mutable D byte[]; a null array counts as empty (R26) where Java throws NullPointerException, and a bad range throws ArrayIndexOutOfBoundsException as in Java. |
+| `java.util.zip.Adler32#update(byte[],int,int)` | `flint.java.util.zip.adler32.Adler32.update` | [R26](api-mapping.md#r26-null-arrays) | Compiled (ADR-038 cutover 6). Java's byte[] is a mutable D byte[]; a null array counts as empty (R26) where Java throws NullPointerException, and a bad range throws ArrayIndexOutOfBoundsException as in Java. |
+| `java.util.zip.CRC32#update(byte[])` | `flint.java.util.zip.crc32.CRC32.update` | [R26](api-mapping.md#r26-null-arrays) | Compiled (ADR-038 cutover 6). Java's byte[] is a mutable D byte[]; a null array counts as empty (R26) where Java throws NullPointerException, and a bad range throws ArrayIndexOutOfBoundsException as in Java. |
+| `java.util.zip.CRC32#update(byte[],int,int)` | `flint.java.util.zip.crc32.CRC32.update` | [R26](api-mapping.md#r26-null-arrays) | Compiled (ADR-038 cutover 6). Java's byte[] is a mutable D byte[]; a null array counts as empty (R26) where Java throws NullPointerException, and a bad range throws ArrayIndexOutOfBoundsException as in Java. |
 | `java.util.zip.CRC32C#update(byte[])` | `flint.java.util.zip.crc32c.CRC32C.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
 | `java.util.zip.CRC32C#update(byte[],int,int)` | `flint.java.util.zip.crc32c.CRC32C.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
-| `java.util.zip.Checksum#update(byte[])` | `flint.java.util.zip.checksum.Checksum.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
-| `java.util.zip.Checksum#update(byte[],int,int)` | `flint.java.util.zip.checksum.Checksum.update` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D byte slices, so the whole-array form is one call; a null slice is empty under R26 (Java throws NullPointerException). |
-| `java.util.zip.DataFormatException` | `flint.java.util.zip.dataformatexception.DataFormatException` | [R26](api-mapping.md#r26-null-arrays) | An explicitly empty Java detail message is reported as absent. |
+| `java.util.zip.Checksum#update(byte[])` | `flint.java.util.zip.checksum.Checksum.update` | [R26](api-mapping.md#r26-null-arrays) | Compiled (ADR-038 cutover 6). Java's byte[] is a mutable D byte[]; a null array counts as empty (R26) where Java throws NullPointerException, and a bad range throws ArrayIndexOutOfBoundsException as in Java. |
+| `java.util.zip.Checksum#update(byte[],int,int)` | `flint.java.util.zip.checksum.Checksum.update` | [R26](api-mapping.md#r26-null-arrays) | Compiled (ADR-038 cutover 6). Java's byte[] is a mutable D byte[]; a null array counts as empty (R26) where Java throws NullPointerException, and a bad range throws ArrayIndexOutOfBoundsException as in Java. |
+| `java.util.zip.DataFormatException` | `flint.java.util.zip.dataformatexception.DataFormatException` | [R1](api-mapping.md#r1-packages-and-names), [R8](api-mapping.md#r8-exceptions) | Compiled (ADR-038 cutover 6), extending the compiled Throwable root. An explicitly empty detail message is kept, as in Java; a (String) constructor leaves the cause open for one initCause. |
 | `java.util.zip.Deflater#deflate(byte[])` | `flint.java.util.zip.deflater.Deflater.deflate` | [R26](api-mapping.md#r26-null-arrays) | Null and empty D arrays and slices are the empty Java array (R26). |
 | `java.util.zip.Deflater#deflate(byte[],int,int)` | `flint.java.util.zip.deflater.Deflater.deflate` | [R26](api-mapping.md#r26-null-arrays) | Java byte arrays are D slices, so the offset/length form is one call on a slice; a null slice is empty under R26 (Java throws NullPointerException). |
 | `java.util.zip.Deflater#setDictionary(byte[])` | `flint.java.util.zip.deflater.Deflater.setDictionary` | [R26](api-mapping.md#r26-null-arrays) | Null and empty D arrays and slices are the empty Java array (R26). |
@@ -12713,7 +12713,7 @@ Deferred elements, counted per Java package. Each is planned for the phase shown
 | java.util.regex | 19 | 0 |
 | java.util.spi | 0 | 43 |
 | java.util.stream | 219 | 0 |
-| java.util.zip | 139 | 0 |
+| java.util.zip | 140 | 0 |
 | javax.crypto | 72 | 0 |
 | javax.crypto.spec | 1 | 0 |
 | javax.net | 0 | 15 |
@@ -13997,8 +13997,9 @@ Most deferred elements simply wait for their lane. These record why, or what the
 | framework | `java.util.stream.Stream#mapToInt(ToIntFunction)` | 2 | Flint returns Stream!int, which offers sum, because IntStream is not ported yet. |
 | framework | `java.util.stream.Stream#mapToLong(ToLongFunction)` | 2 | Flint returns Stream!long, which offers sum, because LongStream is not ported yet. |
 | framework | `java.util.stream.Stream#sorted()` | 2 | Flint compares using the declared element type. Java sorts Comparable values even when they are typed as Object. Flint compares text by UTF-8 bytes, where Java uses UTF-16 code units (R14). The comparison inherits D's null class dispatch limitation (R8), which can fault on a null receiver. Java throws NullPointerException when comparing mixed null input. |
-| framework | `java.util.zip.DataFormatException#<init>()` | 2 | Java leaves the cause open to one later initCause call. Flint lacks that API until the shared checked base lands. |
-| framework | `java.util.zip.DataFormatException#<init>(String)` | 2 | Java leaves the cause open to one later initCause call. Flint lacks that API until the shared checked base lands. |
+| framework | `java.util.zip.Adler32#update(ByteBuffer)` | 2 | Deferred: java.nio.ByteBuffer has no D type yet (OpenJDK generates the buffer classes, and the compile corpus doesn't hold generated sources until compile round 10). The compiled class omits the member (port:pending). |
+| framework | `java.util.zip.CRC32#update(ByteBuffer)` | 2 | Deferred: java.nio.ByteBuffer has no D type yet (OpenJDK generates the buffer classes, and the compile corpus doesn't hold generated sources until compile round 10). The compiled class omits the member (port:pending). Its private updateByteBuffer, which only update(ByteBuffer) calls, is a compiler stub that throws UnsupportedOperationException ("compiler: ..."): an uncalled stub in a cut-over package (coordinator, 2026-12-04). |
+| framework | `java.util.zip.Checksum#update(ByteBuffer)` | 2 | Deferred: java.nio.ByteBuffer has no D type yet (OpenJDK generates the buffer classes, and the compile corpus doesn't hold generated sources until compile round 10). The compiled class omits the member (port:pending). |
 | framework | `javax.crypto.Cipher#init(int,Certificate)` | 2 | java.security.cert.Certificate isn't ported (it extends java.io.Serializable). |
 | framework | `javax.crypto.Cipher#init(int,Certificate,SecureRandom)` | 2 | java.security.cert.Certificate isn't ported (it extends java.io.Serializable). |
 | framework | `javax.crypto.Cipher#updateAAD(ByteBuffer)` | 2 | The ByteBuffer AAD overload is pending; updateAAD(byte[]) covers it. |

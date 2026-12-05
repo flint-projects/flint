@@ -1,10 +1,12 @@
 name "java-zip"
-description "Java SE ZIP checksums and compression"
+description "Java SE ZIP checksums (CRC32, Adler32) and DataFormatException, compiled from OpenJDK 21.0.13 over flint:engine-codec (ADR-038)"
 license "GPL-2.0-only WITH Classpath-exception-2.0"
 targetType "library"
 sourcePaths "source"
 importPaths "source"
 dflags "-preview=dip1000"
+dependency "flint:engine-codec" version="*"
+dependency "flint:java-throwables" version="*"
 
 configuration "library" {
     targetType "library"

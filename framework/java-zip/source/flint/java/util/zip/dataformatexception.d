@@ -22,24 +22,49 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/util/zip/DataFormatException.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/util/zip/
+// DataFormatException.java
 // Modified by the Flint authors.
 
+/// The Java type `java.util.zip.DataFormatException`.
 module flint.java.util.zip.dataformatexception;
+
+import flint.java.internal.compiled.throwables : JavaThrowable;
 
 @safe:
 
-/// Signals invalid compressed input.
-class DataFormatException : Exception
+// port:generated compile-library/1 openjdk@21.0.13 java.util.zip.DataFormatException sha256:94e75eddeb3ef5ecfb2618e7fcfa150b93c1c7b2cc6ac707996203aba31403a0
+/// Signals that a data format error has occurred.
+class DataFormatException : JavaThrowable
 {
-    this()
+    /// Constructs a DataFormatException with no detail message.
+    pragma(inline, false) this() pure nothrow @nogc
     {
-        super(null);
+        this(size_t.max, null);
     }
 
-    this(string message)
+    /// R8: the no-argument constructor's body, with the caller's file and line; a subclass's
+    /// no-argument constructor calls it as `super(line, file)`.
+    protected this(size_t line, string file) pure nothrow @nogc
     {
-        super(message.length == 0 ? null : message);
+        // port:translated java.util.zip.DataFormatException#<init>(): B23
+        super(null, file, line);
+    }
+
+    /// Constructs a DataFormatException with the specified detail message. A detail message is a String that describes
+    /// this particular exception.
+    this(string s, string file = __FILE__, size_t line = __LINE__) pure nothrow @nogc
+    {
+        // port:translated java.util.zip.DataFormatException#<init>(String): B3 B23
+        super(s, file, line);
+    }
+
+    override string javaClassName_() pure nothrow @nogc
+    {
+        // compiler:forward java.util.zip.DataFormatException#getClass()@name
+        if (typeid(this) !is typeid(typeof(this)))
+            return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)
+        return "java.util.zip.DataFormatException"; // Java's getClass().getName()
     }
 }
+// port:end

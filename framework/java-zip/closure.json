@@ -28,17 +28,6 @@
         "data": []
       }
     },
-    "flint.java.util.zip.crc32c": {
-      "byte-updates": {
-        "source": "closure/crc32c.d",
-        "leaves": [
-          "flint.java.util.zip.checksum"
-        ],
-        "data": [
-          "flint.java.util.zip.data.crc32c"
-        ]
-      }
-    },
     "flint.java.util.zip.dataformatexception": {
       "catch": {
         "source": "closure/dataformatexception.d",

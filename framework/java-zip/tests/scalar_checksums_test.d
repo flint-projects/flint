@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
 module scalar_checksums_test;
 
-import flint.java.util.zip : Adler32, CRC32, Checksum, CRC32C;
+import flint.java.util.zip.adler32 : Adler32;
+import flint.java.util.zip.checksum : Checksum;
+import flint.java.util.zip.crc32 : CRC32;
 
 @safe:
-
-@("CRC32C follows pinned Java scalar checksum vectors")
-unittest
-{
-    checkScalarVectors(new CRC32C(), 0, 0xe3069283L, 0xff000000L, 0x9c44184bL);
-}
 
 @("Adler32 follows pinned Java scalar checksum vectors")
 unittest
@@ -21,11 +17,10 @@ unittest
 unittest
 {
     auto crc32 = new CRC32();
-    auto crc32c = new CRC32C();
     auto adler32 = new Adler32();
-    const input = cast(const(byte)[]) "flint checksum array updates";
+    auto input = (cast(const(byte)[]) "flint checksum array updates").dup; // Java's byte[]: mutable
 
-    foreach (checksum; [cast(Checksum) crc32, cast(Checksum) crc32c, cast(Checksum) adler32])
+    foreach (checksum; [cast(Checksum) crc32, cast(Checksum) adler32])
     {
         const initial = checksum.getValue();
 

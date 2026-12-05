@@ -1,6 +1,17 @@
 {
   "schema": "flint.jdk-closure/1",
   "probes": {
+    "flint.java.util.zip.crc32c": {
+      "byte-updates": {
+        "source": "closure/crc32c.d",
+        "leaves": [
+          "flint.java.util.zip.checksum"
+        ],
+        "data": [
+          "flint.java.util.zip.data.crc32c"
+        ]
+      }
+    },
     "flint.java.util.zip.deflater": {
       "wrapped-data": {
         "source": "closure/deflater.d",

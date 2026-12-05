@@ -11,10 +11,6 @@
     "incremental_linked_bytes": 15603,
     "template_instances": 57
   },
-  "flint.java.util.zip.crc32c": {
-    "incremental_linked_bytes": 2508,
-    "template_instances": 33
-  },
   "flint.java.util.zip.dataformatexception": {
     "incremental_linked_bytes": 1083,
     "template_instances": 35

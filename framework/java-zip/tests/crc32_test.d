@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
 module crc32_test;
 
-import flint.java.util.zip : CRC32, Checksum;
+import flint.java.util.zip.checksum : Checksum;
+import flint.java.util.zip.crc32 : CRC32;
 
 @safe:
 

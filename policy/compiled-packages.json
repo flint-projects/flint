@@ -171,6 +171,15 @@
     "java.lang.WrongThreadException"
    ]
   },
+  "java-zip": {
+   "replaced": "the hand CRC32, Adler32, Checksum and DataFormatException of flint:java-zip, with their zlib binding (cutover 6, over engine-codec, 2026-12-05); the hand CRC32C moved to java-zip-compression",
+   "types": [
+    "java.util.zip.Adler32",
+    "java.util.zip.CRC32",
+    "java.util.zip.Checksum",
+    "java.util.zip.DataFormatException"
+   ]
+  },
   "java-zip-error": {
    "replaced": "the hand ZipError of flint:java-zip-error (cutover 4, the java.net/zip exceptions, 2026-12-04)",
    "types": [

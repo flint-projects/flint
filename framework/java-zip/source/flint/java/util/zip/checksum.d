@@ -22,27 +22,45 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/util/zip/Checksum.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/util/zip/
+// Checksum.java
 // Modified by the Flint authors.
 
+/// The Java type `java.util.zip.Checksum`.
 module flint.java.util.zip.checksum;
 
 @safe:
 
-/// The checksum of a data stream.
+// port:generated compile-library/1 openjdk@21.0.13 java.util.zip.Checksum sha256:df5cd5c006f502bf005bc48fe05f9e81212f05721ad17018fc37845267617c80
+/// An interface representing a data checksum.
 interface Checksum
 {
-    /// Update with the low eight bits of the specified value.
-    void update(int value);
+    /// Updates the current checksum with the specified byte.
+    void update(int b);
 
-    /// Update with every byte of the array. A null array is empty under R26 (Java's array form is the
-    /// same call with a whole-array slice in D).
-    void update(scope const(byte)[] data);
+    /// Updates the current checksum with the specified array of bytes.
+    void update(byte[] b);
 
-    /// Return the accumulated checksum.
+    /// Updates the current checksum with the specified array of bytes.
+    void update(byte[] b, int off, int len);
+
+    /// Returns the current checksum value.
     long getValue();
 
-    /// Restore the initial checksum.
+    /// Resets the checksum to its initial value.
     void reset();
+
+    /// R3: implementors mix the default methods in with `mixin Checksum.Defaults;`.
+    mixin template Defaults()
+    {
+        /// Updates the current checksum with the specified array of bytes.
+        void update(byte[] b)
+        {
+            // port:translated java.util.zip.Checksum#update(byte[]): B2 B3 B12
+            this.update(b, 0, cast(int) b.length);
+        }
+    }
+
+    // port:pending java.util.zip.Checksum#update(ByteBuffer): type java.nio.ByteBuffer is not mapped to a D symbol
 }
+// port:end

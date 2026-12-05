@@ -22,47 +22,115 @@
  * or visit www.oracle.com if you need additional information or have any
  * questions.
  */
-
-// Ported from openjdk 21.0.13: src/java.base/share/classes/java/util/zip/CRC32.java
+// Ported from openjdk 21.0.13: openjdk-21.0.13/src/java.base/share/classes/java/util/zip/
+// CRC32.java
 // Modified by the Flint authors.
 
+/// The Java type `java.util.zip.CRC32`.
 module flint.java.util.zip.crc32;
 
 import flint.java.util.zip.checksum : Checksum;
-import flint.java.util.zip.ffi.zlib : updateCrc32;
+import flint.java.lang.object : Object_;
 
 @safe:
 
-/// A running CRC-32 checksum.
-class CRC32 : Checksum
+// port:generated compile-library/1 openjdk@21.0.13 java.util.zip.CRC32 sha256:0f74f25f928e62aeed152e63f6b1ff18e2928d782ee9a37427046c5f25192b53
+/// A class that can be used to compute the CRC-32 of a data stream. Passing a `null` argument to a method in this class
+/// will cause a `NullPointerException` to be thrown.
+class CRC32 : Object_, Checksum
 {
-    private uint crc;
+    mixin Checksum.Defaults;
 
+    private int crc;
+
+    /// Creates a new CRC32 object.
     this() pure nothrow @nogc
     {
+        // port:translated java.util.zip.CRC32#<init>():
     }
 
-    /// Update with the low eight bits of the specified value.
-    override void update(int value) nothrow @nogc
+    /// Updates the CRC-32 checksum with the specified byte (the low eight bits of the argument b).
+    void update(int b)
     {
-        const ubyte[1] data = [cast(ubyte) value];
-        crc = updateCrc32(crc, data[]);
+        import flint.engine.codec.checksums : crc32Update;
+        // port:translated java.util.zip.CRC32#update(int): B3 B9 B12
+        crc = crc32Update(crc, b);
     }
 
-    /// Update with every byte of the array. A null array is empty under R26.
-    override void update(scope const(byte)[] data) nothrow @nogc
+    /// Updates the CRC-32 checksum with the specified array of bytes.
+    void update(byte[] b, int off, int len)
     {
-        crc = updateCrc32(crc, data);
+        import flint.java.internal.compiled.preconditions : javaCheckFromIndexSize;
+        // port:translated java.util.zip.CRC32#update(byte[],int,int): B3 B9 B12 B18
+        javaCheckFromIndexSize!"AIOOBE"(off, len, cast(int) b.length);
+        crc = updateBytes(crc, b, off, len);
     }
 
-    /// Return the unsigned checksum widened to Java's long type.
-    override long getValue() nothrow @nogc
+    /// Resets CRC-32 to initial value.
+    void reset()
     {
-        return crc;
-    }
-
-    override void reset() nothrow @nogc
-    {
+        // port:translated java.util.zip.CRC32#reset(): B2 B9
         crc = 0;
     }
+
+    /// Returns CRC-32 value.
+    long getValue()
+    {
+        // port:translated java.util.zip.CRC32#getValue(): B1 B2 B3 B14 B17
+        return (cast(long) crc) & 4_294_967_295L;
+    }
+
+    private static int updateBytes(int crc, byte[] b, int off, int len) pure
+    {
+        import flint.engine.codec.checksums : crc32UpdateBytes;
+        // port:translated java.util.zip.CRC32#updateBytes(int,byte[],int,int): B1 B3 B12
+        updateBytesCheck(b, off, len);
+        return crc32UpdateBytes(crc, b, off, len);
+    }
+
+    private static void updateBytesCheck(byte[] b, int off, int len) pure
+    {
+        import flint.java.internal.compiled.preconditions : javaCheckIndex;
+        // port:translated java.util.zip.CRC32#updateBytesCheck(byte[],int,int): B1 B2 B3 B4 B5 B7 B12 B18
+        if (len <= 0)
+        {
+            return;
+        }
+        javaCheckIndex!"AIOOBE"(off, cast(int) b.length);
+        javaCheckIndex!"AIOOBE"((off + len) - 1, cast(int) b.length);
+    }
+
+    private static int updateByteBuffer(int alder, long addr, int off, int len)
+    {
+        import flint.java.internal.compiled.compilerstub : compilerStub;
+        // compiler:stub java.util.zip.CRC32#updateByteBuffer(int,long,int,int)
+        throw compilerStub("calls a pending member [facts]: java.util.zip.CRC32#updateByteBuffer0(int,long,int,int)");
+    }
+
+    private static void updateByteBufferCheck(long addr) pure
+    {
+        import flint.java.lang.nullpointerexception : NullPointerException;
+        // port:translated java.util.zip.CRC32#updateByteBufferCheck(long): B2 B3 B5 B7 B11
+        if (addr == 0L)
+        {
+            throw new NullPointerException();
+        }
+    }
+
+    override string javaClassName_() pure nothrow @nogc
+    {
+        // compiler:forward java.util.zip.CRC32#getClass()@name
+        if (typeid(this) !is typeid(typeof(this)))
+            return null; // a subclass that doesn't override it (a hand one): javaNameOf derives its name (C14)
+        return "java.util.zip.CRC32"; // Java's getClass().getName()
+    }
+
+    // port:pending java.util.zip.CRC32#update(ByteBuffer): type java.nio.ByteBuffer is not mapped to a D symbol
+
+    // port:pending java.util.zip.CRC32#update(int,int): a native method
+
+    // port:pending java.util.zip.CRC32#updateByteBuffer0(int,long,int,int): a native method
+
+    // port:pending java.util.zip.CRC32#updateBytes0(int,byte[],int,int): a native method
 }
+// port:end

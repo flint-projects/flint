@@ -14,9 +14,15 @@ private final class ByteSum : Checksum
         sum += cast(ubyte) value;
     }
 
-    override void update(scope const(byte)[] data) nothrow @nogc
+    // the compiled Checksum's array members take Java's byte[] (cutover 6)
+    override void update(byte[] data) nothrow @nogc
     {
-        foreach (value; data)
+        update(data, 0, cast(int) data.length);
+    }
+
+    override void update(byte[] data, int off, int len) nothrow @nogc
+    {
+        foreach (value; data[off .. off + len])
             sum += cast(ubyte) value;
     }
 

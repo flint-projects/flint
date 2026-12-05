@@ -3541,13 +3541,24 @@
   },
   "java-zip": {
    "directory": "framework/java-zip",
-   "module": "flint.java.util.zip",
+   "module": "flint.java.util.zip.crc32",
+   "also": [
+    "flint.java.util.zip.adler32",
+    "flint.java.util.zip.checksum",
+    "flint.java.util.zip.dataformatexception"
+   ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
-   "dependencies": [],
-   "unsafe": [
-    "flint.java.util.zip.ffi"
+   "java_types": [
+    "java.util.zip.Adler32",
+    "java.util.zip.CRC32",
+    "java.util.zip.Checksum",
+    "java.util.zip.DataFormatException"
+   ],
+   "dependencies": [
+    "engine-codec",
+    "java-throwables"
    ],
    "bench": {
     "fixture": "framework/java-zip/bench",
@@ -3579,12 +3590,15 @@
     "flint.java.util.zip.ffi.deflate",
     "flint.java.util.zip.ffi.inflate",
     "flint.java.util.zip.ffi.stream",
-    "flint.java.util.zip.internal.exceptions"
+    "flint.java.util.zip.internal.exceptions",
+    "flint.java.util.zip.crc32c",
+    "flint.java.util.zip.data.crc32c"
    ],
    "repo": "framework",
    "licence": "GPL-2.0-only WITH Classpath-exception-2.0",
    "upstream": "openjdk@21.0.13",
    "java_types": [
+    "java.util.zip.CRC32C",
     "java.util.zip.Deflater",
     "java.util.zip.Inflater"
    ],
