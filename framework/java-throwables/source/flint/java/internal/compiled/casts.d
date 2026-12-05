@@ -12,11 +12,16 @@ import flint.java.internal.compiled.names : javaNameOf;
 /// Java's `(T) value`: the value as a T, null for null, ClassCastException for an object of another class.
 T javaCast(T, S)(S value, string target) pure
 {
-    if (value is null)
-        return null;
-    auto object = cast(Object) value;
-    auto result = cast(T) object;
-    if (result is null)
-        throw new ClassCastException("class " ~ javaNameOf(object) ~ " cannot be cast to class " ~ target ~ " (" ~ javaNameOf(object) ~ " and " ~ target ~ " are in module java.base of loader 'bootstrap')");
-    return result;
+    static if (is(S : T))
+        return value; // an upcast: an erased field read as its erasure (CL97)
+    else
+    {
+        if (value is null)
+            return null;
+        auto object = cast(Object) value;
+        auto result = cast(T) object;
+        if (result is null)
+            throw new ClassCastException("class " ~ javaNameOf(object) ~ " cannot be cast to class " ~ target ~ " (" ~ javaNameOf(object) ~ " and " ~ target ~ " are in module java.base of loader 'bootstrap')");
+        return result;
+    }
 }
