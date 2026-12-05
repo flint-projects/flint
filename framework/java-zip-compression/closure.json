@@ -5,7 +5,16 @@
       "byte-updates": {
         "source": "closure/crc32c.d",
         "leaves": [
-          "flint.java.util.zip.checksum"
+          "flint.java.util.zip.checksum",
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.preconditions",
+          "flint.java.internal.compiled.strings",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
         ],
         "data": [
           "flint.java.util.zip.data.crc32c"
@@ -22,9 +31,16 @@
           "flint.java.util.zip.ffi.deflate",
           "flint.java.util.zip.ffi.stream",
           "flint.java.util.zip.internal.exceptions",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.object"
         ],
-        "data": []
+        "data": [
+          "flint.java.util.zip.data.crc32c"
+        ]
       }
     },
     "flint.java.util.zip.inflater": {
@@ -40,9 +56,16 @@
           "flint.java.util.zip.ffi.inflate",
           "flint.java.util.zip.ffi.stream",
           "flint.java.util.zip.internal.exceptions",
-          "flint.java.lang.long_"
+          "flint.java.lang.long_",
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.object"
         ],
-        "data": []
+        "data": [
+          "flint.java.util.zip.data.crc32c"
+        ]
       }
     }
   }

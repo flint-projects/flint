@@ -6,7 +6,16 @@
         "source": "closure/adler32.d",
         "leaves": [
           "flint.java.util.zip.checksum",
-          "flint.java.util.zip.ffi.adler32"
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.preconditions",
+          "flint.java.internal.compiled.strings",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.arrayindexoutofboundsexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
         ],
         "data": []
       }
@@ -23,7 +32,16 @@
         "source": "closure/crc32.d",
         "leaves": [
           "flint.java.util.zip.checksum",
-          "flint.java.util.zip.ffi.zlib"
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.preconditions",
+          "flint.java.internal.compiled.strings",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.arrayindexoutofboundsexception",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.indexoutofboundsexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
         ],
         "data": []
       }
@@ -31,7 +49,14 @@
     "flint.java.util.zip.dataformatexception": {
       "catch": {
         "source": "closure/dataformatexception.d",
-        "leaves": [],
+        "leaves": [
+          "flint.java.internal.compiled.names",
+          "flint.java.internal.compiled.throwables",
+          "flint.java.lang.illegalargumentexception",
+          "flint.java.lang.illegalstateexception",
+          "flint.java.lang.object",
+          "flint.java.lang.runtimeexception"
+        ],
         "data": []
       }
     }

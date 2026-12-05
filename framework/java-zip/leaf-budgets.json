@@ -1,18 +1,18 @@
 {
   "flint.java.util.zip.adler32": {
-    "incremental_linked_bytes": 4295,
-    "template_instances": 57
+    "incremental_linked_bytes": 21063,
+    "template_instances": 84
   },
   "flint.java.util.zip.checksum": {
-    "incremental_linked_bytes": 1532,
+    "incremental_linked_bytes": 2262,
     "template_instances": 33
   },
   "flint.java.util.zip.crc32": {
-    "incremental_linked_bytes": 15603,
-    "template_instances": 57
+    "incremental_linked_bytes": 32811,
+    "template_instances": 93
   },
   "flint.java.util.zip.dataformatexception": {
-    "incremental_linked_bytes": 1083,
+    "incremental_linked_bytes": 11929,
     "template_instances": 35
   }
 }

@@ -1,7 +1,7 @@
 {
   "flint.java.util.zip.crc32c": {
-    "incremental_linked_bytes": 2508,
-    "template_instances": 33
+    "incremental_linked_bytes": 18414,
+    "template_instances": 84
   },
   "flint.java.util.zip.deflater": {
     "incremental_linked_bytes": 68782,
