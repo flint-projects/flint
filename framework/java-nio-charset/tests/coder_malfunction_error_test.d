@@ -28,7 +28,7 @@ unittest
     assert(bare.getMessage() == "java.lang.IllegalStateException");
 
     auto checked = new CoderMalfunctionError(new Exception("io"));
-    assert(checked.getMessage() == "object.Exception: io");
+    assert(checked.getMessage() == "java.lang.Exception: io");
 }
 
 @("CoderMalfunctionError(null) has no message and no cause")

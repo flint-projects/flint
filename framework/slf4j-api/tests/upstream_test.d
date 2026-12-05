@@ -229,7 +229,7 @@ unittest
     same(format("{}{}", 'x', Color.GREEN), "xGREEN");
     same(format("{}", long.min), "-9223372036854775808");
     // A throwable that is not the last argument is rendered as Java's Throwable.toString().
-    same(format("{} {}", new Exception("bad input"), 1), "object.Exception: bad input 1");
+    same(format("{} {}", new Exception("bad input"), 1), "java.lang.Exception: bad input 1");
     // A lone trailing throwable is the event's throwable, so the anchor stays.
     same(format("{}", new Exception("bad input")), "{}");
 }

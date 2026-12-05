@@ -134,6 +134,12 @@ func TestJavaNameOfRunsInD(t *testing.T) {
 			"    assert(javaClassName(\"com.example.restservice.GreetingController\") ==\n" +
 			"        \"com.example.restservice.GreetingController\");\n" +
 			"    assert(javaClassName(\"object.Exception\") == \"java.lang.Exception\");\n" +
+			"    // compile-names4: slf4j-api's and java-nio-charset's tests print a druntime Exception as Java does\n" +
+			"    assert(javaNameOf(new Exception(\"io\")) == \"java.lang.Exception\");\n" +
+			"    assert(javaClassName(\"flint.slf4j.helpers.messageformatter.MessageFormatter\") ==\n" +
+			"        \"org.slf4j.helpers.MessageFormatter\");\n" +
+			"    assert(javaClassName(\"flint.java.nio.charset.codermalfunctionerror.CoderMalfunctionError\") ==\n" +
+			"        \"java.nio.charset.CoderMalfunctionError\");\n" +
 			"    assert(javaClassName(\"t.java.io.ioexception.IOException\") == \"java.io.IOException\");\n}\n",
 		"flint/web/servlet/resource/package.d": "module flint.web.servlet.resource;\nimport t.java.lang.error : Error_;\n" +
 			"@safe:\nclass NoResourceFoundException : Error_\n{\n}\n",
